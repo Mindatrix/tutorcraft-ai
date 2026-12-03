@@ -3,23 +3,21 @@
  "note": "Khung \"Cách chơi\" trong game (WP10 U4, 02/11/2026). Mỗi game: goal (1 câu), controls / skills / tips (tối đa 6 dòng mỗi mục, tiếng Việt). Claude chat chỉnh nội dung; code đọc qua src/config/gameGuides.ts.",
  "games": {
   "kayak_rush": {
-   "goal": "Về đích trước thuyền máy. Mỗi câu trả lời đúng là một nhịp chèo mạnh về phía trước; trả lời đúng và nhanh thì thuyền bứt tốc.",
+   "goal": "Về đích trước thuyền của Bot. Mỗi câu trả lời đúng là một nhịp chèo mạnh về phía trước; trả lời đúng và nhanh thì bỏ xa đối thủ.",
    "controls": [
-    "Lái thuyền: phím A / D hoặc ← / →; trên điện thoại kéo thanh lái ở góc dưới bên trái.",
-    "Trả lời câu hỏi ở khung bên dưới cảnh sông.",
-    "Kỹ năng: bấm nút tròn bên phải, hoặc phím 1, 2, 3."
+    "Trả lời câu hỏi ở khung bên dưới đường đua.",
+    "Kỹ năng: bấm các nút dưới câu hỏi, hoặc phím 1, 2, 3 trên máy tính.",
+    "Trả lời sai thì thuyền chỉ chao nhẹ, không bị lùi lại."
    ],
    "skills": [
     "Khiên: chặn hình phạt của một lần trả lời sai.",
     "Đóng băng: dừng đồng hồ 30 giây để suy nghĩ.",
-    "Mắt thần: bỏ bớt 2 đáp án sai.",
-    "Nộ (nút lửa, phím 4): tự đầy sau 30 giây chơi. Bấm lúc chuyển câu để tăng tốc, bấm lại để dừng."
+    "Mắt thần: bỏ bớt 2 đáp án sai."
    ],
    "tips": [
     "Kỹ năng tốn MP; MP tăng khi trả lời đúng.",
     "Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi.",
-    "Muốn nghe rõ câu hỏi hơn: tắt nhạc ở nút Âm thanh, hiệu ứng vẫn còn.",
-    "Dùng Nộ quá 10 giây thì phải chờ 1 phút mới đầy lại; dùng ngắn thì đầy nhanh hơn. Để dành cho đoạn sông xanh trên bản đồ."
+    "Muốn nghe rõ câu hỏi hơn: tắt nhạc ở nút Âm thanh, hiệu ứng vẫn còn."
    ]
   },
   "multiverse_portal": {

@@ -39,7 +39,7 @@ function StudentHomeInner() {
   const [game, setGame] = useState<GameMode>(() => (isGameOn(saved?.game) ? saved.game : (games[0] ?? GameMode.KAYAK_RUSH_3D)));
   const [name, setName] = useState(saved?.name ?? '');
   const [charId, setCharId] = useState(() => (characters.some((c) => c.id === saved?.character) ? saved!.character! : characters[0]?.id));
-  const [started, setStarted] = useState<{ battleId: string; nickname: string; avatar: string } | null>(null);
+  const [started, setStarted] = useState<{ battleId: string; nickname: string; avatar: string; thumb: string; bust: boolean } | null>(null);
   const selected = characters.find((c) => c.id === charId) ?? characters[0];
 
   const startDemo = () => {
@@ -49,11 +49,11 @@ function StudentHomeInner() {
     // Sound needs the click itself (browser rule), so it is switched on here, before the arena.
     initSfx(load<boolean>('tc:muted', false));
     initAudio();
-    setStarted({ battleId: demoBattleId(game), nickname, avatar: selected.emoji });
+    setStarted({ battleId: demoBattleId(game), nickname, avatar: selected.emoji, thumb: selected.thumb, bust: selected.bust });
   };
 
   if (started) {
-    return <BattleLoader battleId={started.battleId} autostart={{ nickname: started.nickname, avatar: started.avatar, onLeave: () => setStarted(null) }} />;
+    return <BattleLoader battleId={started.battleId} autostart={{ nickname: started.nickname, avatar: started.avatar, thumb: started.thumb, thumbBust: started.bust, onLeave: () => setStarted(null) }} />;
   }
 
   return (

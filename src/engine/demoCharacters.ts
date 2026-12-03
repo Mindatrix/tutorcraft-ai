@@ -26,6 +26,8 @@ export interface DemoCharacter {
   model: string;
   /** Public image for the card. */
   thumb: string;
+  /** The thumb shows a standing person (crop on head to waist); animals, dragons and robots are framed differently. */
+  bust: boolean;
   rigged: boolean;
   /** A session avatar (the server keeps an emoji of ≤ 8 characters). */
   emoji: string;
@@ -76,6 +78,7 @@ export function demoCharacters(entries: CastingEntry[] = (casting as { character
       kind: c.kind,
       model: `mid/nhan_vat_demo/${c.file.slice(SRC_PREFIX.length)}`,
       thumb: `/characters/thumbs/${c.proposed_id}.webp`,
+      bust: c.proposed_id.startsWith('char_'),
       rigged: c.rigged,
       emoji: emojiFor(c),
     }));

@@ -94,6 +94,10 @@ interface Feedback {
 export interface ArenaAutostart {
   nickname: string;
   avatar: string;
+  /** Picture of the chosen character (/characters/thumbs/…), shown on the race boat. */
+  thumb?: string;
+  /** The thumb is a standing person: the race zooms on head to waist. */
+  thumbBust?: boolean;
   /** Back to the demo picker. */
   onLeave?: () => void;
 }
@@ -601,15 +605,18 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         {isRace && race && phase !== 'lobby' && display && (
           <RaceTrack
             heroAvatar={avatar}
+            heroThumb={autostart?.thumb}
+            heroThumbBust={autostart?.thumbBust}
             heroName={playerName}
             playerPos={race.playerPos}
             botPos={race.botPos}
             playerCorrect={race.playerCorrect}
             botCorrect={race.botCorrect}
+            answered={display.answers.length}
             total={race.total}
             botName={`Bot ${levelLabel(config.level)}`}
             finished={phase === 'result'}
-            teamName={view?.team ? TEAM_NAMES[view.team] : null}
+            teamName={!autostart && view?.team ? TEAM_NAMES[view.team] : null}
             teamTone={view?.team ?? null}
           />
         )}
