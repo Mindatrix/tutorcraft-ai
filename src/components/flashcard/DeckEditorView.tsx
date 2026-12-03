@@ -1,23 +1,30 @@
 'use client';
 
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowLeftRight,
   Check,
   ChevronDown,
   ChevronUp,
   FileEdit,
+  FileSpreadsheet,
   GripVertical,
   Lock,
   Plus,
   RotateCcw,
   SlidersHorizontal,
   Trash2,
+  X,
 } from 'lucide-react';
+import BulkImportPanel from './BulkImportPanel';
+import type { ParsedBulkCard } from './bulk-import';
 import {
   createMockFlashcardRepository,
+  isCardCompletelyEmpty,
+  isCardMissingSide,
   type EditableCardInput,
   type FlashcardRepository,
 } from './repository';
@@ -67,9 +74,21 @@ function formatClockVi(date: Date): string {
 }
 
 export default function DeckEditorView({ deckId }: { deckId: string }) {
+  const router = useRouter();
   const repoRef = useRef<FlashcardRepository | null>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isLoadedRef = useRef(false);
+  const isDirtyRef = useRef(false);
+  const loadedDeckIdRef = useRef<string | null>(null);
+  const latestPayloadRef = useRef<{
+    title: string;
+    description: string;
+    folderId: string | null;
+    level: CefrLevel;
+    visibility: DeckVisibility;
+    status: DeckStatus;
+    cards: EditorCard[];
+  } | null>(null);
 
   const [notFound, setNotFound] = useState(false);
   const [folders, setFolders] = useState<DeckFolder[]>([]);
@@ -86,6 +105,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
   const [cards, setCards] = useState<EditorCard[]>([]);
   const [expandedCardIds, setExpandedCardIds] = useState<Record<string, boolean>>({});
   const [sidesSwappedLabel, setSidesSwappedLabel] = useState(false);
+  const [showBulkImport, setShowBulkImport] = useState(false);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
 
   // Kéo thả đổi thứ tự
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -146,6 +167,9 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     );
 
     isLoadedRef.current = true;
+    loadedDeckIdRef.current = deck.id;
+    isDirtyRef.current = false;
+    latestPayloadRef.current = null;
     setSaveState('saved');
     setLastSavedAt(formatClockVi(new Date()));
   }, [deckId]);
@@ -189,27 +213,39 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     [deckId],
   );
 
-  // Tự lưu (debounce 600ms mỗi khi có thay đổi sau khi đã nạp xong)
+  // Tự lưu (debounce 600ms chỉ khi người dùng đã chỉnh sửa sau khi nạp xong)
   useEffect(() => {
-    if (!isLoadedRef.current || notFound) return;
+    if (!isLoadedRef.current || notFound || loadedDeckIdRef.current !== deckId) {
+      return;
+    }
+    const payload = {
+      title,
+      description,
+      folderId,
+      level,
+      visibility,
+      status,
+      cards,
+    };
+    if (!latestPayloadRef.current) {
+      // Lần đồng bộ đầu tiên ngay sau khi nạp dữ liệu — chưa đánh dấu dirty
+      latestPayloadRef.current = payload;
+      return;
+    }
+    latestPayloadRef.current = payload;
+    isDirtyRef.current = true;
     setSaveState('saving');
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
-      persistNow({
-        title,
-        description,
-        folderId,
-        level,
-        visibility,
-        status,
-        cards,
-      });
+      persistNow(payload);
+      isDirtyRef.current = false;
     }, 600);
 
     return () => {
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     };
   }, [
+    deckId,
     title,
     description,
     folderId,
@@ -220,6 +256,64 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     notFound,
     persistNow,
   ]);
+
+  // Khi rời màn soạn (unmount): chỉ dọn thẻ trống và lưu nếu người dùng đã chỉnh sửa
+  useEffect(() => {
+    return () => {
+      if (
+        !isLoadedRef.current ||
+        !isDirtyRef.current ||
+        !latestPayloadRef.current
+      ) {
+        return;
+      }
+      const p = latestPayloadRef.current;
+      const cleaned = p.cards.filter((c) => !isCardCompletelyEmpty(c));
+      persistNow({ ...p, cards: cleaned });
+    };
+  }, [persistNow]);
+
+  const handleLeaveToLibrary = () => {
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    if (isLoadedRef.current && !notFound) {
+      const cleaned = cards.filter((c) => !isCardCompletelyEmpty(c));
+      persistNow({
+        title,
+        description,
+        folderId,
+        level,
+        visibility,
+        status,
+        cards: cleaned,
+      });
+    }
+    router.push('/flashcard-demo');
+  };
+
+  const handleBulkImport = (parsed: ParsedBulkCard[]) => {
+    const now = Date.now();
+    const newCards: EditorCard[] = parsed.map((item, idx) => ({
+      localId: `card-bulk-${now}-${idx}`,
+      english: item.front,
+      vietnamese: item.back,
+      partOfSpeech: 'noun',
+      ipa: '',
+      exampleEn: '',
+      exampleVi: '',
+      level,
+      starred: false,
+    }));
+
+    setCards((prev) => {
+      const withoutLoneEmpty =
+        prev.length === 1 && isCardCompletelyEmpty(prev[0]) ? [] : prev;
+      return [...withoutLoneEmpty, ...newCards];
+    });
+    setShowBulkImport(false);
+    setImportNotice(
+      `Đã nhập ${newCards.length} thẻ mới vào bộ thẻ và tự động lưu.`,
+    );
+  };
 
   const updateCard = (localId: string, patch: Partial<EditorCard>) => {
     setCards((prev) =>
@@ -322,13 +416,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         <p className="mt-2 text-sm text-[#515154]">
           Bộ thẻ có thể đã bị xóa hoặc mã đường dẫn không hợp lệ.
         </p>
-        <Link
-          href="/flashcard-demo"
+        <button
+          type="button"
+          onClick={() => router.push('/flashcard-demo')}
           className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
-        </Link>
+        </button>
       </div>
     );
   }
@@ -339,13 +434,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
       <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-2 px-4 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href="/flashcard-demo"
+            <button
+              type="button"
+              onClick={handleLeaveToLibrary}
               className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0071E3] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Thư viện</span>
-            </Link>
+            </button>
             <span className="hidden text-black/20 sm:inline">/</span>
             <span className="hidden truncate text-sm font-semibold text-[#1D1D1F] sm:inline">
               {title || 'Bộ thẻ chưa đặt tên'}
@@ -528,11 +624,24 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => setShowBulkImport((v) => !v)}
+              className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors sm:text-sm ${
+                showBulkImport
+                  ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+                  : 'border-black/15 text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+              }`}
+            >
+              <FileSpreadsheet className="h-4 w-4" />
+              <span>Nhập hàng loạt</span>
+            </button>
+
+            <button
+              type="button"
               onClick={swapAllCards}
               className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-black/15 px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
             >
               <ArrowLeftRight className="h-4 w-4" />
-              <span>Đảo mặt cả bộ</span>
+              <span>Đổi nội dung hai mặt cả bộ</span>
             </button>
 
             <button
@@ -547,8 +656,32 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         </div>
       </div>
 
+      {/* Mục 3: Khung Nhập hàng loạt */}
+      {showBulkImport && (
+        <BulkImportPanel
+          onImport={handleBulkImport}
+          onClose={() => setShowBulkImport(false)}
+        />
+      )}
+
       {/* Main Two-Sided Cards List */}
       <main className="mx-auto max-w-[1200px] px-4 py-4 pb-20 md:px-8">
+        {importNotice && (
+          <div
+            role="status"
+            className="mb-4 flex items-center justify-between gap-3 border-l-2 border-[#168052] bg-[#EBF7F1] px-4 py-3 text-sm text-[#1D1D1F]"
+          >
+            <span>{importNotice}</span>
+            <button
+              type="button"
+              onClick={() => setImportNotice(null)}
+              aria-label="Đóng thông báo nhập hàng loạt"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         {deletedUndo && (
           <div
             role="status"
@@ -640,6 +773,13 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                         {index + 1}
                       </span>
 
+                      {isCardMissingSide(card) && (
+                        <span className="inline-flex items-center gap-1 bg-[#FDF1EB] px-2 py-0.5 text-[11px] font-bold text-[#A63608]">
+                          <AlertTriangle className="h-3 w-3" />
+                          <span>Thiếu mặt · Không đưa vào học</span>
+                        </span>
+                      )}
+
                       <div className="inline-flex items-center gap-1">
                         <button
                           type="button"
@@ -669,7 +809,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                         className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-black/12 px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
                       >
                         <ArrowLeftRight className="h-3.5 w-3.5" />
-                        <span>Đảo mặt</span>
+                        <span>Đổi nội dung hai mặt</span>
                       </button>
 
                       <button
@@ -881,12 +1021,13 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <span>Thêm thẻ mới</span>
           </button>
 
-          <Link
-            href="/flashcard-demo"
+          <button
+            type="button"
+            onClick={handleLeaveToLibrary}
             className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#F5F5F7] px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA] sm:w-auto"
           >
             Về Thư viện
-          </Link>
+          </button>
         </div>
       </main>
     </div>

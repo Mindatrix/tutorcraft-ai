@@ -64,6 +64,29 @@ export interface SaveDeckInput {
 
 export const DEFAULT_REFERENCE_TIME_MS = Date.parse('2026-12-03T12:00:00.000Z');
 
+/** Chỉ thẻ có đủ cả 2 mặt mới được đưa vào luồng học (Mục 5, 6). */
+export function isCardReadyForStudy(
+  card: Pick<Word, 'english' | 'vietnamese'>,
+): boolean {
+  return card.english.trim().length > 0 && card.vietnamese.trim().length > 0;
+}
+
+/** Thẻ mới điền một mặt (giữ lại, đánh dấu "thiếu mặt", không đưa vào học). */
+export function isCardMissingSide(
+  card: Pick<Word, 'english' | 'vietnamese'>,
+): boolean {
+  const hasFront = card.english.trim().length > 0;
+  const hasBack = card.vietnamese.trim().length > 0;
+  return hasFront !== hasBack;
+}
+
+/** Thẻ trống hoàn toàn (bỏ đi khi rời màn soạn). */
+export function isCardCompletelyEmpty(
+  card: Pick<Word, 'english' | 'vietnamese'>,
+): boolean {
+  return card.english.trim().length === 0 && card.vietnamese.trim().length === 0;
+}
+
 export interface FlashcardRepository {
   listFolders(): DeckFolder[];
   createFolder(input: CreateFolderInput): DeckFolder;
