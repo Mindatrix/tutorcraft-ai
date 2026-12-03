@@ -33,7 +33,6 @@ import {
   type TeamRace,
   levelLabel,
   stageForProgress,
-  portalRail,
   type SubtitleLine,
 } from '../engine';
 import { dropResult, load, queueResult, remove, save, studentKey } from '../client/storage';
@@ -42,28 +41,13 @@ import { holdDuck, initAudio, setMoodSignals, setMusicEnabled, setSfxEnabled, se
 import { ApiError, sessionApi, type ActResponse, type FinalizeResponse, type SessionView } from '../client/sessionApi';
 import AnswerPanel, { type AnswerPayload } from './AnswerPanel';
 import BattleCanvas from './BattleCanvas';
-import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import RaceTrack from './RaceTrack';
 import Scenery from './scenery/Scenery';
-import ModeStage, { StageFrame } from './modes/ModeStage';
-import type { LiveSpeech } from './modes/types';
-import { useTentQuest } from '../client/useTentQuest';
+import ModeStage from './modes/ModeStage';
 import { useMatchLive } from '../client/useMatchLive';
-import { readTier, saveTier, type RenderTier } from './modes/gfxTier';
+import { readTier } from './modes/gfxTier';
 import SubtitleBar from './modes/SubtitleBar';
-import ArenaHUD, { raceStanding } from './hud/ArenaHUD';
-import { SteerPad } from './hud/GameHUD';
-import { CoordBar, Minimap } from './hud/MapHud';
-import { drawKayakMap, kayakCoord, type KayakLive } from './hud/kayakMap';
-import { RageButton, useKayakRage } from './hud/KayakRage';
-import PortalCardRail from './hud/PortalCardRail';
-import multiverseRooms from '../../content/multiverse_rooms.json';
-import { BRIGHTNESS_FILTER, useHudSettings } from '../client/hudSettings';
-
-// Three.js is heavy: load it only when a Boat Race actually starts.
-const KayakRush = dynamic(() => import('./modes/KayakRush'), { ssr: false });
-const PortalIntro = dynamic(() => import('./PortalIntro'), { ssr: false });
 import { useContentGuard, useWindowFocused, Watermark } from './ContentGuard';
 
 /** Wall clock for event handlers (kept out of render). */
@@ -121,19 +105,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const gamified = config.mode === 'gamified';
   const scenario = SCENARIOS[config.scenario];
   const isRace = config.scenario === 'boat_race';
-  // 3D game world (visual only; null = classic 2D canvas for battles saved before worlds existed).
+  // Game world (visual only; null = classic 2D canvas for battles saved before worlds existed).
   const world = resolveGameMode(config);
   const plan = useMemo(() => botPlan(raceSeed(battle.id, variant, config.level), battle.totalQuestions, config.level), [battle.id, variant, config.level, battle.totalQuestions]);
-  // Renderer ladder: Three.js scene → 2D lanes.
-  // Renderer ladder (C1.3): Three.js high → low → 2D lanes, remembered per browser session.
-  const [renderTier, setRenderTier] = useState<RenderTier>(readTier);
-  const renderer: 'three' | '2d' = renderTier === '2d' ? '2d' : 'three';
-  const no3d = useCallback(() => {
-    saveTier('2d');
-    setRenderTier('2d');
-  }, []);
-  const lower3d = useCallback(() => saveTier('low'), []);
-  const scene3d = renderer !== '2d';
+  // Effects tier picked in Settings (session): weak devices get the light sound ambience.
+  const [renderTier] = useState(readTier);
   const [limits, setLimits] = useState<number[]>([]); // per-question time limits seen so far (drives the bot's pace)
 
   const [phase, setPhase] = useState<'lobby' | 'playing' | 'result'>('lobby');
@@ -388,9 +364,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     play(ev.kind === 'blocked' || ev.kind === 'buff' ? 'skill' : ev.kind === 'ultimate' ? 'critical' : ev.kind === 'miss' ? 'wrong' : ev.kind);
   }, [display?.event]);
 
-  const [portal, setPortal] = useState(false);
-  const portalDone = useRef<(() => void) | null>(null);
-
   const start = async () => {
     initSfx(muted);
     initAudio();
@@ -398,11 +371,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     setStarting(true);
     setNetError(null);
     try {
-      // Portal intro first, so the server-side question timer starts after it.
-      if (gamified) {
-        await new Promise<void>((resolve) => { portalDone.current = resolve; setPortal(true); });
-        setPortal(false);
-      }
       const res = await sessionApi.start({ battleId: battle.id, variant, nickname: playerName, avatar, studentKey: sid });
       save(tokenKey, res.token);
       setToken(res.token);
@@ -477,22 +445,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     return () => clearInterval(id);
   }, [phase]);
   const questionOpen = phase === 'playing' && !!question && !feedback;
-  // In-game HUD (WP10, Kayak first): steering through a ref (dragging must not re-render the arena).
-  const steer = useRef(0);
   const router = useRouter();
   // Demo (U6): /student is the demo entry itself, so leaving goes back to its picker.
   const leave = () => (autostart?.onLeave ? autostart.onLeave() : router.push('/student'));
-  // Minimap / coordinate bar read the race through a ref (10 fps map, per-frame compass).
-  const kayakLive = useRef<KayakLive>({ player: 0, bot: 0, steer: 0, botName: '' });
-  const hud = useHudSettings();
-  const kayakHud = isRace && renderer === 'three' && phase === 'playing';
-  // U5: rage boost (fills while racing, starts only between questions; look only, result unchanged).
-  const rage = useKayakRage(kayakHud && !halted, questionOpen);
-  // 03/11 live match: Phonetic Stones of Summer Camp / River Fishing talk to the server, and a class
-  // session follows its tent's Quest Board on the match channel.
-  const phoneticWorld = world === 'summer_camp' || world === 'river_fishing' || world === 'river_survival';
   const classSession = view?.slot !== undefined;
-  const tentQuest = useTentQuest(token, world === 'summer_camp' && classSession);
   // River Survival class match: the signed match channel (players, nets, windows, events, actions).
   const survivalLive = useMatchLive(token, world === 'river_survival' && classSession);
   // A "Né lưới" / "Cướp lưới" window just opened for me: fetch the question the server now serves.
@@ -502,21 +458,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     if (!token || urgentKey === ':') return;
     sessionApi.current(token).then((r) => applyView(r.view), () => undefined);
   }, [token, urgentKey, applyView]);
-  const liveSpeech = useMemo<LiveSpeech | undefined>(
-    () =>
-      token && phoneticWorld
-        ? { load: () => sessionApi.speechTargets(token), attempt: (req) => sessionApi.speechAttempt(token, req), tentQuest, lockDuringQuestion: classSession }
-        : undefined,
-    [token, phoneticWorld, tentQuest, classSession],
-  );
-  const raceNow = race ? { player: race.playerPos, bot: race.botPos } : null;
-  const botLabel = `Bot ${levelLabel(config.level)}`;
-  useEffect(() => {
-    if (raceNow) kayakLive.current = { ...kayakLive.current, player: raceNow.player, bot: raceNow.bot, botName: botLabel };
-  }, [raceNow?.player, raceNow?.bot, botLabel]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Boss worlds (WP10): the stage reports its renderer; on 3D the HUD carries the skills.
-  const [stageTier, setStageTier] = useState<RenderTier>('2d');
-  const bossHud3d = !isRace && gamified && phase === 'playing' && stageTier !== '2d';
   useEffect(() => (questionOpen ? holdDuck() : undefined), [questionOpen]);
   // U7: while playing, pulling down at the top of the page must not reload it (Chrome / Android).
   useEffect(() => {
@@ -551,7 +492,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           <div aria-hidden className="fixed inset-0 -z-10 bg-gradient-to-b from-slate-950/60 via-slate-950/75 to-slate-950/90" />
         </>
       )}
-      {portal && <PortalIntro onDone={() => portalDone.current?.()} />}
       {phase !== 'lobby' && <Watermark tutorName={battle.tutorName} classCode={battle.classCode} studentId={sid.slice(0, 8)} dark={gamified} />}
       {guardToast && (
         <div role="status" className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold flex items-center gap-2 shadow-xl">
@@ -590,7 +530,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         </div>
 
         {/* Demo (U6): opening the game, or the reason it did not open */}
-        {phase === 'lobby' && autostart && !portal && (
+        {phase === 'lobby' && autostart && (
           <div className={`border rounded-2xl p-6 text-center space-y-3 ${card}`}>
             {netError ? (
               <>
@@ -658,49 +598,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         )}
 
         {/* Battle scene — stays mounted into the result screen so the boss break + chest drop can play */}
-        {isRace && race && renderer === 'three' && phase !== 'lobby' && display && (
-          <StageFrame tone="#5eead4" className={kayakHud ? 'h-80 sm:h-[min(26rem,calc(100dvh-1rem))]' : undefined}>
-            <div className="absolute inset-0" style={hud.brightness === 3 ? undefined : { filter: `brightness(${BRIGHTNESS_FILTER[hud.brightness]})` }}>
-              <KayakRush playerPos={race.playerPos} botPos={race.botPos} heroName={playerName} botName={`Bot ${levelLabel(config.level)}`} event={display.event} finished={phase === 'result'} result={final?.race?.result ?? null} tier={renderTier === 'low' ? 'low' : 'high'} onLowQuality={lower3d} onUnavailable={no3d} steer={steer} hideRank={kayakHud} rage={rage.boost} />
-            </div>
-            {kayakHud && (
-              <ArenaHUD
-                game="kayak_rush"
-                status={race.playerPos >= race.botPos ? 'Đang dẫn' : 'Đang đuổi'}
-                standing={raceStanding(playerName, race.playerPos, `Bot ${levelLabel(config.level)}`, race.botPos)}
-                move={
-                  <SteerPad
-                    onSteer={(x) => {
-                      steer.current = x;
-                      kayakLive.current.steer = x;
-                    }}
-                  />
-                }
-                minimap={<Minimap draw={drawKayakMap} source={kayakLive} label="Bản đồ đường sông" size={96} tall={1.6} />}
-                coordBar={<CoordBar source={kayakLive} state={kayakCoord} />}
-                rage={<RageButton rage={rage} questionOpen={questionOpen} />}
-                playerName={playerName}
-                avatar={avatar}
-                levelText={levelLabel(config.level)}
-                mp={display.mp}
-                combo={display.combo}
-                correct={race.playerCorrect}
-                total={race.total}
-                canCast={!feedback && !pending && !halted}
-                onCast={(id) => void cast(id)}
-                quiet={questionOpen}
-                tier={renderTier}
-                onTier={(t) => {
-                  saveTier(t);
-                  setRenderTier(t);
-                }}
-                onLeave={leave}
-              />
-            )}
-          </StageFrame>
-        )}
         {isRace && race && phase !== 'lobby' && display && (
-          <RaceTrack compact={scene3d}
+          <RaceTrack
             heroAvatar={avatar}
             heroName={playerName}
             playerPos={race.playerPos}
@@ -740,40 +639,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             <ModeStage
               mode={world}
               fallback={canvas2d}
-              scene={{
-                boss,
-                heroName: playerName,
-                topic: battle.topic,
-                bossHp: display.bossHp,
-                bossMax: scaling.bossHp,
-                hp: display.hp,
-                hpMax: scaling.playerHp,
-                shield: display.shield,
-                event: display.event,
-                bossPhase: display.bossPhase,
-                enraged: display.enraged,
-                qIndex: question?.index ?? display.idx,
-                qTotal: view?.totalQuestions ?? battle.totalQuestions,
-                results: display.answers.map((a) => (a.damage ?? 0) > 0),
-                combo: display.combo,
-                finished: phase === 'result',
-                outcome: display.outcome,
-                question: question ? { type: question.type, topic: question.topic, options: question.options, hub: question.hub } : null,
-                removed: display.removed,
-                // Answering from inside the scene goes through the same server call as the answer buttons.
-                onPickOption: phase === 'playing' && question?.type === 'mcq' && !feedback && !pending ? (i) => void submit({ chosenIdx: i }) : undefined,
-                onFocusQuestion: () => document.getElementById('tc-question')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
-                speech: liveSpeech,
-                match: survivalLive,
-                scenarioKey: config.scenarioKey,
-                layoutSeedKey: battle.id,
-                level: config.level,
-              }}
-              onTier={setStageTier}
               hud={
                 phase === 'playing'
                   ? {
-                      rail: world === 'multiverse_portal' ? <PortalCardRail cards={portalRail(multiverseRooms, config.scenarioKey, stage)} /> : undefined,
                       standingLabel: 'Tiến độ',
                       standing: [
                         { name: 'Câu đã trả lời', value: `${display.answers.length}/${view?.totalQuestions ?? battle.totalQuestions}`, me: true },
@@ -869,7 +737,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               </div>
             )}
 
-            {gamified && !kayakHud && !bossHud3d && (
+            {gamified && (
               <div className={`border rounded-2xl p-3 space-y-3 ${card}`}>
                 <div className="flex items-center gap-2 text-xs font-bold text-sky-400">
                   <Zap className="w-3.5 h-3.5" /> MP {display.mp} / {MAX_MP}

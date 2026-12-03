@@ -1,13 +1,12 @@
 'use client';
 
 import { canUseWebGL } from './gfx';
-import type { GfxTier } from './three/SceneRuntime';
 
-// Three-tier renderer ladder (plan C1.3): Three.js high → Three.js low → 2D canvas. The tier a
-// device ended on is remembered for the browser session, so a weak phone starts on the right one
-// next time instead of stuttering for a few seconds first.
+// Effects quality the player picked in Settings ("Tiêu chuẩn" = '2d', "Cao" = 'low', "Siêu cao" =
+// 'high'). Every game draws on the 2D stage; the tier only decides how heavy the effects around it
+// are (RainbowEdge shader, question-frame blur, sound). Remembered for the browser session.
 
-export type RenderTier = GfxTier | '2d';
+export type RenderTier = 'high' | 'low' | '2d';
 
 const KEY = 'tc:gfx-tier';
 const OLD_LITE_KEY = 'tc:gfx-lite';
