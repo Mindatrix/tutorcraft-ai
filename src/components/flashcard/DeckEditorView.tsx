@@ -1,0 +1,894 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  FileEdit,
+  GripVertical,
+  Lock,
+  Plus,
+  RotateCcw,
+  SlidersHorizontal,
+  Trash2,
+} from 'lucide-react';
+import {
+  createMockFlashcardRepository,
+  type EditableCardInput,
+  type FlashcardRepository,
+} from './repository';
+import type {
+  CefrLevel,
+  DeckFolder,
+  DeckStatus,
+  DeckVisibility,
+  PartOfSpeech,
+} from './types';
+
+const CEFR_LEVELS: CefrLevel[] = [
+  'Beginner',
+  'A1',
+  'A2',
+  'B1',
+  'B2',
+  'C1',
+  'C2',
+];
+
+const PART_OF_SPEECH_OPTIONS: Array<{ value: PartOfSpeech; label: string }> = [
+  { value: 'noun', label: 'Danh từ (n)' },
+  { value: 'verb', label: 'Động từ (v)' },
+  { value: 'adjective', label: 'Tính từ (adj)' },
+  { value: 'adverb', label: 'Trạng từ (adv)' },
+  { value: 'phrase', label: 'Cụm từ' },
+  { value: 'preposition', label: 'Giới từ (prep)' },
+  { value: 'conjunction', label: 'Liên từ (conj)' },
+  { value: 'other', label: 'Khác' },
+];
+
+interface EditorCard extends EditableCardInput {
+  localId: string;
+}
+
+interface DeletedUndo {
+  card: EditorCard;
+  index: number;
+}
+
+function formatClockVi(date: Date): string {
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  const ss = String(date.getSeconds()).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+export default function DeckEditorView({ deckId }: { deckId: string }) {
+  const repoRef = useRef<FlashcardRepository | null>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isLoadedRef = useRef(false);
+
+  const [notFound, setNotFound] = useState(false);
+  const [folders, setFolders] = useState<DeckFolder[]>([]);
+
+  // Metadata bộ thẻ
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [folderId, setFolderId] = useState<string | null>(null);
+  const [level, setLevel] = useState<CefrLevel>('A2');
+  const [visibility, setVisibility] = useState<DeckVisibility>('private');
+  const [status, setStatus] = useState<DeckStatus>('draft');
+
+  // Danh sách thẻ hai mặt
+  const [cards, setCards] = useState<EditorCard[]>([]);
+  const [expandedCardIds, setExpandedCardIds] = useState<Record<string, boolean>>({});
+  const [sidesSwappedLabel, setSidesSwappedLabel] = useState(false);
+
+  // Kéo thả đổi thứ tự
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  // Trạng thái tự lưu & hoàn tác xóa
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved'>('idle');
+  const [lastSavedAt, setLastSavedAt] = useState<string>('');
+  const [deletedUndo, setDeletedUndo] = useState<DeletedUndo | null>(null);
+
+  // Nạp dữ liệu từ lớp repository duy nhất khi mount
+  useEffect(() => {
+    const repo = createMockFlashcardRepository();
+    repoRef.current = repo;
+    setFolders(repo.listFolders());
+
+    const deck = repo.getDeckById(deckId);
+    if (!deck) {
+      setNotFound(true);
+      return;
+    }
+
+    const items = repo.getDeckWords(deckId);
+    setTitle(deck.title);
+    setDescription(deck.description);
+    setFolderId(deck.folderId);
+    setLevel(deck.level);
+    setVisibility(deck.visibility);
+    setStatus(deck.status);
+    setCards(
+      items.length > 0
+        ? items.map(({ deckWord, word }, idx) => ({
+            localId: deckWord.id || `card-init-${idx}`,
+            deckWordId: deckWord.id,
+            wordId: word.id,
+            english: word.english,
+            vietnamese: word.vietnamese,
+            partOfSpeech: word.partOfSpeech,
+            ipa: word.ipa,
+            exampleEn: word.exampleEn,
+            exampleVi: word.exampleVi,
+            level: word.level,
+            starred: deckWord.starred,
+          }))
+        : [
+            {
+              localId: 'card-empty-0',
+              english: '',
+              vietnamese: '',
+              partOfSpeech: 'noun',
+              ipa: '',
+              exampleEn: '',
+              exampleVi: '',
+              level: deck.level,
+              starred: false,
+            },
+          ],
+    );
+
+    isLoadedRef.current = true;
+    setSaveState('saved');
+    setLastSavedAt(formatClockVi(new Date()));
+  }, [deckId]);
+
+  const persistNow = useCallback(
+    (nextPayload: {
+      title: string;
+      description: string;
+      folderId: string | null;
+      level: CefrLevel;
+      visibility: DeckVisibility;
+      status: DeckStatus;
+      cards: EditorCard[];
+    }) => {
+      const repo = repoRef.current;
+      if (!repo) return;
+      repo.saveDeckWithWords({
+        deckId,
+        title: nextPayload.title,
+        description: nextPayload.description,
+        folderId: nextPayload.folderId,
+        level: nextPayload.level,
+        visibility: nextPayload.visibility,
+        status: nextPayload.status,
+        cards: nextPayload.cards.map((c) => ({
+          deckWordId: c.deckWordId,
+          wordId: c.wordId,
+          english: c.english,
+          vietnamese: c.vietnamese,
+          partOfSpeech: c.partOfSpeech,
+          ipa: c.ipa,
+          exampleEn: c.exampleEn,
+          exampleVi: c.exampleVi,
+          level: c.level,
+          starred: c.starred,
+        })),
+      });
+      setSaveState('saved');
+      setLastSavedAt(formatClockVi(new Date()));
+    },
+    [deckId],
+  );
+
+  // Tự lưu (debounce 600ms mỗi khi có thay đổi sau khi đã nạp xong)
+  useEffect(() => {
+    if (!isLoadedRef.current || notFound) return;
+    setSaveState('saving');
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      persistNow({
+        title,
+        description,
+        folderId,
+        level,
+        visibility,
+        status,
+        cards,
+      });
+    }, 600);
+
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, [
+    title,
+    description,
+    folderId,
+    level,
+    visibility,
+    status,
+    cards,
+    notFound,
+    persistNow,
+  ]);
+
+  const updateCard = (localId: string, patch: Partial<EditorCard>) => {
+    setCards((prev) =>
+      prev.map((c) => (c.localId === localId ? { ...c, ...patch } : c)),
+    );
+  };
+
+  const addCard = () => {
+    const newId = `card-${Date.now()}`;
+    setCards((prev) => [
+      ...prev,
+      {
+        localId: newId,
+        english: '',
+        vietnamese: '',
+        partOfSpeech: 'noun',
+        ipa: '',
+        exampleEn: '',
+        exampleVi: '',
+        level,
+        starred: false,
+      },
+    ]);
+  };
+
+  const deleteCard = (index: number) => {
+    setCards((prev) => {
+      const target = prev[index];
+      if (!target) return prev;
+      setDeletedUndo({ card: target, index });
+      return prev.filter((_, i) => i !== index);
+    });
+  };
+
+  const undoDelete = () => {
+    if (!deletedUndo) return;
+    setCards((prev) => {
+      const next = [...prev];
+      const insertAt = Math.min(deletedUndo.index, next.length);
+      next.splice(insertAt, 0, deletedUndo.card);
+      return next;
+    });
+    setDeletedUndo(null);
+  };
+
+  const swapSingleCard = (localId: string) => {
+    setCards((prev) =>
+      prev.map((c) =>
+        c.localId === localId
+          ? { ...c, english: c.vietnamese, vietnamese: c.english }
+          : c,
+      ),
+    );
+  };
+
+  const swapAllCards = () => {
+    setSidesSwappedLabel((v) => !v);
+    setCards((prev) =>
+      prev.map((c) => ({
+        ...c,
+        english: c.vietnamese,
+        vietnamese: c.english,
+      })),
+    );
+  };
+
+  const moveCard = (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex === toIndex ||
+      toIndex < 0 ||
+      toIndex >= cards.length ||
+      fromIndex < 0
+    ) {
+      return;
+    }
+    setCards((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      if (!moved) return prev;
+      next.splice(toIndex, 0, moved);
+      return next;
+    });
+  };
+
+  const handleToggleStatus = () => {
+    const nextStatus: DeckStatus = status === 'draft' ? 'published' : 'draft';
+    setStatus(nextStatus);
+  };
+
+  const toggleExpand = (localId: string) => {
+    setExpandedCardIds((prev) => ({ ...prev, [localId]: !prev[localId] }));
+  };
+
+  if (notFound) {
+    return (
+      <div className="min-h-screen bg-white px-4 py-16 text-center text-[#1D1D1F]">
+        <h1 className="text-2xl font-bold tracking-tight">
+          Không tìm thấy bộ thẻ này
+        </h1>
+        <p className="mt-2 text-sm text-[#515154]">
+          Bộ thẻ có thể đã bị xóa hoặc mã đường dẫn không hợp lệ.
+        </p>
+        <Link
+          href="/flashcard-demo"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Quay lại Thư viện</span>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
+      {/* Sticky Translucent Apple Header */}
+      <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-2 px-4 md:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link
+              href="/flashcard-demo"
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0071E3] hover:underline"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>Thư viện</span>
+            </Link>
+            <span className="hidden text-black/20 sm:inline">/</span>
+            <span className="hidden truncate text-sm font-semibold text-[#1D1D1F] sm:inline">
+              {title || 'Bộ thẻ chưa đặt tên'}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            {/* Trạng thái tự lưu */}
+            <span
+              aria-live="polite"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#515154]"
+            >
+              {saveState === 'saving' ? (
+                <>
+                  <span className="h-2 w-2 rounded-full bg-[#0071E3]" />
+                  <span>Đang tự lưu...</span>
+                </>
+              ) : (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#168052]" />
+                  <span className="hidden sm:inline">
+                    {lastSavedAt ? `Đã tự lưu ${lastSavedAt}` : 'Tự lưu bật'}
+                  </span>
+                  <span className="sm:hidden">Đã lưu</span>
+                </>
+              )}
+            </span>
+
+            <button
+              type="button"
+              onClick={handleToggleStatus}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-transform duration-150 active:scale-95 sm:text-sm ${
+                status === 'draft'
+                  ? 'bg-[#0071E3] text-white hover:bg-[#0076DF] active:bg-[#005BB5]'
+                  : 'border border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+              }`}
+            >
+              {status === 'draft' ? 'Hoàn tất bộ thẻ' : 'Chuyển về nháp'}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Full-Bleed Alabaster Deck Metadata Band */}
+      <section className="border-b border-black/10 bg-[#F5F5F7]">
+        <div className="mx-auto max-w-[1200px] px-4 py-6 md:px-8 md:py-8">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+              Mục 2 · Soạn bộ thẻ hai mặt
+            </span>
+            {status === 'draft' && (
+              <span className="inline-flex items-center gap-1 bg-[#FDF1EB] px-2 py-0.5 text-[11px] font-bold text-[#A63608]">
+                <FileEdit className="h-3 w-3" />
+                Bản nháp
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#515154]">
+              <Lock className="h-3.5 w-3.5 text-[#6E6E73]" />
+              {visibility === 'private'
+                ? 'Riêng tư (mặc định)'
+                : visibility === 'class'
+                  ? 'Chia sẻ trong lớp'
+                  : 'Công khai'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+            <div className="md:col-span-7">
+              <label
+                htmlFor="editor-deck-title"
+                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+              >
+                Tên bộ thẻ
+              </label>
+              <input
+                id="editor-deck-title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Nhập tên bộ thẻ..."
+                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-xl font-bold tracking-tight text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none md:text-2xl"
+              />
+            </div>
+
+            <div className="md:col-span-5">
+              <label
+                htmlFor="editor-deck-desc"
+                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+              >
+                Mô tả ngắn
+              </label>
+              <input
+                id="editor-deck-desc"
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Ghi chú chủ đề, lớp học..."
+                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none"
+              />
+            </div>
+
+            <div className="md:col-span-4">
+              <label
+                htmlFor="editor-deck-folder"
+                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+              >
+                Thư mục
+              </label>
+              <select
+                id="editor-deck-folder"
+                value={folderId ?? ''}
+                onChange={(e) => setFolderId(e.target.value || null)}
+                className="min-h-[42px] w-full border-b border-black/20 bg-transparent text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+              >
+                <option value="">Chưa xếp thư mục</option>
+                {folders.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="md:col-span-4">
+              <label
+                htmlFor="editor-deck-level"
+                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+              >
+                Trình độ
+              </label>
+              <select
+                id="editor-deck-level"
+                value={level}
+                onChange={(e) => setLevel(e.target.value as CefrLevel)}
+                className="min-h-[42px] w-full border-b border-black/20 bg-transparent text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+              >
+                {CEFR_LEVELS.map((lv) => (
+                  <option key={lv} value={lv}>
+                    {lv}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="md:col-span-4">
+              <label
+                htmlFor="editor-deck-visibility"
+                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+              >
+                Quyền xem
+              </label>
+              <select
+                id="editor-deck-visibility"
+                value={visibility}
+                onChange={(e) =>
+                  setVisibility(e.target.value as DeckVisibility)
+                }
+                className="min-h-[42px] w-full border-b border-black/20 bg-transparent text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+              >
+                <option value="private">Riêng tư (chỉ mình tôi)</option>
+                <option value="class">Trong lớp học</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Editor Toolbar */}
+      <div className="border-b border-black/10 bg-white">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 md:px-8">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="font-bold text-[#1D1D1F]">
+              {cards.length} thẻ hai mặt
+            </span>
+            <span className="hidden text-xs text-[#6E6E73] sm:inline">
+              Kéo biểu tượng tay cầm hoặc bấm mũi tên để đổi thứ tự
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={swapAllCards}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-black/15 px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
+            >
+              <ArrowLeftRight className="h-4 w-4" />
+              <span>Đảo mặt cả bộ</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={addCard}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-xs font-semibold text-white hover:bg-[#0076DF] active:scale-95 sm:text-sm"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Thêm thẻ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Two-Sided Cards List */}
+      <main className="mx-auto max-w-[1200px] px-4 py-4 pb-20 md:px-8">
+        {deletedUndo && (
+          <div
+            role="status"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 border-l-2 border-[#D9531E] bg-[#FDF1EB] px-4 py-3 text-sm text-[#1D1D1F]"
+          >
+            <span>
+              Đã xóa thẻ{' '}
+              <strong>
+                {deletedUndo.card.english || '(chưa nhập nội dung)'}
+              </strong>
+              .
+            </span>
+            <button
+              type="button"
+              onClick={undoDelete}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-xs font-semibold text-white hover:bg-black"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Hoàn tác</span>
+            </button>
+          </div>
+        )}
+
+        {cards.length === 0 ? (
+          <div className="border-b border-black/10 py-14 text-center">
+            <p className="text-base font-semibold text-[#1D1D1F]">
+              Bộ thẻ chưa có thẻ nào.
+            </p>
+            <p className="mt-1 text-sm text-[#6E6E73]">
+              Bấm nút bên dưới để thêm thẻ hai mặt đầu tiên.
+            </p>
+            <button
+              type="button"
+              onClick={addCard}
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Thêm thẻ đầu tiên</span>
+            </button>
+          </div>
+        ) : (
+          <ol className="divide-y divide-black/12 border-b border-black/12">
+            {cards.map((card, index) => {
+              const isExpanded = Boolean(expandedCardIds[card.localId]);
+              const isDragging = dragIndex === index;
+              const isDropTarget =
+                dragOverIndex === index && dragIndex !== null && dragIndex !== index;
+
+              return (
+                <li
+                  key={card.localId}
+                  draggable
+                  onDragStart={(e) => {
+                    setDragIndex(index);
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', String(index));
+                  }}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (dragOverIndex !== index) setDragOverIndex(index);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragIndex !== null && dragIndex !== index) {
+                      moveCard(dragIndex, index);
+                    }
+                    setDragIndex(null);
+                    setDragOverIndex(null);
+                  }}
+                  onDragEnd={() => {
+                    setDragIndex(null);
+                    setDragOverIndex(null);
+                  }}
+                  className={`py-5 transition-colors ${
+                    isDragging ? 'bg-[#F5F5F7] opacity-60' : 'bg-white'
+                  } ${isDropTarget ? 'border-t-2 border-t-[#0071E3]' : ''}`}
+                >
+                  {/* Card Row Top Controls */}
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        title="Kéo để đổi thứ tự"
+                        className="inline-flex h-9 w-8 cursor-grab items-center justify-center text-[#6E6E73] active:cursor-grabbing"
+                      >
+                        <GripVertical className="h-4 w-4" />
+                      </span>
+                      <span className="inline-flex h-7 min-w-[28px] items-center justify-center bg-[#F5F5F7] px-2 text-xs font-bold text-[#1D1D1F]">
+                        {index + 1}
+                      </span>
+
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={index === 0}
+                          onClick={() => moveCard(index, index - 1)}
+                          aria-label={`Đưa thẻ ${index + 1} lên trên`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-[#515154] hover:border-black/30 disabled:opacity-35"
+                        >
+                          <ChevronUp className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={index === cards.length - 1}
+                          onClick={() => moveCard(index, index + 1)}
+                          aria-label={`Đưa thẻ ${index + 1} xuống dưới`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/10 text-[#515154] hover:border-black/30 disabled:opacity-35"
+                        >
+                          <ChevronDown className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => swapSingleCard(card.localId)}
+                        className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-black/12 px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                      >
+                        <ArrowLeftRight className="h-3.5 w-3.5" />
+                        <span>Đảo mặt</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(card.localId)}
+                        aria-expanded={isExpanded}
+                        className={`inline-flex min-h-[38px] items-center gap-1 rounded-full border px-3 text-xs font-semibold ${
+                          isExpanded
+                            ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
+                            : 'border-black/12 text-[#515154] hover:border-black/30'
+                        }`}
+                      >
+                        <SlidersHorizontal className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">IPA &amp; Ví dụ</span>
+                        <span className="sm:hidden">Chi tiết</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => deleteCard(index)}
+                        aria-label={`Xóa thẻ ${index + 1}`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/12 text-[#515154] hover:border-[#D9531E] hover:text-[#D9531E]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Two-Sided Face Inputs */}
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-8">
+                    <div>
+                      <label
+                        htmlFor={`front-${card.localId}`}
+                        className="mb-1 block text-[11px] font-bold uppercase tracking-[0.06em] text-[#6E6E73]"
+                      >
+                        {sidesSwappedLabel
+                          ? 'Mặt trước (đã đảo)'
+                          : 'Mặt trước · Tiếng Anh'}
+                      </label>
+                      <input
+                        id={`front-${card.localId}`}
+                        type="text"
+                        value={card.english}
+                        onChange={(e) =>
+                          updateCard(card.localId, { english: e.target.value })
+                        }
+                        placeholder="Ví dụ: breeze"
+                        className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="md:border-l md:border-black/10 md:pl-8">
+                      <label
+                        htmlFor={`back-${card.localId}`}
+                        className="mb-1 block text-[11px] font-bold uppercase tracking-[0.06em] text-[#6E6E73]"
+                      >
+                        {sidesSwappedLabel
+                          ? 'Mặt sau (đã đảo)'
+                          : 'Mặt sau · Nghĩa tiếng Việt'}
+                      </label>
+                      <input
+                        id={`back-${card.localId}`}
+                        type="text"
+                        value={card.vietnamese}
+                        onChange={(e) =>
+                          updateCard(card.localId, {
+                            vietnamese: e.target.value,
+                          })
+                        }
+                        placeholder="Ví dụ: làn gió nhẹ"
+                        className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Expandable Linguistic Fields (IPA, Part of speech, Level, Examples) */}
+                  {isExpanded && (
+                    <div className="mt-4 grid grid-cols-1 gap-4 bg-[#F5F5F7] p-4 md:grid-cols-12">
+                      <div className="md:col-span-4">
+                        <label
+                          htmlFor={`ipa-${card.localId}`}
+                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                        >
+                          Phiên âm IPA
+                        </label>
+                        <input
+                          id={`ipa-${card.localId}`}
+                          type="text"
+                          value={card.ipa}
+                          onChange={(e) =>
+                            updateCard(card.localId, { ipa: e.target.value })
+                          }
+                          placeholder="/briːz/"
+                          style={{
+                            fontFamily:
+                              "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
+                          }}
+                          className="min-h-[42px] w-full border-b border-black/20 bg-transparent text-sm text-[#0071E3] focus:border-[#0071E3] focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="md:col-span-4">
+                        <label
+                          htmlFor={`pos-${card.localId}`}
+                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                        >
+                          Loại từ
+                        </label>
+                        <select
+                          id={`pos-${card.localId}`}
+                          value={card.partOfSpeech}
+                          onChange={(e) =>
+                            updateCard(card.localId, {
+                              partOfSpeech: e.target.value as PartOfSpeech,
+                            })
+                          }
+                          className="min-h-[42px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                        >
+                          {PART_OF_SPEECH_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="md:col-span-4">
+                        <label
+                          htmlFor={`lv-${card.localId}`}
+                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                        >
+                          Cấp độ từ
+                        </label>
+                        <select
+                          id={`lv-${card.localId}`}
+                          value={card.level}
+                          onChange={(e) =>
+                            updateCard(card.localId, {
+                              level: e.target.value as CefrLevel,
+                            })
+                          }
+                          className="min-h-[42px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                        >
+                          {CEFR_LEVELS.map((lv) => (
+                            <option key={lv} value={lv}>
+                              {lv}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="md:col-span-6">
+                        <label
+                          htmlFor={`ex-en-${card.localId}`}
+                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                        >
+                          Câu ví dụ (Tiếng Anh)
+                        </label>
+                        <input
+                          id={`ex-en-${card.localId}`}
+                          type="text"
+                          value={card.exampleEn}
+                          onChange={(e) =>
+                            updateCard(card.localId, {
+                              exampleEn: e.target.value,
+                            })
+                          }
+                          placeholder="A cool breeze blew across the park."
+                          className="min-h-[42px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="md:col-span-6">
+                        <label
+                          htmlFor={`ex-vi-${card.localId}`}
+                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                        >
+                          Dịch câu ví dụ (Tiếng Việt)
+                        </label>
+                        <input
+                          id={`ex-vi-${card.localId}`}
+                          type="text"
+                          value={card.exampleVi}
+                          onChange={(e) =>
+                            updateCard(card.localId, {
+                              exampleVi: e.target.value,
+                            })
+                          }
+                          placeholder="Một làn gió mát thổi qua công viên."
+                          className="min-h-[42px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
+        {/* Bottom Add Card Action */}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={addCard}
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#0071E3] px-6 text-sm font-semibold text-[#0071E3] transition-colors hover:bg-[#0071E3] hover:text-white sm:w-auto"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Thêm thẻ mới</span>
+          </button>
+
+          <Link
+            href="/flashcard-demo"
+            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#F5F5F7] px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA] sm:w-auto"
+          >
+            Về Thư viện
+          </Link>
+        </div>
+      </main>
+    </div>
+  );
+}

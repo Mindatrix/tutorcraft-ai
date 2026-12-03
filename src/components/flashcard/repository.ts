@@ -38,6 +38,30 @@ export interface CreateDraftDeckInput {
  * Sau khi Nhánh 1 có Supabase database, chỉ cần thay implementation
  * của interface này mà không phải sửa UI.
  */
+export interface EditableCardInput {
+  deckWordId?: string;
+  wordId?: string;
+  english: string;
+  vietnamese: string;
+  partOfSpeech: Word['partOfSpeech'];
+  ipa: string;
+  exampleEn: string;
+  exampleVi: string;
+  level: CefrLevel;
+  starred?: boolean;
+}
+
+export interface SaveDeckInput {
+  deckId: string;
+  title: string;
+  description: string;
+  folderId: string | null;
+  level: CefrLevel;
+  visibility: Deck['visibility'];
+  status: Deck['status'];
+  cards: EditableCardInput[];
+}
+
 export const DEFAULT_REFERENCE_TIME_MS = Date.parse('2026-12-03T12:00:00.000Z');
 
 export interface FlashcardRepository {
@@ -45,7 +69,11 @@ export interface FlashcardRepository {
   createFolder(input: CreateFolderInput): DeckFolder;
   listDeckSummaries(query: LibraryQuery, nowMs?: number): DeckSummary[];
   getLibraryStats(nowMs?: number): LibraryStats;
+  getDeckById(deckId: string): Deck | null;
   createDraftDeck(input: CreateDraftDeckInput): Deck;
+  saveDeckWithWords(
+    input: SaveDeckInput,
+  ): { deck: Deck; items: Array<{ deckWord: DeckWord; word: Word }> } | null;
   duplicateDeck(deckId: string): Deck | null;
   deleteDeck(deckId: string): boolean;
   getDeckWords(deckId: string): Array<{ deckWord: DeckWord; word: Word }>;
@@ -238,6 +266,11 @@ export function createMockFlashcardRepository(): FlashcardRepository {
       };
     },
 
+    getDeckById(deckId) {
+      const found = state.decks.find((d) => d.id === deckId);
+      return found ? { ...found } : null;
+    },
+
     createDraftDeck(input) {
       const now = new Date().toISOString();
       const deck: Deck = {
@@ -258,6 +291,81 @@ export function createMockFlashcardRepository(): FlashcardRepository {
       state = { ...state, decks: [deck, ...state.decks] };
       persist();
       return deck;
+    },
+
+    saveDeckWithWords(input) {
+      const existingDeck = state.decks.find((d) => d.id === input.deckId);
+      if (!existingDeck) return null;
+
+      const now = new Date().toISOString();
+      const updatedDeck: Deck = {
+        ...existingDeck,
+        title: input.title.trim() || 'Bộ thẻ chưa đặt tên',
+        description: input.description.trim(),
+        folderId: input.folderId,
+        level: input.level,
+        visibility: input.visibility,
+        status: input.status,
+        updatedAt: now,
+      };
+
+      const wordsMap = new Map(state.words.map((w) => [w.id, { ...w }]));
+      const nextDeckWordsForDeck: DeckWord[] = [];
+
+      input.cards.forEach((card, index) => {
+        const wordId =
+          card.wordId && wordsMap.has(card.wordId)
+            ? card.wordId
+            : `w-${Date.now()}-${index}`;
+
+        const prevWord = wordsMap.get(wordId);
+        const savedWord: Word = {
+          id: wordId,
+          english: card.english,
+          vietnamese: card.vietnamese,
+          partOfSpeech: card.partOfSpeech,
+          ipa: card.ipa,
+          audioUrl: prevWord?.audioUrl ?? null,
+          exampleEn: card.exampleEn,
+          exampleVi: card.exampleVi,
+          level: card.level,
+          image: prevWord?.image ?? null,
+          createdAt: prevWord?.createdAt ?? now,
+          updatedAt: now,
+        };
+        wordsMap.set(wordId, savedWord);
+
+        nextDeckWordsForDeck.push({
+          id: card.deckWordId || `dw-${Date.now()}-${index}`,
+          deckId: input.deckId,
+          wordId,
+          position: index,
+          starred: Boolean(card.starred),
+          createdAt: now,
+        });
+      });
+
+      const otherDeckWords = state.deckWords.filter(
+        (dw) => dw.deckId !== input.deckId,
+      );
+
+      state = {
+        ...state,
+        decks: state.decks.map((d) =>
+          d.id === input.deckId ? updatedDeck : d,
+        ),
+        words: Array.from(wordsMap.values()),
+        deckWords: [...otherDeckWords, ...nextDeckWordsForDeck],
+      };
+      persist();
+
+      return {
+        deck: updatedDeck,
+        items: nextDeckWordsForDeck.map((deckWord) => ({
+          deckWord,
+          word: wordsMap.get(deckWord.wordId)!,
+        })),
+      };
     },
 
     duplicateDeck(deckId) {

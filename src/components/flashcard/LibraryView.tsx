@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpDown,
@@ -11,6 +13,7 @@ import {
   FolderPlus,
   Layers,
   Lock,
+  Pencil,
   Plus,
   Search,
   Trash2,
@@ -23,7 +26,7 @@ import {
 } from './repository';
 import type { CefrLevel, DeckFolder, DeckSummary, LibrarySortBy } from './types';
 
-const CEFR_LEVELS: CefrLevel[] = ['Pre-A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const CEFR_LEVELS: CefrLevel[] = ['Beginner', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 function formatUpdatedVi(iso: string): string {
   const date = new Date(iso);
@@ -34,6 +37,7 @@ function formatUpdatedVi(iso: string): string {
 }
 
 export default function LibraryView() {
+  const router = useRouter();
   const repoRef = useRef<FlashcardRepository | null>(null);
   const [version, setVersion] = useState(0);
   const [hydrated, setHydrated] = useState(false);
@@ -128,11 +132,8 @@ export default function LibraryView() {
     setNewDeckTitle('');
     setNewDeckDesc('');
     setShowCreateDeck(false);
-    setFolderFilter('drafts');
     setVersion((v) => v + 1);
-    setNotice(
-      `Đã tạo bản nháp "${created.title}" ở chế độ Riêng tư. Mục 2 (Soạn bộ thẻ) sẽ mở tiếp sau khi bạn duyệt Mục 1.`,
-    );
+    router.push(`/flashcard-demo/edit/${created.id}`);
   };
 
   const handleCreateFolder = (e: React.FormEvent) => {
@@ -736,17 +737,32 @@ export default function LibraryView() {
 
                         {/* Right: Actions */}
                         <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:pt-1">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenDeck(summary)}
-                            className={`inline-flex min-h-[44px] items-center justify-center rounded-full px-5 text-sm font-semibold transition-transform duration-150 active:scale-95 ${
-                              isDraft
-                                ? 'border border-[#0071E3] text-[#0071E3] hover:bg-[#0071E3] hover:text-white'
-                                : 'bg-[#0071E3] text-white hover:bg-[#0076DF] active:bg-[#005BB5]'
-                            }`}
-                          >
-                            {isDraft ? 'Tiếp tục soạn' : 'Mở bộ thẻ'}
-                          </button>
+                          {isDraft ? (
+                            <Link
+                              href={`/flashcard-demo/edit/${deck.id}`}
+                              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#0071E3] px-5 text-sm font-semibold text-[#0071E3] transition-transform duration-150 hover:bg-[#0071E3] hover:text-white active:scale-95"
+                            >
+                              Tiếp tục soạn
+                            </Link>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenDeck(summary)}
+                                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-95 active:bg-[#005BB5]"
+                              >
+                                Mở bộ thẻ
+                              </button>
+                              <Link
+                                href={`/flashcard-demo/edit/${deck.id}`}
+                                aria-label={`Soạn bộ thẻ ${deck.title}`}
+                                title="Soạn bộ thẻ"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Link>
+                            </>
+                          )}
 
                           <button
                             type="button"
