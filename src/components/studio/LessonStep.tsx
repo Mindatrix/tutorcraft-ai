@@ -32,6 +32,7 @@ import {
 import { field, label, type StudioDraft, type StudioSettings } from './types';
 import { authFetch } from '../../client/supabaseBrowser';
 import WorldPicker from './WorldPicker';
+import { playableGame } from '../../config/gameFlags';
 import ScenarioPicker from './ScenarioPicker';
 import { canInflateInBrowser, inflateRawBrowser } from '../../client/inflate';
 
@@ -97,11 +98,12 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   teamSize: 4,
   questionTypes: ['mcq'],
   questionCount: 0,
-  gameMode: DEFAULT_BOSS_MODE,
+  gameMode: playableGame(DEFAULT_BOSS_MODE),
 };
 
 export default function LessonStep({ initial, onGenerated }: { initial: StudioSettings; onGenerated: (d: StudioDraft) => void }) {
-  const [s, setS] = useState<StudioSettings>(initial);
+  // A draft saved with a game that is now hidden falls back to the classic Boss battle.
+  const [s, setS] = useState<StudioSettings>(() => ({ ...initial, gameMode: playableGame(initial.gameMode) }));
   const [doc, setDoc] = useState<UploadedDoc | null>(null);
   const [lessonText, setLessonText] = useState('');
   const [loading, setLoading] = useState(false);

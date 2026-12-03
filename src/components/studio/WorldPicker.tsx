@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import type { ReactNode } from 'react';
-import { GAME_MODES, modesForScenario, type GameMode, type ScenarioId } from '../../engine';
+import { GAME_MODES, type GameMode, type ScenarioId } from '../../engine';
+import { gamesOnFor } from '../../config/gameFlags';
 import { BEVEL_CLIP } from '../modes/gfx';
 
 const TONES = ['#fcd34d', '#fb7185', '#c4b5fd', '#6ee7b7', '#7dd3fc'];
@@ -32,15 +33,15 @@ function Tile({ active, onClick, tone, title, sub, badge, children }: { active: 
   );
 }
 
-/** Studio: pick the 3D game world. Purely visual — grading and Boss HP stay on the server. */
+/** Studio: pick the game (only games switched on in config/gameFlags). Purely visual — grading and Boss HP stay on the server. */
 export default function WorldPicker({ scenario, value, onChange }: { scenario: ScenarioId; value: GameMode | null | undefined; onChange: (m: GameMode | null) => void }) {
   const race = scenario === 'boat_race';
-  const modes = modesForScenario(scenario);
+  const modes = gamesOnFor(scenario);
   return (
     <div className="mt-8">
-      <div className="text-sm font-bold">Thế giới 3D</div>
-      <p className="text-xs text-slate-400">{race ? 'Đua thuyền luôn chơi trong Kayak Rush 3D.' : 'Chọn nơi học viên chiến đấu. Điện thoại yếu sẽ tự chuyển sang bản 2D nhẹ.'}</p>
-      <div role="radiogroup" aria-label="Thế giới 3D" className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="text-sm font-bold">Trò chơi</div>
+      <p className="text-xs text-slate-400">{race ? 'Đua thuyền luôn chơi trong Kayak Rush.' : modes.length ? 'Chọn game học viên sẽ chơi.' : 'Trận đấu Boss cổ điển. Các game khác đang được làm lại và sẽ mở dần.'}</p>
+      <div role="radiogroup" aria-label="Trò chơi" className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
         {modes.map((id, i) => {
           const m = GAME_MODES[id];
           return (
@@ -54,7 +55,7 @@ export default function WorldPicker({ scenario, value, onChange }: { scenario: S
           );
         })}
         {!race && (
-          <Tile active={!value} onClick={() => onChange(null)} tone="#e2e8f0" title="⚔️ Cổ điển 2D" sub="Đấu Boss 2D, nhẹ nhất">
+          <Tile active={!value} onClick={() => onChange(null)} tone="#e2e8f0" title="⚔️ Đấu Boss cổ điển" sub="Đánh Boss bằng câu trả lời đúng">
             <div className="grid h-full w-full place-items-center bg-[radial-gradient(circle_at_50%_40%,#334155,#0f172a)] text-4xl">⚔️</div>
           </Tile>
         )}

@@ -3,7 +3,7 @@ import { GameMode, type BattleConfig, type MapSetting, type ScenarioId } from '.
 // The 6 official game worlds (plan 2026-10-26: river camping & survival theme + Dino Journey).
 // A world is a VISUAL skin only: answers, AI rubric grading, Boss HP and anti-cheat
 // stay 100% on the server, so the same battle state drives every world.
-// Renderer ladder: Three.js → 2D canvas (weak device or no WebGL).
+// Every world draws on the 2D stage (the 3D scenes were removed on 03/12/2026).
 
 export type GameModeStatus = 'upgraded' | 'replaced';
 
@@ -29,7 +29,7 @@ export interface GameModeDefinition {
   hud: { boss: string; hero: string };
   /** One line for the AI prompt so boss names / dialogue fit the world. */
   promptHint: string;
-  /** In-game screenshot for Landing / Studio (public path), or null while the 3D world is being built. */
+  /** In-game screenshot for Landing / Studio (public path), or null when there is none yet. */
   preview: string | null;
 }
 
@@ -39,9 +39,9 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
   [GameMode.KAYAK_RUSH_3D]: {
     id: GameMode.KAYAK_RUSH_3D,
     key: 'KAYAK_RUSH_3D',
-    name: 'Kayak Rush 3D',
+    name: 'Kayak Rush',
     nameVi: 'Đua thuyền Kayak',
-    genre: 'Đua thuyền Low-Poly 1v1 & Đội',
+    genre: 'Đua thuyền 1v1 & đội',
     blurb: 'Sông xanh ngọc, mũ ngộ nghĩnh, gỗ xoay và quái cây. Trả lời đúng để tăng tốc Nitro.',
     icon: '🛶',
     status: 'upgraded',
@@ -51,14 +51,14 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     fallbackMap: 'sky_arena',
     hud: { boss: 'Đối thủ', hero: 'Thuyền của bạn' },
     promptHint: 'a friendly kayak race down a turquoise river',
-    preview: '/modes/kayak_rush.webp',
+    preview: null,
   },
   [GameMode.MULTIVERSE_PORTAL_RPG]: {
     id: GameMode.MULTIVERSE_PORTAL_RPG,
     key: 'MULTIVERSE_PORTAL_RPG',
     name: 'Multiverse Portal RPG',
     nameVi: 'Phiêu lưu cổng không gian',
-    genre: 'Action RPG 3D & cổng dịch chuyển',
+    genre: 'Phiêu lưu nhập vai & cổng dịch chuyển',
     blurb: 'Nữ chiến binh Scarlet chém Boss. Mỗi lần Boss yếu đi, một vết nứt không gian mở sang thế giới mới.',
     icon: '🌀',
     status: 'replaced',
@@ -68,14 +68,14 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     fallbackMap: 'castle',
     hud: { boss: 'Boss', hero: 'Scarlet' },
     promptHint: 'a dark-fantasy boss that flees through spatial portals: foggy castle → neon cyberpunk city → desert ruins',
-    preview: '/modes/multiverse_portal.webp',
+    preview: null,
   },
   [GameMode.SUMMER_CAMP_QUESTS]: {
     id: GameMode.SUMMER_CAMP_QUESTS,
     key: 'SUMMER_CAMP_QUESTS',
     name: 'Summer Camp Quests',
     nameVi: 'Nhiệm vụ Trại Hè',
-    genre: 'Nhiệm vụ dã ngoại 3D theo nhóm',
+    genre: 'Nhiệm vụ dã ngoại theo nhóm',
     blurb: 'Picnic bên sông: dựng lều, nhóm lửa, nướng xiên, lọc nước. Mỗi câu đúng mở khóa một công cụ dã ngoại.',
     icon: '⛺',
     status: 'replaced',
@@ -93,7 +93,7 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     key: 'RIVER_FISHING',
     name: 'River Fishing Challenge',
     nameVi: 'Câu Cá Trại Hè',
-    genre: 'Câu cá 3D trên thuyền',
+    genre: 'Câu cá trên thuyền',
     blurb: 'Đứng trên thuyền nhỏ giữa sông xanh ngọc. Quăng cần, giữ thanh căng dây; trả lời đúng để nâng cần, đổi mồi và bắt cá hiếm.',
     icon: '🎣',
     status: 'replaced',
@@ -130,7 +130,7 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     key: 'DINO_JOURNEY',
     name: 'Dino Journey',
     nameVi: 'Hành trình khủng long',
-    genre: 'Phiêu lưu sinh tồn 3D theo bầy',
+    genre: 'Phiêu lưu sinh tồn theo bầy',
     blurb: 'Khủng long con chào đời giữa đồng cỏ, theo bố đi săn, tìm nước, qua đêm bão. Cuối hành trình, con đứng lên bảo vệ người cha già. Chơi một mình hoặc cả lớp là một bầy.',
     icon: '🦖',
     status: 'replaced',

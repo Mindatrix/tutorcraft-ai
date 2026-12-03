@@ -8,6 +8,7 @@ import Tilt from '../Tilt';
 import JoinForm from '../JoinForm';
 import Scenery from '../scenery/Scenery';
 import { SLOGAN_LEAD } from '../../config/brand';
+import { isGameOn } from '../../config/gameFlags';
 import { CurvedSlogan, DoodleBook, DoodleStar, DoodleSwirl, DoodleSword, Wave } from './Shapes';
 
 const INK = '#1b1448';
@@ -34,7 +35,7 @@ export function Hero() {
         </Link>
         <div className="flex items-center gap-6 text-sm">
           <a href="#games" className="hidden md:inline-flex min-h-11 items-center hover:text-amber-300">Kiểu chơi</a>
-          <a href="#worlds" className="hidden md:inline-flex min-h-11 items-center hover:text-amber-300">Thế giới 3D</a>
+          {WORLDS_ON.length > 0 && <a href="#worlds" className="hidden md:inline-flex min-h-11 items-center hover:text-amber-300">Trò chơi</a>}
           <a href="#how" className="hidden md:inline-flex min-h-11 items-center hover:text-amber-300">Cách dùng</a>
           <Link href="/tutor/create" className="tc-sticker !py-2 !px-4 !text-sm min-h-11 !shadow-[3px_3px_0_#1b1448]">Gia sư đăng nhập</Link>
         </div>
@@ -129,31 +130,36 @@ export function Games() {
 }
 
 const WORLD_ORDER: GameMode[] = ['river_survival', 'kayak_rush', 'summer_camp', 'river_fishing', 'dino_journey', 'multiverse_portal'];
+/** Games switched on in config/gameFlags (the others are being remade in 2D). */
+const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
 const WORLD_TONES = ['#c4b5fd', '#5eead4', '#fcd34d', '#86efac', '#7dd3fc'];
 
-/** Stand-in art while a world's 3D scene is being built (no screenshot yet). */
+/** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {
   return (
     <div className="absolute inset-0 grid place-items-center" style={{ background: `radial-gradient(circle at 50% 38%, ${tone}55, #0f172a 72%)` }}>
       <span className="text-6xl drop-shadow-[4px_4px_0_rgb(0_0_0/.6)]" aria-hidden>{icon}</span>
-      <span className="absolute bottom-3 right-5 bg-black/65 px-2 py-0.5 text-sm font-extrabold uppercase tracking-widest">Đang dựng 3D</span>
     </div>
   );
 }
 
 export function Worlds() {
+  if (WORLDS_ON.length === 0) return null;
   return (
     <section id="worlds" className="relative overflow-hidden bg-[#120b33] px-4 py-20 text-white">
       <DoodleSwirl className="absolute right-[6%] top-12 hidden h-16 w-24 text-fuchsia-300/60 md:block" />
       <div className="max-w-6xl mx-auto relative">
         <p className="text-sm tracking-widest text-indigo-300">02 / 05</p>
-        <h2 className="text-4xl md:text-6xl font-extrabold mt-1 leading-[1.05]">Năm thế giới <span className="tc-gold">3D</span>,<br />chơi ngay trên trình duyệt.</h2>
-        <p className="mt-3 max-w-xl text-slate-300">Gia sư chọn thế giới khi tạo trận. Điện thoại yếu tự chuyển sang bản 2D nhẹ; đáp án và điểm luôn chấm trên máy chủ.</p>
+        <h2 className="text-4xl md:text-6xl font-extrabold mt-1 leading-[1.05]">Trò chơi <span className="tc-gold">trên trình duyệt</span>,<br />không cần cài đặt.</h2>
+        <p className="mt-3 max-w-xl text-slate-300">Gia sư chọn game khi tạo trận; đáp án và điểm luôn chấm trên máy chủ. Các game khác đang được làm lại và sẽ mở dần.</p>
         <div className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-6">
-          {WORLD_ORDER.map((id, i) => {
+          {WORLDS_ON.map((id, n) => {
             const m = GAME_MODES[id];
+            // Each game keeps its own colour whichever games are switched on.
+            const i = WORLD_ORDER.indexOf(id) % WORLD_TONES.length;
+            const wide = n < 2;
             return (
-              <article key={id} className={`group ${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
+              <article key={id} className={`group ${wide ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
                 <div style={{ filter: 'drop-shadow(6px 6px 0 #000)' }}>
                   <div className="p-[3px]" style={{ clipPath: BEVEL_CLIP, background: WORLD_TONES[i] }}>
                     <div className="relative aspect-[4/3] overflow-hidden bg-slate-900" style={{ clipPath: BEVEL_CLIP }}>

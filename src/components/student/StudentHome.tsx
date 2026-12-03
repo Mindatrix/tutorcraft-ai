@@ -3,7 +3,8 @@
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Play } from 'lucide-react';
-import { GAME_MODES, GAME_MODE_IDS, GameMode, demoBattleId, demoCharacters } from '../../engine';
+import { GAME_MODES, GameMode, demoBattleId, demoCharacters } from '../../engine';
+import { gamesOn, isGameOn } from '../../config/gameFlags';
 import { GAME_GUIDES } from '../../config/gameGuides';
 import { load, save } from '../../client/storage';
 import { initAudio } from '../../client/audio';
@@ -34,7 +35,8 @@ export default function StudentHome() {
 function StudentHomeInner() {
   const characters = useMemo(() => demoCharacters(), []);
   const saved = useMemo(() => load<Partial<Saved> | null>('tc:demo', null), []);
-  const [game, setGame] = useState<GameMode>(() => (saved?.game && GAME_MODE_IDS.includes(saved.game) ? saved.game : GameMode.KAYAK_RUSH_3D));
+  const games = useMemo(() => gamesOn(), []);
+  const [game, setGame] = useState<GameMode>(() => (isGameOn(saved?.game) ? saved.game : (games[0] ?? GameMode.KAYAK_RUSH_3D)));
   const [name, setName] = useState(saved?.name ?? '');
   const [charId, setCharId] = useState(() => (characters.some((c) => c.id === saved?.character) ? saved!.character! : characters[0]?.id));
   const [started, setStarted] = useState<{ battleId: string; nickname: string; avatar: string } | null>(null);
@@ -82,7 +84,7 @@ function StudentHomeInner() {
           <fieldset className="space-y-2">
             <legend className="mb-2 text-sm font-bold text-amber-200">1. Chọn game</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Game chơi thử">
-              {GAME_MODE_IDS.map((g) => (
+              {games.map((g) => (
                 <button
                   key={g}
                   type="button"
