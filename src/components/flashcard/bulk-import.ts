@@ -19,8 +19,7 @@ export interface BulkParseResult {
   totalNonEmptyLines: number;
 }
 
-const AUTO_DELIMITERS: Array<{ token: string; label: string }> = [
-  { token: '\t', label: 'Tab' },
+const NON_TAB_AUTO_DELIMITERS: Array<{ token: string; label: string }> = [
   { token: ':', label: ':' },
   { token: ' - ', label: ' - ' },
 ];
@@ -71,21 +70,26 @@ export function parseBulkImportText(
     let matchedDelimiter = '';
 
     if (mode === 'auto') {
-      // Chọn dấu xuất hiện sớm nhất trong 3 dấu mặc định (Tab, ":", " - ")
-      let bestIdx = Number.POSITIVE_INFINITY;
-      let bestToken = '';
-      let bestLabel = '';
-      for (const candidate of AUTO_DELIMITERS) {
-        const pos = rawLine.indexOf(candidate.token);
-        if (pos !== -1 && pos < bestIdx) {
-          bestIdx = pos;
-          bestToken = candidate.token;
-          bestLabel = candidate.label;
+      // Dòng có Tab thì luôn tách theo Tab; không có Tab mới tách ở ":" hoặc " - " sớm nhất
+      if (rawLine.includes('\t')) {
+        split = splitFirstOccurrence(rawLine, '\t');
+        matchedDelimiter = 'Tab';
+      } else {
+        let bestIdx = Number.POSITIVE_INFINITY;
+        let bestToken = '';
+        let bestLabel = '';
+        for (const candidate of NON_TAB_AUTO_DELIMITERS) {
+          const pos = rawLine.indexOf(candidate.token);
+          if (pos !== -1 && pos < bestIdx) {
+            bestIdx = pos;
+            bestToken = candidate.token;
+            bestLabel = candidate.label;
+          }
         }
-      }
-      if (bestToken) {
-        split = splitFirstOccurrence(rawLine, bestToken);
-        matchedDelimiter = bestLabel;
+        if (bestToken) {
+          split = splitFirstOccurrence(rawLine, bestToken);
+          matchedDelimiter = bestLabel;
+        }
       }
     } else if (mode === 'tab') {
       split = splitFirstOccurrence(rawLine, '\t');

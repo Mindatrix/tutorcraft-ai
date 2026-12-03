@@ -18,6 +18,7 @@ import type {
   LibraryStats,
   Review,
   Word,
+  WordImage,
 } from './types';
 
 export interface CreateFolderInput {
@@ -48,7 +49,15 @@ export interface EditableCardInput {
   exampleEn: string;
   exampleVi: string;
   level: CefrLevel;
+  image?: WordImage | null;
   starred?: boolean;
+}
+
+export interface SaveDeckResult {
+  ok: boolean;
+  error?: 'not_found' | 'quota_exceeded' | 'storage_error';
+  deck?: Deck;
+  items?: Array<{ deckWord: DeckWord; word: Word }>;
 }
 
 export interface SaveDeckInput {
@@ -94,9 +103,7 @@ export interface FlashcardRepository {
   getLibraryStats(nowMs?: number): LibraryStats;
   getDeckById(deckId: string): Deck | null;
   createDraftDeck(input: CreateDraftDeckInput): Deck;
-  saveDeckWithWords(
-    input: SaveDeckInput,
-  ): { deck: Deck; items: Array<{ deckWord: DeckWord; word: Word }> } | null;
+  saveDeckWithWords(input: SaveDeckInput): SaveDeckResult;
   duplicateDeck(deckId: string): Deck | null;
   deleteDeck(deckId: string): boolean;
   getDeckWords(deckId: string): Array<{ deckWord: DeckWord; word: Word }>;
@@ -155,12 +162,24 @@ function loadSnapshot(): StoreSnapshot {
   }
 }
 
-function saveSnapshot(snapshot: StoreSnapshot): void {
-  if (typeof window === 'undefined') return;
+interface PersistResult {
+  ok: boolean;
+  error?: 'quota_exceeded' | 'storage_error';
+}
+
+function saveSnapshot(snapshot: StoreSnapshot): PersistResult {
+  if (typeof window === 'undefined') return { ok: true };
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
-  } catch {
-    // Bỏ qua nếu trình duyệt chặn localStorage
+    return { ok: true };
+  } catch (err) {
+    const name = err instanceof Error ? err.name : '';
+    const isQuota =
+      name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED';
+    return {
+      ok: false,
+      error: isQuota ? 'quota_exceeded' : 'storage_error',
+    };
   }
 }
 
@@ -318,7 +337,7 @@ export function createMockFlashcardRepository(): FlashcardRepository {
 
     saveDeckWithWords(input) {
       const existingDeck = state.decks.find((d) => d.id === input.deckId);
-      if (!existingDeck) return null;
+      if (!existingDeck) return { ok: false, error: 'not_found' };
 
       const now = new Date().toISOString();
       const updatedDeck: Deck = {
@@ -342,6 +361,9 @@ export function createMockFlashcardRepository(): FlashcardRepository {
             : `w-${Date.now()}-${index}`;
 
         const prevWord = wordsMap.get(wordId);
+        const resolvedImage =
+          card.image !== undefined ? card.image : (prevWord?.image ?? null);
+
         const savedWord: Word = {
           id: wordId,
           english: card.english,
@@ -352,7 +374,7 @@ export function createMockFlashcardRepository(): FlashcardRepository {
           exampleEn: card.exampleEn,
           exampleVi: card.exampleVi,
           level: card.level,
-          image: prevWord?.image ?? null,
+          image: resolvedImage,
           createdAt: prevWord?.createdAt ?? now,
           updatedAt: now,
         };
@@ -372,7 +394,7 @@ export function createMockFlashcardRepository(): FlashcardRepository {
         (dw) => dw.deckId !== input.deckId,
       );
 
-      state = {
+      const candidateState: StoreSnapshot = {
         ...state,
         decks: state.decks.map((d) =>
           d.id === input.deckId ? updatedDeck : d,
@@ -380,9 +402,16 @@ export function createMockFlashcardRepository(): FlashcardRepository {
         words: Array.from(wordsMap.values()),
         deckWords: [...otherDeckWords, ...nextDeckWordsForDeck],
       };
-      persist();
 
+      const saved = saveSnapshot(candidateState);
+      if (!saved.ok) {
+        // Không ghi đè state đang ổn định nếu bộ nhớ đầy
+        return { ok: false, error: saved.error };
+      }
+
+      state = candidateState;
       return {
+        ok: true,
         deck: updatedDeck,
         items: nextDeckWordsForDeck.map((deckWord) => ({
           deckWord,

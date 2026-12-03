@@ -11,7 +11,10 @@ import {
   ChevronUp,
   FileEdit,
   FileSpreadsheet,
+  Flag,
   GripVertical,
+  ImageOff,
+  ImagePlus,
   Lock,
   Plus,
   RotateCcw,
@@ -21,6 +24,7 @@ import {
 } from 'lucide-react';
 import BulkImportPanel from './BulkImportPanel';
 import type { ParsedBulkCard } from './bulk-import';
+import ImagePickerPanel from './ImagePickerPanel';
 import {
   createMockFlashcardRepository,
   isCardCompletelyEmpty,
@@ -34,6 +38,7 @@ import type {
   DeckStatus,
   DeckVisibility,
   PartOfSpeech,
+  WordImage,
 } from './types';
 
 const CEFR_LEVELS: CefrLevel[] = [
@@ -104,9 +109,12 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
   // Danh sách thẻ hai mặt
   const [cards, setCards] = useState<EditorCard[]>([]);
   const [expandedCardIds, setExpandedCardIds] = useState<Record<string, boolean>>({});
+  const [imagePickerCardId, setImagePickerCardId] = useState<string | null>(null);
+  const [viewerRole, setViewerRole] = useState<'tutor' | 'student'>('tutor');
   const [sidesSwappedLabel, setSidesSwappedLabel] = useState(false);
   const [showBulkImport, setShowBulkImport] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
+  const [storageError, setStorageError] = useState<string | null>(null);
 
   // Kéo thả đổi thứ tự
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -136,6 +144,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     setLevel(deck.level);
     setVisibility(deck.visibility);
     setStatus(deck.status);
+    setViewerRole(deck.ownerRole);
     setCards(
       items.length > 0
         ? items.map(({ deckWord, word }, idx) => ({
@@ -149,6 +158,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             exampleEn: word.exampleEn,
             exampleVi: word.exampleVi,
             level: word.level,
+            image: word.image,
             starred: deckWord.starred,
           }))
         : [
@@ -161,6 +171,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               exampleEn: '',
               exampleVi: '',
               level: deck.level,
+              image: null,
               starred: false,
             },
           ],
@@ -186,7 +197,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     }) => {
       const repo = repoRef.current;
       if (!repo) return;
-      repo.saveDeckWithWords({
+      const res = repo.saveDeckWithWords({
         deckId,
         title: nextPayload.title,
         description: nextPayload.description,
@@ -204,9 +215,20 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           exampleEn: c.exampleEn,
           exampleVi: c.exampleVi,
           level: c.level,
+          image: c.image ?? null,
           starred: c.starred,
         })),
       });
+      if (!res.ok) {
+        setSaveState('idle');
+        setStorageError(
+          res.error === 'quota_exceeded'
+            ? 'Bộ nhớ trình duyệt đã đầy — không thể lưu ảnh vừa chọn. Bộ thẻ trước đó vẫn được giữ nguyên, hãy thử bỏ bớt ảnh tải từ máy.'
+            : 'Không thể lưu vào bộ nhớ trình duyệt. Bộ thẻ trước đó vẫn được giữ nguyên.',
+        );
+        return;
+      }
+      setStorageError(null);
       setSaveState('saved');
       setLastSavedAt(formatClockVi(new Date()));
     },
@@ -319,6 +341,23 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     setCards((prev) =>
       prev.map((c) => (c.localId === localId ? { ...c, ...patch } : c)),
     );
+  };
+
+  const updateCardImage = (localId: string, image: WordImage | null) => {
+    setCards((prev) =>
+      prev.map((c) => (c.localId === localId ? { ...c, image } : c)),
+    );
+  };
+
+  const reportCardImage = (localId: string) => {
+    setCards((prev) =>
+      prev.map((c) =>
+        c.localId === localId && c.image
+          ? { ...c, image: { ...c.image, reported: true } }
+          : c,
+      ),
+    );
+    setImportNotice('Đã ghi nhận báo cáo ảnh không phù hợp.');
   };
 
   const addCard = () => {
@@ -506,6 +545,31 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                   ? 'Chia sẻ trong lớp'
                   : 'Công khai'}
             </span>
+            <div className="ml-auto inline-flex items-center gap-1 text-xs">
+              <span className="text-[#6E6E73]">Xem thử vai trò:</span>
+              <button
+                type="button"
+                onClick={() => setViewerRole('tutor')}
+                className={`min-h-[30px] rounded-full px-2.5 font-semibold ${
+                  viewerRole === 'tutor'
+                    ? 'bg-[#1D1D1F] text-white'
+                    : 'text-[#515154] hover:text-[#1D1D1F]'
+                }`}
+              >
+                Gia sư
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewerRole('student')}
+                className={`min-h-[30px] rounded-full px-2.5 font-semibold ${
+                  viewerRole === 'student'
+                    ? 'bg-[#1D1D1F] text-white'
+                    : 'text-[#515154] hover:text-[#1D1D1F]'
+                }`}
+              >
+                Học sinh
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
@@ -666,6 +730,23 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
 
       {/* Main Two-Sided Cards List */}
       <main className="mx-auto max-w-[1200px] px-4 py-4 pb-20 md:px-8">
+        {storageError && (
+          <div
+            role="alert"
+            className="mb-4 flex items-center justify-between gap-3 border-l-2 border-[#D9531E] bg-[#FDF1EB] px-4 py-3 text-sm text-[#A63608]"
+          >
+            <span>{storageError}</span>
+            <button
+              type="button"
+              onClick={() => setStorageError(null)}
+              aria-label="Đóng cảnh báo bộ nhớ"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
         {importNotice && (
           <div
             role="status"
@@ -805,6 +886,24 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
+                        onClick={() =>
+                          setImagePickerCardId((prev) =>
+                            prev === card.localId ? null : card.localId,
+                          )
+                        }
+                        aria-expanded={imagePickerCardId === card.localId}
+                        className={`inline-flex min-h-[38px] items-center gap-1 rounded-full border px-3 text-xs font-semibold ${
+                          imagePickerCardId === card.localId
+                            ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
+                            : 'border-black/12 text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                        }`}
+                      >
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        <span>{card.image?.url ? 'Đổi ảnh' : 'Chọn ảnh'}</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => swapSingleCard(card.localId)}
                         className="inline-flex min-h-[38px] items-center gap-1 rounded-full border border-black/12 px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
                       >
@@ -884,6 +983,71 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                       />
                     </div>
                   </div>
+
+                  {/* Selected Image Preview + Attribution */}
+                  {card.image && card.image.url && (
+                    <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-black/10 pt-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={card.image.url}
+                        alt={card.image.alt}
+                        className="h-20 w-28 shrink-0 border border-black/12 object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-[#1D1D1F]">
+                          Ảnh minh họa đang gắn
+                        </p>
+                        <p className="mt-0.5 text-xs text-[#6E6E73]">
+                          Nguồn: {card.image.attribution}
+                        </p>
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => setImagePickerCardId(card.localId)}
+                            className="font-semibold text-[#0071E3] hover:underline"
+                          >
+                            Đổi ảnh
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateCardImage(card.localId, null)}
+                            className="inline-flex items-center gap-1 font-semibold text-[#D9531E] hover:underline"
+                          >
+                            <ImageOff className="h-3.5 w-3.5" />
+                            <span>Bỏ ảnh</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={Boolean(card.image.reported)}
+                            onClick={() => reportCardImage(card.localId)}
+                            className="inline-flex items-center gap-1 text-[#6E6E73] hover:text-[#D9531E] disabled:text-[#A63608]"
+                          >
+                            <Flag className="h-3.5 w-3.5" />
+                            <span>
+                              {card.image.reported
+                                ? 'Đã báo cáo ảnh'
+                                : 'Báo cáo ảnh'}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Mục 4: Khung Chọn ảnh */}
+                  {imagePickerCardId === card.localId && (
+                    <ImagePickerPanel
+                      english={card.english}
+                      vietnamese={card.vietnamese}
+                      currentImage={card.image ?? null}
+                      viewerRole={viewerRole}
+                      onSelectImage={(img) => {
+                        updateCardImage(card.localId, img);
+                        if (img) setImagePickerCardId(null);
+                      }}
+                      onClose={() => setImagePickerCardId(null)}
+                    />
+                  )}
 
                   {/* Expandable Linguistic Fields (IPA, Part of speech, Level, Examples) */}
                   {isExpanded && (
