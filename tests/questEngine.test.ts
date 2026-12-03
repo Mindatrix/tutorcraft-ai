@@ -18,9 +18,6 @@ import {
   traverseStabilizedPortal,
   type MultiverseQuestsCatalog,
 } from '../src/engine';
-import { buildMultiversePortalEnvironment } from '../src/components/modes/three/MultiversePortal/MultiversePortalScene';
-import { createSpatialPortalCollider } from '../src/components/modes/three/MultiversePortal/portalCollision';
-import { createStonePositionalFormantRig } from '../src/components/modes/three/MultiversePortal/positionalFormants';
 import type { LoadedBattle } from '../src/server/battles';
 import { MemoryBroadcaster } from '../src/server/matchBroadcast';
 import { createMatchService, MatchError, type StudentSession } from '../src/server/matchService';
@@ -149,7 +146,7 @@ describe('Phase 1 & 2 — Multiverse Quest Catalog & 8-Stage Quest Node State Ma
   });
 });
 
-describe('Phase 3 & 4 — QA Automated Test Suite (QA-P01, QA-P02, QA-P03, QA-P04)', () => {
+describe('Phase 3 & 4 — QA Automated Test Suite (QA-P01, QA-P02, QA-P03; QA-P04 went with the 3D scene)', () => {
   it('QA-P01: Background noise / audio threshold filter rejects ambient noise without penalizing attempts', () => {
     const lowRms = evaluateAudioThresholdFilter({
       rms: 0.012,
@@ -366,116 +363,5 @@ describe('Phase 3 & 4 — QA Automated Test Suite (QA-P01, QA-P02, QA-P03, QA-P0
 
     const resonanceBroadcasts = radio.messages(matchId).filter((m) => m.t === 'portal_resonance');
     assert.equal(resonanceBroadcasts.length, 27);
-  });
-
-  it('QA-P04: Portal plane diagonal step-through collision at 45° triggers WARP_TRANSITION without resetting WebGL context, plus Web Audio 3D Formants', () => {
-    // 1. Verify Web Audio API 3D Positional Formants at Phonetic Stone coordinates
-    let createdOscillators = 0;
-    let createdBiquadFilters = 0;
-    let createdPanners = 0;
-
-    const mockAudioContext = {
-      currentTime: 0,
-      destination: {},
-      createOscillator() {
-        createdOscillators += 1;
-        return {
-          type: 'sawtooth',
-          frequency: { setValueAtTime() {} },
-          connect() {},
-          start() {},
-          stop() {},
-        };
-      },
-      createBiquadFilter() {
-        createdBiquadFilters += 1;
-        return {
-          type: 'bandpass',
-          frequency: { setValueAtTime() {} },
-          Q: { setValueAtTime() {} },
-          connect() {},
-        };
-      },
-      createPanner() {
-        createdPanners += 1;
-        return {
-          panningModel: 'HRTF',
-          distanceModel: 'inverse',
-          refDistance: 2.5,
-          maxDistance: 24,
-          positionX: { setValueAtTime() {} },
-          positionY: { setValueAtTime() {} },
-          positionZ: { setValueAtTime() {} },
-          connect() {},
-        };
-      },
-      createGain() {
-        return {
-          gain: {
-            setValueAtTime() {},
-            exponentialRampToValueAtTime() {},
-          },
-          connect() {},
-        };
-      },
-    } as unknown as BaseAudioContext;
-
-    const formantRig = createStonePositionalFormantRig({
-      stonePosition: [0, 1.62, 2.2],
-      ipa: '/ɔːlˈðəʊ/',
-      audioContext: mockAudioContext,
-    });
-    const pulse = formantRig.triggerFormantResonance({ stars: 3, durationMs: 360 });
-    assert.equal(pulse.active, true);
-    assert.equal(pulse.preset, 'open_o');
-    assert.equal(pulse.filterBandCount, 3);
-    assert.equal(createdOscillators, 1);
-    assert.equal(createdBiquadFilters, 3);
-    assert.equal(createdPanners, 1);
-    formantRig.dispose();
-
-    // 2. QA-P04: Diagonal step-through at 45° across the Render Target Portal plane (z = -2.0)
-    // Moving from (-1.0, 0, -1.0) to (1.0, 0, -3.0): dx = +2.0, dz = -2.0 => exact 45° angle!
-    const collider = createSpatialPortalCollider({
-      center: [0, 2.2, -2.0],
-      width: 3.6,
-      height: 4.4,
-      thickness: 0.65,
-    });
-
-    const lockedStep = collider.detectStepThrough([-1.0, 0, -1.0], [1.0, 0, -3.0], false);
-    assert.equal(lockedStep.collided, true);
-    assert.equal(lockedStep.crossedPlane, true);
-    assert.equal(lockedStep.approachAngleDeg, 45);
-    assert.equal(lockedStep.triggeredWarp, false, 'does not warp while portal is unstabilized');
-
-    // Now test on the full MultiversePortalSceneHandle: unlock/stabilize portal and traverse at 45°
-    const sceneHandle = buildMultiversePortalEnvironment(() => true, {
-      sceneId: 'mv-01',
-      tier: 'high',
-      loadGlb: false,
-    });
-    const rootUuidBefore = sceneHandle.root.uuid;
-    assert.equal(sceneHandle.getSceneId(), 'mv-01');
-
-    sceneHandle.triggerPortalOpening(3);
-    assert.equal(sceneHandle.getVortexState(), 'PORTAL_STABILIZED');
-
-    const stepResult = sceneHandle.checkPortalStepThrough(
-      [-1.0, 0, -1.0],
-      [1.0, 0, -3.0],
-      true,
-    );
-    assert.equal(stepResult.collided, true);
-    assert.equal(stepResult.crossedPlane, true);
-    assert.equal(stepResult.approachAngleDeg, 45);
-    assert.equal(stepResult.triggeredWarp, true);
-    assert.deepEqual(stepResult.intersectionPoint, [0, 0, -2]);
-
-    // Scene seamlessly transitioned from mv-01 to mv-02 on the exact same root/WebGL context
-    assert.equal(sceneHandle.getSceneId(), 'mv-02');
-    assert.equal(sceneHandle.root.uuid, rootUuidBefore);
-
-    sceneHandle.dispose();
   });
 });

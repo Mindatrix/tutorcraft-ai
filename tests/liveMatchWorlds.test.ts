@@ -3,7 +3,6 @@ import * as assert from 'node:assert';
 import { CAMP_STATIONS, DEFAULT_SPEECH_RULES, GAME_MODES, GameMode, applyCampStation, campStationFor, emptyCampQuest, speechGameEffect, stationsNeeded, type Question } from '../src/engine';
 import { connectMatch } from '../src/client/matchChannel';
 import { tentQuestOf } from '../src/client/useTentQuest';
-import { fishingLineState, FISHING_CAST_SEC } from '../src/components/modes/three/phoneticStones';
 import { MemoryBroadcaster } from '../src/server/matchBroadcast';
 import { MemoryMatchStore } from '../src/server/matchStore';
 import { createMatchService, MatchError } from '../src/server/matchService';
@@ -136,17 +135,5 @@ describe('class match: the tent board reaches every device', () => {
     } finally {
       conn.close();
     }
-  });
-});
-
-describe('fishing line tension = the 3D rod', () => {
-  it('idle → 0; peaks mid-cast; a heavier (bonus) catch pulls harder', () => {
-    assert.deepStrictEqual(fishingLineState(10, 9, 1), { phase: 'idle', progress: 0, tension: 0 });
-    const mid = (scale: number) => fishingLineState(10, 10 + FISHING_CAST_SEC / 2, scale);
-    assert.strictEqual(mid(1).phase, 'casting');
-    assert.ok(Math.abs(mid(1).progress - 0.5) < 1e-9);
-    assert.ok(mid(1.35).tension > mid(1.18).tension && mid(1.18).tension > mid(1).tension);
-    assert.ok(mid(1.35).tension <= 1);
-    assert.ok(fishingLineState(10, 10 + FISHING_CAST_SEC * 0.95, 1).tension < mid(1).tension, 'low at the start');
   });
 });

@@ -1,13 +1,7 @@
-import { describe, it, before } from 'node:test';
+import { describe, it } from 'node:test';
 import * as assert from 'node:assert';
-import * as THREE from 'three';
 import { GAME_MODES, GameMode, createQuestNodeMachineState, traverseStabilizedPortal, type MultiverseQuestRoute } from '../src/engine';
-import { applyListenerPose, poseFromCamera } from '../src/client/spatialAudio';
 import { connectMatch } from '../src/client/matchChannel';
-import { createStonePositionalFormantRig } from '../src/components/modes/three/MultiversePortal/positionalFormants';
-import { createSpatialPortalCollider } from '../src/components/modes/three/MultiversePortal/portalCollision';
-import { createPortalExplorer } from '../src/components/modes/three/MultiversePortal/portalExplorer';
-import { createPhysicsWorld, loadRapier, type Rapier } from '../src/components/modes/three/physics/rapierWorld';
 import { MemoryBroadcaster, signMatchMessage } from '../src/server/matchBroadcast';
 import { MemoryMatchStore } from '../src/server/matchStore';
 import { createMatchService, MatchError } from '../src/server/matchService';
@@ -15,136 +9,11 @@ import { portalResonanceTask } from '../src/server/matches';
 import type { LoadedBattle } from '../src/server/battles';
 import { readFileSync } from 'node:fs';
 
-// PR #6 integration (03/11): positional formant audio on the game's bus with a listener that
-// follows the camera; the portal's Box3 collider on the Rapier player (PORTAL_STABILIZED →
-// WARP_TRANSITION); squad resonance from server-graded attempts reaching every device.
+// PR #6 integration (03/11): the quest machine's portal step (PORTAL_STABILIZED → WARP_TRANSITION)
+// and squad resonance from server-graded attempts reaching every device. The positional audio and
+// Rapier walk-through tests went with the 3D scenes (03/12/2026).
 
-const near = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
-
-// ------------------------------------------------------------------ a tiny recording Web Audio
-function fakeAudio() {
-  const log: string[] = [];
-  const param = (name: string) => ({
-    value: 0,
-    setValueAtTime(v: number) {
-      log.push(`${name}=${v}`);
-    },
-    setTargetAtTime(v: number) {
-      log.push(`${name}~${v}`);
-    },
-    exponentialRampToValueAtTime() {},
-  });
-  const node = (kind: string) => {
-    const n: Record<string, unknown> = {
-      kind,
-      connect(to: { kind: string }) {
-        log.push(`${kind}->${to.kind}`);
-        return to;
-      },
-      start() {},
-      stop() {},
-      frequency: param(`${kind}.f`),
-      Q: param(`${kind}.q`),
-      gain: param(`${kind}.gain`),
-      positionX: param('px'),
-      positionY: param('py'),
-      positionZ: param('pz'),
-    };
-    return n;
-  };
-  const ctx = {
-    currentTime: 1,
-    state: 'running',
-    destination: { kind: 'destination' },
-    listener: Object.fromEntries(['positionX', 'positionY', 'positionZ', 'forwardX', 'forwardY', 'forwardZ', 'upX', 'upY', 'upZ'].map((k) => [k, param(k)])),
-    createOscillator: () => node('osc'),
-    createPanner: () => node('panner'),
-    createGain: () => node('gain'),
-    createBiquadFilter: () => node('filter'),
-  };
-  return { ctx: ctx as unknown as BaseAudioContext & { listener: Record<string, { value: number }> }, log, bus: { kind: 'sfx-bus' } as unknown as AudioNode };
-}
-
-describe('positional formants on the game bus, listener on the camera', () => {
-  it('the listener takes the camera pose (eased AudioParams) and the legacy API on old Safari', () => {
-    const cam = new THREE.PerspectiveCamera();
-    cam.position.set(1, 2, 3);
-    cam.lookAt(1, 2, -10); // looking down −Z
-    const pose = poseFromCamera(cam);
-    assert.deepStrictEqual(pose.position, [1, 2, 3]);
-    assert.ok(near(pose.forward[2], -1) && near(pose.up[1], 1));
-    const { ctx, log } = fakeAudio();
-    applyListenerPose(ctx as never, pose);
-    assert.ok(log.includes('positionX~1') && log.includes('forwardZ~-1') && log.includes('upY~1'));
-    const legacy: string[] = [];
-    applyListenerPose({ currentTime: 0, listener: { setPosition: (...a: number[]) => legacy.push(`pos ${a}`), setOrientation: (...a: number[]) => legacy.push(`ori ${a}`) } }, pose);
-    assert.strictEqual(legacy.length, 2);
-    assert.strictEqual(legacy[0], 'pos 1,2,3');
-    assert.match(legacy[1], /^ori /);
-  });
-
-  it('the resonance goes into the effects bus (not the speakers), is placed at the stone, and is silent when effects are off', () => {
-    const { ctx, log, bus } = fakeAudio();
-    let on = true;
-    const rig = createStonePositionalFormantRig({ stonePosition: [0, 1.6, 2.2], ipa: '/ɔːlˈðəʊ/', audio: () => ({ context: ctx, output: bus, enabled: () => on }) });
-    assert.strictEqual(rig.positionalAudio, null, 'no second AudioContext / THREE.AudioListener');
-    rig.triggerFormantResonance({ stars: 3 });
-    assert.ok(log.includes('gain->sfx-bus'), 'master → effects bus');
-    assert.ok(!log.some((l) => l.endsWith('->destination')), 'never straight to the speakers');
-    assert.ok(log.includes('pz=2.2'), 'panner at the stone');
-    assert.strictEqual(log.filter((l) => l === 'filter->gain').length, 3, 'F1, F2, F3 band-pass');
-    log.length = 0;
-    on = false; // student turned effects off, or the tutor muted the class
-    const report = rig.triggerFormantResonance({ stars: 2 });
-    assert.strictEqual(log.length, 0);
-    assert.strictEqual(report.active, true, 'the visual report still comes back');
-    // Before the first tap there is no shared context: no sound, no context of its own.
-    const early = createStonePositionalFormantRig({ stonePosition: [0, 0, 0], audio: () => null });
-    early.triggerFormantResonance();
-    assert.strictEqual(early.positionalAudio, null);
-  });
-});
-
-describe('walking through the portal (Rapier player + THREE.Box3 portal plane)', () => {
-  let R: Rapier;
-  before(async () => {
-    R = await loadRapier();
-  });
-
-  const walk = (stabilized: boolean) => {
-    const phys = createPhysicsWorld(R);
-    phys.addGround(0, 60);
-    const collider = createSpatialPortalCollider({ center: [0, 2.2, -2.0] });
-    const traverses: number[] = [];
-    const explorer = createPortalExplorer(phys, {
-      spawn: { x: 0, y: 0.05, z: 5.2 },
-      checkPortal: (prev, next) => collider.detectStepThrough(prev, next, stabilized),
-      onTraverse: () => traverses.push(1),
-    });
-    for (let i = 0; i < 30; i++) explorer.step(1 / 60, { x: 0, y: 0, jump: false }, 0); // settle
-    let minZ = Infinity;
-    for (let i = 0; i < 60 * 5; i++) {
-      explorer.step(1 / 60, { x: 0, y: 1, jump: false }, 0);
-      minZ = Math.min(minZ, explorer.character.position.z);
-    }
-    const end = { ...explorer.character.position };
-    explorer.dispose();
-    phys.dispose();
-    return { traverses: traverses.length, minZ, end };
-  };
-
-  it('a portal that is not stabilised is just scenery: the player walks on, no warp', () => {
-    const r = walk(false);
-    assert.strictEqual(r.traverses, 0);
-    assert.ok(r.minZ < -3, `walked past the arch: z=${r.minZ.toFixed(2)}`);
-  });
-
-  it('a stabilised portal warps once, the player arrives at the next room entry', () => {
-    const r = walk(true);
-    assert.ok(r.traverses >= 1, 'warp triggered');
-    assert.ok(r.minZ > -3, `never got far behind the arch: z=${r.minZ.toFixed(2)}`);
-  });
-
+describe('portal step of the quest machine', () => {
   it('the quest machine goes PORTAL_STABILIZED → WARP_TRANSITION → next room, same WebGL context', () => {
     const quests = JSON.parse(readFileSync('content/multiverse_quests.json', 'utf8')) as { routes: MultiverseQuestRoute[] };
     const [mv1, mv2] = quests.routes;
