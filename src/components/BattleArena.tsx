@@ -53,6 +53,8 @@ import { useContentGuard, useWindowFocused, Watermark } from './ContentGuard';
 import FishingFullscreen from './games/fishing/FishingFullscreen';
 import LakeScene from './games/fishing/LakeScene';
 import { catches as fishCatches } from './games/fishingRules';
+import ReviewLaterList from './games/fishing/ReviewLaterList';
+import { reviewList, toggleIn, type ReviewItem } from './games/fishing/studyTools';
 import { relabel, relabelBeat, relabelQuest, termsFor, type RelabelCtx } from '../config/gameTerms';
 
 /** Wall clock for event handlers (kept out of render). */
@@ -163,6 +165,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const [casting, setCasting] = useState(false);
   const [castError, setCastError] = useState<string | null>(null);
   const nextView = useRef<{ view: SessionView; tok: string } | null>(null);
+  // "Ôn lại sau" (04/12/2026): the questions marked in this game, and what each answer's reveal showed,
+  // for the list on the result screen. This game only: memory, not saved, not sent.
+  const [reviewMarks, setReviewMarks] = useState<number[]>([]);
+  const [reviewLog, setReviewLog] = useState<Record<number, ReviewItem>>({});
 
   const [muted, setMutedState] = useState(prefs.muted);
   const [musicOn, setMusicOn] = useState(() => load<boolean>('tc:music', true));
@@ -278,6 +284,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     (res: ActResponse, q: PublicQuestion, tok: string) => {
       if (res.afterAnswer) {
         setFeedback({ state: res.afterAnswer, reveal: res.reveal, question: q });
+        if (fishGame) setReviewLog((log) => ({ ...log, [q.index]: { question: q, reveal: res.reveal } }));
         const newBeats = res.afterAnswer.event?.beats ?? [];
         if (newBeats.length) {
           setBeats((b) => [...newBeats, ...b].slice(0, 4));
@@ -297,7 +304,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         if (res.view.state.phase === 'result') void finish(tok);
       }, hold);
     },
-    [applyView, finish],
+    [applyView, finish, fishGame],
   );
 
   /** Cast flow: leave the reveal / fish card for the lake (or the result after the last answer). */
@@ -424,6 +431,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       setBoard(null);
       setLoot(null);
       setBeats([]);
+      setReviewMarks([]);
+      setReviewLog({});
       applyView(res.view);
       setPhase('playing');
     } catch (e) {
@@ -795,7 +804,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             blurred={!focused}
             onAnswer={(p) => void submit(p)}
             onPair={(l, r) => void tryPair(l, r)}
-            onSkill={(id) => void cast(id)}
+            reviewMarks={reviewMarks}
+            onToggleReview={(i) => setReviewMarks((m) => toggleIn(m, i))}
             onCharge={setCharge}
             onAdvance={setAdvance}
             before={view?.state ?? display}
@@ -972,6 +982,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                 )}
               </>
             )}
+
+            {fishGame && <ReviewLaterList items={reviewList(reviewMarks, reviewLog)} />}
 
             {board && config.scenario === 'coop_raid' && board.totalDamage != null && (
               <div className="text-sm space-y-1">

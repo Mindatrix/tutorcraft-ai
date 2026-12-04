@@ -1,5 +1,6 @@
 'use client';
 
+import { Lightbulb } from 'lucide-react';
 import type { GameTerms } from '../../../config/gameTerms';
 
 // Câu Cá Trại Hè, step 3 (03/12/2026): right or wrong, with the right answer marked on the locked
@@ -29,7 +30,11 @@ export function RevealBanner({ kind, line, explanation, terms }: { kind: RevealK
       <div className="min-w-0">
         <div className={`text-xl font-black sm:text-2xl ${hit ? 'text-emerald-200' : 'text-rose-200'}`}>{hit ? terms.hit : kind === 'timeout' ? terms.timeout : terms.miss}</div>
         {line && <p className="mt-0.5 text-sm font-semibold text-slate-200">{line}</p>}
-        {explanation && <p className="mt-1 text-sm text-slate-300">💡 {explanation}</p>}
+        {explanation && (
+          <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-300">
+            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden /> <span className="min-w-0">{explanation}</span>
+          </p>
+        )}
       </div>
     </div>
   );

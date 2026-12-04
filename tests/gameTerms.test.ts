@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as E from '../src/engine';
 import type { BattleCtx, BattleState, Question } from '../src/engine';
 import { GAME_TERMS, relabel, relabelBeat, relabelQuest, termsFor, type RelabelCtx } from '../src/config/gameTerms';
-import { basket, catches, fishSize, landedFish } from '../src/components/games/fishingRules';
+import { basket, catches, fishSize, landedFish, shownBasket } from '../src/components/games/fishingRules';
 
 // Per-game wording (03/12/2026): in Câu Cá Trại Hè no visible battle text may say "Boss", "HP" or
 // the boss profile's names. The engine text itself is unchanged (the server shares it).
@@ -113,4 +113,15 @@ test('fish caught: passing answers only; time-outs and partial credit let the fi
   const list = catches([a({ damage: 100, timeMs: 2000 }), a({ damage: 0 }), a({ damage: 100, timeMs: 25_000 })], () => 30);
   assert.deepEqual(list, ['big', null, 'small']);
   assert.deepEqual(basket(list), { big: 1, medium: 0, small: 1 });
+});
+
+test('the basket counts a fish only after its reveal: on the card (solo) or at the next question (class)', () => {
+  const list: ('big' | 'medium' | 'small' | null)[] = ['small', null, 'big'];
+  // Reveal of the third answer: the big fish is not in the basket yet.
+  assert.deepEqual(shownBasket(list, true), { big: 0, medium: 0, small: 1 });
+  // Its card is showing, or the next question is on: now it counts.
+  assert.deepEqual(shownBasket(list, false), { big: 1, medium: 0, small: 1 });
+  // First answer still on its reveal: an empty basket.
+  assert.deepEqual(shownBasket(['medium'], true), { big: 0, medium: 0, small: 0 });
+  assert.deepEqual(shownBasket([], false), { big: 0, medium: 0, small: 0 });
 });

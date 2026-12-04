@@ -1,15 +1,18 @@
 'use client';
 
-import { Eye, Loader2, Shield, Snowflake, Zap } from 'lucide-react';
-import { MAX_MP, QUESTION_TYPES, SKILLS, SKILL_IDS, type AnswerReveal, type BattleState, type PublicQuestion, type SkillId } from '../../../engine';
+import type { ReactNode } from 'react';
+import { Loader2, Snowflake, Strikethrough } from 'lucide-react';
+import { QUESTION_TYPES, type AnswerReveal, type BattleState, type PublicQuestion } from '../../../engine';
 import AnswerPanel, { type AnswerPayload } from '../../AnswerPanel';
+import StudyBar from './StudyBar';
 
-// Câu Cá Trại Hè, step 2 (03/12/2026): the question on its own screen. On top: the clock, the line's
-// strength and the question number; then the question and four large answers (one column on a
+// Câu Cá Trại Hè, step 2 (03/12/2026): the question on its own screen. On top: the clock and the line's
+// strength (the question number is in the top bar); then the question and four large answers (one column on a
 // phone, 2×2 on a wide screen). Keys 1–4 or A–D pick an answer (FishingFullscreen listens). Other
-// question types use the usual answer panel. Also shown, locked, under the reveal (step 3).
-
-const SKILL_ICONS: Record<SkillId, typeof Shield> = { shield: Shield, freeze: Snowflake, eye_of_truth: Eye };
+// question types use the usual answer panel. Also shown, locked, under the reveal (step 3): the right
+// answer reads "Đáp án đúng" and, after a wrong one, the answer picked reads "Bạn chọn".
+// Under the answers, in this game, the help buttons (StudyBar) instead of the skills and MP (04/12/2026):
+// with "Gạch đáp án" on, a tap crosses an answer out or back and does not answer.
 
 export interface QuestionScreenProps {
   question: PublicQuestion;
@@ -27,9 +30,19 @@ export interface QuestionScreenProps {
   reveal: AnswerReveal | null;
   onAnswer: (p: AnswerPayload) => void;
   onPair: (left: number, right: number) => void;
-  onSkill: (id: SkillId) => void;
+  /** "Gạch đáp án" is on: a tap on an answer crosses it out (or back). */
+  strikeMode: boolean;
+  onStrikeMode: (on: boolean) => void;
+  /** Answers crossed out on this question. */
+  struck: readonly number[];
+  onStrike: (i: number) => void;
+  /** "Ôn lại sau" is on for this question. */
+  marked: boolean;
+  onToggleMark: () => void;
   onCharge?: (r: number) => void;
   onAdvance?: (r: number) => void;
+  /** Under everything, in the space left over (a phone's window onto the lake, step 2 only). */
+  scene?: ReactNode;
 }
 
 export function TimerRing({ left, total, frozen, done }: { left: number; total: number; frozen: boolean; done?: boolean }) {
@@ -69,16 +82,10 @@ export default function QuestionScreen(p: QuestionScreenProps) {
   const { question, state, reveal } = p;
   const locked = !!reveal || p.pending;
   return (
-    <div className="flex min-h-full flex-col gap-3 sm:gap-4">
+    <div className="flex flex-1 flex-col gap-3 sm:flex-none sm:gap-4">
       <div className="flex items-center gap-3 rounded-2xl bg-slate-900/90 p-2.5 sm:p-3 ring-1 ring-sky-500/20">
         <TimerRing left={reveal ? 0 : p.timeLeft} total={p.questionTime + (p.freezeLeft > 0 ? 30 : 0)} frozen={p.freezeLeft > 0} done={!!reveal} />
         <LineMeter share={p.hpShare} label={p.hpLabel} className="flex-1" />
-        <div className="shrink-0 text-right">
-          <div className="text-[11px] font-bold uppercase tracking-wide text-sky-300">Câu</div>
-          <div className="text-sm font-black tabular-nums">
-            {question.index + 1}/{p.total}
-          </div>
-        </div>
       </div>
 
       <div className={`rounded-2xl bg-slate-900/90 p-4 sm:p-6 ring-1 ring-white/5 transition ${p.blurred ? 'blur-md' : ''}`} onCopy={(e) => e.preventDefault()} id="tc-question">
@@ -91,11 +98,21 @@ export default function QuestionScreen(p: QuestionScreenProps) {
         {!reveal && question.hint && <p className="mt-2 text-sm text-amber-300">🐾 {question.hint}</p>}
       </div>
 
+      {p.strikeMode && !locked && (
+        <p role="status" className="-mb-1 flex items-center gap-2 rounded-xl bg-amber-950 px-3 py-2 text-sm font-semibold text-amber-200 ring-1 ring-amber-500/60">
+          <Strikethrough className="h-4 w-4 shrink-0" aria-hidden /> Đang gạch: chạm đáp án để gạch hoặc bỏ gạch. Tắt nút để chọn đáp án.
+        </p>
+      )}
+
       {question.type === 'mcq' ? (
         <div className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 ${p.blurred ? 'blur-md' : ''}`}>
           {(question.options ?? []).map((opt, i) => {
             const hidden = state.removed.includes(i);
-            let tone = 'bg-slate-900 ring-slate-700 hover:ring-sky-400 hover:bg-sky-950 focus-visible:ring-sky-300';
+            const crossed = !reveal && p.struck.includes(i);
+            const striking = p.strikeMode && !locked;
+            let tone = striking
+              ? 'bg-slate-900 ring-2 ring-amber-400/70 hover:bg-amber-950/60 focus-visible:ring-amber-300'
+              : 'bg-slate-900 ring-slate-700 hover:ring-sky-400 hover:bg-sky-950 focus-visible:ring-sky-300';
             if (reveal) {
               if (i === reveal.correctIdx) tone = 'bg-emerald-600/25 ring-emerald-400 ring-2';
               else if (i === reveal.chosenIdx) tone = 'bg-rose-600/20 ring-rose-400';
@@ -106,13 +123,16 @@ export default function QuestionScreen(p: QuestionScreenProps) {
                 key={i}
                 type="button"
                 data-option={i}
-                onClick={() => p.onAnswer({ chosenIdx: i })}
+                onClick={() => (striking ? p.onStrike(i) : p.onAnswer({ chosenIdx: i }))}
                 disabled={locked || hidden}
+                aria-pressed={striking ? crossed : undefined}
+                aria-label={striking ? `${crossed ? 'Bỏ gạch' : 'Gạch'} đáp án ${String.fromCharCode(65 + i)}: ${opt}` : crossed ? `${String.fromCharCode(65 + i)}: ${opt} (đã gạch)` : undefined}
                 className={`flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-bold ring-1 transition sm:min-h-20 sm:text-lg ${tone} ${hidden ? 'line-through opacity-25' : ''} disabled:cursor-default outline-none`}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sm font-black">{String.fromCharCode(65 + i)}</span>
-                <span className="min-w-0 flex-1">{opt}</span>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sm font-black ${crossed ? 'opacity-50' : ''}`}>{String.fromCharCode(65 + i)}</span>
+                <span className={`min-w-0 flex-1 ${crossed ? 'text-slate-500 line-through decoration-rose-400 decoration-2' : ''}`}>{opt}</span>
                 {reveal && i === reveal.correctIdx && <span className="shrink-0 text-xs font-black text-emerald-300">Đáp án đúng</span>}
+                {reveal && i === reveal.chosenIdx && i !== reveal.correctIdx && <span className="shrink-0 text-xs font-black text-rose-300">Bạn chọn</span>}
               </button>
             );
           })}
@@ -129,24 +149,8 @@ export default function QuestionScreen(p: QuestionScreenProps) {
         </p>
       )}
 
-      {!reveal && (
-        <div className="mt-auto flex items-center gap-2">
-          <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-sky-300">
-            <Zap className="h-3.5 w-3.5" /> {state.mp}/{MAX_MP}
-          </span>
-          {SKILL_IDS.map((id) => {
-            const sk = SKILLS[id];
-            const Icon = SKILL_ICONS[id];
-            return (
-              <button key={id} type="button" onClick={() => p.onSkill(id)} disabled={state.mp < sk.cost || p.pending} title={sk.description} aria-label={`${sk.nameVi}, ${sk.cost} MP`} className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[11px] font-bold leading-tight ring-1 ring-slate-700 hover:bg-slate-800 disabled:opacity-35 sm:flex-row sm:gap-1 sm:px-2 sm:py-2 sm:text-xs">
-                <Icon className="h-4 w-4 shrink-0" />
-                <span className="text-center">{sk.nameVi}</span>
-                <span className="shrink-0 text-sky-300">{sk.cost} MP</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {!reveal && <StudyBar question={question} blurred={p.blurred} locked={locked} strikeMode={p.strikeMode} onStrikeMode={p.onStrikeMode} marked={p.marked} onToggleMark={p.onToggleMark} />}
+      {p.scene}
     </div>
   );
 }

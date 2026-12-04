@@ -2,17 +2,19 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, CircleHelp, Loader2, LogOut, Volume2, VolumeX } from 'lucide-react';
-import type { AnswerReveal, BattleState, PublicQuestion, SkillId } from '../../../engine';
+import type { AnswerReveal, BattleState, PublicQuestion } from '../../../engine';
 import type { GameTerms } from '../../../config/gameTerms';
 import { GAME_GUIDES, firstGuideVisit, markGuideSeen } from '../../../config/gameGuides';
 import type { AnswerPayload } from '../../AnswerPanel';
-import { basket, landedFish, type FishSize } from '../fishingRules';
+import { landedFish, shownBasket, type FishSize } from '../fishingRules';
 import { fishFor, revealLine } from '../fishCatalog';
 import type { HeroLook } from '../stageKit';
 import LakeScene from './LakeScene';
 import QuestionScreen, { LineMeter } from './QuestionScreen';
 import { RevealBanner, type RevealKind } from './RevealScreen';
 import FishCard from './FishCard';
+import { toggleIn } from './studyTools';
+import ReelWindow from './ReelWindow';
 
 // Câu Cá Trại Hè, full screen (owner, 03/12/2026). 100dvh inside the safe area, in four steps:
 //  1. the lake: the student's character on the dock, "Chạm để quăng câu";
@@ -23,7 +25,8 @@ import FishCard from './FishCard';
 // time spent on steps 3, 4 and 1 is not answer time. Class match (or a session started before the
 // cast flow): the server's clock does not wait, so nothing waits for a tap: step 3 shows during the
 // usual feedback pause and the next question follows; no fish card (owner's condition).
-// Keys: Space / Enter for the tap steps, 1–4 or A–D for an answer, Esc to leave.
+// Keys: Space / Enter for the tap steps, 1–4 or A–D for an answer (or, with "Gạch đáp án" on, to
+// cross it out), Esc to leave. No skills or MP here (04/12/2026): the help buttons take their place.
 
 type Step = 'lake' | 'question' | 'reveal' | 'card';
 
@@ -52,7 +55,9 @@ export interface FishingFullscreenProps {
   blurred: boolean;
   onAnswer: (p: AnswerPayload) => void;
   onPair: (left: number, right: number) => void;
-  onSkill: (id: SkillId) => void;
+  /** "Ôn lại sau": question indexes marked in this game (kept by the arena for the result screen). */
+  reviewMarks: readonly number[];
+  onToggleReview: (index: number) => void;
   onCharge?: (r: number) => void;
   onAdvance?: (r: number) => void;
   /** State before the answer being revealed: the line shows what it cost or dealt (display only). */
@@ -84,6 +89,12 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
   }, [guideOpen]);
   const guide = GAME_GUIDES.river_fishing;
   const step: Step = p.feedback ? (cardFor === answered ? 'card' : 'reveal') : p.question ? 'question' : 'lake';
+  // "Gạch đáp án": the mode and the crossed-out answers belong to one question and go with it.
+  const [tools, setTools] = useState<{ q: number; on: boolean; struck: number[] }>({ q: -1, on: false, struck: [] });
+  const qIndex = p.question?.index ?? -1;
+  const strike = tools.q === qIndex ? tools : { q: qIndex, on: false, struck: [] as number[] };
+  const setStrikeMode = (on: boolean) => setTools({ ...strike, on });
+  const toggleStrike = (i: number) => setTools({ ...strike, struck: toggleIn(strike.struck, i) });
 
   // What the last answer landed (steps 3 and 4).
   const last = p.feedback?.state.answers[p.feedback.state.answers.length - 1];
@@ -114,13 +125,13 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
   };
 
   const dialog = leaving || guideOpen;
-  const live = useRef({ step, advance, cast, p, dialog });
+  const live = useRef({ step, advance, cast, p, dialog, strikeOn: strike.on, toggleStrike });
   useEffect(() => {
-    live.current = { step, advance, cast, p, dialog };
+    live.current = { step, advance, cast, p, dialog, strikeOn: strike.on, toggleStrike };
   });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const { step: s, advance: adv, cast: c, p: pp, dialog: open } = live.current;
+      const { step: s, advance: adv, cast: c, p: pp, dialog: open, strikeOn, toggleStrike: cross } = live.current;
       if (e.key === 'Escape') {
         if (open) {
           setGuideOpen(false);
@@ -142,7 +153,8 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
         const i = '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
         if (i >= 0 && i < (pp.question.options?.length ?? 0) && !pp.state.removed.includes(i)) {
           e.preventDefault();
-          pp.onAnswer({ chosenIdx: i });
+          if (strikeOn) cross(i);
+          else pp.onAnswer({ chosenIdx: i });
         }
       }
     };
@@ -160,7 +172,9 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
     };
   }, []);
 
-  const bag = basket(p.catches);
+  // The basket counts a fish once its card has been shown (solo), or once the next question is on
+  // (class match, no card): during the reveal the fish just landed is not in it yet.
+  const bag = shownBasket(p.catches, !!p.feedback && step !== 'card');
   const line = step === 'lake' ? (p.casting ? 'casting' : 'in') : 'out';
   const overlay = step !== 'lake';
 
@@ -291,9 +305,15 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
                 reveal={step === 'reveal' ? (p.feedback?.reveal ?? null) : null}
                 onAnswer={p.onAnswer}
                 onPair={p.onPair}
-                onSkill={p.onSkill}
+                strikeMode={strike.on}
+                onStrikeMode={setStrikeMode}
+                struck={strike.struck}
+                onStrike={toggleStrike}
+                marked={p.reviewMarks.includes(p.question.index)}
+                onToggleMark={() => p.onToggleReview(p.question!.index)}
                 onCharge={p.onCharge}
                 onAdvance={p.onAdvance}
+                scene={step === 'question' ? <ReelWindow hero={p.hero} shield={p.state.shield} className="flex-1 sm:hidden" /> : undefined}
               />
               {step === 'question' && p.netError && !p.halted && (
                 <div role="alert" className="flex items-center justify-between gap-2 rounded-xl bg-amber-950 p-3 text-sm text-amber-200 ring-1 ring-amber-500/60">
@@ -352,7 +372,7 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
             {(
               [
                 ['Điều khiển', guide.controls],
-                ['Kỹ năng', guide.skills],
+                ['Nút trợ giúp', guide.skills],
                 ['Mẹo', guide.tips],
               ] as const
             ).map(([title, list]) => (

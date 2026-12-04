@@ -31,3 +31,12 @@ export function basket(list: (FishSize | null)[]): Record<FishSize, number> {
   for (const f of list) if (f) b[f] += 1;
   return b;
 }
+
+/**
+ * The basket on screen (owner, 04/12/2026). `list` has one entry per answer, the last answer's
+ * included. `holding`: that answer is still on its reveal, so the fish it landed is not counted yet.
+ * It counts once its card has been shown (solo) or once the next question is on (class match).
+ */
+export function shownBasket(list: (FishSize | null)[], holding: boolean): Record<FishSize, number> {
+  return basket(holding ? list.slice(0, -1) : list);
+}
