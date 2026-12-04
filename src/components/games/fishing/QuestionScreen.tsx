@@ -1,0 +1,152 @@
+'use client';
+
+import { Eye, Loader2, Shield, Snowflake, Zap } from 'lucide-react';
+import { MAX_MP, QUESTION_TYPES, SKILLS, SKILL_IDS, type AnswerReveal, type BattleState, type PublicQuestion, type SkillId } from '../../../engine';
+import AnswerPanel, { type AnswerPayload } from '../../AnswerPanel';
+
+// Câu Cá Trại Hè, step 2 (03/12/2026): the question on its own screen. On top: the clock, the line's
+// strength and the question number; then the question and four large answers (one column on a
+// phone, 2×2 on a wide screen). Keys 1–4 or A–D pick an answer (FishingFullscreen listens). Other
+// question types use the usual answer panel. Also shown, locked, under the reveal (step 3).
+
+const SKILL_ICONS: Record<SkillId, typeof Shield> = { shield: Shield, freeze: Snowflake, eye_of_truth: Eye };
+
+export interface QuestionScreenProps {
+  question: PublicQuestion;
+  state: BattleState;
+  total: number;
+  timeLeft: number;
+  freezeLeft: number;
+  questionTime: number;
+  hpShare: number;
+  hpLabel: string;
+  pending: boolean;
+  /** The window lost focus: the question is blurred (content guard). */
+  blurred: boolean;
+  /** Set on the reveal (step 3): answers locked, right one marked. */
+  reveal: AnswerReveal | null;
+  onAnswer: (p: AnswerPayload) => void;
+  onPair: (left: number, right: number) => void;
+  onSkill: (id: SkillId) => void;
+  onCharge?: (r: number) => void;
+  onAdvance?: (r: number) => void;
+}
+
+export function TimerRing({ left, total, frozen, done }: { left: number; total: number; frozen: boolean; done?: boolean }) {
+  const r = 20;
+  const c = 2 * Math.PI * r;
+  const share = Math.max(0, Math.min(1, left / Math.max(1, total)));
+  const color = done ? '#64748b' : frozen ? '#22d3ee' : left <= 5 ? '#f43f5e' : '#fbbf24';
+  return (
+    <div className="relative h-12 w-12 shrink-0" role="timer" aria-label={done ? 'Đã khoá câu trả lời' : `Còn ${left} giây`}>
+      <svg viewBox="0 0 48 48" className="h-12 w-12 -rotate-90">
+        <circle cx="24" cy="24" r={r} fill="#0f172a" stroke="#1e293b" strokeWidth="5" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - share)} style={{ transition: 'stroke-dashoffset .25s linear' }} />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-black tabular-nums" style={{ color }}>
+        {done ? '–' : frozen ? <Snowflake className="h-4 w-4" /> : left}
+      </span>
+    </div>
+  );
+}
+
+export function LineMeter({ share, label, className = '' }: { share: number; label: string; className?: string }) {
+  const v = Math.max(0, Math.min(1, share));
+  return (
+    <div className={`min-w-0 ${className}`}>
+      <div className="flex justify-between text-[11px] font-bold text-slate-200">
+        <span className="truncate">{label}</span>
+        <span className="tabular-nums">{Math.round(v * 100)}%</span>
+      </div>
+      <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-800">
+        <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${v < 0.3 ? 'bg-rose-500' : 'bg-emerald-400'}`} style={{ width: `${v * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export default function QuestionScreen(p: QuestionScreenProps) {
+  const { question, state, reveal } = p;
+  const locked = !!reveal || p.pending;
+  return (
+    <div className="flex min-h-full flex-col gap-3 sm:gap-4">
+      <div className="flex items-center gap-3 rounded-2xl bg-slate-900/90 p-2.5 sm:p-3 ring-1 ring-sky-500/20">
+        <TimerRing left={reveal ? 0 : p.timeLeft} total={p.questionTime + (p.freezeLeft > 0 ? 30 : 0)} frozen={p.freezeLeft > 0} done={!!reveal} />
+        <LineMeter share={p.hpShare} label={p.hpLabel} className="flex-1" />
+        <div className="shrink-0 text-right">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-sky-300">Câu</div>
+          <div className="text-sm font-black tabular-nums">
+            {question.index + 1}/{p.total}
+          </div>
+        </div>
+      </div>
+
+      <div className={`rounded-2xl bg-slate-900/90 p-4 sm:p-6 ring-1 ring-white/5 transition ${p.blurred ? 'blur-md' : ''}`} onCopy={(e) => e.preventDefault()} id="tc-question">
+        {question.type !== 'mcq' && (
+          <span className="mb-2 inline-block rounded-full border border-amber-400/40 bg-amber-400/15 px-2 py-0.5 text-xs text-amber-300">
+            {QUESTION_TYPES[question.type].icon} {QUESTION_TYPES[question.type].nameVi}
+          </span>
+        )}
+        <h2 className="text-xl font-extrabold leading-snug sm:text-3xl">{question.question}</h2>
+        {!reveal && question.hint && <p className="mt-2 text-sm text-amber-300">🐾 {question.hint}</p>}
+      </div>
+
+      {question.type === 'mcq' ? (
+        <div className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 ${p.blurred ? 'blur-md' : ''}`}>
+          {(question.options ?? []).map((opt, i) => {
+            const hidden = state.removed.includes(i);
+            let tone = 'bg-slate-900 ring-slate-700 hover:ring-sky-400 hover:bg-sky-950 focus-visible:ring-sky-300';
+            if (reveal) {
+              if (i === reveal.correctIdx) tone = 'bg-emerald-600/25 ring-emerald-400 ring-2';
+              else if (i === reveal.chosenIdx) tone = 'bg-rose-600/20 ring-rose-400';
+              else tone = 'bg-slate-900 ring-slate-800 opacity-60';
+            }
+            return (
+              <button
+                key={i}
+                type="button"
+                data-option={i}
+                onClick={() => p.onAnswer({ chosenIdx: i })}
+                disabled={locked || hidden}
+                className={`flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-bold ring-1 transition sm:min-h-20 sm:text-lg ${tone} ${hidden ? 'line-through opacity-25' : ''} disabled:cursor-default outline-none`}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sm font-black">{String.fromCharCode(65 + i)}</span>
+                <span className="min-w-0 flex-1">{opt}</span>
+                {reveal && i === reveal.correctIdx && <span className="shrink-0 text-xs font-black text-emerald-300">Đáp án đúng</span>}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className={`rounded-2xl bg-slate-900/90 p-3 sm:p-4 ${p.blurred ? 'blur-md' : ''}`}>
+          <AnswerPanel question={question} state={state} reveal={reveal} locked={locked} pending={p.pending} dark onSubmit={p.onAnswer} onPair={p.onPair} onCharge={p.onCharge} onAdvance={p.onAdvance} />
+        </div>
+      )}
+
+      {p.pending && !reveal && (
+        <p className="flex items-center gap-1 text-xs text-slate-400">
+          <Loader2 className="h-3 w-3 animate-spin" /> Đang chấm…
+        </p>
+      )}
+
+      {!reveal && (
+        <div className="mt-auto flex items-center gap-2">
+          <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-sky-300">
+            <Zap className="h-3.5 w-3.5" /> {state.mp}/{MAX_MP}
+          </span>
+          {SKILL_IDS.map((id) => {
+            const sk = SKILLS[id];
+            const Icon = SKILL_ICONS[id];
+            return (
+              <button key={id} type="button" onClick={() => p.onSkill(id)} disabled={state.mp < sk.cost || p.pending} title={sk.description} aria-label={`${sk.nameVi}, ${sk.cost} MP`} className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[11px] font-bold leading-tight ring-1 ring-slate-700 hover:bg-slate-800 disabled:opacity-35 sm:flex-row sm:gap-1 sm:px-2 sm:py-2 sm:text-xs">
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="text-center">{sk.nameVi}</span>
+                <span className="shrink-0 text-sky-300">{sk.cost} MP</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

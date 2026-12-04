@@ -19,8 +19,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // No managed agent blocks in AGENTS.md (03/12/2026): no feedback pass, no upgrade reminders.
   experimental: {
-    agentFeedback: true,
+    agentFeedback: false,
+    agentUpgrade: false,
   },
   cacheComponents: true,
   partialPrefetching: true,

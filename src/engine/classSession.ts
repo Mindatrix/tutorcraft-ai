@@ -212,6 +212,8 @@ export function rebuildClassSession(base: BattleCtx, sched: ClassSchedule, start
 
   for (const e of log) {
     if (s.phase !== 'playing') break;
+    // The solo cast flow (session.ts) has no part in a class match: its pace is the schedule's.
+    if (e.t === 'flow' || e.t === 'ready') continue;
     if (e.t === 'cast') {
       const before = s;
       s = reduce(s, { type: 'CAST', skill: e.skill });
@@ -318,6 +320,7 @@ export function appendClassEntry(base: BattleCtx, sched: ClassSchedule, startedA
   const before = rebuildClassSession(base, sched, startedAt, log, at);
   if (before.state.phase !== 'playing') return { ok: false, status: 409, reason: 'Trận đấu đã kết thúc.' };
   const slot = before.slot;
+  if (entry.t === 'flow' || entry.t === 'ready') return { ok: false, status: 400, reason: 'Trận lớp không dùng bước quăng câu.' };
   if (entry.t === 'cast') {
     const after = rebuildClassSession(base, sched, startedAt, [...log, entry], at);
     if (after.state.mp === before.state.mp && after.state.casts.length === before.state.casts.length) return { ok: false, status: 409, reason: 'Không thể dùng kỹ năng (thiếu MP hoặc đang có hiệu lực).' };

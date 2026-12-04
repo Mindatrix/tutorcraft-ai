@@ -57,21 +57,24 @@
    ]
   },
   "river_fishing": {
-   "goal": "Đứng trên thuyền nhỏ, quăng cần và kéo cá. Trả lời đúng để nâng cần, đổi mồi và bắt được cá hiếm.",
+   "goal": "Đứng trên bến gỗ câu cá. Mỗi câu trả lời đúng kéo được một con cá vào giỏ; trả lời càng nhanh cá càng to. Làm Cá khủng dưới đáy hồ hết sức để câu được nó.",
    "controls": [
-    "Trả lời câu hỏi ở khung bên dưới cảnh.",
-    "Kỹ năng: bấm các nút dưới câu hỏi, hoặc phím 1, 2, 3 trên máy tính.",
-    "Thanh công cụ trên cùng: âm thanh, cài đặt, cách chơi, rời trận."
+    "Chạm vào hồ (hoặc nhấn Space / Enter) để quăng câu: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục; câu đúng hiện thẻ cá vừa câu được.",
+    "Kỹ năng: bấm các nút dưới đáp án. Esc hoặc nút Thoát để rời trận."
    ],
    "skills": [
-    "Khiên: chặn hình phạt của một lần trả lời sai.",
+    "Khiên: giữ dây không bị đứt sợi nào ở một lần trả lời sai.",
     "Đóng băng: dừng đồng hồ 30 giây để suy nghĩ.",
     "Mắt thần: bỏ bớt 2 đáp án sai."
    ],
    "tips": [
-    "\"Độ bền dây\" giảm khi trả lời sai: dùng Khiên để giữ dây.",
-    "Cá khủng hết sức là lên thuyền.",
-    "Sai không bị trừ xu."
+    "Trả lời trong ⅓ thời gian đầu được cá to, ⅓ giữa được cá vừa, chậm hơn được cá nhỏ.",
+    "Thẻ cá (tên, hạng, cân nặng) chỉ để vui, không tính điểm; hạng theo cỡ cá: nhỏ Thường, vừa Hiếm, to Quý. Góc trên bên phải đếm số cá đã câu theo từng hạng.",
+    "\"Độ bền dây\" giảm khi trả lời sai hoặc hết giờ: dùng Khiên để giữ dây.",
+    "Cá khủng hết sức là lên bờ; chụp ảnh xong thì thả nó về hồ.",
+    "Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi."
    ]
   },
   "river_survival": {

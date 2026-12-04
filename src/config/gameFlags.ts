@@ -7,7 +7,7 @@ import { GAME_MODE_IDS, modesForScenario, type GameMode, type ScenarioId } from 
 
 export const GAME_FLAGS: Record<GameMode, boolean> = {
   kayak_rush: true,
-  river_fishing: false,
+  river_fishing: true,
   dino_journey: false,
   multiverse_portal: false,
   river_survival: false,

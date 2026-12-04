@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     const code = normalizeBattleCode(body.code);
     if (!battleId && code) battleId = (await loadBattleByCode(code))?.id ?? '';
     if (!battleId) return Response.json({ error: 'Không tìm thấy đấu trường.' }, { status: 404 });
-    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey });
+    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow });
     return Response.json(res, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return sessionErrorResponse(e);

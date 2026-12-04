@@ -10,6 +10,7 @@ import {
   publicQuestion,
   questGems,
   rebuildSession,
+  resolveGameMode,
   revealFor,
   scoreBattle,
   teamForIndex,
@@ -84,7 +85,16 @@ export interface SessionView {
    * point opens; the client shows the countdown from `opensAt`. null for solo / demo sessions.
    */
   slot?: ClassSlotView | null;
+  /**
+   * Cast flow (Câu Cá Trại Hè, solo / demo): present only for such a session. `question` stays
+   * null until the student casts (`awaitingCast`); then `elapsedMs` says how long ago the server
+   * served it, so a reloaded page shows the time actually left.
+   */
+  cast?: { awaitingCast: boolean; elapsedMs: number };
 }
+
+/** Games whose solo / demo sessions may use the cast flow (the question is served on cast). */
+const CAST_FLOW_GAMES = new Set<string>(['river_fishing']);
 
 export interface FinalizeResult {
   flagged: boolean;
@@ -187,17 +197,22 @@ export function createSessionService(deps: SessionDeps) {
     return pq;
   };
 
-  const view = (rec: SessionRecord, ctx: BattleCtx, state: BattleState, slot: ClassSlotView | null = null, sched: ClassSchedule | null = null): SessionView => ({
-    battleId: rec.battleId,
-    status: rec.status,
-    totalQuestions: sched ? classQuestionTotal(sched) : ctx.questions.length,
-    bossMaxHp: ctx.scaling.bossHp,
-    state,
-    // A class question stays hidden until its point opens (every device at the same second).
-    question: slot && !slot.open ? null : decorate(rec, ctx, state),
-    team: rec.team ?? null,
-    ...(sched ? { slot } : {}),
-  });
+  const view = (rec: SessionRecord, ctx: BattleCtx, state: BattleState, slot: ClassSlotView | null = null, sched: ClassSchedule | null = null, rb?: Rebuilt): SessionView => {
+    // Cast flow (solo only): the question is sent once the student has cast, never before.
+    const cast = !sched && rb?.castFlow ? { awaitingCast: state.phase === 'playing' && !rb.served, elapsedMs: rb.served ? Math.max(0, now() - rb.issuedAt) : 0 } : null;
+    return {
+      battleId: rec.battleId,
+      status: rec.status,
+      totalQuestions: sched ? classQuestionTotal(sched) : ctx.questions.length,
+      bossMaxHp: ctx.scaling.bossHp,
+      state,
+      // A class question stays hidden until its point opens (every device at the same second).
+      question: (slot && !slot.open) || cast?.awaitingCast ? null : decorate(rec, ctx, state),
+      team: rec.team ?? null,
+      ...(sched ? { slot } : {}),
+      ...(cast ? { cast } : {}),
+    };
+  };
 
   /** The schedule of a session inside a class match (null: solo, demo, or no match clock). */
   async function scheduleFor(rec: SessionRecord, battle: LoadedBattle, clock?: ClassClock | null): Promise<ClassSchedule | null> {
@@ -257,7 +272,7 @@ export function createSessionService(deps: SessionDeps) {
   }
 
   return {
-    async start(input: { battleId: string; variant: unknown; nickname: unknown; avatar: unknown; studentKey: unknown }) {
+    async start(input: { battleId: string; variant: unknown; nickname: unknown; avatar: unknown; studentKey: unknown; castFlow?: unknown }) {
       const battle = await deps.loadBattle(input.battleId);
       if (!battle) throw new SessionError(404, 'Không tìm thấy đấu trường.');
       const variant = Number.isInteger(input.variant) && (input.variant as number) > 0 ? (input.variant as number) : null;
@@ -276,16 +291,46 @@ export function createSessionService(deps: SessionDeps) {
         version: 0,
         team: battle.config.scenario === 'boat_race' ? teamForIndex(await deps.storeFor(battle.id).countForBattle(battle.id)) : null,
       };
+      // Cast flow: asked for by the client, and only for a game that has it.
+      const game = resolveGameMode(battle.config);
+      if (input.castFlow === true && game && CAST_FLOW_GAMES.has(game)) rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt }];
       await deps.storeFor(battle.id).create(rec);
       const ctx = contextFor(battle, variant, rec.id);
       const token = seal({ sid: rec.id, bid: battle.id, exp: now() + SESSION_TTL_MS } satisfies TokenPayload);
-      return { token, view: view(rec, ctx, rebuildSession(ctx, rec.startedAt, []).state) };
+      const rb = rebuildSession(ctx, rec.startedAt, rec.log);
+      return { token, view: view(rec, ctx, rb.state, null, null, rb) };
     },
 
     async current(token: unknown) {
       const { rec, ctx, sched } = await resolve(token);
       const r = replay(rec, ctx, sched, now());
-      return view(rec, r.ctx, r.rebuilt.state, r.slot, sched);
+      return view(rec, r.ctx, r.rebuilt.state, r.slot, sched, r.rebuilt);
+    },
+
+    /**
+     * Cast flow: the student cast the line for question number `index` (0-based); serve it and start
+     * its clock. Safe to repeat (lost reply, double tap, reload): once the question is served, every
+     * call returns the same question and keeps the first cast time. A stale index changes nothing.
+     */
+    async ready(token: unknown, index: unknown) {
+      const at = now();
+      for (let attempt = 0; ; attempt++) {
+        const { store, rec, ctx, sched } = await resolve(token);
+        if (sched) throw new SessionError(400, 'Trận lớp không dùng bước quăng câu.');
+        const before = rebuildSession(ctx, rec.startedAt, rec.log);
+        if (!before.castFlow) throw new SessionError(400, 'Trận này không dùng bước quăng câu.');
+        const s = before.state;
+        const q = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
+        if (rec.status !== 'active' || !q || before.served || index !== s.idx) return view(rec, ctx, s, null, null, before);
+        if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+        const entry: SessionLogEntry = { t: 'ready', qid: q.id, at };
+        const res = appendEntry(ctx, rec.startedAt, rec.log, entry);
+        if (!res.ok) throw new SessionError(res.status, res.reason);
+        const updated: SessionRecord = { ...rec, log: [...rec.log, entry] };
+        if (await store.update(updated, rec.version)) return view(updated, ctx, res.rebuilt.state, null, null, res.rebuilt);
+        // Someone else wrote first (a second tap): read again; it is most likely served by now.
+        if (attempt >= 2) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
+      }
     },
 
     /** Who the token belongs to (class matches use it to find the student's match player). */
@@ -367,7 +412,7 @@ export function createSessionService(deps: SessionDeps) {
         streak = { qid: lastQ.id, timeMs: last.timeMs, rightInRow: correct ? res.afterAnswer.combo : 0, wrongAt };
       }
       return {
-        view: view(updated, served, res.rebuilt.state, stored?.slot ?? null, sched),
+        view: view(updated, served, res.rebuilt.state, stored?.slot ?? null, sched, sched ? undefined : (res.rebuilt as Rebuilt)),
         afterAnswer: res.afterAnswer,
         reveal,
         scored,
@@ -387,7 +432,7 @@ export function createSessionService(deps: SessionDeps) {
       const { rec, ctx, sched } = await resolve(token);
       const r = replay(rec, ctx, sched, now());
       const s = r.rebuilt.state;
-      const open = s.phase === 'playing' && (!r.slot || r.slot.open);
+      const open = s.phase === 'playing' && (!r.slot || r.slot.open) && (sched || r.rebuilt.served !== false);
       return {
         sessionId: rec.id,
         battleId: rec.battleId,

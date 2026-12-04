@@ -1,6 +1,7 @@
 'use client';
 
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Portrait, useSvgId, useWidth } from './games/stageKit';
 
 // Kayak Rush, 2D (03/12/2026): a two-lane river drawn in SVG, banks above and below, a checkered
 // finish line on the right. The player's boat is sky blue, the bot's is orange. A correct answer
@@ -60,20 +61,6 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.rt-boat{transition:none}.rt-wave,.rt-bob,.rt-wake,.rt-wobble{animation:none}.rt-wake{opacity:0}}
 `;
 
-/** Width of the element in CSS pixels (360 until measured). */
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(360);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setW(Math.max(240, Math.round(e.contentRect.width))));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w] as const;
-}
-
 /** One row of small wave crests across a lane; the strip is wider than the river so it can drift. */
 function Waves({ y, w, slow }: { y: number; w: number; slow?: boolean }) {
   let d = '';
@@ -108,26 +95,8 @@ function Boat({ tone, x, y, correct, misses, rider }: { tone: 'me' | 'bot'; x: n
   );
 }
 
-/** The picked character in a round frame, zoomed so the face is easy to see. */
-function Portrait({ href, bust, clipId, ring }: { href: string; bust: boolean; clipId: string; ring: string }) {
-  // Thumbs are 1:1 renders of the whole body, all framed alike: a person's head starts at 11 % of the
-  // height and the feet end near 88 %. The figures are slim, so the crop is 8–36 %: head to mid-body,
-  // with the face large enough to read. Animals and robots fill more of the frame: show most of it.
-  const size = bust ? (2 * R) / 0.28 : (2 * R) / 0.75;
-  const top = RIDER_Y - R - (bust ? 0.08 : 0.1) * size;
-  return (
-    <g>
-      <clipPath id={clipId}>
-        <circle cx="2" cy={RIDER_Y} r={R} />
-      </clipPath>
-      <circle cx="2" cy={RIDER_Y} r={R + 1.5} fill="#f8fafc" stroke={ring} strokeWidth="2.5" />
-      <image href={href} x={2 - size / 2} y={top} width={size} height={size} clipPath={`url(#${clipId})`} preserveAspectRatio="xMidYMid meet" />
-    </g>
-  );
-}
-
 export default function RaceTrack({ heroAvatar, heroThumb, heroThumbBust = true, heroName, playerPos, botPos, playerCorrect, botCorrect, answered, total, botName, finished, teamName, teamTone }: Props) {
-  const clipId = `rt${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const clipId = useSvgId('rt');
   const [boxRef, W] = useWidth();
   const finishX = W - 36;
   const span = finishX - START_X - 30;
@@ -138,7 +107,7 @@ export default function RaceTrack({ heroAvatar, heroThumb, heroThumbBust = true,
   const floats = Math.floor(W / 20);
 
   const heroRider = heroThumb ? (
-    <Portrait href={heroThumb} bust={heroThumbBust} clipId={clipId} ring={TONES.me.hull} />
+    <Portrait hero={{ avatar: heroAvatar, thumb: heroThumb, bust: heroThumbBust }} cx={2} cy={RIDER_Y} r={R} ring={TONES.me.hull} />
   ) : (
     <text x="2" y="-4" textAnchor="middle" fontSize="20">{heroAvatar}</text>
   );

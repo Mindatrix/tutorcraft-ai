@@ -56,3 +56,6 @@ __pycache__/
 
 # FPS benchmark reports (scripts/fps-benchmark.mjs)
 /_report/
+
+# Session notes of the Remember plugin (local only)
+/.remember/
