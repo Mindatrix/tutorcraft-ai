@@ -485,7 +485,7 @@ export default function FlipStudyView({
           <div className="flex items-center gap-2 md:gap-3">
             <Link
               href={dueSession ? dueSession.backHref : `/flashcard-demo/deck/${deck.id}`}
-              className="inline-flex min-h-[38px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
             >
               <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
               <span>Thoát</span>
@@ -496,7 +496,7 @@ export default function FlipStudyView({
                 <button
                   type="button"
                   onClick={() => handleScopeChange('all')}
-                  className={`min-h-[32px] rounded-full px-2.5 text-xs font-bold ${
+                  className={`min-h-[44px] rounded-full px-3 text-xs font-bold ${
                     scope === 'all'
                       ? 'bg-[#1D1D1F] text-white'
                       : 'bg-white text-[#515154] hover:text-[#1D1D1F]'
@@ -507,7 +507,7 @@ export default function FlipStudyView({
                 <button
                   type="button"
                   onClick={() => handleScopeChange('starred')}
-                  className={`inline-flex min-h-[32px] items-center gap-1 rounded-full px-2.5 text-xs font-bold ${
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full px-2.5 text-xs font-bold ${
                     scope === 'starred'
                       ? 'bg-[#1D1D1F] text-white'
                       : 'bg-white text-[#515154] hover:text-[#1D1D1F]'
@@ -547,7 +547,7 @@ export default function FlipStudyView({
                 );
                 setIsFlipped(false);
               }}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-black/15 bg-white px-3 text-xs font-bold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] md:min-h-[40px] md:text-sm"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-black/15 bg-white px-3 text-xs font-bold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] md:text-sm"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">
@@ -566,7 +566,7 @@ export default function FlipStudyView({
                   isFullscreen ? 'Thoát toàn màn hình' : 'Mở toàn màn hình'
                 }
                 title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] md:h-10 md:w-10"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-4 w-4" />
@@ -792,7 +792,7 @@ export default function FlipStudyView({
                   }
                 }}
                 aria-label="Chạm để lật thẻ"
-                className="relative flex min-h-0 w-full flex-1 cursor-pointer flex-col items-center justify-center overflow-hidden border-2 border-black/15 bg-[#18181A] px-4 py-12 text-center text-[#F5F5F7] transition-colors hover:border-[#0071E3] md:px-10 landscape:py-8"
+                className="relative flex min-h-0 w-full flex-1 cursor-pointer touch-manipulation flex-col items-center justify-center overflow-hidden border-2 border-black/15 bg-[#18181A] px-4 py-12 text-center text-[#F5F5F7] transition-colors hover:border-[#0071E3] md:px-10 landscape:py-8"
               >
                 {/* Góc trên trái: Bậc hiện tại & nhãn gặp lại */}
                 <div className="absolute left-3 top-3 flex items-center gap-1.5 text-xs md:left-5 md:top-4">
@@ -827,7 +827,7 @@ export default function FlipStudyView({
                       )
                     }
                     aria-label={`Nghe phát âm ${currentEntry.item.word.english}`}
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-full border md:h-11 md:w-11 ${
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                       speakingWordId === currentEntry.item.word.id
                         ? 'border-[#2997FF] bg-[#0071E3] text-white'
                         : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
@@ -843,7 +843,7 @@ export default function FlipStudyView({
                     }
                     aria-pressed={currentEntry.item.deckWord.starred}
                     aria-label="Gắn sao thẻ này"
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-full border md:h-11 md:w-11 ${
+                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                       currentEntry.item.deckWord.starred
                         ? 'border-[#F5C400] bg-[#F5C400]/20 text-[#F5C400]'
                         : 'border-white/25 bg-white/10 text-white hover:bg-white/20'

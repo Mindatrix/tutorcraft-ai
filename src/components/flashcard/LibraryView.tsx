@@ -189,7 +189,7 @@ export default function LibraryView() {
             </span>
             <Link
               href="/flashcard-demo/review"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
             >
               <span>Ôn hôm nay</span>
               {stats.dueToday > 0 && (
@@ -204,7 +204,7 @@ export default function LibraryView() {
                 setShowCreateDeck((prev) => !prev);
                 setShowCreateFolder(false);
               }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-95 active:bg-[#005BB5]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-95 active:bg-[#005BB5]"
             >
               <Plus className="h-4 w-4" />
               <span>Tạo bộ thẻ</span>
@@ -258,12 +258,17 @@ export default function LibraryView() {
                 </dd>
               </div>
               <div className="border-l border-black/10 pl-3">
-                <dt className="text-xs font-medium text-[#6E6E73]">Cần ôn hôm nay</dt>
-                <dd className="mt-0.5 text-2xl font-bold tracking-tight text-[#0071E3]">
-                  <Link href="/flashcard-demo/review" className="hover:underline">
+                <Link
+                  href="/flashcard-demo/review"
+                  className="block min-h-[44px] hover:underline"
+                >
+                  <dt className="text-xs font-medium text-[#6E6E73]">
+                    Cần ôn hôm nay
+                  </dt>
+                  <dd className="mt-0.5 text-2xl font-bold tracking-tight text-[#0071E3]">
                     {stats.dueToday}
-                  </Link>
-                </dd>
+                  </dd>
+                </Link>
               </div>
               <div className="border-l border-black/10 pl-3">
                 <dt className="text-xs font-medium text-[#6E6E73]">Bản nháp</dt>
@@ -435,7 +440,7 @@ export default function LibraryView() {
               <button
                 type="button"
                 onClick={() => setShowCreateFolder((prev) => !prev)}
-                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline"
+                className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline"
               >
                 <FolderPlus className="h-3.5 w-3.5" />
                 <span>Thư mục mới</span>

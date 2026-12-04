@@ -394,7 +394,7 @@ export default function LearnView({
         <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 md:px-6 md:py-2.5 landscape:py-1.5">
           <Link
             href={mistakesSession ? mistakesSession.backHref : `/flashcard-demo/deck/${deck.id}`}
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
           >
             <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
             <span>Thoát</span>
@@ -420,7 +420,7 @@ export default function LearnView({
               role="switch"
               aria-checked={noTyping}
               onClick={handleToggleNoTyping}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors md:min-h-[40px] md:text-sm ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors md:text-sm ${
                 noTyping
                   ? 'border-[#0071E3] bg-[#0071E3] text-white'
                   : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3]'
@@ -438,7 +438,7 @@ export default function LearnView({
                 aria-label={
                   isFullscreen ? 'Thoát toàn màn hình' : 'Mở toàn màn hình'
                 }
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] md:h-10 md:w-10"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-4 w-4" />
@@ -636,7 +636,7 @@ export default function LearnView({
                   type="button"
                   onClick={() => speakEnglish(prompt.word.english)}
                   aria-label={`Nghe phát âm ${prompt.word.english}`}
-                  className={`absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full border md:right-5 md:top-4 md:h-11 md:w-11 ${
+                  className={`absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full border md:right-5 md:top-4 ${
                     speaking
                       ? 'border-[#2997FF] bg-[#0071E3] text-white'
                       : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
@@ -781,7 +781,7 @@ export default function LearnView({
                           gradeTypedAnswer(typedInput, prompt.word.english),
                         );
                       }}
-                      className="flex flex-col gap-2 sm:flex-row"
+                      className="flex flex-row gap-2"
                     >
                       <label htmlFor="learn-typing-input" className="sr-only">
                         Nhập từ tiếng Anh
@@ -794,14 +794,19 @@ export default function LearnView({
                         autoCorrect="off"
                         spellCheck={false}
                         value={typedInput}
+                        onFocus={(e) =>
+                          e.currentTarget.form?.scrollIntoView({
+                            block: 'nearest',
+                          })
+                        }
                         onChange={(e) => setTypedInput(e.target.value)}
                         placeholder="Nhập từ tiếng Anh..."
-                        className="min-h-[52px] flex-1 border-2 border-black/20 bg-white px-4 text-lg font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none md:min-h-[60px] md:text-xl"
+                        className="min-h-[50px] min-w-0 flex-1 border-2 border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none sm:text-lg md:min-h-[60px] md:px-4 md:text-xl"
                       />
                       <button
                         type="submit"
                         disabled={!typedInput.trim()}
-                        className="min-h-[52px] shrink-0 rounded-full bg-[#0071E3] px-7 text-base font-bold text-white hover:bg-[#0076DF] disabled:cursor-not-allowed disabled:bg-[#D2D2D7] disabled:text-[#6E6E73] md:min-h-[60px]"
+                        className="min-h-[50px] shrink-0 rounded-full bg-[#0071E3] px-4 text-sm font-bold text-white hover:bg-[#0076DF] disabled:cursor-not-allowed disabled:bg-[#D2D2D7] disabled:text-[#6E6E73] sm:px-7 sm:text-base md:min-h-[60px]"
                       >
                         Kiểm tra
                       </button>
@@ -812,7 +817,7 @@ export default function LearnView({
                     <button
                       type="button"
                       onClick={() => handleAnswer(false, true)}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-black/20 bg-[#F5F5F7] px-4 text-xs font-bold text-[#1D1D1F] hover:border-[#D9531E] hover:text-[#D9531E] md:text-sm"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-[#F5F5F7] px-4 text-xs font-bold text-[#1D1D1F] hover:border-[#D9531E] hover:text-[#D9531E] md:text-sm"
                     >
                       <HelpCircle className="h-4 w-4" />
                       <span>Em chưa nhớ</span>

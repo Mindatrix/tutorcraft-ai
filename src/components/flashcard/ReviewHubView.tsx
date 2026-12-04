@@ -273,7 +273,7 @@ export default function ReviewHubView({
           <div className="flex min-w-0 items-center gap-2">
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0071E3] hover:underline"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0071E3] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Thư viện</span>
@@ -416,7 +416,7 @@ export default function ReviewHubView({
                   <button
                     type="button"
                     onClick={() => setSelectedDueDeckId('all')}
-                    className={`min-h-[32px] rounded-full px-3 text-xs font-semibold ${
+                    className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold ${
                       selectedDueDeckId === 'all'
                         ? 'bg-[#1D1D1F] text-white'
                         : 'border border-black/15 bg-white text-[#515154] hover:text-[#1D1D1F]'
@@ -429,7 +429,7 @@ export default function ReviewHubView({
                       key={opt.id}
                       type="button"
                       onClick={() => setSelectedDueDeckId(opt.id)}
-                      className={`min-h-[32px] rounded-full px-3 text-xs font-semibold ${
+                      className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold ${
                         selectedDueDeckId === opt.id
                           ? 'bg-[#1D1D1F] text-white'
                           : 'border border-black/15 bg-white text-[#515154] hover:text-[#1D1D1F]'
@@ -471,7 +471,7 @@ export default function ReviewHubView({
                 )}
                 <Link
                   href="/flashcard-demo"
-                  className="mt-4 inline-flex min-h-[40px] items-center rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                  className="mt-4 inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
                 >
                   Về Thư viện chọn bộ học
                 </Link>
@@ -498,12 +498,9 @@ export default function ReviewHubView({
                         {item.word.vietnamese}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                        <Link
-                          href={`/flashcard-demo/deck/${item.deck.id}`}
-                          className="border border-black/12 bg-[#F5F5F7] px-2 py-0.5 font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
-                        >
+                        <span className="border border-black/12 bg-[#F5F5F7] px-2 py-0.5 font-semibold text-[#1D1D1F]">
                           {item.deck.title}
-                        </Link>
+                        </span>
                         <span className="font-semibold text-[#D9531E]">
                           {formatOverdueLabel(item.overdueMs)}
                         </span>
@@ -519,7 +516,7 @@ export default function ReviewHubView({
                         handleSpeak(item.word.id, item.word.english)
                       }
                       aria-label={`Nghe phát âm từ ${item.word.english}`}
-                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         speakingWordId === item.word.id
                           ? 'border-[#0071E3] bg-[#0071E3] text-white'
                           : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
@@ -603,13 +600,12 @@ export default function ReviewHubView({
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
                         {item.deckTitles.map((title, idx) => (
-                          <Link
+                          <span
                             key={item.deckIds[idx]}
-                            href={`/flashcard-demo/deck/${item.deckIds[idx]}`}
-                            className="border border-black/12 bg-[#F5F5F7] px-2 py-0.5 font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                            className="border border-black/12 bg-[#F5F5F7] px-2 py-0.5 font-semibold text-[#1D1D1F]"
                           >
                             {title}
-                          </Link>
+                          </span>
                         ))}
                       </div>
                     </div>
@@ -620,7 +616,7 @@ export default function ReviewHubView({
                         handleSpeak(item.word.id, item.word.english)
                       }
                       aria-label={`Nghe phát âm từ ${item.word.english}`}
-                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         speakingWordId === item.word.id
                           ? 'border-[#0071E3] bg-[#0071E3] text-white'
                           : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'

@@ -345,7 +345,7 @@ export default function QuizView({
             <button
               type="button"
               onClick={() => setShowExitConfirm(true)}
-              className="inline-flex min-h-[38px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
             >
               <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
               <span>Thoát</span>
@@ -353,7 +353,7 @@ export default function QuizView({
           ) : (
             <Link
               href={`/flashcard-demo/deck/${deck.id}`}
-              className="inline-flex min-h-[38px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
             >
               <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
               <span>Trang bộ thẻ</span>
@@ -386,7 +386,7 @@ export default function QuizView({
                 aria-label={
                   isFullscreen ? 'Thoát toàn màn hình' : 'Mở toàn màn hình'
                 }
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] md:h-10 md:w-10"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-4 w-4" />
@@ -691,7 +691,7 @@ export default function QuizView({
                           type="button"
                           onClick={() => speakWord(rec.question.english, false)}
                           aria-label={`Nghe phát âm ${rec.question.english}`}
-                          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-black/15 text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
                         >
                           <Volume2 className="h-4 w-4" />
                         </button>
@@ -730,14 +730,14 @@ export default function QuizView({
                       <button
                         type="button"
                         onClick={() => speakWord(currentQuestion.english, false)}
-                        className="min-h-[36px] rounded-full border border-white/25 px-4 text-xs font-semibold text-white hover:bg-white/10"
+                        className="min-h-[44px] rounded-full border border-white/25 px-4 text-xs font-semibold text-white hover:bg-white/10"
                       >
                         Nghe lại
                       </button>
                       <button
                         type="button"
                         onClick={() => speakWord(currentQuestion.english, true)}
-                        className="min-h-[36px] rounded-full border border-white/25 px-4 text-xs font-semibold text-[#D1D1D6] hover:bg-white/10"
+                        className="min-h-[44px] rounded-full border border-white/25 px-4 text-xs font-semibold text-[#D1D1D6] hover:bg-white/10"
                       >
                         Nghe chậm
                       </button>
@@ -875,7 +875,7 @@ export default function QuizView({
                         ),
                       });
                     }}
-                    className="flex flex-col gap-2 sm:flex-row"
+                    className="flex flex-row gap-2"
                   >
                     <label htmlFor="quiz-typing-input" className="sr-only">
                       Nhập từ tiếng Anh
@@ -888,14 +888,19 @@ export default function QuizView({
                       autoCorrect="off"
                       spellCheck={false}
                       value={typedInput}
+                      onFocus={(e) =>
+                        e.currentTarget.form?.scrollIntoView({
+                          block: 'nearest',
+                        })
+                      }
                       onChange={(e) => setTypedInput(e.target.value)}
                       placeholder="Nhập từ tiếng Anh..."
-                      className="min-h-[52px] flex-1 border-2 border-black/20 bg-white px-4 text-lg font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none md:min-h-[60px] md:text-xl"
+                      className="min-h-[50px] min-w-0 flex-1 border-2 border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none sm:text-lg md:min-h-[60px] md:px-4 md:text-xl"
                     />
                     <button
                       type="submit"
                       disabled={!typedInput.trim()}
-                      className="min-h-[52px] shrink-0 rounded-full bg-[#0071E3] px-7 text-base font-bold text-white hover:bg-[#0076DF] disabled:cursor-not-allowed disabled:bg-[#D2D2D7] disabled:text-[#6E6E73] md:min-h-[60px]"
+                      className="min-h-[50px] shrink-0 rounded-full bg-[#0071E3] px-4 text-sm font-bold text-white hover:bg-[#0076DF] disabled:cursor-not-allowed disabled:bg-[#D2D2D7] disabled:text-[#6E6E73] sm:px-7 sm:text-base md:min-h-[60px]"
                     >
                       Tiếp theo
                     </button>
@@ -918,7 +923,7 @@ export default function QuizView({
                         isUnknown: true,
                       })
                     }
-                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-[#F5F5F7] px-4 text-xs font-bold text-[#1D1D1F] hover:border-[#D9531E] hover:text-[#D9531E] md:text-sm"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-[#F5F5F7] px-4 text-xs font-bold text-[#1D1D1F] hover:border-[#D9531E] hover:text-[#D9531E] md:text-sm"
                   >
                     <HelpCircle className="h-4 w-4" />
                     <span>Em chưa biết</span>

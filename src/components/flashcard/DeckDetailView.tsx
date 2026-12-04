@@ -290,7 +290,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
           <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0071E3] hover:underline"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0071E3] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Thư viện</span>
@@ -309,7 +309,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             />
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
             >
               <Pencil className="h-3.5 w-3.5" />
               <span>Sửa bộ</span>
@@ -532,7 +532,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                         );
                         setIsFlipped(false);
                       }}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-white/20 px-3 font-semibold text-[#F5F5F7] hover:bg-white/10"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-white/20 px-3 font-semibold text-[#F5F5F7] hover:bg-white/10"
                     >
                       <ArrowLeftRight className="h-3.5 w-3.5" />
                       <span>
@@ -546,7 +546,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                       type="button"
                       onClick={handleToggleShuffle}
                       aria-pressed={isShuffled}
-                      className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border px-3 font-semibold ${
+                      className={`inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3 font-semibold ${
                         isShuffled
                           ? 'border-[#2997FF] bg-[#0071E3] text-white'
                           : 'border-white/20 text-[#F5F5F7] hover:bg-white/10'
@@ -560,7 +560,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                       type="button"
                       onClick={() => setIsAutoplay((v) => !v)}
                       aria-pressed={isAutoplay}
-                      className={`inline-flex min-h-[36px] items-center gap-1 rounded-full border px-3 font-semibold ${
+                      className={`inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3 font-semibold ${
                         isAutoplay
                           ? 'border-[#34D399] bg-[#168052] text-white'
                           : 'border-white/20 text-[#F5F5F7] hover:bg-white/10'
@@ -582,7 +582,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                           ? 'Thoát toàn màn hình'
                           : 'Mở toàn màn hình'
                       }
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-[#F5F5F7] hover:bg-white/10"
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-[#F5F5F7] hover:bg-white/10"
                     >
                       {isFullscreen ? (
                         <Minimize2 className="h-4 w-4" />
@@ -621,7 +621,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                         )
                       }
                       aria-label={`Nghe phát âm ${activeCard.word.english}`}
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border ${
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                         speakingWordId === activeCard.word.id
                           ? 'border-[#2997FF] bg-[#0071E3] text-white'
                           : 'border-white/20 bg-white/5 text-[#F5F5F7] hover:bg-white/15'
@@ -639,7 +639,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                           ? 'Bỏ gắn sao thẻ này'
                           : 'Gắn sao thẻ này'
                       }
-                      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border ${
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                         activeCard.deckWord.starred
                           ? 'border-[#F5C400] bg-[#F5C400]/20 text-[#F5C400]'
                           : 'border-white/20 bg-white/5 text-[#F5F5F7] hover:bg-white/15'
@@ -746,7 +746,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                   <button
                     type="button"
                     onClick={() => setOnlyStarred(false)}
-                    className={`min-h-[34px] rounded-full px-3 text-xs font-semibold ${
+                    className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold ${
                       !onlyStarred
                         ? 'bg-[#1D1D1F] text-white'
                         : 'bg-[#F5F5F7] text-[#515154]'
@@ -757,7 +757,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                   <button
                     type="button"
                     onClick={() => setOnlyStarred(true)}
-                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-full px-3 text-xs font-semibold ${
+                    className={`inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 text-xs font-semibold ${
                       onlyStarred
                         ? 'bg-[#1D1D1F] text-white'
                         : 'bg-[#F5F5F7] text-[#515154]'
@@ -777,7 +777,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                     setRevealedIds({});
                   }}
                   aria-pressed={hideMeanings}
-                  className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold ${
                     hideMeanings
                       ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
                       : 'border-black/15 text-[#1D1D1F] hover:border-black/30'
@@ -803,7 +803,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                     id="term-sort-select"
                     value={termSort}
                     onChange={(e) => setTermSort(e.target.value as TermSort)}
-                    className="min-h-[40px] rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                    className="min-h-[44px] rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                   >
                     <option value="original">Thứ tự gốc</option>
                     <option value="alpha_asc">A → Z</option>

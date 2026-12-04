@@ -382,7 +382,7 @@ export default function MatchGameView({
           <div className="flex items-center gap-2.5">
             <Link
               href={`/flashcard-demo/deck/${deck.id}`}
-              className="inline-flex min-h-[38px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
             >
               <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
               <span>Thoát</span>
@@ -442,7 +442,7 @@ export default function MatchGameView({
                   isFullscreen ? 'Thoát toàn màn hình' : 'Mở toàn màn hình'
                 }
                 title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] md:h-10 md:w-10"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-4 w-4" />
@@ -456,7 +456,7 @@ export default function MatchGameView({
               type="button"
               disabled={readyWords.length < MIN_PAIRS}
               onClick={() => startRound(readyWords, bestTimeMs)}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full border border-black/15 bg-white px-3 text-xs font-bold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] disabled:opacity-40 md:min-h-[40px] md:px-4 md:text-sm"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-full border border-black/15 bg-white px-3 text-xs font-bold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] disabled:opacity-40 md:px-4 md:text-sm"
             >
               <RotateCcw className="h-3.5 w-3.5 md:h-4 md:w-4" />
               <span className="hidden sm:inline">Ván mới</span>
@@ -645,7 +645,7 @@ export default function MatchGameView({
                   type="button"
                   onClick={() => handleSelectTile(tile)}
                   aria-pressed={isSelected}
-                  className={`flex h-full min-h-0 w-full flex-col items-center justify-center overflow-hidden px-2.5 py-2 text-center transition-colors focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-[#0071E3] md:px-5 ${stateClasses}`}
+                  className={`flex h-full min-h-0 w-full touch-manipulation flex-col items-center justify-center overflow-hidden px-2.5 py-2 text-center transition-colors focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-[#0071E3] md:px-5 ${stateClasses}`}
                 >
                   <span
                     className={`mb-1 text-[10px] font-bold uppercase tracking-[0.08em] md:text-xs ${
