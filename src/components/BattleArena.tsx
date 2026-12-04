@@ -52,6 +52,12 @@ import { readTier } from './modes/gfxTier';
 import SubtitleBar from './modes/SubtitleBar';
 import { useContentGuard, useWindowFocused, Watermark } from './ContentGuard';
 import FishingFullscreen from './games/fishing/FishingFullscreen';
+import KayakFullscreen from './games/kayak/KayakFullscreen';
+import RiverScene from './games/kayak/RiverScene';
+import { BOT_LOOK, teamLook } from './games/kayak/Kayak';
+import { KAYAK_WORDS } from './games/kayak/kayakWords';
+import { flatLookFor } from './games/kit/hero/flatLook';
+import { teamLegs, type TeamId } from './games/kayak/raceView';
 import LakeScene from './games/fishing/LakeScene';
 import { catches as fishCatches } from './games/fishingRules';
 import ReviewLaterList from './games/kit/ReviewLaterList';
@@ -167,6 +173,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // the server serves each question when the student casts (view.cast), so the reveal, the fish card
   // and the lake are not answer time.
   const fishGame = world === 'river_fishing' && gamified;
+  // Đua thuyền Kayak full screen (04/12/2026), the same steps; solo / demo use the cast flow too
+  // ("Chạm để chèo"), a class match races two team boats.
+  const kayakGame = world === 'kayak_rush' && gamified && isRace;
+  /** A game played full screen in steps: "Ôn lại sau" is kept for its result screen. */
+  const stepGame = fishGame || kayakGame;
   // "Ôn lại sau" (04/12/2026): the questions marked in this game, and what each answer's reveal showed,
   // for the list on the result screen. This game only: memory, not saved, not sent.
   const [reviewMarks, setReviewMarks] = useState<number[]>([]);
@@ -304,7 +315,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     (res: ActResponse, q: PublicQuestion, tok: string) => {
       if (res.afterAnswer) {
         setFeedback({ state: res.afterAnswer, reveal: res.reveal, question: q });
-        if (fishGame) setReviewLog((log) => ({ ...log, [q.index]: { question: q, reveal: res.reveal } }));
+        if (stepGame) setReviewLog((log) => ({ ...log, [q.index]: { question: q, reveal: res.reveal } }));
         const newBeats = res.afterAnswer.event?.beats ?? [];
         if (newBeats.length) {
           setBeats((b) => [...newBeats, ...b].slice(0, 4));
@@ -321,7 +332,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         if (res.view.state.phase === 'result') void finish(tok);
       }, hold);
     },
-    [applyView, finish, fishGame, holdForTap],
+    [applyView, finish, stepGame, holdForTap],
   );
 
   const submit = useCallback(
@@ -420,7 +431,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     setStarting(true);
     setNetError(null);
     try {
-      const res = await sessionApi.start({ battleId: battle.id, variant, nickname: playerName, avatar, studentKey: sid, castFlow: fishGame });
+      const res = await sessionApi.start({ battleId: battle.id, variant, nickname: playerName, avatar, studentKey: sid, castFlow: stepGame });
       save(tokenKey, res.token);
       setToken(res.token);
       setFinal(null);
@@ -502,6 +513,18 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const classSession = view?.slot !== undefined;
   // River Survival class match: the signed match channel (players, nets, windows, events, actions).
   const survivalLive = useMatchLive(token, world === 'river_survival' && classSession);
+  // Đua thuyền class match: the class room's scores (at most every ~2 s) move the team boats.
+  const kayakLive = useMatchLive(token, kayakGame && classSession);
+  const roomView = kayakLive?.snap?.view ?? null;
+  // Between two points of the class schedule the server serves no question: ask again when the next
+  // point opens (and every few seconds while the match is paused). Đua thuyền only for now.
+  const nextPointAt = kayakGame && classSession && phase === 'playing' && view && !view.question && !feedback && !halted ? (view.slot?.opensAt ?? 0) : null;
+  useEffect(() => {
+    if (nextPointAt === null || !token) return;
+    const wait = nextPointAt > 0 ? Math.max(1500, nextPointAt - Date.now() + 200) : 5000;
+    const t = setTimeout(() => sessionApi.current(token).then((r) => applyView(r.view), () => undefined), wait);
+    return () => clearTimeout(t);
+  }, [nextPointAt, token, view, applyView]);
   // A "Né lưới" / "Cướp lưới" window just opened for me: fetch the question the server now serves.
   const myId = survivalLive?.snap?.me?.id ?? null;
   const urgentKey = `${survivalLive?.snap?.view?.survival?.pendingTags.find((p) => p.escaper === myId)?.until ?? ''}:${survivalLive?.snap?.me?.snatchUntil ?? ''}`;
@@ -542,6 +565,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
   // Câu Cá Trại Hè plays full screen in four steps (games/fishing/FishingFullscreen).
   const fishFull = fishGame && !!terms?.steps && phase === 'playing' && !!display;
+  const kayakFull = kayakGame && phase === 'playing' && !!display;
+  const fullScreen = fishFull || kayakFull;
+  const myTeam: TeamId | null = view?.team === 'A' || view?.team === 'B' ? view.team : null;
+  const roomTeams = classSession && roomView ? teamLegs({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
+  // "Bot Dễ": the level's name only (the CEFR band is on the lobby), short enough for a boat's tag.
+  const botName = `Bot ${levelLabel(config.level).split(' · ')[0]}`;
 
   return (
     <div className={`tc-protected relative isolate min-h-screen ${shell} px-4 py-5 md:p-8 font-sans ${phase !== 'lobby' ? 'select-none [-webkit-touch-callout:none]' : ''}`}>
@@ -657,7 +686,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         )}
 
         {/* Battle scene — stays mounted into the result screen so the boss break + chest drop can play */}
-        {isRace && race && phase !== 'lobby' && display && (
+        {isRace && race && phase !== 'lobby' && display && !kayakGame && (
           <RaceTrack
             heroAvatar={avatar}
             heroThumb={autostart?.thumb}
@@ -674,6 +703,22 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             teamName={!autostart && view?.team ? TEAM_NAMES[view.team] : null}
             teamTone={view?.team ?? null}
           />
+        )}
+        {/* Đua thuyền: the river again on the result screen (play itself is full screen) */}
+        {kayakGame && phase === 'result' && display && race && (
+          <div className="relative h-44 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-60">
+            <RiverScene
+              layout="across"
+              total={race.total}
+              hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+              boats={[
+                { id: 'me', legs: final?.race?.playerDistance ?? race.playerCorrect, tone: myTeam === 'B' ? 'orange' : 'sky', look: flatLookFor({ avatar, thumb: autostart?.thumb }), name: 'Bạn', me: true, stroke: 'rest' },
+                ...(classSession
+                  ? (['A', 'B'] as const).map((t) => ({ id: t, legs: board?.teams?.teams.find((x) => x.team === t)?.distance ?? roomTeams?.[t].legs ?? 0, tone: t === 'A' ? ('sky' as const) : ('orange' as const), look: teamLook(t === 'A' ? 'sky' : 'orange'), name: TEAM_NAMES[t], stroke: 'rest' as const }))
+                  : [{ id: 'bot', legs: final?.race?.botDistance ?? race.botCorrect, tone: 'orange' as const, look: BOT_LOOK, name: botName, stroke: 'rest' as const }]),
+              ]}
+            />
+          </div>
         )}
         {!isRace && gamified && phase !== 'lobby' && display && !fishFull && (() => {
           const canvas2d = (
@@ -736,14 +781,14 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           );
         })()}
         {/* Story subtitles (A2): share of English follows the level; below the stage, never over the answers */}
-        {(gamified || isRace) && phase !== 'lobby' && display && subtitleLines.length > 0 && !fishFull && (
+        {(gamified || isRace) && phase !== 'lobby' && display && subtitleLines.length > 0 && !fullScreen && (
           <SubtitleBar key={stage} lines={subtitleLines} level={config.level} title={`Phụ đề chặng ${stage}`} />
         )}
 
         {/* Story beats: boss transformation, enrage taunts, quest completions. They float over the
             stage (anchored to its bottom edge) and fade after a few seconds, so they never push the
             question and its answers down on a phone. */}
-        {gamified && phase === 'playing' && beats.length > 0 && !fishFull && (
+        {gamified && phase === 'playing' && beats.length > 0 && !fullScreen && (
           <div className="relative h-0 z-30" aria-live="polite">
             <div
               className={`absolute inset-x-0 bottom-2 space-y-1.5 transition-opacity duration-500 motion-reduce:transition-none ${beatsShown ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
@@ -799,7 +844,45 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           />
         )}
 
-        {phase === 'playing' && display && question && !fishFull && (
+        {kayakFull && display && (
+          <KayakFullscreen
+            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+            state={display}
+            before={view?.state ?? display}
+            question={question}
+            feedback={feedback}
+            total={view?.totalQuestions ?? battle.totalQuestions}
+            bot={classSession ? null : { name: botName, legs: race ? race.botPos * race.total : 0 }}
+            teams={roomTeams}
+            myTeam={classSession ? myTeam : null}
+            soloTeam={!classSession && !autostart ? myTeam : null}
+            tapFlow={!!view?.cast}
+            casting={casting}
+            castError={castError && (castError.offline ? KAYAK_WORDS.paddleError : castError.message)}
+            onCast={() => void castLine()}
+            onContinue={continueAfterReveal}
+            timeLeft={Math.min(timeLeft, display.questionTime + 30)}
+            freezeLeft={freezeLeft}
+            questionTime={display.questionTime}
+            pending={pending}
+            blurred={!focused}
+            onAnswer={(p) => void submit(p)}
+            onPair={(l, r) => void tryPair(l, r)}
+            reviewMarks={reviewMarks}
+            onToggleReview={(i) => setReviewMarks((m) => toggleIn(m, i))}
+            onCharge={setCharge}
+            onAdvance={setAdvance}
+            subtitles={subtitleLines.length > 0 ? <SubtitleBar key={stage} lines={subtitleLines} level={config.level} title={`Phụ đề chặng ${stage}`} /> : undefined}
+            netError={netError}
+            onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
+            halted={halted}
+            muted={muted}
+            onToggleMute={toggleMute}
+            onLeave={leave}
+          />
+        )}
+
+        {phase === 'playing' && display && question && !fullScreen && (
           <>
             <div className={`border rounded-2xl p-3 flex items-center justify-between gap-2 ${card}`}>
               <div className={`flex items-center gap-2 font-bold text-sm whitespace-nowrap ${freezeLeft > 0 ? 'text-cyan-400' : timeLeft <= 5 ? 'text-rose-500' : 'text-amber-500'}`}>
@@ -962,7 +1045,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               </>
             )}
 
-            {fishGame && <ReviewLaterList items={reviewList(reviewMarks, reviewLog)} />}
+            {stepGame && <ReviewLaterList items={reviewList(reviewMarks, reviewLog)} />}
 
             {board && config.scenario === 'coop_raid' && board.totalDamage != null && (
               <div className="text-sm space-y-1">

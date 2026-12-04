@@ -46,6 +46,10 @@ export interface CountBar {
   max: number;
   /** The fill's colour class, written out in full (e.g. 'bg-amber-400'). */
   fill: string;
+  /** What a screen reader says for the number, in the game's words (e.g. "còn 1900 trên 2000"). */
+  spoken: string;
+  /** The number as shown, when not a whole value / full (e.g. a team's mean "5,3/20"). */
+  text?: string;
 }
 
 /** `marker`: a data attribute holding "value/max" (e.g. 'boss-meter' → data-boss-meter="1900/2000"). */
@@ -57,12 +61,16 @@ export function CountMeter({ bar, className = '', marker }: { bar: CountBar; cla
     <div className={`min-w-0 ${className}`} {...data}>
       <div className="flex justify-between gap-2 text-[11px] font-bold text-slate-200">
         <span className="truncate">{bar.label}</span>
-        <span className="shrink-0 tabular-nums" aria-label={`còn ${left} trên ${max}`}>
-          {left}/{max}
+        <span className="shrink-0 tabular-nums" aria-label={bar.spoken}>
+          {bar.text ?? (
+            <>
+              {left}/{max}
+            </>
+          )}
         </span>
       </div>
       <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-800">
-        <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${bar.fill}`} style={{ width: `${Math.min(1, left / max) * 100}%` }} />
+        <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${bar.fill}`} style={{ width: `${Math.min(1, Math.max(0, bar.value) / max) * 100}%` }} />
       </div>
     </div>
   );

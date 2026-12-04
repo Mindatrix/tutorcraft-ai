@@ -3,21 +3,23 @@
  "note": "Khung \"Cách chơi\" trong game (WP10 U4, 02/11/2026). Mỗi game: goal (1 câu), controls / skills / tips (tối đa 6 dòng mỗi mục, tiếng Việt). Claude chat chỉnh nội dung; code đọc qua src/config/gameGuides.ts.",
  "games": {
   "kayak_rush": {
-   "goal": "Về đích trước thuyền của Bot. Mỗi câu trả lời đúng là một nhịp chèo mạnh về phía trước; trả lời đúng và nhanh thì bỏ xa đối thủ.",
+   "goal": "Chèo kayak về đích. Mỗi câu trả lời đúng là một chặng chèo lên. Chơi một mình thì đua với thuyền Bot; chơi cả lớp thì đua cùng đội, thuyền mỗi đội đi theo số chặng đúng trung bình mỗi người.",
    "controls": [
-    "Trả lời câu hỏi ở khung bên dưới đường đua.",
-    "Kỹ năng: bấm các nút dưới câu hỏi, hoặc phím 1, 2, 3 trên máy tính.",
-    "Trả lời sai thì thuyền chỉ chao nhẹ, không bị lùi lại."
+    "Chạm vào khúc sông (hoặc nhấn Space / Enter) để chèo: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này. Chơi cả lớp thì câu hỏi tự đến theo đồng hồ của lớp.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục.",
+    "Nút trợ giúp nằm dưới đáp án. Esc hoặc nút Thoát để rời cuộc đua."
    ],
    "skills": [
-    "Khiên: chặn hình phạt của một lần trả lời sai.",
-    "Đóng băng: dừng đồng hồ 30 giây để suy nghĩ.",
-    "Mắt thần: bỏ bớt 2 đáp án sai."
+    "Nghe câu: máy đọc to câu hỏi bằng giọng tiếng Anh, chỗ trống đọc là \"blank\"; chạm lần nữa để dừng. Nút \"Giọng\" đổi giữa Anh-Mỹ (US) và Anh-Anh (UK), máy nhớ lựa chọn. Không có giọng tiếng Anh thì nút không hiện.",
+    "Gạch đáp án: bật lên rồi chạm (hoặc nhấn phím 1–4) vào đáp án để gạch hoặc bỏ gạch; lúc này chạm không nộp bài. Tắt nút để chọn đáp án. Sang câu mới thì các gạch được xoá.",
+    "Ôn lại sau: đánh dấu câu đang làm, hoặc ngay ở màn đúng/sai (chạm lần nữa để bỏ). Cuối trận xem lại các câu đã đánh dấu kèm đáp án đúng và giải thích; danh sách chỉ giữ trong ván này."
    ],
    "tips": [
-    "Kỹ năng tốn MP; MP tăng khi trả lời đúng.",
-    "Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi.",
-    "Muốn nghe rõ câu hỏi hơn: tắt nhạc ở nút Âm thanh, hiệu ứng vẫn còn."
+    "Bằng số chặng thì ai trả lời nhanh hơn (tính tổng thời gian trả lời) sẽ thắng. Bot chỉ chèo trong lúc bạn đang trả lời câu hỏi.",
+    "Trả lời sai hoặc hết giờ thì thuyền chao đảo nhưng không bị lùi.",
+    "Góc trên bên phải: chặng của bạn và của Bot, hoặc số chặng trung bình mỗi người của hai đội. Thuyền đội không bao giờ lùi.",
+    "Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi."
    ]
   },
   "multiverse_portal": {

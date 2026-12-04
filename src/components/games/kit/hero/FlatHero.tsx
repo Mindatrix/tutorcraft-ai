@@ -47,9 +47,11 @@ interface Props {
   wrapArms?: (children: ReactNode) => ReactNode;
   /** Data attributes on the figure's group (e.g. the pose, for tests). */
   data?: Record<string, string>;
+  /** Sitting in a boat: no legs or skirt (the boat's deck covers the hips), a short cape. */
+  seated?: boolean;
 }
 
-export default function FlatHero({ look, frame: r, arms: a, x, y, height, held, wrapArms = (c) => c, data }: Props) {
+export default function FlatHero({ look, frame: r, arms: a, x, y, height, held, wrapArms = (c) => c, data, seated }: Props) {
   const k = height / 100;
   const limb = r.build === 'child' ? 5.2 : 5.6;
   const human = look.head === 'human';
@@ -59,11 +61,11 @@ export default function FlatHero({ look, frame: r, arms: a, x, y, height, held, 
 
   return (
     <g transform={`translate(${x} ${y}) scale(${k})`} {...data}>
-      {look.cape && <path d={`M${a.shoulderBack.x + 2} ${r.shoulderY + 1} Q${-r.bodyW * 1.1} ${r.hipY} ${-r.bodyW * 0.85} ${r.hipY + 12} L${r.bodyW * 0.05} ${r.hipY + 6} Z`} fill={look.cape} />}
+      {look.cape && <path d={`M${a.shoulderBack.x + 2} ${r.shoulderY + 1} Q${-r.bodyW * 1.1} ${r.hipY} ${-r.bodyW * 0.85} ${r.hipY + (seated ? 0 : 12)} L${r.bodyW * 0.05} ${r.hipY + (seated ? 0 : 6)} Z`} fill={look.cape} />}
 
       {wrapArms(<polyline points={pts(a.shoulderBack, a.elbowBack, a.handBack)} fill="none" stroke={shade(sleeve, -0.22)} strokeWidth={limb} strokeLinecap="round" strokeLinejoin="round" />)}
 
-      <Body r={r} look={look} />
+      <Body r={r} look={look} seated={seated} />
       <Head r={r} look={look} />
 
       {wrapArms(
@@ -78,7 +80,7 @@ export default function FlatHero({ look, frame: r, arms: a, x, y, height, held, 
   );
 }
 
-function Body({ r, look }: { r: HeroFrame; look: FlatLook }) {
+function Body({ r, look, seated }: { r: HeroFrame; look: FlatLook; seated?: boolean }) {
   const w = r.bodyW;
   const robot = look.head === 'robot';
   const human = look.head === 'human';
@@ -92,13 +94,14 @@ function Body({ r, look }: { r: HeroFrame; look: FlatLook }) {
   const legColor = look.dress ? look.skin : look.bottom;
   return (
     <g>
-      {legs.map((l) => (
+      {!seated &&
+        legs.map((l) => (
         <g key={l.hx}>
           <line x1={l.hx} y1={r.hipY} x2={l.fx} y2={-3} stroke={legColor} strokeWidth={legW} strokeLinecap="round" />
           <ellipse cx={l.fx + 2} cy={-1.8} rx={5} ry={2.6} fill={robot ? '#334155' : DARK} />
         </g>
       ))}
-      {look.dress && <path d={`M${-w * 0.42} ${r.hipY - 6} L${-w * 0.62} ${r.hipY * 0.38} Q0 ${r.hipY * 0.32} ${w * 0.62} ${r.hipY * 0.38} L${w * 0.42} ${r.hipY - 6} Z`} fill={look.bottom} />}
+      {look.dress && !seated && <path d={`M${-w * 0.42} ${r.hipY - 6} L${-w * 0.62} ${r.hipY * 0.38} Q0 ${r.hipY * 0.32} ${w * 0.62} ${r.hipY * 0.38} L${w * 0.42} ${r.hipY - 6} Z`} fill={look.bottom} />}
       {robot && <rect x={-3.5} y={r.headCY + r.headR * 0.8} width={7} height={r.shoulderY - r.headCY - r.headR * 0.8 + 3} fill="#64748b" />}
       {human && <rect x={-3} y={r.headCY + r.headR - 4} width={6} height={r.shoulderY - (r.headCY + r.headR) + 6} fill={shade(look.skin, -0.12)} />}
       <rect x={-w / 2} y={torsoTop} width={w} height={torsoH} rx={w * 0.3} fill={look.top} />

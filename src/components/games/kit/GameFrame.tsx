@@ -89,7 +89,8 @@ export function GuideDialog({ title, guide, idPrefix, onClose }: { title: string
   );
 }
 
-export function LeaveDialog({ title, idPrefix, onStay, onLeave }: { title: string; idPrefix: string; onStay: () => void; onLeave: () => void }) {
+/** `body`: what leaving does, in the game's words. */
+export function LeaveDialog({ title, body, idPrefix, onStay, onLeave }: { title: string; body: string; idPrefix: string; onStay: () => void; onLeave: () => void }) {
   const titleId = `${idPrefix}-leave-title`;
   return (
     <div className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/80 p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}>
@@ -97,7 +98,7 @@ export function LeaveDialog({ title, idPrefix, onStay, onLeave }: { title: strin
         <h2 id={titleId} className="text-lg font-black">
           {title}
         </h2>
-        <p className="text-sm text-slate-300">Lượt chơi dừng ở đây. Bạn có thể vào lại để chơi tiếp khi phiên còn hiệu lực.</p>
+        <p className="text-sm text-slate-300">{body}</p>
         <div className="flex gap-2">
           <button type="button" autoFocus onClick={onStay} className="flex-1 rounded-xl bg-slate-700 py-3 font-bold">
             Ở lại

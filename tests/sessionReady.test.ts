@@ -209,3 +209,44 @@ describe('cast flow: everything else is unchanged', () => {
     await assert.rejects(svc.ready(token, 0), (e: SessionError) => e.status === 400);
   });
 });
+
+// Đua thuyền Kayak (owner, 04/12/2026): solo / demo races use the same cast flow ("Chạm để chèo"). The
+// race is scored as before (race.ts raceOutcome): legs = right answers, then the answer time, which
+// is counted from the tap, so the reveal and the river are not race time.
+describe('cast flow: Đua thuyền Kayak', () => {
+  const race = (n = 4): LoadedBattle => {
+    const b = battle(E.GameMode.KAYAK_RUSH_3D, n);
+    return { ...b, id: 'race-1', config: { ...b.config, scenario: 'boat_race' } };
+  };
+
+  it('a solo race waits for the tap, then scores the race from the answer times', async () => {
+    const b = race();
+    const t = service(b);
+    const { token, view } = await t.start(true);
+    assert.strictEqual(view.question, null);
+    assert.deepStrictEqual(view.cast, { awaitingCast: true, elapsedMs: 0 });
+    let clock = 0;
+    for (let i = 0; i < b.questions.length; i++) {
+      clock += 15_000; // reveal and river: not race time
+      t.at(clock);
+      const v = await t.svc.ready(token, i);
+      clock += 2_000;
+      t.at(clock);
+      const r = await t.svc.act(token, { kind: 'answer', questionId: v.question!.id, chosenIdx: i === 1 ? (rightOf(b, v.question!) + 1) % 4 : rightOf(b, v.question!) });
+      assert.strictEqual(Math.round(r.afterAnswer!.answers[i].timeMs), 2_000);
+    }
+    const fin = await t.svc.finalize(token);
+    assert.strictEqual(fin.flagged, false);
+    const expected = E.raceOutcome(b.questions, (await t.svc.current(token)).state.answers, E.raceSeed(b.id, null, b.config.level), b.config.level);
+    assert.deepStrictEqual(fin.race, expected);
+    assert.strictEqual(fin.race?.playerDistance, 3);
+    assert.strictEqual(fin.race?.playerTimeMs, 8_000, 'only the answer time counts');
+  });
+
+  it('a race started without the cast flow is unchanged (questions at once)', async () => {
+    const t = service(race());
+    const { view } = await t.start();
+    assert.ok(view.question);
+    assert.strictEqual(view.cast, undefined);
+  });
+});

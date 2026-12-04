@@ -93,8 +93,11 @@ export interface SessionView {
   cast?: { awaitingCast: boolean; elapsedMs: number };
 }
 
-/** Games whose solo / demo sessions may use the cast flow (the question is served on cast). */
-const CAST_FLOW_GAMES = new Set<string>(['river_fishing']);
+/**
+ * Games whose solo / demo sessions may use the cast flow (the question is served on cast): Câu Cá
+ * Trại Hè (03/12/2026) and Đua thuyền Kayak ("Chạm để chèo", owner 04/12/2026).
+ */
+const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush']);
 
 export interface FinalizeResult {
   flagged: boolean;

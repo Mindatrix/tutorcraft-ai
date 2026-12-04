@@ -108,7 +108,13 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
 
   // The basket counts a fish once its card has been shown (solo), or once the next question is on
   // (class match, no card): during the reveal the fish just landed is not in it yet.
-  const bossBar: CountBar = { label: p.terms.boss, value: p.bossHp, max: p.bossMax, fill: p.state.bossPhase === 2 ? 'bg-pink-400' : 'bg-amber-400' };
+  const bossBar: CountBar = {
+    label: p.terms.boss,
+    value: p.bossHp,
+    max: p.bossMax,
+    fill: p.state.bossPhase === 2 ? 'bg-pink-400' : 'bg-amber-400',
+    spoken: `còn ${Math.max(0, Math.round(p.bossHp))} trên ${Math.max(1, Math.round(p.bossMax))}`,
+  };
   const bag = shownBasket(p.catches, !!p.feedback && step !== 'card');
   const line = step === 'scene' ? (p.casting ? 'casting' : 'in') : 'out';
   const overlay = step !== 'scene';
@@ -122,7 +128,7 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
       dialogs={
         <>
           {dialogs.guideOpen && dialogs.guide && <GuideDialog title="Cách chơi Câu Cá Trại Hè" guide={dialogs.guide} idPrefix="fl" onClose={() => dialogs.setGuideOpen(false)} />}
-          {dialogs.leaving && <LeaveDialog title="Thoát trận câu cá?" idPrefix="fl" onStay={() => dialogs.setLeaving(false)} onLeave={p.onLeave} />}
+          {dialogs.leaving && <LeaveDialog title="Thoát trận câu cá?" body="Lượt chơi dừng ở đây. Bạn có thể vào lại để chơi tiếp khi phiên còn hiệu lực." idPrefix="fl" onStay={() => dialogs.setLeaving(false)} onLeave={p.onLeave} />}
         </>
       }
     >
