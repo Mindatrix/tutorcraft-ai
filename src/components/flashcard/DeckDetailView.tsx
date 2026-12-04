@@ -378,23 +378,44 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
               </button>
             )}
 
-            {[
-              { name: 'Học khó dần', sub: 'Sắp có' },
-              { name: 'Kiểm tra', sub: 'Sắp có' },
-            ].map((mode) => (
+            <button
+              type="button"
+              disabled
+              className="flex min-h-[54px] cursor-not-allowed flex-col items-start justify-center border border-dashed border-black/20 bg-[#EDEDF2] px-4 py-2.5 text-left text-[#6E6E73]"
+            >
+              <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                <Lock className="h-3.5 w-3.5" />
+                <span>Học khó dần</span>
+              </span>
+              <span className="text-[11px] font-medium">Sắp có</span>
+            </button>
+
+            {studyReadyItems.length > 0 ? (
+              <Link
+                href={`/flashcard-demo/deck/${deck.id}/quiz`}
+                className="flex min-h-[54px] flex-col items-start justify-center border border-[#1D1D1F] bg-white px-4 py-2.5 text-left text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F] hover:text-white active:scale-[0.98]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                  <Layers className="h-4 w-4" />
+                  <span>Kiểm tra</span>
+                </span>
+                <span className="text-[11px] opacity-80">
+                  4 dạng câu · Ẩn ảnh
+                </span>
+              </Link>
+            ) : (
               <button
-                key={mode.name}
                 type="button"
                 disabled
                 className="flex min-h-[54px] cursor-not-allowed flex-col items-start justify-center border border-dashed border-black/20 bg-[#EDEDF2] px-4 py-2.5 text-left text-[#6E6E73]"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>{mode.name}</span>
+                  <Layers className="h-4 w-4" />
+                  <span>Kiểm tra</span>
                 </span>
-                <span className="text-[11px] font-medium">{mode.sub}</span>
+                <span className="text-[11px]">0 thẻ đủ 2 mặt</span>
               </button>
-            ))}
+            )}
 
             {studyReadyItems.length >= 3 ? (
               <Link

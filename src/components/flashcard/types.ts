@@ -90,6 +90,7 @@ export interface Review {
 export type AnswerSource = 'flashcard' | 'learn' | 'quiz' | 'match' | 'homework';
 export type QuestionType =
   | 'self_rate'
+  | 'true_false'
   | 'multiple_choice'
   | 'typing'
   | 'listening'
