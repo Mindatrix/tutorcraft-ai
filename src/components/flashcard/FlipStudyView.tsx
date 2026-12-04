@@ -39,6 +39,21 @@ type AskDirection = 'en_to_vi' | 'vi_to_en';
 interface StudyCardItem {
   deckWord: DeckWord;
   word: Word;
+  deckId?: string;
+  deckTitle?: string;
+}
+
+export interface MultiDeckFlipSession {
+  title: string;
+  items: Array<{
+    deckWord: DeckWord;
+    word: Word;
+    deckId: string;
+    deckTitle: string;
+  }>;
+  totalRemainingAfterBatch: number;
+  backHref: string;
+  onContinueNextBatch?: () => void;
 }
 
 interface QueueEntry {
@@ -59,11 +74,13 @@ interface SessionLogEntry {
 }
 
 export default function FlipStudyView({
-  deckId,
+  deckId = '',
   assignmentId = null,
+  dueSession,
 }: {
-  deckId: string;
+  deckId?: string;
   assignmentId?: string | null;
+  dueSession?: MultiDeckFlipSession;
 }) {
   const repoRef = useRef<FlashcardRepository | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -102,14 +119,15 @@ export default function FlipStudyView({
           : items;
 
       const entries: QueueEntry[] = filtered.map((item) => {
+        const targetDeckId = item.deckId ?? deckId;
         const existingReview = repo.getReview(
           DEMO_STUDENT_ID,
-          deckId,
+          targetDeckId,
           item.word.id,
         );
         turnCounterRef.current += 1;
         return {
-          turnKey: `turn-${turnCounterRef.current}-${item.word.id}`,
+          turnKey: `turn-${turnCounterRef.current}-${targetDeckId}-${item.word.id}`,
           item,
           currentBox: existingReview ? existingReview.box : 0,
           isRequeued: false,
@@ -144,6 +162,27 @@ export default function FlipStudyView({
   useEffect(() => {
     const repo = createMockFlashcardRepository();
     repoRef.current = repo;
+    if (dueSession) {
+      const syntheticDeck: Deck = {
+        id: 'multi-due',
+        title: dueSession.title,
+        description: '',
+        folderId: null,
+        ownerId: DEMO_STUDENT_ID,
+        ownerRole: 'student',
+        visibility: 'private',
+        status: 'published',
+        level: 'A2',
+        createdAt: '',
+        updatedAt: '',
+      };
+      const valid = dueSession.items.filter((it) => isCardReadyForStudy(it.word));
+      setDeck(syntheticDeck);
+      setReadyItems(valid);
+      buildQueueForScope(valid, 'all', repo);
+      setLoaded(true);
+      return;
+    }
     const found = repo.getDeckById(deckId);
     if (!found) {
       setDeck(null);
@@ -156,7 +195,7 @@ export default function FlipStudyView({
     setReadyItems(valid);
     buildQueueForScope(valid, 'all', repo);
     setLoaded(true);
-  }, [deckId, buildQueueForScope]);
+  }, [deckId, dueSession, buildQueueForScope]);
 
   const starredReadyCount = useMemo(
     () => readyItems.filter((it) => it.deckWord.starred).length,
@@ -250,16 +289,17 @@ export default function FlipStudyView({
         nowMs,
       );
 
+      const targetDeckId = currentEntry.item.deckId ?? deckId;
       const prevReview = repo.getReview(
         DEMO_STUDENT_ID,
-        deckId,
+        targetDeckId,
         currentEntry.item.word.id,
       );
       const nextReview: Review = {
-        id: prevReview?.id ?? `rev-${deckId}-${currentEntry.item.word.id}`,
+        id: prevReview?.id ?? `rev-${targetDeckId}-${currentEntry.item.word.id}`,
         studentId: DEMO_STUDENT_ID,
         wordId: currentEntry.item.word.id,
-        deckId,
+        deckId: targetDeckId,
         box: outcome.nextBox,
         intervalDays: outcome.intervalDays,
         nextReviewAt: outcome.nextReviewAt,
@@ -444,38 +484,40 @@ export default function FlipStudyView({
           {/* Left: Thoát + Phạm vi */}
           <div className="flex items-center gap-2 md:gap-3">
             <Link
-              href={`/flashcard-demo/deck/${deck.id}`}
+              href={dueSession ? dueSession.backHref : `/flashcard-demo/deck/${deck.id}`}
               className="inline-flex min-h-[38px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
             >
               <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
               <span>Thoát</span>
             </Link>
 
-            <div className="inline-flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => handleScopeChange('all')}
-                className={`min-h-[32px] rounded-full px-2.5 text-xs font-bold ${
-                  scope === 'all'
-                    ? 'bg-[#1D1D1F] text-white'
-                    : 'bg-white text-[#515154] hover:text-[#1D1D1F]'
-                }`}
-              >
-                Tất cả ({readyItems.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => handleScopeChange('starred')}
-                className={`inline-flex min-h-[32px] items-center gap-1 rounded-full px-2.5 text-xs font-bold ${
-                  scope === 'starred'
-                    ? 'bg-[#1D1D1F] text-white'
-                    : 'bg-white text-[#515154] hover:text-[#1D1D1F]'
-                }`}
-              >
-                <Star className="h-3 w-3" />
-                <span>({starredReadyCount})</span>
-              </button>
-            </div>
+            {!dueSession && (
+              <div className="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => handleScopeChange('all')}
+                  className={`min-h-[32px] rounded-full px-2.5 text-xs font-bold ${
+                    scope === 'all'
+                      ? 'bg-[#1D1D1F] text-white'
+                      : 'bg-white text-[#515154] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  Tất cả ({readyItems.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleScopeChange('starred')}
+                  className={`inline-flex min-h-[32px] items-center gap-1 rounded-full px-2.5 text-xs font-bold ${
+                    scope === 'starred'
+                      ? 'bg-[#1D1D1F] text-white'
+                      : 'bg-white text-[#515154] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  <Star className="h-3 w-3" />
+                  <span>({starredReadyCount})</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Center: Tiến độ to rõ */}
@@ -685,20 +727,46 @@ export default function FlipStudyView({
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleRestart}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Học lại lượt mới</span>
-                </button>
-                <Link
-                  href={`/flashcard-demo/deck/${deck.id}`}
-                  className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
-                >
-                  Về trang bộ thẻ
-                </Link>
+                {dueSession ? (
+                  <>
+                    {dueSession.totalRemainingAfterBatch > 0 &&
+                      dueSession.onContinueNextBatch && (
+                        <button
+                          type="button"
+                          onClick={dueSession.onContinueNextBatch}
+                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                        >
+                          <RotateCcw className="h-4 w-4" />
+                          <span>
+                            Ôn tiếp (còn {dueSession.totalRemainingAfterBatch} từ)
+                          </span>
+                        </button>
+                      )}
+                    <Link
+                      href={dueSession.backHref}
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                    >
+                      Về Ôn hôm nay
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleRestart}
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      <span>Học lại lượt mới</span>
+                    </button>
+                    <Link
+                      href={`/flashcard-demo/deck/${deck.id}`}
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                    >
+                      Về trang bộ thẻ
+                    </Link>
+                  </>
+                )}
                 <Link
                   href="/flashcard-demo"
                   className="inline-flex min-h-[46px] items-center rounded-full bg-[#F5F5F7] px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
@@ -733,6 +801,11 @@ export default function FlipStudyView({
                       ? 'Thẻ mới'
                       : `Bậc ${currentEntry.currentBox}/4`}
                   </span>
+                  {currentEntry.item.deckTitle && (
+                    <span className="max-w-[160px] truncate border border-white/20 bg-white/10 px-2 py-0.5 font-semibold text-white/90 sm:max-w-[240px]">
+                      {currentEntry.item.deckTitle}
+                    </span>
+                  )}
                   {currentEntry.isRequeued && (
                     <span className="bg-[#D9531E] px-2.5 py-0.5 font-bold text-white">
                       Gặp lại trong lượt

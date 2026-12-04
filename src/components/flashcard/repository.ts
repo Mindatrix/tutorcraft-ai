@@ -96,11 +96,20 @@ export function isCardCompletelyEmpty(
   return card.english.trim().length === 0 && card.vietnamese.trim().length === 0;
 }
 
+export interface ReviewSnapshotData {
+  decks: Deck[];
+  deckWords: DeckWord[];
+  words: Word[];
+  reviews: Review[];
+  answerEvents: AnswerEvent[];
+}
+
 export interface FlashcardRepository {
   listFolders(): DeckFolder[];
   createFolder(input: CreateFolderInput): DeckFolder;
   listDeckSummaries(query: LibraryQuery, nowMs?: number): DeckSummary[];
   getLibraryStats(nowMs?: number): LibraryStats;
+  getReviewSnapshotData(): ReviewSnapshotData;
   getDeckById(deckId: string): Deck | null;
   createDraftDeck(input: CreateDraftDeckInput): Deck;
   saveDeckWithWords(input: SaveDeckInput): SaveDeckResult;
@@ -560,12 +569,25 @@ export function createMockFlashcardRepository(): FlashcardRepository {
     recordAnswerEvent(event) {
       const full: AnswerEvent = {
         ...event,
-        id: `ae-${Date.now()}`,
+        id: `ae-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         createdAt: new Date().toISOString(),
       };
       state = { ...state, answerEvents: [full, ...state.answerEvents] };
       persist();
       return full;
+    },
+
+    getReviewSnapshotData() {
+      return {
+        decks: state.decks.map((d) => ({ ...d })),
+        deckWords: state.deckWords.map((dw) => ({ ...dw })),
+        words: state.words.map((w) => ({
+          ...w,
+          image: w.image ? { ...w.image } : null,
+        })),
+        reviews: state.reviews.map((r) => ({ ...r })),
+        answerEvents: state.answerEvents.map((e) => ({ ...e })),
+      };
     },
   };
 }

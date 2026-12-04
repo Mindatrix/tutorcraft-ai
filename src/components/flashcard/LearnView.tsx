@@ -46,12 +46,25 @@ interface FeedbackBanner {
   exampleVi: string;
 }
 
+export interface MultiDeckLearnSession {
+  title: string;
+  words: Word[];
+  distractorPool: Word[];
+  wordDeckTitleMap: Record<string, string>;
+  totalRemainingAfterBatch: number;
+  backHref: string;
+  onContinueNextBatch?: () => void;
+  computeClearedWords?: (sessionWords: Word[]) => Word[];
+}
+
 export default function LearnView({
-  deckId,
+  deckId = '',
   assignmentId = null,
+  mistakesSession,
 }: {
-  deckId: string;
+  deckId?: string;
   assignmentId?: string | null;
+  mistakesSession?: MultiDeckLearnSession;
 }) {
   const repoRef = useRef<FlashcardRepository | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -61,6 +74,8 @@ export default function LearnView({
   const [loaded, setLoaded] = useState(false);
   const [deck, setDeck] = useState<Deck | null>(null);
   const [readyWords, setReadyWords] = useState<Word[]>([]);
+  const [distractorPool, setDistractorPool] = useState<Word[]>([]);
+  const [clearedMistakeWords, setClearedMistakeWords] = useState<Word[]>([]);
 
   // Toàn màn hình trình duyệt
   const [canFullscreen, setCanFullscreen] = useState(false);
@@ -101,13 +116,14 @@ export default function LearnView({
   }, []);
 
   const startNewSession = useCallback(
-    (words: Word[], useNoTyping: boolean) => {
+    (words: Word[], useNoTyping: boolean, pool?: Word[]) => {
+      const effectivePool = pool && pool.length > 0 ? pool : words;
       const nextSession = createLearnSession(words);
       const map = new Map(words.map((w) => [w.id, w]));
       const firstPrompt = buildLearnPrompt(
         nextSession,
         map,
-        words,
+        effectivePool,
         useNoTyping,
       );
       answeredTurnKeyRef.current = null;
@@ -119,6 +135,7 @@ export default function LearnView({
       setPendingNextState(null);
       setTotalAttempts(0);
       setCorrectAttempts(0);
+      setClearedMistakeWords([]);
     },
     [],
   );
@@ -126,6 +143,34 @@ export default function LearnView({
   useEffect(() => {
     const repo = createMockFlashcardRepository();
     repoRef.current = repo;
+    if (mistakesSession) {
+      const syntheticDeck: Deck = {
+        id: 'multi-mistakes',
+        title: mistakesSession.title,
+        description: '',
+        folderId: null,
+        ownerId: DEMO_STUDENT_ID,
+        ownerRole: 'student',
+        visibility: 'private',
+        status: 'published',
+        level: 'A2',
+        createdAt: '',
+        updatedAt: '',
+      };
+      const valid = mistakesSession.words.filter((w) => isCardReadyForStudy(w));
+      const pool =
+        mistakesSession.distractorPool.length > 0
+          ? mistakesSession.distractorPool
+          : valid;
+      setDeck(syntheticDeck);
+      setReadyWords(valid);
+      setDistractorPool(pool);
+      if (valid.length > 0) {
+        startNewSession(valid, false, pool);
+      }
+      setLoaded(true);
+      return;
+    }
     const found = repo.getDeckById(deckId);
     if (!found) {
       setDeck(null);
@@ -138,17 +183,23 @@ export default function LearnView({
       .filter((w) => isCardReadyForStudy(w));
     setDeck(found);
     setReadyWords(valid);
+    setDistractorPool(valid);
     if (valid.length > 0) {
-      startNewSession(valid, false);
+      startNewSession(valid, false, valid);
     }
     setLoaded(true);
-  }, [deckId, startNewSession]);
+  }, [deckId, mistakesSession, startNewSession]);
 
   const handleToggleNoTyping = () => {
     const nextVal = !noTyping;
     setNoTyping(nextVal);
     if (session && !feedback && !isLearnSessionComplete(session)) {
-      const rebuilt = buildLearnPrompt(session, wordsById, readyWords, nextVal);
+      const rebuilt = buildLearnPrompt(
+        session,
+        wordsById,
+        distractorPool.length > 0 ? distractorPool : readyWords,
+        nextVal,
+      );
       setPrompt(rebuilt);
       setTypedInput('');
     }
@@ -191,16 +242,19 @@ export default function LearnView({
 
     if (isLearnSessionComplete(nextState)) {
       setPrompt(null);
+      if (mistakesSession?.computeClearedWords) {
+        setClearedMistakeWords(mistakesSession.computeClearedWords(readyWords));
+      }
     } else {
       const nextPrompt = buildLearnPrompt(
         nextState,
         wordsById,
-        readyWords,
+        distractorPool.length > 0 ? distractorPool : readyWords,
         noTyping,
       );
       setPrompt(nextPrompt);
     }
-  }, [pendingNextState, wordsById, readyWords, noTyping]);
+  }, [pendingNextState, wordsById, readyWords, distractorPool, noTyping, mistakesSession]);
 
   const handleAnswer = useCallback(
     (isCorrect: boolean, isUnknown = false) => {
@@ -339,7 +393,7 @@ export default function LearnView({
       <header className="shrink-0 border-b border-black/12 bg-[#F5F5F7]">
         <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 md:px-6 md:py-2.5 landscape:py-1.5">
           <Link
-            href={`/flashcard-demo/deck/${deck.id}`}
+            href={mistakesSession ? mistakesSession.backHref : `/flashcard-demo/deck/${deck.id}`}
             className="inline-flex min-h-[38px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
           >
             <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
@@ -468,21 +522,78 @@ export default function LearnView({
                 </div>
               </dl>
 
+              {mistakesSession && (
+                <div className="mt-5 border-t border-black/10 pt-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#168052]">
+                    Đã gỡ khỏi danh sách Từ hay sai ({clearedMistakeWords.length}/
+                    {totalWords} từ)
+                  </p>
+                  {clearedMistakeWords.length > 0 ? (
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {clearedMistakeWords.map((w) => (
+                        <li
+                          key={w.id}
+                          className="border border-[#168052]/30 bg-white px-2.5 py-1 text-xs font-semibold text-[#1D1D1F]"
+                        >
+                          {w.english}{' '}
+                          <span className="font-normal text-[#515154]">
+                            — {w.vietnamese}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1.5 text-xs text-[#515154]">
+                      Chưa có từ nào đạt đủ 2 lần trả lời đúng gần nhất liên tiếp để gỡ khỏi danh sách. Hãy luyện thêm một lượt nữa nhé.
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => startNewSession(readyWords, noTyping)}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Học lại lượt mới</span>
-                </button>
-                <Link
-                  href={`/flashcard-demo/deck/${deck.id}`}
-                  className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
-                >
-                  Về trang bộ thẻ
-                </Link>
+                {mistakesSession ? (
+                  <>
+                    {mistakesSession.totalRemainingAfterBatch > 0 &&
+                      mistakesSession.onContinueNextBatch && (
+                        <button
+                          type="button"
+                          onClick={mistakesSession.onContinueNextBatch}
+                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                        >
+                          <RotateCcw className="h-4 w-4" />
+                          <span>
+                            Luyện tiếp (còn{' '}
+                            {mistakesSession.totalRemainingAfterBatch} từ)
+                          </span>
+                        </button>
+                      )}
+                    <Link
+                      href={mistakesSession.backHref}
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                    >
+                      Về Ôn hôm nay
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        startNewSession(readyWords, noTyping, distractorPool)
+                      }
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      <span>Học lại lượt mới</span>
+                    </button>
+                    <Link
+                      href={`/flashcard-demo/deck/${deck.id}`}
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                    >
+                      Về trang bộ thẻ
+                    </Link>
+                  </>
+                )}
                 <Link
                   href="/flashcard-demo"
                   className="inline-flex min-h-[46px] items-center rounded-full bg-white px-6 text-sm font-semibold text-[#515154] hover:text-[#1D1D1F]"
@@ -513,6 +624,11 @@ export default function LearnView({
                         ? 'Bậc 2/2 · Gõ từ'
                         : 'Bậc 2/2 · Chọn từ'}
                   </span>
+                  {mistakesSession?.wordDeckTitleMap[prompt.word.id] && (
+                    <span className="max-w-[160px] truncate border border-white/20 bg-white/10 px-2 py-0.5 font-semibold text-white/90 sm:max-w-[240px]">
+                      {mistakesSession.wordDeckTitleMap[prompt.word.id]}
+                    </span>
+                  )}
                 </div>
 
                 {/* Góc trên phải: Nghe phát âm */}

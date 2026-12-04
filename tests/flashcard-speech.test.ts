@@ -87,3 +87,52 @@ test('resolveVoiceForAccent: không có giọng đúng vùng thì trả về nul
   assert.match(getMissingAccentMessage('en-GB'), /en-GB/);
   assert.match(getMissingAccentMessage('en-US'), /en-US/);
 });
+
+test('getVoicesForAccent: lọc trùng giọng cùng mã trên Safari cho cả US và UK, giữ nguyên thứ tự ưu tiên', () => {
+  const safariLikeDuplicates: SpeechVoiceLike[] = [
+    ...MOCK_VOICES,
+    // Safari Mac có thể trả về trùng voiceURI cho cả US và UK
+    {
+      name: 'Samantha',
+      lang: 'en-US',
+      voiceURI: 'com.apple.voice.compact.en-US.Samantha',
+      localService: true,
+    },
+    {
+      name: 'Ava (Enhanced)',
+      lang: 'en-US',
+      voiceURI: 'com.apple.voice.enhanced.en-US.Ava',
+      localService: false,
+    },
+    {
+      name: 'Daniel',
+      lang: 'en-GB',
+      voiceURI: 'com.apple.voice.compact.en-GB.Daniel',
+      localService: true,
+    },
+    {
+      name: 'Serena (Premium)',
+      lang: 'en-GB',
+      voiceURI: 'com.apple.voice.premium.en-GB.Serena',
+      localService: false,
+    },
+  ];
+
+  const usList = getVoicesForAccent('en-US', safariLikeDuplicates);
+  const usIds = usList.map((v) => v.id);
+  assert.equal(usList.length, 5);
+  assert.equal(new Set(usIds).size, usIds.length);
+  assert.deepEqual(
+    usList.slice(0, 2).map((v) => v.name),
+    ['Ava (Enhanced)', 'Samantha'],
+  );
+
+  const gbList = getVoicesForAccent('en-GB', safariLikeDuplicates);
+  const gbIds = gbList.map((v) => v.id);
+  assert.equal(gbList.length, 2);
+  assert.equal(new Set(gbIds).size, gbIds.length);
+  assert.deepEqual(
+    gbList.map((v) => v.name),
+    ['Serena (Premium)', 'Daniel'],
+  );
+});

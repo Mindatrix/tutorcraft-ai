@@ -211,22 +211,35 @@ export function getRawVoices(): SpeechSynthesisVoice[] {
   }
 }
 
+function dedupeByVoiceId<T extends SpeechVoiceLike>(voices: readonly T[]): T[] {
+  const seen = new Set<string>();
+  const unique: T[] = [];
+  for (const voice of voices) {
+    const id = getVoiceId(voice);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    unique.push(voice);
+  }
+  return unique;
+}
+
 /**
  * Trả về danh sách giọng khớp chính xác `en-US` hoặc `en-GB`,
- * sắp xếp theo độ tự nhiên giảm dần. Không bao giờ lấy giọng vùng khác.
+ * sắp xếp theo độ tự nhiên giảm dần và lọc trùng theo mã giọng (giữ bản ưu tiên cao nhất).
+ * Không bao giờ lấy giọng vùng khác.
  */
 export function getVoicesForAccent(
   accent: SpeechAccent,
   rawVoices: readonly SpeechVoiceLike[] = getRawVoices(),
 ): VoiceOption[] {
-  return rawVoices
+  const sorted = rawVoices
     .filter((v) => matchesAccentStrictly(v, accent))
     .sort((a, b) => {
       const diff = scoreVoice(b, accent) - scoreVoice(a, accent);
       if (diff !== 0) return diff;
       return a.name.localeCompare(b.name, 'en');
-    })
-    .map(toVoiceOption);
+    });
+  return dedupeByVoiceId(sorted).map(toVoiceOption);
 }
 
 /**
@@ -235,9 +248,9 @@ export function getVoicesForAccent(
 export function getAllEnglishVoices(
   rawVoices: readonly SpeechVoiceLike[] = getRawVoices(),
 ): VoiceOption[] {
-  return rawVoices
-    .filter((v) => normalizeLang(v.lang).startsWith('en'))
-    .map(toVoiceOption);
+  return dedupeByVoiceId(
+    rawVoices.filter((v) => normalizeLang(v.lang).startsWith('en')),
+  ).map(toVoiceOption);
 }
 
 /**
@@ -356,13 +369,15 @@ export function resolveVoiceForAccent<T extends SpeechVoiceLike>(
   rawVoices?: readonly T[],
 ): T | null {
   const source = (rawVoices ?? getRawVoices()) as readonly T[];
-  const candidates = source
-    .filter((v) => matchesAccentStrictly(v, accent))
-    .sort((a, b) => {
-      const diff = scoreVoice(b, accent) - scoreVoice(a, accent);
-      if (diff !== 0) return diff;
-      return a.name.localeCompare(b.name, 'en');
-    });
+  const candidates = dedupeByVoiceId(
+    source
+      .filter((v) => matchesAccentStrictly(v, accent))
+      .sort((a, b) => {
+        const diff = scoreVoice(b, accent) - scoreVoice(a, accent);
+        if (diff !== 0) return diff;
+        return a.name.localeCompare(b.name, 'en');
+      }),
+  );
 
   if (candidates.length === 0) return null;
 
