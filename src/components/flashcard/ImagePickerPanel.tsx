@@ -25,6 +25,7 @@ interface ImagePickerPanelProps {
   vietnamese: string;
   currentImage: WordImage | null;
   viewerRole: 'tutor' | 'student';
+  demoForceError?: boolean;
   onSelectImage: (image: WordImage | null) => void;
   onClose: () => void;
 }
@@ -34,6 +35,7 @@ export default function ImagePickerPanel({
   vietnamese,
   currentImage,
   viewerRole,
+  demoForceError = false,
   onSelectImage,
   onClose,
 }: ImagePickerPanelProps) {
@@ -85,8 +87,8 @@ export default function ImagePickerPanel({
   );
 
   useEffect(() => {
-    void runSearch(initialQuery);
-  }, [initialQuery, runSearch]);
+    void runSearch(initialQuery, demoForceError);
+  }, [initialQuery, demoForceError, runSearch]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -360,7 +362,7 @@ export default function ImagePickerPanel({
         )}
       </div>
 
-      {/* Footer: Tutor-only Google Search + Demo Error State Trigger */}
+      {/* Footer: Tutor-only Google Search */}
       <div className="mt-4 flex flex-col gap-2 border-t border-black/10 pt-3 sm:flex-row sm:items-center sm:justify-between">
         {viewerRole === 'tutor' ? (
           <div className="flex flex-wrap items-center gap-2.5">
@@ -382,14 +384,6 @@ export default function ImagePickerPanel({
             Chế độ học sinh: chỉ chọn từ kho ảnh kiểm duyệt hoặc ảnh tải lên.
           </span>
         )}
-
-        <button
-          type="button"
-          onClick={() => void runSearch(query, true)}
-          className="self-start text-[11px] font-medium text-[#6E6E73] underline hover:text-[#1D1D1F] sm:self-auto"
-        >
-          Thử trạng thái lỗi
-        </button>
       </div>
     </div>
   );

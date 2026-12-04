@@ -107,6 +107,9 @@ export interface FlashcardRepository {
   duplicateDeck(deckId: string): Deck | null;
   deleteDeck(deckId: string): boolean;
   getDeckWords(deckId: string): Array<{ deckWord: DeckWord; word: Word }>;
+  toggleDeckWordStar(deckWordId: string): boolean;
+  getReview(studentId: string, deckId: string, wordId: string): Review | null;
+  saveReview(review: Review): Review;
   recordAnswerEvent(event: Omit<AnswerEvent, 'id' | 'createdAt'>): AnswerEvent;
 }
 
@@ -474,6 +477,55 @@ export function createMockFlashcardRepository(): FlashcardRepository {
         .filter((item): item is { deckWord: DeckWord; word: Word } =>
           Boolean(item),
         );
+    },
+
+    toggleDeckWordStar(deckWordId) {
+      let nextStarred = false;
+      const exists = state.deckWords.some((dw) => dw.id === deckWordId);
+      if (!exists) return false;
+      state = {
+        ...state,
+        deckWords: state.deckWords.map((dw) => {
+          if (dw.id !== deckWordId) return dw;
+          nextStarred = !dw.starred;
+          return { ...dw, starred: nextStarred };
+        }),
+      };
+      persist();
+      return nextStarred;
+    },
+
+    getReview(studentId, deckId, wordId) {
+      const found = state.reviews.find(
+        (r) =>
+          r.studentId === studentId &&
+          r.deckId === deckId &&
+          r.wordId === wordId,
+      );
+      return found ? { ...found } : null;
+    },
+
+    saveReview(review) {
+      const exists = state.reviews.some(
+        (r) =>
+          r.studentId === review.studentId &&
+          r.deckId === review.deckId &&
+          r.wordId === review.wordId,
+      );
+      state = {
+        ...state,
+        reviews: exists
+          ? state.reviews.map((r) =>
+              r.studentId === review.studentId &&
+              r.deckId === review.deckId &&
+              r.wordId === review.wordId
+                ? { ...review }
+                : r,
+            )
+          : [...state.reviews, { ...review }],
+      };
+      persist();
+      return { ...review };
     },
 
     recordAnswerEvent(event) {

@@ -87,9 +87,9 @@ export interface Review {
   repCount: number;
 }
 
-export type AnswerSource = 'flashcard_flip' | 'learn' | 'quiz' | 'match' | 'homework';
+export type AnswerSource = 'flashcard' | 'learn' | 'quiz' | 'match' | 'homework';
 export type QuestionType =
-  | 'flip_self_rate'
+  | 'self_rate'
   | 'multiple_choice'
   | 'typing'
   | 'listening'

@@ -162,16 +162,6 @@ export default function LibraryView() {
     setNotice(`Đã xóa bộ thẻ "${title}".`);
   };
 
-  const handleOpenDeck = (summary: DeckSummary) => {
-    const nextStep =
-      summary.deck.status === 'draft'
-        ? 'Mục 2 (Soạn bộ thẻ hai mặt)'
-        : 'Mục 5 (Trang bộ thẻ & Lật thẻ)';
-    setNotice(
-      `Đang chọn "${summary.deck.title}" (${summary.wordCount} từ). Giao diện ${nextStep} sẽ được mở ở bước tiếp theo sau khi duyệt Mục 1.`,
-    );
-  };
-
   return (
     <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
       {/* Sticky Translucent Apple-Style Header */}
@@ -746,13 +736,12 @@ export default function LibraryView() {
                             </Link>
                           ) : (
                             <>
-                              <button
-                                type="button"
-                                onClick={() => handleOpenDeck(summary)}
+                              <Link
+                                href={`/flashcard-demo/deck/${deck.id}`}
                                 className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-95 active:bg-[#005BB5]"
                               >
                                 Mở bộ thẻ
-                              </button>
+                              </Link>
                               <Link
                                 href={`/flashcard-demo/edit/${deck.id}`}
                                 aria-label={`Soạn bộ thẻ ${deck.title}`}
