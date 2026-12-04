@@ -4,8 +4,8 @@ import {
   generateQuizQuestions,
   gradeTypedAnswer,
   normalizeAnswerText,
-} from './quiz-engine';
-import type { Word } from './types';
+} from '../src/components/flashcard/quiz-engine';
+import type { Word } from '../src/components/flashcard/types';
 
 function makeWord(id: string, english: string, vietnamese: string): Word {
   return {
@@ -83,7 +83,9 @@ test('generateQuizQuestions: tôn trọng số câu 10, 20, tất cả và loạ
     false,
   );
   assert.equal(
-    qAll.some((q) => q.wordId === 'w-missing-back' || q.wordId === 'w-missing-front'),
+    qAll.some(
+      (q) => q.wordId === 'w-missing-back' || q.wordId === 'w-missing-front',
+    ),
     false,
   );
 });
@@ -91,8 +93,8 @@ test('generateQuizQuestions: tôn trọng số câu 10, 20, tất cả và loạ
 test('generateQuizQuestions: đáp án nhiễu và câu Sai trong Đúng/Sai không bao giờ trùng nghĩa hoặc trùng từ', () => {
   const pool: Word[] = [
     makeWord('w-1', 'autumn', 'mùa thu'),
-    makeWord('w-2', 'fall', 'mùa thu'), // cùng nghĩa với autumn!
-    makeWord('w-3', 'Autumn', 'MÙA THU'), // trùng cả từ lẫn nghĩa!
+    makeWord('w-2', 'fall', 'mùa thu'),
+    makeWord('w-3', 'Autumn', 'MÙA THU'),
     makeWord('w-4', 'spring', 'mùa xuân'),
     makeWord('w-5', 'winter', 'mùa đông'),
     makeWord('w-6', 'summer', 'mùa hè'),
