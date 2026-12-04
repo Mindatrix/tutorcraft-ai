@@ -1,6 +1,12 @@
-export type ListeningMode = 'minimal_pair' | 'word_choice';
+export type ListeningMode =
+  | 'minimal_pair'
+  | 'word_choice'
+  | 'fill_blank'
+  | 'dictation';
 
-export type ListeningLevel = 'Beginner' | 'A1' | 'A2' | 'B1';
+export type FillBlankVariant = 'a2_choice' | 'b1_typing';
+
+export type ListeningLevel = 'Beginner' | 'A1' | 'A2' | 'B1' | 'B2';
 
 export interface ListeningWordItem {
   word: string;
@@ -39,6 +45,41 @@ export interface WordChoiceItem {
   license: string;
 }
 
+export interface FillBlankItem {
+  id: string;
+  level: 'A2' | 'B1';
+  variant: FillBlankVariant;
+  ipaIds: string[];
+  /** Phần câu trước chỗ trống */
+  sentenceBefore: string;
+  /** Phần câu sau chỗ trống */
+  sentenceAfter: string;
+  /** Toàn bộ câu hoàn chỉnh để đọc */
+  fullSentence: string;
+  vietnamese: string;
+  answer: ListeningWordItem;
+  /** Dành cho A2 chọn từ (3 phương án nhiễu) */
+  distractors?: [ListeningWordItem, ListeningWordItem, ListeningWordItem];
+  audioUrlUs: string | null;
+  audioUrlUk: string | null;
+  reviewStatus: 'draft' | 'reviewed';
+  source: string;
+  license: string;
+}
+
+export interface DictationItem {
+  id: string;
+  level: 'A2' | 'B1' | 'B2';
+  ipaIds: string[];
+  sentence: string;
+  vietnamese: string;
+  audioUrlUs: string | null;
+  audioUrlUk: string | null;
+  reviewStatus: 'draft' | 'reviewed';
+  source: string;
+  license: string;
+}
+
 export interface ListeningQuestion {
   questionId: string;
   itemId: string;
@@ -46,8 +87,19 @@ export interface ListeningQuestion {
   level: ListeningLevel;
   ipaIds: string[];
   contrastLabel?: string;
-  target: ListeningWordItem;
-  options: ListeningWordItem[];
+  /** Văn bản sẽ được phát âm (từ đơn hoặc câu ngắn) */
+  speakText: string;
+  /** Đáp án chuẩn để chấm (từ đơn hoặc câu ngắn) */
+  expectedAnswer: string;
+  /** Nghĩa tiếng Việt hiển thị SAU khi trả lời */
+  vietnamese: string;
+  /** Dành cho dạng chọn (minimal_pair, word_choice, fill_blank A2) */
+  options?: ListeningWordItem[];
+  /** Dành cho fill_blank */
+  sentenceBefore?: string;
+  sentenceAfter?: string;
+  /** Phân biệt câu chọn hay câu gõ */
+  inputKind: 'choice' | 'typing';
   reviewStatus: 'draft' | 'reviewed';
 }
 

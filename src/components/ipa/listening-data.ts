@@ -1,4 +1,7 @@
 import type {
+  DictationItem,
+  FillBlankItem,
+  FillBlankVariant,
   ListeningMode,
   ListeningQuestion,
   ListeningWordItem,
@@ -486,6 +489,364 @@ export const WORD_CHOICE_ITEMS: WordChoiceItem[] = [
   },
 ];
 
+/**
+ * 12 câu Nghe điền từ vào câu ngắn (6 câu A2 chọn từ + 6 câu B1 gõ từ).
+ * Câu ngắn, tự soạn, gần gũi với học sinh, gắn trạng thái `draft` ("chưa duyệt").
+ */
+export const FILL_BLANK_ITEMS: FillBlankItem[] = [
+  // ---------- A2: Chọn từ (4 phương án) ----------
+  {
+    id: 'fb-a2-milk',
+    level: 'A2',
+    variant: 'a2_choice',
+    ipaIds: ['ipa-i-short', 'ipa-m'],
+    sentenceBefore: 'She drinks warm',
+    sentenceAfter: 'before school.',
+    fullSentence: 'She drinks warm milk before school.',
+    vietnamese: 'Bạn ấy uống sữa ấm trước khi đi học.',
+    answer: w('milk', '/mɪlk/', '/mɪlk/', 'sữa'),
+    distractors: [
+      w('meal', '/miːl/', '/miːl/', 'bữa ăn'),
+      w('mint', '/mɪnt/', '/mɪnt/', 'bạc hà'),
+      w('moon', '/muːn/', '/muːn/', 'mặt trăng'),
+    ],
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-a2-rain',
+    level: 'A2',
+    variant: 'a2_choice',
+    ipaIds: ['ipa-ei', 'ipa-r'],
+    sentenceBefore: 'Take an umbrella in the',
+    sentenceAfter: 'today.',
+    fullSentence: 'Take an umbrella in the rain today.',
+    vietnamese: 'Hôm nay hãy mang ô khi trời mưa nhé.',
+    answer: w('rain', '/reɪn/', '/reɪn/', 'cơn mưa'),
+    distractors: [
+      w('ring', '/rɪŋ/', '/rɪŋ/', 'chiếc nhẫn'),
+      w('room', '/ruːm/', '/ruːm/', 'căn phòng'),
+      w('red', '/red/', '/red/', 'màu đỏ'),
+    ],
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-a2-chair',
+    level: 'A2',
+    variant: 'a2_choice',
+    ipaIds: ['ipa-ch', 'ipa-ea'],
+    sentenceBefore: 'Put your bag on the',
+    sentenceAfter: 'please.',
+    fullSentence: 'Put your bag on the chair please.',
+    vietnamese: 'Hãy đặt cặp của em lên ghế nhé.',
+    answer: w('chair', '/tʃer/', '/tʃeə/', 'cái ghế'),
+    distractors: [
+      w('share', '/ʃer/', '/ʃeə/', 'chia sẻ'),
+      w('hair', '/her/', '/heə/', 'mái tóc'),
+      w('pear', '/per/', '/peə/', 'quả lê'),
+    ],
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-a2-sheep',
+    level: 'A2',
+    variant: 'a2_choice',
+    ipaIds: ['ipa-i-long', 'ipa-sh'],
+    sentenceBefore: 'We saw five white',
+    sentenceAfter: 'on the hill.',
+    fullSentence: 'We saw five white sheep on the hill.',
+    vietnamese: 'Chúng em thấy năm chú cừu trắng trên đồi.',
+    answer: w('sheep', '/ʃiːp/', '/ʃiːp/', 'con cừu'),
+    distractors: [
+      w('ship', '/ʃɪp/', '/ʃɪp/', 'con tàu'),
+      w('shop', '/ʃɑːp/', '/ʃɒp/', 'cửa hàng'),
+      w('shoe', '/ʃuː/', '/ʃuː/', 'chiếc giày'),
+    ],
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-a2-water',
+    level: 'A2',
+    variant: 'a2_choice',
+    ipaIds: ['ipa-o-long', 'ipa-w'],
+    sentenceBefore: 'Please bring a bottle of',
+    sentenceAfter: 'to class.',
+    fullSentence: 'Please bring a bottle of water to class.',
+    vietnamese: 'Hãy mang theo một chai nước đến lớp nhé.',
+    answer: w('water', '/ˈwɔː.tɚ/', '/ˈwɔː.tə/', 'nước'),
+    distractors: [
+      w('weather', '/ˈweð.ɚ/', '/ˈweð.ə/', 'thời tiết'),
+      w('window', '/ˈwɪn.doʊ/', '/ˈwɪn.dəʊ/', 'cửa sổ'),
+      w('winter', '/ˈwɪn.tɚ/', '/ˈwɪn.tə/', 'mùa đông'),
+    ],
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-a2-pool',
+    level: 'A2',
+    variant: 'a2_choice',
+    ipaIds: ['ipa-u-long', 'ipa-p'],
+    sentenceBefore: 'The kids swim in the',
+    sentenceAfter: 'every Sunday.',
+    fullSentence: 'The kids swim in the pool every Sunday.',
+    vietnamese: 'Các bạn nhỏ bơi ở hồ bơi mỗi Chủ nhật.',
+    answer: w('pool', '/puːl/', '/puːl/', 'hồ bơi'),
+    distractors: [
+      w('pull', '/pʊl/', '/pʊl/', 'kéo'),
+      w('park', '/pɑːrk/', '/pɑːk/', 'công viên'),
+      w('pen', '/pen/', '/pen/', 'cây bút'),
+    ],
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+
+  // ---------- B1: Gõ từ bị khuyết ----------
+  {
+    id: 'fb-b1-think',
+    level: 'B1',
+    variant: 'b1_typing',
+    ipaIds: ['ipa-theta', 'ipa-ng'],
+    sentenceBefore: 'Take a moment to',
+    sentenceAfter: 'before you answer.',
+    fullSentence: 'Take a moment to think before you answer.',
+    vietnamese: 'Hãy dành chút thời gian suy nghĩ trước khi trả lời.',
+    answer: w('think', '/θɪŋk/', '/θɪŋk/', 'suy nghĩ'),
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-b1-weather',
+    level: 'B1',
+    variant: 'b1_typing',
+    ipaIds: ['ipa-eth', 'ipa-w'],
+    sentenceBefore: 'The cool',
+    sentenceAfter: 'makes our morning walk fun.',
+    fullSentence: 'The cool weather makes our morning walk fun.',
+    vietnamese: 'Thời tiết mát mẻ làm buổi đi bộ sáng thêm vui.',
+    answer: w('weather', '/ˈweð.ɚ/', '/ˈweð.ə/', 'thời tiết'),
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-b1-light',
+    level: 'B1',
+    variant: 'b1_typing',
+    ipaIds: ['ipa-l', 'ipa-ai'],
+    sentenceBefore: 'Turn on the desk',
+    sentenceAfter: 'when you read.',
+    fullSentence: 'Turn on the desk light when you read.',
+    vietnamese: 'Hãy bật đèn bàn khi em đọc sách.',
+    answer: w('light', '/laɪt/', '/laɪt/', 'đèn, ánh sáng'),
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-b1-morning',
+    level: 'B1',
+    variant: 'b1_typing',
+    ipaIds: ['ipa-ng', 'ipa-o-long'],
+    sentenceBefore: 'Birds sing outside every',
+    sentenceAfter: 'at six.',
+    fullSentence: 'Birds sing outside every morning at six.',
+    vietnamese: 'Chim hót bên ngoài mỗi buổi sáng lúc sáu giờ.',
+    answer: w('morning', '/ˈmɔːr.nɪŋ/', '/ˈmɔː.nɪŋ/', 'buổi sáng'),
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-b1-teacher',
+    level: 'B1',
+    variant: 'b1_typing',
+    ipaIds: ['ipa-i-long', 'ipa-ch'],
+    sentenceBefore: 'Our English',
+    sentenceAfter: 'reads stories very clearly.',
+    fullSentence: 'Our English teacher reads stories very clearly.',
+    vietnamese: 'Cô giáo tiếng Anh của chúng em đọc truyện rất rõ ràng.',
+    answer: w('teacher', '/ˈtiː.tʃɚ/', '/ˈtiː.tʃə/', 'giáo viên'),
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'fb-b1-bridge',
+    level: 'B1',
+    variant: 'b1_typing',
+    ipaIds: ['ipa-dj', 'ipa-i-short'],
+    sentenceBefore: 'We walked across the wooden',
+    sentenceAfter: 'together.',
+    fullSentence: 'We walked across the wooden bridge together.',
+    vietnamese: 'Chúng em cùng nhau đi qua cây cầu gỗ.',
+    answer: w('bridge', '/brɪdʒ/', '/brɪdʒ/', 'cây cầu'),
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+];
+
+/**
+ * 10 câu Nghe chép chính tả ngắn (A2–B2), hợp trẻ em, tự soạn, gắn "chưa duyệt".
+ */
+export const DICTATION_ITEMS: DictationItem[] = [
+  {
+    id: 'dt-a2-1',
+    level: 'A2',
+    ipaIds: ['ipa-i-long', 'ipa-p'],
+    sentence: 'The green apple is sweet.',
+    vietnamese: 'Quả táo xanh rất ngọt.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'dt-a2-2',
+    level: 'A2',
+    ipaIds: ['ipa-u-short', 'ipa-b'],
+    sentence: 'My blue book is on the desk.',
+    vietnamese: 'Quyển sách màu xanh của em ở trên bàn.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'dt-a2-3',
+    level: 'A2',
+    ipaIds: ['ipa-wedge', 'ipa-s'],
+    sentence: "It's sunny and warm today.",
+    vietnamese: 'Hôm nay trời nắng và ấm áp.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'dt-a2-4',
+    level: 'A2',
+    ipaIds: ['ipa-sh', 'ipa-i-short'],
+    sentence: 'The little ship sails near the shore.',
+    vietnamese: 'Con tàu nhỏ đi gần bờ biển.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'dt-b1-1',
+    level: 'B1',
+    ipaIds: ['ipa-theta', 'ipa-eth'],
+    sentence: "We're learning three new words today.",
+    vietnamese: 'Hôm nay chúng em đang học ba từ mới.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'dt-b1-2',
+    level: 'B1',
+    ipaIds: ['ipa-ai', 'ipa-l'],
+    sentence: "Don't forget to turn off the light.",
+    vietnamese: 'Đừng quên tắt đèn nhé.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'dt-b1-3',
+    level: 'B1',
+    ipaIds: ['ipa-au', 'ipa-r'],
+    sentence: 'White clouds float slowly across the sky.',
+    vietnamese: 'Những đám mây trắng trôi chậm trên bầu trời.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'dt-b1-4',
+    level: 'B1',
+    ipaIds: ['ipa-ng', 'ipa-z'],
+    sentence: 'Soft music helps me focus while reading.',
+    vietnamese: 'Nhạc nhẹ giúp em tập trung khi đọc sách.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'dt-b2-1',
+    level: 'B2',
+    ipaIds: ['ipa-er-long', 'ipa-ch'],
+    sentence: 'Practicing ten minutes every morning builds strong habits.',
+    vietnamese: 'Luyện mười phút mỗi sáng tạo nên thói quen vững chắc.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+  {
+    id: 'dt-b2-2',
+    level: 'B2',
+    ipaIds: ['ipa-zh', 'ipa-ea'],
+    sentence: 'She carefully measured the paper before folding it.',
+    vietnamese: 'Bạn ấy đo tờ giấy cẩn thận trước khi gấp.',
+    audioUrlUs: null,
+    audioUrlUk: null,
+    reviewStatus: 'draft',
+    source: DRAFT_SOURCE,
+    license: DRAFT_LICENSE,
+  },
+];
+
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -495,13 +856,24 @@ function shuffle<T>(arr: T[]): T[] {
   return copy;
 }
 
+export interface BuildSessionOptions {
+  count?: number;
+  fillBlankVariant?: FillBlankVariant;
+}
+
 /**
  * Tạo danh sách câu hỏi cho 1 phiên luyện nghe (mặc định 8 câu).
  */
 export function buildListeningSession(
   mode: ListeningMode,
-  count = 8,
+  countOrOptions: number | BuildSessionOptions = 8,
 ): ListeningQuestion[] {
+  const opts: BuildSessionOptions =
+    typeof countOrOptions === 'number'
+      ? { count: countOrOptions }
+      : countOrOptions;
+  const count = opts.count ?? 8;
+
   if (mode === 'minimal_pair') {
     const picked = shuffle(MINIMAL_PAIR_ITEMS).slice(
       0,
@@ -521,25 +893,75 @@ export function buildListeningSession(
         level: item.level,
         ipaIds: [...item.ipaIds],
         contrastLabel: item.contrastLabel,
-        target,
+        speakText: target.word,
+        expectedAnswer: target.word,
+        vietnamese: target.vietnamese,
         options,
+        inputKind: 'choice',
         reviewStatus: item.reviewStatus,
       };
     });
   }
 
-  const picked = shuffle(WORD_CHOICE_ITEMS).slice(
+  if (mode === 'word_choice') {
+    const picked = shuffle(WORD_CHOICE_ITEMS).slice(
+      0,
+      Math.min(count, WORD_CHOICE_ITEMS.length),
+    );
+    return picked.map((item, idx) => ({
+      questionId: `q-wc-${item.id}-${idx}`,
+      itemId: item.id,
+      mode: 'word_choice',
+      level: item.level,
+      ipaIds: [...item.ipaIds],
+      speakText: item.target.word,
+      expectedAnswer: item.target.word,
+      vietnamese: item.target.vietnamese,
+      options: shuffle([item.target, ...item.distractors]),
+      inputKind: 'choice',
+      reviewStatus: item.reviewStatus,
+    }));
+  }
+
+  if (mode === 'fill_blank') {
+    const variant = opts.fillBlankVariant ?? 'a2_choice';
+    const pool = FILL_BLANK_ITEMS.filter((it) => it.variant === variant);
+    const picked = shuffle(pool).slice(0, Math.min(count, pool.length));
+    return picked.map((item, idx) => ({
+      questionId: `q-fb-${item.id}-${idx}`,
+      itemId: item.id,
+      mode: 'fill_blank',
+      level: item.level,
+      ipaIds: [...item.ipaIds],
+      speakText: item.fullSentence,
+      expectedAnswer: item.answer.word,
+      vietnamese: item.vietnamese,
+      sentenceBefore: item.sentenceBefore,
+      sentenceAfter: item.sentenceAfter,
+      options:
+        item.variant === 'a2_choice' && item.distractors
+          ? shuffle([item.answer, ...item.distractors])
+          : undefined,
+      inputKind: item.variant === 'a2_choice' ? 'choice' : 'typing',
+      reviewStatus: item.reviewStatus,
+    }));
+  }
+
+  // dictation (A2–B2)
+  const picked = shuffle(DICTATION_ITEMS).slice(
     0,
-    Math.min(count, WORD_CHOICE_ITEMS.length),
+    Math.min(count, DICTATION_ITEMS.length),
   );
   return picked.map((item, idx) => ({
-    questionId: `q-wc-${item.id}-${idx}`,
+    questionId: `q-dt-${item.id}-${idx}`,
     itemId: item.id,
-    mode: 'word_choice',
+    mode: 'dictation',
     level: item.level,
     ipaIds: [...item.ipaIds],
-    target: item.target,
-    options: shuffle([item.target, ...item.distractors]),
+    speakText: item.sentence,
+    expectedAnswer: item.sentence,
+    vietnamese: item.vietnamese,
+    inputKind: 'typing',
     reviewStatus: item.reviewStatus,
   }));
 }

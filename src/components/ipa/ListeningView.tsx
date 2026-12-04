@@ -26,32 +26,54 @@ import {
   type VoiceOption,
   type VoicePreferences,
 } from '../dictionary/speech';
+import {
+  gradeTypedAnswer,
+  type TypedGradeResult,
+} from './dictation-grade';
 import { IPA_SOUNDS } from './ipa-data';
 import {
   buildListeningSession,
+  DICTATION_ITEMS,
+  FILL_BLANK_ITEMS,
   MINIMAL_PAIR_ITEMS,
   WORD_CHOICE_ITEMS,
 } from './listening-data';
 import { recordListeningAnswerEvent } from './listening-events';
-import type { ListeningMode, ListeningQuestion } from './listening-types';
+import type {
+  FillBlankVariant,
+  ListeningMode,
+  ListeningQuestion,
+} from './listening-types';
 
 type Phase = 'setup' | 'playing' | 'summary';
 
 interface AnsweredRecord {
   question: ListeningQuestion;
-  selectedWord: string;
+  submittedAnswer: string;
   isCorrect: boolean;
 }
 
-const SESSION_LENGTH = 8;
+const DEFAULT_SESSION_LENGTH = 8;
 
 const IPA_MAP = new Map(IPA_SOUNDS.map((s) => [s.id, s]));
+
+const MODE_TITLES: Record<ListeningMode, string> = {
+  minimal_pair: 'Cặp âm gần giống',
+  word_choice: 'Nghe chọn từ',
+  fill_blank: 'Điền từ câu ngắn',
+  dictation: 'Chép chính tả',
+};
 
 export default function ListeningView() {
   const [phase, setPhase] = useState<Phase>('setup');
   const [mode, setMode] = useState<ListeningMode>('minimal_pair');
+  const [fillBlankVariant, setFillBlankVariant] =
+    useState<FillBlankVariant>('a2_choice');
   const [accent, setAccent] = useState<SpeechAccent>('en-US');
   const [slowMode, setSlowMode] = useState(false);
+
+  // Dynamic viewport height for mobile virtual keyboard safety
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
 
   // Voice state (strict en-US / en-GB, no fallback)
   const [speechAvailable, setSpeechAvailable] = useState(true);
@@ -65,12 +87,16 @@ export default function ListeningView() {
   // Active session state
   const [questions, setQuestions] = useState<ListeningQuestion[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [selectedWord, setSelectedWord] = useState<string | null>(null);
+  const [submittedAnswer, setSubmittedAnswer] = useState<string | null>(null);
+  const [typedInput, setTypedInput] = useState('');
+  const [typedGrade, setTypedGrade] = useState<TypedGradeResult | null>(null);
   const [results, setResults] = useState<AnsweredRecord[]>([]);
 
   const questionStartMsRef = useRef<number>(0);
   const replayCountRef = useRef<number>(0);
   const answerLockRef = useRef<boolean>(false);
+  const promptTopRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const supported = isSpeechSupported();
@@ -101,6 +127,18 @@ export default function ListeningView() {
     };
   }, []);
 
+  // Bám sát visualViewport để bàn phím ảo điện thoại không che đề bài
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const syncHeight = () => {
+      setViewportHeight(Math.round(vv.height));
+    };
+    syncHeight();
+    vv.addEventListener('resize', syncHeight);
+    return () => vv.removeEventListener('resize', syncHeight);
+  }, []);
+
   const activeUsVoice = useMemo(() => {
     if (usVoices.length === 0) return null;
     if (voicePrefs['en-US']) {
@@ -121,12 +159,12 @@ export default function ListeningView() {
 
   const currentVoice = accent === 'en-US' ? activeUsVoice : activeGbVoice;
   const currentQuestion = questions[currentIdx] ?? null;
-  const isAnswered = selectedWord !== null;
+  const isAnswered = submittedAnswer !== null;
 
-  const playWord = useCallback(
+  const playText = useCallback(
     async (
       key: string,
-      word: string,
+      text: string,
       useAccent: SpeechAccent = accent,
       countAsReplay = false,
     ) => {
@@ -140,7 +178,7 @@ export default function ListeningView() {
           ? (activeUsVoice?.id ?? voicePrefs['en-US'])
           : (activeGbVoice?.id ?? voicePrefs['en-GB']);
 
-      const res = await speakEnglish(word, {
+      const res = await speakEnglish(text, {
         accent: useAccent,
         voiceId: targetVoiceId,
         slow: slowMode,
@@ -166,11 +204,18 @@ export default function ListeningView() {
     questionStartMsRef.current = Date.now();
     replayCountRef.current = 0;
     answerLockRef.current = false;
-    setSelectedWord(null);
+    setSubmittedAnswer(null);
+    setTypedInput('');
+    setTypedGrade(null);
     setSpeechError(null);
 
     const timer = window.setTimeout(() => {
-      void playWord(`q-${currentQuestion.questionId}`, currentQuestion.target.word, accent, false);
+      void playText(
+        `q-${currentQuestion.questionId}`,
+        currentQuestion.speakText,
+        accent,
+        false,
+      );
     }, 120);
 
     return () => {
@@ -188,50 +233,77 @@ export default function ListeningView() {
     setSpeakingKey(null);
     setSpeechError(null);
     const nextQuestions =
-      customQuestions ?? buildListeningSession(chosenMode, SESSION_LENGTH);
+      customQuestions ??
+      buildListeningSession(chosenMode, {
+        count: DEFAULT_SESSION_LENGTH,
+        fillBlankVariant,
+      });
     setMode(chosenMode);
     setQuestions(nextQuestions);
     setCurrentIdx(0);
-    setSelectedWord(null);
+    setSubmittedAnswer(null);
+    setTypedInput('');
+    setTypedGrade(null);
     setResults([]);
     setPhase('playing');
   };
 
-  const handleSelectOption = useCallback(
-    (optionWord: string) => {
-      if (!currentQuestion || selectedWord !== null || answerLockRef.current) {
+  const finalizeAnswer = useCallback(
+    (answerValue: string, isCorrect: boolean, grade: TypedGradeResult | null) => {
+      if (!currentQuestion || submittedAnswer !== null || answerLockRef.current) {
         return;
       }
       answerLockRef.current = true;
       stopSpeaking();
       setSpeakingKey(null);
 
-      const isCorrect = optionWord === currentQuestion.target.word;
       const durationMs = Math.max(0, Date.now() - questionStartMsRef.current);
 
-      setSelectedWord(optionWord);
+      setSubmittedAnswer(answerValue);
+      setTypedGrade(grade);
       setResults((prev) => [
         ...prev,
-        { question: currentQuestion, selectedWord: optionWord, isCorrect },
+        { question: currentQuestion, submittedAnswer: answerValue, isCorrect },
       ]);
 
       recordListeningAnswerEvent({
-        wordId: `${currentQuestion.itemId}:${currentQuestion.target.word}`,
+        wordId: `${currentQuestion.itemId}:${currentQuestion.expectedAnswer}`,
         exerciseMode: currentQuestion.mode,
         ipaIds: currentQuestion.ipaIds,
-        targetWord: currentQuestion.target.word,
-        selectedWord: optionWord,
+        targetWord: currentQuestion.expectedAnswer,
+        selectedWord: answerValue,
         accentUsed: accent,
         replayCount: replayCountRef.current,
         isCorrect,
         durationMs,
       });
     },
-    [accent, currentQuestion, selectedWord],
+    [accent, currentQuestion, submittedAnswer],
+  );
+
+  const handleSelectOption = useCallback(
+    (optionWord: string) => {
+      if (!currentQuestion) return;
+      const isCorrect = optionWord === currentQuestion.expectedAnswer;
+      finalizeAnswer(optionWord, isCorrect, null);
+    },
+    [currentQuestion, finalizeAnswer],
+  );
+
+  const handleSubmitTyped = useCallback(
+    (event?: React.FormEvent) => {
+      event?.preventDefault();
+      if (!currentQuestion || isAnswered) return;
+      const trimmed = typedInput.trim();
+      if (!trimmed) return;
+      const grade = gradeTypedAnswer(currentQuestion.expectedAnswer, trimmed);
+      finalizeAnswer(trimmed, grade.isCorrect, grade);
+    },
+    [currentQuestion, finalizeAnswer, isAnswered, typedInput],
   );
 
   const handleNext = useCallback(() => {
-    if (!currentQuestion || selectedWord === null) return;
+    if (!currentQuestion || submittedAnswer === null) return;
     stopSpeaking();
     setSpeakingKey(null);
     if (currentIdx + 1 < questions.length) {
@@ -239,36 +311,41 @@ export default function ListeningView() {
     } else {
       setPhase('summary');
     }
-  }, [currentIdx, currentQuestion, questions.length, selectedWord]);
+  }, [currentIdx, currentQuestion, questions.length, submittedAnswer]);
 
-  // Hỗ trợ bàn phím trong phiên luyện nghe (1-4 chọn đáp án, Space/R nghe lại, Enter tiếp tục)
+  // Hỗ trợ bàn phím trong phiên luyện nghe
   useEffect(() => {
     if (phase !== 'playing' || !currentQuestion) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+      if (isAnswered && event.key === 'Enter') {
+        event.preventDefault();
+        handleNext();
+        return;
+      }
+
+      if (inInput) return;
 
       if (event.key === ' ' || event.key.toLowerCase() === 'r') {
         event.preventDefault();
-        void playWord(
+        void playText(
           `q-${currentQuestion.questionId}`,
-          currentQuestion.target.word,
+          currentQuestion.speakText,
           accent,
           true,
         );
         return;
       }
 
-      if (!isAnswered) {
+      if (!isAnswered && currentQuestion.inputKind === 'choice' && currentQuestion.options) {
         const num = Number(event.key);
         if (num >= 1 && num <= currentQuestion.options.length) {
           event.preventDefault();
           handleSelectOption(currentQuestion.options[num - 1].word);
         }
-      } else if (event.key === 'Enter') {
-        event.preventDefault();
-        handleNext();
       }
     };
 
@@ -281,10 +358,9 @@ export default function ListeningView() {
     handleSelectOption,
     isAnswered,
     phase,
-    playWord,
+    playText,
   ]);
 
-  // Tổng hợp âm IPA hay nhầm cuối phiên
   const weakSoundsSummary = useMemo(() => {
     const counts = new Map<string, number>();
     for (const r of results) {
@@ -322,22 +398,57 @@ export default function ListeningView() {
         ? 100
         : 0;
 
+  const lastResultCorrect =
+    isAnswered && results[results.length - 1]?.isCorrect === true;
+
+  const setupQuestionCount = useMemo(() => {
+    if (mode === 'minimal_pair') {
+      return Math.min(DEFAULT_SESSION_LENGTH, MINIMAL_PAIR_ITEMS.length);
+    }
+    if (mode === 'word_choice') {
+      return Math.min(DEFAULT_SESSION_LENGTH, WORD_CHOICE_ITEMS.length);
+    }
+    if (mode === 'fill_blank') {
+      return FILL_BLANK_ITEMS.filter((i) => i.variant === fillBlankVariant).length;
+    }
+    return Math.min(DEFAULT_SESSION_LENGTH, DICTATION_ITEMS.length);
+  }, [fillBlankVariant, mode]);
+
+  const rootStyle =
+    viewportHeight !== null
+      ? { height: `${viewportHeight}px` }
+      : { height: '100dvh' };
+
   return (
     <div
-      style={{ height: '100dvh' }}
+      style={rootStyle}
       className="flex w-full flex-col overflow-hidden bg-white text-[#1D1D1F] antialiased"
     >
       {/* Compact Top Bar */}
       <header className="h-11 shrink-0 border-b border-black/10 bg-[#FBFBFD]/90 backdrop-blur-xl sm:h-12">
         <div className="mx-auto flex h-full max-w-3xl items-center justify-between gap-2 px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
-            <Link
-              href="/ipa-demo"
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Bảng 44 âm</span>
-            </Link>
+            {phase === 'playing' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  stopSpeaking();
+                  setPhase('setup');
+                }}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Chọn dạng</span>
+              </button>
+            ) : (
+              <Link
+                href="/ipa-demo"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Bảng 44 âm</span>
+              </Link>
+            )}
             <span className="hidden border border-[#E5C88F] bg-[#FBF5EA] px-2 py-0.5 text-[11px] font-semibold text-[#854D00] sm:inline">
               chưa duyệt
             </span>
@@ -414,74 +525,129 @@ export default function ListeningView() {
         />
       </div>
 
-      {/* Single-Column Full-Viewport Main Stage (100dvh, NO Scroll) */}
+      {/* Single-Column Full-Viewport Main Stage */}
       <main className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-3 py-2 sm:px-6 sm:py-4">
         {/* ==================== PHASE 1: SETUP ==================== */}
         {phase === 'setup' && (
-          <div className="flex min-h-0 flex-1 flex-col justify-center gap-3 sm:gap-5">
+          <div className="flex min-h-0 flex-1 flex-col justify-center gap-2.5 sm:gap-4">
             <div className="text-center">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
-                <Headphones className="h-4 w-4" aria-hidden="true" />
-                <span>Luyện nghe · Bước 1</span>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0071E3] sm:text-xs">
+                <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Luyện nghe · 4 dạng bài</span>
               </div>
-              <h1 className="mt-1 text-2xl font-bold leading-tight tracking-[-0.03em] text-[#1D1D1F] sm:text-4xl">
+              <h1 className="mt-0.5 text-xl font-bold leading-tight tracking-[-0.03em] text-[#1D1D1F] sm:text-3xl">
                 Chọn dạng bài luyện nghe
               </h1>
-              <p className="mt-1 text-xs text-[#515154] sm:text-sm">
-                Giọng máy tạm · chưa duyệt — trả lời xong mới hiện âm IPA mục tiêu.
-              </p>
             </div>
 
-            {/* 2 Mode Cards (flat hairline, side-by-side on sm+) */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {/* 2x2 Compact Mode Grid */}
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMode('minimal_pair')}
                 aria-pressed={mode === 'minimal_pair'}
-                className={`flex flex-col items-start border p-3.5 text-left transition-colors sm:p-5 ${
+                className={`flex flex-col items-start border p-2.5 text-left transition-colors sm:p-4 ${
                   mode === 'minimal_pair'
                     ? 'border-2 border-[#0071E3] bg-[#EDF5FF]'
                     : 'border-black/15 bg-white hover:bg-[#F5F5F7]'
                 }`}
               >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-base font-bold text-[#1D1D1F] sm:text-lg">
-                    Cặp âm gần giống
-                  </span>
-                  <span className="border border-black/15 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#515154]">
-                    {MINIMAL_PAIR_ITEMS.length} cặp
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-[#515154] sm:text-sm">
-                  Nghe và phân biệt 2 từ chỉ khác đúng 1 âm vị (ví dụ bad / bed,
-                  sheep / ship).
-                </p>
+                <span className="text-sm font-bold text-[#1D1D1F] sm:text-base">
+                  Cặp âm gần giống
+                </span>
+                <span className="mt-0.5 text-[11px] text-[#515154] sm:text-xs">
+                  Beginner–B1 · {MINIMAL_PAIR_ITEMS.length} cặp khác 1 âm
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setMode('word_choice')}
                 aria-pressed={mode === 'word_choice'}
-                className={`flex flex-col items-start border p-3.5 text-left transition-colors sm:p-5 ${
+                className={`flex flex-col items-start border p-2.5 text-left transition-colors sm:p-4 ${
                   mode === 'word_choice'
                     ? 'border-2 border-[#0071E3] bg-[#EDF5FF]'
                     : 'border-black/15 bg-white hover:bg-[#F5F5F7]'
                 }`}
               >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-base font-bold text-[#1D1D1F] sm:text-lg">
-                    Nghe chọn từ
-                  </span>
-                  <span className="border border-black/15 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#515154]">
-                    {WORD_CHOICE_ITEMS.length} từ
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-[#515154] sm:text-sm">
-                  Beginner – A2: nghe 1 từ quen thuộc và chọn đúng trong 4 phương
-                  án.
-                </p>
+                <span className="text-sm font-bold text-[#1D1D1F] sm:text-base">
+                  Nghe chọn từ
+                </span>
+                <span className="mt-0.5 text-[11px] text-[#515154] sm:text-xs">
+                  Beginner–A2 · {WORD_CHOICE_ITEMS.length} từ · 4 lựa chọn
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMode('fill_blank')}
+                aria-pressed={mode === 'fill_blank'}
+                className={`flex flex-col items-start border p-2.5 text-left transition-colors sm:p-4 ${
+                  mode === 'fill_blank'
+                    ? 'border-2 border-[#0071E3] bg-[#EDF5FF]'
+                    : 'border-black/15 bg-white hover:bg-[#F5F5F7]'
+                }`}
+              >
+                <span className="text-sm font-bold text-[#1D1D1F] sm:text-base">
+                  Điền từ câu ngắn
+                </span>
+                <span className="mt-0.5 text-[11px] text-[#515154] sm:text-xs">
+                  A2 chọn từ · B1 gõ từ
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMode('dictation')}
+                aria-pressed={mode === 'dictation'}
+                className={`flex flex-col items-start border p-2.5 text-left transition-colors sm:p-4 ${
+                  mode === 'dictation'
+                    ? 'border-2 border-[#0071E3] bg-[#EDF5FF]'
+                    : 'border-black/15 bg-white hover:bg-[#F5F5F7]'
+                }`}
+              >
+                <span className="text-sm font-bold text-[#1D1D1F] sm:text-base">
+                  Chép chính tả
+                </span>
+                <span className="mt-0.5 text-[11px] text-[#515154] sm:text-xs">
+                  A2–B2 · {DICTATION_ITEMS.length} câu ngắn · chấm từng từ
+                </span>
               </button>
             </div>
+
+            {/* Sub-option for Fill Blank: A2 Choice vs B1 Typing */}
+            {mode === 'fill_blank' && (
+              <div
+                role="group"
+                aria-label="Chọn cấp độ bài điền từ"
+                className="flex flex-wrap items-center justify-center gap-2"
+              >
+                <button
+                  type="button"
+                  onClick={() => setFillBlankVariant('a2_choice')}
+                  aria-pressed={fillBlankVariant === 'a2_choice'}
+                  className={`min-h-[36px] rounded-full border px-4 text-xs font-semibold transition-colors ${
+                    fillBlankVariant === 'a2_choice'
+                      ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                      : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
+                  }`}
+                >
+                  A2 · Chọn từ (4 phương án)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFillBlankVariant('b1_typing')}
+                  aria-pressed={fillBlankVariant === 'b1_typing'}
+                  className={`min-h-[36px] rounded-full border px-4 text-xs font-semibold transition-colors ${
+                    fillBlankVariant === 'b1_typing'
+                      ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                      : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
+                  }`}
+                >
+                  B1 · Gõ từ bị khuyết
+                </button>
+              </div>
+            )}
 
             {/* Active Voice Status / Missing Voice Alert */}
             <div className="text-center text-xs text-[#515154]">
@@ -493,7 +659,7 @@ export default function ListeningView() {
                 <p>Đang tải danh sách giọng đọc...</p>
               ) : currentVoice ? (
                 <p>
-                  Giọng đang dùng ({accent}):{' '}
+                  Giọng ({accent}):{' '}
                   <strong className="font-semibold text-[#1D1D1F]">
                     {currentVoice.name}
                   </strong>{' '}
@@ -513,10 +679,10 @@ export default function ListeningView() {
               <button
                 type="button"
                 onClick={() => startSession(mode)}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#0071E3] px-8 text-base font-bold text-white transition-transform hover:bg-[#0076DF] active:scale-[0.98] sm:min-h-[54px]"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-7 text-sm font-bold text-white transition-transform hover:bg-[#0076DF] active:scale-[0.98] sm:min-h-[52px] sm:text-base"
               >
-                <span>Bắt đầu ({SESSION_LENGTH} câu)</span>
-                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                <span>Bắt đầu ({setupQuestionCount} câu)</span>
+                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -524,33 +690,45 @@ export default function ListeningView() {
 
         {/* ==================== PHASE 2: PLAYING ==================== */}
         {phase === 'playing' && currentQuestion && (
-          <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 sm:gap-4">
-            {/* Audio Prompt Section (NEVER reveals target IPA before answering) */}
-            <div className="flex flex-col items-center justify-center gap-2 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div
+            className={`flex min-h-0 flex-1 flex-col gap-2.5 sm:gap-4 ${
+              currentQuestion.inputKind === 'typing'
+                ? 'justify-start overflow-y-auto'
+                : 'justify-between'
+            }`}
+          >
+            {/* Top Prompt & Audio Controls (anchored at top so mobile keyboard never covers it) */}
+            <div
+              ref={promptTopRef}
+              className="flex shrink-0 flex-col items-center justify-center gap-2 text-center sm:flex-row sm:justify-between sm:text-left"
+            >
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
-                  {currentQuestion.mode === 'minimal_pair'
-                    ? 'Cặp âm gần giống'
-                    : 'Nghe chọn từ'}{' '}
-                  · {currentQuestion.level}
+                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] sm:text-xs">
+                  {MODE_TITLES[currentQuestion.mode]} · {currentQuestion.level}
                 </p>
-                <h1 className="mt-0.5 text-lg font-bold text-[#1D1D1F] sm:text-2xl">
-                  Nghe và chọn từ bạn vừa nghe
+                <h1 className="mt-0.5 text-base font-bold text-[#1D1D1F] sm:text-2xl">
+                  {currentQuestion.mode === 'dictation'
+                    ? 'Nghe và chép lại câu ngắn'
+                    : currentQuestion.mode === 'fill_blank'
+                      ? currentQuestion.inputKind === 'typing'
+                        ? 'Nghe câu và gõ từ còn thiếu'
+                        : 'Nghe câu và chọn từ còn thiếu'
+                      : 'Nghe và chọn từ bạn vừa nghe'}
                 </h1>
               </div>
 
               <button
                 type="button"
                 onClick={() =>
-                  void playWord(
+                  void playText(
                     `q-${currentQuestion.questionId}`,
-                    currentQuestion.target.word,
+                    currentQuestion.speakText,
                     accent,
                     true,
                   )
                 }
-                aria-label="Nghe lại từ mẫu"
-                className={`inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-full px-6 text-base font-bold transition-colors sm:min-h-[56px] sm:px-8 sm:text-lg ${
+                aria-label="Nghe lại mẫu"
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-5 text-sm font-bold transition-colors sm:min-h-[52px] sm:px-7 sm:text-base ${
                   speakingKey === `q-${currentQuestion.questionId}`
                     ? 'bg-[#168052] text-white'
                     : voicesLoaded && !currentVoice
@@ -558,7 +736,7 @@ export default function ListeningView() {
                       : 'bg-[#0071E3] text-white hover:bg-[#0076DF] active:scale-[0.98]'
                 }`}
               >
-                <Volume2 className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+                <Volume2 className="h-5 w-5" aria-hidden="true" />
                 <span>
                   {speakingKey === `q-${currentQuestion.questionId}`
                     ? 'Đang phát...'
@@ -570,105 +748,255 @@ export default function ListeningView() {
             {speechError && (
               <div
                 role="alert"
-                className="flex items-start gap-2 border-l-2 border-[#D9531E] bg-[#FFF5F0] px-3 py-2 text-xs text-[#9A3412]"
+                className="flex shrink-0 items-start gap-2 border-l-2 border-[#D9531E] bg-[#FFF5F0] px-3 py-2 text-xs text-[#9A3412]"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{speechError}</span>
               </div>
             )}
 
-            {/* Big Choices Grid (2 columns -> fills available height cleanly on 1440x900 and fits 812x375 without scroll) */}
-            <div
-              role="group"
-              aria-label="Các phương án trả lời"
-              className="grid min-h-0 flex-1 grid-cols-2 items-stretch gap-2.5 sm:gap-4"
-            >
-              {currentQuestion.options.map((opt, idx) => {
-                const isTarget = opt.word === currentQuestion.target.word;
-                const isChosen = selectedWord === opt.word;
+            {/* Sentence with Blank (for fill_blank A2 & B1) */}
+            {currentQuestion.mode === 'fill_blank' && (
+              <div className="shrink-0 border-y border-black/15 bg-[#F5F5F7] px-4 py-3 text-center text-base font-semibold leading-relaxed text-[#1D1D1F] sm:py-4 sm:text-xl">
+                <span>{currentQuestion.sentenceBefore} </span>
+                <span
+                  className={`mx-1 inline-block min-w-[84px] border-b-2 px-2 font-bold ${
+                    !isAnswered
+                      ? 'border-[#0071E3] text-[#0071E3]'
+                      : lastResultCorrect
+                        ? 'border-[#168052] bg-[#EBF7F1] text-[#116440]'
+                        : 'border-[#D9531E] bg-[#FFF5F0] text-[#9A3412]'
+                  }`}
+                >
+                  {isAnswered ? currentQuestion.expectedAnswer : '______'}
+                </span>
+                <span> {currentQuestion.sentenceAfter}</span>
+              </div>
+            )}
 
-                let stateClasses =
-                  'border-black/20 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF]';
-                if (isAnswered) {
-                  if (isTarget) {
-                    stateClasses =
-                      'border-2 border-[#168052] bg-[#EBF7F1] text-[#116440]';
-                  } else if (isChosen && !isTarget) {
-                    stateClasses =
-                      'border-2 border-[#D9531E] bg-[#FFF5F0] text-[#9A3412]';
-                  } else {
-                    stateClasses =
-                      'border-black/10 bg-[#F5F5F7] text-[#6E6E73] opacity-75';
+            {/* ===== CHOICE STAGE (minimal_pair, word_choice, fill_blank A2) ===== */}
+            {currentQuestion.inputKind === 'choice' && currentQuestion.options && (
+              <div
+                role="group"
+                aria-label="Các phương án trả lời"
+                className="grid min-h-0 flex-1 grid-cols-2 items-stretch gap-2.5 sm:gap-4"
+              >
+                {currentQuestion.options.map((opt, idx) => {
+                  const isTarget = opt.word === currentQuestion.expectedAnswer;
+                  const isChosen = submittedAnswer === opt.word;
+
+                  let stateClasses =
+                    'border-black/20 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF]';
+                  if (isAnswered) {
+                    if (isTarget) {
+                      stateClasses =
+                        'border-2 border-[#168052] bg-[#EBF7F1] text-[#116440]';
+                    } else if (isChosen && !isTarget) {
+                      stateClasses =
+                        'border-2 border-[#D9531E] bg-[#FFF5F0] text-[#9A3412]';
+                    } else {
+                      stateClasses =
+                        'border-black/10 bg-[#F5F5F7] text-[#6E6E73] opacity-75';
+                    }
                   }
-                }
 
-                const optIpa = accent === 'en-US' ? opt.ipaUs : opt.ipaUk;
+                  const optIpa = accent === 'en-US' ? opt.ipaUs : opt.ipaUk;
 
-                return (
-                  <button
-                    key={opt.word}
-                    type="button"
-                    disabled={isAnswered}
-                    onClick={() => handleSelectOption(opt.word)}
-                    className={`flex flex-col items-center justify-center gap-1.5 border px-3 py-3 text-center transition-colors focus-visible:outline-2 focus-visible:outline-[#0071E3] ${stateClasses}`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex h-5 min-w-5 items-center justify-center border border-current/25 px-1 font-mono text-[11px] font-semibold opacity-65"
+                  return (
+                    <button
+                      key={opt.word}
+                      type="button"
+                      disabled={isAnswered}
+                      onClick={() => handleSelectOption(opt.word)}
+                      className={`flex flex-col items-center justify-center gap-1.5 border px-3 py-2.5 text-center transition-colors focus-visible:outline-2 focus-visible:outline-[#0071E3] ${stateClasses}`}
                     >
-                      {idx + 1}
-                    </span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-5 min-w-5 items-center justify-center border border-current/25 px-1 font-mono text-[11px] font-semibold opacity-65"
+                      >
+                        {idx + 1}
+                      </span>
 
-                    <span
-                      className={`font-bold leading-none tracking-tight ${
-                        currentQuestion.mode === 'minimal_pair'
-                          ? 'text-3xl sm:text-5xl'
-                          : 'text-2xl sm:text-3xl'
+                      <span
+                        className={`font-bold leading-none tracking-tight ${
+                          currentQuestion.mode === 'minimal_pair'
+                            ? 'text-3xl sm:text-5xl'
+                            : 'text-xl sm:text-3xl'
+                        }`}
+                      >
+                        {opt.word}
+                      </span>
+
+                      {isAnswered && (
+                        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                          <span className="font-sans text-xs font-medium opacity-85 sm:text-sm">
+                            {optIpa}
+                          </span>
+                          <span className="text-xs opacity-80">
+                            {opt.vietnamese}
+                          </span>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* ===== TYPING STAGE (fill_blank B1 & dictation A2-B2) ===== */}
+            {currentQuestion.inputKind === 'typing' && (
+              <div className="flex shrink-0 flex-col gap-3">
+                <form
+                  onSubmit={handleSubmitTyped}
+                  className="flex flex-col gap-2 sm:flex-row sm:items-stretch"
+                >
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={typedInput}
+                    disabled={isAnswered}
+                    onChange={(e) => setTypedInput(e.target.value)}
+                    onFocus={() => {
+                      promptTopRef.current?.scrollIntoView({
+                        block: 'start',
+                        behavior: 'smooth',
+                      });
+                    }}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    aria-label={
+                      currentQuestion.mode === 'dictation'
+                        ? 'Gõ lại câu bạn vừa nghe'
+                        : 'Gõ từ còn thiếu'
+                    }
+                    placeholder={
+                      currentQuestion.mode === 'dictation'
+                        ? 'Gõ lại câu bạn nghe được...'
+                        : 'Gõ từ còn thiếu...'
+                    }
+                    className="min-h-[48px] flex-1 border-2 border-black/25 bg-white px-3.5 text-base font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none disabled:bg-[#F5F5F7] sm:min-h-[54px] sm:text-lg"
+                  />
+                  {!isAnswered && (
+                    <button
+                      type="submit"
+                      disabled={typedInput.trim().length === 0}
+                      className={`inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold transition-colors sm:min-h-[54px] sm:text-base ${
+                        typedInput.trim().length === 0
+                          ? 'cursor-not-allowed border border-[#C7C7CC] bg-[#E5E5EA] text-[#6E6E73]'
+                          : 'bg-[#0071E3] text-white hover:bg-[#0076DF] active:scale-[0.98]'
                       }`}
                     >
-                      {opt.word}
-                    </span>
+                      <span>Kiểm tra</span>
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </form>
 
-                    {/* Chỉ hiện IPA & nghĩa SAU khi đã trả lời */}
-                    {isAnswered && (
-                      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
-                        <span className="font-sans text-xs font-medium opacity-85 sm:text-sm">
-                          {optIpa}
-                        </span>
-                        <span className="text-xs opacity-80">
-                          {opt.vietnamese}
-                        </span>
-                      </div>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                {/* Word-by-word Diff Display (ONLY AFTER submitting) */}
+                {isAnswered && typedGrade && (
+                  <div
+                    aria-label="So sánh từng từ"
+                    className="border border-black/15 bg-[#F5F5F7] px-3.5 py-3"
+                  >
+                    <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#6E6E73]">
+                      Đối chiếu từng từ
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-base leading-relaxed sm:text-lg">
+                      {typedGrade.tokens.map((tok, i) => {
+                        if (tok.kind === 'equal') {
+                          return (
+                            <span
+                              key={i}
+                              className="font-semibold text-[#116440]"
+                            >
+                              {tok.expected}
+                            </span>
+                          );
+                        }
+                        if (tok.kind === 'wrong') {
+                          return (
+                            <span
+                              key={i}
+                              className="inline-flex items-center gap-1"
+                            >
+                              <span className="bg-[#FFF5F0] px-1 text-[#9A3412] line-through">
+                                {tok.actual}
+                              </span>
+                              <span className="bg-[#EBF7F1] px-1.5 font-bold text-[#116440]">
+                                {tok.expected}
+                              </span>
+                            </span>
+                          );
+                        }
+                        if (tok.kind === 'missing') {
+                          return (
+                            <span
+                              key={i}
+                              className="border border-dashed border-[#168052] bg-[#EBF7F1] px-1.5 font-bold text-[#116440]"
+                              title="Từ bị thiếu"
+                            >
+                              {tok.expected}
+                            </span>
+                          );
+                        }
+                        return (
+                          <span
+                            key={i}
+                            className="bg-[#FFF5F0] px-1 text-[#9A3412] line-through"
+                            title="Từ thừa"
+                          >
+                            {tok.actual}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-1.5 text-xs text-[#515154]">
+                      Nghĩa: {currentQuestion.vietnamese}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Bottom Feedback Strip (Reveals Target IPA ONLY AFTER answering) */}
             <div className="shrink-0">
               {!isAnswered ? (
                 <p className="py-1 text-center text-xs text-[#6E6E73]">
-                  Phím tắt: <kbd className="border border-black/15 px-1 font-mono">1</kbd>–
-                  <kbd className="border border-black/15 px-1 font-mono">
-                    {currentQuestion.options.length}
-                  </kbd>{' '}
-                  chọn · <kbd className="border border-black/15 px-1 font-mono">Space</kbd> nghe
-                  lại · Giọng máy tạm (chưa duyệt)
+                  {currentQuestion.inputKind === 'choice' && currentQuestion.options ? (
+                    <>
+                      Phím tắt:{' '}
+                      <kbd className="border border-black/15 px-1 font-mono">1</kbd>–
+                      <kbd className="border border-black/15 px-1 font-mono">
+                        {currentQuestion.options.length}
+                      </kbd>{' '}
+                      chọn ·{' '}
+                      <kbd className="border border-black/15 px-1 font-mono">
+                        Space
+                      </kbd>{' '}
+                      nghe lại · Giọng máy tạm (chưa duyệt)
+                    </>
+                  ) : (
+                    <>
+                      Bỏ qua hoa/thường, khoảng trắng thừa, dấu câu cuối và ’ / &apos; ·
+                      Giọng máy tạm (chưa duyệt)
+                    </>
+                  )}
                 </p>
               ) : (
                 <div
                   role="status"
                   aria-live="polite"
                   className={`flex flex-col gap-2 border-l-4 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between ${
-                    selectedWord === currentQuestion.target.word
+                    lastResultCorrect
                       ? 'border-[#168052] bg-[#EBF7F1]'
                       : 'border-[#D9531E] bg-[#FFF5F0]'
                   }`}
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
-                      {selectedWord === currentQuestion.target.word ? (
+                      {lastResultCorrect ? (
                         <span className="inline-flex items-center gap-1 text-[#116440]">
                           <Check className="h-4 w-4" aria-hidden="true" />
                           Chính xác!
@@ -676,17 +1004,23 @@ export default function ListeningView() {
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[#9A3412]">
                           <X className="h-4 w-4" aria-hidden="true" />
-                          Đáp án đúng: {currentQuestion.target.word}
+                          Đáp án: {currentQuestion.expectedAnswer}
                         </span>
                       )}
 
-                      {/* Bây giờ mới hiện âm IPA đang luyện + link về bảng 44 âm */}
                       <span className="text-xs font-medium text-[#515154]">
                         {currentQuestion.contrastLabel
                           ? `Cặp âm: ${currentQuestion.contrastLabel}`
                           : 'Âm luyện:'}
                       </span>
                     </div>
+
+                    {currentQuestion.mode === 'fill_blank' &&
+                      currentQuestion.inputKind === 'choice' && (
+                        <p className="text-xs text-[#515154]">
+                          {currentQuestion.vietnamese}
+                        </p>
+                      )}
 
                     <div className="flex flex-wrap items-center gap-1.5 text-xs">
                       {currentQuestion.ipaIds.map((ipaId) => {
@@ -704,14 +1038,18 @@ export default function ListeningView() {
                         );
                       })}
 
-                      {/* Nghe đối chiếu cả 2 từ với Minimal Pairs */}
                       {currentQuestion.mode === 'minimal_pair' &&
-                        currentQuestion.options.map((opt) => (
+                        currentQuestion.options?.map((opt) => (
                           <button
                             key={`cmp-${opt.word}`}
                             type="button"
                             onClick={() =>
-                              void playWord(`cmp-${opt.word}`, opt.word, accent, false)
+                              void playText(
+                                `cmp-${opt.word}`,
+                                opt.word,
+                                accent,
+                                false,
+                              )
                             }
                             className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-black/15 bg-white px-2.5 font-medium text-[#1D1D1F] hover:border-[#0071E3]"
                           >

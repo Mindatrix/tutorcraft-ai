@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {
+  diffWords,
+  gradeTypedAnswer,
+  normalizeAnswerText,
+} from '../src/components/ipa/dictation-grade';
 import { IPA_SOUNDS } from '../src/components/ipa/ipa-data';
 import {
   buildListeningSession,
   countPhonemeDifferences,
+  DICTATION_ITEMS,
+  FILL_BLANK_ITEMS,
   MINIMAL_PAIR_ITEMS,
   tokenizeIpaPhonemes,
   WORD_CHOICE_ITEMS,
@@ -80,21 +87,143 @@ test('every word-choice item has 4 unique words and valid IPA IDs', () => {
   }
 });
 
-test('buildListeningSession builds valid minimal_pair and word_choice rounds', () => {
+test('every fill-blank item has valid sentence reconstruction, IPA IDs, and draft status', () => {
+  const a2Items = FILL_BLANK_ITEMS.filter((i) => i.variant === 'a2_choice');
+  const b1Items = FILL_BLANK_ITEMS.filter((i) => i.variant === 'b1_typing');
+  assert.ok(a2Items.length >= 5, 'expected at least 5 A2 choice fill-blank items');
+  assert.ok(b1Items.length >= 5, 'expected at least 5 B1 typing fill-blank items');
+
+  for (const item of FILL_BLANK_ITEMS) {
+    assert.equal(item.reviewStatus, 'draft');
+    const rebuilt = `${item.sentenceBefore} ${item.answer.word} ${item.sentenceAfter}`
+      .replace(/\s+/g, ' ')
+      .trim();
+    assert.equal(
+      rebuilt,
+      item.fullSentence,
+      `${item.id}: rebuilt sentence must match fullSentence`,
+    );
+    for (const ipaId of item.ipaIds) {
+      assert.ok(
+        VALID_IPA_IDS.has(ipaId),
+        `${item.id}: invalid ipaId "${ipaId}"`,
+      );
+    }
+    if (item.variant === 'a2_choice') {
+      assert.ok(item.distractors, `${item.id}: A2 item must have distractors`);
+      const all = [item.answer, ...item.distractors!].map((x) =>
+        x.word.toLowerCase(),
+      );
+      assert.equal(new Set(all).size, 4, `${item.id}: must have 4 unique options`);
+    }
+  }
+});
+
+test('every dictation item has short kid-friendly sentence, valid IPA IDs, and draft status', () => {
+  assert.ok(DICTATION_ITEMS.length >= 8, 'expected at least 8 dictation items');
+  for (const item of DICTATION_ITEMS) {
+    assert.equal(item.reviewStatus, 'draft');
+    const wordCount = item.sentence.trim().split(/\s+/).length;
+    assert.ok(
+      wordCount >= 4 && wordCount <= 12,
+      `${item.id}: sentence should be 4-12 words, got ${wordCount}`,
+    );
+    for (const ipaId of item.ipaIds) {
+      assert.ok(
+        VALID_IPA_IDS.has(ipaId),
+        `${item.id}: invalid ipaId "${ipaId}"`,
+      );
+    }
+  }
+});
+
+test('normalizeAnswerText ignores case, extra spaces, trailing punctuation, and curly apostrophes', () => {
+  assert.equal(
+    normalizeAnswerText("   It’s   SUNNY and warm today!!  "),
+    "it's sunny and warm today",
+  );
+  assert.equal(
+    normalizeAnswerText("Don‘t forget..."),
+    "don't forget",
+  );
+});
+
+test('gradeTypedAnswer grades flexible typing and produces accurate word-by-word diff', () => {
+  // Exact match ignoring case, spaces, trailing period, and curly apostrophe
+  const ok = gradeTypedAnswer(
+    "It's sunny and warm today.",
+    "  it’s   sunny  AND warm today ",
+  );
+  assert.equal(ok.isCorrect, true);
+  assert.ok(ok.tokens.every((t) => t.kind === 'equal'));
+
+  // Wrong single word
+  const wrongWord = gradeTypedAnswer(
+    'The green apple is sweet.',
+    'The green orange is sweet',
+  );
+  assert.equal(wrongWord.isCorrect, false);
+  assert.ok(
+    wrongWord.tokens.some(
+      (t) => t.kind === 'wrong' && t.expected === 'apple' && t.actual === 'orange',
+    ),
+  );
+
+  // Missing word
+  const missing = diffWords('My blue book is on the desk.', 'My book is on the desk');
+  assert.ok(missing.some((t) => t.kind === 'missing' && t.expected === 'blue'));
+
+  // Extra word
+  const extra = diffWords('The green apple is sweet.', 'The very green apple is sweet');
+  assert.ok(extra.some((t) => t.kind === 'extra' && t.actual === 'very'));
+});
+
+test('buildListeningSession builds valid rounds for all 4 modes', () => {
   const mpSession = buildListeningSession('minimal_pair', 8);
   assert.equal(mpSession.length, 8);
   for (const q of mpSession) {
     assert.equal(q.mode, 'minimal_pair');
-    assert.equal(q.options.length, 2);
-    assert.ok(q.options.some((o) => o.word === q.target.word));
+    assert.equal(q.inputKind, 'choice');
+    assert.equal(q.options?.length, 2);
+    assert.ok(q.options?.some((o) => o.word === q.expectedAnswer));
   }
 
   const wcSession = buildListeningSession('word_choice', 8);
   assert.equal(wcSession.length, 8);
   for (const q of wcSession) {
     assert.equal(q.mode, 'word_choice');
-    assert.equal(q.options.length, 4);
-    assert.ok(q.options.some((o) => o.word === q.target.word));
+    assert.equal(q.inputKind, 'choice');
+    assert.equal(q.options?.length, 4);
+    assert.ok(q.options?.some((o) => o.word === q.expectedAnswer));
+  }
+
+  const fbA2 = buildListeningSession('fill_blank', {
+    count: 6,
+    fillBlankVariant: 'a2_choice',
+  });
+  assert.equal(fbA2.length, 6);
+  for (const q of fbA2) {
+    assert.equal(q.mode, 'fill_blank');
+    assert.equal(q.inputKind, 'choice');
+    assert.equal(q.options?.length, 4);
+  }
+
+  const fbB1 = buildListeningSession('fill_blank', {
+    count: 6,
+    fillBlankVariant: 'b1_typing',
+  });
+  assert.equal(fbB1.length, 6);
+  for (const q of fbB1) {
+    assert.equal(q.mode, 'fill_blank');
+    assert.equal(q.inputKind, 'typing');
+    assert.equal(q.options, undefined);
+  }
+
+  const dtSession = buildListeningSession('dictation', 6);
+  assert.equal(dtSession.length, 6);
+  for (const q of dtSession) {
+    assert.equal(q.mode, 'dictation');
+    assert.equal(q.inputKind, 'typing');
   }
 });
 
