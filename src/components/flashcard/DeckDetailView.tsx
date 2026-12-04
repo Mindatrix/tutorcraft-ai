@@ -381,7 +381,6 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             {[
               { name: 'Học khó dần', sub: 'Sắp có' },
               { name: 'Kiểm tra', sub: 'Sắp có' },
-              { name: 'Ghép cặp', sub: 'Sắp có' },
             ].map((mode) => (
               <button
                 key={mode.name}
@@ -396,6 +395,32 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                 <span className="text-[11px] font-medium">{mode.sub}</span>
               </button>
             ))}
+
+            {studyReadyItems.length >= 3 ? (
+              <Link
+                href={`/flashcard-demo/deck/${deck.id}/match`}
+                className="flex min-h-[54px] flex-col items-start justify-center border border-[#1D1D1F] bg-white px-4 py-2.5 text-left text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F] hover:text-white active:scale-[0.98]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                  <Layers className="h-4 w-4" />
+                  <span>Ghép cặp</span>
+                </span>
+                <span className="text-[11px] opacity-80">
+                  Tối đa 6 cặp · Bấm giờ
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href={`/flashcard-demo/deck/${deck.id}/match`}
+                className="flex min-h-[54px] flex-col items-start justify-center border border-black/20 bg-white px-4 py-2.5 text-left text-[#515154] hover:border-black/40"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                  <Layers className="h-4 w-4" />
+                  <span>Ghép cặp</span>
+                </span>
+                <span className="text-[11px]">Cần từ 3 thẻ đủ 2 mặt</span>
+              </Link>
+            )}
           </div>
         </div>
       </section>

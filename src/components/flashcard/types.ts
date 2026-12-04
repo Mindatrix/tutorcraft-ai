@@ -93,6 +93,7 @@ export type QuestionType =
   | 'multiple_choice'
   | 'typing'
   | 'listening'
+  | 'match'
   | 'matching';
 
 /** Bảng dự kiến: answer_events */

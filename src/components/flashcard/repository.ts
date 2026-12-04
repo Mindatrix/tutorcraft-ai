@@ -110,6 +110,8 @@ export interface FlashcardRepository {
   toggleDeckWordStar(deckWordId: string): boolean;
   getReview(studentId: string, deckId: string, wordId: string): Review | null;
   saveReview(review: Review): Review;
+  getBestMatchTimeMs(deckId: string): number | null;
+  saveBestMatchTimeMs(deckId: string, elapsedMs: number): number;
   recordAnswerEvent(event: Omit<AnswerEvent, 'id' | 'createdAt'>): AnswerEvent;
 }
 
@@ -120,6 +122,7 @@ interface StoreSnapshot {
   deckWords: DeckWord[];
   reviews: Review[];
   answerEvents: AnswerEvent[];
+  bestMatchTimesMs?: Record<string, number>;
 }
 
 const STORAGE_KEY = 'tutorcraft_flashcard_demo_v1';
@@ -159,6 +162,10 @@ function loadSnapshot(): StoreSnapshot {
       deckWords: parsed.deckWords,
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
       answerEvents: Array.isArray(parsed.answerEvents) ? parsed.answerEvents : [],
+      bestMatchTimesMs:
+        parsed.bestMatchTimesMs && typeof parsed.bestMatchTimesMs === 'object'
+          ? parsed.bestMatchTimesMs
+          : {},
     };
   } catch {
     return createInitialSnapshot();
@@ -526,6 +533,28 @@ export function createMockFlashcardRepository(): FlashcardRepository {
       };
       persist();
       return { ...review };
+    },
+
+    getBestMatchTimeMs(deckId) {
+      const val = state.bestMatchTimesMs?.[deckId];
+      return typeof val === 'number' && Number.isFinite(val) ? val : null;
+    },
+
+    saveBestMatchTimeMs(deckId, elapsedMs) {
+      const prev = state.bestMatchTimesMs?.[deckId];
+      const best =
+        typeof prev === 'number' && Number.isFinite(prev)
+          ? Math.min(prev, elapsedMs)
+          : elapsedMs;
+      state = {
+        ...state,
+        bestMatchTimesMs: {
+          ...(state.bestMatchTimesMs ?? {}),
+          [deckId]: best,
+        },
+      };
+      persist();
+      return best;
     },
 
     recordAnswerEvent(event) {
