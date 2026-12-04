@@ -434,6 +434,12 @@ export default function IpaChartView() {
               Mẹo đặt miệng · chưa duyệt
             </span>
             <Link
+              href="/ipa-demo/review"
+              className="hidden min-h-[36px] items-center border border-black/15 bg-[#F5F5F7] px-2.5 text-xs font-medium text-[#515154] transition-colors hover:border-[#0071E3] hover:text-[#005BB5] md:inline-flex"
+            >
+              Demo · Rà nội dung
+            </Link>
+            <Link
               href="/ipa-demo/listening"
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF]"
             >
