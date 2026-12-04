@@ -150,6 +150,14 @@ export default function IpaChartView() {
   }, [stopSelfPlayback]);
 
   useEffect(() => {
+    // Đọc ?sound=<ipaId> khi chuyển từ màn Luyện nghe về bảng 44 âm
+    if (typeof window !== 'undefined') {
+      const soundParam = new URLSearchParams(window.location.search).get('sound');
+      if (soundParam && IPA_SOUNDS.some((s) => s.id === soundParam)) {
+        setSelectedId(soundParam);
+      }
+    }
+
     setRecordingSupported(isRecordingSupported());
     const supported = isSpeechSupported();
     setSpeechAvailable(supported);
@@ -422,9 +430,16 @@ export default function IpaChartView() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden items-center border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-1 text-xs font-medium text-[#854D00] md:inline-flex">
+            <span className="hidden items-center border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-1 text-xs font-medium text-[#854D00] lg:inline-flex">
               Mẹo đặt miệng · chưa duyệt
             </span>
+            <Link
+              href="/ipa-demo/listening"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF]"
+            >
+              <Headphones className="h-4 w-4" aria-hidden="true" />
+              <span>Luyện nghe</span>
+            </Link>
             <Link
               href="/dictionary-demo"
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
