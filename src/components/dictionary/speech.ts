@@ -198,15 +198,27 @@ export function getRawVoices(): SpeechSynthesisVoice[] {
   }
 }
 
+function dedupeVoiceOptions(options: VoiceOption[]): VoiceOption[] {
+  const seen = new Set<string>();
+  const unique: VoiceOption[] = [];
+  for (const opt of options) {
+    if (seen.has(opt.id)) continue;
+    seen.add(opt.id);
+    unique.push(opt);
+  }
+  return unique;
+}
+
 /**
  * Trả về danh sách giọng khớp chính xác `en-US` hoặc `en-GB`,
- * sắp xếp theo độ tự nhiên giảm dần. Không bao giờ lấy giọng vùng khác.
+ * sắp xếp theo độ tự nhiên giảm dần và lọc trùng mã (tránh lỗi same key trên Safari).
+ * Không bao giờ lấy giọng vùng khác.
  */
 export function getVoicesForAccent(
   accent: SpeechAccent,
   rawVoices: SpeechSynthesisVoice[] = getRawVoices(),
 ): VoiceOption[] {
-  return rawVoices
+  const sorted = rawVoices
     .filter((v) => matchesAccentStrictly(v, accent))
     .sort((a, b) => {
       const diff = scoreVoice(b, accent) - scoreVoice(a, accent);
@@ -214,6 +226,8 @@ export function getVoicesForAccent(
       return a.name.localeCompare(b.name, 'en');
     })
     .map(toVoiceOption);
+
+  return dedupeVoiceOptions(sorted);
 }
 
 /**
@@ -222,9 +236,11 @@ export function getVoicesForAccent(
 export function getAllEnglishVoices(
   rawVoices: SpeechSynthesisVoice[] = getRawVoices(),
 ): VoiceOption[] {
-  return rawVoices
-    .filter((v) => normalizeLang(v.lang).startsWith('en'))
-    .map(toVoiceOption);
+  return dedupeVoiceOptions(
+    rawVoices
+      .filter((v) => normalizeLang(v.lang).startsWith('en'))
+      .map(toVoiceOption),
+  );
 }
 
 /**
