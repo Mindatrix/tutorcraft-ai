@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FISH_RANK, FISH_SPECIES, FISH_WEIGHT_KG, fishFor, formatKg } from '../src/components/games/fishCatalog';
+import { FISH_RANK, FISH_SPECIES, FISH_WEIGHT_KG, fishFor, formatKg, revealLine, trackQuestionStart, type QuestionStart } from '../src/components/games/fishCatalog';
 import { termsFor } from '../src/config/gameTerms';
-import { GameMode } from '../src/engine';
+import * as E from '../src/engine';
+import { GameMode, type BattleCtx, type BattleState, type Question } from '../src/engine';
 
 // Câu Cá Trại Hè fish card (owner, 03/12/2026): name, rank and weight by the fish's size; display
 // only, never scored. The same question shows the same fish after a reload.
@@ -54,4 +55,36 @@ test('reveal line: what the answer dealt or cost, in the game\'s words (no engin
   assert.equal(revealLine(base, st({ hp: 92, event: { kind: 'wrong', n: 1 } }), t), '-8 độ bền dây');
   assert.equal(revealLine(base, st({ event: { kind: 'blocked', n: 1 } }), t), 'Khiên giữ dây: không mất độ bền dây');
   assert.equal(revealLine(base, st({ event: { kind: 'miss', n: 1 } }), t), null);
+});
+
+test('matching: the reveal line counts every right pair of the question, so it matches the bar', () => {
+  const t = termsFor(GameMode.RIVER_FISHING)!;
+  const m = { ...E.TYPED_BANK.find((q) => q.type === 'matching' && q.topic === 'past simple')!, id: 1 } as Question; // 4 pairs
+  const mcq = { ...E.fallbackPayload(3, 'w').questions[0], id: 2 } as Question;
+  const ctx: BattleCtx = { questions: [m, mcq], config: E.DEMO_CONFIG, scaling: E.computeScaling(E.DEMO_CONFIG, 2, [m, mcq]), boss: E.DEMO_BOSS, seed: 7 };
+  const red = E.battleReducer(ctx);
+  // Every state the screen gets goes through the tracker, as the arena does with each view.
+  let start: QuestionStart | null = null;
+  const seen = (st: BattleState) => ((start = trackQuestionStart(start, st)), st);
+  let s = seen(red(E.initialBattleState(ctx), { type: 'START' }));
+  const full = s.bossHp;
+  for (const i of [0, 1, 2]) s = seen(red(s, { type: 'PAIR', left: i, right: i }));
+  const beforeLast = s;
+  const after = red(s, { type: 'PAIR', left: 3, right: 3 });
+  assert.notEqual(after.selected, null, 'the last pair locked the question in');
+  const lost = full - after.bossHp; // what the bar lost over the whole question
+  assert.equal(lost, after.answers[0].damage);
+  assert.ok(revealLine(start!.state, after, t)!.includes(`-${lost} ${t.bossHp}`), revealLine(start!.state, after, t)!);
+  // The old way (the state just before the last pair) left the first three pairs out.
+  const partial = beforeLast.bossHp - after.bossHp;
+  assert.ok(partial < lost);
+  assert.ok(revealLine(beforeLast, after, t)!.includes(`-${partial} `));
+  // A new question starts a new count; a multiple-choice line is unchanged (one move, one hit).
+  let s2 = seen(red(after, { type: 'NEXT' }));
+  assert.equal(start!.idx, 1);
+  assert.equal(start!.state, s2);
+  const before2 = s2;
+  s2 = red(s2, { type: 'ANSWER', idx: mcq.correct_idx });
+  assert.equal(revealLine(start!.state, s2, t), revealLine(before2, s2, t));
+  assert.ok(revealLine(start!.state, s2, t)!.includes(`-${before2.bossHp - s2.bossHp} ${t.bossHp}`));
 });

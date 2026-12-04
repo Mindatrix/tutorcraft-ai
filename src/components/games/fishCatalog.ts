@@ -64,9 +64,27 @@ export function fishFor(questionId: number, size: FishSize): FishCatch {
 /** "1,4 kg": Vietnamese decimal comma. */
 export const formatKg = (kg: number) => `${kg.toFixed(1).replace('.', ',')} kg`;
 
+/** The state a question started from (owner, 04/12/2026). */
+export interface QuestionStart {
+  idx: number;
+  state: BattleState;
+}
+
 /**
- * The reveal's second line in this game's words, from the states before and after the answer (the
- * engine's own line mixes in theme phrases in English). Display only: nothing here is scored.
+ * Keep the first state seen for each question. The reveal's line compares the state after the answer
+ * with this one, not with the state just before the last move: a matching question takes strength
+ * off Cá khủng with every right pair, so "the state before" the last pair would leave those out and
+ * the line would show less than the bar lost. Call it with every state the screen gets.
+ */
+export function trackQuestionStart(prev: QuestionStart | null, state: BattleState): QuestionStart {
+  return prev && prev.idx === state.idx ? prev : { idx: state.idx, state };
+}
+
+/**
+ * The reveal's second line in this game's words, from the state the question started from (see
+ * trackQuestionStart) and the state after the answer (the engine's own line mixes in theme phrases in
+ * English). For a matching question the strength taken is the whole question's: every pair and the
+ * last move. Display only: nothing here is scored.
  */
 export function revealLine(before: BattleState, after: BattleState, terms: GameTerms): string | null {
   const dealt = Math.round(before.bossHp - after.bossHp);

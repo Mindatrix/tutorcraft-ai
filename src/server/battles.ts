@@ -15,6 +15,7 @@ import {
   type Question,
 } from '../engine';
 import { serverSupabase } from './supabase-server';
+import { withPlayableGame } from '../config/gameFlags';
 
 export type StoredConfig = BattleConfig & { classCode: string; code?: string; boss?: BossProfile; scaling?: BattleScaling; tutorName?: string };
 
@@ -32,9 +33,11 @@ export interface LoadedBattle {
 
 type Row = Record<string, unknown> & { id: string; questions?: unknown[]; config?: Record<string, unknown> | null };
 
-function fromRow(row: Row): LoadedBattle {
+/** A battles row as the app plays it (exported for tests). */
+export function battleFromRow(row: Row): LoadedBattle {
   const cfg = (row.config ?? {}) as Record<string, unknown>;
-  const config = normalizeConfig({ theme: row.theme, durationMinutes: legacyDuration(row, cfg), ...cfg });
+  // A game that is switched off (config/gameFlags) plays as the classic Boss battle.
+  const config = withPlayableGame(normalizeConfig({ theme: row.theme, durationMinutes: legacyDuration(row, cfg), ...cfg }));
   const topic = typeof row.raw_input === 'string' ? row.raw_input : '';
   const questions = validateBattlePayload({ questions: row.questions }).questions;
   return {
@@ -63,7 +66,8 @@ export function demoLoadedBattle(id: string = DEMO_BATTLE_ID): LoadedBattle {
     id: isDemoBattleId(id) ? id : DEMO_BATTLE_ID,
     code: null,
     topic: d.topic,
-    config: { ...d.config, classCode: 'demo' },
+    // "demo-<game>" of a game that is switched off (and plain "demo") play the classic Boss battle.
+    config: { ...withPlayableGame(d.config), classCode: 'demo' },
     boss: d.payload.boss ?? defaultBoss(d.topic, d.config.themes),
     questions: d.payload.questions,
     tutorName: 'TutorCraft Demo',
@@ -95,7 +99,7 @@ export async function loadBattle(id: string): Promise<LoadedBattle | null> {
   if (!db) return null;
   const { data, error } = await db.from('battles').select('*').eq('id', id).single();
   if (error || !data) return null;
-  return fromRow(data as Row);
+  return battleFromRow(data as Row);
 }
 
 /** Look up by short battle code (column if migrated, else inside config). */
@@ -103,9 +107,9 @@ export async function loadBattleByCode(code: string): Promise<LoadedBattle | nul
   const db = serverSupabase();
   if (!db) return null;
   const byColumn = await db.from('battles').select('*').eq('code', code).limit(1);
-  if (!byColumn.error && byColumn.data?.[0]) return fromRow(byColumn.data[0] as Row);
+  if (!byColumn.error && byColumn.data?.[0]) return battleFromRow(byColumn.data[0] as Row);
   const byConfig = await db.from('battles').select('*').eq('config->>code', code).limit(1);
-  if (!byConfig.error && byConfig.data?.[0]) return fromRow(byConfig.data[0] as Row);
+  if (!byConfig.error && byConfig.data?.[0]) return battleFromRow(byConfig.data[0] as Row);
   return null;
 }
 
@@ -139,7 +143,7 @@ export async function saveBattle(input: {
     raw_input: input.topic,
     teaching_notes: input.teachingNotes.join('\n'),
     questions: input.questions,
-    config: { ...input.config, code },
+    config: { ...withPlayableGame(input.config), code },
     code,
     ...(input.tutorId ? { tutor_id: input.tutorId } : {}),
   };

@@ -1,22 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AnswerReveal, PublicQuestion } from '../src/engine';
-import { canStrike, reviewAnswer, reviewList, speechLang, speechText, toggleIn } from '../src/components/games/fishing/studyTools';
+import { accentsAvailable, asAccent, canStrike, pickVoice, reviewAnswer, reviewList, speechText, toggleIn } from '../src/components/games/fishing/studyTools';
 
 // Câu Cá Trại Hè help buttons (owner, 04/12/2026): Nghe câu, Gạch đáp án, Ôn lại sau.
 
 const q = (x: Partial<PublicQuestion>): PublicQuestion => ({ id: 1, index: 0, type: 'mcq', question: 'Q', difficulty: 'easy', topic: 't', ...x });
 const r = (x: Partial<AnswerReveal>): AnswerReveal => ({ questionId: 1, type: 'mcq', correctIdx: -1, chosenIdx: 0, ...x });
 
-test('Nghe câu reads a gap as "blank", in the text\'s language; a reading passage is not read', () => {
+test('Nghe câu reads a gap as "blank"; a reading passage is not read', () => {
   assert.equal(speechText(q({ question: 'She _____ to school every day.' })), 'She blank to school every day.');
   assert.equal(speechText(q({ question: 'I ___ and you ____.' })), 'I blank and you blank.');
   assert.equal(speechText(q({ type: 'cloze', question: 'Fill in the gaps.', clozeText: 'We {{1}} at {{ 2 }}.' })), 'Fill in the gaps. We blank at blank.');
   assert.equal(speechText(q({ type: 'transform', question: 'Rewrite.', source: 'He is tall.' })), 'Rewrite. He is tall.');
   assert.equal(speechText(q({ type: 'reading', question: 'Main idea?', passage: 'Long text' })), 'Main idea?');
   assert.equal(speechText(q({ question: 'Pick the word' })), 'Pick the word.');
-  assert.equal(speechLang('She goes to school.'), 'en-US');
-  assert.equal(speechLang('Chọn từ đúng: I ___ eat.'), 'vi-VN');
 });
 
 test('Gạch đáp án: only where there are answers to pick; a tap crosses out and back', () => {
@@ -40,4 +38,24 @@ test('Ôn lại sau: marked questions in play order, with the right answer the r
   // Marked out of order, one never answered (no entry): listed by question order, unanswered left out.
   assert.deepEqual(reviewList([4, 9, 1], log).map((x) => x.question.index), [1, 4]);
   assert.deepEqual(reviewList([], log), []);
+});
+
+test('Nghe câu: English voices only, US or UK as picked, the other accent before any other English', () => {
+  const v = (lang: string, name: string, def = false) => ({ lang, name, default: def });
+  const all = [v('vi-VN', 'Linh', true), v('en-GB', 'Daniel'), v('en_US', 'Samantha'), v('en-US', 'Alex', true), v('en-AU', 'Karen'), v('fr-FR', 'Thomas')];
+  assert.deepEqual(accentsAvailable(all), ['en-US', 'en-GB']);
+  assert.equal(pickVoice(all, 'en-US')?.name, 'Alex', 'the default US voice');
+  assert.equal(pickVoice(all, 'en-GB')?.name, 'Daniel');
+  // No UK voice: the US one, never Vietnamese or French.
+  const noUk = all.filter((x) => x.lang !== 'en-GB');
+  assert.deepEqual(accentsAvailable(noUk), ['en-US']);
+  assert.equal(pickVoice(noUk, 'en-GB')?.lang.replace('_', '-'), 'en-US');
+  // Neither US nor UK: another English voice; no English at all: none.
+  assert.equal(pickVoice([v('vi-VN', 'Linh', true), v('en-AU', 'Karen')], 'en-US')?.name, 'Karen');
+  assert.equal(pickVoice([v('vi-VN', 'Linh', true), v('fr-FR', 'Thomas')], 'en-GB'), null);
+  assert.equal(pickVoice([], 'en-US'), null);
+  // The saved choice.
+  assert.equal(asAccent('en-GB'), 'en-GB');
+  assert.equal(asAccent('vi-VN'), 'en-US');
+  assert.equal(asAccent(null), 'en-US');
 });

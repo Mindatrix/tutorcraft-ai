@@ -14,6 +14,7 @@ import { demoLoadedBattle, loadBattle, loadBattleByCode, publicBattle, saveBattl
 import { clientKey, rateLimit, rateLimitShared } from '../../../src/server/rateLimit';
 import { UNAUTHORIZED, ensureTutorProfile, requireTutor } from '../../../src/server/auth';
 import { scenarioSubtitles } from '../../../src/server/scenarios';
+import { withPlayableGame } from '../../../src/config/gameFlags';
 
 /** Publish a battle the tutor reviewed and edited in the Studio. */
 export async function POST(req: Request) {
@@ -31,7 +32,8 @@ export async function POST(req: Request) {
 
   const topic = typeof body.topic === 'string' && body.topic.trim() ? body.topic.trim().slice(0, 300) : 'Bài học';
   const rawConfig = (body.config ?? {}) as Record<string, unknown>;
-  const config = normalizeConfig(rawConfig);
+  // A switched-off game (config/gameFlags) is not saved: the battle is the classic Boss battle.
+  const config = withPlayableGame(normalizeConfig(rawConfig));
   const classCode = typeof rawConfig.classCode === 'string' && rawConfig.classCode.trim() ? rawConfig.classCode.trim().slice(0, 40) : 'default';
 
   let payload;

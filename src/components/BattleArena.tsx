@@ -54,6 +54,8 @@ import FishingFullscreen from './games/fishing/FishingFullscreen';
 import LakeScene from './games/fishing/LakeScene';
 import { catches as fishCatches } from './games/fishingRules';
 import ReviewLaterList from './games/fishing/ReviewLaterList';
+import { playableGame } from '../config/gameFlags';
+import { trackQuestionStart, type QuestionStart } from './games/fishCatalog';
 import { reviewList, toggleIn, type ReviewItem } from './games/fishing/studyTools';
 import { relabel, relabelBeat, relabelQuest, termsFor, type RelabelCtx } from '../config/gameTerms';
 
@@ -120,7 +122,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const scenario = SCENARIOS[config.scenario];
   const isRace = config.scenario === 'boat_race';
   // Game world (visual only; null = classic 2D canvas for battles saved before worlds existed).
-  const world = resolveGameMode(config);
+  // A game that is switched off (config/gameFlags) plays as the classic Boss battle; the server
+  // already sends such battles without it, this is the same rule on this side.
+  const world = playableGame(resolveGameMode(config));
   const plan = useMemo(() => botPlan(raceSeed(battle.id, variant, config.level), battle.totalQuestions, config.level), [battle.id, variant, config.level, battle.totalQuestions]);
   // Effects tier picked in Settings (session): weak devices get the light sound ambience.
   const [renderTier] = useState(readTier);
@@ -169,6 +173,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // for the list on the result screen. This game only: memory, not saved, not sent.
   const [reviewMarks, setReviewMarks] = useState<number[]>([]);
   const [reviewLog, setReviewLog] = useState<Record<number, ReviewItem>>({});
+  // The state each question started from: the reveal's "-N sức Cá khủng" counts the whole question
+  // (a matching question takes strength with every right pair before the last one locks it in).
+  const [qStart, setQStart] = useState<QuestionStart | null>(null);
+  if (fishGame && view && view.state.idx !== qStart?.idx) setQStart(trackQuestionStart(qStart, view.state));
 
   const [muted, setMutedState] = useState(prefs.muted);
   const [musicOn, setMusicOn] = useState(() => load<boolean>('tc:music', true));
@@ -789,7 +797,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             question={question}
             feedback={feedback}
             total={view?.totalQuestions ?? battle.totalQuestions}
-            bossShare={display.bossHp / Math.max(1, scaling.bossHp)}
+            bossHp={display.bossHp}
+            bossMax={scaling.bossHp}
             hpShare={display.hp / Math.max(1, scaling.playerHp)}
             catches={fishCatches(display.answers, (i) => limits[i] ?? display.questionTime)}
             tapFlow={!!view?.cast}
@@ -808,7 +817,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onToggleReview={(i) => setReviewMarks((m) => toggleIn(m, i))}
             onCharge={setCharge}
             onAdvance={setAdvance}
-            before={view?.state ?? display}
+            before={qStart?.idx === display.idx ? qStart.state : (view?.state ?? display)}
             beats={beatsShown ? beats.slice(0, 2).map((b) => relabelBeat(b, terms, termCtx)) : []}
             subtitles={subtitleLines.length > 0 ? <SubtitleBar key={stage} lines={subtitleLines} level={config.level} title={`Phụ đề chặng ${stage}`} /> : undefined}
             netError={netError}

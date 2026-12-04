@@ -7,7 +7,7 @@ import AnswerPanel, { type AnswerPayload } from '../../AnswerPanel';
 import StudyBar from './StudyBar';
 
 // Câu Cá Trại Hè, step 2 (03/12/2026): the question on its own screen. On top: the clock and the line's
-// strength (the question number is in the top bar); then the question and four large answers (one column on a
+// strength, and Cá khủng's as left/full (the question number is in the top bar); then the question and four large answers (one column on a
 // phone, 2×2 on a wide screen). Keys 1–4 or A–D pick an answer (FishingFullscreen listens). Other
 // question types use the usual answer panel. Also shown, locked, under the reveal (step 3): the right
 // answer reads "Đáp án đúng" and, after a wrong one, the answer picked reads "Bạn chọn".
@@ -23,6 +23,8 @@ export interface QuestionScreenProps {
   questionTime: number;
   hpShare: number;
   hpLabel: string;
+  /** Cá khủng's bar, next to the line's (step 2 and the reveal). */
+  boss?: BossBar;
   pending: boolean;
   /** The window lost focus: the question is blurred (content guard). */
   blurred: boolean;
@@ -78,6 +80,33 @@ export function LineMeter({ share, label, className = '' }: { share: number; lab
   );
 }
 
+/** Cá khủng's strength as left / full (e.g. 1900/2000), the same numbers as "-100 sức Cá khủng". */
+export interface BossBar {
+  label: string;
+  hp: number;
+  max: number;
+  /** Below half strength: the bar turns pink. */
+  phase2: boolean;
+}
+
+export function BossMeter({ boss, className = '' }: { boss: BossBar; className?: string }) {
+  const left = Math.max(0, Math.round(boss.hp));
+  const max = Math.max(1, Math.round(boss.max));
+  return (
+    <div className={`min-w-0 ${className}`} data-boss-meter={`${left}/${max}`}>
+      <div className="flex justify-between gap-2 text-[11px] font-bold text-slate-200">
+        <span className="truncate">{boss.label}</span>
+        <span className="shrink-0 tabular-nums" aria-label={`còn ${left} trên ${max}`}>
+          {left}/{max}
+        </span>
+      </div>
+      <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-800">
+        <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${boss.phase2 ? 'bg-pink-400' : 'bg-amber-400'}`} style={{ width: `${Math.min(1, left / max) * 100}%` }} />
+      </div>
+    </div>
+  );
+}
+
 export default function QuestionScreen(p: QuestionScreenProps) {
   const { question, state, reveal } = p;
   const locked = !!reveal || p.pending;
@@ -86,6 +115,7 @@ export default function QuestionScreen(p: QuestionScreenProps) {
       <div className="flex items-center gap-3 rounded-2xl bg-slate-900/90 p-2.5 sm:p-3 ring-1 ring-sky-500/20">
         <TimerRing left={reveal ? 0 : p.timeLeft} total={p.questionTime + (p.freezeLeft > 0 ? 30 : 0)} frozen={p.freezeLeft > 0} done={!!reveal} />
         <LineMeter share={p.hpShare} label={p.hpLabel} className="flex-1" />
+        {p.boss && <BossMeter boss={p.boss} className="flex-1" />}
       </div>
 
       <div className={`rounded-2xl bg-slate-900/90 p-4 sm:p-6 ring-1 ring-white/5 transition ${p.blurred ? 'blur-md' : ''}`} onCopy={(e) => e.preventDefault()} id="tc-question">

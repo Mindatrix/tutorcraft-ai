@@ -24,9 +24,40 @@ export function speechText(q: Pick<PublicQuestion, 'type' | 'question' | 'clozeT
     .join(' ');
 }
 
-/** The voice's language: Vietnamese when the text has Vietnamese letters, else English. */
-export function speechLang(text: string): 'vi-VN' | 'en-US' {
-  return /[ăâđêôơưạảãàáặẳẵằắậẩẫầấẹẻẽèéệểễềếịỉĩìíọỏõòóộổỗồốợởỡờớụủũùúựửữừứỵỷỹỳý]/i.test(text) ? 'vi-VN' : 'en-US';
+/** "Nghe câu" speaks English only (owner, 04/12/2026): the student picks US or UK; nothing else is
+ *  ever used as a fallback but another English voice. */
+export type Accent = 'en-US' | 'en-GB';
+export const ACCENTS: readonly Accent[] = ['en-US', 'en-GB'];
+export const ACCENT_NAME: Record<Accent, string> = { 'en-US': 'Anh-Mỹ', 'en-GB': 'Anh-Anh' };
+export const ACCENT_SHORT: Record<Accent, string> = { 'en-US': 'US', 'en-GB': 'UK' };
+
+/** The parts of a SpeechSynthesisVoice used here. */
+export interface VoiceLike {
+  lang: string;
+  name: string;
+  default?: boolean;
+}
+
+const langOf = (v: VoiceLike) => v.lang.replace('_', '-').toLowerCase();
+const isEnglish = (v: VoiceLike) => langOf(v) === 'en' || langOf(v).startsWith('en-');
+
+/** A saved choice read back from storage: anything else is US. */
+export function asAccent(x: unknown): Accent {
+  return x === 'en-GB' ? 'en-GB' : 'en-US';
+}
+
+/** Which of US / UK this browser can speak. */
+export function accentsAvailable(voices: readonly VoiceLike[]): Accent[] {
+  return ACCENTS.filter((a) => voices.some((v) => langOf(v) === a.toLowerCase()));
+}
+
+/** The voice to read with: the accent asked for, else the other one, else any English voice; never
+ *  a voice in another language (then null, and the button is not shown). */
+export function pickVoice<V extends VoiceLike>(voices: readonly V[], accent: Accent): V | null {
+  const best = (list: V[]) => list.find((v) => v.default) ?? list[0] ?? null;
+  const of = (a: Accent) => voices.filter((v) => langOf(v) === a.toLowerCase());
+  const other: Accent = accent === 'en-US' ? 'en-GB' : 'en-US';
+  return best(of(accent)) ?? best(of(other)) ?? best(voices.filter(isEnglish));
 }
 
 /** Crossing answers out only makes sense where there are answers to pick from. */

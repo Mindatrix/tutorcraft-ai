@@ -5,6 +5,12 @@ import { MemoryBroadcaster, matchPublicKey, signMatchMessage, verifyMatchMessage
 import { MemoryMatchStore, timeOf } from '../src/server/matchStore';
 import { createMatchService, MatchError, type StudentSession } from '../src/server/matchService';
 import type { LoadedBattle } from '../src/server/battles';
+import { GAME_FLAGS } from '../src/config/gameFlags';
+
+// The four games dropped on 04/12/2026 are switched off in the app, but their class-room logic is
+// kept (only the entries are closed): this file checks that logic with them switched back on. Each
+// test file runs in its own process, so this does not reach any other test.
+Object.assign(GAME_FLAGS, { dino_journey: true, multiverse_portal: true, river_survival: true, summer_camp: true });
 
 
 function setup(game: GameMode, scenarioKey = 'surv-01') {

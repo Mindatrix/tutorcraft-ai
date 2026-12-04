@@ -10,7 +10,8 @@ import { landedFish, shownBasket, type FishSize } from '../fishingRules';
 import { fishFor, revealLine } from '../fishCatalog';
 import type { HeroLook } from '../stageKit';
 import LakeScene from './LakeScene';
-import QuestionScreen, { LineMeter } from './QuestionScreen';
+import QuestionScreen, { BossMeter, LineMeter } from './QuestionScreen';
+import { MarkButton } from './StudyBar';
 import { RevealBanner, type RevealKind } from './RevealScreen';
 import FishCard from './FishCard';
 import { toggleIn } from './studyTools';
@@ -37,7 +38,9 @@ export interface FishingFullscreenProps {
   question: PublicQuestion | null;
   feedback: { state: BattleState; reveal: AnswerReveal | null; question: PublicQuestion } | null;
   total: number;
-  bossShare: number;
+  /** Cá khủng's strength now and at full: shown as left/full (e.g. 1900/2000). */
+  bossHp: number;
+  bossMax: number;
   hpShare: number;
   catches: (FishSize | null)[];
   /** Solo cast flow: tap steps and the fish card. false: class match / older session (auto steps). */
@@ -174,6 +177,7 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
 
   // The basket counts a fish once its card has been shown (solo), or once the next question is on
   // (class match, no card): during the reveal the fish just landed is not in it yet.
+  const bossBar = { label: p.terms.boss, hp: p.bossHp, max: p.bossMax, phase2: p.state.bossPhase === 2 };
   const bag = shownBasket(p.catches, !!p.feedback && step !== 'card');
   const line = step === 'lake' ? (p.casting ? 'casting' : 'in') : 'out';
   const overlay = step !== 'lake';
@@ -224,15 +228,7 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
           <>
             <div className="relative z-10 mx-3 mt-2 grid grid-cols-2 gap-3 rounded-xl bg-slate-950/70 p-2.5 ring-1 ring-white/15 sm:mx-5 sm:max-w-xl">
               <LineMeter share={p.hpShare} label={cap(p.terms.heroHp)} />
-              <div className="min-w-0">
-                <div className="flex justify-between text-[11px] font-bold text-slate-200">
-                  <span className="truncate">{p.terms.boss}</span>
-                  <span className="tabular-nums">{Math.round(p.bossShare * 100)}%</span>
-                </div>
-                <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-800">
-                  <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${p.state.bossPhase === 2 ? 'bg-pink-400' : 'bg-amber-400'}`} style={{ width: `${Math.max(0, Math.min(1, p.bossShare)) * 100}%` }} />
-                </div>
-              </div>
+              <BossMeter boss={bossBar} />
             </div>
             {p.beats.length > 0 && (
               <div className="relative z-10 mx-3 mt-2 space-y-1.5 sm:mx-5 sm:max-w-xl" aria-live="polite">
@@ -300,6 +296,7 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
                 questionTime={p.questionTime}
                 hpShare={p.hpShare}
                 hpLabel={cap(p.terms.heroHp)}
+                boss={bossBar}
                 pending={p.pending}
                 blurred={p.blurred}
                 reveal={step === 'reveal' ? (p.feedback?.reveal ?? null) : null}
@@ -337,16 +334,18 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
           </div>
         )}
 
-        {(step === 'reveal' || step === 'card') && p.tapFlow && (
-          <div className="relative z-10 px-3 pb-3 sm:mx-auto sm:w-full sm:max-w-xl sm:pb-6">
-            <button
+        {(step === 'reveal' || step === 'card') && (p.tapFlow || (step === 'reveal' && p.question)) && (
+          <div className="relative z-10 flex items-stretch gap-2 px-3 pb-3 sm:mx-auto sm:w-full sm:max-w-xl sm:pb-6">
+            {/* "Ôn lại sau" on the reveal too, the same mark as on the question */}
+            {step === 'reveal' && p.question && <MarkButton marked={p.reviewMarks.includes(p.question.index)} onToggle={() => p.onToggleReview(p.question!.index)} className={p.tapFlow ? 'w-28 shrink-0 sm:w-40' : 'ml-auto w-36'} />}
+            {p.tapFlow && <button
               ref={cta}
               type="button"
               onClick={advance}
-              className="flex h-14 w-full items-center justify-center rounded-2xl bg-sky-400 text-lg font-black text-sky-950 shadow-[0_6px_0_#0369a1] outline-none transition active:translate-y-1 active:shadow-[0_2px_0_#0369a1] focus-visible:ring-4 focus-visible:ring-white motion-reduce:transition-none sm:h-16"
+              className="flex h-14 min-w-0 flex-1 items-center justify-center rounded-2xl bg-sky-400 text-lg font-black text-sky-950 shadow-[0_6px_0_#0369a1] outline-none transition active:translate-y-1 active:shadow-[0_2px_0_#0369a1] focus-visible:ring-4 focus-visible:ring-white motion-reduce:transition-none sm:h-16"
             >
               {step === 'card' ? steps.cardCta : steps.continueCta}
-            </button>
+            </button>}
           </div>
         )}
 

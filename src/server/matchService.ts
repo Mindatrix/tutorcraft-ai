@@ -1,3 +1,4 @@
+import { playableMatchGame } from '../config/gameFlags';
 import { randomUUID } from 'node:crypto';
 import {
   AVATAR_COLORS,
@@ -170,8 +171,25 @@ const timePatch = (t: MatchTime) => ({
   endsAt: endsAtOf(t),
 });
 
+/**
+ * The store as this service sees it: a class room whose game is switched off (config/gameFlags,
+ * 04/12/2026) reads as a room of the classic Boss battle (game null), so a room opened before the
+ * game was dropped keeps working without its world's rules (teams, chases, portals, stations).
+ */
+function playableStore(raw: MatchStore): MatchStore {
+  const fix = (m: MatchRow | null): MatchRow | null => (m && m.game !== null && playableMatchGame(m.game) === null ? { ...m, game: null } : m);
+  return new Proxy(raw, {
+    get(target, key) {
+      const v = Reflect.get(target, key, target);
+      if (typeof v !== 'function') return v;
+      if (key === 'get' || key === 'forBattle' || key === 'update' || key === 'create') return async (...args: unknown[]) => fix(await v.apply(target, args));
+      return v.bind(target);
+    },
+  });
+}
+
 export function createMatchService(deps: MatchDeps) {
-  const { store } = deps;
+  const store = playableStore(deps.store);
   const now = deps.now ?? Date.now;
   const throttleMs = deps.throttleMs ?? 2000;
   const channel = (id: string): ChannelInfo => ({ topic: matchTopic(id), event: 'm', publicKey: matchPublicKey() });
@@ -556,7 +574,8 @@ export function createMatchService(deps: MatchDeps) {
       const at = now();
       const open = await store.forBattle(battle.id);
       if (open) return tutorView(await advance(open, at), at);
-      const game = resolveGameMode(battle.config);
+      // A switched-off game (config/gameFlags) opens a classic Boss battle room.
+      const game = playableMatchGame(resolveGameMode(battle.config));
       const stageMs = Number.isFinite(opts.stageMs) ? Math.max(10_000, Math.min(1_800_000, Math.round(opts.stageMs!))) : undefined;
       try {
         const m = await store.create({
