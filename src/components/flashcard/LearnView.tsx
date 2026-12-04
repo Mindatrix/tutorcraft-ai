@@ -1,0 +1,838 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  Check,
+  GraduationCap,
+  HelpCircle,
+  KeyboardOff,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Volume2,
+  X,
+} from 'lucide-react';
+import {
+  applyLearnAnswer,
+  buildLearnPrompt,
+  countMasteredWords,
+  createLearnSession,
+  gradeTypedAnswer,
+  isLearnSessionComplete,
+  type LearnPrompt,
+  type LearnSessionState,
+} from './learn-engine';
+import { DEMO_STUDENT_ID } from './mock-data';
+import {
+  createMockFlashcardRepository,
+  isCardReadyForStudy,
+  type FlashcardRepository,
+} from './repository';
+import type { Deck, Word } from './types';
+import {
+  SpeechNoticeToast,
+  useFlashcardSpeech,
+  VoiceControl,
+} from './VoiceControl';
+
+interface FeedbackBanner {
+  isCorrect: boolean;
+  headline: string;
+  detail: string;
+  correctAnswer: string;
+  exampleEn: string;
+  exampleVi: string;
+}
+
+export interface MultiDeckLearnSession {
+  title: string;
+  words: Word[];
+  distractorPool: Word[];
+  wordDeckTitleMap: Record<string, string>;
+  totalRemainingAfterBatch: number;
+  backHref: string;
+  onContinueNextBatch?: () => void;
+  computeClearedWords?: (sessionWords: Word[]) => Word[];
+}
+
+export default function LearnView({
+  deckId = '',
+  assignmentId = null,
+  mistakesSession,
+}: {
+  deckId?: string;
+  assignmentId?: string | null;
+  mistakesSession?: MultiDeckLearnSession;
+}) {
+  const repoRef = useRef<FlashcardRepository | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const answeredTurnKeyRef = useRef<string | null>(null);
+  const promptShownAtRef = useRef<number>(0);
+
+  const [loaded, setLoaded] = useState(false);
+  const [deck, setDeck] = useState<Deck | null>(null);
+  const [readyWords, setReadyWords] = useState<Word[]>([]);
+  const [distractorPool, setDistractorPool] = useState<Word[]>([]);
+  const [clearedMistakeWords, setClearedMistakeWords] = useState<Word[]>([]);
+
+  // Toàn màn hình trình duyệt
+  const [canFullscreen, setCanFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Công tắc "Không cần gõ chữ" (cho trẻ 5–7 tuổi)
+  const [noTyping, setNoTyping] = useState(false);
+
+  // Trạng thái phiên học
+  const [session, setSession] = useState<LearnSessionState | null>(null);
+  const [prompt, setPrompt] = useState<LearnPrompt | null>(null);
+  const [typedInput, setTypedInput] = useState('');
+  const [feedback, setFeedback] = useState<FeedbackBanner | null>(null);
+  const [pendingNextState, setPendingNextState] =
+    useState<LearnSessionState | null>(null);
+  const [totalAttempts, setTotalAttempts] = useState(0);
+  const [correctAttempts, setCorrectAttempts] = useState(0);
+  const [speaking, setSpeaking] = useState(false);
+  const speech = useFlashcardSpeech();
+
+  const wordsById = useMemo(
+    () => new Map(readyWords.map((w) => [w.id, w])),
+    [readyWords],
+  );
+
+  useEffect(() => {
+    const fsSupported =
+      typeof document !== 'undefined' &&
+      Boolean(document.fullscreenEnabled) &&
+      typeof document.documentElement.requestFullscreen === 'function';
+    setCanFullscreen(fsSupported);
+
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const startNewSession = useCallback(
+    (words: Word[], useNoTyping: boolean, pool?: Word[]) => {
+      const effectivePool = pool && pool.length > 0 ? pool : words;
+      const nextSession = createLearnSession(words);
+      const map = new Map(words.map((w) => [w.id, w]));
+      const firstPrompt = buildLearnPrompt(
+        nextSession,
+        map,
+        effectivePool,
+        useNoTyping,
+      );
+      answeredTurnKeyRef.current = null;
+      promptShownAtRef.current = Date.now();
+      setSession(nextSession);
+      setPrompt(firstPrompt);
+      setTypedInput('');
+      setFeedback(null);
+      setPendingNextState(null);
+      setTotalAttempts(0);
+      setCorrectAttempts(0);
+      setClearedMistakeWords([]);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const repo = createMockFlashcardRepository();
+    repoRef.current = repo;
+    if (mistakesSession) {
+      const syntheticDeck: Deck = {
+        id: 'multi-mistakes',
+        title: mistakesSession.title,
+        description: '',
+        folderId: null,
+        ownerId: DEMO_STUDENT_ID,
+        ownerRole: 'student',
+        visibility: 'private',
+        status: 'published',
+        level: 'A2',
+        createdAt: '',
+        updatedAt: '',
+      };
+      const valid = mistakesSession.words.filter((w) => isCardReadyForStudy(w));
+      const pool =
+        mistakesSession.distractorPool.length > 0
+          ? mistakesSession.distractorPool
+          : valid;
+      setDeck(syntheticDeck);
+      setReadyWords(valid);
+      setDistractorPool(pool);
+      if (valid.length > 0) {
+        startNewSession(valid, false, pool);
+      }
+      setLoaded(true);
+      return;
+    }
+    const found = repo.getDeckById(deckId);
+    if (!found) {
+      setDeck(null);
+      setLoaded(true);
+      return;
+    }
+    const items = repo.getDeckWords(deckId);
+    const valid = items
+      .map((it) => it.word)
+      .filter((w) => isCardReadyForStudy(w));
+    setDeck(found);
+    setReadyWords(valid);
+    setDistractorPool(valid);
+    if (valid.length > 0) {
+      startNewSession(valid, false, valid);
+    }
+    setLoaded(true);
+  }, [deckId, mistakesSession, startNewSession]);
+
+  const handleToggleNoTyping = () => {
+    const nextVal = !noTyping;
+    setNoTyping(nextVal);
+    if (session && !feedback && !isLearnSessionComplete(session)) {
+      const rebuilt = buildLearnPrompt(
+        session,
+        wordsById,
+        distractorPool.length > 0 ? distractorPool : readyWords,
+        nextVal,
+      );
+      setPrompt(rebuilt);
+      setTypedInput('');
+    }
+  };
+
+  const handleToggleFullscreen = async () => {
+    if (!canFullscreen) return;
+    try {
+      if (!document.fullscreenElement) {
+        const target = containerRef.current ?? document.documentElement;
+        await target.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Bỏ qua nếu trình duyệt từ chối
+    }
+  };
+
+  const speakEnglish = useCallback(
+    (text: string) => {
+      if (!text.trim()) return;
+      void speech.speak(text, {
+        onStart: () => setSpeaking(true),
+        onEnd: () => setSpeaking(false),
+      });
+    },
+    [speech],
+  );
+
+  const handleContinue = useCallback(() => {
+    if (!pendingNextState) return;
+    const nextState = pendingNextState;
+    setSession(nextState);
+    setPendingNextState(null);
+    setFeedback(null);
+    setTypedInput('');
+    answeredTurnKeyRef.current = null;
+    promptShownAtRef.current = Date.now();
+
+    if (isLearnSessionComplete(nextState)) {
+      setPrompt(null);
+      if (mistakesSession?.computeClearedWords) {
+        setClearedMistakeWords(mistakesSession.computeClearedWords(readyWords));
+      }
+    } else {
+      const nextPrompt = buildLearnPrompt(
+        nextState,
+        wordsById,
+        distractorPool.length > 0 ? distractorPool : readyWords,
+        noTyping,
+      );
+      setPrompt(nextPrompt);
+    }
+  }, [pendingNextState, wordsById, readyWords, distractorPool, noTyping, mistakesSession]);
+
+  const handleAnswer = useCallback(
+    (isCorrect: boolean, isUnknown = false) => {
+      if (!session || !prompt || feedback) return;
+      if (answeredTurnKeyRef.current === prompt.turnKey) return;
+      answeredTurnKeyRef.current = prompt.turnKey;
+
+      const now = Date.now();
+      const durationMs = Math.max(
+        100,
+        promptShownAtRef.current > 0 ? now - promptShownAtRef.current : 1000,
+      );
+
+      // Ghi answer_events: source = 'learn', KHÔNG đổi lịch ôn (reviews)
+      repoRef.current?.recordAnswerEvent({
+        studentId: DEMO_STUDENT_ID,
+        wordId: prompt.word.id,
+        source: 'learn',
+        questionType: prompt.kind,
+        isCorrect,
+        durationMs,
+        assignmentId,
+      });
+
+      const transition = applyLearnAnswer(session, isCorrect);
+      setTotalAttempts((n) => n + 1);
+      if (isCorrect) setCorrectAttempts((n) => n + 1);
+      setPendingNextState(transition.nextState);
+
+      const correctAnswer =
+        prompt.direction === 'en_to_vi'
+          ? prompt.word.vietnamese
+          : prompt.word.english;
+
+      let headline = '';
+      let detail = '';
+      if (isCorrect) {
+        if (transition.masteredNow) {
+          headline = 'Chính xác! Đã thuộc từ này.';
+          detail = 'Bạn đã vượt qua cả 2 bậc cho từ này.';
+        } else {
+          headline = 'Chính xác! Lên Bậc 2.';
+          detail = noTyping
+            ? 'Từ này sẽ quay lại ở Bậc 2 (chọn từ tiếng Anh).'
+            : 'Từ này sẽ quay lại ở Bậc 2 (gõ từ tiếng Anh).';
+        }
+      } else {
+        headline = isUnknown ? 'Không sao — xem đáp án để nhớ nhé!' : 'Chưa đúng.';
+        detail = transition.demotedToStage1
+          ? 'Sai 2 lần ở Bậc 2 — lùi về Bậc 1 để củng cố lại.'
+          : 'Từ này sẽ quay lại sau 2 câu nữa.';
+      }
+
+      setFeedback({
+        isCorrect,
+        headline,
+        detail,
+        correctAnswer,
+        exampleEn: prompt.word.exampleEn,
+        exampleVi: prompt.word.exampleVi,
+      });
+    },
+    [session, prompt, feedback, assignmentId, noTyping],
+  );
+
+  // Phím tắt: 1–4 khi đang chọn trắc nghiệm, Enter/Space để Tiếp tục khi đang xem phản hồi
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat) return;
+      if (feedback) {
+        if (e.key === 'Enter' || e.code === 'Space') {
+          e.preventDefault();
+          handleContinue();
+        }
+        return;
+      }
+      if (!prompt || prompt.kind !== 'multiple_choice' || !prompt.choices) {
+        return;
+      }
+      const idx = Number(e.key) - 1;
+      if (idx >= 0 && idx < prompt.choices.length) {
+        const picked = prompt.choices[idx];
+        handleAnswer(picked.isCorrect);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [feedback, prompt, handleAnswer, handleContinue]);
+
+  if (!loaded) {
+    return (
+      <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
+        Đang chuẩn bị phiên Học khó dần...
+      </div>
+    );
+  }
+
+  if (!deck) {
+    return (
+      <div className="flex h-[100dvh] flex-col items-center justify-center bg-white px-4 text-center text-[#1D1D1F]">
+        <h1 className="text-2xl font-bold tracking-tight">
+          Không tìm thấy bộ thẻ
+        </h1>
+        <Link
+          href="/flashcard-demo"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>Quay lại Thư viện</span>
+        </Link>
+      </div>
+    );
+  }
+
+  const isComplete = session !== null && isLearnSessionComplete(session);
+  const masteredCount = session ? countMasteredWords(session) : 0;
+  const totalWords = session?.totalWords ?? 0;
+  const progressPct =
+    totalWords > 0 ? Math.round((masteredCount / totalWords) * 100) : 0;
+  const hasCardImage = Boolean(prompt?.word.image?.url);
+  const accuracyPct =
+    totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 100;
+
+  return (
+    <div
+      ref={containerRef}
+      style={{
+        paddingTop: 'env(safe-area-inset-top)',
+        paddingBottom: 'env(safe-area-inset-bottom)',
+        paddingLeft: 'env(safe-area-inset-left)',
+        paddingRight: 'env(safe-area-inset-right)',
+      }}
+      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-[#1D1D1F] antialiased"
+    >
+      {/* Top Bar */}
+      <header className="shrink-0 border-b border-black/12 bg-[#F5F5F7]">
+        <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 md:px-6 md:py-2.5 landscape:py-1.5">
+          <Link
+            href={mistakesSession ? mistakesSession.backHref : `/flashcard-demo/deck/${deck.id}`}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
+          >
+            <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
+            <span>Thoát</span>
+          </Link>
+
+          <div className="text-sm font-extrabold tabular-nums text-[#1D1D1F] md:text-lg">
+            Thuộc{' '}
+            <span className="text-[#0071E3]">
+              {masteredCount}/{totalWords}
+            </span>{' '}
+            <span className="hidden sm:inline">từ</span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <VoiceControl
+              speech={speech}
+              sampleText={prompt?.word.english ?? readyWords[0]?.english}
+              compact
+            />
+            {/* Công tắc "Không cần gõ chữ" */}
+            <button
+              type="button"
+              role="switch"
+              aria-checked={noTyping}
+              onClick={handleToggleNoTyping}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors md:text-sm ${
+                noTyping
+                  ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                  : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3]'
+              }`}
+            >
+              <KeyboardOff className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">Không cần gõ chữ</span>
+              <span className="sm:hidden">Không gõ</span>
+            </button>
+
+            {canFullscreen && (
+              <button
+                type="button"
+                onClick={() => void handleToggleFullscreen()}
+                aria-label={
+                  isFullscreen ? 'Thoát toàn màn hình' : 'Mở toàn màn hình'
+                }
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="h-4 w-4" />
+                ) : (
+                  <Maximize2 className="h-4 w-4" />
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div
+          className="h-1 w-full overflow-hidden bg-black/10"
+          role="progressbar"
+          aria-valuenow={progressPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Tiến độ Học khó dần"
+        >
+          <div
+            className="h-full bg-[#168052] transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+        {readyWords.length === 0 ? (
+          <div className="m-auto max-w-lg border border-black/10 bg-[#F5F5F7] p-8 text-center">
+            <GraduationCap className="mx-auto h-7 w-7 text-[#6E6E73]" />
+            <h1 className="mt-3 text-xl font-bold">
+              Chưa có thẻ đủ hai mặt để học
+            </h1>
+            <p className="mt-1.5 text-sm text-[#515154]">
+              Hãy điền đầy đủ cả mặt tiếng Anh và nghĩa tiếng Việt trong trình soạn bộ thẻ.
+            </p>
+            <Link
+              href={`/flashcard-demo/edit/${deck.id}`}
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+            >
+              Mở trình soạn bộ thẻ
+            </Link>
+          </div>
+        ) : isComplete ? (
+          /* Màn hình tổng kết hết phiên */
+          <div className="flex flex-1 items-center justify-center overflow-y-auto p-4 md:p-8">
+            <section
+              aria-label="Tổng kết Học khó dần"
+              className="w-full max-w-2xl border border-black/10 bg-[#F5F5F7] p-6 md:p-10"
+            >
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#168052]">
+                <Check className="h-4 w-4" />
+                <span>Hoàn thành Học khó dần</span>
+              </p>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F] md:text-3xl">
+                Bạn đã thuộc trọn {totalWords} từ!
+              </h1>
+              <p className="mt-1 text-sm text-[#515154]">
+                Mọi lượt trả lời đã được ghi vào thống kê học tập; lịch ôn lặp lại ngắt quãng không thay đổi.
+              </p>
+
+              <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-black/10 pt-5">
+                <div>
+                  <dt className="text-xs text-[#6E6E73]">Số từ đã thuộc</dt>
+                  <dd className="mt-0.5 text-2xl font-bold text-[#168052]">
+                    {totalWords}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#6E6E73]">Tổng lượt trả lời</dt>
+                  <dd className="mt-0.5 text-2xl font-bold text-[#1D1D1F]">
+                    {totalAttempts}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-[#6E6E73]">Tỷ lệ đúng</dt>
+                  <dd className="mt-0.5 text-2xl font-bold text-[#0071E3]">
+                    {accuracyPct}%
+                  </dd>
+                </div>
+              </dl>
+
+              {mistakesSession && (
+                <div className="mt-5 border-t border-black/10 pt-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#168052]">
+                    Đã gỡ khỏi danh sách Từ hay sai ({clearedMistakeWords.length}/
+                    {totalWords} từ)
+                  </p>
+                  {clearedMistakeWords.length > 0 ? (
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {clearedMistakeWords.map((w) => (
+                        <li
+                          key={w.id}
+                          className="border border-[#168052]/30 bg-white px-2.5 py-1 text-xs font-semibold text-[#1D1D1F]"
+                        >
+                          {w.english}{' '}
+                          <span className="font-normal text-[#515154]">
+                            — {w.vietnamese}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1.5 text-xs text-[#515154]">
+                      Chưa có từ nào đạt đủ 2 lần trả lời đúng gần nhất liên tiếp để gỡ khỏi danh sách. Hãy luyện thêm một lượt nữa nhé.
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                {mistakesSession ? (
+                  <>
+                    {mistakesSession.totalRemainingAfterBatch > 0 &&
+                      mistakesSession.onContinueNextBatch && (
+                        <button
+                          type="button"
+                          onClick={mistakesSession.onContinueNextBatch}
+                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                        >
+                          <RotateCcw className="h-4 w-4" />
+                          <span>
+                            Luyện tiếp (còn{' '}
+                            {mistakesSession.totalRemainingAfterBatch} từ)
+                          </span>
+                        </button>
+                      )}
+                    <Link
+                      href={mistakesSession.backHref}
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                    >
+                      Về Ôn hôm nay
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        startNewSession(readyWords, noTyping, distractorPool)
+                      }
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      <span>Học lại lượt mới</span>
+                    </button>
+                    <Link
+                      href={`/flashcard-demo/deck/${deck.id}`}
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                    >
+                      Về trang bộ thẻ
+                    </Link>
+                  </>
+                )}
+                <Link
+                  href="/flashcard-demo"
+                  className="inline-flex min-h-[46px] items-center rounded-full bg-white px-6 text-sm font-semibold text-[#515154] hover:text-[#1D1D1F]"
+                >
+                  Về Thư viện
+                </Link>
+              </div>
+            </section>
+          </div>
+        ) : (
+          /* Đang học: Khối câu hỏi lấp phần giữa + khu trả lời ở đáy */
+          prompt && (
+            <div className="flex min-h-0 w-full flex-1 flex-col gap-2 p-2 md:gap-3 md:p-3 landscape:gap-1.5 landscape:p-2">
+              {/* Khối đề bài trung tâm */}
+              <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-center overflow-hidden border-2 border-black/12 bg-[#18181A] px-4 py-10 text-center text-[#F5F5F7] md:px-10 landscape:py-6">
+                {/* Góc trên trái: Bậc hiện tại */}
+                <div className="absolute left-3 top-3 flex items-center gap-2 text-xs md:left-5 md:top-4">
+                  <span
+                    className={`px-2.5 py-0.5 font-bold ${
+                      prompt.stage === 1
+                        ? 'bg-[#0071E3] text-white'
+                        : 'bg-[#168052] text-white'
+                    }`}
+                  >
+                    {prompt.stage === 1
+                      ? 'Bậc 1/2 · Nhận diện'
+                      : prompt.kind === 'typing'
+                        ? 'Bậc 2/2 · Gõ từ'
+                        : 'Bậc 2/2 · Chọn từ'}
+                  </span>
+                  {mistakesSession?.wordDeckTitleMap[prompt.word.id] && (
+                    <span className="max-w-[160px] truncate border border-white/20 bg-white/10 px-2 py-0.5 font-semibold text-white/90 sm:max-w-[240px]">
+                      {mistakesSession.wordDeckTitleMap[prompt.word.id]}
+                    </span>
+                  )}
+                </div>
+
+                {/* Góc trên phải: Nghe phát âm */}
+                <button
+                  type="button"
+                  onClick={() => speakEnglish(prompt.word.english)}
+                  aria-label={`Nghe phát âm ${prompt.word.english}`}
+                  className={`absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full border md:right-5 md:top-4 ${
+                    speaking
+                      ? 'border-[#2997FF] bg-[#0071E3] text-white'
+                      : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <Volume2 className="h-5 w-5" />
+                </button>
+
+                {/* Nội dung câu hỏi (kèm ảnh co tỉ lệ nếu có) */}
+                <div
+                  className={`flex h-full w-full min-h-0 items-center justify-center gap-3 overflow-hidden md:gap-8 ${
+                    hasCardImage
+                      ? 'flex-col md:flex-row landscape:flex-row'
+                      : 'flex-col'
+                  }`}
+                >
+                  {hasCardImage && prompt.word.image?.url && (
+                    <div className="flex min-h-0 w-full flex-1 items-center justify-center md:h-full md:w-1/2 md:flex-none landscape:h-full landscape:w-1/2 landscape:flex-none">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={prompt.word.image.url}
+                        alt={prompt.word.image.alt}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  )}
+
+                  <div
+                    className={`flex min-h-0 min-w-0 shrink-0 flex-col justify-center overflow-hidden ${
+                      hasCardImage
+                        ? 'w-full items-center text-center md:w-1/2 md:items-start md:text-left landscape:w-1/2 landscape:items-start landscape:text-left'
+                        : 'w-full max-w-4xl items-center text-center'
+                    }`}
+                  >
+                    <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#A1A1A6] md:text-xs">
+                      {prompt.direction === 'en_to_vi'
+                        ? 'Chọn nghĩa tiếng Việt đúng'
+                        : prompt.kind === 'typing'
+                          ? 'Gõ từ tiếng Anh tương ứng'
+                          : 'Chọn từ tiếng Anh tương ứng'}
+                    </span>
+
+                    <p
+                      style={{
+                        fontSize: hasCardImage
+                          ? 'clamp(22px, min(4vw, 7dvh), 50px)'
+                          : 'clamp(26px, min(5vw, 8.5dvh), 60px)',
+                      }}
+                      className="w-full whitespace-normal break-words font-extrabold leading-[1.14] tracking-tight text-white"
+                    >
+                      {prompt.direction === 'en_to_vi'
+                        ? prompt.word.english
+                        : prompt.word.vietnamese}
+                    </p>
+
+                    {prompt.direction === 'en_to_vi' && prompt.word.ipa && (
+                      <p
+                        style={{
+                          fontFamily:
+                            "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
+                          fontSize: 'clamp(15px, min(2vw, 3.6dvh), 24px)',
+                        }}
+                        className="mt-1.5 text-[#2997FF]"
+                      >
+                        {prompt.word.ipa}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Khu vực Phản hồi HOẶC Khu trả lời ở đáy */}
+              {feedback ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={`shrink-0 border-2 p-3 md:p-4 ${
+                    feedback.isCorrect
+                      ? 'border-[#168052] bg-[#EBF7F1] text-[#0F5D3B]'
+                      : 'border-[#D9531E] bg-[#FDF1EB] text-[#A63608]'
+                  }`}
+                >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="inline-flex items-center gap-1.5 text-sm font-extrabold md:text-base">
+                        {feedback.isCorrect ? (
+                          <Check className="h-4 w-4 shrink-0" />
+                        ) : (
+                          <X className="h-4 w-4 shrink-0" />
+                        )}
+                        <span>{feedback.headline}</span>
+                      </p>
+                      <p className="mt-0.5 text-xs md:text-sm">
+                        Đáp án: <strong>{feedback.correctAnswer}</strong> ·{' '}
+                        {feedback.detail}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleContinue}
+                      className="min-h-[46px] shrink-0 rounded-full bg-[#1D1D1F] px-6 text-sm font-bold text-white hover:bg-black md:text-base"
+                    >
+                      Tiếp tục (Enter)
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="shrink-0 space-y-2">
+                  {prompt.kind === 'multiple_choice' && prompt.choices && (
+                    <div
+                      className={`grid gap-2 md:gap-3 ${
+                        prompt.choices.length === 1
+                          ? 'grid-cols-1'
+                          : 'grid-cols-2 md:grid-cols-4 landscape:grid-cols-4'
+                      }`}
+                    >
+                      {prompt.choices.map((opt, idx) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleAnswer(opt.isCorrect)}
+                          className="flex min-h-[60px] items-center justify-center border-2 border-black/15 bg-white px-3 py-2 text-center text-sm font-bold text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF] hover:text-[#005BB5] active:scale-[0.99] md:min-h-[78px] md:text-lg landscape:min-h-[52px] landscape:text-sm"
+                        >
+                          <span className="whitespace-normal break-words leading-snug">
+                            <span className="mr-1 text-[#6E6E73]">
+                              {idx + 1}.
+                            </span>
+                            {opt.label}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {prompt.kind === 'typing' && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!typedInput.trim()) return;
+                        handleAnswer(
+                          gradeTypedAnswer(typedInput, prompt.word.english),
+                        );
+                      }}
+                      className="flex flex-row gap-2"
+                    >
+                      <label htmlFor="learn-typing-input" className="sr-only">
+                        Nhập từ tiếng Anh
+                      </label>
+                      <input
+                        id="learn-typing-input"
+                        type="text"
+                        autoFocus
+                        autoComplete="off"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        value={typedInput}
+                        onFocus={(e) =>
+                          e.currentTarget.form?.scrollIntoView({
+                            block: 'nearest',
+                          })
+                        }
+                        onChange={(e) => setTypedInput(e.target.value)}
+                        placeholder="Nhập từ tiếng Anh..."
+                        className="min-h-[50px] min-w-0 flex-1 border-2 border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none sm:text-lg md:min-h-[60px] md:px-4 md:text-xl"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!typedInput.trim()}
+                        className="min-h-[50px] shrink-0 rounded-full bg-[#0071E3] px-4 text-sm font-bold text-white hover:bg-[#0076DF] disabled:cursor-not-allowed disabled:bg-[#D2D2D7] disabled:text-[#6E6E73] sm:px-7 sm:text-base md:min-h-[60px]"
+                      >
+                        Kiểm tra
+                      </button>
+                    </form>
+                  )}
+
+                  <div className="flex items-center justify-end">
+                    <button
+                      type="button"
+                      onClick={() => handleAnswer(false, true)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-[#F5F5F7] px-4 text-xs font-bold text-[#1D1D1F] hover:border-[#D9531E] hover:text-[#D9531E] md:text-sm"
+                    >
+                      <HelpCircle className="h-4 w-4" />
+                      <span>Em chưa nhớ</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        )}
+      </main>
+      <SpeechNoticeToast
+        notice={speech.speechNotice}
+        onClose={speech.clearNotice}
+      />
+    </div>
+  );
+}

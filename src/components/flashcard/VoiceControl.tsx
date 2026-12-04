@@ -1,0 +1,408 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { SlidersHorizontal, X } from 'lucide-react';
+import {
+  getMissingAccentMessage,
+  getVoicesForAccent,
+  isSpeechSupported,
+  loadPreferredAccent,
+  loadVoicePreferences,
+  savePreferredAccent,
+  saveVoicePreference,
+  speakEnglish,
+  stopSpeaking,
+  subscribeVoices,
+  type SpeechAccent,
+  type SpeakResult,
+  type VoiceOption,
+  type VoicePreferences,
+} from './speech';
+
+export interface FlashcardSpeechController {
+  accent: SpeechAccent;
+  setAccent: (next: SpeechAccent) => void;
+  speechAvailable: boolean;
+  voicesLoaded: boolean;
+  usVoices: VoiceOption[];
+  gbVoices: VoiceOption[];
+  activeUsVoice: VoiceOption | null;
+  activeGbVoice: VoiceOption | null;
+  activeVoice: VoiceOption | null;
+  speechNotice: string | null;
+  clearNotice: () => void;
+  selectVoice: (targetAccent: SpeechAccent, voiceId: string) => void;
+  speak: (
+    text: string,
+    opts?: {
+      accent?: SpeechAccent;
+      voiceId?: string;
+      slow?: boolean;
+      onStart?: () => void;
+      onEnd?: () => void;
+    },
+  ) => Promise<SpeakResult>;
+}
+
+export function useFlashcardSpeech(): FlashcardSpeechController {
+  const [accent, setAccentState] = useState<SpeechAccent>('en-US');
+  const [speechAvailable, setSpeechAvailable] = useState(true);
+  const [voicesLoaded, setVoicesLoaded] = useState(false);
+  const [usVoices, setUsVoices] = useState<VoiceOption[]>([]);
+  const [gbVoices, setGbVoices] = useState<VoiceOption[]>([]);
+  const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>({});
+  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const supported = isSpeechSupported();
+    setSpeechAvailable(supported);
+    setAccentState(loadPreferredAccent());
+    setVoicePrefs(loadVoicePreferences());
+
+    if (!supported) {
+      setVoicesLoaded(true);
+      return;
+    }
+
+    const unsubscribe = subscribeVoices((rawVoices) => {
+      setUsVoices(getVoicesForAccent('en-US', rawVoices));
+      setGbVoices(getVoicesForAccent('en-GB', rawVoices));
+      if (rawVoices.length > 0) {
+        setVoicesLoaded(true);
+      }
+    });
+
+    const fallbackTimer = window.setTimeout(() => {
+      setVoicesLoaded(true);
+    }, 1500);
+
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      unsubscribe();
+      stopSpeaking();
+    };
+  }, []);
+
+  const activeUsVoice = useMemo(() => {
+    const preferred = voicePrefs['en-US'];
+    if (preferred) {
+      const found = usVoices.find((v) => v.id === preferred);
+      if (found) return found;
+    }
+    return usVoices[0] ?? null;
+  }, [usVoices, voicePrefs]);
+
+  const activeGbVoice = useMemo(() => {
+    const preferred = voicePrefs['en-GB'];
+    if (preferred) {
+      const found = gbVoices.find((v) => v.id === preferred);
+      if (found) return found;
+    }
+    return gbVoices[0] ?? null;
+  }, [gbVoices, voicePrefs]);
+
+  const activeVoice = accent === 'en-GB' ? activeGbVoice : activeUsVoice;
+
+  const setAccent = useCallback((next: SpeechAccent) => {
+    savePreferredAccent(next);
+    setAccentState(next);
+    setSpeechNotice(null);
+  }, []);
+
+  const selectVoice = useCallback(
+    (targetAccent: SpeechAccent, voiceId: string) => {
+      const next = saveVoicePreference(targetAccent, voiceId);
+      setVoicePrefs(next);
+      setSpeechNotice(null);
+    },
+    [],
+  );
+
+  const clearNotice = useCallback(() => {
+    setSpeechNotice(null);
+  }, []);
+
+  const speak = useCallback(
+    async (
+      text: string,
+      opts: {
+        accent?: SpeechAccent;
+        voiceId?: string;
+        slow?: boolean;
+        onStart?: () => void;
+        onEnd?: () => void;
+      } = {},
+    ): Promise<SpeakResult> => {
+      setSpeechNotice(null);
+      const targetAccent = opts.accent ?? accent;
+      const targetVoiceId = opts.voiceId ?? voicePrefs[targetAccent];
+      return speakEnglish(text, {
+        accent: targetAccent,
+        voiceId: targetVoiceId,
+        slow: opts.slow,
+        onStart: opts.onStart,
+        onEnd: opts.onEnd,
+        onError: (msg) => {
+          setSpeechNotice(msg);
+          opts.onEnd?.();
+        },
+      });
+    },
+    [accent, voicePrefs],
+  );
+
+  return {
+    accent,
+    setAccent,
+    speechAvailable,
+    voicesLoaded,
+    usVoices,
+    gbVoices,
+    activeUsVoice,
+    activeGbVoice,
+    activeVoice,
+    speechNotice,
+    clearNotice,
+    selectVoice,
+    speak,
+  };
+}
+
+interface VoiceControlProps {
+  speech: FlashcardSpeechController;
+  /** Từ mẫu để nghe thử ngay khi người dùng đổi giọng trong dropdown */
+  sampleText?: string;
+  /** Chế độ gọn cho thanh trên cùng của màn toàn màn hình 100dvh */
+  compact?: boolean;
+}
+
+export function VoiceControl({
+  speech,
+  sampleText,
+  compact = false,
+}: VoiceControlProps) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  if (!speech.speechAvailable) {
+    return null;
+  }
+
+  return (
+    <div ref={rootRef} className="relative inline-flex items-center gap-1">
+      {/* Chọn nhanh Anh-Mỹ (US) / Anh-Anh (UK) */}
+      <div
+        role="group"
+        aria-label="Chọn giọng Anh–Mỹ hoặc Anh–Anh"
+        className="inline-flex items-center rounded-full border border-black/15 bg-white"
+      >
+        <button
+          type="button"
+          onClick={() => speech.setAccent('en-US')}
+          aria-pressed={speech.accent === 'en-US'}
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0071E3] ${
+            speech.accent === 'en-US'
+              ? 'bg-[#1D1D1F] text-white'
+              : 'text-[#515154] hover:text-[#1D1D1F]'
+          }`}
+        >
+          US
+        </button>
+        <button
+          type="button"
+          onClick={() => speech.setAccent('en-GB')}
+          aria-pressed={speech.accent === 'en-GB'}
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0071E3] ${
+            speech.accent === 'en-GB'
+              ? 'bg-[#1D1D1F] text-white'
+              : 'text-[#515154] hover:text-[#1D1D1F]'
+          }`}
+        >
+          UK
+        </button>
+      </div>
+
+      {/* Nút mở bảng chọn giọng chi tiết */}
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-label="Chọn giọng đọc chi tiết"
+        title={
+          speech.activeVoice
+            ? `Giọng đang dùng: ${speech.activeVoice.name} (${speech.activeVoice.lang})`
+            : 'Chọn giọng đọc'
+        }
+        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+          compact ? 'px-2.5 sm:px-3' : 'px-3'
+        } ${
+          open
+            ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+            : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
+        }`}
+      >
+        <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className={compact ? 'hidden sm:inline' : 'inline'}>
+          Chọn giọng
+        </span>
+      </button>
+
+      {/* Popover chọn giọng nổi (không làm cuộn trang toàn màn hình) */}
+      {open && (
+        <div
+          role="dialog"
+          aria-label="Cài đặt giọng đọc Anh–Mỹ và Anh–Anh"
+          className="absolute right-0 top-full z-50 mt-2 w-[min(320px,calc(100vw-24px))] border border-black/15 bg-white p-3.5 text-left text-xs text-[#1D1D1F] shadow-lg"
+        >
+          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-black/10 pb-2">
+            <span className="font-semibold text-[#1D1D1F]">
+              Giọng đọc tiếng Anh
+            </span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Đóng cài đặt giọng"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/5 hover:text-[#1D1D1F]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          {!speech.voicesLoaded ? (
+            <p className="text-[#6E6E73]">
+              Đang tải danh sách giọng đọc của trình duyệt...
+            </p>
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <label
+                  htmlFor="fc-voice-us"
+                  className="block font-semibold text-[#1D1D1F]"
+                >
+                  Anh–Mỹ (en-US) · {speech.usVoices.length} giọng
+                </label>
+                {speech.usVoices.length > 0 ? (
+                  <select
+                    id="fc-voice-us"
+                    value={speech.activeUsVoice?.id ?? ''}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      speech.selectVoice('en-US', nextId);
+                      speech.setAccent('en-US');
+                      if (sampleText) {
+                        void speech.speak(sampleText, {
+                          accent: 'en-US',
+                          voiceId: nextId,
+                        });
+                      }
+                    }}
+                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                  >
+                    {speech.usVoices.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name} ({v.lang})
+                        {v.isNatural ? ' · Tự nhiên' : ''}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p className="mt-1 text-[#9A3412]">
+                    {getMissingAccentMessage('en-US')}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="fc-voice-uk"
+                  className="block font-semibold text-[#1D1D1F]"
+                >
+                  Anh–Anh (en-GB) · {speech.gbVoices.length} giọng
+                </label>
+                {speech.gbVoices.length > 0 ? (
+                  <select
+                    id="fc-voice-uk"
+                    value={speech.activeGbVoice?.id ?? ''}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      speech.selectVoice('en-GB', nextId);
+                      speech.setAccent('en-GB');
+                      if (sampleText) {
+                        void speech.speak(sampleText, {
+                          accent: 'en-GB',
+                          voiceId: nextId,
+                        });
+                      }
+                    }}
+                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                  >
+                    {speech.gbVoices.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name} ({v.lang})
+                        {v.isNatural ? ' · Tự nhiên' : ''}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p className="mt-1 text-[#9A3412]">
+                    {getMissingAccentMessage('en-GB')}
+                  </p>
+                )}
+              </div>
+
+              <p className="text-[11px] leading-snug text-[#6E6E73]">
+                Lựa chọn US/UK và giọng đọc được tự động ghi nhớ trên trình
+                duyệt này.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SpeechNoticeToast({
+  notice,
+  onClose,
+}: {
+  notice: string | null;
+  onClose: () => void;
+}) {
+  if (!notice) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed left-1/2 top-16 z-50 flex w-[min(480px,calc(100vw-24px))] -translate-x-1/2 items-center justify-between gap-2 border border-[#D9531E]/40 bg-[#FFF5F0] py-1.5 pl-3.5 pr-1.5 text-xs text-[#9A3412] shadow-md"
+    >
+      <span className="leading-snug">{notice}</span>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Đóng thông báo giọng đọc"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#9A3412] hover:bg-[#D9531E]/10"
+      >
+        <X className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
