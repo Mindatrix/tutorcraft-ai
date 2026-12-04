@@ -408,14 +408,14 @@ export default function ReviewView() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/ipa-demo"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Bảng 44 âm</span>
             </Link>
             <Link
               href="/ipa-demo/listening"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
             >
               <Headphones className="h-3.5 w-3.5 text-[#0071E3]" aria-hidden="true" />
               <span className="hidden sm:inline">Luyện nghe</span>
@@ -501,12 +501,12 @@ export default function ReviewView() {
                 value={session.reviewerName}
                 onChange={(e) => handleReviewerNameChange(e.target.value)}
                 placeholder="Ví dụ: Cô Minh Anh"
-                className="mt-1 min-h-[42px] w-full border border-black/20 bg-white px-3 text-sm text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+                className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-3 text-sm text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 border border-black/15 bg-white px-3 text-xs font-medium text-[#1D1D1F]">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-black/15 bg-white px-3 text-xs font-medium text-[#1D1D1F]">
                 <input
                   type="checkbox"
                   checked={onlyNeedsFixExport}
@@ -519,7 +519,7 @@ export default function ReviewView() {
               <button
                 type="button"
                 onClick={handleExportJson}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-xs font-semibold text-white hover:bg-[#0076DF]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-xs font-semibold text-white hover:bg-[#0076DF]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Xuất JSON</span>
@@ -528,7 +528,7 @@ export default function ReviewView() {
               <button
                 type="button"
                 onClick={handleExportMarkdown}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-black/5"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-black/5"
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Xuất Markdown</span>
@@ -538,7 +538,7 @@ export default function ReviewView() {
                 <button
                   type="button"
                   onClick={() => setConfirmClear(true)}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-medium text-[#6E6E73] hover:border-[#D9531E] hover:text-[#D9531E]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-medium text-[#6E6E73] hover:border-[#D9531E] hover:text-[#D9531E]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Xóa phiên rà</span>
@@ -551,14 +551,14 @@ export default function ReviewView() {
                   <button
                     type="button"
                     onClick={handleClearAll}
-                    className="bg-[#D9531E] px-2.5 py-1 font-semibold text-white"
+                    className="min-h-[44px] bg-[#D9531E] px-3 font-semibold text-white"
                   >
                     Xác nhận
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmClear(false)}
-                    className="px-2 py-1 text-[#515154]"
+                    className="min-h-[44px] px-3 text-[#515154]"
                   >
                     Hủy
                   </button>
@@ -577,7 +577,7 @@ export default function ReviewView() {
                 type="button"
                 onClick={() => setExportNotice(null)}
                 aria-label="Đóng thông báo"
-                className="p-1"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -631,7 +631,7 @@ export default function ReviewView() {
               type="button"
               onClick={() => setCategoryFilter('all')}
               aria-pressed={categoryFilter === 'all'}
-              className={`min-h-[36px] border px-3 text-xs font-semibold ${
+              className={`min-h-[44px] border px-3 text-xs font-semibold ${
                 categoryFilter === 'all'
                   ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
                   : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -645,7 +645,7 @@ export default function ReviewView() {
                 type="button"
                 onClick={() => setCategoryFilter(cat)}
                 aria-pressed={categoryFilter === cat}
-                className={`min-h-[36px] border px-3 text-xs font-semibold ${
+                className={`min-h-[44px] border px-3 text-xs font-semibold ${
                   categoryFilter === cat
                     ? 'border-[#0071E3] bg-[#0071E3] text-white'
                     : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -673,7 +673,7 @@ export default function ReviewView() {
                   type="button"
                   onClick={() => setStatusFilter(key)}
                   aria-pressed={statusFilter === key}
-                  className={`min-h-[34px] rounded-full border px-3 text-xs font-semibold ${
+                  className={`min-h-[44px] rounded-full border px-3.5 text-xs font-semibold ${
                     statusFilter === key
                       ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
                       : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -685,7 +685,7 @@ export default function ReviewView() {
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex min-h-[38px] flex-1 items-center gap-2 border border-black/20 bg-white px-3 focus-within:border-[#0071E3] md:w-64">
+              <div className="flex min-h-[44px] flex-1 items-center gap-2 border border-black/20 bg-white px-3 focus-within:border-[#0071E3] md:w-64">
                 <Search
                   className="h-4 w-4 shrink-0 text-[#6E6E73]"
                   aria-hidden="true"
@@ -704,7 +704,7 @@ export default function ReviewView() {
                 type="button"
                 onClick={() => setSlowMode((prev) => !prev)}
                 aria-pressed={slowMode}
-                className={`inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full border px-3 text-xs font-semibold ${
+                className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-full border px-3 text-xs font-semibold ${
                   slowMode
                     ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
                     : 'border-black/15 bg-white text-[#515154]'
@@ -832,13 +832,13 @@ export default function ReviewView() {
                                   void handleSpeak(usKey, sample.text, 'en-US')
                                 }
                                 aria-label={`Nghe ${sample.label} giọng Mỹ`}
-                                className={`inline-flex min-h-[28px] items-center gap-1 rounded-full px-2 text-[11px] font-bold ${
+                                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full px-2.5 text-[11px] font-bold ${
                                   speakingKey === usKey
                                     ? 'bg-[#0071E3] text-white'
                                     : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#EDF5FF] hover:text-[#005BB5]'
                                 }`}
                               >
-                                <Volume2 className="h-3 w-3" aria-hidden="true" />
+                                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>US</span>
                               </button>
                               <button
@@ -847,7 +847,7 @@ export default function ReviewView() {
                                   void handleSpeak(ukKey, sample.text, 'en-GB')
                                 }
                                 aria-label={`Nghe ${sample.label} giọng Anh`}
-                                className={`inline-flex min-h-[28px] items-center gap-1 rounded-full px-2 text-[11px] font-bold ${
+                                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full px-2.5 text-[11px] font-bold ${
                                   speakingKey === ukKey
                                     ? 'bg-[#168052] text-white'
                                     : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#EBF7F1] hover:text-[#116440]'
@@ -876,7 +876,7 @@ export default function ReviewView() {
                             )
                           }
                           aria-pressed={eff.effectiveDecision === 'pass'}
-                          className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border text-xs font-bold transition-colors ${
+                          className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border text-xs font-bold transition-colors ${
                             eff.effectiveDecision === 'pass'
                               ? 'border-[#168052] bg-[#168052] text-white'
                               : 'border-black/20 bg-white text-[#1D1D1F] hover:border-[#168052] hover:bg-[#EBF7F1]'
@@ -897,7 +897,7 @@ export default function ReviewView() {
                             )
                           }
                           aria-pressed={eff.effectiveDecision === 'needs_fix'}
-                          className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border text-xs font-bold transition-colors ${
+                          className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border text-xs font-bold transition-colors ${
                             eff.effectiveDecision === 'needs_fix'
                               ? 'border-[#D9531E] bg-[#D9531E] text-white'
                               : 'border-black/20 bg-white text-[#1D1D1F] hover:border-[#D9531E] hover:bg-[#FFF5F0]'
@@ -924,7 +924,7 @@ export default function ReviewView() {
                         }
                         aria-label={`Ghi chú cho ${item.id}`}
                         placeholder="Ghi chú cần sửa (tùy chọn)..."
-                        className="min-h-[38px] w-full border border-black/15 bg-white px-2.5 text-xs text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+                        className="min-h-[44px] w-full border border-black/15 bg-white px-2.5 text-xs text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
                       />
                     </div>
                   </div>

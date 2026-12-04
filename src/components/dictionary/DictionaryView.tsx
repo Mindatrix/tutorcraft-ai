@@ -358,7 +358,7 @@ export default function DictionaryView() {
             </span>
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
             >
               <Layers className="h-4 w-4 text-[#0071E3]" aria-hidden="true" />
               <span>Flashcard</span>
@@ -447,7 +447,7 @@ export default function DictionaryView() {
                       inputRef.current?.focus();
                     }}
                     aria-label="Xóa nội dung tìm kiếm"
-                    className="absolute right-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                    className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#0071E3]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -513,14 +513,14 @@ export default function DictionaryView() {
             </form>
 
             {/* Quick sample links */}
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[#515154]">
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#515154]">
               <span className="font-medium text-[#6E6E73]">Thử nhanh:</span>
               {QUICK_SAMPLE_WORDS.map((word) => (
                 <button
                   key={word}
                   type="button"
                   onClick={() => void runLookup(word)}
-                  className="min-h-[32px] border-b border-black/25 px-0.5 font-medium text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                  className="inline-flex min-h-[44px] items-center border-b border-black/25 px-1.5 font-medium text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-[#0071E3]"
                 >
                   {word}
                 </button>
@@ -908,7 +908,7 @@ export default function DictionaryView() {
                                   nextId,
                                 );
                               }}
-                              className="mt-1.5 min-h-[40px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                             >
                               {usVoices.map((v) => (
                                 <option key={v.id} value={v.id}>
@@ -945,7 +945,7 @@ export default function DictionaryView() {
                                   nextId,
                                 );
                               }}
-                              className="mt-1.5 min-h-[40px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                             >
                               {gbVoices.map((v) => (
                                 <option key={v.id} value={v.id}>
@@ -1030,7 +1030,7 @@ export default function DictionaryView() {
                               }
                               aria-label={`Nghe câu ví dụ: ${sense.exampleEn}`}
                               aria-pressed={speakingKey === exSpeakKey}
-                              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-[#0071E3] ${
+                              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-[#0071E3] ${
                                 speakingKey === exSpeakKey
                                   ? 'border-[#0071E3] bg-[#0071E3] text-white'
                                   : 'border-black/15 bg-white text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]'
@@ -1061,7 +1061,7 @@ export default function DictionaryView() {
                             key={rel}
                             type="button"
                             onClick={() => void runLookup(rel)}
-                            className="inline-flex min-h-[38px] items-center border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:bg-[#EDF5FF] hover:text-[#005BB5]"
+                            className="inline-flex min-h-[44px] items-center border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:bg-[#EDF5FF] hover:text-[#005BB5]"
                           >
                             {rel}
                           </button>
@@ -1132,7 +1132,7 @@ export default function DictionaryView() {
                   <button
                     type="button"
                     onClick={handleClearHistory}
-                    className="inline-flex min-h-[32px] items-center gap-1 text-xs font-medium text-[#6E6E73] hover:text-[#D9531E]"
+                    className="inline-flex min-h-[44px] items-center gap-1 px-1 text-xs font-medium text-[#6E6E73] hover:text-[#D9531E]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Xóa hết</span>
@@ -1160,7 +1160,7 @@ export default function DictionaryView() {
                         <button
                           type="button"
                           onClick={() => void runLookup(item.word)}
-                          className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                          className="min-h-[44px] min-w-0 flex-1 py-1 text-left focus-visible:outline-2 focus-visible:outline-[#0071E3]"
                         >
                           <div className="flex items-baseline gap-2">
                             <span className="font-semibold text-[#1D1D1F]">
@@ -1178,7 +1178,7 @@ export default function DictionaryView() {
                           type="button"
                           onClick={() => handleRemoveHistory(item.word)}
                           aria-label={`Xóa ${item.word} khỏi lịch sử`}
-                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/5 hover:text-[#1D1D1F]"
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/5 hover:text-[#1D1D1F]"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -1213,7 +1213,7 @@ export default function DictionaryView() {
                   type="button"
                   onClick={() => setLevelFilter('all')}
                   aria-pressed={levelFilter === 'all'}
-                  className={`min-h-[34px] border px-2.5 text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
                     levelFilter === 'all'
                       ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
                       : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -1227,7 +1227,7 @@ export default function DictionaryView() {
                     type="button"
                     onClick={() => setLevelFilter(lv)}
                     aria-pressed={levelFilter === lv}
-                    className={`min-h-[34px] border px-2.5 text-xs font-semibold transition-colors ${
+                    className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
                       levelFilter === lv
                         ? 'border-[#0071E3] bg-[#0071E3] text-white'
                         : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -1248,7 +1248,7 @@ export default function DictionaryView() {
                         type="button"
                         onClick={() => void runLookup(entry.word)}
                         aria-current={isCurrent ? 'true' : undefined}
-                        className={`flex w-full items-center justify-between gap-3 py-2.5 text-left transition-colors ${
+                        className={`flex min-h-[44px] w-full items-center justify-between gap-3 py-2 text-left transition-colors ${
                           isCurrent
                             ? 'bg-[#EDF5FF] px-2 font-semibold text-[#005BB5]'
                             : 'hover:bg-[#F5F5F7] hover:px-1.5'
@@ -1284,7 +1284,7 @@ export default function DictionaryView() {
                 onClick={() =>
                   void runLookup(query || 'curious', { simulateError: true })
                 }
-                className="inline-flex min-h-[38px] items-center gap-2 text-xs font-medium text-[#6E6E73] hover:text-[#D9531E]"
+                className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[#6E6E73] hover:text-[#D9531E]"
               >
                 <span className="border border-black/20 bg-[#F5F5F7] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#515154]">
                   Demo

@@ -424,9 +424,9 @@ export default function ListeningView() {
       style={rootStyle}
       className="flex w-full flex-col overflow-hidden bg-white text-[#1D1D1F] antialiased"
     >
-      {/* Compact Top Bar */}
-      <header className="h-11 shrink-0 border-b border-black/10 bg-[#FBFBFD]/90 backdrop-blur-xl sm:h-12">
-        <div className="mx-auto flex h-full max-w-3xl items-center justify-between gap-2 px-3 sm:px-6">
+      {/* Compact Top Bar — 56px so all 44px tap targets fit cleanly at 360px */}
+      <header className="h-14 shrink-0 border-b border-black/10 bg-[#FBFBFD]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-full max-w-3xl items-center justify-between gap-1.5 px-2.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             {phase === 'playing' ? (
               <button
@@ -435,18 +435,18 @@ export default function ListeningView() {
                   stopSpeaking();
                   setPhase('setup');
                 }}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-black/15 bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] sm:px-3"
               >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Chọn dạng</span>
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">Chọn dạng</span>
               </button>
             ) : (
               <Link
                 href="/ipa-demo"
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-black/15 bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] sm:px-3"
               >
-                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Bảng 44 âm</span>
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">Bảng 44 âm</span>
               </Link>
             )}
             <span className="hidden border border-[#E5C88F] bg-[#FBF5EA] px-2 py-0.5 text-[11px] font-semibold text-[#854D00] sm:inline">
@@ -454,9 +454,9 @@ export default function ListeningView() {
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             {phase === 'playing' && (
-              <span className="mr-1 font-mono text-xs font-bold text-[#1D1D1F]">
+              <span className="mr-0.5 font-mono text-xs font-bold text-[#1D1D1F]">
                 {currentIdx + 1}/{questions.length}
               </span>
             )}
@@ -465,7 +465,7 @@ export default function ListeningView() {
             <div
               role="group"
               aria-label="Chọn giọng đọc"
-              className="inline-flex border border-black/15 bg-[#F5F5F7] p-0.5"
+              className="inline-flex border border-black/15 bg-[#F5F5F7]"
             >
               <button
                 type="button"
@@ -474,7 +474,7 @@ export default function ListeningView() {
                   setSpeechError(null);
                 }}
                 aria-pressed={accent === 'en-US'}
-                className={`min-h-[30px] px-2.5 text-xs font-bold transition-colors ${
+                className={`min-h-[44px] min-w-[44px] px-2 text-xs font-bold transition-colors ${
                   accent === 'en-US'
                     ? 'bg-[#0071E3] text-white'
                     : 'text-[#515154] hover:text-[#1D1D1F]'
@@ -489,7 +489,7 @@ export default function ListeningView() {
                   setSpeechError(null);
                 }}
                 aria-pressed={accent === 'en-GB'}
-                className={`min-h-[30px] px-2.5 text-xs font-bold transition-colors ${
+                className={`min-h-[44px] min-w-[44px] px-2 text-xs font-bold transition-colors ${
                   accent === 'en-GB'
                     ? 'bg-[#168052] text-white'
                     : 'text-[#515154] hover:text-[#1D1D1F]'
@@ -504,13 +504,13 @@ export default function ListeningView() {
               onClick={() => setSlowMode((prev) => !prev)}
               aria-pressed={slowMode}
               aria-label="Bật hoặc tắt tốc độ đọc chậm 0.7x"
-              className={`inline-flex min-h-[34px] items-center gap-1 rounded-full border px-2.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border px-2 text-xs font-semibold transition-colors sm:px-2.5 ${
                 slowMode
                   ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
                   : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
               }`}
             >
-              <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+              <Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>0.7x</span>
             </button>
           </div>
@@ -626,7 +626,7 @@ export default function ListeningView() {
                   type="button"
                   onClick={() => setFillBlankVariant('a2_choice')}
                   aria-pressed={fillBlankVariant === 'a2_choice'}
-                  className={`min-h-[36px] rounded-full border px-4 text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold transition-colors ${
                     fillBlankVariant === 'a2_choice'
                       ? 'border-[#0071E3] bg-[#0071E3] text-white'
                       : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -638,7 +638,7 @@ export default function ListeningView() {
                   type="button"
                   onClick={() => setFillBlankVariant('b1_typing')}
                   aria-pressed={fillBlankVariant === 'b1_typing'}
-                  className={`min-h-[36px] rounded-full border px-4 text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold transition-colors ${
                     fillBlankVariant === 'b1_typing'
                       ? 'border-[#0071E3] bg-[#0071E3] text-white'
                       : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -845,7 +845,7 @@ export default function ListeningView() {
 
             {/* ===== TYPING STAGE (fill_blank B1 & dictation A2-B2) ===== */}
             {currentQuestion.inputKind === 'typing' && (
-              <div className="flex shrink-0 flex-col gap-3">
+              <div className="flex shrink-0 flex-col gap-3 pb-4">
                 <form
                   onSubmit={handleSubmitTyped}
                   className="flex flex-col gap-2 sm:flex-row sm:items-stretch"
@@ -857,10 +857,12 @@ export default function ListeningView() {
                     disabled={isAnswered}
                     onChange={(e) => setTypedInput(e.target.value)}
                     onFocus={() => {
-                      promptTopRef.current?.scrollIntoView({
-                        block: 'start',
-                        behavior: 'smooth',
-                      });
+                      window.setTimeout(() => {
+                        inputRef.current?.scrollIntoView({
+                          block: 'center',
+                          behavior: 'smooth',
+                        });
+                      }, 120);
                     }}
                     autoComplete="off"
                     autoCorrect="off"
@@ -1030,9 +1032,9 @@ export default function ListeningView() {
                           <Link
                             key={ipaId}
                             href={`/ipa-demo?sound=${ipaId}`}
-                            className="inline-flex min-h-[28px] items-center gap-1 border border-[#0071E3]/30 bg-white px-2 font-semibold text-[#005BB5] hover:bg-[#EDF5FF]"
+                            className="inline-flex min-h-[44px] items-center gap-1 border border-[#0071E3]/30 bg-white px-3 font-semibold text-[#005BB5] hover:bg-[#EDF5FF]"
                           >
-                            <AudioLines className="h-3 w-3" aria-hidden="true" />
+                            <AudioLines className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Luyện /{sound.symbol}/</span>
                           </Link>
                         );
@@ -1051,9 +1053,9 @@ export default function ListeningView() {
                                 false,
                               )
                             }
-                            className="inline-flex min-h-[28px] items-center gap-1 rounded-full border border-black/15 bg-white px-2.5 font-medium text-[#1D1D1F] hover:border-[#0071E3]"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 font-medium text-[#1D1D1F] hover:border-[#0071E3]"
                           >
-                            <Volume2 className="h-3 w-3" aria-hidden="true" />
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>{opt.word}</span>
                           </button>
                         ))}
@@ -1063,7 +1065,7 @@ export default function ListeningView() {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-sm font-semibold text-white hover:bg-black"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-sm font-semibold text-white hover:bg-black"
                   >
                     <span>
                       {currentIdx + 1 < questions.length
@@ -1104,7 +1106,7 @@ export default function ListeningView() {
                       <Link
                         key={id}
                         href={`/ipa-demo?sound=${id}`}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#0071E3]/30 bg-white px-3 text-sm font-semibold text-[#005BB5] hover:bg-[#EDF5FF]"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 border border-[#0071E3]/30 bg-white px-3 text-sm font-semibold text-[#005BB5] hover:bg-[#EDF5FF]"
                       >
                         <span className="font-sans">/{sound.symbol}/</span>
                         <span className="text-xs font-normal text-[#6E6E73]">

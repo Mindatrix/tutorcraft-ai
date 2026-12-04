@@ -435,27 +435,27 @@ export default function IpaChartView() {
             </span>
             <Link
               href="/ipa-demo/review"
-              className="hidden min-h-[36px] items-center border border-black/15 bg-[#F5F5F7] px-2.5 text-xs font-medium text-[#515154] transition-colors hover:border-[#0071E3] hover:text-[#005BB5] md:inline-flex"
+              className="hidden min-h-[44px] items-center border border-black/15 bg-[#F5F5F7] px-2.5 text-xs font-medium text-[#515154] transition-colors hover:border-[#0071E3] hover:text-[#005BB5] md:inline-flex"
             >
               Demo · Rà nội dung
             </Link>
             <Link
               href="/ipa-demo/listening"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF]"
             >
               <Headphones className="h-4 w-4" aria-hidden="true" />
               <span>Luyện nghe</span>
             </Link>
             <Link
               href="/dictionary-demo"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
             >
               <BookOpen className="h-4 w-4 text-[#0071E3]" aria-hidden="true" />
               <span className="hidden sm:inline">Từ điển</span>
             </Link>
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
             >
               <Layers className="h-4 w-4 text-[#0071E3]" aria-hidden="true" />
               <span className="hidden sm:inline">Flashcard</span>
@@ -499,7 +499,7 @@ export default function IpaChartView() {
                 type="button"
                 onClick={() => setSlowMode((prev) => !prev)}
                 aria-pressed={slowMode}
-                className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                   slowMode
                     ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
                     : 'border-black/15 bg-white text-[#515154] hover:bg-black/5'
@@ -514,7 +514,7 @@ export default function IpaChartView() {
                   type="button"
                   onClick={() => setShowVoiceSettings((prev) => !prev)}
                   aria-expanded={showVoiceSettings}
-                  className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                     showVoiceSettings
                       ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
                       : 'border-black/15 bg-white text-[#1D1D1F] hover:bg-black/5'
@@ -541,7 +541,7 @@ export default function IpaChartView() {
                 type="button"
                 onClick={() => setCategoryFilter('all')}
                 aria-pressed={categoryFilter === 'all'}
-                className={`min-h-[38px] border px-3 text-xs font-semibold transition-colors ${
+                className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
                   categoryFilter === 'all'
                     ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
                     : 'border-black/15 bg-white text-[#515154] hover:bg-black/5'
@@ -558,7 +558,7 @@ export default function IpaChartView() {
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
                     aria-pressed={active}
-                    className={`min-h-[38px] border px-3 text-xs font-semibold transition-colors ${
+                    className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
                       active
                         ? 'border-[#0071E3] bg-[#0071E3] text-white'
                         : 'border-black/15 bg-white text-[#515154] hover:bg-black/5'
@@ -622,7 +622,7 @@ export default function IpaChartView() {
                           nextId,
                         );
                       }}
-                      className="mt-1.5 min-h-[40px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                     >
                       {usVoices.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -659,7 +659,7 @@ export default function IpaChartView() {
                           nextId,
                         );
                       }}
-                      className="mt-1.5 min-h-[40px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                     >
                       {gbVoices.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -916,7 +916,7 @@ export default function IpaChartView() {
                           type="button"
                           onClick={() => setPracticeExampleIdx(idx)}
                           aria-pressed={isPracticeTarget}
-                          className={`shrink-0 border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                          className={`inline-flex min-h-[44px] shrink-0 items-center border px-3 text-xs font-semibold transition-colors ${
                             isPracticeTarget
                               ? 'border-[#0071E3] bg-[#0071E3] text-white'
                               : 'border-black/15 bg-white text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]'
@@ -934,7 +934,7 @@ export default function IpaChartView() {
                           }
                           aria-label={`Nghe ${ex.word} giọng Mỹ`}
                           aria-pressed={speakingKey === usKey}
-                          className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
+                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors ${
                             speakingKey === usKey
                               ? 'border-[#0071E3] bg-[#0071E3] text-white'
                               : voicesLoaded && !activeUsVoice
@@ -954,7 +954,7 @@ export default function IpaChartView() {
                           }
                           aria-label={`Nghe ${ex.word} giọng Anh`}
                           aria-pressed={speakingKey === ukKey}
-                          className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
+                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors ${
                             speakingKey === ukKey
                               ? 'border-[#168052] bg-[#168052] text-white'
                               : voicesLoaded && !activeGbVoice

@@ -179,7 +179,7 @@ export default function SaveToFlashcardPanel({
           type="button"
           onClick={onClose}
           aria-label="Đóng khung lưu vào flashcard"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#0071E3]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -316,7 +316,7 @@ export default function SaveToFlashcardPanel({
               <button
                 type="button"
                 onClick={() => setSelectedImage(null)}
-                className="inline-flex min-h-[34px] items-center gap-1 text-xs font-semibold text-[#D9531E] hover:underline"
+                className="inline-flex min-h-[44px] items-center gap-1 px-2 text-xs font-semibold text-[#D9531E] hover:underline"
               >
                 <ImageOff className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Bỏ ảnh</span>
@@ -326,7 +326,7 @@ export default function SaveToFlashcardPanel({
               type="button"
               onClick={() => setShowImagePicker((prev) => !prev)}
               aria-expanded={showImagePicker}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
             >
               <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
@@ -393,7 +393,7 @@ export default function SaveToFlashcardPanel({
             </span>
             <Link
               href={`/flashcard-demo/deck/${selectedDeck.deck.id}`}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 font-semibold text-[#005BB5] underline underline-offset-4 hover:text-[#0071E3]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 font-semibold text-[#005BB5] underline underline-offset-4 hover:text-[#0071E3]"
             >
               <span>Mở bộ thẻ</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -420,7 +420,7 @@ export default function SaveToFlashcardPanel({
           </div>
           <Link
             href={`/flashcard-demo/deck/${feedback.deckId}`}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#168052] px-4 text-xs font-semibold text-white hover:bg-[#116440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168052]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#168052] px-4 text-xs font-semibold text-white hover:bg-[#116440] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#168052]"
           >
             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Mở bộ thẻ</span>
@@ -440,7 +440,7 @@ export default function SaveToFlashcardPanel({
           {feedback.deckId && (
             <Link
               href={`/flashcard-demo/deck/${feedback.deckId}`}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1 font-semibold text-[#005BB5] underline underline-offset-4"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 font-semibold text-[#005BB5] underline underline-offset-4"
             >
               <span>Mở bộ thẻ</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

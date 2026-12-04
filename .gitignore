@@ -56,3 +56,5 @@ __pycache__/
 
 # FPS benchmark reports (scripts/fps-benchmark.mjs)
 /_report/
+
+certificates
