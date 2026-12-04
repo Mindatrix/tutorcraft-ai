@@ -4,8 +4,8 @@ import { rateLimit } from '../../../src/server/rateLimit';
 
 /**
  * Tutor: open a live class match for one of your battles (B2.2). Idempotent: while a match of
- * this battle is not over, the same one comes back. Body: { battleId, stageSeconds? }
- * (stageSeconds 10–1800, default 300 = 6 stages × 5 minutes; shorter only for trial runs).
+ * this battle is not over, the same one comes back. Body: { battleId, minutes? } where minutes is
+ * 10, 20 or 30 only (default 10 = 3 stages × 200 s; 20 = 6 × 200 s; 30 = 6 × 300 s).
  */
 export async function POST(req: Request) {
   const tutor = await requireTutor(req);
@@ -19,10 +19,11 @@ export async function POST(req: Request) {
   }
   const battleId = typeof body.battleId === 'string' ? body.battleId.slice(0, 64) : '';
   if (!battleId) return Response.json({ error: 'Thiếu battleId.' }, { status: 400 });
-  const stageSeconds = Number(body.stageSeconds);
+  // Only 10, 20 or 30 (a number); the service refuses anything else with 400.
+  const minutes = body.minutes === undefined || body.minutes === null ? undefined : body.minutes;
   try {
     await ensureTutorProfile(tutor);
-    const res = await matches().create(tutor.id, battleId, Number.isFinite(stageSeconds) ? { stageMs: stageSeconds * 1000 } : {});
+    const res = await matches().create(tutor.id, battleId, { minutes });
     return Response.json(res, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return matchErrorResponse(e);

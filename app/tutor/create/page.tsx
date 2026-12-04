@@ -35,7 +35,7 @@ function GameStudio({ email, signOut }: { email: string; signOut: () => void }) 
           <div>
             <span className="text-amber-300 text-xs font-bold uppercase tracking-[0.18em]">TutorCraft AI · Game Studio</span>
             <h1 className="text-2xl md:text-3xl font-extrabold text-white mt-2">Tạo Đấu trường RPG từ bài học</h1>
-            <p className="text-xs text-slate-400 mt-1">Đăng nhập: {email} · <button type="button" onClick={signOut} className="underline hover:text-white">Đăng xuất</button></p>
+            <p className="text-xs text-slate-400 mt-1">Đăng nhập: {email} · <Link href="/tutor/battles" className="underline hover:text-white">Đấu trường của tôi</Link> · <button type="button" onClick={signOut} className="underline hover:text-white">Đăng xuất</button></p>
           </div>
           <ol className="relative grid grid-cols-3" aria-label="Các bước">
             <span aria-hidden className="absolute left-[16%] right-[16%] top-4 h-0.5 bg-slate-700" />

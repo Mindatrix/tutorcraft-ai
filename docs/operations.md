@@ -192,7 +192,7 @@ Những điểm chính:
   - Bước kiểm tra giới hạn dùng chung chạy song song với việc đọc phiên, nên không làm chậm câu trả lời.
 - **Bảng mới:** `matches`, `match_players`, cột `battle_sessions.match_id`, và hai cột `game_scenarios.solo_mode` / `class_mode` (migration `20261027_class_matches.sql`). RLS cho gia sư quản lý trận của mình; học sinh không đọc bảng trực tiếp.
 
-Thử tải: `node --env-file=.env.local scripts/match-load-test.mjs --students 50 --stage-seconds 300` (xem đầu file để biết cần build và chạy máy chủ trước). Script tạo một đấu trường gắn nhãn `[LOAD TEST]` rồi tự xoá sau khi chạy.
+Thử tải: `node --env-file=.env.local scripts/match-load-test.mjs --students 50 --minutes 30` (chỉ nhận 10, 20 hoặc 30 phút; xem đầu file để biết cần build và chạy máy chủ trước). Script tạo một đấu trường gắn nhãn `[LOAD TEST]` rồi tự xoá sau khi chạy.
 
 ## Cảnh 3D dùng chung, avatar, âm thanh (giai đoạn C)
 

@@ -51,6 +51,19 @@ test('B2.2 only the owner opens and drives the match; one open match per battle'
   await assert.rejects(svc.control('t1', a.view.id, 'explode'), /không hợp lệ/);
 });
 
+test('match length: the tutor picks 10, 20 or 30 minutes (default 10); anything else is refused', async () => {
+  for (const [minutes, stages, stageMs] of [[undefined, 3, 200_000], [10, 3, 200_000], [20, 6, 200_000], [30, 6, 300_000]] as const) {
+    const { svc } = setup(GameMode.KAYAK_RUSH_3D, 'boat_race');
+    const { view } = await svc.create('t1', 'b1', minutes === undefined ? {} : { minutes });
+    assert.equal(view.time.coreStages, stages, `${minutes ?? 'default'} min`);
+    assert.equal(view.time.stageMs, stageMs);
+  }
+  const { svc } = setup(GameMode.KAYAK_RUSH_3D, 'boat_race');
+  for (const bad of [5, 15, 45, 0, '10', null, 10.5]) {
+    await assert.rejects(svc.create('t1', 'b1', { minutes: bad }), (e: MatchError) => e.status === 400 && /10, 20 hoặc 30/.test(e.message), `${String(bad)}`);
+  }
+});
+
 test('B2 49 students: Survival teams 29/20 balanced, same run plan on every device, signed broadcasts', async () => {
   const { svc, store, radio, student, tick } = setup(GameMode.RIVER_SURVIVAL);
   const { view } = await svc.create('t1', 'b1');
@@ -147,22 +160,22 @@ test('B2.5 reconnect keeps score, team and group; a new session of the same devi
 
 test('B2.3 pause freezes the clock and the scores; time up ends the match once, for everyone', async () => {
   const { svc, radio, student, tick } = setup(GameMode.SUMMER_CAMP_QUESTS, 'camp-01');
-  const { view } = await svc.create('t1', 'b1', { stageMs: 10_000 });
+  const { view } = await svc.create('t1', 'b1', { minutes: 10 }); // 3 stages × 200 s
   const tok = student(1);
   await svc.join(tok);
   await svc.control('t1', view.id, 'start');
-  tick(12_000);
+  tick(210_000);
   assert.equal((await svc.state(tok)).view.time.status, 'running');
   assert.ok(radio.messages(view.id).some((m) => m.t === 'stage' && (m.d as { stage: number }).stage === 2), 'stage 2 announced');
   await svc.control('t1', view.id, 'pause');
   assert.equal(await svc.onAnswer('sess-1-dev1', { correct: true, stars: 3 }), null, 'no scoring while paused');
   tick(60_000);
   const paused = await svc.state(tok);
-  assert.equal(matchClockAt(paused.view.time, paused.view.serverNow).elapsedMs, 12_000);
+  assert.equal(matchClockAt(paused.view.time, paused.view.serverNow).elapsedMs, 210_000);
   await svc.control('t1', view.id, 'resume');
   await svc.control('t1', view.id, 'extend');
   await assert.rejects(svc.control('t1', view.id, 'extend'), /kéo dài/);
-  tick(80_000); // 12 + 80 = 92 s ≥ 8 stages × 10 s
+  tick(800_000); // 210 + 800 = 1010 s ≥ (3 + 2) stages × 200 s
   const ended = await svc.state(tok);
   assert.equal(ended.view.status, 'ended');
   assert.equal(ended.view.result?.kind, 'class');

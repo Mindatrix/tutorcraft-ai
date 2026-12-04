@@ -10,9 +10,9 @@
 //
 //   npm run build && npx next start -p 3001          (another terminal, same .env.local)
 //   npx tsc -p tsconfig.test.json                     (compiles the shared code to .test-build)
-//   node --env-file=.env.local scripts/match-load-test.mjs --students 50 --stage-seconds 300
+//   node --env-file=.env.local scripts/match-load-test.mjs --students 50 --minutes 30
 //
-// Options: --url http://localhost:3001  --students 50  --stage-seconds 300 (6 × 5 min = 30 min)
+// Options: --url http://localhost:3001  --students 50  --minutes 10|20|30 (default 30 = 6 × 5 min; 10 = 3 × 200 s)
 //          --offline 10  --offline-seconds 20  --game river_survival  --scenario surv-01  --keep
 // Pass criteria (plan B3): no broadcast lost, mean delay < 1 s, all devices on the same stage and
 // second, every reconnected device has its score, a 100 req/s burst is cut without hurting others.
@@ -39,7 +39,9 @@ const opt = (name, def) => {
 };
 const URL_ = String(opt('url', 'http://localhost:3001')).replace(/\/$/, '');
 const N = Number(opt('students', 50));
-const STAGE_S = Number(opt('stage-seconds', 300));
+const MINUTES = Number(opt('minutes', 30)); // the server takes 10, 20 or 30 only
+const STAGE_S = MINUTES === 30 ? 300 : 200;
+const STAGES = MINUTES === 10 ? 3 : 6;
 const OFFLINE = Number(opt('offline', 10));
 const OFFLINE_S = Number(opt('offline-seconds', 20));
 const GAME = String(opt('game', 'river_survival'));
@@ -104,10 +106,10 @@ const saved = await saveBattle({ topic: '[LOAD TEST] trận chung giai đoạn B
 if (!saved.id) throw new Error(`Không tạo được đấu trường thử: ${saved.warning}`);
 const battleId = saved.id;
 const code = saved.code;
-log(`đấu trường thử ${code} (${battleId}), game ${GAME}/${SCENARIO}, ${N} em, chặng ${STAGE_S}s`);
+log(`đấu trường thử ${code} (${battleId}), game ${GAME}/${SCENARIO}, ${N} em, ${STAGES} chặng × ${STAGE_S}s`);
 
 const tutor = createMatchService({ store: new SupabaseMatchStore(db), broadcaster: realtimeBroadcaster(), loadBattle, session: async () => { throw new Error('unused'); } });
-const opened = await tutor.create(tutorId, battleId, { stageMs: STAGE_S * 1000 });
+const opened = await tutor.create(tutorId, battleId, { minutes: MINUTES });
 const matchId = opened.view.id;
 log(`mở trận ${matchId}`);
 
@@ -250,7 +252,7 @@ await sleep(3000);
 // ---------------------------------------------------------------------------------------- start
 const started = await tutor.control(tutorId, matchId, 'start');
 const startAt = started.view.time.startedAt;
-const totalMs = 6 * STAGE_S * 1000;
+const totalMs = STAGES * STAGE_S * 1000;
 const teams = {};
 for (const p of started.players) teams[p.team ?? '-'] = (teams[p.team ?? '-'] ?? 0) + 1;
 log(`bắt đầu: ${JSON.stringify(started.view.play)} · đội ${JSON.stringify(teams)}`);

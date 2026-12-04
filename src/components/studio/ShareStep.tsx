@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import QRCode from 'qrcode';
 import { Copy, Download, MessageCircle, Plus, RefreshCw, BarChart3, AlertTriangle } from 'lucide-react';
 import { levelLabel, type TeamRace } from '../../engine';
@@ -117,6 +118,14 @@ export default function ShareStep({ battle, onNew }: { battle: PublishedBattle; 
           </button>
         </div>
         {notice && <p role="status" className="text-sm font-bold text-emerald-700">{notice}</p>}
+      </section>
+
+      <section aria-label="Trận lớp" className="border-l-4 border-amber-300 bg-slate-900/80 p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <p className="flex-1 text-sm text-slate-300">Cả lớp chơi cùng lúc: mở trận lớp, chờ các em vào rồi bấm bắt đầu. Đấu trường này luôn có trong “Đấu trường của tôi”.</p>
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/tutor/match?battle=${encodeURIComponent(battle.battle_id)}`} className="tc-sticker">Mở trận lớp</Link>
+          <Link href="/tutor/battles" className="tc-sticker tc-sticker--ghost">Đấu trường của tôi</Link>
+        </div>
       </section>
 
       {battle.variants.length > 0 && (

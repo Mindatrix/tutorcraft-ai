@@ -17,6 +17,33 @@ export const CORE_STAGES = 6;
 export const EXTRA_STAGES = 2;
 export const MAX_MATCH_PLAYERS = 60;
 
+/**
+ * Match lengths the tutor may pick (owner, 04/12/2026), default 10 minutes. Every stage keeps the
+ * same inside (20 s intro, points of 25 s + feedback, a chốt of 3 questions, 25 s outro): a stage
+ * needs at least ~125 s, so 10 minutes is 3 stages of 200 s, not 6 of 100 s.
+ *   10 min = 3 × 200 s (15 questions) · 20 min = 6 × 200 s (30) · 30 min = 6 × 300 s (42).
+ * "Kéo dài" still adds 2 stages of the same length.
+ */
+export const MATCH_MINUTES = [10, 20, 30] as const;
+export type MatchMinutes = (typeof MATCH_MINUTES)[number];
+export const DEFAULT_MATCH_MINUTES: MatchMinutes = 10;
+export const MATCH_LENGTHS: Record<MatchMinutes, { coreStages: number; stageMs: number }> = {
+  10: { coreStages: 3, stageMs: 200_000 },
+  20: { coreStages: 6, stageMs: 200_000 },
+  30: { coreStages: 6, stageMs: 300_000 },
+};
+
+/** The length for a tutor's pick; anything but 10, 20 or 30 (minutes, number) is null. */
+export function matchLength(minutes: unknown): { minutes: MatchMinutes; coreStages: number; stageMs: number } | null {
+  const m = MATCH_MINUTES.find((x) => x === minutes);
+  return m ? { minutes: m, ...MATCH_LENGTHS[m] } : null;
+}
+
+/** Minutes of the core stages of a stored match (10, 20, 30; other values for older matches). */
+export function matchMinutesOf(t: Pick<MatchTime, 'coreStages' | 'stageMs'>): number {
+  return Math.round((t.coreStages * t.stageMs) / 60_000);
+}
+
 /** What the server stores about time. All times are server epoch milliseconds. */
 export interface MatchTime {
   status: MatchStatus;

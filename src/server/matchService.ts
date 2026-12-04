@@ -64,6 +64,8 @@ import {
   type SurvivalPublic,
   type SurvivalState,
   type SurvivalTeam,
+  DEFAULT_MATCH_MINUTES,
+  matchLength,
 } from '../engine';
 import type { LoadedBattle } from './battles';
 import { matchPublicKey, type Broadcaster, type MatchPublicKey } from './matchBroadcast';
@@ -567,8 +569,13 @@ export function createMatchService(deps: MatchDeps) {
   }
 
   return {
-    /** Tutor opens a live class match for one of their battles (idempotent while one is open). */
-    async create(tutorId: string, battleId: string, opts: { stageMs?: number } = {}) {
+    /**
+     * Tutor opens a live class match for one of their battles (idempotent while one is open).
+     * `minutes`: 10, 20 or 30 only (default 10, owner 04/12/2026); anything else is refused.
+     */
+    async create(tutorId: string, battleId: string, opts: { minutes?: unknown } = {}) {
+      const length = matchLength(opts.minutes === undefined ? DEFAULT_MATCH_MINUTES : opts.minutes);
+      if (!length) throw new MatchError(400, 'Độ dài trận chỉ được là 10, 20 hoặc 30 phút.');
       const battle = await deps.loadBattle(battleId);
       if (!battle || !battle.tutorId || battle.tutorId !== tutorId) throw new MatchError(404, 'Không tìm thấy đấu trường của bạn.');
       const at = now();
@@ -576,7 +583,6 @@ export function createMatchService(deps: MatchDeps) {
       if (open) return tutorView(await advance(open, at), at);
       // A switched-off game (config/gameFlags) opens a classic Boss battle room.
       const game = playableMatchGame(resolveGameMode(battle.config));
-      const stageMs = Number.isFinite(opts.stageMs) ? Math.max(10_000, Math.min(1_800_000, Math.round(opts.stageMs!))) : undefined;
       try {
         const m = await store.create({
           battleId: battle.id,
@@ -592,8 +598,8 @@ export function createMatchService(deps: MatchDeps) {
           pausedMs: 0,
           endedAt: null,
           endsAt: null,
-          stageMs: stageMs ?? 300_000,
-          coreStages: 6,
+          stageMs: length.stageMs,
+          coreStages: length.coreStages,
           extraStages: 2,
           extended: false,
           seedKey: `${battle.id}#${randomUUID().slice(0, 8)}`,
