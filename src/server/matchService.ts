@@ -66,6 +66,11 @@ import {
   type SurvivalTeam,
   DEFAULT_MATCH_MINUTES,
   matchLength,
+  pickTeamWinner,
+  classQuestionTotal,
+  cleanName,
+  nameProblem,
+  matchMinutesOf,
 } from '../engine';
 import type { LoadedBattle } from './battles';
 import { matchPublicKey, type Broadcaster, type MatchPublicKey } from './matchBroadcast';
@@ -318,22 +323,27 @@ export function createMatchService(deps: MatchDeps) {
 
   function classResult(players: PlayerRow[]): ClassResult {
     const teams: Record<string, number> = {};
-    const size: Record<string, number> = {};
+    const correct: Record<string, number> = {};
+    const members: Record<string, number> = {};
     for (const p of players) {
       if (!p.team) continue;
       teams[p.team] = (teams[p.team] ?? 0) + p.stars;
-      size[p.team] = (size[p.team] ?? 0) + 1;
+      correct[p.team] = (correct[p.team] ?? 0) + p.correct;
+      members[p.team] = (members[p.team] ?? 0) + 1;
     }
     const names = Object.keys(teams);
     let winner: ClassResult['winner'] = null;
     if (names.length === 2) {
-      // Mean stars per member, so a team that is one student bigger has no advantage.
-      const [a, b] = names.map((n) => teams[n] / size[n]);
-      winner = Math.abs(a - b) < 1e-9 ? 'draw' : a > b ? names[0] : names[1];
+      // Owner, 04/12/2026: mean right answers per member, then mean stars, else a draw — the same
+      // rule as the tutor's screen and the Chia sẻ board (pickTeamWinner).
+      const tally = (n: string) => ({ team: n, members: members[n], correct: correct[n], stars: teams[n] });
+      winner = pickTeamWinner(tally(names[0]), tally(names[1]));
     }
     return {
       kind: 'class',
       teams,
+      correct,
+      members,
       winner,
       totalStars: players.reduce((s, p) => s + p.stars, 0),
       top: [...players].sort((a, b) => b.stars - a.stars || b.correct - a.correct).slice(0, 5).map((p) => ({ id: p.id, nickname: p.nickname, stars: p.stars })),
@@ -533,11 +543,28 @@ export function createMatchService(deps: MatchDeps) {
     return m;
   }
 
+  // Questions in the battle, per battle (a published battle's questions do not change).
+  const battleSize = new Map<string, number>();
+  async function questionsIn(battleId: string): Promise<number> {
+    const hit = battleSize.get(battleId);
+    if (hit !== undefined) return hit;
+    const b = await deps.loadBattle(battleId).catch(() => null);
+    const n = b?.questions?.length ?? 20;
+    if (b) {
+      if (battleSize.size > 500) battleSize.delete(battleSize.keys().next().value!);
+      battleSize.set(battleId, n);
+    }
+    return n;
+  }
+
   async function tutorView(m: MatchRow, at: number) {
     const players = await store.players(m.id);
     const refused = isSurvivalState(m.state) ? m.state.rejected : {};
     const list: TutorPlayer[] = players.map((p) => ({ ...rosterEntry(p, at), stars: p.stars, correct: p.correct, answered: p.answered, skill: p.skill, lastSeenAt: p.lastSeenAt, refused: refused[p.id] ?? 0 }));
-    return { view: viewOf(m, players, at), players: list, clock: matchClockAt(timeOf(m), at) };
+    // Every student of the match has the same schedule, so the same total: the river's finish.
+    const time = timeOf(m);
+    const questionTotal = classQuestionTotal({ time, plan: schedulePlanFor(time, m.seedKey, await questionsIn(m.battleId)), studentId: '', level: 0 });
+    return { view: viewOf(m, players, at), players: list, clock: matchClockAt(time, at), questionTotal };
   }
 
   async function startMatch(m: MatchRow, at: number): Promise<MatchRow> {
@@ -661,6 +688,19 @@ export function createMatchService(deps: MatchDeps) {
     // ------------------------------------------------------------------------------ student side
 
     /**
+     * Before joining (no session yet): is a class match of this battle open? Only that, its status
+     * and length — no names, no scores. The student page then says "vào phòng chờ" or "luyện tập".
+     */
+    async openFor(battleId: unknown): Promise<{ open: boolean; status?: MatchRow['status']; minutes?: number }> {
+      if (typeof battleId !== 'string' || !battleId || battleId.length > 64) return { open: false };
+      const m0 = await store.forBattle(battleId);
+      if (!m0) return { open: false };
+      const m = await advance(m0, now());
+      if (m.status === 'ended') return { open: false };
+      return { open: true, status: m.status, minutes: matchMinutesOf(timeOf(m)) };
+    },
+
+    /**
      * C2.1: a look is a template (journey character, or baby dinosaur in Dino Journey) + one of the
      * 12 colours, unique in the match; a taken one is refused with a free suggestion. `name`
      * replaces the display name.
@@ -683,7 +723,10 @@ export function createMatchService(deps: MatchDeps) {
         species = t.id;
         color = c.hex;
       }
-      const name = typeof opts.name === 'string' && opts.name.trim() ? opts.name.trim().replace(/\s+/g, ' ').slice(0, 24) : null;
+      const name = cleanName(opts.name) || null;
+      // Names show on the tutor's projector: a short list of rude words is refused (owner, 04/12).
+      const shown = name ?? sess.nickname;
+      if (nameProblem(shown)) throw new MatchError(400, nameProblem(shown)!);
       const players = await store.players(m.id);
       const existing = players.find((p) => p.studentKey === sess.studentKey);
       const active = players.filter((p) => p.leftAt == null && p.studentKey !== sess.studentKey);

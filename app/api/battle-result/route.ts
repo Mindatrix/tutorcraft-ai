@@ -1,5 +1,5 @@
 import { NextResponse, after } from 'next/server';
-import { teamRace, weakTopics, type TopicStat } from '../../../src/engine';
+import { classTeamRace, teamRace, weakTopics, type TeamRace, type TopicStat } from '../../../src/engine';
 import { clientKey, rateLimitShared } from '../../../src/server/rateLimit';
 import { requireTutor } from '../../../src/server/auth';
 import { serverSupabase } from '../../../src/server/supabase-server';
@@ -60,7 +60,19 @@ export async function GET(req: Request) {
   // Team vs team (Boat Race): split by join order, oldest first.
   const joined = [...data].sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   const isRace = (await loadBattleCached(battleId).catch(() => null))?.config.scenario === 'boat_race';
-  const teams = isRace && data.length >= 2 ? teamRace(joined.map((r) => ({ nickname: r.nickname, avatar: r.avatar, correct: r.correct ?? 0, gems: r.gems ?? 0, team: r.team }))) : null;
+  // A battle played as a class match: the board is that match's two teams (the latest one that
+  // ended), decided like the server's own result — mean right answers, then mean stars, else a draw.
+  let teams: TeamRace | null = null;
+  if (isRace) {
+    const { data: m } = await db.from('matches').select('id').eq('battle_id', battleId).eq('status', 'ended').order('ended_at', { ascending: false }).limit(1);
+    const matchId = m?.[0]?.id as string | undefined;
+    if (matchId) {
+      const { data: players } = await db.from('match_players').select('nickname, avatar, team, correct, stars').eq('match_id', matchId);
+      const rows = (players ?? []).map((p) => ({ nickname: String(p.nickname), avatar: String(p.avatar), team: (p.team as string | null) ?? null, correct: Number(p.correct) || 0, stars: Number(p.stars) || 0 }));
+      if (rows.some((r) => r.team === 'A') && rows.some((r) => r.team === 'B')) teams = classTeamRace(rows);
+    }
+    if (!teams && data.length >= 2) teams = { ...teamRace(joined.map((r) => ({ nickname: r.nickname, avatar: r.avatar, correct: r.correct ?? 0, gems: r.gems ?? 0, team: r.team }))), source: 'results' };
+  }
 
   // Weak-topic diagnostics are for the tutor who owns this battle; students only get the board.
   let isOwner = false;

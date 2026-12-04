@@ -30,6 +30,8 @@ interface TutorPlayer extends MatchPlayerView {
 interface TutorData {
   view: MatchView;
   players: TutorPlayer[];
+  /** Questions every student of this match is served (with "Thêm giờ"): the river's finish. */
+  questionTotal?: number;
 }
 interface BattleInfo {
   id: string;
@@ -201,6 +203,7 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
   const present = players.filter((p) => !p.left);
   const online = present.filter((p) => p.online).length;
   const finishFor = (v: MatchView) => {
+    if (data?.questionTotal) return data.questionTotal;
     const m = matchMinutesOf(v.time);
     return MATCH_MINUTES.includes(m as MatchMinutes) ? questionsFor(m as MatchMinutes, battle.totalQuestions, v.time.extended).low : v.time.coreStages * 5;
   };
@@ -325,9 +328,13 @@ function OpenPanel({ battle, gameName, minutes, setMinutes, busy, onOpen, ended,
 function EndedSummary({ view, players }: { view: MatchView; players: TutorPlayer[] }) {
   const top = [...players].sort((a, b) => b.correct - a.correct || b.answered - a.answered).slice(0, 5);
   const legs = view.play?.mode === 'teams' ? teamLegs({ roster: view.roster, correct: view.scores.correct }) : null;
+  // The server's verdict (mean right answers, then mean stars, else a draw).
+  const result = view.result?.kind === 'class' ? view.result : null;
+  const winner = result?.winner === 'A' || result?.winner === 'B' ? `${TEAM_NAMES[result.winner]} thắng` : result?.winner === 'draw' ? 'Hai đội hoà' : null;
   return (
     <section aria-label="Trận vừa xong" data-ended className="border-l-4 border-slate-500 bg-white/[0.04] p-5 space-y-3">
       <h2 className="font-bold text-white">Trận vừa xong · {players.length} em tham gia</h2>
+      {legs && winner && <p data-winner className="text-lg font-black text-amber-300">{winner}</p>}
       {legs && (
         <p className="text-sm text-slate-300">
           {TEAM_NAMES.A}: trung bình {legText(legs.A.legs)} câu đúng mỗi người · {TEAM_NAMES.B}: {legText(legs.B.legs)}

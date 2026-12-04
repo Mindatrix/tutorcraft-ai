@@ -159,7 +159,12 @@ export default function ShareStep({ battle, onNew }: { battle: PublishedBattle; 
           </div>
         ))}
         {diag?.teams && (
-          <div className="grid grid-cols-2 gap-2 pt-2">
+          <p className="text-xs text-slate-400 pt-2" data-team-board={diag.teams.source ?? 'results'}>
+            {diag.teams.source === 'match' ? 'Trận lớp gần nhất' : 'Các lượt đã nộp'} · {diag.teams.winner === 'draw' ? 'Hoà' : `${diag.teams.teams.find((t) => t.team === diag.teams!.winner)?.name} thắng`} · tính theo trung bình câu đúng mỗi người{diag.teams.source === 'match' ? ', bằng nhau thì xét trung bình sao' : ''}
+          </p>
+        )}
+        {diag?.teams && (
+          <div className="grid grid-cols-2 gap-2">
             {diag.teams.teams.map((t) => (
               <div key={t.team} className={`rounded-xl border p-3 ${t.team === 'A' ? 'border-sky-500/40' : 'border-orange-500/40'} ${diag.teams!.winner === t.team ? 'bg-emerald-500/10' : ''}`}>
                 <div className="text-sm font-bold">{diag.teams!.winner === t.team ? '🏆 ' : ''}{t.name}</div>

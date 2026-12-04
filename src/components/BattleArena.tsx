@@ -15,6 +15,9 @@ import {
   botStepTimes,
   computeScaling,
   isDemoBattleId,
+  matchMinutesOf,
+  nameProblem,
+  type MatchView,
   raceSeed,
   rollGacha,
   themeForQuestion,
@@ -47,6 +50,8 @@ import RaceTrack from './RaceTrack';
 import Scenery from './scenery/Scenery';
 import ModeStage from './modes/ModeStage';
 import { useMatchLive } from '../client/useMatchLive';
+import { joinClass, switchStudent, useClassOpen } from '../client/classJoin';
+import ClassLobby, { ClassStatusBar } from './classroom/ClassLobby';
 import { useCastFlow } from '../client/useCastFlow';
 import { readTier } from './modes/gfxTier';
 import SubtitleBar from './modes/SubtitleBar';
@@ -194,6 +199,14 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const [anonymous, setAnonymous] = useState(autostart ? false : (prefs.profile?.anonymous ?? false));
   const [online, setOnline] = useState(prefs.online);
   const [sid] = useState(() => studentKey());
+  // Class match (owner, 04/12/2026, step 2): is one open for this battle? Then "Vào phòng chờ"
+  // joins it; else the student practises alone (with the bot in Đua thuyền).
+  const classInfo = useClassOpen(battle.id, phase === 'lobby' && !autostart && !isDemoBattleId(battle.id));
+  const classOpen = !!classInfo?.open && classInfo.status !== 'ended';
+  const [classNote, setClassNote] = useState<string | null>(null);
+  const [joined, setJoined] = useState<{ view: MatchView | null; meId: string | null } | null>(null);
+  const [switching, setSwitching] = useState(false);
+  const nameHint = classOpen ? nameProblem(nickname) : null;
 
   const focused = useWindowFocused();
   const flashGuard = useCallback(() => {
@@ -208,7 +221,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // Story stage from question progress (the server match clock takes over in phase B).
   const stage = stageForProgress(question?.index ?? display?.idx ?? 0, view?.totalQuestions ?? battle.totalQuestions);
   const subtitleLines = battle.subtitles?.[stage] ?? [];
-  const playerName = anonymous ? 'Anonymous' : nickname || 'Hero';
+  // A class match shows every name to the tutor: no anonymous seat there.
+  const playerName = anonymous && !classOpen ? 'Anonymous' : nickname || 'Hero';
   const timeLeft = Math.max(0, Math.ceil((deadline - clock) / 1000));
   const freezeLeft = Math.max(0, Math.ceil((frozenUntil - clock) / 1000));
 
@@ -425,13 +439,35 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   }, [display?.event]);
 
   const start = async () => {
+    const toClass = classOpen && !autostart;
+    if (toClass && nameHint) {
+      setNetError(nameHint);
+      return;
+    }
     initSfx(muted);
     initAudio();
     save('tc:profile', { nickname, avatar, anonymous });
     setStarting(true);
     setNetError(null);
+    setClassNote(null);
     try {
       const res = await sessionApi.start({ battleId: battle.id, variant, nickname: playerName, avatar, studentKey: sid, castFlow: stepGame });
+      let first = res.view;
+      if (toClass) {
+        const j = await joinClass(res.token, playerName);
+        if (j.ok) {
+          setJoined({ view: j.view, meId: j.meId });
+          // Now linked to the match: the server serves the class schedule (no question before the start).
+          first = (await sessionApi.current(res.token)).view;
+        } else if (j.status === 404 || j.status === 409) {
+          // Closed, ended or full meanwhile: play on alone, and say so.
+          setClassNote(`${j.message} Em đang chơi luyện tập${isRace ? ' với bot' : ''}, điểm không tính vào trận lớp.`);
+        } else {
+          // A refused name, or no network: stay here (the unused session just expires).
+          setNetError(j.message);
+          return;
+        }
+      }
       save(tokenKey, res.token);
       setToken(res.token);
       setFinal(null);
@@ -441,7 +477,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       setBeats([]);
       setReviewMarks([]);
       setReviewLog({});
-      applyView(res.view);
+      applyView(first);
       setPhase('playing');
     } catch (e) {
       setNetError((e as Error).message);
@@ -513,12 +549,28 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const classSession = view?.slot !== undefined;
   // River Survival class match: the signed match channel (players, nets, windows, events, actions).
   const survivalLive = useMatchLive(token, world === 'river_survival' && classSession);
-  // Đua thuyền class match: the class room's scores (at most every ~2 s) move the team boats.
-  const kayakLive = useMatchLive(token, kayakGame && classSession);
-  const roomView = kayakLive?.snap?.view ?? null;
+  // Every other class game (step 2): the class room — waiting room, start, pause, end; in Đua
+  // thuyền its scores (at most every ~2 s) also move the team boats.
+  const classLive = useMatchLive(token, classSession && world !== 'river_survival');
+  const roomView = classLive?.snap?.view ?? joined?.view ?? null;
+  const roomStatus = roomView?.status ?? null;
+  const roomMeId = classLive?.snap?.me?.id ?? joined?.meId ?? null;
+  const roomOffline = classLive?.snap?.link === 'offline';
+  // The room changed (started, paused, resumed, "Thêm giờ"): fetch this student's question again.
+  const roomKey = roomView ? `${roomView.status}:${roomView.time.startedAt ?? ''}:${roomView.time.extended}` : '';
+  useEffect(() => {
+    if (!token || !roomKey || phase !== 'playing' || !classSession) return;
+    sessionApi.current(token).then((r) => applyView(r.view), () => undefined);
+  }, [token, roomKey, phase, classSession, applyView]);
+  // The tutor ended the match (or its time ran out): this student's game ends with it.
+  useEffect(() => {
+    if (!token || phase !== 'playing' || !classSession || !(roomStatus === 'ended' || view?.state.phase === 'result')) return;
+    const t = setTimeout(() => void finish(token), 0);
+    return () => clearTimeout(t);
+  }, [token, phase, classSession, roomStatus, view?.state.phase, finish]);
   // Between two points of the class schedule the server serves no question: ask again when the next
-  // point opens (and every few seconds while the match is paused). Đua thuyền only for now.
-  const nextPointAt = kayakGame && classSession && phase === 'playing' && view && !view.question && !feedback && !halted ? (view.slot?.opensAt ?? 0) : null;
+  // point opens (and every few seconds while the match is paused or waits for the start).
+  const nextPointAt = classSession && world !== 'river_survival' && phase === 'playing' && view && !view.question && !view.cast?.awaitingCast && !feedback && !halted ? (view.slot?.opensAt ?? 0) : null;
   useEffect(() => {
     if (nextPointAt === null || !token) return;
     const wait = nextPointAt > 0 ? Math.max(1500, nextPointAt - Date.now() + 200) : 5000;
@@ -581,6 +633,30 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         </>
       )}
       {phase !== 'lobby' && <Watermark tutorName={battle.tutorName} classCode={battle.classCode} studentId={sid.slice(0, 8)} dark={gamified} />}
+      {/* Class match: the waiting room until the tutor starts, then a banner while paused / offline */}
+      {phase === 'playing' && classSession && world !== 'river_survival' && roomStatus === 'lobby' && (
+        <ClassLobby
+          title={battle.topic}
+          name={playerName}
+          avatar={avatar}
+          roster={roomView?.roster ?? []}
+          meId={roomMeId}
+          minutes={roomView ? matchMinutesOf(roomView.time) : (classInfo?.minutes ?? null)}
+          offline={roomOffline}
+          switching={switching}
+          onSwitch={() => {
+            setSwitching(true);
+            void switchStudent(token);
+          }}
+        />
+      )}
+      {phase === 'playing' && classSession && world !== 'river_survival' && roomStatus !== 'lobby' && <ClassStatusBar paused={roomStatus === 'paused'} offline={roomOffline} />}
+      {classNote && phase === 'playing' && (
+        <p role="status" className="fixed inset-x-0 top-0 z-[75] mx-auto max-w-md border-l-4 border-sky-400 bg-slate-900 px-4 py-2.5 text-sm font-bold text-sky-100 shadow-[4px_4px_0_rgb(0_0_0/.4)]">
+          {classNote}{' '}
+          <button type="button" onClick={() => setClassNote(null)} className="underline">Đã hiểu</button>
+        </p>
+      )}
       {guardToast && (
         <div role="status" className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold flex items-center gap-2 shadow-xl">
           <Lock className="w-4 h-4" /> Nội dung đề thi được bảo vệ bản quyền
@@ -658,13 +734,32 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               </p>
             </div>
 
+            {classInfo && (
+              <p data-class-open={classOpen ? classInfo.status : 'none'} className={`border-l-4 px-4 py-3 text-sm ${classOpen ? 'border-emerald-400 bg-emerald-400/10 font-bold' : `border-slate-500 ${muted2}`}`}>
+                {!classOpen
+                  ? `Chưa có trận lớp đang mở: em chơi luyện tập${isRace ? ' với bot' : ''}.`
+                  : classInfo.status === 'lobby'
+                    ? `Lớp đang mở trận chung${classInfo.minutes ? ` ${classInfo.minutes} phút` : ''}. Vào phòng chờ rồi đợi gia sư bắt đầu.`
+                    : 'Trận lớp đang diễn ra. Em vào muộn vẫn được chơi tiếp cùng lớp.'}
+              </p>
+            )}
+
             <div className="space-y-2">
-              <label className="text-sm font-semibold" htmlFor="nick">Nickname</label>
-              <input id="nick" value={nickname} onChange={(e) => setNickname(e.target.value.slice(0, 24))} disabled={anonymous} className={`w-full rounded-xl px-4 py-3 border focus:outline-none focus:border-blue-500 ${gamified ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-300'} disabled:opacity-50`} />
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-                Hide my name on the leaderboard
-              </label>
+              <label className="text-sm font-semibold" htmlFor="nick">{classOpen ? 'Tên của em' : 'Nickname'}</label>
+              <input id="nick" value={nickname} onChange={(e) => { setNickname(e.target.value.slice(0, 24)); setNetError(null); }} disabled={anonymous && !classOpen} aria-describedby="nick-hint" aria-invalid={!!nameHint && nickname.trim() !== ''} autoComplete="off" className={`w-full rounded-xl px-4 py-3 border focus:outline-none focus:border-blue-500 ${gamified ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-300'} disabled:opacity-50`} />
+              <p id="nick-hint" className={`text-xs ${muted2}`}>Chỉ dùng tên gọi, không ghi họ tên đầy đủ.</p>
+              {classOpen ? (
+                prefs.profile && (
+                  <button type="button" onClick={() => { setSwitching(true); void switchStudent(null); }} disabled={switching} className={`min-h-11 text-sm underline ${muted2}`}>
+                    Không phải {prefs.profile.nickname}? Đổi người
+                  </button>
+                )
+              ) : (
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
+                  Hide my name on the leaderboard
+                </label>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -679,7 +774,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             </div>
 
             <button onClick={start} disabled={starting} className="tc-sticker w-full !py-4 !text-lg disabled:opacity-60 disabled:pointer-events-none">
-              {starting && <Loader2 className="w-5 h-5 animate-spin" />} {gamified ? '⚔️ Enter Battle' : 'Start Test'}
+              {starting && <Loader2 className="w-5 h-5 animate-spin" />} {classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : gamified ? '⚔️ Enter Battle' : 'Start Test'}
             </button>
             {netError && <p role="alert" className="text-sm text-rose-400">{netError}</p>}
           </div>
@@ -1068,7 +1163,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                     </div>
                   ))}
                 </div>
-                <p className="text-[11px] text-slate-500 text-center">Chia đội đều theo thứ tự vào phòng; điểm đội = số chặng đúng trung bình mỗi người.</p>
+                <p className="text-[11px] text-slate-500 text-center">
+                  {board.teams.source === 'match'
+                    ? 'Trận lớp gần nhất: đội có trung bình câu đúng mỗi người cao hơn thắng; bằng nhau thì xét trung bình sao.'
+                    : 'Chia đội đều theo thứ tự vào phòng; điểm đội = số chặng đúng trung bình mỗi người.'}
+                </p>
               </div>
             )}
             {board && board.leaderboard.length > 0 && (

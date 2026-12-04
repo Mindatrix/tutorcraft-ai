@@ -22,11 +22,15 @@ export interface TeamStanding {
   /** Mean correct per member — the team's race distance. */
   distance: number;
   meanGems: number;
+  /** Class match boards only: mean stars per member (the tie-break). */
+  meanStars?: number;
 }
 
 export interface TeamRace {
   teams: [TeamStanding, TeamStanding];
   winner: TeamId | 'draw';
+  /** 'match': the latest class match (match_players, pickTeamWinner); else the saved results. */
+  source?: 'match' | 'results';
 }
 
 export function teamForIndex(i: number): TeamId {
@@ -55,6 +59,41 @@ export function teamRace(rows: TeamRow[]): TeamRace {
   else if (Math.abs(a.meanGems - b.meanGems) > 1e-9) winner = a.meanGems > b.meanGems ? 'A' : 'B'; // speed bonus breaks ties
   else winner = 'draw';
   return { teams: [a, b], winner };
+}
+
+/**
+ * The winner of a class match between two teams (owner, 04/12/2026), the one rule for the server,
+ * the tutor's screen and the Chia sẻ board: the higher MEAN right answers per member wins; equal
+ * means → the higher mean stars per member; still equal → a draw. A team without members has 0.
+ */
+export interface TeamTally {
+  team: string;
+  members: number;
+  correct: number;
+  stars: number;
+}
+export function pickTeamWinner(a: TeamTally, b: TeamTally): string | 'draw' {
+  const mean = (t: TeamTally, k: 'correct' | 'stars') => (t.members > 0 ? t[k] / t.members : 0);
+  for (const k of ['correct', 'stars'] as const) {
+    const d = mean(a, k) - mean(b, k);
+    if (Math.abs(d) > 1e-9) return d > 0 ? a.team : b.team;
+  }
+  return 'draw';
+}
+
+/** A class match's two teams for the Chia sẻ board, decided like the server's result (pickTeamWinner). */
+export function classTeamRace(players: { nickname: string; avatar: string; team: string | null; correct: number; stars: number }[]): TeamRace {
+  const build = (team: TeamId): TeamStanding => {
+    const members = players.filter((p) => p.team === team).map((p) => ({ nickname: p.nickname, avatar: p.avatar, correct: p.correct, gems: 0, team }));
+    const n = members.length;
+    const totalCorrect = members.reduce((s, m) => s + m.correct, 0);
+    const stars = players.filter((p) => p.team === team).reduce((s, p) => s + p.stars, 0);
+    return { team, name: TEAM_NAMES[team], members, totalCorrect, distance: n ? totalCorrect / n : 0, meanGems: 0, meanStars: n ? stars / n : 0 };
+  };
+  const a = build('A');
+  const b = build('B');
+  const tally = (t: TeamStanding) => ({ team: t.team, members: t.members.length, correct: t.totalCorrect, stars: (t.meanStars ?? 0) * t.members.length });
+  return { teams: [a, b], winner: pickTeamWinner(tally(a), tally(b)) as TeamId | 'draw', source: 'match' };
 }
 
 // ---------------------------------------------------------------------------------------------

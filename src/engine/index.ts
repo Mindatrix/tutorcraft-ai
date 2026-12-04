@@ -54,3 +54,4 @@ export * from './pronunciation';
 export * from './speechGameEffects';
 export * from './campQuest';
 export * from './questStateMachine';
+export * from './names';

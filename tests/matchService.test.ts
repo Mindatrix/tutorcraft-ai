@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME_MODES, GameMode, SURVIVAL, matchClockAt, planRun, teamSkillGap, type MatchMessage, type SurvivalState } from '../src/engine';
+import { GAME_MODES, GameMode, SURVIVAL, classQuestionTotal, classTeamRace, matchClockAt, pickTeamWinner, planRun, schedulePlanFor, teamSkillGap, type MatchMessage, type SurvivalState } from '../src/engine';
 import { MemoryBroadcaster, matchPublicKey, signMatchMessage, verifyMatchMessage } from '../src/server/matchBroadcast';
 import { MemoryMatchStore, timeOf } from '../src/server/matchStore';
 import { createMatchService, MatchError, type StudentSession } from '../src/server/matchService';
@@ -13,12 +13,12 @@ import { GAME_FLAGS } from '../src/config/gameFlags';
 Object.assign(GAME_FLAGS, { dino_journey: true, multiverse_portal: true, river_survival: true, summer_camp: true });
 
 
-function setup(game: GameMode, scenarioKey = 'surv-01') {
+function setup(game: GameMode, scenarioKey = 'surv-01', questionCount?: number) {
   let clock = 10_000_000;
   const store = new MemoryMatchStore();
   const radio = new MemoryBroadcaster();
   const sessions = new Map<string, StudentSession>();
-  const battle = { id: 'b1', code: 'ABC123', tutorId: 't1', config: { scenario: GAME_MODES[game].scenarios[0], gameMode: game, scenarioKey, level: 3, classCode: 'LOP5A' } } as unknown as LoadedBattle;
+  const battle = { id: 'b1', code: 'ABC123', tutorId: 't1', config: { scenario: GAME_MODES[game].scenarios[0], gameMode: game, scenarioKey, level: 3, classCode: 'LOP5A' }, ...(questionCount ? { questions: Array.from({ length: questionCount }, (_, i) => ({ id: i + 1 })) } : {}) } as unknown as LoadedBattle;
   const svc = createMatchService({
     store,
     broadcaster: radio,
@@ -62,6 +62,79 @@ test('match length: the tutor picks 10, 20 or 30 minutes (default 10); anything 
   for (const bad of [5, 15, 45, 0, '10', null, 10.5]) {
     await assert.rejects(svc.create('t1', 'b1', { minutes: bad }), (e: MatchError) => e.status === 400 && /10, 20 hoặc 30/.test(e.message), `${String(bad)}`);
   }
+});
+
+test('team winner (owner 04/12): mean right answers per member, then mean stars, else a draw', async () => {
+  const unit = (a: [number, number, number], b: [number, number, number]) =>
+    pickTeamWinner({ team: 'A', members: a[0], correct: a[1], stars: a[2] }, { team: 'B', members: b[0], correct: b[1], stars: b[2] });
+  assert.equal(unit([3, 6, 6], [2, 3, 9]), 'A', '2 per member beats 1.5, whatever the stars');
+  assert.equal(unit([3, 6, 6], [2, 4, 9]), 'B', '2 = 2: the stars decide (2 vs 4.5)');
+  assert.equal(unit([2, 4, 8], [4, 8, 16]), 'draw', 'same means: a draw, whatever the sizes');
+  assert.equal(unit([0, 0, 0], [1, 0, 0]), 'draw');
+  assert.equal(unit([0, 0, 0], [1, 1, 1]), 'B', 'an empty team counts 0');
+
+  // Through the service: 2 + 2 kayak students; the server's result follows the same rule.
+  async function play(scores: Record<'A' | 'B', [number, number][]>) {
+    const { svc, store, student } = setup(GameMode.KAYAK_RUSH_3D, 'boat_race');
+    const { view } = await svc.create('t1', 'b1', { minutes: 10 });
+    const toks = [1, 2, 3, 4].map((i) => student(i));
+    for (const t of toks) await svc.join(t);
+    await svc.control('t1', view.id, 'start');
+    const byTeam: Record<string, number[]> = { A: [], B: [] };
+    for (const [i, t] of toks.entries()) byTeam[(await svc.state(t)).me.team!].push(i + 1);
+    for (const team of ['A', 'B'] as const) {
+      for (const [k, [right, stars]] of scores[team].entries()) {
+        const sid = `sess-${byTeam[team][k]}-dev${byTeam[team][k]}`;
+        for (let r = 0; r < right; r++) await svc.onAnswer(sid, { correct: true, stars: r === 0 ? stars : 0 });
+      }
+    }
+    const ended = await svc.control('t1', view.id, 'end');
+    // The Chia sẻ board decides the same way from the same rows.
+    const board = classTeamRace((await store.players(view.id)).map((p) => ({ nickname: p.nickname, avatar: p.avatar, team: p.team, correct: p.correct, stars: p.stars })));
+    assert.equal(board.winner, (ended.view.result as { winner: string }).winner, 'board = server');
+    return ended.view.result as { winner: string; correct: Record<string, number>; members: Record<string, number>; teams: Record<string, number> };
+  }
+  const r1 = await play({ A: [[3, 1], [1, 1]], B: [[2, 3], [1, 3]] });
+  assert.equal(r1.winner, 'A', 'A 2 right per member vs B 1.5');
+  assert.deepEqual(r1.correct, { A: 4, B: 3 });
+  assert.deepEqual(r1.members, { A: 2, B: 2 });
+  const r2 = await play({ A: [[2, 1], [2, 1]], B: [[3, 3], [1, 3]] });
+  assert.equal(r2.winner, 'B', 'same right answers, B more stars');
+  const r3 = await play({ A: [[2, 2], [0, 0]], B: [[1, 1], [1, 1]] });
+  assert.equal(r3.winner, 'draw');
+});
+
+test('the tutor sees the match\'s question total: the same one every student is served (the finish)', async () => {
+  for (const [minutes, n] of [[10, 8], [20, 20], [30, 25], [30, 80]] as const) {
+    const { svc, store, student } = setup(GameMode.KAYAK_RUSH_3D, 'boat_race', n);
+    const { view } = await svc.create('t1', 'b1', { minutes });
+    await svc.join(student(1));
+    const row = (await store.get(view.id))!;
+    const tv = (await svc.tutorMatch('t1', { matchId: view.id }))!;
+    const want = classQuestionTotal({ time: timeOf(row), plan: schedulePlanFor(timeOf(row), row.seedKey, n), studentId: 'x', level: 3 });
+    assert.equal(tv.questionTotal, want, `${minutes} min, ${n} questions`);
+    await svc.control('t1', view.id, 'start');
+    await svc.control('t1', view.id, 'extend');
+    const ext = (await svc.tutorMatch('t1', { matchId: view.id }))!;
+    assert.ok(ext.questionTotal > want, '"Thêm giờ" moves the finish');
+  }
+});
+
+test('students: is a class match open (no names, no scores); rude names are refused at the door', async () => {
+  const { svc, student, sessions, tick } = setup(GameMode.KAYAK_RUSH_3D, 'boat_race');
+  assert.deepEqual(await svc.openFor('b1'), { open: false }, 'nothing opened yet');
+  assert.deepEqual(await svc.openFor('other'), { open: false });
+  const { view } = await svc.create('t1', 'b1', { minutes: 20 });
+  assert.deepEqual(await svc.openFor('b1'), { open: true, status: 'lobby', minutes: 20 });
+  const tok = student(1);
+  await assert.rejects(svc.join(tok, { name: 'Địt' }), (e: MatchError) => e.status === 400 && /chưa phù hợp/.test(e.message));
+  await svc.join(tok, { name: 'An' });
+  sessions.set('tok-rude', { id: 'sess-rude', battleId: 'b1', studentKey: 'rude', nickname: 'vcl', avatar: '🐣' });
+  await assert.rejects(svc.join('tok-rude'), /chưa phù hợp/, 'the session nickname is checked too when no name is sent');
+  await svc.control('t1', view.id, 'start');
+  assert.deepEqual(await svc.openFor('b1'), { open: true, status: 'running', minutes: 20 });
+  tick(20 * 60_000 + 1000);
+  assert.deepEqual(await svc.openFor('b1'), { open: false }, 'time up: over, not open');
 });
 
 test('B2 49 students: Survival teams 29/20 balanced, same run plan on every device, signed broadcasts', async () => {

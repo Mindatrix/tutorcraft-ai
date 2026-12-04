@@ -313,7 +313,12 @@ export interface SurvivalPublic {
 
 export interface ClassResult {
   kind: 'class';
+  /** Stars per team (sum). */
   teams: Record<string, number>;
+  /** Right answers per team (sum) and members per team (who left still count): the means decide. */
+  correct?: Record<string, number>;
+  members?: Record<string, number>;
+  /** Mean right answers per member, then mean stars, else 'draw' (teams.ts pickTeamWinner). */
   winner: string | 'draw' | null;
   totalStars: number;
   top: { id: string; nickname: string; stars: number }[];
