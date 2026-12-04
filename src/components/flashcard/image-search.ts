@@ -262,6 +262,9 @@ export function resizeImageFileToDataUrl(
           reject(new Error('Không thể xử lý thu nhỏ ảnh trên trình duyệt này.'));
           return;
         }
+        // Tô nền trắng trước khi xuất JPEG để ảnh PNG trong suốt không bị nền đen
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, targetW, targetH);
         ctx.drawImage(img, 0, 0, targetW, targetH);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
         resolve(dataUrl);

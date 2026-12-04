@@ -111,6 +111,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
   const [expandedCardIds, setExpandedCardIds] = useState<Record<string, boolean>>({});
   const [imagePickerCardId, setImagePickerCardId] = useState<string | null>(null);
   const [viewerRole, setViewerRole] = useState<'tutor' | 'student'>('tutor');
+  const [demoForceImageError, setDemoForceImageError] = useState(false);
   const [sidesSwappedLabel, setSidesSwappedLabel] = useState(false);
   const [showBulkImport, setShowBulkImport] = useState(false);
   const [importNotice, setImportNotice] = useState<string | null>(null);
@@ -545,12 +546,19 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                   ? 'Chia sẻ trong lớp'
                   : 'Công khai'}
             </span>
-            <div className="ml-auto inline-flex items-center gap-1 text-xs">
-              <span className="text-[#6E6E73]">Xem thử vai trò:</span>
+          </div>
+
+          {/* Khu vực Demo riêng — dễ gỡ khi nối database thật */}
+          <div className="mb-4 flex flex-wrap items-center gap-3 border border-dashed border-black/20 bg-white/70 px-3 py-2 text-xs">
+            <span className="font-bold uppercase tracking-wider text-[#6E6E73]">
+              Demo
+            </span>
+            <div className="inline-flex items-center gap-1">
+              <span className="text-[#515154]">Vai trò:</span>
               <button
                 type="button"
                 onClick={() => setViewerRole('tutor')}
-                className={`min-h-[30px] rounded-full px-2.5 font-semibold ${
+                className={`min-h-[28px] rounded-full px-2.5 font-semibold ${
                   viewerRole === 'tutor'
                     ? 'bg-[#1D1D1F] text-white'
                     : 'text-[#515154] hover:text-[#1D1D1F]'
@@ -561,7 +569,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               <button
                 type="button"
                 onClick={() => setViewerRole('student')}
-                className={`min-h-[30px] rounded-full px-2.5 font-semibold ${
+                className={`min-h-[28px] rounded-full px-2.5 font-semibold ${
                   viewerRole === 'student'
                     ? 'bg-[#1D1D1F] text-white'
                     : 'text-[#515154] hover:text-[#1D1D1F]'
@@ -570,6 +578,15 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 Học sinh
               </button>
             </div>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[#515154]">
+              <input
+                type="checkbox"
+                checked={demoForceImageError}
+                onChange={(e) => setDemoForceImageError(e.target.checked)}
+                className="h-3.5 w-3.5 accent-[#0071E3]"
+              />
+              <span>Thử trạng thái lỗi tìm ảnh</span>
+            </label>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
@@ -1041,6 +1058,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                       vietnamese={card.vietnamese}
                       currentImage={card.image ?? null}
                       viewerRole={viewerRole}
+                      demoForceError={demoForceImageError}
                       onSelectImage={(img) => {
                         updateCardImage(card.localId, img);
                         if (img) setImagePickerCardId(null);
