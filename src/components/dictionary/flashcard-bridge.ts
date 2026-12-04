@@ -3,7 +3,7 @@ import {
   type EditableCardInput,
   type FlashcardRepository,
 } from '../flashcard/repository';
-import type { DeckSummary } from '../flashcard/types';
+import type { DeckSummary, WordImage } from '../flashcard/types';
 import { toFlashcardCardInput } from './lookup';
 import type { DictionaryEntry } from './types';
 
@@ -78,8 +78,9 @@ export function saveDictionarySenseToDeck(params: {
   deckId: string;
   entry: DictionaryEntry;
   senseIndex: number;
+  image?: WordImage | null;
 }): SaveToFlashcardResult {
-  const { deckId, entry, senseIndex } = params;
+  const { deckId, entry, senseIndex, image = null } = params;
   const sense = entry.senses[senseIndex] ?? entry.senses[0];
   if (!sense) {
     return {
@@ -127,7 +128,10 @@ export function saveDictionarySenseToDeck(params: {
     }),
   );
 
-  const newCard = toFlashcardCardInput(entry, senseIndex);
+  const newCard: EditableCardInput = {
+    ...toFlashcardCardInput(entry, senseIndex),
+    image: image ? { ...image } : null,
+  };
 
   const saved = repo.saveDeckWithWords({
     deckId: deck.id,

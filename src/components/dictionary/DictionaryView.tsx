@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Search,
   ShieldAlert,
+  SlidersHorizontal,
   Trash2,
   Volume2,
   X,
@@ -27,10 +28,17 @@ import {
 import { listSampleEntries, lookup, suggestWords } from './lookup';
 import SaveToFlashcardPanel from './SaveToFlashcardPanel';
 import {
+  getMissingAccentMessage,
+  getVoicesForAccent,
   isSpeechSupported,
+  loadVoicePreferences,
+  saveVoicePreference,
   speakEnglish,
   stopSpeaking,
+  subscribeVoices,
   type SpeechAccent,
+  type VoiceOption,
+  type VoicePreferences,
 } from './speech';
 import {
   CEFR_LEVELS,
@@ -80,6 +88,11 @@ export default function DictionaryView() {
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
   const [speechAvailable, setSpeechAvailable] = useState(true);
+  const [voicesLoaded, setVoicesLoaded] = useState(false);
+  const [usVoices, setUsVoices] = useState<VoiceOption[]>([]);
+  const [gbVoices, setGbVoices] = useState<VoiceOption[]>([]);
+  const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>({});
+  const [showVoiceSettings, setShowVoiceSettings] = useState(false);
 
   // Save to flashcard panel state (Việc 2)
   const [showSavePanel, setShowSavePanel] = useState(false);
@@ -90,8 +103,31 @@ export default function DictionaryView() {
 
   useEffect(() => {
     setHistory(loadSearchHistory());
-    setSpeechAvailable(isSpeechSupported());
+    const supported = isSpeechSupported();
+    setSpeechAvailable(supported);
+    setVoicePrefs(loadVoicePreferences());
+
+    if (!supported) {
+      setVoicesLoaded(true);
+      return;
+    }
+
+    const unsubscribe = subscribeVoices((rawVoices) => {
+      setUsVoices(getVoicesForAccent('en-US', rawVoices));
+      setGbVoices(getVoicesForAccent('en-GB', rawVoices));
+      if (rawVoices.length > 0) {
+        setVoicesLoaded(true);
+      }
+    });
+
+    // Đảm bảo không treo trạng thái "đang tải giọng" nếu máy không có giọng nào
+    const fallbackTimer = window.setTimeout(() => {
+      setVoicesLoaded(true);
+    }, 1500);
+
     return () => {
+      window.clearTimeout(fallbackTimer);
+      unsubscribe();
       stopSpeaking();
     };
   }, []);
@@ -223,10 +259,35 @@ export default function DictionaryView() {
     }
   };
 
-  const handleSpeak = (
+  const activeUsVoice = useMemo(() => {
+    if (usVoices.length === 0) return null;
+    if (voicePrefs['en-US']) {
+      const saved = usVoices.find((v) => v.id === voicePrefs['en-US']);
+      if (saved) return saved;
+    }
+    return usVoices[0] ?? null;
+  }, [usVoices, voicePrefs]);
+
+  const activeGbVoice = useMemo(() => {
+    if (gbVoices.length === 0) return null;
+    if (voicePrefs['en-GB']) {
+      const saved = gbVoices.find((v) => v.id === voicePrefs['en-GB']);
+      if (saved) return saved;
+    }
+    return gbVoices[0] ?? null;
+  }, [gbVoices, voicePrefs]);
+
+  const handleSelectVoice = (accent: SpeechAccent, voiceId: string) => {
+    const nextPrefs = saveVoicePreference(accent, voiceId);
+    setVoicePrefs(nextPrefs);
+    setSpeechNotice(null);
+  };
+
+  const handleSpeak = async (
     key: string,
     text: string,
     accent: SpeechAccent = 'en-US',
+    overrideVoiceId?: string,
   ) => {
     setSpeechNotice(null);
     if (speakingKey === key) {
@@ -235,8 +296,14 @@ export default function DictionaryView() {
       return;
     }
 
-    const ok = speakEnglish(text, {
+    const chosenId =
+      overrideVoiceId ??
+      (accent === 'en-US' ? activeUsVoice?.id : activeGbVoice?.id) ??
+      voicePrefs[accent];
+
+    const result = await speakEnglish(text, {
       accent,
+      voiceId: chosenId,
       slow: slowMode,
       onStart: () => setSpeakingKey(key),
       onEnd: () => setSpeakingKey((prev) => (prev === key ? null : prev)),
@@ -246,8 +313,11 @@ export default function DictionaryView() {
       },
     });
 
-    if (!ok) {
+    if (!result.ok) {
       setSpeakingKey(null);
+      if (result.message) {
+        setSpeechNotice(result.message);
+      }
     }
   };
 
@@ -695,14 +765,20 @@ export default function DictionaryView() {
                     <button
                       type="button"
                       onClick={() =>
-                        handleSpeak('headword-us', viewState.entry.word, 'en-US')
+                        void handleSpeak(
+                          'headword-us',
+                          viewState.entry.word,
+                          'en-US',
+                        )
                       }
-                      aria-label={`Nghe phát âm giọng Mỹ của từ ${viewState.entry.word}`}
+                      aria-label={`Nghe phát âm giọng Anh–Mỹ của từ ${viewState.entry.word}`}
                       aria-pressed={speakingKey === 'headword-us'}
                       className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
                         speakingKey === 'headword-us'
                           ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                          : 'border-black/15 bg-[#F5F5F7] text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF]'
+                          : voicesLoaded && !activeUsVoice
+                            ? 'border-[#C7C7CC] bg-[#E5E5EA] text-[#6E6E73]'
+                            : 'border-black/15 bg-[#F5F5F7] text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF]'
                       }`}
                     >
                       <Volume2 className="h-4 w-4" aria-hidden="true" />
@@ -716,18 +792,20 @@ export default function DictionaryView() {
                       <button
                         type="button"
                         onClick={() =>
-                          handleSpeak(
+                          void handleSpeak(
                             'headword-uk',
                             viewState.entry.word,
                             'en-GB',
                           )
                         }
-                        aria-label={`Nghe phát âm giọng Anh của từ ${viewState.entry.word}`}
+                        aria-label={`Nghe phát âm giọng Anh–Anh của từ ${viewState.entry.word}`}
                         aria-pressed={speakingKey === 'headword-uk'}
                         className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
                           speakingKey === 'headword-uk'
                             ? 'border-[#168052] bg-[#168052] text-white'
-                            : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#168052] hover:bg-[#EBF7F1]'
+                            : voicesLoaded && !activeGbVoice
+                              ? 'border-[#C7C7CC] bg-[#E5E5EA] text-[#6E6E73]'
+                              : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#168052] hover:bg-[#EBF7F1]'
                         }`}
                       >
                         <Volume2 className="h-4 w-4" aria-hidden="true" />
@@ -753,7 +831,142 @@ export default function DictionaryView() {
                       <Gauge className="h-4 w-4" aria-hidden="true" />
                       <span>{slowMode ? 'Đọc chậm (0.7x)' : 'Tốc độ thường'}</span>
                     </button>
+
+                    {speechAvailable && (
+                      <button
+                        type="button"
+                        onClick={() => setShowVoiceSettings((prev) => !prev)}
+                        aria-expanded={showVoiceSettings}
+                        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                          showVoiceSettings
+                            ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+                            : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
+                        }`}
+                      >
+                        <SlidersHorizontal
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                        <span>Chọn giọng</span>
+                      </button>
+                    )}
                   </div>
+
+                  {/* Active Voice Indicator */}
+                  {speechAvailable && (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6E6E73]">
+                      {!voicesLoaded ? (
+                        <span>Đang tải danh sách giọng đọc của trình duyệt...</span>
+                      ) : (
+                        <>
+                          <span>
+                            Giọng US:{' '}
+                            <strong className="font-semibold text-[#1D1D1F]">
+                              {activeUsVoice
+                                ? `${activeUsVoice.name} (${activeUsVoice.lang})`
+                                : 'Chưa có giọng en-US'}
+                            </strong>
+                          </span>
+                          <span>
+                            Giọng UK:{' '}
+                            <strong className="font-semibold text-[#1D1D1F]">
+                              {activeGbVoice
+                                ? `${activeGbVoice.name} (${activeGbVoice.lang})`
+                                : 'Chưa có giọng en-GB'}
+                            </strong>
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Voice Picker Drawer */}
+                  {speechAvailable && showVoiceSettings && (
+                    <div
+                      aria-label="Cài đặt giọng đọc Anh–Mỹ và Anh–Anh"
+                      className="mt-3 border-y border-black/15 bg-[#F5F5F7] px-4 py-3.5 text-xs"
+                    >
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="dict-voice-us"
+                            className="block font-semibold text-[#1D1D1F]"
+                          >
+                            Giọng Anh–Mỹ (en-US) · {usVoices.length} giọng
+                          </label>
+                          {usVoices.length > 0 ? (
+                            <select
+                              id="dict-voice-us"
+                              value={activeUsVoice?.id ?? ''}
+                              onChange={(e) => {
+                                const nextId = e.target.value;
+                                handleSelectVoice('en-US', nextId);
+                                void handleSpeak(
+                                  'headword-us',
+                                  viewState.entry.word,
+                                  'en-US',
+                                  nextId,
+                                );
+                              }}
+                              className="mt-1.5 min-h-[40px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                            >
+                              {usVoices.map((v) => (
+                                <option key={v.id} value={v.id}>
+                                  {v.name} ({v.lang})
+                                  {v.isNatural ? ' · Tự nhiên' : ''}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <p className="mt-1.5 text-[#854D00]">
+                              {getMissingAccentMessage('en-US')}
+                            </p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="dict-voice-uk"
+                            className="block font-semibold text-[#1D1D1F]"
+                          >
+                            Giọng Anh–Anh (en-GB) · {gbVoices.length} giọng
+                          </label>
+                          {gbVoices.length > 0 ? (
+                            <select
+                              id="dict-voice-uk"
+                              value={activeGbVoice?.id ?? ''}
+                              onChange={(e) => {
+                                const nextId = e.target.value;
+                                handleSelectVoice('en-GB', nextId);
+                                void handleSpeak(
+                                  'headword-uk',
+                                  viewState.entry.word,
+                                  'en-GB',
+                                  nextId,
+                                );
+                              }}
+                              className="mt-1.5 min-h-[40px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                            >
+                              {gbVoices.map((v) => (
+                                <option key={v.id} value={v.id}>
+                                  {v.name} ({v.lang})
+                                  {v.isNatural ? ' · Tự nhiên' : ''}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <p className="mt-1.5 text-[#854D00]">
+                              {getMissingAccentMessage('en-GB')}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <p className="mt-2.5 text-[11px] text-[#6E6E73]">
+                        Lựa chọn giọng đọc được tự động ghi nhớ trên trình duyệt
+                        này.
+                      </p>
+                    </div>
+                  )}
 
                   {!speechAvailable && (
                     <p

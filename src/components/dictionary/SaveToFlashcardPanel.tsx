@@ -8,10 +8,13 @@ import {
   BookmarkCheck,
   BookmarkPlus,
   Check,
+  ImageOff,
+  ImagePlus,
   Layers,
   X,
 } from 'lucide-react';
-import type { DeckSummary } from '../flashcard/types';
+import ImagePickerPanel from '../flashcard/ImagePickerPanel';
+import type { DeckSummary, WordImage } from '../flashcard/types';
 import {
   findDeckIdsWithWordSense,
   listAvailableDecks,
@@ -42,6 +45,8 @@ export default function SaveToFlashcardPanel({
   const [matchingDeckIds, setMatchingDeckIds] = useState<Set<string>>(
     () => new Set(),
   );
+  const [selectedImage, setSelectedImage] = useState<WordImage | null>(null);
+  const [showImagePicker, setShowImagePicker] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<SaveFeedback>({ kind: 'idle' });
 
@@ -65,6 +70,8 @@ export default function SaveToFlashcardPanel({
 
   useEffect(() => {
     setSelectedSenseIndex(0);
+    setSelectedImage(null);
+    setShowImagePicker(false);
     setFeedback({ kind: 'idle' });
     const firstVi = entry.senses[0]?.vietnamese ?? '';
     refreshDecks(firstVi);
@@ -73,12 +80,16 @@ export default function SaveToFlashcardPanel({
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (showImagePicker) {
+          setShowImagePicker(false);
+          return;
+        }
         onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, [onClose, showImagePicker]);
 
   const handleSenseChange = (index: number) => {
     setSelectedSenseIndex(index);
@@ -113,6 +124,7 @@ export default function SaveToFlashcardPanel({
         deckId: selectedDeckId,
         entry,
         senseIndex: selectedSenseIndex,
+        image: selectedImage,
       });
 
       if (result.ok) {
@@ -291,6 +303,79 @@ export default function SaveToFlashcardPanel({
         )}
       </fieldset>
 
+      {/* Bước tùy chọn: Ảnh minh họa (dùng lại ImagePickerPanel của flashcard) */}
+      <div className="mt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
+            {entry.senses.length > 1
+              ? '3. Ảnh minh họa (không bắt buộc)'
+              : 'Ảnh minh họa (không bắt buộc)'}
+          </p>
+          <div className="flex items-center gap-2">
+            {selectedImage && (
+              <button
+                type="button"
+                onClick={() => setSelectedImage(null)}
+                className="inline-flex min-h-[34px] items-center gap-1 text-xs font-semibold text-[#D9531E] hover:underline"
+              >
+                <ImageOff className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Bỏ ảnh</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowImagePicker((prev) => !prev)}
+              aria-expanded={showImagePicker}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+            >
+              <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {showImagePicker
+                  ? 'Ẩn khung chọn ảnh'
+                  : selectedImage
+                    ? 'Đổi ảnh minh họa'
+                    : 'Thêm ảnh minh họa'}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {selectedImage && (
+          <div className="mt-2 flex items-center gap-3 border border-black/15 bg-white p-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={selectedImage.url}
+              alt={selectedImage.alt}
+              className="h-14 w-20 shrink-0 border border-black/10 object-cover"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-[#1D1D1F]">
+                {selectedImage.alt}
+              </p>
+              <p className="truncate text-[11px] text-[#6E6E73]">
+                {selectedImage.attribution}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {showImagePicker && (
+          <div className="mt-2 border border-black/15 bg-white">
+            <ImagePickerPanel
+              english={entry.word}
+              vietnamese={selectedSense?.vietnamese ?? ''}
+              currentImage={selectedImage}
+              viewerRole="student"
+              onSelectImage={(img) => {
+                setSelectedImage(img);
+                if (img) setShowImagePicker(false);
+              }}
+              onClose={() => setShowImagePicker(false)}
+            />
+          </div>
+        )}
+      </div>
+
       {/* Thông báo nếu từ và nghĩa đã có sẵn trong bộ đang chọn */}
       {feedback.kind !== 'saved' &&
         isDuplicateInSelectedDeck &&
@@ -382,7 +467,11 @@ export default function SaveToFlashcardPanel({
           disabled={
             isSaving || !selectedDeckId || isDuplicateInSelectedDeck || decks.length === 0
           }
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#6E6E73]"
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors ${
+            isSaving || !selectedDeckId || isDuplicateInSelectedDeck || decks.length === 0
+              ? 'cursor-not-allowed border border-[#C7C7CC] bg-[#E5E5EA] text-[#6E6E73]'
+              : 'bg-[#0071E3] text-white hover:bg-[#0076DF] active:scale-[0.98]'
+          }`}
         >
           <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
           <span>
