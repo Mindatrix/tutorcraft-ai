@@ -813,30 +813,30 @@ export default function FlipStudyView({
                       )}
                   </div>
                 ) : (
-                  /* Mặt sau: Ảnh to cân đối, nằm cạnh chữ ở màn ngang để KHÔNG đẩy chữ ra ngoài */
+                  /* Mặt sau: Ảnh giãn theo khung còn trống, giữ tỉ lệ (object-contain), không đẩy chữ ra ngoài */
                   <div
-                    className={`flex max-h-full w-full max-w-5xl min-h-0 items-center justify-center gap-4 overflow-hidden ${
+                    className={`flex h-full w-full min-h-0 items-center justify-center gap-3 overflow-hidden md:gap-8 landscape:gap-5 ${
                       hasCardImage
-                        ? 'flex-col md:flex-row landscape:flex-row md:gap-8'
+                        ? 'flex-col md:flex-row landscape:flex-row'
                         : 'flex-col'
                     }`}
                   >
                     {hasCardImage && currentEntry.item.word.image?.url && (
-                      <div className="flex shrink-0 items-center justify-center">
+                      <div className="flex min-h-0 w-full flex-1 items-center justify-center md:h-full md:w-1/2 md:flex-none landscape:h-full landscape:w-1/2 landscape:flex-none">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={currentEntry.item.word.image.url}
                           alt={currentEntry.item.word.image.alt}
-                          className="max-h-[24dvh] w-auto max-w-[72vw] border border-white/20 object-contain md:max-h-[42dvh] md:max-w-[36vw] landscape:max-h-[38dvh] landscape:max-w-[34vw]"
+                          className="h-full w-full object-contain"
                         />
                       </div>
                     )}
 
                     <div
-                      className={`flex min-h-0 min-w-0 flex-col justify-center overflow-hidden ${
+                      className={`flex min-h-0 min-w-0 shrink-0 flex-col justify-center overflow-hidden ${
                         hasCardImage
-                          ? 'items-center text-center md:items-start md:text-left landscape:items-start landscape:text-left'
-                          : 'items-center text-center'
+                          ? 'w-full items-center text-center md:w-1/2 md:items-start md:text-left landscape:w-1/2 landscape:items-start landscape:text-left'
+                          : 'w-full max-w-4xl items-center text-center'
                       }`}
                     >
                       <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#A1A1A6] md:text-xs">
