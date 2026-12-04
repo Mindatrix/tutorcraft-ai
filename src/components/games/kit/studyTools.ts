@@ -1,11 +1,12 @@
 import type { AnswerReveal, PublicQuestion } from '../../../engine';
 
-// Câu Cá Trại Hè, the three help buttons under the answers (owner, 04/12/2026), in place of the
-// skills and MP in this game only (the engine still has them; other games keep them):
+// Game kit (shared by the full-screen 2D games; first used in Câu Cá Trại Hè, owner 04/12/2026): the
+// three help buttons under the answers, in place of the skills and MP in these games (the engine still
+// has them; the other games keep them):
 //  - Nghe câu: the browser's own voice reads the question; a gap is read as "blank".
 //  - Gạch đáp án: a mode where tapping an answer crosses it out (or back) instead of answering.
 //  - Ôn lại sau: mark the question; the result screen lists the marked ones with the right answer
-//    and the explanation the reveal already showed. Kept in this game only (memory, not saved).
+//    and the explanation the reveal already showed. Kept for one game only (memory, not saved).
 // Nothing here is sent to the server, and the grading and the clock are not touched.
 
 /** A gap in the text: three or more underscores, or a cloze slot {{n}}. */

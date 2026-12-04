@@ -1,19 +1,15 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
 import { FISH_SPECIES } from '../fishCatalog';
 import { useSvgId, type HeroLook } from '../stageKit';
+import SceneWindow from '../kit/SceneWindow';
+import { flatLookFor } from '../kit/hero/flatLook';
 import Angler, { ANGLER_CSS, rodTip } from './Angler';
-import { anglerLookFor } from './anglerRig';
 import { FishArt } from './FishArt';
 
-// Câu Cá Trại Hè, step 2 on a phone (owner, 04/12/2026): the free space under the answers is a small
-// window onto the lake where the student's character is reeling the fish in (rod bent, line taut,
-// the fish tugging under the bobber). It only takes the space left over: the answers keep their size,
-// and when the window would be shorter than MIN_H (a short screen, a long question) nothing is drawn.
-// Picture only. prefers-reduced-motion: nothing moves.
-
-const MIN_H = 120;
+// Câu Cá Trại Hè, step 2 on a phone (owner, 04/12/2026): the window under the answers (kit
+// SceneWindow) shows the student's character reeling the fish in (rod bent, line taut, the fish
+// tugging under the bobber). Picture only. prefers-reduced-motion: nothing moves.
 
 const CSS = `
 .rw-tug{animation:rw-tug 1.1s ease-in-out infinite}
@@ -24,33 +20,16 @@ const CSS = `
 `;
 
 export default function ReelWindow({ hero, shield, className = '' }: { hero: HeroLook; shield: boolean; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setSize({ w: Math.round(e.contentRect.width), h: Math.round(e.contentRect.height) }));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   const id = useSvgId('rw');
-  const { w: W, h: H } = size;
-  const show = W > 0 && H >= MIN_H;
-
-  // The box is positioned absolutely inside, so the picture never adds to the height it is given.
   return (
-    <div ref={ref} className={`relative min-h-0 ${className}`} data-reel-window={show ? 'shown' : 'hidden'}>
-      {show && (
-        <div className="absolute inset-0 overflow-hidden rounded-2xl ring-1 ring-white/10">
-          <Scene W={W} H={H} id={id} hero={hero} shield={shield} />
-        </div>
-      )}
-    </div>
+    <SceneWindow className={className} marker="reel-window">
+      {(W, H) => <Scene W={W} H={H} id={id} hero={hero} shield={shield} />}
+    </SceneWindow>
   );
 }
 
 function Scene({ W, H, id, hero, shield }: { W: number; H: number; id: string; hero: HeroLook; shield: boolean }) {
-  const look = anglerLookFor(hero);
+  const look = flatLookFor(hero);
   const horizon = Math.round(H * 0.2);
   const dockY = Math.round(H * 0.74);
   const dockW = Math.round(Math.min(W * 0.34, 150));

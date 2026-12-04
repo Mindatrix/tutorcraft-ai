@@ -1,18 +1,19 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Loader2, Snowflake, Strikethrough } from 'lucide-react';
+import { Loader2, Strikethrough } from 'lucide-react';
 import { QUESTION_TYPES, type AnswerReveal, type BattleState, type PublicQuestion } from '../../../engine';
 import AnswerPanel, { type AnswerPayload } from '../../AnswerPanel';
 import StudyBar from './StudyBar';
+import { TimerRing } from './Meters';
 
-// Câu Cá Trại Hè, step 2 (03/12/2026): the question on its own screen. On top: the clock and the line's
-// strength, and Cá khủng's as left/full (the question number is in the top bar); then the question and four large answers (one column on a
-// phone, 2×2 on a wide screen). Keys 1–4 or A–D pick an answer (FishingFullscreen listens). Other
-// question types use the usual answer panel. Also shown, locked, under the reveal (step 3): the right
-// answer reads "Đáp án đúng" and, after a wrong one, the answer picked reads "Bạn chọn".
-// Under the answers, in this game, the help buttons (StudyBar) instead of the skills and MP (04/12/2026):
-// with "Gạch đáp án" on, a tap crosses an answer out or back and does not answer.
+// Game kit, the question step (first in Câu Cá Trại Hè, 03/12/2026): the question on its own screen.
+// On top: the clock and the game's own bars (`meters`; the question number is in the top bar); then
+// the question and four large answers (one column on a phone, 2×2 on a wide screen). Keys 1–4 or A–D
+// pick an answer (useGameKeys). Other question types use the usual answer panel. Also shown, locked,
+// under the reveal: the right answer reads "Đáp án đúng" and, after a wrong one, the answer picked
+// reads "Bạn chọn". Under the answers, the help buttons (StudyBar) instead of the skills and MP
+// (04/12/2026): with "Gạch đáp án" on, a tap crosses an answer out or back and does not answer.
 
 export interface QuestionScreenProps {
   question: PublicQuestion;
@@ -21,10 +22,8 @@ export interface QuestionScreenProps {
   timeLeft: number;
   freezeLeft: number;
   questionTime: number;
-  hpShare: number;
-  hpLabel: string;
-  /** Cá khủng's bar, next to the line's (step 2 and the reveal). */
-  boss?: BossBar;
+  /** The game's bars, next to the clock (each with `flex-1`). */
+  meters: ReactNode;
   pending: boolean;
   /** The window lost focus: the question is blurred (content guard). */
   blurred: boolean;
@@ -43,68 +42,8 @@ export interface QuestionScreenProps {
   onToggleMark: () => void;
   onCharge?: (r: number) => void;
   onAdvance?: (r: number) => void;
-  /** Under everything, in the space left over (a phone's window onto the lake, step 2 only). */
+  /** Under everything, in the space left over (a phone's window onto the scene, question step only). */
   scene?: ReactNode;
-}
-
-export function TimerRing({ left, total, frozen, done }: { left: number; total: number; frozen: boolean; done?: boolean }) {
-  const r = 20;
-  const c = 2 * Math.PI * r;
-  const share = Math.max(0, Math.min(1, left / Math.max(1, total)));
-  const color = done ? '#64748b' : frozen ? '#22d3ee' : left <= 5 ? '#f43f5e' : '#fbbf24';
-  return (
-    <div className="relative h-12 w-12 shrink-0" role="timer" aria-label={done ? 'Đã khoá câu trả lời' : `Còn ${left} giây`}>
-      <svg viewBox="0 0 48 48" className="h-12 w-12 -rotate-90">
-        <circle cx="24" cy="24" r={r} fill="#0f172a" stroke="#1e293b" strokeWidth="5" />
-        <circle cx="24" cy="24" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - share)} style={{ transition: 'stroke-dashoffset .25s linear' }} />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-black tabular-nums" style={{ color }}>
-        {done ? '–' : frozen ? <Snowflake className="h-4 w-4" /> : left}
-      </span>
-    </div>
-  );
-}
-
-export function LineMeter({ share, label, className = '' }: { share: number; label: string; className?: string }) {
-  const v = Math.max(0, Math.min(1, share));
-  return (
-    <div className={`min-w-0 ${className}`}>
-      <div className="flex justify-between text-[11px] font-bold text-slate-200">
-        <span className="truncate">{label}</span>
-        <span className="tabular-nums">{Math.round(v * 100)}%</span>
-      </div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-800">
-        <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${v < 0.3 ? 'bg-rose-500' : 'bg-emerald-400'}`} style={{ width: `${v * 100}%` }} />
-      </div>
-    </div>
-  );
-}
-
-/** Cá khủng's strength as left / full (e.g. 1900/2000), the same numbers as "-100 sức Cá khủng". */
-export interface BossBar {
-  label: string;
-  hp: number;
-  max: number;
-  /** Below half strength: the bar turns pink. */
-  phase2: boolean;
-}
-
-export function BossMeter({ boss, className = '' }: { boss: BossBar; className?: string }) {
-  const left = Math.max(0, Math.round(boss.hp));
-  const max = Math.max(1, Math.round(boss.max));
-  return (
-    <div className={`min-w-0 ${className}`} data-boss-meter={`${left}/${max}`}>
-      <div className="flex justify-between gap-2 text-[11px] font-bold text-slate-200">
-        <span className="truncate">{boss.label}</span>
-        <span className="shrink-0 tabular-nums" aria-label={`còn ${left} trên ${max}`}>
-          {left}/{max}
-        </span>
-      </div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-800">
-        <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${boss.phase2 ? 'bg-pink-400' : 'bg-amber-400'}`} style={{ width: `${Math.min(1, left / max) * 100}%` }} />
-      </div>
-    </div>
-  );
 }
 
 export default function QuestionScreen(p: QuestionScreenProps) {
@@ -114,8 +53,7 @@ export default function QuestionScreen(p: QuestionScreenProps) {
     <div className="flex flex-1 flex-col gap-3 sm:flex-none sm:gap-4">
       <div className="flex items-center gap-3 rounded-2xl bg-slate-900/90 p-2.5 sm:p-3 ring-1 ring-sky-500/20">
         <TimerRing left={reveal ? 0 : p.timeLeft} total={p.questionTime + (p.freezeLeft > 0 ? 30 : 0)} frozen={p.freezeLeft > 0} done={!!reveal} />
-        <LineMeter share={p.hpShare} label={p.hpLabel} className="flex-1" />
-        {p.boss && <BossMeter boss={p.boss} className="flex-1" />}
+        {p.meters}
       </div>
 
       <div className={`rounded-2xl bg-slate-900/90 p-4 sm:p-6 ring-1 ring-white/5 transition ${p.blurred ? 'blur-md' : ''}`} onCopy={(e) => e.preventDefault()} id="tc-question">

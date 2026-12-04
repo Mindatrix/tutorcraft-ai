@@ -47,16 +47,17 @@ import RaceTrack from './RaceTrack';
 import Scenery from './scenery/Scenery';
 import ModeStage from './modes/ModeStage';
 import { useMatchLive } from '../client/useMatchLive';
+import { useCastFlow } from '../client/useCastFlow';
 import { readTier } from './modes/gfxTier';
 import SubtitleBar from './modes/SubtitleBar';
 import { useContentGuard, useWindowFocused, Watermark } from './ContentGuard';
 import FishingFullscreen from './games/fishing/FishingFullscreen';
 import LakeScene from './games/fishing/LakeScene';
 import { catches as fishCatches } from './games/fishingRules';
-import ReviewLaterList from './games/fishing/ReviewLaterList';
+import ReviewLaterList from './games/kit/ReviewLaterList';
 import { playableGame } from '../config/gameFlags';
 import { trackQuestionStart, type QuestionStart } from './games/fishCatalog';
-import { reviewList, toggleIn, type ReviewItem } from './games/fishing/studyTools';
+import { reviewList, toggleIn, type ReviewItem } from './games/kit/studyTools';
 import { relabel, relabelBeat, relabelQuest, termsFor, type RelabelCtx } from '../config/gameTerms';
 
 /** Wall clock for event handlers (kept out of render). */
@@ -162,13 +163,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const [loot, setLoot] = useState<LootItem | null>(null);
   const [guardToast, setGuardToast] = useState(false);
   const [starting, setStarting] = useState(false);
-  // Câu Cá Trại Hè full screen (03/12/2026). Solo / demo sessions use the cast flow: the server
-  // serves each question when the student casts (view.cast), so the reveal, the fish card and the
-  // lake are not answer time. The next view waits here until the student taps on.
+  // Câu Cá Trại Hè full screen (03/12/2026). Solo / demo sessions use the cast flow (useCastFlow):
+  // the server serves each question when the student casts (view.cast), so the reveal, the fish card
+  // and the lake are not answer time.
   const fishGame = world === 'river_fishing' && gamified;
-  const [casting, setCasting] = useState(false);
-  const [castError, setCastError] = useState<string | null>(null);
-  const nextView = useRef<{ view: SessionView; tok: string } | null>(null);
   // "Ôn lại sau" (04/12/2026): the questions marked in this game, and what each answer's reveal showed,
   // for the list on the result screen. This game only: memory, not saved, not sent.
   const [reviewMarks, setReviewMarks] = useState<number[]>([]);
@@ -287,6 +285,20 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** The server no longer knows this session (expired / battle removed): stop and offer a fresh start. */
+  const haltSession = useCallback(
+    (message: string) => {
+      remove(tokenKey);
+      setRetry(null);
+      setHalted(message || 'Phiên đấu không còn hiệu lực.');
+    },
+    [tokenKey],
+  );
+
+  // Cast flow: the next view waits for the student's tap (reveal → card → scene).
+  const clearReveal = useCallback(() => setFeedback(null), []);
+  const { casting, castError, castLine, holdForTap, continueAfterReveal } = useCastFlow({ token, view, halted, clearReveal, applyView, finish, haltSession });
+
   /** A response locked the question in: show the server's verdict, then move on. */
   const afterLockIn = useCallback(
     (res: ActResponse, q: PublicQuestion, tok: string) => {
@@ -300,10 +312,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         }
       }
       // Cast flow: the student taps on through the reveal and the fish card (continueAfterReveal).
-      if (res.afterAnswer && res.view.cast) {
-        nextView.current = { view: res.view, tok };
-        return;
-      }
+      if (holdForTap(res, tok)) return;
       // Written answers get longer to read the AI's feedback before the next question.
       const hold = !res.afterAnswer ? 0 : q.type === 'mcq' ? FEEDBACK_MS : FEEDBACK_MS + 2600;
       setTimeout(() => {
@@ -312,27 +321,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         if (res.view.state.phase === 'result') void finish(tok);
       }, hold);
     },
-    [applyView, finish, fishGame],
-  );
-
-  /** Cast flow: leave the reveal / fish card for the lake (or the result after the last answer). */
-  const continueAfterReveal = useCallback(() => {
-    const n = nextView.current;
-    if (!n) return;
-    nextView.current = null;
-    setFeedback(null);
-    applyView(n.view);
-    if (n.view.state.phase === 'result') void finish(n.tok);
-  }, [applyView, finish]);
-
-  /** The server no longer knows this session (expired / battle removed): stop and offer a fresh start. */
-  const haltSession = useCallback(
-    (message: string) => {
-      remove(tokenKey);
-      setRetry(null);
-      setHalted(message || 'Phiên đấu không còn hiệu lực.');
-    },
-    [tokenKey],
+    [applyView, finish, fishGame, holdForTap],
   );
 
   const submit = useCallback(
@@ -456,25 +445,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     const t = setTimeout(() => void start(), 0);
     return () => clearTimeout(t);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  /**
-   * Cast flow: the student cast the line; the server serves the question and starts its clock. A
-   * lost reply is safe to retry: the server returns the same question and keeps the first cast time.
-   */
-  const castLine = async () => {
-    if (!token || casting || halted || !view?.cast?.awaitingCast) return;
-    setCasting(true);
-    setCastError(null);
-    try {
-      const { view: v } = await sessionApi.ready(token, view.state.idx);
-      applyView(v);
-    } catch (e) {
-      if (e instanceof ApiError && (e.status === 401 || e.status === 404)) haltSession(e.message);
-      else setCastError(e instanceof ApiError && e.status === 0 ? (termsFor(world)?.steps?.castError ?? e.message) : (e as Error).message);
-    } finally {
-      setCasting(false);
-    }
-  };
 
   const cast = async (skill: SkillId) => {
     if (!token || pending || feedback || halted) return;
@@ -803,7 +773,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             catches={fishCatches(display.answers, (i) => limits[i] ?? display.questionTime)}
             tapFlow={!!view?.cast}
             casting={casting}
-            castError={castError}
+            castError={castError && (castError.offline ? (terms.steps?.castError ?? castError.message) : castError.message)}
             onCast={() => void castLine()}
             onContinue={continueAfterReveal}
             timeLeft={Math.min(timeLeft, display.questionTime + 30)}

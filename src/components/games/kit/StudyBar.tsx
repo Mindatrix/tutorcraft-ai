@@ -6,7 +6,7 @@ import type { PublicQuestion } from '../../../engine';
 import { load, save } from '../../../client/storage';
 import { ACCENT_NAME, ACCENT_SHORT, accentsAvailable, asAccent, canStrike, pickVoice, speechText, type Accent } from './studyTools';
 
-// Câu Cá Trại Hè, step 2: the help buttons in the place of the skills (owner, 04/12/2026). See
+// Game kit, the question step: the help buttons in the place of the skills (owner, 04/12/2026). See
 // studyTools.ts. Each button is at least 44px tall and they fit side by side at 375px (icon over the
 // word on a phone, side by side from `sm`). A button that does not apply is left out: "Nghe câu"
 // when the browser has no English voice, "Gạch đáp án" when the question has no answers to pick from.

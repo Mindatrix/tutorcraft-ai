@@ -3,7 +3,8 @@
 import { FISH_SPECIES } from '../fishCatalog';
 import { useSize, useSvgId, type HeroLook } from '../stageKit';
 import Angler, { ANGLER_CSS, rodTip } from './Angler';
-import { anglerLookFor, type AnglerPose } from './anglerRig';
+import { flatLookFor } from '../kit/hero/flatLook';
+import type { AnglerPose } from './anglerRig';
 import { FishArt } from './FishArt';
 
 // Câu Cá Trại Hè, step 1 (03/12/2026): the lake fills the screen. Sky and far shore (pines, tent),
@@ -53,7 +54,7 @@ export default function LakeScene({ hero, line, bossPhase, shield }: Props) {
   const dockY = Math.round(horizon + (H - horizon) * 0.3);
   const dockW = Math.min(Math.round(W * 0.36), 300);
   // The angler, feet on the dock: about 100 figure units tall, scaled to the screen.
-  const look = anglerLookFor(hero);
+  const look = flatLookFor(hero);
   const pose: AnglerPose = line === 'in' ? 'idle' : line === 'casting' ? 'cast' : 'reel';
   const FH = Math.round(Math.min(Math.max(H * 0.25, 96), 190, W * 0.34));
   const heroX = Math.round(Math.max(dockW * 0.4, FH * 0.3));

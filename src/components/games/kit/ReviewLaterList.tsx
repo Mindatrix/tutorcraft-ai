@@ -3,7 +3,7 @@
 import { BookmarkCheck, Lightbulb } from 'lucide-react';
 import { reviewAnswer, type ReviewItem } from './studyTools';
 
-// Câu Cá Trại Hè, result screen (owner, 04/12/2026): the questions marked "Ôn lại sau" in this game,
+// Game kit, result screen (owner, 04/12/2026): the questions marked "Ôn lại sau" in this game,
 // with the right answer and the explanation the reveal already showed after each answer. Kept in
 // memory for this game only: not saved and not sent anywhere.
 

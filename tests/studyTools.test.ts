@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { AnswerReveal, PublicQuestion } from '../src/engine';
-import { accentsAvailable, asAccent, canStrike, pickVoice, reviewAnswer, reviewList, speechText, toggleIn } from '../src/components/games/fishing/studyTools';
+import { accentsAvailable, asAccent, canStrike, pickVoice, reviewAnswer, reviewList, speechText, toggleIn } from '../src/components/games/kit/studyTools';
 
 // Câu Cá Trại Hè help buttons (owner, 04/12/2026): Nghe câu, Gạch đáp án, Ôn lại sau.
 

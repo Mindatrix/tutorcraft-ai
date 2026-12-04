@@ -1,15 +1,31 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Lightbulb } from 'lucide-react';
-import type { GameTerms } from '../../../config/gameTerms';
 
-// Câu Cá Trại Hè, step 3 (03/12/2026): right or wrong, with the right answer marked on the locked
-// question underneath (QuestionScreen with `reveal`). Solo: "Chạm để tiếp tục". Class match: the step
-// moves on by itself after the usual feedback pause, so answer time is the same as before.
+// Game kit, the reveal step (first in Câu Cá Trại Hè, 03/12/2026): right or wrong, with the right
+// answer marked on the locked question underneath (QuestionScreen with `reveal`). Solo: "Chạm để tiếp
+// tục". Class match: the step moves on by itself after the usual feedback pause, so answer time is the
+// same as before. The game gives the words, the line under them (what the answer did) and, if it
+// likes, its own picture for a miss (48×48 SVG content).
 
 export type RevealKind = 'hit' | 'miss' | 'timeout';
 
-export function RevealBanner({ kind, line, explanation, terms }: { kind: RevealKind; line: string | null; explanation?: string; terms: NonNullable<GameTerms['steps']> }) {
+export interface RevealWords {
+  hit: string;
+  miss: string;
+  timeout: string;
+}
+
+/** A miss when the game has no picture of its own: a cross. */
+const CROSS = (
+  <>
+    <circle cx="24" cy="24" r="22" fill="#881337" />
+    <path d="M16 16 L32 32 M32 16 L16 32" stroke="#fecdd3" strokeWidth="5" strokeLinecap="round" />
+  </>
+);
+
+export function RevealBanner({ kind, line, explanation, terms, missIcon = CROSS }: { kind: RevealKind; line: string | null; explanation?: string; terms: RevealWords; missIcon?: ReactNode }) {
   const hit = kind === 'hit';
   return (
     <div role="status" aria-live="assertive" className={`flex items-start gap-3 rounded-2xl p-3 ring-2 sm:p-4 ${hit ? 'bg-emerald-950 ring-emerald-400' : 'bg-rose-950 ring-rose-400'}`}>
@@ -20,11 +36,7 @@ export function RevealBanner({ kind, line, explanation, terms }: { kind: RevealK
             <path d="M13 25 l7 7 l15 -16" fill="none" stroke="#6ee7b7" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
           </>
         ) : (
-          <>
-            <circle cx="24" cy="24" r="22" fill="#881337" />
-            <path d="M8 18 q8 -6 14 2 M40 30 q-8 6 -14 -2" fill="none" stroke="#fecdd3" strokeWidth="3.5" strokeLinecap="round" />
-            <path d="M22 20 l4 8" stroke="#fecdd3" strokeWidth="2" strokeDasharray="2 3" />
-          </>
+          missIcon
         )}
       </svg>
       <div className="min-w-0">
