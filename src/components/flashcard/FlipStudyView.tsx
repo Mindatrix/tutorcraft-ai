@@ -27,6 +27,11 @@ import {
   type ReviewBox,
 } from './spaced-repetition';
 import type { Deck, DeckWord, Review, Word } from './types';
+import {
+  SpeechNoticeToast,
+  useFlashcardSpeech,
+  VoiceControl,
+} from './VoiceControl';
 
 type StudyScope = 'all' | 'starred';
 type AskDirection = 'en_to_vi' | 'vi_to_en';
@@ -83,6 +88,7 @@ export default function FlipStudyView({
   const [isFlipped, setIsFlipped] = useState(false);
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
   const [speakingWordId, setSpeakingWordId] = useState<string | null>(null);
+  const speech = useFlashcardSpeech();
 
   const buildQueueForScope = useCallback(
     (
@@ -175,22 +181,16 @@ export default function FlipStudyView({
     }
   };
 
-  const speakEnglish = useCallback((wordId: string, text: string) => {
-    if (!text.trim()) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-GB';
-      u.rate = 0.92;
-      setSpeakingWordId(wordId);
-      u.onend = () => setSpeakingWordId(null);
-      u.onerror = () => setSpeakingWordId(null);
-      window.speechSynthesis.speak(u);
-    } catch {
-      setSpeakingWordId(null);
-    }
-  }, []);
+  const speakEnglish = useCallback(
+    (wordId: string, text: string) => {
+      if (!text.trim()) return;
+      void speech.speak(text, {
+        onStart: () => setSpeakingWordId(wordId),
+        onEnd: () => setSpeakingWordId(null),
+      });
+    },
+    [speech],
+  );
 
   const handleScopeChange = (nextScope: StudyScope) => {
     setScope(nextScope);
@@ -490,8 +490,13 @@ export default function FlipStudyView({
             )}
           </div>
 
-          {/* Right: Chiều hỏi + Toàn màn hình */}
+          {/* Right: Giọng đọc + Chiều hỏi + Toàn màn hình */}
           <div className="flex items-center gap-1.5">
+            <VoiceControl
+              speech={speech}
+              sampleText={currentEntry?.item.word.english}
+              compact
+            />
             <button
               type="button"
               onClick={() => {
@@ -947,6 +952,10 @@ export default function FlipStudyView({
           )
         )}
       </main>
+      <SpeechNoticeToast
+        notice={speech.speechNotice}
+        onClose={speech.clearNotice}
+      />
     </div>
   );
 }

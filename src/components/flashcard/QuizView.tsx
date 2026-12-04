@@ -30,6 +30,11 @@ import {
   type FlashcardRepository,
 } from './repository';
 import type { Deck, Word } from './types';
+import {
+  SpeechNoticeToast,
+  useFlashcardSpeech,
+  VoiceControl,
+} from './VoiceControl';
 
 interface QuizAnswerRecord {
   question: QuizQuestion;
@@ -90,6 +95,7 @@ export default function QuizView({
   const [totalQuizMs, setTotalQuizMs] = useState(0);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const speech = useFlashcardSpeech();
 
   useEffect(() => {
     const fsSupported =
@@ -127,22 +133,17 @@ export default function QuizView({
     setLoaded(true);
   }, [deckId]);
 
-  const speakWord = useCallback((text: string, slow = false) => {
-    if (!text.trim()) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-GB';
-      u.rate = slow ? 0.72 : 0.94;
-      setSpeaking(true);
-      u.onend = () => setSpeaking(false);
-      u.onerror = () => setSpeaking(false);
-      window.speechSynthesis.speak(u);
-    } catch {
-      setSpeaking(false);
-    }
-  }, []);
+  const speakWord = useCallback(
+    (text: string, slow = false) => {
+      if (!text.trim()) return;
+      void speech.speak(text, {
+        slow,
+        onStart: () => setSpeaking(true),
+        onEnd: () => setSpeaking(false),
+      });
+    },
+    [speech],
+  );
 
   const currentQuestion =
     phase === 'running' && currentIdx < questions.length
@@ -373,6 +374,11 @@ export default function QuizView({
           </div>
 
           <div className="flex items-center gap-1.5">
+            <VoiceControl
+              speech={speech}
+              sampleText={currentQuestion?.english ?? readyWords[0]?.english}
+              compact
+            />
             {canFullscreen && (
               <button
                 type="button"
@@ -923,6 +929,10 @@ export default function QuizView({
           )
         )}
       </main>
+      <SpeechNoticeToast
+        notice={speech.speechNotice}
+        onClose={speech.clearNotice}
+      />
     </div>
   );
 }

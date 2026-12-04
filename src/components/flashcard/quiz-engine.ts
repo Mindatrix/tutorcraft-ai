@@ -1,6 +1,8 @@
 import type { Word } from './types';
 
-function isWordReadyForQuiz(word: Pick<Word, 'english' | 'vietnamese'>): boolean {
+export function isWordReadyForQuiz(
+  word: Pick<Word, 'english' | 'vietnamese'>,
+): boolean {
   return word.english.trim().length > 0 && word.vietnamese.trim().length > 0;
 }
 
@@ -68,7 +70,7 @@ export function gradeTypedAnswer(userInput: string, expected: string): boolean {
   return actual === target;
 }
 
-function shuffleWithRng<T>(items: T[], rng: () => number): T[] {
+export function shuffleWithRng<T>(items: T[], rng: () => number): T[] {
   const arr = [...items];
   for (let i = arr.length - 1; i > 0; i -= 1) {
     const j = Math.floor(rng() * (i + 1));
@@ -83,7 +85,7 @@ function shuffleWithRng<T>(items: T[], rng: () => number): T[] {
  * Lọc các từ làm đáp án nhiễu sao cho KHÔNG trùng nghĩa Việt
  * và KHÔNG trùng từ tiếng Anh với đáp án đúng, đồng thời không trùng nhau.
  */
-function pickUniqueDistractors(
+export function pickUniqueDistractors(
   target: Word,
   pool: Word[],
   count: number,

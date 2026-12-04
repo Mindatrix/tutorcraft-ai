@@ -31,6 +31,11 @@ import {
   type FlashcardRepository,
 } from './repository';
 import type { Deck, DeckWord, Word } from './types';
+import {
+  SpeechNoticeToast,
+  useFlashcardSpeech,
+  VoiceControl,
+} from './VoiceControl';
 
 type TermSort = 'original' | 'alpha_asc';
 type AskDirection = 'en_to_vi' | 'vi_to_en';
@@ -76,6 +81,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [speakingWordId, setSpeakingWordId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const speech = useFlashcardSpeech();
 
   useEffect(() => {
     const repo = createMockFlashcardRepository();
@@ -129,25 +135,16 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
       ? previewCards[Math.min(currentIndex, previewCards.length - 1)]
       : null;
 
-  const speakEnglish = useCallback((wordId: string, text: string) => {
-    if (!text.trim()) return;
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setNotice('Trình duyệt hiện tại chưa hỗ trợ giọng đọc speechSynthesis.');
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-GB';
-      utterance.rate = 0.92;
-      setSpeakingWordId(wordId);
-      utterance.onend = () => setSpeakingWordId(null);
-      utterance.onerror = () => setSpeakingWordId(null);
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setSpeakingWordId(null);
-    }
-  }, []);
+  const speakEnglish = useCallback(
+    (wordId: string, text: string) => {
+      if (!text.trim()) return;
+      void speech.speak(text, {
+        onStart: () => setSpeakingWordId(wordId),
+        onEnd: () => setSpeakingWordId(null),
+      });
+    },
+    [speech],
+  );
 
   // Tự phát (Autoplay): lật mặt sau rồi chuyển sang thẻ tiếp theo
   useEffect(() => {
@@ -304,13 +301,20 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             </span>
           </div>
 
-          <Link
-            href={`/flashcard-demo/edit/${deck.id}`}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
-          >
-            <Pencil className="h-3.5 w-3.5" />
-            <span>Sửa bộ</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <VoiceControl
+              speech={speech}
+              sampleText={activeCard?.word.english ?? items[0]?.word.english}
+              compact
+            />
+            <Link
+              href={`/flashcard-demo/edit/${deck.id}`}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>Sửa bộ</span>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -378,17 +382,32 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
               </button>
             )}
 
-            <button
-              type="button"
-              disabled
-              className="flex min-h-[54px] cursor-not-allowed flex-col items-start justify-center border border-dashed border-black/20 bg-[#EDEDF2] px-4 py-2.5 text-left text-[#6E6E73]"
-            >
-              <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                <Lock className="h-3.5 w-3.5" />
-                <span>Học khó dần</span>
-              </span>
-              <span className="text-[11px] font-medium">Sắp có</span>
-            </button>
+            {studyReadyItems.length > 0 ? (
+              <Link
+                href={`/flashcard-demo/deck/${deck.id}/learn`}
+                className="flex min-h-[54px] flex-col items-start justify-center border border-[#1D1D1F] bg-white px-4 py-2.5 text-left text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F] hover:text-white active:scale-[0.98]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                  <Layers className="h-4 w-4" />
+                  <span>Học khó dần</span>
+                </span>
+                <span className="text-[11px] opacity-80">
+                  2 bậc · Nhận diện → Gõ
+                </span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="flex min-h-[54px] cursor-not-allowed flex-col items-start justify-center border border-dashed border-black/20 bg-[#EDEDF2] px-4 py-2.5 text-left text-[#6E6E73]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>Học khó dần</span>
+                </span>
+                <span className="text-[11px]">0 thẻ đủ 2 mặt</span>
+              </button>
+            )}
 
             {studyReadyItems.length > 0 ? (
               <Link
@@ -935,6 +954,10 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
           </main>
         </>
       )}
+      <SpeechNoticeToast
+        notice={speech.speechNotice}
+        onClose={speech.clearNotice}
+      />
     </div>
   );
 }
