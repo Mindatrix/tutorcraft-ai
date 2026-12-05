@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { dotStep, drawableSize, fitFontSize, textDots } from './particleText';
 
 const COLORS = ['#f472b6', '#fb923c', '#34d399', '#60a5fa', '#a78bfa', '#fbbf24'];
 
@@ -24,44 +25,42 @@ export default function ParticleThinking({ text = 'Đang soạn bài…', hint, 
     let w = 0;
     let h = 0;
 
-    const build = () => {
+    // Builds the dots for the canvas's current size. A canvas with no size (hidden, or already removed
+    // while its ResizeObserver still reports) is skipped and left as it was: getImageData would throw
+    // IndexSizeError on 0 × h. The observer calls again once the canvas has a size. (particleText.ts)
+    const build = (): boolean => {
+      const size2d = canvas.isConnected ? drawableSize(canvas.clientWidth, height) : null;
+      if (!size2d) return false;
+      const off = document.createElement('canvas');
+      off.width = size2d.w;
+      off.height = size2d.h;
+      const o = off.getContext('2d', { willReadFrequently: true });
+      if (!o) return false;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = canvas.clientWidth;
-      h = height;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      w = size2d.w;
+      h = size2d.h;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Sample the text mask.
-      const off = document.createElement('canvas');
-      off.width = w;
-      off.height = h;
-      const o = off.getContext('2d', { willReadFrequently: true });
-      if (!o) return;
-      let size = Math.min(64, h * 0.5);
+      const size = fitFontSize((px) => {
+        o.font = `700 ${px}px system-ui, sans-serif`;
+        return o.measureText(text).width;
+      }, w, h);
       o.font = `700 ${size}px system-ui, sans-serif`;
-      while (o.measureText(text).width > w * 0.9 && size > 16) {
-        size -= 2;
-        o.font = `700 ${size}px system-ui, sans-serif`;
-      }
       o.textAlign = 'center';
       o.textBaseline = 'middle';
       o.fillText(text, w / 2, h / 2);
-      const data = o.getImageData(0, 0, w, h).data;
-      const step = Math.max(3, Math.round(size / 12));
-      parts = [];
-      for (let y = 0; y < h; y += step) {
-        for (let x = 0; x < w; x += step) {
-          if (data[(y * w + x) * 4 + 3] > 128) {
-            parts.push({
-              hx: x, hy: y,
-              x: x + (Math.random() - 0.5) * 200, y: y + (Math.random() - 0.5) * 120,
-              r: step * (0.5 + Math.random() * 0.6),
-              c: COLORS[Math.floor(Math.random() * COLORS.length)],
-              ph: Math.random() * Math.PI * 2,
-            });
-          }
-        }
-      }
+      const step = dotStep(size);
+      parts = textDots(o.getImageData(0, 0, w, h).data, w, h, step).map(({ x, y }) => ({
+        hx: x, hy: y,
+        // Reduced motion: the dots start in their letters (one still frame, no swirl in).
+        x: reduce ? x : x + (Math.random() - 0.5) * 200, y: reduce ? y : y + (Math.random() - 0.5) * 120,
+        r: step * (0.5 + Math.random() * 0.6),
+        c: COLORS[Math.floor(Math.random() * COLORS.length)],
+        ph: Math.random() * Math.PI * 2,
+      }));
+      return true;
     };
 
     const t0 = performance.now();
@@ -84,10 +83,14 @@ export default function ParticleThinking({ text = 'Đang soạn bài…', hint, 
       if (!reduce) raf = requestAnimationFrame(frame);
     };
 
+    // Reduced motion draws one still frame after each successful build (the text, dots in place).
+    const still = () => requestAnimationFrame((n) => frame(n + 1000));
     build();
     raf = requestAnimationFrame(frame);
-    if (reduce) requestAnimationFrame((n) => frame(n + 1000));
-    const ro = new ResizeObserver(() => { build(); });
+    if (reduce) still();
+    const ro = new ResizeObserver(() => {
+      if (build() && reduce) still();
+    });
     ro.observe(canvas);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [text, height]);
