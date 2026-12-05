@@ -71,7 +71,7 @@ export default function BulkImportPanel({
             type="button"
             onClick={onClose}
             aria-label="Đóng khung nhập hàng loạt"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 text-[#F5F5F7] hover:bg-white/10"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-[#F5F5F7] hover:bg-white/10"
           >
             <X className="h-4 w-4" />
           </button>
@@ -89,7 +89,7 @@ export default function BulkImportPanel({
                 key={opt.mode}
                 type="button"
                 onClick={() => setMode(opt.mode)}
-                className={`min-h-[38px] rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors ${
                   active
                     ? 'bg-[#0071E3] text-white'
                     : 'border border-white/20 bg-transparent text-[#F5F5F7] hover:bg-white/10'
@@ -111,7 +111,7 @@ export default function BulkImportPanel({
                 value={customDelimiter}
                 onChange={(e) => setCustomDelimiter(e.target.value)}
                 placeholder="VD: | hoặc ;"
-                className="min-h-[38px] w-28 border-b border-[#2997FF] bg-[#272729] px-2.5 text-sm font-semibold text-white placeholder:text-[#8E8E93] focus:outline-none"
+                className="min-h-[44px] w-28 border-b border-[#2997FF] bg-[#272729] px-2.5 text-sm font-semibold text-white placeholder:text-[#8E8E93] focus:outline-none"
               />
             </div>
           )}
@@ -119,7 +119,7 @@ export default function BulkImportPanel({
           <button
             type="button"
             onClick={() => setRawText(SAMPLE_TEXT)}
-            className="ml-auto min-h-[36px] text-xs font-semibold text-[#2997FF] hover:underline"
+            className="ml-auto min-h-[44px] text-xs font-semibold text-[#2997FF] hover:underline"
           >
             Điền dữ liệu mẫu
           </button>

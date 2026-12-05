@@ -171,8 +171,11 @@ const LOCAL_CATALOG: ImageCandidate[] = [
   },
 ];
 
-function normalizeText(text: string): string {
+export const MAX_UPLOAD_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+export function normalizeImageSearchText(text: string): string {
   return text
+    .replace(/[đĐ]/g, 'd')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -194,20 +197,20 @@ export async function searchImages(
 ): Promise<ImageCandidate[]> {
   await new Promise((resolve) => setTimeout(resolve, 220));
 
-  const norm = normalizeText(query);
-  if (options?.simulateError || norm === 'loi' || norm === 'error') {
+  if (options?.simulateError) {
     throw new Error(
       'Không thể tải danh sách ảnh lúc này. Vui lòng thử lại sau.',
     );
   }
 
+  const norm = normalizeImageSearchText(query);
   if (!norm) {
     return LOCAL_CATALOG.slice(0, 8);
   }
 
   const tokens = norm.split(/\s+/).filter(Boolean);
   const scored = LOCAL_CATALOG.map((item) => {
-    const bag = normalizeText(`${item.title} ${item.keywords.join(' ')}`);
+    const bag = normalizeImageSearchText(`${item.title} ${item.keywords.join(' ')}`);
     let score = 0;
     for (const tok of tokens) {
       if (bag.includes(tok)) score += 2;
@@ -220,17 +223,38 @@ export async function searchImages(
   return scored.slice(0, 8).map((entry) => entry.item);
 }
 
+function isHeicFile(file: Pick<File, 'type' | 'name'>): boolean {
+  const mime = (file.type || '').toLowerCase();
+  return (
+    mime === 'image/heic' ||
+    mime === 'image/heif' ||
+    /\.(heic|heif)$/i.test(file.name || '')
+  );
+}
+
 /**
  * Thu nhỏ ảnh tải từ máy sao cho cạnh dài tối đa <= maxLongEdge (mặc định 600px)
- * trước khi lưu dưới dạng data URL.
+ * trước khi lưu dưới dạng data URL. Giới hạn đầu vào tối đa 5 MB.
  */
 export function resizeImageFileToDataUrl(
   file: File,
   maxLongEdge = 600,
+  maxBytes = MAX_UPLOAD_IMAGE_BYTES,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/')) {
+    const heic = isHeicFile(file);
+    if (!heic && !file.type.startsWith('image/')) {
       reject(new Error('Vui lòng chọn tệp hình ảnh hợp lệ (PNG, JPG, WebP).'));
+      return;
+    }
+
+    if (file.size > maxBytes) {
+      const limitMb = Math.round((maxBytes / (1024 * 1024)) * 10) / 10;
+      reject(
+        new Error(
+          `Ảnh vượt quá dung lượng tối đa ${limitMb} MB. Vui lòng chọn ảnh nhẹ hơn.`,
+        ),
+      );
       return;
     }
 
@@ -245,8 +269,21 @@ export function resizeImageFileToDataUrl(
       }
 
       const img = new Image();
-      img.onerror = () =>
-        reject(new Error('Trình duyệt không giải mã được định dạng ảnh này.'));
+      img.onerror = () => {
+        if (heic) {
+          reject(
+            new Error(
+              'Trình duyệt này không đọc được ảnh định dạng HEIC/HEIF (thường từ iPhone). Vui lòng đổi sang JPG hoặc PNG rồi tải lên lại.',
+            ),
+          );
+          return;
+        }
+        reject(
+          new Error(
+            'Trình duyệt không giải mã được tệp ảnh này. Vui lòng dùng định dạng JPG, PNG hoặc WebP.',
+          ),
+        );
+      };
       img.onload = () => {
         const { width, height } = img;
         const longEdge = Math.max(width, height);
