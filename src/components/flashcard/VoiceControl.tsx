@@ -265,12 +265,12 @@ export function VoiceControl({
         </span>
       </button>
 
-      {/* Popover chọn giọng nổi (không làm cuộn trang toàn màn hình) */}
+      {/* Popover chọn giọng nổi (không làm cuộn trang toàn màn hình và không lệch khỏi màn 375px) */}
       {open && (
         <div
           role="dialog"
           aria-label="Cài đặt giọng đọc Anh–Mỹ và Anh–Anh"
-          className="absolute right-0 top-full z-50 mt-2 w-[min(320px,calc(100vw-24px))] border border-black/15 bg-white p-3.5 text-left text-xs text-[#1D1D1F] shadow-lg"
+          className="fixed inset-x-3 top-28 z-50 border border-black/15 bg-white p-3.5 text-left text-xs text-[#1D1D1F] shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[320px]"
         >
           <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-black/10 pb-2">
             <span className="font-semibold text-[#1D1D1F]">
