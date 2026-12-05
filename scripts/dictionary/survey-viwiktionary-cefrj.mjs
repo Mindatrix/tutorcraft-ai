@@ -1,17 +1,15 @@
 #!/usr/bin/env node
 /**
- * Khảo sát nguồn dữ liệu từ điển Anh–Việt (Kaikki viwiktionary + CEFR-J).
+ * Khảo sát & làm sạch nguồn dữ liệu từ điển Anh–Việt (Kaikki viwiktionary + CEFR-J).
  *
- * Nguồn đầu vào (trong data-raw/, không commit):
+ * Chỉ sử dụng các file thô đã có trong data-raw/ (không gọi mạng, không dùng thư viện ngoài):
  *   1. data-raw/raw-wiktextract-data.jsonl.gz
  *   2. data-raw/cefrj-vocabulary-profile-1.5.csv (A1–B2)
  *   3. data-raw/octanove-vocabulary-profile-c1c2-1.0.csv (C1–C2)
  *
  * Đầu ra:
- *   - In tóm tắt số liệu ra stdout
- *   - Ghi báo cáo JSON chi tiết vào data-raw/survey-summary.json
- *
- * Không dùng thư viện ngoài (chỉ dùng Node.js built-in modules).
+ *   - In tóm tắt số liệu trước/sau lọc rác ra stdout
+ *   - Ghi kết quả JSON chi tiết vào data-raw/survey-summary.json
  */
 
 import fs from "node:fs";
@@ -28,6 +26,45 @@ const SUMMARY_OUT = path.join(RAW_DIR, "survey-summary.json");
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const LEVEL_RANK = Object.fromEntries(LEVELS.map((l, i) => [l, i]));
+
+/** Ánh xạ từ loại CEFR-J sang mã pos của viwiktionary. */
+const CEFR_POS_TO_WIKT = {
+  noun: "noun",
+  verb: "verb",
+  "be-verb": "verb",
+  "do-verb": "verb",
+  "have-verb": "verb",
+  "modal auxiliary": "verb",
+  adjective: "adj",
+  adverb: "adv",
+  preposition: "prep",
+  conjunction: "conj",
+  pronoun: "pron",
+  determiner: "det",
+  interjection: "intj",
+  number: "num",
+};
+
+/** 100 từ A1 thông dụng (chọn hoàn toàn từ tập A1 của CEFR-J, đa dạng từ loại & chủ đề cơ bản). */
+const COMMON_A1_100 = [
+  // Động từ thiết yếu (24)
+  "be", "have", "do", "go", "come", "get", "make", "see", "know", "want",
+  "like", "love", "eat", "drink", "read", "write", "play", "run", "walk", "work",
+  "study", "live", "can", "should",
+  // Danh từ gia đình, con người, trường học (24)
+  "family", "mother", "father", "baby", "grandpa", "child", "friend", "man", "woman", "boy",
+  "girl", "name", "teacher", "student", "school", "classroom", "book", "pen", "paper", "class",
+  "office", "job", "doctor", "people",
+  // Danh từ đời sống, đồ ăn, thiên nhiên, thời gian (28)
+  "water", "food", "apple", "banana", "bread", "milk", "coffee", "house", "home", "room",
+  "bed", "table", "chair", "door", "window", "bag", "phone", "computer", "car", "bus",
+  "cat", "dog", "bird", "sun", "time", "day", "morning", "night",
+  // Tính từ cơ bản (14)
+  "good", "bad", "best", "big", "small", "new", "old", "happy", "hot", "cold",
+  "nice", "easy", "fast", "long",
+  // Đại từ, giới từ, từ chức năng (10)
+  "I", "you", "he", "she", "his", "hers", "this", "in", "on", "of",
+];
 
 /** Parse một dòng CSV đơn giản có hỗ trợ dấu ngoặc kép. */
 function parseCsvLine(line) {
@@ -62,6 +99,8 @@ function loadCefrCsv(filePath, sourceName) {
   const headwordIdx = header.indexOf("headword");
   const posIdx = header.indexOf("pos");
   const cefrIdx = header.indexOf("CEFR");
+  const core1Idx = header.indexOf("CoreInventory 1");
+  const core2Idx = header.indexOf("CoreInventory 2");
   if (headwordIdx === -1 || cefrIdx === -1) {
     throw new Error(`Thiếu cột headword/CEFR trong ${filePath}`);
   }
@@ -72,8 +111,9 @@ function loadCefrCsv(filePath, sourceName) {
     const rawHeadword = cols[headwordIdx];
     const pos = posIdx >= 0 ? cols[posIdx] : "";
     const level = cols[cefrIdx];
+    const core1 = core1Idx >= 0 ? cols[core1Idx] : "";
+    const core2 = core2Idx >= 0 ? cols[core2Idx] : "";
     if (!rawHeadword || !LEVEL_RANK.hasOwnProperty(level)) continue;
-    // Nhiều dòng có biến thể cách nhau bằng "/" (vd: "a.m./A.M./am/AM", "colour/color")
     const variants = rawHeadword
       .split("/")
       .map((v) => v.trim())
@@ -82,19 +122,21 @@ function loadCefrCsv(filePath, sourceName) {
       rawHeadword,
       variants,
       pos,
+      wiktPos: CEFR_POS_TO_WIKT[pos] || "",
       level,
+      core1,
+      core2,
       source: sourceName,
     });
   }
   return rows;
 }
 
-/** Chuẩn hóa key để tra cứu không phân biệt hoa thường. */
 function normKey(str) {
   return str.trim().toLowerCase();
 }
 
-/** Phân loại tag IPA thành US / UK / other. */
+/** Phân loại tag IPA thành US / UK / chung. */
 function classifyIpaSound(sound) {
   const tags = Array.isArray(sound.tags) ? sound.tags : [];
   const rawTags = Array.isArray(sound.raw_tags) ? sound.raw_tags : [];
@@ -131,61 +173,140 @@ function classifyIpaSound(sound) {
   return { isUs, isUk };
 }
 
-/** Trích xuất nghĩa tiếng Việt từ danh sách senses. */
-function extractSenses(rawSenses) {
-  if (!Array.isArray(rawSenses)) return [];
-  const out = [];
-  for (const s of rawSenses) {
-    const glosses = Array.isArray(s.glosses)
-      ? s.glosses.map((g) => String(g).trim()).filter(Boolean)
-      : [];
-    const rawGlosses = Array.isArray(s.raw_glosses)
-      ? s.raw_glosses.map((g) => String(g).trim()).filter(Boolean)
-      : [];
-    const chosen = glosses.length > 0 ? glosses : rawGlosses;
-    if (chosen.length === 0) continue;
+/**
+ * Làm sạch hình thức cơ bản (chỉ bỏ token rỗng/dấu câu mồ côi ở đầu, KHÔNG bịa nghĩa).
+ */
+function normalizeGlossText(gloss) {
+  let g = String(gloss || "").trim();
+  // Bỏ token wiki rỗng dạng "[[|]] " ở đầu chuỗi (vd: timetable, unstoppable)
+  g = g.replace(/^(?:\[\[\|\]\]\s*)+/g, "");
+  // Bỏ dấu phẩy/chấm phẩy mồ côi ở đầu (vd: ", (thông tục) bạn thân." -> "(thông tục) bạn thân.")
+  g = g.replace(/^[,;:]+\s*/, "");
+  return g.trim();
+}
 
-    const examples = Array.isArray(s.examples)
-      ? s.examples
-          .map((ex) => ({
-            text: ex.text ? String(ex.text).trim() : "",
-            translation: ex.translation ? String(ex.translation).trim() : "",
-          }))
-          .filter((ex) => ex.text)
-      : [];
+/**
+ * Kiểm tra một chuỗi gloss (sau khi normalize) có phải nghĩa rác không.
+ * Trả về mã lý do nếu là rác, hoặc null nếu hợp lệ.
+ */
+function detectJunkGloss(gloss, word) {
+  const g = gloss.trim();
+  if (!g) return "empty";
 
-    out.push({
-      glosses: chosen,
-      tags: Array.isArray(s.tags) ? s.tags : [],
-      examples,
-    });
+  // 1. Chỉ gồm dấu câu, ký hiệu, khoảng trắng (vd: ".", ",", "-", "()")
+  if (/^[\s\p{P}\p{S}]+$/u.test(g)) {
+    return "punct_only";
   }
-  return out;
-}
 
-/** PRNG Mulberry32 cố định seed để mẫu 50 từ tái lập được. */
-function createRng(seed) {
-  let a = seed >>> 0;
-  return function next() {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function sampleArray(arr, count, rng) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+  // 2. Lỗi mã hóa / cắt cụt dữ liệu cũ kết thúc bằng "&." hoặc "&"
+  //    (vd: "Nhuấy &.", "nhuốm &.", "She got the grumps &.")
+  //    Ngoại lệ hợp lệ: từ "ampersand" hoặc chuỗi có "ký hiệu &"
+  const isLegitAmpersand =
+    normKey(word) === "ampersand" || /ký hiệu\s*&/i.test(g);
+  if (!isLegitAmpersand && (/(?:nhuấy|nhuốm)\s*&/i.test(g) || /&\s*\.?$/.test(g))) {
+    return "corrupted_ampersand";
   }
-  return copy.slice(0, Math.min(count, copy.length));
+
+  // 3. Chứa wiki markup chưa tách còn sót ({{...}}, [[...]])
+  if (/\{\{|\}\}|\[\[|\]\]/.test(g)) {
+    return "raw_wiki_markup";
+  }
+
+  return null;
 }
 
-function formatMB(bytes) {
-  return Number((bytes / (1024 * 1024)).toFixed(2));
+/** Kiểm tra nghĩa có phải dạng dẫn chiếu chéo / biến cách (không giải thích nghĩa trực tiếp). */
+function isCrossRefGloss(gloss) {
+  const g = gloss.trim();
+  // "Xem <từ tiếng Anh>" (không bắt nhầm "Xem được, vừa vừa")
+  if (/^(?:\([^)]+\)\s*)*\(?xem\)?\s+[a-z0-9éèêàâôûç'\- ]+\.?$/i.test(g)) {
+    // Nếu phần sau "Xem " không có dấu tiếng Việt -> dẫn chiếu sang headword tiếng Anh
+    const rest = g.replace(/^(?:\([^)]+\)\s*)*\(?xem\)?\s+/i, "").trim();
+    if (!/[ăâđêôơưáàảãạắằẳẵặấầẩẫậéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i.test(rest) || /^café\.?$/i.test(rest)) {
+      return true;
+    }
+  }
+  // "Như dad", "Như dogfish" (chỉ theo sau bởi từ tiếng Anh), KHÔNG bắt "Như giấy; mỏng như giấy."
+  if (/^như\s+[a-z0-9'\- ]+\.?$/i.test(g)) return true;
+  if (/^(?:dạng|thì|ngôi|số nhiều|quá khứ|phân từ|so sánh)\s+.*\bcủa\b/i.test(g)) {
+    return true;
+  }
+  return false;
+}
+
+/** Kiểm tra nghĩa có thuộc nhãn cổ / lóng / thổ ngữ / chuyên ngành hẹp không. */
+const DEMOTED_TAGS = new Set([
+  "obsolete",
+  "archaic",
+  "dated",
+  "slang",
+  "vulgar",
+  "dialectal",
+  "rare",
+  "nonstandard",
+  "colloquial",
+  "humorous",
+  "offensive",
+  "derogatory",
+]);
+
+const DEMOTED_PREFIX_RE =
+  /^\((?:từ cổ|từ lóng|tiếng lóng|thông tục|thổ ngữ|hiếm|nhiếp ảnh|giải phẫu|thực vật|động vật|sinh học|toán học|hóa học|vật lý|y học|dược học|quân sự|hàng hải|hàng không|tôn giáo|sử học|pháp lý|luật|kỹ thuật|cơ khí|điện|địa chất|thiên văn|ngôn ngữ học|văn học|âm nhạc|kiến trúc|từ mỹ|từ anh|nghĩa bóng|số nhiều|địa phương|cổ|lóng)/i;
+
+const DEMOTED_INLINE_DOMAIN_RE =
+  /\((?:nhiếp ảnh|từ cổ|từ lóng|thổ ngữ|giải phẫu|y học|quân sự|hàng hải|tôn giáo|sử học|toán học|hóa học|thực vật học|động vật học|nghĩa bóng)\)\)?\s*\.?$/i;
+
+function isArchaicOrDomainGloss(sense) {
+  const tags = Array.isArray(sense.tags) ? sense.tags : [];
+  if (tags.some((t) => DEMOTED_TAGS.has(String(t).toLowerCase()))) return true;
+  const g = sense.gloss.trim();
+  if (DEMOTED_PREFIX_RE.test(g) || DEMOTED_INLINE_DOMAIN_RE.test(g)) return true;
+  return false;
+}
+
+/** Kiểm tra nghĩa chỉ lặp lại 1 chữ cái/headword (vd: b -> "B."). */
+function isEchoSingleChar(gloss, word) {
+  const cleaned = gloss.replace(/[\s\p{P}\p{S}]/gu, "").toLowerCase();
+  return cleaned.length === 1 && cleaned === normKey(word);
+}
+
+/**
+ * Chấm điểm ưu tiên chọn nghĩa chính (điểm thấp hơn = ưu tiên cao hơn).
+ * Quy tắc:
+ *   1. Tránh dẫn chiếu chéo (+1000)
+ *   2. Khớp từ loại ở cấp CEFR thấp nhất (+0 nếu khớp, +200 nếu khác pos)
+ *   3. Đẩy nghĩa cổ / lóng / nghĩa bóng / chuyên ngành hẹp xuống sau (+100)
+ *   4. Đẩy nghĩa lặp lại 1 ký tự (+80)
+ *   5. Hòa điểm: GIỮ NGUYÊN thứ tự gốc trên Wiktionary (nghĩa đầu tiên của
+ *      từ điển thường là nghĩa phổ thông nhất; không ưu tiên nghĩa có ví dụ
+ *      vì nghĩa phụ/nghĩa bóng thường có ví dụ trong khi nghĩa chính rất ngắn).
+ */
+function rankSenses(cleanSenses, preferredWiktPoses, word, preferAuxiliary = false) {
+  return cleanSenses
+    .map((s, idx) => {
+      let score = 0;
+      const crossRef = isCrossRefGloss(s.gloss);
+      const archaicOrDomain = isArchaicOrDomainGloss(s);
+      const echoChar = isEchoSingleChar(s.gloss, word);
+      const posMatch =
+        preferredWiktPoses.size === 0 || preferredWiktPoses.has(s.pos);
+      const isAux =
+        Array.isArray(s.tags) && s.tags.includes("auxiliary");
+
+      if (crossRef) score += 1000;
+      if (!posMatch) score += 200;
+      if (preferAuxiliary && !isAux) score += 50;
+      if (archaicOrDomain) score += 100;
+      if (echoChar) score += 80;
+
+      return {
+        ...s,
+        _rank: score,
+        _origIdx: idx,
+        _flags: { crossRef, archaicOrDomain, echoChar, posMatch },
+      };
+    })
+    .sort((a, b) => a._rank - b._rank || a._origIdx - b._origIdx);
 }
 
 async function main() {
@@ -200,7 +321,6 @@ async function main() {
   const octanoveRows = loadCefrCsv(OCTANOVE_PATH, "octanove-1.0");
   const allCefrRows = [...cefrjRows, ...octanoveRows];
 
-  // Gom theo từ duy nhất (ưu tiên cấp độ thấp nhất nếu một từ có nhiều từ loại)
   const uniqueCefrWords = new Map();
   for (const row of allCefrRows) {
     const canonicalKey = normKey(row.rawHeadword);
@@ -210,34 +330,43 @@ async function main() {
         rawHeadword: row.rawHeadword,
         variants: row.variants,
         minLevel: row.level,
+        minLevelWiktPoses: new Set(row.wiktPos ? [row.wiktPos] : []),
         levels: new Set([row.level]),
         poses: new Set(row.pos ? [row.pos] : []),
+        core1: row.core1,
+        core2: row.core2,
         sources: new Set([row.source]),
       });
     } else {
       existing.levels.add(row.level);
       if (row.pos) existing.poses.add(row.pos);
+      if (row.core1 && !existing.core1) existing.core1 = row.core1;
+      if (row.core2 && !existing.core2) existing.core2 = row.core2;
       existing.sources.add(row.source);
       if (LEVEL_RANK[row.level] < LEVEL_RANK[existing.minLevel]) {
         existing.minLevel = row.level;
+        existing.minLevelWiktPoses = new Set(row.wiktPos ? [row.wiktPos] : []);
+      } else if (row.level === existing.minLevel && row.wiktPos) {
+        existing.minLevelWiktPoses.add(row.wiktPos);
       }
     }
   }
 
-  // 2. Stream-parse raw-wiktextract-data.jsonl.gz
+  // 2. Stream-parse raw-wiktextract-data.jsonl.gz (lưu cả mục có no-gloss để chẩn đoán chính xác)
   const enEntriesByWord = new Map();
+  const junkCountsAllEn = {
+    empty: 0,
+    punct_only: 0,
+    corrupted_ampersand: 0,
+    raw_wiki_markup: 0,
+  };
+  let normalizedGlossCount = 0;
   let totalJsonlLines = 0;
-  let totalUncompressedBytes = 0;
   let totalEnLines = 0;
-  let totalEnLinesWithGloss = 0;
-
-  const gunzip = zlib.createGunzip();
-  gunzip.on("data", (chunk) => {
-    totalUncompressedBytes += chunk.length;
-  });
+  let totalNoGlossLines = 0;
 
   const rl = readline.createInterface({
-    input: fs.createReadStream(WIKT_PATH).pipe(gunzip),
+    input: fs.createReadStream(WIKT_PATH).pipe(zlib.createGunzip()),
     crlfDelay: Infinity,
   });
 
@@ -254,10 +383,6 @@ async function main() {
     if (obj.lang_code !== "en") continue;
     totalEnLines++;
 
-    const senses = extractSenses(obj.senses);
-    if (senses.length === 0) continue;
-    totalEnLinesWithGloss++;
-
     const word = String(obj.word || "").trim();
     if (!word) continue;
     const key = normKey(word);
@@ -267,25 +392,89 @@ async function main() {
       bucket = {
         word,
         poses: new Set(),
-        senses: [],
+        rawSenseCount: 0,
+        noGlossSenseCount: 0,
+        junkSenses: [],
+        cleanSenses: [],
+        hasRelatedSpill: false,
+        relatedSpillSamples: [],
         ipaUs: new Set(),
         ipaUk: new Set(),
         ipaGeneral: new Set(),
-        hasAudio: false,
       };
       enEntriesByWord.set(key, bucket);
     }
 
     if (obj.pos) bucket.poses.add(obj.pos);
-    for (const s of senses) {
-      bucket.senses.push({ pos: obj.pos || "", ...s });
+
+    if (Array.isArray(obj.related)) {
+      for (const r of obj.related) {
+        if (Array.isArray(r.senses) && r.senses.length >= 2) {
+          bucket.hasRelatedSpill = true;
+          if (bucket.relatedSpillSamples.length < 3) {
+            bucket.relatedSpillSamples.push({
+              relatedWord: r.word || "",
+              sensesCount: r.senses.length,
+              extraSensesPreview: r.senses.slice(1, 3),
+            });
+          }
+        }
+      }
     }
+
+    let lineHadNoGloss = false;
+    if (Array.isArray(obj.senses)) {
+      for (const s of obj.senses) {
+        const entryTags = Array.isArray(obj.tags) ? obj.tags : [];
+        const tags = [...entryTags, ...(Array.isArray(s.tags) ? s.tags : [])];
+        const glosses = Array.isArray(s.glosses)
+          ? s.glosses.map((g) => String(g).trim()).filter(Boolean)
+          : [];
+        const rawGlosses = Array.isArray(s.raw_glosses)
+          ? s.raw_glosses.map((g) => String(g).trim()).filter(Boolean)
+          : [];
+        const chosen = glosses.length > 0 ? glosses[0] : rawGlosses[0] || "";
+
+        if (!chosen) {
+          if (tags.includes("no-gloss")) {
+            bucket.noGlossSenseCount++;
+            lineHadNoGloss = true;
+          }
+          continue;
+        }
+
+        bucket.rawSenseCount++;
+        const normalized = normalizeGlossText(chosen);
+        if (normalized !== chosen) normalizedGlossCount++;
+
+        const junkReason = detectJunkGloss(normalized, word);
+        if (junkReason) {
+          junkCountsAllEn[junkReason] = (junkCountsAllEn[junkReason] || 0) + 1;
+          bucket.junkSenses.push({ pos: obj.pos || "", gloss: chosen, reason: junkReason });
+          continue;
+        }
+
+        const examples = Array.isArray(s.examples)
+          ? s.examples
+              .map((ex) => ({
+                text: ex.text ? String(ex.text).trim() : "",
+                translation: ex.translation ? String(ex.translation).trim() : "",
+              }))
+              .filter((ex) => ex.text)
+          : [];
+
+        bucket.cleanSenses.push({
+          pos: obj.pos || "",
+          gloss: normalized,
+          tags,
+          examples,
+        });
+      }
+    }
+    if (lineHadNoGloss) totalNoGlossLines++;
 
     if (Array.isArray(obj.sounds)) {
       for (const snd of obj.sounds) {
-        if (snd.audio || snd.ogg_url || snd.mp3_url) {
-          bucket.hasAudio = true;
-        }
         if (!snd.ipa) continue;
         const ipaStr = String(snd.ipa).trim();
         if (!ipaStr) continue;
@@ -297,7 +486,6 @@ async function main() {
     }
   }
 
-  // Hàm tra cứu một mục CEFR (hỗ trợ biến thể cách nhau bằng "/")
   function lookupCefrItem(variants) {
     for (const v of variants) {
       const hit = enEntriesByWord.get(normKey(v));
@@ -306,149 +494,182 @@ async function main() {
     return null;
   }
 
-  // 3. Thống kê theo dòng CSV (headword + pos) và theo từ duy nhất (minLevel)
-  const rowStatsByLevel = Object.fromEntries(
-    LEVELS.map((l) => [l, { total: 0, matched: 0 }])
-  );
-  for (const row of allCefrRows) {
-    rowStatsByLevel[row.level].total++;
-    if (lookupCefrItem(row.variants)) {
-      rowStatsByLevel[row.level].matched++;
-    }
-  }
-
-  const uniqueStatsByLevel = Object.fromEntries(
+  // 3. Đo lại độ phủ trước & sau lọc rác theo cấp độ
+  const statsByLevel = Object.fromEntries(
     LEVELS.map((l) => [
       l,
       {
         total: 0,
-        matched: 0,
-        missingSamples: [],
-        ipa: {
-          any: 0,
-          bothUsUk: 0,
-          usOnly: 0,
-          ukOnly: 0,
-          generalOnly: 0,
-          none: 0,
-          hasUs: 0,
-          hasUk: 0,
-          hasAudio: 0,
+        beforeCleanMatched: 0,
+        afterCleanMatched: 0,
+        droppedAllJunk: 0,
+        missingNoEnEntry: 0,
+        missingNoGloss: 0,
+        suspectOnlyCrossRef: 0,
+        suspectArchaicOrDomainOnly: 0,
+        suspectEchoSingleChar: 0,
+        suspectPossibleRelatedSpill: 0,
+        missingWords: {
+          noEnEntry: [],
+          noGloss: [],
+          allJunk: [],
+        },
+        suspectWords: {
+          onlyCrossRef: [],
+          archaicOrDomainOnly: [],
+          echoSingleChar: [],
         },
       },
     ])
   );
 
-  const matchedCefrRecords = [];
-  const matchedByLevel = Object.fromEntries(LEVELS.map((l) => [l, []]));
+  const cefrResolvedByKey = new Map();
 
   for (const item of uniqueCefrWords.values()) {
     const lvl = item.minLevel;
-    const stat = uniqueStatsByLevel[lvl];
-    stat.total++;
+    const st = statsByLevel[lvl];
+    st.total++;
 
     const found = lookupCefrItem(item.variants);
     if (!found) {
-      if (stat.missingSamples.length < 15) {
-        stat.missingSamples.push(item.rawHeadword);
-      }
+      st.missingNoEnEntry++;
+      st.missingWords.noEnEntry.push(item.rawHeadword);
+      cefrResolvedByKey.set(normKey(item.rawHeadword), {
+        headword: item.rawHeadword,
+        cefr: lvl,
+        cefrPos: [...item.poses],
+        status: "missing_no_en_entry",
+        primarySense: null,
+        secondarySense: null,
+        flags: ["missing_no_en_entry"],
+      });
       continue;
     }
 
-    stat.matched++;
     const { entry, matchedVariant } = found;
-    const hasUs = entry.ipaUs.size > 0;
-    const hasUk = entry.ipaUk.size > 0;
-    const hasGen = entry.ipaGeneral.size > 0;
-    const hasAny = hasUs || hasUk || hasGen;
+    const hadRawGloss = entry.rawSenseCount > 0;
+    if (hadRawGloss) st.beforeCleanMatched++;
 
-    if (hasAny) stat.ipa.any++;
-    if (hasUs) stat.ipa.hasUs++;
-    if (hasUk) stat.ipa.hasUk++;
-    if (hasUs && hasUk) stat.ipa.bothUsUk++;
-    else if (hasUs) stat.ipa.usOnly++;
-    else if (hasUk) stat.ipa.ukOnly++;
-    else if (hasGen) stat.ipa.generalOnly++;
-    else stat.ipa.none++;
-    if (entry.hasAudio) stat.ipa.hasAudio++;
+    if (!hadRawGloss) {
+      st.missingNoGloss++;
+      st.missingWords.noGloss.push(item.rawHeadword);
+      cefrResolvedByKey.set(normKey(item.rawHeadword), {
+        headword: matchedVariant,
+        cefr: lvl,
+        cefrPos: [...item.poses],
+        status: "missing_no_gloss",
+        primarySense: null,
+        secondarySense: null,
+        flags: ["missing_no_gloss"],
+      });
+      continue;
+    }
 
-    const compactRecord = {
-      word: matchedVariant,
+    if (entry.cleanSenses.length === 0) {
+      st.droppedAllJunk++;
+      st.missingWords.allJunk.push({
+        word: item.rawHeadword,
+        removedGlosses: entry.junkSenses.map((j) => `${j.gloss} (${j.reason})`),
+      });
+      cefrResolvedByKey.set(normKey(item.rawHeadword), {
+        headword: matchedVariant,
+        cefr: lvl,
+        cefrPos: [...item.poses],
+        status: "missing_all_junk",
+        primarySense: null,
+        secondarySense: null,
+        removedJunk: entry.junkSenses.map((j) => j.gloss),
+        flags: ["missing_all_junk"],
+      });
+      continue;
+    }
+
+    st.afterCleanMatched++;
+    const ranked = rankSenses(
+      entry.cleanSenses,
+      item.minLevelWiktPoses,
+      matchedVariant,
+      item.poses.has("modal auxiliary")
+    );
+    const top = ranked[0];
+    const flags = [];
+
+    if (ranked.every((s) => s._flags.crossRef)) {
+      st.suspectOnlyCrossRef++;
+      st.suspectWords.onlyCrossRef.push({ word: matchedVariant, gloss: top.gloss });
+      flags.push("only_cross_ref");
+    }
+    if (ranked.every((s) => s._flags.archaicOrDomain)) {
+      st.suspectArchaicOrDomainOnly++;
+      st.suspectWords.archaicOrDomainOnly.push({ word: matchedVariant, gloss: top.gloss });
+      flags.push("archaic_or_domain_only");
+    }
+    if (top._flags.echoChar) {
+      st.suspectEchoSingleChar++;
+      st.suspectWords.echoSingleChar.push({ word: matchedVariant, gloss: top.gloss });
+      flags.push("echo_single_char");
+    }
+    if (entry.hasRelatedSpill) {
+      st.suspectPossibleRelatedSpill++;
+      flags.push("possible_related_spill");
+    }
+
+    const record = {
+      headword: matchedVariant,
       cefr: lvl,
-      cefrLevels: [...item.levels].sort((a, b) => LEVEL_RANK[a] - LEVEL_RANK[b]),
-      pos: [...entry.poses],
-      ipa: {
-        us: [...entry.ipaUs][0] || null,
-        uk: [...entry.ipaUk][0] || null,
-        general: [...entry.ipaGeneral][0] || null,
-      },
-      senses: entry.senses.slice(0, 5).map((s) => ({
-        pos: s.pos,
-        gloss: s.glosses[0],
-        example: s.examples[0] || null,
-      })),
+      cefrPos: [...item.poses],
+      status: flags.some((f) => f !== "possible_related_spill") ? "suspect" : "ok",
+      primarySense: { pos: top.pos, gloss: top.gloss },
+      secondarySense: ranked[1] ? { pos: ranked[1].pos, gloss: ranked[1].gloss } : null,
+      removedJunkCount: entry.junkSenses.length,
+      relatedSpillPreview: entry.hasRelatedSpill ? entry.relatedSpillSamples[0] : null,
+      flags,
     };
 
-    matchedCefrRecords.push(compactRecord);
-    matchedByLevel[lvl].push(compactRecord);
+    cefrResolvedByKey.set(normKey(item.rawHeadword), record);
+    for (const v of item.variants) {
+      if (!cefrResolvedByKey.has(normKey(v))) {
+        cefrResolvedByKey.set(normKey(v), record);
+      }
+    }
   }
 
-  // 4. Ước tính dung lượng dữ liệu
-  const rawGzBytes = fs.statSync(WIKT_PATH).size;
-  const cefrjCsvBytes = fs.statSync(CEFRJ_PATH).size;
-  const octanoveCsvBytes = fs.statSync(OCTANOVE_PATH).size;
+  // 4. Xuất 100 từ A1 thông dụng kèm nghĩa sau lọc
+  const commonA1List = COMMON_A1_100.map((w) => {
+    const rec = cefrResolvedByKey.get(normKey(w));
+    if (!rec) {
+      return { word: w, error: "NOT_IN_CEFR_MAP" };
+    }
+    return {
+      word: w,
+      cefr: rec.cefr,
+      cefrPos: rec.cefrPos,
+      status: rec.status,
+      primarySense: rec.primarySense,
+      secondarySense: rec.secondarySense,
+      removedJunk: rec.removedJunk || null,
+      relatedSpillPreview: rec.relatedSpillPreview || null,
+      flags: rec.flags,
+    };
+  });
 
-  const matchedCefrJson = JSON.stringify(matchedCefrRecords);
-  const matchedCefrJsonBytes = Buffer.byteLength(matchedCefrJson, "utf8");
-  const matchedCefrGzipBytes = zlib.gzipSync(matchedCefrJson, { level: 9 }).length;
-
-  // Ước tính toàn bộ tập EN-VI thu gọn (mỗi từ tối đa 5 nghĩa)
-  const allEnCompact = [];
-  for (const entry of enEntriesByWord.values()) {
-    allEnCompact.push({
-      w: entry.word,
-      p: [...entry.poses],
-      iu: [...entry.ipaUs][0] || undefined,
-      ik: [...entry.ipaUk][0] || undefined,
-      ig: [...entry.ipaGeneral][0] || undefined,
-      s: entry.senses.slice(0, 5).map((s) => s.glosses[0]),
-    });
-  }
-  const allEnJson = JSON.stringify(allEnCompact);
-  const allEnJsonBytes = Buffer.byteLength(allEnJson, "utf8");
-  const allEnGzipBytes = zlib.gzipSync(allEnJson, { level: 9 }).length;
-
-  // 5. Chọn 50 mục ngẫu nhiên phân tầng theo A1–C2 (9+9+9+9+7+7 = 50)
-  const rng = createRng(20261205);
-  const quotas = { A1: 9, A2: 9, B1: 9, B2: 9, C1: 7, C2: 7 };
-  const sample50 = [];
-  for (const lvl of LEVELS) {
-    const picked = sampleArray(matchedByLevel[lvl], quotas[lvl], rng);
-    sample50.push(...picked);
-  }
-
-  // Tổng hợp IPA toàn tập CEFR-J (A1–C2) và A1–B2
-  function sumIpa(levels) {
+  // 5. Tổng hợp số liệu toàn tập
+  function sumLevels(lvls) {
     const acc = {
       total: 0,
-      matched: 0,
-      any: 0,
-      bothUsUk: 0,
-      usOnly: 0,
-      ukOnly: 0,
-      generalOnly: 0,
-      none: 0,
-      hasUs: 0,
-      hasUk: 0,
-      hasAudio: 0,
+      beforeCleanMatched: 0,
+      afterCleanMatched: 0,
+      droppedAllJunk: 0,
+      missingNoEnEntry: 0,
+      missingNoGloss: 0,
+      suspectOnlyCrossRef: 0,
+      suspectArchaicOrDomainOnly: 0,
+      suspectEchoSingleChar: 0,
+      suspectPossibleRelatedSpill: 0,
     };
-    for (const l of levels) {
-      const s = uniqueStatsByLevel[l];
-      acc.total += s.total;
-      acc.matched += s.matched;
-      for (const k of Object.keys(s.ipa)) {
-        acc[k] += s.ipa[k];
-      }
+    for (const l of lvls) {
+      const s = statsByLevel[l];
+      for (const k of Object.keys(acc)) acc[k] += s[k];
     }
     return acc;
   }
@@ -456,68 +677,41 @@ async function main() {
   const summary = {
     generatedAt: new Date().toISOString(),
     rawStats: {
-      rawGzBytes,
-      rawGzMB: formatMB(rawGzBytes),
-      uncompressedBytes: totalUncompressedBytes,
-      uncompressedMB: formatMB(totalUncompressedBytes),
-      cefrjCsvBytes,
-      octanoveCsvBytes,
       totalJsonlLines,
       totalEnLines,
-      totalEnLinesWithGloss,
-      uniqueEnWordsWithGloss: enEntriesByWord.size,
+      totalNoGlossLines,
+      normalizedGlossCount,
+      junkCountsAllEn,
     },
-    cefrRowCounts: {
-      cefrj15Rows: cefrjRows.length,
-      octanove10Rows: octanoveRows.length,
-      totalRows: allCefrRows.length,
-      uniqueWords: uniqueCefrWords.size,
-      rowStatsByLevel,
-    },
-    uniqueStatsByLevel,
+    statsByLevel,
     totals: {
-      a1ToB2: sumIpa(["A1", "A2", "B1", "B2"]),
-      c1ToC2: sumIpa(["C1", "C2"]),
-      allA1ToC2: sumIpa(LEVELS),
+      a1ToB2: sumLevels(["A1", "A2", "B1", "B2"]),
+      c1ToC2: sumLevels(["C1", "C2"]),
+      allA1ToC2: sumLevels(LEVELS),
     },
-    sizeEstimates: {
-      cefrMatchedWords: matchedCefrRecords.length,
-      cefrMatchedJsonBytes: matchedCefrJsonBytes,
-      cefrMatchedJsonMB: formatMB(matchedCefrJsonBytes),
-      cefrMatchedGzipBytes: matchedCefrGzipBytes,
-      cefrMatchedGzipMB: formatMB(matchedCefrGzipBytes),
-      allEnCompactWords: allEnCompact.length,
-      allEnJsonBytes,
-      allEnJsonMB: formatMB(allEnJsonBytes),
-      allEnGzipBytes,
-      allEnGzipMB: formatMB(allEnGzipBytes),
-    },
-    sample50,
+    commonA1_100: commonA1List,
   };
 
   fs.writeFileSync(SUMMARY_OUT, JSON.stringify(summary, null, 2), "utf8");
 
-  console.log("=== TÓM TẮT KHẢO SÁT DỮ LIỆU TỪ ĐIỂN ===");
-  console.log("Raw JSONL.gz:", summary.rawStats.rawGzMB, "MB -> giải nén:", summary.rawStats.uncompressedMB, "MB");
-  console.log("Tổng dòng JSONL:", totalJsonlLines, "| Dòng EN:", totalEnLines, "| EN có nghĩa VI:", totalEnLinesWithGloss, "| Từ EN duy nhất có nghĩa VI:", enEntriesByWord.size);
-  console.log("\nTỉ lệ phủ CEFR-J (từ duy nhất theo cấp thấp nhất):");
+  console.log("=== KẾT QUẢ LỌC RÁC & ĐO LẠI ĐỘ PHỦ CEFR-J ===");
+  console.log("Nghĩa rác bị loại (toàn bộ EN):", junkCountsAllEn);
+  console.log("\nĐộ phủ theo cấp (Trước lọc -> Sau lọc | Thiếu no-en / no-gloss / toàn rác | Nghi sai):");
   for (const l of LEVELS) {
-    const s = uniqueStatsByLevel[l];
-    const pct = ((s.matched / s.total) * 100).toFixed(1);
-    const ipaPct = s.matched ? ((s.ipa.any / s.matched) * 100).toFixed(1) : "0.0";
-    const bothPct = s.matched ? ((s.ipa.bothUsUk / s.matched) * 100).toFixed(1) : "0.0";
+    const s = statsByLevel[l];
+    const bPct = ((s.beforeCleanMatched / s.total) * 100).toFixed(1);
+    const aPct = ((s.afterCleanMatched / s.total) * 100).toFixed(1);
     console.log(
-      `  ${l}: ${s.matched}/${s.total} (${pct}%) | IPA bất kỳ: ${s.ipa.any} (${ipaPct}%) | US: ${s.ipa.hasUs} | UK: ${s.ipa.hasUk} | Cả US&UK: ${s.ipa.bothUsUk} (${bothPct}%) | Chung: ${s.ipa.generalOnly} | Thiếu IPA: ${s.ipa.none}`
+      `  ${l}: ${s.beforeCleanMatched} (${bPct}%) -> ${s.afterCleanMatched}/${s.total} (${aPct}%) | thiếu: no-en=${s.missingNoEnEntry}, no-gloss=${s.missingNoGloss}, all-junk=${s.droppedAllJunk} | nghi sai: crossRef=${s.suspectOnlyCrossRef}, domain=${s.suspectArchaicOrDomainOnly}, relatedSpill=${s.suspectPossibleRelatedSpill}`
     );
   }
   const all = summary.totals.allA1ToC2;
   console.log(
-    `  TỔNG A1-C2: ${all.matched}/${all.total} (${((all.matched / all.total) * 100).toFixed(1)}%) | IPA bất kỳ: ${all.any} (${((all.any / all.matched) * 100).toFixed(1)}%) | Cả US&UK: ${all.bothUsUk} (${((all.bothUsUk / all.matched) * 100).toFixed(1)}%)`
+    `  TỔNG A1-C2: ${all.beforeCleanMatched} (${((all.beforeCleanMatched / all.total) * 100).toFixed(1)}%) -> ${all.afterCleanMatched}/${all.total} (${((all.afterCleanMatched / all.total) * 100).toFixed(1)}%) | no-en=${all.missingNoEnEntry}, no-gloss=${all.missingNoGloss}, all-junk=${all.droppedAllJunk}`
   );
-  console.log("\nDung lượng ước tính:");
-  console.log(`  Tập CEFR A1-C2 (${summary.sizeEstimates.cefrMatchedWords} từ): JSON ${summary.sizeEstimates.cefrMatchedJsonMB} MB | gzip -9: ${summary.sizeEstimates.cefrMatchedGzipMB} MB`);
-  console.log(`  Toàn bộ EN-VI (${summary.sizeEstimates.allEnCompactWords} từ): JSON ${summary.sizeEstimates.allEnJsonMB} MB | gzip -9: ${summary.sizeEstimates.allEnGzipMB} MB`);
-  console.log("\nĐã ghi chi tiết tại:", path.relative(ROOT, SUMMARY_OUT));
+  const notInCefr = commonA1List.filter((x) => x.error);
+  console.log("\n100 từ A1 thông dụng:", commonA1List.length, "| lỗi map:", notInCefr.length);
+  console.log("Đã ghi chi tiết tại:", path.relative(ROOT, SUMMARY_OUT));
 }
 
 main().catch((err) => {

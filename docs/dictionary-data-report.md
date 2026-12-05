@@ -198,3 +198,63 @@ Lấy mẫu ngẫu nhiên có seed cố định (`20261205`), phân tầng đề
    - **Ưu tiên rà thủ công tập A1–A2 (~2.300 từ)** (bổ sung các từ A1 bị `no-gloss` như `eat`, `baby`, `best`, `his`, `hers` và sửa các mục nhiễu như `classroom`, `grandpa`, `office`, `should`).
    - **Tách riêng nguồn IPA US/UK**: không phụ thuộc vào IPA của `viwiktionary`; nên khảo sát thêm nguồn IPA chuẩn US/UK (ví dụ `enwiktionary` hoặc `ipa-dict` / CMUdict) ở bước tiếp theo.
    - **Ghi công giấy phép đầy đủ** (Wiktionary CC BY-SA 4.0, Kaikki.org, CEFR-J 1.5 TUFS, Octanove C1/C2 CC BY-SA 4.0) trong trang giới thiệu/footer từ điển.
+
+---
+
+## 7. Cải thiện chất lượng dữ liệu (chỉ dùng file đã có trong `data-raw/`)
+
+### 7.1. Nguyên nhân `eat`, `baby`, `best`, `his`, `hers` bị thiếu nghĩa
+Kiểm tra trực tiếp từng bản ghi trong `data-raw/raw-wiktextract-data.jsonl.gz` (kể cả mọi `lang_code`, `raw_glosses`, `form_of`, `related`):
+
+1. **`eat` và `baby`** (cùng 4 từ A1 khác: `machine`, `new`, `table`, `white`, và 1 từ A2: `digital camera`):
+   - **Có bản ghi `lang_code: "en"`**, thuộc nhóm `"Mục từ dùng cấu trúc mục từ Wiktionary cũ"`.
+   - `wiktextract` không parse được phần định nghĩa của các mục dùng cấu trúc cũ này và xuất ra duy nhất `senses: [{"tags": ["no-gloss"]}]` (toàn bộ kho EN có 121 dòng `no-gloss`).
+   - **Kết luận**: Trong file thô `raw-wiktextract-data.jsonl.gz` **không có bất kỳ chuỗi nghĩa tiếng Việt nào** ở bất kỳ trường nào cho các từ này → không thể sửa script để trích ra, và tuyệt đối không tự bịa nghĩa.
+2. **`best`, `his`, `hers`** (cùng `am` và 26 từ A1 khác):
+   - **Hoàn toàn không có bản ghi `lang_code: "en"` nào** trong file thô (`best` chỉ xuất hiện ở `nl`/`no`, `his` chỉ có tiếng Bố Y, `am` chỉ có tiếng Việt và vài ngôn ngữ thiểu số, `hers` không xuất hiện ở ngôn ngữ nào).
+   - **Kết luận**: Bản dump/extract `viwiktionary` thiếu hoàn toàn mục tiếng Anh của các từ này → không thể cứu từ file thô.
+3. **Phát hiện thêm — lỗi `related_spill` (như `office`)**:
+   - Ở **470 từ CEFR** (trong đó **219 từ A1**), `wiktextract` đẩy nhầm các nghĩa chính phía sau một thành ngữ vào mảng `related[].senses` (ví dụ `office`: `"Cơ quan, sở, văn phòng, phòng giấy."` nằm ở phần tử thứ 2 trong `related[0].senses` của `"Office for the Dead"`). Script **không tự ý trộn mù `related[].senses`** (vì phần tử đầu vẫn là nghĩa thành ngữ) mà gắn cờ `possible_related_spill` để người duyệt rà.
+
+### 7.2. Quy tắc làm sạch, lọc nghĩa rác & chọn nghĩa chính
+Đã cập nhật trực tiếp trong [`scripts/dictionary/survey-viwiktionary-cefrj.mjs`](../scripts/dictionary/survey-viwiktionary-cefrj.mjs):
+
+1. **Chuẩn hóa hình thức (không bịa nghĩa)**:
+   - Bỏ token wiki rỗng `[[|]]` ở đầu chuỗi (cứu được `timetable`, `unstoppable`).
+   - Bỏ dấu `, `/`; `/`: ` mồ côi ở đầu chuỗi (cứu được `buddy`, `dude`, `flu`, `workout`, `pa`, `yummy`, `terrain`).
+2. **Lọc nghĩa rác (Hard Filter)** — tổng cộng loại bỏ **103 nghĩa rác** trên toàn bộ kho tiếng Anh:
+   - `punct_only` (**51**): chỉ gồm dấu câu/ký hiệu/khoảng trắng (ví dụ `"."` ở `should`).
+   - `corrupted_ampersand` (**12**): lỗi cắt cụt/mã hóa cũ kết thúc bằng `&.` / `&` (ví dụ `"Nhuấy &."` ở `grandpa`, `granddad`; loại trừ trường hợp hợp lệ `ampersand` / `"ký hiệu &"`).
+   - `raw_wiki_markup` (**40**): còn sót `{{...}}`, `[[...]]` hỏng sau khi đã bỏ `[[|]]`.
+3. **Quy tắc chọn nghĩa chính (Primary Sense Ranking)** trên các nghĩa đã sạch (điểm thấp hơn xếp trước):
+   - **Ưu tiên 1**: Đẩy nghĩa dẫn chiếu chéo (`Xem <từ tiếng Anh>`, `Như <từ tiếng Anh>`, `Dạng số nhiều/quá khứ/... của ...`) xuống cuối (`+1000`); không bắt nhầm nghĩa tiếng Việt thật như `"Xem được, vừa vừa"` (`all right`) hay `"Như giấy..."` (`papery`).
+   - **Ưu tiên 2**: Khớp từ loại (`pos`) của cấp CEFR thấp nhất (`+0` nếu khớp, `+200` nếu khác `pos`); với `modal auxiliary` ưu tiên mục có tag `auxiliary` (`+50` nếu không phải `auxiliary` — giúp `can` chọn đúng `"Có thể, có khả năng."` thay vì `"Đóng hộp"`).
+   - **Ưu tiên 3**: Đẩy nghĩa cổ / lóng / nghĩa bóng / chuyên ngành hẹp (`obsolete`, `archaic`, `slang`, `dialectal`, `rare`, nhãn `(từ cổ`, `(từ lóng`, `(nhiếp ảnh`, `(nghĩa bóng)`...) xuống sau (`+100`), và nghĩa lặp lại 1 ký tự (`+80`).
+   - **Ưu tiên 4 (Hòa điểm)**: **Giữ nguyên thứ tự gốc trên Wiktionary** (không cộng điểm cho nghĩa có ví dụ, vì trên `viwiktionary` nghĩa chính thường rất ngắn không có ví dụ trong khi nghĩa bóng/phụ lại có ví dụ).
+
+### 7.3. Đo lại độ phủ theo cấp độ (Trước lọc → Sau lọc rác)
+
+| Cấp độ | Tổng từ duy nhất | Trước lọc rác | Sau lọc rác | Thiếu: không có mục `en` | Thiếu: `no-gloss` | Thiếu: toàn nghĩa rác | Nghi sai: chỉ dẫn chiếu | Nghi sai: chỉ cổ/chuyên ngành | Cờ `related_spill` |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **A1** | 1.064 | 1.028 (96,6%) | **1.026 (96,4%)** | 30 | 6 | 2 | 7 | 1 | 219 |
+| **A2** | 1.243 | 1.195 (96,1%) | **1.194 (96,1%)** | 47 | 1 | 1 | 9 | 4 | 98 |
+| **B1** | 2.139 | 2.048 (95,7%) | **2.048 (95,7%)** | 91 | 0 | 0 | 16 | 6 | 91 |
+| **B2** | 2.417 | 2.327 (96,3%) | **2.327 (96,3%)** | 90 | 0 | 0 | 35 | 6 | 56 |
+| **C1** | 914 | 872 (95,4%) | **872 (95,4%)** | 42 | 0 | 0 | 29 | 3 | 3 |
+| **C2** | 876 | 823 (93,9%) | **823 (93,9%)** | 53 | 0 | 0 | 35 | 3 | 3 |
+| **TỔNG A1–C2** | **8.653** | **8.293 (95,8%)** | **8.290 (95,8%)** | **353** | **7** | **3** | **131** | **23** | **470** |
+
+### 7.4. Danh sách từ vẫn thiếu hoặc nghi sai (không tự bịa nghĩa)
+
+- **38 từ A1 vẫn thiếu nghĩa hoàn toàn**:
+  - **Không có mục `en` (30 từ)**: `am`, `best`, `burger`, `CD`, `CD player`, `dining room`, `good afternoon`, `good morning`, `good night`, `grandparent`, `haircut`, `hers`, `his`, `hometown`, `last name`, `living room`, `'m`, `o'clock`, `off`, `Olympics`, `opera`, `ours`, `problem`, `'re`, `rose`, `'s`, `these`, `which`, `whose`, `yourself`.
+  - **Bị `no-gloss` (6 từ)**: `baby`, `eat`, `machine`, `new`, `table`, `white`.
+  - **Bị loại vì toàn nghĩa rác (2 từ)**: `grandpa` (`"Nhuấy &."`), `should` (`"."`).
+- **A2 thiếu do `no-gloss` / toàn nghĩa rác (2 từ)**: `digital camera` (`no-gloss`), `granddad` (`"Nhuấy &."`) + 47 từ không có mục `en`.
+- **7 từ A1 chỉ có nghĩa dẫn chiếu chéo (`only_cross_ref`)**: `cafe` (`Xem café`), `did`, `gray`, `had`, `is` (`Xem be`), `neighbor`, `those`.
+- **Các từ A1 thông dụng có nghĩa nhưng nghi lệch nghĩa chính do thứ tự/lỗi nguồn gốc trên `viwiktionary`** (cần người duyệt chỉnh tay khi biên tập):
+  - `classroom` (chỉ có `"Phòng đọc."`), `office` (`"Sự giúp đỡ."` do nghĩa `"văn phòng"` bị rơi vào `related[].senses`), `want` (nghĩa 1 là `"Thiếu, không có."`), `pen` (nghĩa 1 là `"Bút lông chim"`), `class` (nghĩa 1 là `"Giai cấp."`), `fast` (nghĩa 1 là `"Chắc chắn."`), `easy` (nghĩa 1 là `"Thoải mái, thanh thản..."`), `be` (nghĩa 1 là `"Đang."`), `banana` (nghĩa 1 là `"Cây chuối."`).
+
+### 7.5. Bảng 100 từ A1 thông dụng để duyệt
+Xem toàn bộ bảng 100 từ A1 thông dụng (kèm nghĩa chính, nghĩa phụ và ghi chú rà soát) tại:
+- [`docs/dictionary-a1-review-100.md`](dictionary-a1-review-100.md)
