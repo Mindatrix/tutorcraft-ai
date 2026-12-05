@@ -61,3 +61,6 @@ __pycache__/
 /.remember/
 
 certificates
+
+# Raw dictionary datasets (local only, never commit)
+/data-raw/
