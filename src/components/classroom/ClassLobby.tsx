@@ -2,12 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 import type { MatchPlayerView } from '../../engine';
+import { INSECURE_CLASS_MESSAGE } from '../../client/matchChannel';
 
 // The class match waiting room (owner, 04/12/2026, step 2): the student has joined and waits for
 // the tutor to press "Bắt đầu". Their own name and avatar, who else is in, the match length.
 // The game opens by itself when the match starts (BattleArena listens to the class channel).
 
-export default function ClassLobby({ title, name, avatar, roster, meId, minutes, offline, onSwitch, switching }: {
+export default function ClassLobby({ title, name, avatar, roster, meId, minutes, offline, insecure = false, onSwitch, switching }: {
   title: string;
   name: string;
   avatar: string;
@@ -15,6 +16,8 @@ export default function ClassLobby({ title, name, avatar, roster, meId, minutes,
   meId: string | null;
   minutes: number | null;
   offline: boolean;
+  /** No WebCrypto (http://<LAN address>): the class channel cannot run on this page. */
+  insecure?: boolean;
   onSwitch: () => void;
   switching: boolean;
 }) {
@@ -39,6 +42,11 @@ export default function ClassLobby({ title, name, avatar, roster, meId, minutes,
           </div>
         </section>
 
+        {insecure && (
+          <p role="alert" data-insecure className="border-l-4 border-rose-400 bg-rose-400/10 px-4 py-3 font-bold text-rose-100">
+            {INSECURE_CLASS_MESSAGE}
+          </p>
+        )}
         <p role="status" aria-live="polite" className="flex items-center gap-3 text-lg font-bold">
           <span aria-hidden className="relative flex h-3 w-3">
             <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping motion-reduce:animate-none" />

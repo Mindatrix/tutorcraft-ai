@@ -21,10 +21,14 @@ export const TAP_GUARD_MS = 500;
 const typing = (t: EventTarget | null) => !!(t as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
 const onButton = (t: EventTarget | null) => !!(t as HTMLElement | null)?.closest?.('button, a');
 
-/** "Cách chơi" (opens by itself the first time on this device) and "Thoát …?". */
-export function useGameDialogs(game: string) {
+/**
+ * "Cách chơi" (opens by itself the first time on this device) and "Thoát …?". In a class match it
+ * does not open by itself (owner, 05/12/2026): the point's clock is already running; the "?" button
+ * still opens it, and it opens by itself in the next solo game.
+ */
+export function useGameDialogs(game: string, autoGuide = true) {
   const [leaving, setLeaving] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(() => typeof window !== 'undefined' && firstGuideVisit(game));
+  const [guideOpen, setGuideOpen] = useState(() => autoGuide && typeof window !== 'undefined' && firstGuideVisit(game));
   useEffect(() => {
     if (guideOpen) markGuideSeen(game);
   }, [guideOpen, game]);

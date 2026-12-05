@@ -48,6 +48,8 @@ export interface KayakFullscreenProps {
   soloTeam?: TeamId | null;
   /** Solo tap flow. false: class match / older session (the steps move on by themselves). */
   tapFlow: boolean;
+  /** In a class match: the guide does not open by itself over the first question. */
+  classMatch?: boolean;
   casting: boolean;
   castError: string | null;
   onCast: () => void;
@@ -100,7 +102,7 @@ interface Shown {
 
 export default function KayakFullscreen(p: KayakFullscreenProps) {
   const answered = p.feedback?.state.answers.length ?? 0;
-  const dialogs = useGameDialogs('kayak_rush');
+  const dialogs = useGameDialogs('kayak_rush', !p.classMatch);
   const step: KitStep = p.feedback ? 'reveal' : p.question ? 'question' : 'scene';
   const strike = useStrike(p.question?.index ?? -1);
   const classMatch = p.bot === null;

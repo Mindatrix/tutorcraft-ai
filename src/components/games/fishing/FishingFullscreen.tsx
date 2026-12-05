@@ -46,6 +46,8 @@ export interface FishingFullscreenProps {
   catches: (FishSize | null)[];
   /** Solo cast flow: tap steps and the fish card. false: class match / older session (auto steps). */
   tapFlow: boolean;
+  /** In a class match: the guide does not open by itself over the first question. */
+  classMatch?: boolean;
   /** Step 1 waits for the cast (solo) or for the class's next point. */
   casting: boolean;
   castError: string | null;
@@ -82,7 +84,7 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
   const answered = p.feedback?.state.answers.length ?? 0;
   const [cardFor, setCardFor] = useState(-1);
   // How to play: opens by itself the first time on this device, like the other games.
-  const dialogs = useGameDialogs('river_fishing');
+  const dialogs = useGameDialogs('river_fishing', !p.classMatch);
   const step: KitStep = p.feedback ? (cardFor === answered ? 'card' : 'reveal') : p.question ? 'question' : 'scene';
   const strike = useStrike(p.question?.index ?? -1);
 

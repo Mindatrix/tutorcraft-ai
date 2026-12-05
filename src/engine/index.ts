@@ -55,3 +55,4 @@ export * from './speechGameEffects';
 export * from './campQuest';
 export * from './questStateMachine';
 export * from './names';
+export * from './classTiming';

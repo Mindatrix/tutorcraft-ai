@@ -113,6 +113,16 @@ function b64urlBytes(s: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+/**
+ * The class channel checks every message's signature with WebCrypto, which browsers only give a
+ * secure page (https://, or localhost). A page opened as http://<LAN address> has no crypto.subtle:
+ * the class match cannot run there (owner, 05/12/2026: say so instead of waiting forever).
+ */
+export function secureChannelReady(): boolean {
+  return typeof globalThis.crypto?.subtle?.verify === 'function';
+}
+export const INSECURE_CLASS_MESSAGE = 'Trận lớp cần mở trang bằng địa chỉ an toàn (https://). Trang này đang mở bằng http nên không vào trận được. Hãy mở lại đường link https mà gia sư gửi.';
+
 export async function importMatchKey(jwk: JsonWebKey): Promise<CryptoKey> {
   return crypto.subtle.importKey('jwk', { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
 }
@@ -130,6 +140,7 @@ export async function openSignedMessage(key: CryptoKey, payload: unknown): Promi
 }
 
 export async function connectMatch(opts: MatchConnectOptions): Promise<MatchConnection> {
+  if (!secureChannelReady()) throw new Error(INSECURE_CLASS_MESSAGE);
   const doFetch = opts.fetch ?? fetch;
   const base = opts.baseUrl ?? '';
   const pollMs = opts.pollMs ?? 20_000;

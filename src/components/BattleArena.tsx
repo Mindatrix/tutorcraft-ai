@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Zap, Shield, Snowflake, Eye, Timer, Volume2, VolumeX, Music, RotateCcw, Trophy, Gift, WifiOff, Users, Lock, ScrollText, AlertTriangle, Loader2 } from 'lucide-react';
 import {
   FEEDBACK_MS,
@@ -16,6 +16,8 @@ import {
   computeScaling,
   isDemoBattleId,
   matchMinutesOf,
+  nextPointWait,
+  questionCountdown,
   nameProblem,
   type MatchView,
   raceSeed,
@@ -50,6 +52,7 @@ import RaceTrack from './RaceTrack';
 import Scenery from './scenery/Scenery';
 import ModeStage from './modes/ModeStage';
 import { useMatchLive } from '../client/useMatchLive';
+import { INSECURE_CLASS_MESSAGE, secureChannelReady } from '../client/matchChannel';
 import { joinClass, switchStudent, useClassOpen } from '../client/classJoin';
 import ClassLobby, { ClassStatusBar } from './classroom/ClassLobby';
 import { useCastFlow } from '../client/useCastFlow';
@@ -126,6 +129,9 @@ export interface ArenaAutostart {
   onLeave?: () => void;
 }
 
+/** secureChannelReady() never changes while the page is open. */
+const noSubscribe = () => () => undefined;
+
 export default function BattleArena({ battle, variant, prefs, autostart }: { battle: ArenaBattle; variant: number | null; prefs: Prefs; autostart?: ArenaAutostart }) {
   const { config, boss } = battle;
   const baseScaling = useMemo(() => computeScaling(config, battle.totalQuestions), [config, battle.totalQuestions]);
@@ -158,6 +164,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const [charge, setCharge] = useState(0);
   const [advance, setAdvance] = useState(0);
   const [deadline, setDeadline] = useState(0);
+  // The timer ring's 100%: the question's own time, or less when the class point closes sooner.
+  const [ringTotal, setRingTotal] = useState(0);
+  // The server's clock as estimated by the class channel (Date.now() until it is connected): class
+  // timing must not depend on this device's clock being right (owner, 05/12/2026).
+  const serverNow = useRef<() => number>(() => Date.now());
   const [frozenUntil, setFrozenUntil] = useState(0);
   const [clock, setClock] = useState(0);
   const [beats, setBeats] = useState<StoryBeat[]>([]);
@@ -207,6 +218,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const [joined, setJoined] = useState<{ view: MatchView | null; meId: string | null } | null>(null);
   const [switching, setSwitching] = useState(false);
   const nameHint = classOpen ? nameProblem(nickname) : null;
+  // http://<LAN address> has no WebCrypto: the class channel cannot run, say so (owner, 05/12/2026).
+  const secure = useSyncExternalStore(noSubscribe, secureChannelReady, () => true);
 
   const focused = useWindowFocused();
   const flashGuard = useCallback(() => {
@@ -250,7 +263,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     const t = Date.now();
     setClock(t);
     // Cast flow: after a reload the question may have been served a while ago (server's own count).
-    setDeadline(t + v.state.questionTime * 1000 - (v.cast?.elapsedMs ?? 0));
+    // Class match: the countdown also ends when the server closes the point (its slot.closesAt).
+    const cd = questionCountdown({ localNow: t, serverNow: serverNow.current(), questionTimeMs: v.state.questionTime * 1000, elapsedMs: v.cast?.elapsedMs, opensAt: v.question ? v.slot?.opensAt : null, closesAt: v.question ? v.slot?.closesAt : null });
+    setDeadline(cd.deadline);
+    setRingTotal(cd.totalSec);
     setFrozenUntil(0);
   }, [config.level]);
 
@@ -440,6 +456,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
   const start = async () => {
     const toClass = classOpen && !autostart;
+    if (toClass && !secure) {
+      setNetError(INSECURE_CLASS_MESSAGE);
+      return;
+    }
     if (toClass && nameHint) {
       setNetError(nameHint);
       return;
@@ -556,6 +576,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const roomStatus = roomView?.status ?? null;
   const roomMeId = classLive?.snap?.me?.id ?? joined?.meId ?? null;
   const roomOffline = classLive?.snap?.link === 'offline';
+  const liveNow = (classLive ?? survivalLive)?.now;
+  useEffect(() => {
+    serverNow.current = liveNow ?? (() => Date.now());
+  });
   // The room changed (started, paused, resumed, "Thêm giờ"): fetch this student's question again.
   const roomKey = roomView ? `${roomView.status}:${roomView.time.startedAt ?? ''}:${roomView.time.extended}` : '';
   useEffect(() => {
@@ -570,13 +594,31 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   }, [token, phase, classSession, roomStatus, view?.state.phase, finish]);
   // Between two points of the class schedule the server serves no question: ask again when the next
   // point opens (and every few seconds while the match is paused or waits for the start).
+  // On the server's clock (classTiming.nextPointWait): no fixed 1.5 s wait, so the 2nd and 3rd chốt
+  // questions follow the reveal at once; "not yet" answers back off 0, 0.4, 1, 2, 3 s.
   const nextPointAt = classSession && world !== 'river_survival' && phase === 'playing' && view && !view.question && !view.cast?.awaitingCast && !feedback && !halted ? (view.slot?.opensAt ?? 0) : null;
+  const pointTries = useRef<{ at: number; n: number }>({ at: -1, n: 0 });
+  const [pointRetry, setPointRetry] = useState(0);
   useEffect(() => {
     if (nextPointAt === null || !token) return;
-    const wait = nextPointAt > 0 ? Math.max(1500, nextPointAt - Date.now() + 200) : 5000;
-    const t = setTimeout(() => sessionApi.current(token).then((r) => applyView(r.view), () => undefined), wait);
+    const tries = pointTries.current.at === nextPointAt ? pointTries.current.n : 0;
+    const t = setTimeout(
+      () =>
+        sessionApi.current(token).then(
+          (r) => {
+            pointTries.current = { at: nextPointAt, n: r.view.question ? 0 : tries + 1 };
+            applyView(r.view);
+          },
+          () => {
+            // No answer (network): try again, backing off like a "not yet".
+            pointTries.current = { at: nextPointAt, n: tries + 1 };
+            setPointRetry((x) => x + 1);
+          },
+        ),
+      nextPointWait(nextPointAt, serverNow.current(), tries),
+    );
     return () => clearTimeout(t);
-  }, [nextPointAt, token, view, applyView]);
+  }, [nextPointAt, token, view, applyView, pointRetry]);
   // A "Né lưới" / "Cướp lưới" window just opened for me: fetch the question the server now serves.
   const myId = survivalLive?.snap?.me?.id ?? null;
   const urgentKey = `${survivalLive?.snap?.view?.survival?.pendingTags.find((p) => p.escaper === myId)?.until ?? ''}:${survivalLive?.snap?.me?.snatchUntil ?? ''}`;
@@ -643,6 +685,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           meId={roomMeId}
           minutes={roomView ? matchMinutesOf(roomView.time) : (classInfo?.minutes ?? null)}
           offline={roomOffline}
+          insecure={!secure}
           switching={switching}
           onSwitch={() => {
             setSwitching(true);
@@ -734,7 +777,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               </p>
             </div>
 
-            {classInfo && (
+            {classOpen && !secure && (
+              <p role="alert" data-insecure className="border-l-4 border-rose-400 bg-rose-400/10 px-4 py-3 text-sm font-bold text-rose-100">
+                {INSECURE_CLASS_MESSAGE}
+              </p>
+            )}
+            {classInfo && (secure || !classOpen) && (
               <p data-class-open={classOpen ? classInfo.status : 'none'} className={`border-l-4 px-4 py-3 text-sm ${classOpen ? 'border-emerald-400 bg-emerald-400/10 font-bold' : `border-slate-500 ${muted2}`}`}>
                 {!classOpen
                   ? `Chưa có trận lớp đang mở: em chơi luyện tập${isRace ? ' với bot' : ''}.`
@@ -912,13 +960,14 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             hpShare={display.hp / Math.max(1, scaling.playerHp)}
             catches={fishCatches(display.answers, (i) => limits[i] ?? display.questionTime)}
             tapFlow={!!view?.cast}
+            classMatch={classSession}
             casting={casting}
             castError={castError && (castError.offline ? (terms.steps?.castError ?? castError.message) : castError.message)}
             onCast={() => void castLine()}
             onContinue={continueAfterReveal}
             timeLeft={Math.min(timeLeft, display.questionTime + 30)}
             freezeLeft={freezeLeft}
-            questionTime={display.questionTime}
+            questionTime={ringTotal || display.questionTime}
             pending={pending}
             blurred={!focused}
             onAnswer={(p) => void submit(p)}
@@ -952,13 +1001,14 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             myTeam={classSession ? myTeam : null}
             soloTeam={!classSession && !autostart ? myTeam : null}
             tapFlow={!!view?.cast}
+            classMatch={classSession}
             casting={casting}
             castError={castError && (castError.offline ? KAYAK_WORDS.paddleError : castError.message)}
             onCast={() => void castLine()}
             onContinue={continueAfterReveal}
             timeLeft={Math.min(timeLeft, display.questionTime + 30)}
             freezeLeft={freezeLeft}
-            questionTime={display.questionTime}
+            questionTime={ringTotal || display.questionTime}
             pending={pending}
             blurred={!focused}
             onAnswer={(p) => void submit(p)}
