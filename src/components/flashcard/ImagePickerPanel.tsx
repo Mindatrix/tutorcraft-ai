@@ -51,6 +51,18 @@ export default function ImagePickerPanel({
   const [uploading, setUploading] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const mountedRef = useRef(true);
+  const searchRequestIdRef = useRef(0);
+  const uploadRequestIdRef = useRef(0);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      searchRequestIdRef.current += 1;
+      uploadRequestIdRef.current += 1;
+    };
+  }, []);
 
   // Gợi ý từ khóa từ cả thuật ngữ (tiếng Anh) và nghĩa (tiếng Việt)
   const suggestedKeywords = useMemo(() => {
@@ -67,13 +79,16 @@ export default function ImagePickerPanel({
 
   const runSearch = useCallback(
     async (q: string, simulateError = false) => {
+      const reqId = ++searchRequestIdRef.current;
       setStatus('loading');
       setErrorMsg('');
       try {
         const items = await searchImages(q, { simulateError });
+        if (!mountedRef.current || reqId !== searchRequestIdRef.current) return;
         setResults(items);
         setStatus(items.length === 0 ? 'empty' : 'ready');
       } catch (err) {
+        if (!mountedRef.current || reqId !== searchRequestIdRef.current) return;
         setResults([]);
         setErrorMsg(
           err instanceof Error
@@ -99,10 +114,12 @@ export default function ImagePickerPanel({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    const uploadId = ++uploadRequestIdRef.current;
     setUploadError(null);
     setUploading(true);
     try {
       const dataUrl = await resizeImageFileToDataUrl(file, 600);
+      if (!mountedRef.current || uploadId !== uploadRequestIdRef.current) return;
       onSelectImage({
         url: dataUrl,
         alt: english.trim() || vietnamese.trim() || file.name,
@@ -110,11 +127,14 @@ export default function ImagePickerPanel({
         attribution: `Ảnh tải từ máy (${file.name}, đã thu nhỏ ≤ 600px)`,
       });
     } catch (err) {
+      if (!mountedRef.current || uploadId !== uploadRequestIdRef.current) return;
       setUploadError(
         err instanceof Error ? err.message : 'Không thể tải ảnh từ máy.',
       );
     } finally {
-      setUploading(false);
+      if (mountedRef.current && uploadId === uploadRequestIdRef.current) {
+        setUploading(false);
+      }
     }
   };
 
