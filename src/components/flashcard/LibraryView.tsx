@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
   ArrowUpDown,
   BookOpen,
@@ -29,6 +29,29 @@ import type { CefrLevel, DeckFolder, DeckSummary, LibrarySortBy } from './types'
 
 const CEFR_LEVELS: CefrLevel[] = ['Beginner', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
+// Hydration (owner, 05/12/2026): the server has no localStorage and renders the seed data. The
+// browser's first render must be the same, so the saved library is read only once hydration is done
+// (`inBrowser` turns true right after it); until then the page shows the seed with "(đang đồng bộ)".
+const noSubscribe = () => () => undefined;
+const inBrowserSnapshot = () => true;
+const onServerSnapshot = () => false;
+
+interface LibrarySource {
+  repo: FlashcardRepository;
+  /** "Now" for due counts: the fixed reference time on the server and while hydrating. */
+  nowMs: number;
+}
+
+/** The seed library: what the server renders, and the browser's first render (no localStorage). */
+function seedLibrary(): LibrarySource {
+  return { repo: createMockFlashcardRepository({ storage: false }), nowMs: DEFAULT_REFERENCE_TIME_MS };
+}
+
+/** The student's saved library (localStorage), opened once after hydration, at the real time. */
+function savedLibrary(): LibrarySource {
+  return { repo: createMockFlashcardRepository(), nowMs: Date.now() };
+}
+
 function formatUpdatedVi(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
@@ -39,10 +62,10 @@ function formatUpdatedVi(iso: string): string {
 
 export default function LibraryView() {
   const router = useRouter();
-  const repoRef = useRef<FlashcardRepository | null>(null);
   const [version, setVersion] = useState(0);
-  const [hydrated, setHydrated] = useState(false);
-  const [nowMs, setNowMs] = useState(DEFAULT_REFERENCE_TIME_MS);
+  const hydrated = useSyncExternalStore(noSubscribe, inBrowserSnapshot, onServerSnapshot);
+  // Seed only (no localStorage read or write) until hydrated; then the saved library, read once.
+  const { repo, nowMs } = useMemo(() => (hydrated ? savedLibrary() : seedLibrary()), [hydrated]);
 
   const [search, setSearch] = useState('');
   const [folderFilter, setFolderFilter] = useState<'all' | 'drafts' | string>('all');
@@ -63,33 +86,19 @@ export default function LibraryView() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    repoRef.current = createMockFlashcardRepository();
-    setNowMs(Date.now());
-    setHydrated(true);
-    setVersion((v) => v + 1);
-  }, []);
-
-  const getRepo = (): FlashcardRepository => {
-    if (!repoRef.current) {
-      repoRef.current = createMockFlashcardRepository();
-    }
-    return repoRef.current;
-  };
-
   const folders: DeckFolder[] = useMemo(() => {
     void version;
-    return getRepo().listFolders();
-  }, [version]);
+    return repo.listFolders();
+  }, [repo, version]);
 
   const stats = useMemo(() => {
     void version;
-    return getRepo().getLibraryStats(nowMs);
-  }, [version, nowMs]);
+    return repo.getLibraryStats(nowMs);
+  }, [repo, version, nowMs]);
 
   const allSummaries: DeckSummary[] = useMemo(() => {
     void version;
-    return getRepo().listDeckSummaries(
+    return repo.listDeckSummaries(
       {
         search: '',
         folderFilter: 'all',
@@ -97,11 +106,11 @@ export default function LibraryView() {
       },
       nowMs,
     );
-  }, [version, nowMs]);
+  }, [repo, version, nowMs]);
 
   const summaries: DeckSummary[] = useMemo(() => {
     void version;
-    return getRepo().listDeckSummaries(
+    return repo.listDeckSummaries(
       {
         search,
         folderFilter,
@@ -109,7 +118,7 @@ export default function LibraryView() {
       },
       nowMs,
     );
-  }, [version, search, folderFilter, sortBy, nowMs]);
+  }, [repo, version, search, folderFilter, sortBy, nowMs]);
 
   const folderDeckCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -124,7 +133,7 @@ export default function LibraryView() {
   const handleCreateDeck = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newDeckTitle.trim()) return;
-    const created = getRepo().createDraftDeck({
+    const created = repo.createDraftDeck({
       title: newDeckTitle,
       description: newDeckDesc,
       folderId: newDeckFolderId || null,
@@ -140,7 +149,7 @@ export default function LibraryView() {
   const handleCreateFolder = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newFolderName.trim()) return;
-    const folder = getRepo().createFolder({ name: newFolderName });
+    const folder = repo.createFolder({ name: newFolderName });
     setNewFolderName('');
     setShowCreateFolder(false);
     setFolderFilter(folder.id);
@@ -149,7 +158,7 @@ export default function LibraryView() {
   };
 
   const handleDuplicate = (deckId: string) => {
-    const copy = getRepo().duplicateDeck(deckId);
+    const copy = repo.duplicateDeck(deckId);
     if (copy) {
       setVersion((v) => v + 1);
       setNotice(`Đã tạo bản sao nháp riêng tư "${copy.title}".`);
@@ -157,7 +166,7 @@ export default function LibraryView() {
   };
 
   const handleDelete = (deckId: string, title: string) => {
-    getRepo().deleteDeck(deckId);
+    repo.deleteDeck(deckId);
     setConfirmDeleteId(null);
     setVersion((v) => v + 1);
     setNotice(`Đã xóa bộ thẻ "${title}".`);

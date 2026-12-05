@@ -210,10 +210,21 @@ function normalizeVi(text: string): string {
     .trim();
 }
 
-export function createMockFlashcardRepository(): FlashcardRepository {
-  let state = loadSnapshot();
+export interface MockRepositoryOptions {
+  /**
+   * false: the seed data only — localStorage is neither read nor written. What the server renders,
+   * so a page's first render in the browser (hydration) must use the same (/flashcard-demo).
+   */
+  storage?: boolean;
+}
 
-  const persist = () => saveSnapshot(state);
+export function createMockFlashcardRepository(
+  options: MockRepositoryOptions = {},
+): FlashcardRepository {
+  const useStorage = options.storage !== false;
+  let state = useStorage ? loadSnapshot() : createInitialSnapshot();
+
+  const persist = (): PersistResult => (useStorage ? saveSnapshot(state) : { ok: true });
 
   const buildSummary = (deck: Deck, nowMs: number): DeckSummary => {
     const folder = state.folders.find((f) => f.id === deck.folderId) ?? null;
