@@ -16,12 +16,14 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import zlib from "node:zlib";
+import { applyManualOverride, loadOverridesFile } from "./overrides.mjs";
 
 const ROOT = process.cwd();
 const RAW_DIR = path.join(ROOT, "data-raw");
 const WIKT_PATH = path.join(RAW_DIR, "raw-wiktextract-data.jsonl.gz");
 const CEFRJ_PATH = path.join(RAW_DIR, "cefrj-vocabulary-profile-1.5.csv");
 const OCTANOVE_PATH = path.join(RAW_DIR, "octanove-vocabulary-profile-c1c2-1.0.csv");
+const OVERRIDES_A1_PATH = path.join(ROOT, "scripts/dictionary/overrides-a1.csv");
 const SUMMARY_OUT = path.join(RAW_DIR, "survey-summary.json");
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -494,7 +496,9 @@ async function main() {
     return null;
   }
 
-  // 3. Đo lại độ phủ trước & sau lọc rác theo cấp độ
+  // 3. Nạp file sửa tay (override) và đo lại độ phủ trước & sau lọc rác theo cấp độ
+  const overridesData = loadOverridesFile(OVERRIDES_A1_PATH);
+
   const statsByLevel = Object.fromEntries(
     LEVELS.map((l) => [
       l,
@@ -502,6 +506,7 @@ async function main() {
         total: 0,
         beforeCleanMatched: 0,
         afterCleanMatched: 0,
+        manualOverrideCount: 0,
         droppedAllJunk: 0,
         missingNoEnEntry: 0,
         missingNoGloss: 0,
@@ -525,16 +530,32 @@ async function main() {
 
   const cefrResolvedByKey = new Map();
 
+  function saveResolved(item, record) {
+    cefrResolvedByKey.set(normKey(item.rawHeadword), record);
+    for (const v of item.variants) {
+      if (!cefrResolvedByKey.has(normKey(v))) {
+        cefrResolvedByKey.set(normKey(v), record);
+      }
+    }
+  }
+
   for (const item of uniqueCefrWords.values()) {
     const lvl = item.minLevel;
     const st = statsByLevel[lvl];
     st.total++;
 
     const found = lookupCefrItem(item.variants);
+    const hadRawGloss = Boolean(found && found.entry.rawSenseCount > 0);
+    if (hadRawGloss) st.beforeCleanMatched++;
+
+    // Xây dựng bản ghi tự động từ viwiktionary trước
+    let autoRecord = null;
+    let autoState = "ok";
+    let ranked = [];
+
     if (!found) {
-      st.missingNoEnEntry++;
-      st.missingWords.noEnEntry.push(item.rawHeadword);
-      cefrResolvedByKey.set(normKey(item.rawHeadword), {
+      autoState = "missing_no_en_entry";
+      autoRecord = {
         headword: item.rawHeadword,
         cefr: lvl,
         cefrPos: [...item.poses],
@@ -542,96 +563,114 @@ async function main() {
         primarySense: null,
         secondarySense: null,
         flags: ["missing_no_en_entry"],
-      });
-      continue;
-    }
-
-    const { entry, matchedVariant } = found;
-    const hadRawGloss = entry.rawSenseCount > 0;
-    if (hadRawGloss) st.beforeCleanMatched++;
-
-    if (!hadRawGloss) {
-      st.missingNoGloss++;
-      st.missingWords.noGloss.push(item.rawHeadword);
-      cefrResolvedByKey.set(normKey(item.rawHeadword), {
-        headword: matchedVariant,
+      };
+    } else if (!hadRawGloss) {
+      autoState = "missing_no_gloss";
+      autoRecord = {
+        headword: found.matchedVariant,
         cefr: lvl,
         cefrPos: [...item.poses],
         status: "missing_no_gloss",
         primarySense: null,
         secondarySense: null,
         flags: ["missing_no_gloss"],
-      });
-      continue;
-    }
-
-    if (entry.cleanSenses.length === 0) {
-      st.droppedAllJunk++;
-      st.missingWords.allJunk.push({
-        word: item.rawHeadword,
-        removedGlosses: entry.junkSenses.map((j) => `${j.gloss} (${j.reason})`),
-      });
-      cefrResolvedByKey.set(normKey(item.rawHeadword), {
-        headword: matchedVariant,
+      };
+    } else if (found.entry.cleanSenses.length === 0) {
+      autoState = "missing_all_junk";
+      autoRecord = {
+        headword: found.matchedVariant,
         cefr: lvl,
         cefrPos: [...item.poses],
         status: "missing_all_junk",
         primarySense: null,
         secondarySense: null,
-        removedJunk: entry.junkSenses.map((j) => j.gloss),
+        removedJunk: found.entry.junkSenses.map((j) => j.gloss),
         flags: ["missing_all_junk"],
+      };
+    } else {
+      ranked = rankSenses(
+        found.entry.cleanSenses,
+        item.minLevelWiktPoses,
+        found.matchedVariant,
+        item.poses.has("modal auxiliary")
+      );
+      const top = ranked[0];
+      const flags = [];
+      if (ranked.every((s) => s._flags.crossRef)) flags.push("only_cross_ref");
+      if (ranked.every((s) => s._flags.archaicOrDomain)) flags.push("archaic_or_domain_only");
+      if (top._flags.echoChar) flags.push("echo_single_char");
+      if (found.entry.hasRelatedSpill) flags.push("possible_related_spill");
+
+      autoRecord = {
+        headword: found.matchedVariant,
+        cefr: lvl,
+        cefrPos: [...item.poses],
+        status: flags.some((f) => f !== "possible_related_spill") ? "suspect" : "ok",
+        primarySense: { pos: top.pos, gloss: top.gloss },
+        secondarySense: ranked[1] ? { pos: ranked[1].pos, gloss: ranked[1].gloss } : null,
+        removedJunkCount: found.entry.junkSenses.length,
+        relatedSpillPreview: found.entry.hasRelatedSpill
+          ? found.entry.relatedSpillSamples[0]
+          : null,
+        flags,
+      };
+    }
+
+    // Ưu tiên nghĩa sửa tay khi người duyệt không trống (và nghĩa không trống)
+    const { record: finalRecord, overrideApplied } = applyManualOverride(
+      item.variants,
+      autoRecord,
+      overridesData.activeByWord
+    );
+
+    if (overrideApplied) {
+      st.afterCleanMatched++;
+      st.manualOverrideCount++;
+      saveResolved(item, finalRecord);
+      continue;
+    }
+
+    if (autoState === "missing_no_en_entry") {
+      st.missingNoEnEntry++;
+      st.missingWords.noEnEntry.push(item.rawHeadword);
+      saveResolved(item, finalRecord);
+      continue;
+    }
+    if (autoState === "missing_no_gloss") {
+      st.missingNoGloss++;
+      st.missingWords.noGloss.push(item.rawHeadword);
+      saveResolved(item, finalRecord);
+      continue;
+    }
+    if (autoState === "missing_all_junk") {
+      st.droppedAllJunk++;
+      st.missingWords.allJunk.push({
+        word: item.rawHeadword,
+        removedGlosses: found.entry.junkSenses.map((j) => `${j.gloss} (${j.reason})`),
       });
+      saveResolved(item, finalRecord);
       continue;
     }
 
     st.afterCleanMatched++;
-    const ranked = rankSenses(
-      entry.cleanSenses,
-      item.minLevelWiktPoses,
-      matchedVariant,
-      item.poses.has("modal auxiliary")
-    );
     const top = ranked[0];
-    const flags = [];
-
-    if (ranked.every((s) => s._flags.crossRef)) {
+    if (finalRecord.flags.includes("only_cross_ref")) {
       st.suspectOnlyCrossRef++;
-      st.suspectWords.onlyCrossRef.push({ word: matchedVariant, gloss: top.gloss });
-      flags.push("only_cross_ref");
+      st.suspectWords.onlyCrossRef.push({ word: finalRecord.headword, gloss: top.gloss });
     }
-    if (ranked.every((s) => s._flags.archaicOrDomain)) {
+    if (finalRecord.flags.includes("archaic_or_domain_only")) {
       st.suspectArchaicOrDomainOnly++;
-      st.suspectWords.archaicOrDomainOnly.push({ word: matchedVariant, gloss: top.gloss });
-      flags.push("archaic_or_domain_only");
+      st.suspectWords.archaicOrDomainOnly.push({ word: finalRecord.headword, gloss: top.gloss });
     }
-    if (top._flags.echoChar) {
+    if (finalRecord.flags.includes("echo_single_char")) {
       st.suspectEchoSingleChar++;
-      st.suspectWords.echoSingleChar.push({ word: matchedVariant, gloss: top.gloss });
-      flags.push("echo_single_char");
+      st.suspectWords.echoSingleChar.push({ word: finalRecord.headword, gloss: top.gloss });
     }
-    if (entry.hasRelatedSpill) {
+    if (finalRecord.flags.includes("possible_related_spill")) {
       st.suspectPossibleRelatedSpill++;
-      flags.push("possible_related_spill");
     }
 
-    const record = {
-      headword: matchedVariant,
-      cefr: lvl,
-      cefrPos: [...item.poses],
-      status: flags.some((f) => f !== "possible_related_spill") ? "suspect" : "ok",
-      primarySense: { pos: top.pos, gloss: top.gloss },
-      secondarySense: ranked[1] ? { pos: ranked[1].pos, gloss: ranked[1].gloss } : null,
-      removedJunkCount: entry.junkSenses.length,
-      relatedSpillPreview: entry.hasRelatedSpill ? entry.relatedSpillSamples[0] : null,
-      flags,
-    };
-
-    cefrResolvedByKey.set(normKey(item.rawHeadword), record);
-    for (const v of item.variants) {
-      if (!cefrResolvedByKey.has(normKey(v))) {
-        cefrResolvedByKey.set(normKey(v), record);
-      }
-    }
+    saveResolved(item, finalRecord);
   }
 
   // 4. Xuất 100 từ A1 thông dụng kèm nghĩa sau lọc
@@ -659,6 +698,7 @@ async function main() {
       total: 0,
       beforeCleanMatched: 0,
       afterCleanMatched: 0,
+      manualOverrideCount: 0,
       droppedAllJunk: 0,
       missingNoEnEntry: 0,
       missingNoGloss: 0,
@@ -683,6 +723,12 @@ async function main() {
       normalizedGlossCount,
       junkCountsAllEn,
     },
+    overrides: {
+      file: path.relative(ROOT, OVERRIDES_A1_PATH),
+      totalRows: overridesData.entries.length,
+      activeApprovedRows: overridesData.activeByWord.size,
+      pendingRows: overridesData.entries.length - overridesData.activeByWord.size,
+    },
     statsByLevel,
     totals: {
       a1ToB2: sumLevels(["A1", "A2", "B1", "B2"]),
@@ -696,13 +742,16 @@ async function main() {
 
   console.log("=== KẾT QUẢ LỌC RÁC & ĐO LẠI ĐỘ PHỦ CEFR-J ===");
   console.log("Nghĩa rác bị loại (toàn bộ EN):", junkCountsAllEn);
+  console.log(
+    `Overrides (${summary.overrides.file}): ${summary.overrides.activeApprovedRows} đang áp dụng / ${summary.overrides.totalRows} dòng (${summary.overrides.pendingRows} chờ duyệt)`
+  );
   console.log("\nĐộ phủ theo cấp (Trước lọc -> Sau lọc | Thiếu no-en / no-gloss / toàn rác | Nghi sai):");
   for (const l of LEVELS) {
     const s = statsByLevel[l];
     const bPct = ((s.beforeCleanMatched / s.total) * 100).toFixed(1);
     const aPct = ((s.afterCleanMatched / s.total) * 100).toFixed(1);
     console.log(
-      `  ${l}: ${s.beforeCleanMatched} (${bPct}%) -> ${s.afterCleanMatched}/${s.total} (${aPct}%) | thiếu: no-en=${s.missingNoEnEntry}, no-gloss=${s.missingNoGloss}, all-junk=${s.droppedAllJunk} | nghi sai: crossRef=${s.suspectOnlyCrossRef}, domain=${s.suspectArchaicOrDomainOnly}, relatedSpill=${s.suspectPossibleRelatedSpill}`
+      `  ${l}: ${s.beforeCleanMatched} (${bPct}%) -> ${s.afterCleanMatched}/${s.total} (${aPct}%) [override=${s.manualOverrideCount}] | thiếu: no-en=${s.missingNoEnEntry}, no-gloss=${s.missingNoGloss}, all-junk=${s.droppedAllJunk} | nghi sai: crossRef=${s.suspectOnlyCrossRef}, domain=${s.suspectArchaicOrDomainOnly}, relatedSpill=${s.suspectPossibleRelatedSpill}`
     );
   }
   const all = summary.totals.allA1ToC2;
