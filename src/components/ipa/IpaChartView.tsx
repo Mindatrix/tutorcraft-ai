@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import StudyBackLink from '../learn/StudyBackLink';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -414,14 +415,15 @@ export default function IpaChartView() {
       {/* Sticky Translucent Apple-Style Header */}
       <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 md:px-8">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+            <StudyBackLink />
             <span
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0071E3] text-white"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0071E3] text-white"
               aria-hidden="true"
             >
               <AudioLines className="h-4 w-4" />
             </span>
-            <span className="text-[15px] font-bold tracking-tight text-[#1D1D1F]">
+            <span className="hidden text-[15px] font-bold tracking-tight text-[#1D1D1F] sm:inline">
               TutorCraft
             </span>
             <span className="hidden text-xs text-[#6E6E73] sm:inline">
@@ -429,7 +431,7 @@ export default function IpaChartView() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <span className="hidden items-center border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-1 text-xs font-medium text-[#854D00] lg:inline-flex">
               Mẹo đặt miệng · chưa duyệt
             </span>
@@ -441,7 +443,7 @@ export default function IpaChartView() {
             </Link>
             <Link
               href="/ipa-demo/listening"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0071E3] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF]"
             >
               <Headphones className="h-4 w-4" aria-hidden="true" />
               <span>Luyện nghe</span>

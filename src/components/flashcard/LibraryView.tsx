@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import StudyBackLink from '../learn/StudyBackLink';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -167,14 +168,15 @@ export default function LibraryView() {
       {/* Sticky Translucent Apple-Style Header */}
       <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 md:px-8">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+            <StudyBackLink />
             <span
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0071E3] text-white"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0071E3] text-white"
               aria-hidden="true"
             >
               <Layers className="h-4 w-4" />
             </span>
-            <span className="text-[15px] font-bold tracking-tight text-[#1D1D1F]">
+            <span className="hidden text-[15px] font-bold tracking-tight text-[#1D1D1F] sm:inline">
               TutorCraft
             </span>
             <span className="hidden text-xs text-[#6E6E73] sm:inline">
@@ -182,14 +184,14 @@ export default function LibraryView() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <span className="hidden items-center gap-1.5 text-xs font-medium text-[#515154] md:inline-flex">
               <Lock className="h-3.5 w-3.5 text-[#6E6E73]" />
               Mặc định riêng tư
             </span>
             <Link
               href="/flashcard-demo/review"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full border border-black/20 bg-white px-3 text-xs sm:px-3.5 font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
             >
               <span>Ôn hôm nay</span>
               {stats.dueToday > 0 && (
@@ -204,7 +206,7 @@ export default function LibraryView() {
                 setShowCreateDeck((prev) => !prev);
                 setShowCreateFolder(false);
               }}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-95 active:bg-[#005BB5]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0071E3] px-3 text-sm sm:px-4 font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-95 active:bg-[#005BB5]"
             >
               <Plus className="h-4 w-4" />
               <span>Tạo bộ thẻ</span>

@@ -9,6 +9,7 @@ import JoinForm from '../JoinForm';
 import Scenery from '../scenery/Scenery';
 import { SLOGAN_LEAD } from '../../config/brand';
 import { isGameOn } from '../../config/gameFlags';
+import { STUDY_TOOLS, studyHref } from '../../config/studyTools';
 import { CurvedSlogan, DoodleBook, DoodleStar, DoodleSwirl, DoodleSword, Wave } from './Shapes';
 
 const INK = '#1b1448';
@@ -55,6 +56,15 @@ export function Hero() {
             <Link href="/tutor/create" className="tc-sticker">🧑‍🏫 Gia sư — Mở Game Studio</Link>
             <Link href="/student" className="tc-sticker tc-sticker--ghost">Chơi thử trận demo →</Link>
           </div>
+          <nav aria-label="Tự học" data-study-tools className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+            <span className="mr-1 font-bold text-indigo-200">Tự học:</span>
+            {STUDY_TOOLS.map((t) => (
+              <Link key={t.id} href={studyHref(t, 'home')} className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 font-bold hover:border-amber-300 hover:text-amber-200">
+                <span aria-hidden>{t.icon}</span>
+                {t.short}
+              </Link>
+            ))}
+          </nav>
         </div>
 
         <div className="tc-reveal flex flex-col items-center" style={{ animationDelay: '.15s' }}>
@@ -278,7 +288,7 @@ export function Footer() {
         </div>
         <div className="mt-14 grid gap-8 border-t border-white/15 pt-8 text-base sm:grid-cols-3">
           <div><h3 className="font-display text-lg font-extrabold text-amber-300">Gia sư</h3><ul className="mt-2 space-y-0 text-slate-300"><li><Link href="/tutor/create" className="inline-flex min-h-11 items-center hover:text-white">Đăng nhập / Đăng ký</Link></li><li><Link href="/tutor/create" className="inline-flex min-h-11 items-center hover:text-white">Mở Game Studio</Link></li></ul></div>
-          <div><h3 className="font-display text-lg font-extrabold text-amber-300">Học sinh</h3><ul className="mt-2 space-y-0 text-slate-300"><li><a href="#top" className="inline-flex min-h-11 items-center hover:text-white">Nhập mã đấu trường</a></li><li><Link href="/student" className="inline-flex min-h-11 items-center hover:text-white">Chơi thử trận demo</Link></li></ul></div>
+          <div><h3 className="font-display text-lg font-extrabold text-amber-300">Học sinh</h3><ul className="mt-2 space-y-0 text-slate-300"><li><a href="#top" className="inline-flex min-h-11 items-center hover:text-white">Nhập mã đấu trường</a></li><li><Link href="/student" className="inline-flex min-h-11 items-center hover:text-white">Chơi thử trận demo</Link></li>{STUDY_TOOLS.map((t) => <li key={t.id}><Link href={studyHref(t, 'home')} className="inline-flex min-h-11 items-center hover:text-white">{t.title}</Link></li>)}</ul></div>
           <div><h3 className="font-display text-lg font-extrabold text-amber-300">TutorCraft AI</h3><p className="mt-2 text-slate-300">Game học tiếng Anh cho gia sư, từ bé 5 tuổi.</p></div>
         </div>
         <p className="mt-10 text-sm text-slate-400">© TutorCraft AI · <Link href="/credits" className="inline-flex min-h-11 items-center underline hover:text-white">Ghi công</Link></p>

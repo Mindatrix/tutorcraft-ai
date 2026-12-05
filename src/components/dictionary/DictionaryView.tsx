@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import StudyBackLink from '../learn/StudyBackLink';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -337,9 +338,10 @@ export default function DictionaryView() {
       {/* Sticky Translucent Apple-Style Header */}
       <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 md:px-8">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+            <StudyBackLink />
             <span
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#0071E3] text-white"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0071E3] text-white"
               aria-hidden="true"
             >
               <BookOpen className="h-4 w-4" />

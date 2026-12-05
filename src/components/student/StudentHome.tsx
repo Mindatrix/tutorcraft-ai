@@ -6,6 +6,7 @@ import { ArrowLeft, Play } from 'lucide-react';
 import { GAME_MODES, GameMode, demoBattleId, demoCharacters } from '../../engine';
 import { gamesOn, isGameOn } from '../../config/gameFlags';
 import { GAME_GUIDES } from '../../config/gameGuides';
+import { STUDY_TOOLS, studyHref } from '../../config/studyTools';
 import { load, save } from '../../client/storage';
 import { initAudio } from '../../client/audio';
 import { initSfx } from '../../client/sfx';
@@ -73,6 +74,26 @@ function StudentHomeInner() {
           <h2 id="join-title" className="font-display text-xl font-extrabold">Vào trận của lớp</h2>
           <p className="mb-3 text-sm text-slate-600">Mã gồm 6 ký tự, gia sư gửi cho em.</p>
           <JoinForm light />
+        </section>
+
+        <section aria-labelledby="study-title" data-study-tools className="space-y-3">
+          <div>
+            <h2 id="study-title" className="font-display text-xl font-extrabold">Tự học</h2>
+            <p className="text-sm text-slate-400">Ôn từ vựng và phát âm, không cần mã trận.</p>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-3">
+            {STUDY_TOOLS.map((t) => (
+              <li key={t.id}>
+                <Link href={studyHref(t, 'student')} className="flex min-h-16 h-full items-center gap-3 rounded-xl border border-white/10 bg-slate-950/70 p-3 backdrop-blur transition hover:border-amber-300 focus-visible:outline-2 focus-visible:outline-amber-300">
+                  <span aria-hidden className="text-3xl">{t.icon}</span>
+                  <span className="min-w-0">
+                    <span className="block font-bold">{t.title}</span>
+                    <span className="block text-xs text-slate-400">{t.blurb}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section aria-labelledby="demo-title" className="space-y-5 rounded-2xl border border-white/10 bg-slate-950/70 p-5 backdrop-blur">
