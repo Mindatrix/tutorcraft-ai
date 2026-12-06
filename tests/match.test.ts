@@ -126,14 +126,13 @@ test('squads: sizes differ by at most 1, strong and weak spread across squads', 
 });
 
 test('B1.4 play mode follows the class size', () => {
-  assert.equal(playPlanFor(GameMode.DINO_JOURNEY, 1).mode, 'solo');
-  assert.deepEqual([playPlanFor(GameMode.DINO_JOURNEY, 4).mode, playPlanFor(GameMode.DINO_JOURNEY, 4).groupSize], ['class', 0]);
-  assert.equal(playPlanFor(GameMode.DINO_JOURNEY, 12).groupSize, 4);
-  assert.deepEqual([playPlanFor(GameMode.DINO_JOURNEY, 40).groupSize, playPlanFor(GameMode.DINO_JOURNEY, 40).lanes], [5, 2]);
-  assert.deepEqual([playPlanFor(GameMode.RIVER_SURVIVAL, 3).mode, playPlanFor(GameMode.RIVER_SURVIVAL, 3).bots], ['solo', 3]);
-  assert.deepEqual([playPlanFor(GameMode.RIVER_SURVIVAL, 30).mode, playPlanFor(GameMode.RIVER_SURVIVAL, 30).teamRatio], ['teams', 0.6]);
+  assert.equal(playPlanFor(GameMode.KAYAK_RUSH_3D, 1).mode, 'solo');
   assert.equal(playPlanFor(GameMode.KAYAK_RUSH_3D, 20).mode, 'teams');
-  assert.equal(playPlanFor(GameMode.SUMMER_CAMP_QUESTS, 20).mode, 'class');
+  assert.equal(playPlanFor(GameMode.RIVER_FISHING, 1).mode, 'solo');
+  assert.deepEqual([playPlanFor(GameMode.RIVER_FISHING, 20).mode, playPlanFor(GameMode.RIVER_FISHING, 20).groupSize], ['class', 0]);
+  // No game (Boss battle) or a game deleted on 06/12/2026: the whole class together.
+  assert.equal(playPlanFor(null, 30).mode, 'class');
+  assert.equal(playPlanFor('river_survival', 30).mode, 'class');
 });
 
 test('B2.3 clock sync: four NTP stamps cancel the server processing time (slow join under load)', () => {

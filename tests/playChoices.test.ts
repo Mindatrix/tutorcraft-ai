@@ -46,9 +46,11 @@ test('play choices: saved settings read back as the same choice and place', () =
 test('play choices: old battles read as the closest choice', () => {
   assert.deepEqual(choiceOf({ scenario: 'coop_raid', mode: 'gamified' }), { choice: 'boss', place: 'in_class' });
   assert.deepEqual(choiceOf({ scenario: 'coop_raid', mode: 'standard' }), { choice: 'standard', place: 'in_class' });
-  // A dropped game (switched off) plays as the Boss battle, so it reads as Đấu Boss.
-  assert.equal(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: GameMode.DINO_JOURNEY }).choice, 'boss');
-  assert.equal(choiceOf({ scenario: 'in_class', mode: 'gamified', gameMode: GameMode.RIVER_SURVIVAL }).choice, 'boss');
+  // A deleted game (06/12/2026) plays as "Làm bài thường", so it reads as that, in its place.
+  assert.deepEqual(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: 'dino_journey' }), { choice: 'standard', place: 'homework' });
+  assert.deepEqual(choiceOf({ scenario: 'in_class', mode: 'gamified', gameMode: 'river_survival' }), { choice: 'standard', place: 'in_class' });
+  assert.equal(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: 'summer_camp' }).choice, 'standard');
+  assert.equal(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: 'multiverse_portal' }).choice, 'standard');
   // Standard mode wins over a game left in the saved data.
   assert.equal(choiceOf({ scenario: 'homework', mode: 'standard', gameMode: GameMode.RIVER_FISHING }).choice, 'standard');
 });

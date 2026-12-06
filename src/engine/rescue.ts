@@ -1,12 +1,10 @@
 // Class rescue (phase C4.14): a student who gets 3 answers wrong in a row inside one stage gets
 // help from a classmate. The server picks the helper (online, not struggling themselves, same squad
 // or team first), the helper receives one "rescue" question, and a right answer pays both of them.
-// River Survival keeps its own freeze-and-free rules (B2.7, survivalRules.ts) instead.
 // Pure state machine: the server stores the state with the match and applies it per answer.
 
 import { QUESTION_RULES } from './consequences';
 import { RESCUE_COINS } from './coins';
-import { GameMode } from './types';
 import { hashString } from './variants';
 
 export const RESCUE = {
@@ -51,11 +49,6 @@ export type RescueEvent =
   | { t: 'rescue_failed'; req: RescueRequest; reason: 'wrong' | 'timeout' };
 
 export const newRescueState = (): RescueState => ({ wrong: {}, open: [], helped: [] });
-
-/** Survival plays its own freeze / free rules; every other game uses the class rescue. */
-export function rescueApplies(game: GameMode | string | null | undefined): boolean {
-  return game !== GameMode.RIVER_SURVIVAL;
-}
 
 function pickHelper(state: RescueState, needy: RescueMate, mates: RescueMate[], stage: number, seed: string): RescueMate | null {
   const busy = new Set(state.open.flatMap((r) => [r.helper, r.needy]));

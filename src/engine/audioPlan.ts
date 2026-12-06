@@ -16,28 +16,17 @@ export interface AudioTrack {
   kb: number | null;
 }
 
-/** Calm is the default; boost = winning streak / leading (kayak), tense = danger (survival). */
-export type MusicMood = 'calm' | 'boost' | 'tense';
+/** Calm is the default; boost = winning streak / leading (kayak). */
+export type MusicMood = 'calm' | 'boost';
 
-/** A game, the menu, or one Multiverse space (rooms of content/multiverse_rooms.json). */
-export type SoundPlace = GameMode | 'menu' | 'mv_bedroom' | 'mv_cyber' | 'mv_courtyard' | 'mv_salon' | 'mv_fortress' | 'mv_desert' | 'mv_future';
+/** A game or the menu. */
+export type SoundPlace = GameMode | 'menu';
 
-// audio/AUDIO_MANIFEST.csv "dung_cho" column. The snowy courtyard has no music on purpose (wind only).
+// audio/AUDIO_MANIFEST.csv "dung_cho" column.
 const MUSIC: Record<SoundPlace, Partial<Record<MusicMood, string>>> = {
   menu: { calm: 'Production_Intro_Theme' },
   kayak_rush: { calm: 'down_the_river', boost: 'happy_adventure' },
-  river_survival: { calm: 'forest_2', tense: 'dodging_lights' },
-  summer_camp: { calm: 'lofiagain' },
   river_fishing: { calm: 'LofiLoop' },
-  dino_journey: { calm: 'bamboo_blitz' },
-  multiverse_portal: { calm: 'IntoTheStars' },
-  mv_bedroom: { calm: 'Emotional_Piano_Loop' },
-  mv_cyber: { calm: 'IntoTheStars' },
-  mv_courtyard: {},
-  mv_salon: { calm: 'cinematic-calm' },
-  mv_fortress: { calm: 'cinematic-calm' },
-  mv_desert: { calm: 'desert_loops_2' },
-  mv_future: { calm: 'IntoTheStars' },
 };
 
 /** Music id for a place and mood (falls back to the calm track; null = silence). */
@@ -46,33 +35,20 @@ export function musicFor(place: SoundPlace, mood: MusicMood = 'calm'): string | 
   return m?.[mood] ?? m?.calm ?? null;
 }
 
-/** "r_bedroom" → "mv_bedroom" (Multiverse room ids of content/multiverse_rooms.json). */
-export function roomPlace(roomId: string): SoundPlace {
-  const key = `mv_${roomId.replace(/^r_/, '').replace(/_[a-z0-9]+$/, '')}` as SoundPlace;
-  return key in MUSIC ? key : 'multiverse_portal';
-}
-
 export interface MoodSignals {
   /** Kayak: ahead of the bot / the class median. */
   leading?: boolean;
   /** Right answers in a row. */
   streak?: number;
-  /** Survival: metres to the nearest pursuer. */
-  pursuerDistance?: number;
-  /** Survival: seconds since a teammate was caught. */
-  caughtAgoSec?: number;
 }
 
 export const BOOST_STREAK = 3;
-export const TENSE_DISTANCE_M = 8;
-export const TENSE_AFTER_CATCH_S = 10;
 /** A new mood must be wanted this long before the music changes (no flapping between layers). */
 export const MOOD_HOLD_S = 4;
 
 /** The mood a game wants right now. */
 export function wantedMood(game: SoundPlace, s: MoodSignals): MusicMood {
   if (game === 'kayak_rush') return s.leading || (s.streak ?? 0) >= BOOST_STREAK ? 'boost' : 'calm';
-  if (game === 'river_survival') return (s.pursuerDistance ?? Infinity) < TENSE_DISTANCE_M || (s.caughtAgoSec ?? Infinity) < TENSE_AFTER_CATCH_S ? 'tense' : 'calm';
   return 'calm';
 }
 
@@ -102,18 +78,6 @@ const AMBIENCE: Record<SoundPlace, { files: AmbienceLayer[]; synth: SynthAmbienc
   menu: { files: [], synth: null },
   kayak_rush: { files: [{ id: 'beach_waves', gain: 0.45 }, { id: 'birds_wind', gain: 0.3 }], synth: 'river' },
   river_fishing: { files: [{ id: 'waves_soft', gain: 0.4 }, { id: 'birds_wind', gain: 0.45 }], synth: 'river' },
-  summer_camp: { files: [{ id: 'birds_wind', gain: 0.45 }, { id: 'campfire', gain: 0.4 }], synth: 'camp' },
-  river_survival: { files: [{ id: 'birds_wind', gain: 0.4 }, { id: 'wind_hollow', gain: 0.2 }], synth: 'wind' },
-  dino_journey: { files: [{ id: 'wind_hollow', gain: 0.35 }, { id: 'birds_wind', gain: 0.2 }], synth: 'wind' },
-  multiverse_portal: { files: [], synth: null },
-  mv_bedroom: { files: [], synth: null },
-  mv_cyber: { files: [{ id: 'water_bubbles', gain: 0.15 }], synth: null },
-  // wind_snow (Icy Heights) waits for a licence: wind_window (SFXMint, CC0) instead.
-  mv_courtyard: { files: [{ id: 'wind_window', gain: 0.5 }], synth: 'wind' },
-  mv_salon: { files: [], synth: null },
-  mv_fortress: { files: [{ id: 'wind_hollow', gain: 0.3 }, { id: 'campfire', gain: 0.25 }], synth: 'wind' },
-  mv_desert: { files: [{ id: 'wind_hollow', gain: 0.35 }], synth: 'wind' },
-  mv_future: { files: [], synth: null },
 };
 
 export function ambienceFor(place: SoundPlace): { files: AmbienceLayer[]; synth: SynthAmbience | null } {
@@ -142,7 +106,7 @@ export function musicPhrase(sec: number): { repeats: number; gapSec: number } {
   if (!(sec > 0)) return { repeats: 1, gapSec: 6 };
   return sec < 40 ? { repeats: Math.max(1, Math.ceil(60 / sec)), gapSec: 8 } : { repeats: 1, gapSec: 6 };
 }
-/** Crossfade between two music layers (calm ⇄ boost / tense). */
+/** Crossfade between two music layers (calm ⇄ boost). */
 export const MUSIC_XFADE_S = 1.25;
 
 // ---------------------------------------------------------------- buses
@@ -178,16 +142,8 @@ export function busGains(s: MixSwitches): Record<AudioBus, number> {
 export type Surface = 'snow' | 'sand' | 'stone' | 'wood' | 'gravel' | 'leaves' | 'grass' | 'mud';
 
 const SURFACE: Partial<Record<SoundPlace, Surface>> = {
-  summer_camp: 'grass',
   river_fishing: 'gravel',
-  river_survival: 'leaves',
-  dino_journey: 'sand',
   kayak_rush: 'wood',
-  mv_courtyard: 'snow',
-  mv_desert: 'sand',
-  mv_fortress: 'stone',
-  mv_salon: 'wood',
-  mv_bedroom: 'wood',
 };
 export const surfaceFor = (place: SoundPlace): Surface => SURFACE[place] ?? 'stone';
 
@@ -250,15 +206,6 @@ export function cueId(cue: Cue, n = 0): string {
 /** Every file a cue may play (preload list). */
 export const cueIds = (cue: Cue): string[] => [...CUES[cue]];
 
-/** Recorded sound behind a synthesized question cue (src/client/questionSfx.ts): it replaces the noise part. */
-export const QUESTION_SFX_CUE: Record<string, Cue> = {
-  sfx_wrong_splash: 'splash',
-  sfx_correct_whoosh: 'whoosh',
-  sfx_correct_reel: 'rope',
-  sfx_wrong_net: 'whoosh',
-  sfx_wrong_gust: 'whoosh',
-};
-
 /** Children laughing and chatting only when the scene is busy. */
 export const CROWD_MIN = 8;
 export const crowdAllowed = (people: number) => people >= CROWD_MIN;
@@ -266,7 +213,7 @@ export const crowdAllowed = (people: number) => people >= CROWD_MIN;
 /** All files a place needs up front: its music layers, ambience and footsteps. */
 export function preloadIds(place: SoundPlace): string[] {
   const ids = new Set<string>();
-  for (const m of ['calm', 'boost', 'tense'] as MusicMood[]) {
+  for (const m of ['calm', 'boost'] as MusicMood[]) {
     const id = MUSIC[place]?.[m];
     if (id) ids.add(id);
   }

@@ -44,6 +44,8 @@ export function defaultBoss(topic: string, themes: ThemeId[]): BossProfile {
 }
 
 /** Validate an AI- or tutor-supplied boss, filling gaps from `fallback`. */
+const LEGACY_MAP_NAME = 'Dungeon Quest';
+
 export function sanitizeBoss(raw: unknown, fallback: BossProfile): BossProfile {
   if (!raw || typeof raw !== 'object') return fallback;
   const r = raw as Record<string, unknown>;
@@ -56,7 +58,8 @@ export function sanitizeBoss(raw: unknown, fallback: BossProfile): BossProfile {
     boss_dialogue_on_attack: str(r.boss_dialogue_on_attack, 160) ?? fallback.boss_dialogue_on_attack,
     boss_skills: skills.length ? skills : fallback.boss_skills,
     map_setting: MAP_SETTING_IDS.includes(r.map_setting as MapSetting) ? (r.map_setting as MapSetting) : fallback.map_setting,
-    map_name: str(r.map_name, 60) ?? fallback.map_name,
+    // A battle saved with the old English default ("Dungeon Quest") shows today's default name.
+    map_name: (str(r.map_name, 60) === LEGACY_MAP_NAME ? null : str(r.map_name, 60)) ?? fallback.map_name,
     phase2_name: str(r.phase2_name, 60) ?? fallback.phase2_name,
     phase2_dialogue: str(r.phase2_dialogue, 200) ?? fallback.phase2_dialogue,
     enrage_dialogue: str(r.enrage_dialogue, 200) ?? fallback.enrage_dialogue,

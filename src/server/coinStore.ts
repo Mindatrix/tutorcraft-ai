@@ -9,7 +9,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 //  - a per-day cap on one reason (gift boxes).
 // MemoryCoinStore mirrors those rules for tests.
 
-// 'speech' (pronunciation layer) needs migration 20261103_speech_attempts.sql on the database.
+// 'speech' (the pronunciation layer, removed with its games on 06/12/2026) stays a valid reason: old ledger rows use it.
 export type CoinReason = 'answer' | 'chot' | 'stage' | 'golden_accept' | 'hint' | 'box' | 'rescue' | 'speech';
 export const COIN_REASONS: CoinReason[] = ['answer', 'chot', 'stage', 'golden_accept', 'hint', 'box', 'rescue', 'speech'];
 

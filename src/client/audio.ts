@@ -27,9 +27,9 @@ import { audioContext, bus, initSfx, play, setMuted as setSfxMuted } from './sfx
 import { load, save } from './storage';
 
 // One switchboard for every sound of a game (WP2, 01/11/2026). Three buses under a master:
-//   music    one track per place, layers by mood (kayak: calm ⇄ boost, survival: calm ⇄ tense),
+//   music    one track per place, layers by mood (calm ⇄ boost),
 //            crossfaded 1.25 s, played in phrases with a short silence, 8 dB down while a question is open;
-//   sfx      recorded effects (footsteps, splashes, cheers) + the synthesized cues of sfx.ts / questionSfx.ts;
+//   sfx      recorded effects (footsteps, splashes, cheers) + the synthesized cues of sfx.ts;
 //   ambient  short recorded loops overlapped with a 0.4 s crossfade so they never click; the old
 //            synthesized layers stay as the fallback (file failed, or a weak phone).
 // Switches: the student's music and effects (separately, remembered), and the tutor's "mute the class"
@@ -284,7 +284,7 @@ function startMusic(id: string | null) {
   });
 }
 
-/** Tell the music what is happening (kayak: leading / streak; survival: pursuer distance). */
+/** Tell the music what is happening (leading / streak). */
 export function setMoodSignals(s: MoodSignals) {
   if (!place) return;
   const now = (audioContext()?.currentTime ?? performance.now() / 1000) || 0;

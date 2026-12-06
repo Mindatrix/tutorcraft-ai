@@ -12,13 +12,12 @@ export type ScenarioId = 'homework' | 'in_class' | 'boat_race';
  * Dino Island Run → River Fishing Challenge, AI Agent World → River Survival: Escape & Pursuit.
  * Cancelled earlier: Wasteland Survival, Dungeon Labyrinth, Magic Tower 1v1.
  */
+// Owner, 06/12/2026: the 4 dropped games (dino_journey, multiverse_portal, river_survival,
+// summer_camp) are deleted. A battle saved with one opens as "Làm bài thường" (REMOVED_GAMES in
+// gameModes.ts, applied by normalizeConfig).
 export const GameMode = {
   KAYAK_RUSH_3D: 'kayak_rush',
-  MULTIVERSE_PORTAL_RPG: 'multiverse_portal',
-  SUMMER_CAMP_QUESTS: 'summer_camp',
   RIVER_FISHING: 'river_fishing',
-  RIVER_SURVIVAL: 'river_survival',
-  DINO_JOURNEY: 'dino_journey',
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 

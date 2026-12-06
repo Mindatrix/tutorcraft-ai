@@ -166,8 +166,6 @@ check('token payload is not readable', !Buffer.from(String(s1.token).slice(3), '
   check('join a match with a forged session token refused', r.status === 401, `status ${r.status}`);
   r = await fetch(`${BASE}/api/match/state`, { headers: { [H]: bad, ...ip() } });
   check('read a match with a forged session token refused', r.status === 401, `status ${r.status}`);
-  r = await post('/api/match/action', { type: 'tag', targets: ['x'] }, { [H]: bad, ...ip() });
-  check('survival action with a forged session token refused', r.status === 401, `status ${r.status}`);
   const fresh = await json(await post('/api/session', { battleId: 'demo', nickname: 'sec' }, ip()));
   r = await post('/api/match/join', {}, { [H]: fresh.token, ...ip() });
   check('demo session cannot open or join a class match', r.status === 404, `status ${r.status}`);

@@ -8,8 +8,6 @@ import { GameMode } from './types';
 import { hashString, mulberry32 } from './variants';
 
 export type RunEventKind = 'weather' | 'event' | 'finale';
-/** Who an event helps in River Survival; the planner keeps the two teams balanced. */
-export type RunEventFavors = 'escapers' | 'pursuers' | 'neutral';
 
 /** Effect knobs read by the game scenes. Multipliers default to 1, flags to false. */
 export interface RunEventEffect {
@@ -41,7 +39,7 @@ export interface RunEventEffect {
 
 export interface RunEventDef {
   id: string;
-  /** 'river' = shared weather for the 4 river worlds. */
+  /** 'river' = shared weather for the river worlds. */
   game: GameMode | 'river';
   kind: RunEventKind;
   nameVi: string;
@@ -55,7 +53,6 @@ export interface RunEventDef {
   /** Scenario tags that rule it out. */
   excludes?: string[];
   weight?: number;
-  favors?: RunEventFavors;
   /** How long it lasts in seconds (default: the whole stage). */
   durationSec?: number;
 }
@@ -74,20 +71,6 @@ const RIVER_WEATHER: RunEventDef[] = [
   { id: 'w_moonless', game: 'river', kind: 'weather', nameVi: 'Đêm không trăng', description: 'Mây che trăng: chỉ còn ánh đèn lồng và đèn pin.', effect: { visibilityMul: 0.6 }, requires: NIGHT_ONLY, weight: 1.5 },
 ];
 
-const SUMMER_CAMP: RunEventDef[] = [
-  { id: 'c_squirrel', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Sóc tinh nghịch', description: 'Một chú sóc tha mất một món đồ của đội! Trả lời 2 câu để lấy lại.', effect: { bonusQuestions: 2, spawn: 'squirrel' } },
-  { id: 'c_visitor', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Khách bất ngờ', description: 'Bác kiểm lâm ghé trại, giao nhiệm vụ phụ 3 câu, thưởng một công cụ hiếm.', effect: { bonusQuestions: 3 } },
-  { id: 'c_wet_wood', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Củi ướt', description: 'Một nửa đống củi bị ướt sương, chọn đúng bó củi khô.', effect: { extraAnswers: 1 }, stages: [2, 3, 4] },
-  { id: 'c_ducks', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Đàn vịt qua trại', description: 'Đàn vịt lạch bạch đi ngang: chạm vào vịt để nhận câu thưởng.', effect: { bonusQuestions: 2, spawn: 'ducks' }, excludes: NIGHT_ONLY },
-  { id: 'c_map_wind', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Gió thổi bay bản đồ', description: 'Bản đồ trại bay thành 3 mảnh, nhặt lại để mở đường tắt.', effect: { bonusQuestions: 3, spawn: 'map_pieces' } },
-  { id: 'c_spice_box', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Hộp gia vị bí mật', description: 'Đầu bếp để lại hộp gia vị: món nướng ngon hơn, gấp đôi sao 60 giây.', effect: { doubleStars: true }, durationSec: 60, stages: [3, 4, 5] },
-  { id: 'c_berries', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Bụi quả chín', description: 'Bụi quả mọng ven lối đi: chỉ hái quả có biển "an toàn".', effect: { bonusQuestions: 2 }, excludes: NIGHT_ONLY },
-  { id: 'c_lantern_flicker', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Đèn lồng chập chờn', description: 'Vài đèn lồng tắt, thắp lại để lối đi sáng.', effect: { visibilityMul: 0.8, extraAnswers: 1 }, requires: NIGHT_ONLY },
-  { id: 'c_fireflies', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Đom đóm kéo tới', description: 'Đàn đom đóm bay quanh trại: gấp đôi sao 45 giây.', effect: { doubleStars: true, visibilityMul: 1.1 }, durationSec: 45, requires: NIGHT_ONLY },
-  { id: 'c_inspection', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'event', nameVi: 'Trưởng trại đi kiểm tra', description: 'Trưởng trại kiểm tra lều: lều nào chắc nhận huy hiệu.', effect: { bonusQuestions: 2 }, stages: [3, 4, 5] },
-  { id: 'c_finale_song', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'finale', nameVi: 'Bài ca lửa trại', description: 'Cả trại hát chung: mỗi câu đúng làm lửa trại cao thêm.', effect: { doubleStars: true }, durationSec: 60 },
-  { id: 'c_finale_fireworks', game: GameMode.SUMMER_CAMP_QUESTS, kind: 'finale', nameVi: 'Pháo hoa bên hồ', description: 'Pháo hoa bắn lên khi Bảng Nhiệm vụ gần đầy: 60 giây cuối gấp đôi sao.', effect: { doubleStars: true }, durationSec: 60 },
-];
 
 const RIVER_FISHING: RunEventDef[] = [
   { id: 'f_frenzy', game: GameMode.RIVER_FISHING, kind: 'event', nameVi: 'Cá ăn mồi rộ', description: 'Cá ăn mồi rộ trong 60 giây: cắn câu nhanh gấp đôi.', effect: { biteMul: 2 }, durationSec: 60 },
@@ -104,22 +87,6 @@ const RIVER_FISHING: RunEventDef[] = [
   { id: 'f_finale_weighin', game: GameMode.RIVER_FISHING, kind: 'finale', nameVi: 'Cân cá cuối giờ', description: '60 giây cuối: mọi con cá cân được tính gấp đôi điểm.', effect: { doubleStars: true }, durationSec: 60 },
 ];
 
-const RIVER_SURVIVAL: RunEventDef[] = [
-  { id: 's_supply', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Thùng tiếp tế', description: 'Một thùng tiếp tế rơi xuống: tiểu đội nào trả lời đúng 3 câu trước sẽ mở được.', effect: { spawn: 'supply_crate', bonusQuestions: 3 }, favors: 'neutral' },
-  { id: 's_fog_bank', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Màn sương lớn', description: 'Sương lớn tràn qua một khu: Ống nhòm chỉ soi được nửa tầm.', effect: { visibilityMul: 0.5 }, favors: 'escapers', durationSec: 90 },
-  { id: 's_owl', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Cú kêu báo động', description: 'Cú kêu: ai trốn một chỗ quá 60 giây sẽ hiện vị trí 5 giây. Phải di chuyển!', effect: {}, favors: 'pursuers' },
-  { id: 's_mud', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Bùn trơn', description: 'Lối ven sông thành bùn trơn: ai đi qua cũng chậm lại.', effect: { moveMul: 0.8 }, favors: 'neutral' },
-  { id: 's_second_net', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Lưới thứ hai', description: 'Một thùng Lưới Gắn Thẻ dự phòng xuất hiện: thêm cơ hội cướp lưới.', effect: { spawn: 'net_crate' }, favors: 'escapers', stages: [3, 4, 5] },
-  { id: 's_tunnel', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Lối tắt thân cây', description: 'Thân cây rỗng mở lối tắt giữa hai khu (chỉ đội Chạy Trốn dùng được).', effect: { spawn: 'hollow_log' }, favors: 'escapers' },
-  { id: 's_whistle', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Còi trọng tài', description: 'Còi vang: mọi người đứng yên 30 giây trả lời câu nhanh; đội đúng nhiều được thưởng.', effect: { bonusQuestions: 3 }, favors: 'neutral', durationSec: 30 },
-  { id: 's_rain_wash', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Mưa rào xóa dấu', description: 'Mưa rào bất chợt xóa sạch dấu chân trên bãi cát.', effect: { footprintFadeMul: 3 }, favors: 'escapers', excludes: ['weather_locked'] },
-  { id: 's_lookout', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Tháp canh mở', description: 'Đội Săn Tìm leo được tháp canh: quét dấu chân xa gấp đôi trong 45 giây.', effect: { visibilityMul: 1.5 }, favors: 'pursuers', durationSec: 45 },
-  { id: 's_tracker_dog', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Chó trại đánh hơi', description: 'Chú chó trại chạy theo dấu chân mới nhất trong 30 giây.', effect: {}, favors: 'pursuers', durationSec: 30 },
-  { id: 's_lost_letter', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Mật thư rơi', description: 'Một mật thư phụ rơi xuống: giải xong sẽ lộ thêm một chỗ trốn an toàn.', effect: { bonusQuestions: 3 }, favors: 'escapers', stages: [3, 4, 5] },
-  { id: 's_flare', game: GameMode.RIVER_SURVIVAL, kind: 'event', nameVi: 'Pháo sáng', description: 'Đội Săn Tìm bắn pháo sáng: cả bãi sáng rõ 20 giây.', effect: { visibilityMul: 1.6 }, favors: 'pursuers', requires: NIGHT_ONLY, durationSec: 20 },
-  { id: 's_finale_jailbreak', game: GameMode.RIVER_SURVIVAL, kind: 'finale', nameVi: 'Phá chuồng phút chót', description: '60 giây cuối: mọi Chuồng Gỗ mở thêm một lượt giải cứu nếu đội trả lời đúng 5 câu liền.', effect: {}, favors: 'escapers' },
-  { id: 's_finale_dragnet', game: GameMode.RIVER_SURVIVAL, kind: 'finale', nameVi: 'Vòng vây cuối', description: '60 giây cuối: Đội Săn Tìm quét dấu chân không cần nạp kỹ năng.', effect: {}, favors: 'pursuers' },
-];
 
 const KAYAK_RUSH: RunEventDef[] = [
   { id: 'k_log_jam', game: GameMode.KAYAK_RUSH_3D, kind: 'event', nameVi: 'Đám gỗ trôi', description: 'Thêm khúc gỗ xoay trôi xuống: lách khéo nhé!', effect: { extraAnswers: 1, spawn: 'logs' } },
@@ -136,50 +103,16 @@ const KAYAK_RUSH: RunEventDef[] = [
   { id: 'k_finale_photo', game: GameMode.KAYAK_RUSH_3D, kind: 'finale', nameVi: 'Ảnh về đích', description: 'Máy ảnh trên cổng đích: về đích sau chuỗi 3 câu đúng được ảnh vàng.', effect: { doubleStars: true } },
 ];
 
-const MULTIVERSE: RunEventDef[] = [
-  { id: 'm_fog_castle', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'weather', nameVi: 'Sương tím', description: 'Sương tím dày đặc trong lâu đài.', effect: { visibilityMul: 0.7 }, requires: ['castle'] },
-  { id: 'm_rain_neon', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'weather', nameVi: 'Mưa neon', description: 'Mưa rơi trên bảng hiệu neon, sấm xa.', effect: {}, requires: ['cyberpunk'] },
-  { id: 'm_sandstorm', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'weather', nameVi: 'Bão cát', description: 'Gió cát thổi từng đợt.', effect: { visibilityMul: 0.75 }, requires: ['desert'] },
-  { id: 'm_calm', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'weather', nameVi: 'Trời yên', description: 'Bầu trời yên ả trước trận đánh.', effect: {}, weight: 2 },
-  { id: 'm_portal_flicker', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'event', nameVi: 'Cổng chập chờn', description: 'Cổng không gian chập chờn: thế giới kế tiếp hiện thoáng qua.', effect: { bonusQuestions: 1 } },
-  { id: 'm_minions', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'event', nameVi: 'Đợt lính nhỏ', description: 'Một đợt lính nhỏ tràn ra: mỗi câu đúng hạ một tên.', effect: { bonusQuestions: 3 } },
-  { id: 'm_power_rune', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'event', nameVi: 'Ấn sức mạnh', description: 'Ấn sức mạnh sáng trên sàn: tỉ lệ chí mạng tăng 60 giây.', effect: { critBonus: 0.2 }, durationSec: 60 },
-  { id: 'm_boss_shield', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'event', nameVi: 'Boss dựng khiên', description: 'Boss dựng khiên: cần chuỗi 3 câu đúng để phá.', effect: { extraAnswers: 2 }, stages: [3, 4, 5] },
-  { id: 'm_ally', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'event', nameVi: 'Đồng minh tới', description: 'Kỵ Sĩ Thép xuất hiện đỡ đòn cho cả tổ đội 45 giây.', effect: {}, durationSec: 45 },
-  { id: 'm_chest', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'event', nameVi: 'Rương báu', description: 'Rương báu rơi ra: mở bằng 2 câu đúng để nhận phép mới.', effect: { spawn: 'chest', bonusQuestions: 2 } },
-  { id: 'm_mirror', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'event', nameVi: 'Phân thân Boss', description: 'Boss tách làm hai: câu đúng chỉ ra đâu là thân thật.', effect: { bonusQuestions: 2 }, stages: [4, 5] },
-  { id: 'm_slow_time', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'event', nameVi: 'Thời gian chậm', description: 'Đồng hồ cát lật ngược: thêm 5 giây cho mỗi câu trong 60 giây.', effect: {}, durationSec: 60 },
-  { id: 'm_finale_rage', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'finale', nameVi: 'Cơn thịnh nộ cuối', description: 'Boss dồn sức cuối: mọi đòn chí mạng gây gấp đôi.', effect: { critBonus: 0.15 } },
-  { id: 'm_finale_unity', game: GameMode.MULTIVERSE_PORTAL_RPG, kind: 'finale', nameVi: 'Hợp sức', description: 'Cả tổ đội cùng đúng 3 câu liền tung tuyệt kỹ chung.', effect: { doubleStars: true } },
-];
 
-const DINO_JOURNEY: RunEventDef[] = [
-  { id: 'd_w_clear', game: GameMode.DINO_JOURNEY, kind: 'weather', nameVi: 'Nắng trải đồng cỏ', description: 'Nắng vàng, gió nhẹ, cỏ cao rạp theo từng đợt.', effect: {}, excludes: ['night', 'storm'], weight: 3 },
-  { id: 'd_w_mist', game: GameMode.DINO_JOURNEY, kind: 'weather', nameVi: 'Sương mù đồng cỏ', description: 'Sương trắng phủ cỏ: nhìn xa khó hơn nhưng dễ lẩn khỏi kẻ săn mồi.', effect: { visibilityMul: 0.65 }, excludes: ['storm'], weight: 2 },
-  { id: 'd_w_dust', game: GameMode.DINO_JOURNEY, kind: 'weather', nameVi: 'Gió bụi cao nguyên', description: 'Gió thổi bụi đỏ từng đợt, cả bầy đi chậm lại.', effect: { visibilityMul: 0.8, moveMul: 0.9 }, requires: ['plateau'], weight: 2 },
-  { id: 'd_w_rain', game: GameMode.DINO_JOURNEY, kind: 'weather', nameVi: 'Mưa rào', description: 'Mưa rào mát lành: dấu chân mờ nhanh, mặt đất trơn hơn.', effect: { footprintFadeMul: 1.5, moveMul: 0.95 }, excludes: ['night', 'drought'], weight: 1.5 },
-  { id: 'd_w_stars', game: GameMode.DINO_JOURNEY, kind: 'weather', nameVi: 'Đêm đầy sao', description: 'Đêm trong, sao sáng và hai mặt trăng soi đường về tổ.', effect: { visibilityMul: 1.1 }, requires: ['night'], excludes: ['storm'], weight: 3 },
-  { id: 'd_w_storm', game: GameMode.DINO_JOURNEY, kind: 'weather', nameVi: 'Bão sấm', description: 'Sấm chớp liên hồi, gió giật: cả bầy phải nép sát nhau.', effect: { visibilityMul: 0.55, extraAnswers: 1 }, requires: ['storm'], weight: 3 },
-  { id: 'd_herd_cross', game: GameMode.DINO_JOURNEY, kind: 'event', nameVi: 'Bầy cổ dài đi ngang', description: 'Bầy khủng long cổ dài đi ngang đường: đợi họ qua, trả lời 2 câu để xin đi cùng.', effect: { bonusQuestions: 2 } },
-  { id: 'd_egg_found', game: GameMode.DINO_JOURNEY, kind: 'event', nameVi: 'Quả trứng lạc', description: 'Một quả trứng lạc nằm trong cỏ: trả lời đúng để đưa nó về với mẹ, thưởng sao.', effect: { bonusQuestions: 2, spawn: 'egg' } },
-  { id: 'd_berries', game: GameMode.DINO_JOURNEY, kind: 'event', nameVi: 'Bụi quả chín', description: 'Bụi quả đỏ ven đường: hái đúng quả ăn được, đúng nhiều thì gấp đôi sao.', effect: { doubleStars: true }, stages: [2, 3, 4] },
-  { id: 'd_footprints', game: GameMode.DINO_JOURNEY, kind: 'event', nameVi: 'Dấu chân khổng lồ', description: 'Dấu chân to nằm giữa đường: đọc đúng để biết hướng đi an toàn.', effect: { extraAnswers: 1 } },
-  { id: 'd_watering', game: GameMode.DINO_JOURNEY, kind: 'event', nameVi: 'Vũng nước mới', description: 'Một vũng nước mới hiện ra sau mưa: cả bầy uống nước, hồi đầy sức bền.', effect: { spawn: 'water_hole' }, excludes: ['drought'] },
-  { id: 'd_pterosaur', game: GameMode.DINO_JOURNEY, kind: 'event', nameVi: 'Bóng thằn lằn bay', description: 'Bóng thằn lằn bay lướt qua: nằm rạp xuống đúng lúc, trả lời nhanh trong 20 giây.', effect: { visibilityMul: 0.85, bonusQuestions: 1 }, durationSec: 20 },
-  { id: 'd_cliff', game: GameMode.DINO_JOURNEY, kind: 'event', nameVi: 'Vách đá chắn lối', description: 'Vách đá chắn đường: cả bầy xếp hàng leo, mỗi câu đúng là một bậc.', effect: { extraAnswers: 1 }, stages: [3, 4, 5] },
-  { id: 'd_fireflies', game: GameMode.DINO_JOURNEY, kind: 'event', nameVi: 'Đom đóm dẫn đường', description: 'Đàn đom đóm bay trước mặt, soi lối về tổ: gấp đôi sao.', effect: { doubleStars: true, visibilityMul: 1.1 }, requires: ['night'] },
-  { id: 'd_finale_rescue', game: GameMode.DINO_JOURNEY, kind: 'finale', nameVi: 'Đứng lên bảo vệ cha', description: 'Bọn bắt nạt vây quanh cha già! Mỗi câu đúng của cả bầy là một tiếng gầm, dọa chúng bỏ chạy.', effect: { doubleStars: true } },
-  { id: 'd_finale_homecoming', game: GameMode.DINO_JOURNEY, kind: 'finale', nameVi: 'Cả bầy về tổ', description: 'Mặt trời lặn, cả bầy cùng đi về tổ: trả lời đúng chuỗi 3 câu để thắp sáng đường về.', effect: { bonusQuestions: 3 } },
-];
 
-export const RUN_EVENTS: RunEventDef[] = [...RIVER_WEATHER, ...SUMMER_CAMP, ...RIVER_FISHING, ...RIVER_SURVIVAL, ...KAYAK_RUSH, ...MULTIVERSE, ...DINO_JOURNEY];
+export const RUN_EVENTS: RunEventDef[] = [...RIVER_WEATHER, ...RIVER_FISHING, ...KAYAK_RUSH];
 const BY_ID = new Map(RUN_EVENTS.map((e) => [e.id, e]));
 
 export function runEventById(id: string | null | undefined): RunEventDef | null {
   return id ? BY_ID.get(id) ?? null : null;
 }
 
-const RIVER_WORLDS: GameMode[] = [GameMode.KAYAK_RUSH_3D, GameMode.SUMMER_CAMP_QUESTS, GameMode.RIVER_FISHING, GameMode.RIVER_SURVIVAL];
+const RIVER_WORLDS: GameMode[] = [GameMode.KAYAK_RUSH_3D, GameMode.RIVER_FISHING];
 
 /** Every event a game can draw (its own + the shared river weather). */
 export function runEventsFor(game: GameMode): RunEventDef[] {
@@ -265,20 +198,13 @@ export function planRun(input: PlanRunInput): RunPlan {
 
   // Events
   const used = new Set<string>();
-  const favorCount = { escapers: 0, pursuers: 0 };
   const pick = (stage: number, kind: 'event' | 'finale'): string | null => {
     let options = pool.filter((e) => e.kind === kind && !used.has(e.id) && fits(e, tags, stage));
     const fresh = options.filter((e) => !recent.has(e.id));
     if (fresh.length) options = fresh;
-    if (input.game === GameMode.RIVER_SURVIVAL) {
-      const lead = favorCount.escapers - favorCount.pursuers;
-      const balanced = options.filter((e) => (lead >= 1 ? e.favors !== 'escapers' : lead <= -1 ? e.favors !== 'pursuers' : true));
-      if (balanced.length) options = balanced;
-    }
     const e = weighted(options, rand);
     if (!e) return null;
     used.add(e.id);
-    if (e.favors === 'escapers' || e.favors === 'pursuers') favorCount[e.favors]++;
     return e.id;
   };
 

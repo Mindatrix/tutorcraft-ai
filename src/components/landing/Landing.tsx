@@ -146,10 +146,10 @@ export function Games() {
   );
 }
 
-const WORLD_ORDER: GameMode[] = ['river_survival', 'kayak_rush', 'summer_camp', 'river_fishing', 'dino_journey', 'multiverse_portal'];
-/** Games switched on in config/gameFlags (the others are being remade in 2D). */
+const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing'];
+/** Games switched on in config/gameFlags. */
 const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
-const WORLD_TONES = ['#c4b5fd', '#5eead4', '#fcd34d', '#86efac', '#7dd3fc'];
+const WORLD_TONES = ['#5eead4', '#86efac'];
 
 /** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {

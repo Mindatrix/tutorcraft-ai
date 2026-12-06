@@ -2,18 +2,21 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GAME_MODE_IDS, isGameMode, planRun, runPlanEventIds, type GameMode } from '../src/engine';
+import { GAME_MODE_IDS, isGameMode, isRemovedGame, planRun, runPlanEventIds, type GameMode } from '../src/engine';
 
 interface Stage { n: number; minutes: number; optional: boolean; question_hook: string; assets: string[] }
 interface Scenario { id: string; game: string; seq: number; tags: string[]; stages: Stage[]; characters: unknown[]; asset_ids: string[] }
 
 const scenarios: Scenario[] = JSON.parse(readFileSync(join(process.cwd(), 'content/scenarios_v2.json'), 'utf8'));
+// The content file keeps the scenarios of the 4 games deleted on 06/12/2026 (seed data of the
+// game_scenarios table; /api/scenarios only lists games that are on). Games that run: these.
+const live = scenarios.filter((s) => isGameMode(s.game));
 
 test('scenario set v2: 6 worlds × 5 scenarios, 12 characters, 6 × 5-minute stages + 2 optional', () => {
   assert.equal(scenarios.length, 30);
   for (const g of GAME_MODE_IDS) assert.deepEqual(scenarios.filter((s) => s.game === g).map((s) => s.seq).sort(), [1, 2, 3, 4, 5], g);
   for (const s of scenarios) {
-    assert.ok(isGameMode(s.game), s.id);
+    assert.ok(isGameMode(s.game) || isRemovedGame(s.game), s.id);
     assert.equal(s.characters.length, 12, s.id);
     const core = s.stages.filter((x) => !x.optional);
     assert.equal(core.length, 6, s.id);
@@ -23,8 +26,9 @@ test('scenario set v2: 6 worlds × 5 scenarios, 12 characters, 6 × 5-minute sta
   }
 });
 
-test('every scenario gets a valid, varied random-event plan', () => {
-  for (const s of scenarios) {
+test('every scenario of a game that runs gets a valid, varied random-event plan', () => {
+  assert.equal(live.length, 10);
+  for (const s of live) {
     const species = s.asset_ids.filter((a) => a.startsWith('fish_') && !['fish_rod', 'fish_reel', 'fish_hook', 'fish_bobber', 'fish_bait', 'fish_net', 'fish_tackle_box', 'fish_bucket', 'fish_record_board', 'fish_scale'].includes(a));
     const runs = Array.from({ length: 10 }, (_, i) => planRun({ game: s.game as GameMode, scenarioId: s.id, tags: s.tags, seedKey: `t#${i}`, species }));
     assert.ok(new Set(runs.map((r) => runPlanEventIds(r).join())).size >= 7, `${s.id}: 10 runs should rarely repeat`);
@@ -41,11 +45,10 @@ test('asset catalog: every model in the 3D folder is used by at least one scenar
   // biến thể: hậu tố __altN hoặc _N cùng nhóm với id gốc
   const stem = (id: string) => id.replace(/__alt\d+$/, '').replace(/_\d+$/, '');
   const usedStems = new Set([...used].map(stem));
-  // Multiverse rooms are used through content/multiverse_rooms.json, not scenario asset lists.
-  const rooms: string[] = (JSON.parse(readFileSync(join(process.cwd(), 'content/multiverse_rooms.json'), 'utf8')).rooms ?? []).map((r: { id: string }) => r.id);
-  const isRoom = (id: string) => rooms.some((r) => id === r || id.startsWith(`${r}_`));
-  const orphans = catalog.filter((c) => !used.has(c.id) && !usedStems.has(stem(c.id)) && !isRoom(c.id)).map((c) => c.id);
-  assert.deepEqual(orphans, []);
+  // Left over from Phiêu lưu cổng không gian (its rooms file went with it, 06/12/2026): the asset side
+  // removes them; tests/assetLoader.test.ts holds the same list.
+  const orphans = catalog.filter((c) => !used.has(c.id) && !usedStems.has(stem(c.id))).map((c) => c.id);
+  assert.deepEqual(orphans, ['r_bedroom_a', 'r_bedroom_b', 'r_courtyard', 'r_cyber', 'r_fortress_a', 'r_fortress_b', 'r_future', 'r_salon']);
 });
 
 test('all 30 scenarios: every stage carries level-aware subtitle lines (1+ English term each, parts rebuild the Vietnamese line)', () => {

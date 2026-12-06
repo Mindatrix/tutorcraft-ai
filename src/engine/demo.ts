@@ -1,17 +1,17 @@
 import bank from '../../content/demo_questions.json';
-import type { BattleConfig, BattlePayload, BossProfile, Question, ScenarioId } from './types';
+import type { BattleConfig, BattlePayload, BossProfile, ExamMode, Question, ScenarioId } from './types';
 import { GameMode } from './types';
 import { FALLBACK_TEACHING_NOTES, TYPED_BANK, fallbackPayload } from './fallback';
 import { sanitizeQuestion } from './schema';
-import { isGameMode } from './gameModes';
+import { isGameMode, isRemovedGame } from './gameModes';
 
 // Built-in demo served at /student (no database needed; results are never saved).
-// WP10 U6 (02/11/2026): the player picks one of the six games; each game has its own demo battle id
-// ("demo-kayak_rush", …). The plain "demo" id (old links) plays Multiverse. The questions are the 20
-// simple multiple-choice questions in content/demo_questions.json (written by the content side).
+// Each game has its own demo battle id ("demo-kayak_rush", "demo-river_fishing"); the plain "demo"
+// id plays the classic Boss battle. An old link to a game deleted on 06/12/2026 ("demo-dino_journey",
+// …) still opens, as "Làm bài thường". The questions are the 20 simple multiple-choice questions in
+// content/demo_questions.json (written by the content side).
 export const DEMO_BATTLE_ID = 'demo';
 const DEMO_PREFIX = 'demo-';
-export const DEMO_DEFAULT_GAME: GameMode = GameMode.MULTIVERSE_PORTAL_RPG;
 
 export const DEMO_CONFIG: BattleConfig = {
   scenario: 'homework',
@@ -40,22 +40,29 @@ export function demoBattleId(game: GameMode): string {
   return `${DEMO_PREFIX}${game}`;
 }
 
-/** "demo" or "demo-<game>". */
+/** An old demo link to a game deleted on 06/12/2026. */
+function isRemovedDemoId(id: unknown): boolean {
+  return typeof id === 'string' && id.startsWith(DEMO_PREFIX) && isRemovedGame(id.slice(DEMO_PREFIX.length));
+}
+
+/** "demo", "demo-<game>", or an old "demo-<deleted game>". */
 export function isDemoBattleId(id: unknown): boolean {
-  return id === DEMO_BATTLE_ID || (typeof id === 'string' && id.startsWith(DEMO_PREFIX) && isGameMode(id.slice(DEMO_PREFIX.length)));
+  return id === DEMO_BATTLE_ID || (typeof id === 'string' && id.startsWith(DEMO_PREFIX) && isGameMode(id.slice(DEMO_PREFIX.length))) || isRemovedDemoId(id);
 }
 
-/** The game of a demo battle id (old "demo" = the default game), null when not a demo id. */
+/** The game of a demo battle id; null for "demo" (the Boss battle), an old deleted game, or no demo id. */
 export function demoGameOf(id: unknown): GameMode | null {
-  if (id === DEMO_BATTLE_ID) return DEMO_DEFAULT_GAME;
-  return isDemoBattleId(id) ? ((id as string).slice(DEMO_PREFIX.length) as GameMode) : null;
+  return typeof id === 'string' && id.startsWith(DEMO_PREFIX) && isGameMode(id.slice(DEMO_PREFIX.length)) ? (id.slice(DEMO_PREFIX.length) as GameMode) : null;
 }
 
-/** The scenario each demo plays as: Kayak is a boat race; River Survival only accepts class scenarios. */
-function demoScenario(game: GameMode): ScenarioId {
-  if (game === GameMode.KAYAK_RUSH_3D) return 'boat_race';
-  if (game === GameMode.RIVER_SURVIVAL) return 'in_class';
-  return 'homework';
+/** How a demo id plays: "Làm bài thường" for an old link to a deleted game, else the game itself. */
+export function demoModeOf(id: unknown): ExamMode {
+  return isRemovedDemoId(id) ? 'standard' : 'gamified';
+}
+
+/** The scenario each demo plays as: Kayak is a boat race. */
+function demoScenario(game: GameMode | null): ScenarioId {
+  return game === GameMode.KAYAK_RUSH_3D ? 'boat_race' : 'homework';
 }
 
 /** The 20 demo questions (content/demo_questions.json), checked like AI output; ids 1…n. */
@@ -78,20 +85,18 @@ export function formatShowcaseQuestions(): Question[] {
   return order.map((q, i) => ({ ...q, id: i + 1 }));
 }
 
-/** The story world each demo shows (first scenario of the game): 3D worlds lay out from it. */
+/** The story world each demo shows (first scenario of the game). */
 export const DEMO_SCENARIO_KEYS: Record<GameMode, string> = {
   [GameMode.KAYAK_RUSH_3D]: 'kayak-01',
-  [GameMode.MULTIVERSE_PORTAL_RPG]: 'mv-01',
-  [GameMode.SUMMER_CAMP_QUESTS]: 'camp-01',
   [GameMode.RIVER_FISHING]: 'fish-01',
-  [GameMode.RIVER_SURVIVAL]: 'surv-01',
-  [GameMode.DINO_JOURNEY]: 'dino-01',
 };
 
-export function demoBattle(game: GameMode = DEMO_DEFAULT_GAME): { topic: string; config: BattleConfig; payload: BattlePayload } {
+/** A demo battle: a game's (Đua thuyền, Câu cá), or with no game the classic Boss battle ("Làm bài thường" with mode standard). */
+export function demoBattle(game: GameMode | null = null, mode: ExamMode = 'gamified'): { topic: string; config: BattleConfig; payload: BattlePayload } {
+  const world = game ? { gameMode: game, scenarioKey: DEMO_SCENARIO_KEYS[game] } : {};
   return {
     topic: 'Thì hiện tại đơn — Present simple (Demo)',
-    config: { ...DEMO_CONFIG, scenario: demoScenario(game), gameMode: game, scenarioKey: DEMO_SCENARIO_KEYS[game], level: 1, durationMinutes: 6, questionTypes: ['mcq'] },
+    config: { ...DEMO_CONFIG, mode: game ? 'gamified' : mode, scenario: demoScenario(game), ...world, level: 1, durationMinutes: 6, questionTypes: ['mcq'] },
     payload: { teaching_notes: FALLBACK_TEACHING_NOTES, questions: demoQuestions(), boss: DEMO_BOSS },
   };
 }

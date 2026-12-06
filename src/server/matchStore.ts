@@ -52,12 +52,10 @@ export interface PlayerRow {
   correct: number;
   answered: number;
   actionPoints: number;
-  /** River Survival: net charges of a pursuer (atomic in match_answer / match_use_charge). */
-  charge: number;
   joinedAt: number;
   lastSeenAt: number;
   lastCorrectAt: number | null;
-  /** Latest graded answer: decides open "Né lưới" / "Cướp lưới" windows. */
+  /** Latest graded answer (match_players.last_answer_at / last_answer_correct). */
   lastAnswerAt: number | null;
   lastAnswerCorrect: boolean | null;
   leftAt: number | null;
@@ -127,9 +125,6 @@ export interface MatchStore {
   /** One answer: counters + throttled "broadcast now?". null when the session is not in a running match. */
   answer(sessionId: string, correct: boolean, stars: number, throttleMs: number, now: number): Promise<AnswerTick | null>;
   nextSeq(matchId: string): Promise<number>;
-  /** Spend net charge if the pursuer has it (atomic); refund when the throw is then refused. */
-  useCharge(playerId: string, cost: number): Promise<boolean>;
-  refundCharge(playerId: string, cost: number): Promise<void>;
   /** battle_sessions.match_id (and the boat-race team) of a student's session. */
   linkSession(sessionId: string, matchId: string, team?: string | null): Promise<void>;
   /** Event ids used by this tutor's class in its last runs of a scenario (planRun avoids them). */
@@ -198,7 +193,7 @@ export class MemoryMatchStore implements MatchStore {
       row = {
         id: uid(), matchId: p.matchId, sessionId: p.sessionId, studentKey: p.studentKey, nickname: p.nickname, avatar: p.avatar,
         team: p.team ?? null, grp: p.grp ?? null, species: p.species ?? null, color: p.color ?? null, skill: p.skill,
-        stars: 0, correct: 0, answered: 0, actionPoints: 0, charge: 0, joinedAt: now, lastSeenAt: now, lastCorrectAt: null, lastAnswerAt: null, lastAnswerCorrect: null, leftAt: null,
+        stars: 0, correct: 0, answered: 0, actionPoints: 0, joinedAt: now, lastSeenAt: now, lastCorrectAt: null, lastAnswerAt: null, lastAnswerCorrect: null, leftAt: null,
       };
       this.rows.set(row.id, row);
     }
@@ -224,7 +219,6 @@ export class MemoryMatchStore implements MatchStore {
     p.lastSeenAt = now;
     p.lastAnswerAt = now;
     p.lastAnswerCorrect = correct;
-    if (p.team === 'pursuers' && correct) p.charge = Math.min(3, p.charge + 1);
     let broadcast = false;
     if (now - m.lastBroadcastAt >= Math.max(250, throttleMs)) {
       m.seq += 1;
@@ -239,16 +233,6 @@ export class MemoryMatchStore implements MatchStore {
     if (!m) return 0;
     m.seq += 1;
     return m.seq;
-  }
-  async useCharge(playerId: string, cost: number) {
-    const p = this.rows.get(playerId);
-    if (!p || p.charge < cost) return false;
-    p.charge -= cost;
-    return true;
-  }
-  async refundCharge(playerId: string, cost: number) {
-    const p = this.rows.get(playerId);
-    if (p) p.charge = Math.min(3, p.charge + cost);
   }
   async linkSession(sessionId: string, matchId: string, team?: string | null) {
     this.sessionTeams.set(sessionId, { matchId, team: team ?? null });
@@ -356,7 +340,6 @@ function playerFromDb(r: MRow): PlayerRow {
     correct: Number(r.correct ?? 0),
     answered: Number(r.answered ?? 0),
     actionPoints: Number(r.action_points ?? 0),
-    charge: Number(r.charge ?? 0),
     joinedAt: ms(r.joined_at) ?? 0,
     lastSeenAt: ms(r.last_seen_at) ?? 0,
     lastCorrectAt: ms(r.last_correct_at),
@@ -458,14 +441,6 @@ export class SupabaseMatchStore implements MatchStore {
     const { data, error } = await this.db.rpc('match_next_seq', { p_match: matchId });
     if (error) throw new Error(error.message);
     return Number(data ?? 0);
-  }
-  async useCharge(playerId: string, cost: number) {
-    const { data, error } = await this.db.rpc('match_use_charge', { p_player: playerId, p_cost: cost });
-    if (error) throw new Error(error.message);
-    return data === true;
-  }
-  async refundCharge(playerId: string, cost: number) {
-    await this.db.rpc('match_refund_charge', { p_player: playerId, p_cost: cost });
   }
   async linkSession(sessionId: string, matchId: string, team?: string | null) {
     await this.db.from('battle_sessions').update({ match_id: matchId, ...(team ? { team } : {}) }).eq('id', sessionId);

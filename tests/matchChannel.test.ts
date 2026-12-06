@@ -11,7 +11,7 @@ import type { LoadedBattle } from '../src/server/battles';
 /** A device talking to a real (in-memory) match service through a fake fetch. */
 async function rig() {
   const radio = new MemoryBroadcaster();
-  const battle = { id: 'b1', code: 'C1', tutorId: 't1', config: { scenario: GAME_MODES[GameMode.SUMMER_CAMP_QUESTS].scenarios[0], gameMode: GameMode.SUMMER_CAMP_QUESTS, scenarioKey: 'camp-01', level: 2, classCode: 'C1' } } as unknown as LoadedBattle;
+  const battle = { id: 'b1', code: 'C1', tutorId: 't1', config: { scenario: GAME_MODES[GameMode.RIVER_FISHING].scenarios[0], gameMode: GameMode.RIVER_FISHING, scenarioKey: 'fish-01', level: 2, classCode: 'C1' } } as unknown as LoadedBattle;
   const svc = createMatchService({
     store: new MemoryMatchStore(),
     broadcaster: radio,

@@ -178,8 +178,9 @@ describe('cast flow: everything else is unchanged', () => {
     await assert.rejects(t.svc.ready(token, 0), (e: SessionError) => e.status === 400);
   });
 
-  it('other games ignore a cast flow request', async () => {
-    const t = service(battle(E.GameMode.SUMMER_CAMP_QUESTS));
+  it('the Boss battle (no game) ignores a cast flow request', async () => {
+    const boss = battle();
+    const t = service({ ...boss, config: { ...boss.config, gameMode: undefined } });
     const { view } = await t.start(true);
     assert.ok(view.question);
     assert.strictEqual(view.cast, undefined);

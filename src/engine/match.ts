@@ -1,4 +1,3 @@
-import type { TentQuestView } from './campQuest';
 // Class match (plan phase B): one shared match for a whole class (up to 50 students).
 // Pure logic shared by the server (which decides) and the browser (which only displays):
 //  - the match clock: 6 stages × 5 minutes, +2 optional stages when the tutor presses "Kéo dài",
@@ -8,7 +7,6 @@ import type { TentQuestView } from './campQuest';
 
 import { GameMode } from './types';
 import type { RunPlan } from './runEvents';
-import type { PendingTag, SurvivalPlayer, SurvivalResult, SurvivalTeam } from './survivalRules';
 
 export type MatchStatus = 'lobby' | 'running' | 'paused' | 'ended';
 
@@ -198,32 +196,19 @@ export interface PlayPlan {
   mode: PlayMode;
   /** Students per group / squad (0 = no groups). */
   groupSize: number;
-  /** Computer-controlled opponents (Survival with 1–5 students: slow bot pursuers). */
+  /** Computer-controlled opponents (none in the current games; kept in the saved plan). */
   bots: number;
-  /** Share of students in the first team (Survival: escapers 60%). */
+  /** Share of students in the first team. */
   teamRatio: number;
-  /** Large herds are split over side-by-side meadows so no device draws 50 dinosaurs. */
+  /** Side-by-side lanes (always 1 in the current games; kept in the saved plan). */
   lanes: number;
 }
 
-/**
- * Play mode by class size (game_worlds.class_plan.sizes, 26/10):
- *  - Dino Journey: 1 student plays the hero baby dinosaur (solo); 2+ each are a baby in the herd,
- *    groups of 4–5 from 6 students, groups of 5 on 2 meadows from 21.
- *  - River Survival: 1–5 students all escape from 2–3 slow bot pursuers; from 6, teams 60/40
- *    (escapers / pursuers) in squads of 3–4, squads of 5 from 21.
- *  - Boat race worlds (Kayak): two teams. Other worlds: the whole class together.
- */
+/** Play mode by class size: one student plays solo; Đua thuyền: two teams; other games: the whole class together. */
 export function playPlanFor(game: GameMode | string | null | undefined, players: number): PlayPlan {
   const n = Math.max(0, Math.floor(players));
   const base: PlayPlan = { mode: 'class', groupSize: 0, bots: 0, teamRatio: 0.5, lanes: 1 };
   switch (game) {
-    case GameMode.DINO_JOURNEY:
-      if (n <= 1) return { ...base, mode: 'solo' };
-      return { ...base, groupSize: n <= 5 ? 0 : n <= 20 ? 4 : 5, lanes: n > 20 ? 2 : 1 };
-    case GameMode.RIVER_SURVIVAL:
-      if (n <= 5) return { ...base, mode: 'solo', bots: n <= 2 ? 2 : 3 };
-      return { ...base, mode: 'teams', teamRatio: 0.6, groupSize: n <= 20 ? 4 : 5 };
     case GameMode.KAYAK_RUSH_3D:
       return n <= 1 ? { ...base, mode: 'solo' } : { ...base, mode: 'teams' };
     default:
@@ -247,16 +232,10 @@ export type MatchMessageType =
   | 'scores'
   /** Someone joined or left: { player, left? }. */
   | 'roster'
-  /** River Survival rule events (tags, catches, nets, rescues). */
-  | 'survival'
   /** Time up or ended by the tutor: { result, time }. */
   | 'ended'
   /** C4.14 class rescue: a classmate is asked to help (or the rescue worked / failed). */
-  | 'rescue'
-  /** GDS-TC-2026-EXP §4.2 Multiverse Portal squad quorum resonance update (`PORTAL_RESONANCE_UPDATE`). */
-  | 'portal_resonance'
-  /** Summer Camp live match: a tent's Quest Board changed { tent, quest } (03/11). */
-  | 'camp_quest';
+  | 'rescue';
 
 export interface MatchMessage<T = unknown> {
   /** Match id: a message for another match is ignored. */
@@ -299,18 +278,6 @@ export interface MatchScores {
   recent: string[];
 }
 
-export type SurvivalPublicPlayer = Pick<SurvivalPlayer, 'team' | 'free' | 'immuneUntil' | 'frozenUntil' | 'netLostUntil' | 'revealedUntil' | 'stolenNet'> & {
-  bot?: boolean;
-  /** Pursuer net charges (from the database; left out of rule broadcasts). */
-  charge?: number;
-};
-
-export interface SurvivalPublic {
-  players: Record<string, SurvivalPublicPlayer>;
-  /** Open "Né lưới" windows (everyone can see who was tagged). */
-  pendingTags: PendingTag[];
-}
-
 export interface ClassResult {
   kind: 'class';
   /** Stars per team (sum). */
@@ -324,7 +291,7 @@ export interface ClassResult {
   top: { id: string; nickname: string; stars: number }[];
 }
 
-export type MatchResult = ClassResult | ({ kind: 'survival' } & SurvivalResult);
+export type MatchResult = ClassResult;
 
 export interface MatchView {
   id: string;
@@ -342,12 +309,9 @@ export interface MatchView {
   roster: MatchPlayerView[];
   scores: MatchScores;
   seq: number;
-  survival: SurvivalPublic | null;
   result: MatchResult | null;
   /** The tutor muted the whole class. */
   muted: boolean;
-  /** Summer Camp live match: every tent's Quest Board ("g1"…, or "all"), for devices that (re)join. */
-  campQuest?: Record<string, TentQuestView>;
 }
 
 export interface MatchMe {
@@ -359,13 +323,5 @@ export interface MatchMe {
   stars: number;
   correct: number;
   answered: number;
-  /** River Survival: my net charges (pursuers). */
-  charge?: number;
-  /** River Survival: my open "Cướp lưới" window, if any (not shown to the other team). */
-  snatchUntil?: number | null;
 }
 
-export const SURVIVAL_TEAMS: Record<SurvivalTeam, string> = { escapers: 'Đội Chạy Trốn', pursuers: 'Đội Săn Tìm' };
-
-/** Dino herd species a student can pick (game_worlds.class_plan.species); see avatars.ts for all templates. */
-export const DINO_SPECIES = ['trex', 'raptor', 'triceratops', 'stegosaurus', 'diplodocus', 'sauropod'] as const;

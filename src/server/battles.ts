@@ -1,6 +1,7 @@
 import {
   DEMO_BATTLE_ID,
   demoGameOf,
+  demoModeOf,
   isDemoBattleId,
   computeScaling,
   defaultBoss,
@@ -61,12 +62,12 @@ function legacyDuration(row: { questions?: unknown[] }, cfg: Record<string, unkn
 
 /** The demo battle of one game ("demo-<game>"; plain "demo" = the default game). */
 export function demoLoadedBattle(id: string = DEMO_BATTLE_ID): LoadedBattle {
-  const d = demoBattle(demoGameOf(id) ?? undefined);
+  // "demo" plays the classic Boss battle; an old "demo-<deleted game>" plays "Làm bài thường".
+  const d = demoBattle(demoGameOf(id), demoModeOf(id));
   return {
     id: isDemoBattleId(id) ? id : DEMO_BATTLE_ID,
     code: null,
     topic: d.topic,
-    // "demo-<game>" of a game that is switched off (and plain "demo") play the classic Boss battle.
     config: { ...withPlayableGame(d.config), classCode: 'demo' },
     boss: d.payload.boss ?? defaultBoss(d.topic, d.config.themes),
     questions: d.payload.questions,

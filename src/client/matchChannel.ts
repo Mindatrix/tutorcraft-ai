@@ -12,14 +12,9 @@ import {
   type MatchScores,
   type MatchView,
   type SignedMatchMessage,
-  type SurvivalEvent,
-  type SurvivalPublic,
   type RescueEvent,
   type MatchResult,
   type MatchTime,
-  type SquadContributionEvent,
-  type SquadQuorumState,
-  type TentQuestView,
 } from '../engine';
 
 // The device side of a class match (plan B2.4 / B2.5).
@@ -62,18 +57,14 @@ export interface MatchSnapshot {
   stale: number;
   /** C4.14 latest class-rescue news (the helper's question carries no answer key). */
   rescue?: { events: RescueEvent[]; question?: { id: number; question: string; options: string[] } | null } | null;
-  /** PR #6: latest Multiverse squad quorum (PORTAL_RESONANCE_UPDATE): who spoke, how many more needed. */
-  portalResonance?: { type: 'PORTAL_RESONANCE_UPDATE'; quorum: SquadQuorumState; event: SquadContributionEvent } | null;
-  /** Summer Camp: each tent's Quest Board ("g1", "g2"…, or "all"), latest broadcast. */
-  campQuest?: Record<string, TentQuestView>;
 }
 
 export interface MatchConnectOptions {
   token: string;
-  /** Join first (default), with an optional Dino look; false = only read the state (already joined). */
+  /** Join first (default), with an optional look; false = only read the state (already joined). */
   join?: { species?: string; color?: string } | false;
   onChange?(snap: MatchSnapshot): void;
-  /** Every accepted message (Survival events, stage changes…), after it was applied. */
+  /** Every accepted message (stage changes, rescues…), after it was applied. */
   onMessage?(msg: MatchMessage): void;
   /** A genuine message that was not applied because a newer state was already there. */
   onStale?(msg: MatchMessage): void;
@@ -97,14 +88,12 @@ export interface MatchConnection {
   now(): number;
   clock(): MatchClock | null;
   refresh(): Promise<void>;
-  /** River Survival action, checked by the server. */
-  act(action: Record<string, unknown>): Promise<{ events: SurvivalEvent[] }>;
   close(): void;
   /** For tests: feed a raw channel payload as if it came from Realtime. */
   receive(payload: unknown): Promise<boolean>;
 }
 
-const TYPES: MatchMessageType[] = ['state', 'stage', 'scores', 'roster', 'survival', 'ended', 'rescue', 'portal_resonance', 'camp_quest'];
+const TYPES: MatchMessageType[] = ['state', 'stage', 'scores', 'roster', 'ended', 'rescue'];
 
 function b64urlBytes(s: string): Uint8Array<ArrayBuffer> {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
@@ -250,14 +239,6 @@ export async function connectMatch(opts: MatchConnectOptions): Promise<MatchConn
         snap.view = { ...v, roster };
         break;
       }
-      case 'survival': {
-        const next = (msg.d as { survival: SurvivalPublic }).survival;
-        const prev = v.survival?.players ?? {};
-        const players: SurvivalPublic['players'] = {};
-        for (const [id, p] of Object.entries(next.players)) players[id] = { ...(prev[id]?.charge !== undefined ? { charge: prev[id].charge } : {}), ...p };
-        snap.view = { ...v, survival: { ...next, players } };
-        break;
-      }
       case 'ended': {
         const d = msg.d as { result: MatchResult; time: MatchTime };
         snap.view = { ...v, status: 'ended', time: d.time, result: d.result };
@@ -267,14 +248,6 @@ export async function connectMatch(opts: MatchConnectOptions): Promise<MatchConn
         // C4.14: kept as the latest rescue news; the game shows it (helper: the question).
         snap.rescue = msg.d as MatchSnapshot['rescue'];
         break;
-      case 'portal_resonance':
-        snap.portalResonance = msg.d as MatchSnapshot['portalResonance'];
-        break;
-      case 'camp_quest': {
-        const d = msg.d as { tent: string; quest: TentQuestView | null };
-        if (d?.tent && d.quest) snap.campQuest = { ...(snap.campQuest ?? {}), [d.tent]: d.quest };
-        break;
-      }
     }
   }
 
@@ -365,13 +338,6 @@ export async function connectMatch(opts: MatchConnectOptions): Promise<MatchConn
     now: () => local() + offset,
     clock: () => (snap.view ? matchClockAt(snap.view.time, local() + offset) : null),
     refresh,
-    async act(action) {
-      const r = await call<{ events: SurvivalEvent[]; survival: SurvivalPublic; me: MatchMe }>('/api/match/action', 'POST', action);
-      if (snap.view) snap.view = { ...snap.view, survival: r.survival };
-      snap.me = r.me ?? snap.me;
-      emit();
-      return { events: r.events };
-    },
     close() {
       closed = true;
       if (pollTimer) clearTimeout(pollTimer);

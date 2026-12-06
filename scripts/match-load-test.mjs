@@ -13,12 +13,11 @@
 //   node --env-file=.env.local scripts/match-load-test.mjs --students 50 --minutes 30
 //
 // Options: --url http://localhost:3001  --students 50  --minutes 10|20|30 (default 30 = 6 × 5 min; 10 = 3 × 200 s)
-//          --offline 10  --offline-seconds 20  --game river_survival  --scenario surv-01  --keep
+//          --offline 10  --offline-seconds 20  --game kayak_rush  --scenario kayak-01  --keep
 // Pass criteria (plan B3): no broadcast lost, mean delay < 1 s, all devices on the same stage and
 // second, every reconnected device has its score, a 100 req/s burst is cut without hurting others.
 
 import { createRequire } from 'node:module';
-import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -44,8 +43,8 @@ const STAGE_S = MINUTES === 30 ? 300 : 200;
 const STAGES = MINUTES === 10 ? 3 : 6;
 const OFFLINE = Number(opt('offline', 10));
 const OFFLINE_S = Number(opt('offline-seconds', 20));
-const GAME = String(opt('game', 'river_survival'));
-const SCENARIO = String(opt('scenario', 'surv-01'));
+const GAME = String(opt('game', 'kayak_rush'));
+const SCENARIO = String(opt('scenario', 'kayak-01'));
 const KEEP = !!opt('keep', false);
 const [THINK_MIN, THINK_MAX] = String(opt('think', '5000-15000')).split('-').map(Number);
 const CLASS_IP = '10.77.0.1'; // the whole class behind one school Wi-Fi
@@ -133,7 +132,6 @@ class Device {
     this.liveSince = null;
     this.offline = false;
     this.sessions = 0;
-    this.tags = { ok: 0, refused: 0 };
     this.errors = 0;
   }
   async session() {
@@ -194,19 +192,7 @@ class Device {
       this.stars += r.data.scored.stars;
     }
     this.q = r.data.view.question;
-    if (GAME === 'river_survival' && r.data.scored?.correct && this.conn.snapshot().me?.team === 'pursuers' && Math.random() < 0.5) await this.tag();
     if (!this.q || r.data.view.state.phase === 'result') await this.renew();
-  }
-  async tag() {
-    const v = this.conn.snapshot().view;
-    const free = Object.entries(v?.survival?.players ?? {}).filter(([, p]) => p.team === 'escapers' && p.free && p.immuneUntil < Date.now()).map(([id]) => id);
-    if (!free.length) return;
-    try {
-      await this.conn.act({ type: 'tag', targets: [free[Math.floor(Math.random() * free.length)]], id: randomUUID().slice(0, 12) });
-      this.tags.ok += 1;
-    } catch {
-      this.tags.refused += 1;
-    }
   }
   /** Out of questions: submit the result, new session, re-join (score and team must stay). */
   async renew() {
@@ -386,8 +372,7 @@ console.log(`Tạm dừng: ${sawPause}/${N} thấy trong 1,5 s · chạy lại: 
 console.log(`Mất mạng ${OFFLINE_S}s: ${reconnect.filter((r) => r.ok).length}/${reconnect.length} vào lại đúng điểm ${reconnect.filter((r) => !r.ok).map((r) => JSON.stringify(r)).join(' ')}`);
 console.log(`Điểm cuối (máy đếm = máy chủ): ${N - scoreBad.length}/${N} khớp ${scoreBad.map((d) => `#${d.i} máy ${d.correct}/${d.stars} chủ ${JSON.stringify(byKey.get(d.key))}`).join(' ')}`);
 console.log(`Đợt 100 yêu cầu/giây: ${JSON.stringify(Object.fromEntries(burst))} · em khác bị chặn: ${others429}`);
-if (GAME === 'river_survival') console.log(`Tung lưới: ${devices.reduce((s, d) => s + d.tags.ok, 0)} được, ${devices.reduce((s, d) => s + d.tags.refused, 0)} bị từ chối`);
-console.log(`Kết quả trận: ${JSON.stringify(final?.view.result && { winner: final.view.result.winner, why: final.view.result.why, free: final.view.result.free, caught: final.view.result.caught, totalStars: final.view.result.totalStars })}`);
+console.log(`Kết quả trận: ${JSON.stringify(final?.view.result && { winner: final.view.result.winner, teams: final.view.result.teams, totalStars: final.view.result.totalStars })}`);
 const pass = {
   'không mất tin (lỡ trên kênh thì bù lại trong 5 s)': unrecovered === 0 && dropped === 0,
   'trễ trung bình < 1 s': mean(delays) < 1000,

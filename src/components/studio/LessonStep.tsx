@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import ParticleThinking from '../ParticleThinking';
 import { Sparkles, Loader2, Upload, AlertTriangle, X } from 'lucide-react';
 import {
@@ -250,14 +250,16 @@ export default function LessonStep({ initial, onGenerated }: { initial: StudioSe
       </Section>
 
       <Section n={3} title="Mức độ khó" hint="Dành cho học viên từ 5 tuổi. Càng lên cao câu càng khó, thời gian mỗi câu càng ngắn, bot đua thuyền càng mạnh.">
-        <div className="flex items-end" role="group" aria-label="Mức độ khó">
+        {/* A phone (< sm) has room for 3 steps a row: two rows of 3, still climbing; wider, one row of 6. */}
+        <div className="grid grid-cols-3 items-end gap-1.5 sm:flex sm:gap-0" role="group" aria-label="Mức độ khó">
           {LEVEL_IDS.map((lv, i) => {
             const on = s.level === lv;
+            const stair = { '--stair': `${78 + i * 24}px`, '--stair-sm': `${60 + i * 12}px`, background: STAIR_TONES[i] } as CSSProperties;
             return (
-              <button type="button" key={lv} onClick={() => set('level', lv)} aria-pressed={on} style={{ height: 78 + i * 24, background: STAIR_TONES[i] }}
-                className={`tc-stripes relative flex-1 -ml-[2px] first:ml-0 flex flex-col justify-end border-2 border-slate-950 p-2 text-left text-slate-950 transition ${on ? 'z-10 shadow-[0_0_0_4px_#fff] brightness-105' : 'opacity-55 hover:opacity-90'}`}>
+              <button type="button" key={lv} onClick={() => set('level', lv)} aria-pressed={on} style={stair}
+                className={`tc-stripes relative h-[var(--stair-sm)] min-w-0 sm:h-[var(--stair)] sm:flex-1 sm:-ml-[2px] sm:first:ml-0 flex flex-col justify-end border-2 border-slate-950 px-1.5 py-2 sm:p-2 text-left text-slate-950 transition ${on ? 'z-10 shadow-[0_0_0_4px_#fff] brightness-105' : 'opacity-55 hover:opacity-90'}`}>
                 <span className="text-[10px] font-bold opacity-70">{LEVELS[lv].cefr}</span>
-                <span className="text-sm font-extrabold leading-tight">{LEVELS[lv].nameVi}</span>
+                <span className="text-[13px] sm:text-sm font-extrabold leading-tight">{LEVELS[lv].nameVi}</span>
                 {on && <span aria-hidden className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-slate-950 text-[11px] text-white">✓</span>}
               </button>
             );

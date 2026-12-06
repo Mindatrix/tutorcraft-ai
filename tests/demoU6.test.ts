@@ -25,7 +25,7 @@ test('U6 demo: one battle id per game, each plays its own world', () => {
   }
   assert.equal(E.demoBattle(E.GameMode.KAYAK_RUSH_3D).config.scenario, 'boat_race');
   assert.ok(E.isDemoBattleId('demo'), 'old links still work');
-  assert.equal(E.demoGameOf('demo'), E.DEMO_DEFAULT_GAME);
+  assert.equal(E.demoGameOf('demo'), null, 'plain "demo" = the classic Boss battle');
   for (const bad of ['demo-', 'demo-chess', 'demox', '', null, 7]) assert.equal(E.isDemoBattleId(bad), false, String(bad));
 });
 

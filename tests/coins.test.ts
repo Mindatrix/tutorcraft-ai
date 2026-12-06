@@ -20,7 +20,6 @@ import {
   newRescueState,
   podiumOf,
   rescueAnswer,
-  rescueApplies,
   rescueExpire,
   rescueOnAnswer,
   standardConsequences,
@@ -114,7 +113,7 @@ test('C4.16 the API takes no amount: the server computes coins from its own grad
 // ------------------------------------------------------------------------------------- C4.11–C4.12
 
 function ctxFor(q: Question | null, issuedAt: number, extra: Partial<QuestionContext> = {}): QuestionContext {
-  return { sessionId: 'sess-hint', studentKey: 'em-h', matchId: null, game: GameMode.DINO_JOURNEY, question: q, issuedAt, wrongInRow: 0, ...extra };
+  return { sessionId: 'sess-hint', studentKey: 'em-h', matchId: null, game: GameMode.RIVER_FISHING, question: q, issuedAt, wrongInRow: 0, ...extra };
 }
 
 test('C4.12 hints: 8 s wait, tier 1 = Vietnamese meaning for 3 coins, tier 2 = two wrong options for 5', async () => {
@@ -224,15 +223,13 @@ test('C4.14 class rescue with 2 students: 3 wrong in one stage → a classmate h
   const late = rescueAnswer(r.state, { helperId: 'binh', requestId: open.req.id, correct: true, at: 500 + RESCUE.windowMs + 1 });
   assert.equal(late.events[0].t, 'rescue_failed');
   assert.equal(rescueExpire(r.state, 500 + RESCUE.windowMs + 1).state.open.length, 0);
-  // Alone: nobody to help, no rescue. River Survival keeps its own freeze / free rules.
+  // Alone: nobody to help, no rescue.
   let solo = newRescueState();
   for (let i = 0; i < 3; i++) solo = rescueOnAnswer(solo, { playerId: 'an', correct: false, stage: 1, at: i }, [mates[0]], 'seed').state;
   assert.equal(solo.open.length, 0);
-  assert.equal(rescueApplies(GameMode.RIVER_SURVIVAL), false);
-  assert.equal(rescueApplies(GameMode.DINO_JOURNEY), true);
 });
 
-function classMatch(game: GameMode = GameMode.SUMMER_CAMP_QUESTS) {
+function classMatch(game: GameMode = GameMode.RIVER_FISHING) {
   let clock = 50_000_000;
   const store = new MemoryMatchStore();
   const radio = new MemoryBroadcaster();
@@ -240,7 +237,7 @@ function classMatch(game: GameMode = GameMode.SUMMER_CAMP_QUESTS) {
   const rewards = createRewardService({ coins: coinStore, now: () => clock });
   const sessions = new Map<string, StudentSession>();
   const questions = [mcq(1, 2, 'easy'), mcq(2, 1, 'medium'), mcq(3, 0, 'easy')];
-  const battle = { id: 'b1', code: 'ABC123', tutorId: 't1', questions, config: { scenario: GAME_MODES[game].scenarios[0], gameMode: game, scenarioKey: 'camp-01', level: 3, classCode: 'LOP5A' } } as unknown as LoadedBattle;
+  const battle = { id: 'b1', code: 'ABC123', tutorId: 't1', questions, config: { scenario: GAME_MODES[game].scenarios[0], gameMode: game, scenarioKey: 'fish-01', level: 3, classCode: 'LOP5A' } } as unknown as LoadedBattle;
   const svc = createMatchService({
     store,
     broadcaster: radio,
@@ -327,7 +324,7 @@ test('C4.19 top 3 frames: gold, silver, bronze by stars, ties by correct answers
 // ------------------------------------------------------------------------------------------- C4.13
 
 test('C4.13 every game registers the four hooks; content has all four outcomes for every task', () => {
-  assert.equal(CONSEQUENCE_GAMES.length, 6);
+  assert.deepEqual([...CONSEQUENCE_GAMES].sort(), [GameMode.KAYAK_RUSH_3D, GameMode.RIVER_FISHING].sort(), "the 4 deleted games (06/12/2026) are gone");
   const sys = standardConsequences<null>(() => undefined);
   assert.deepEqual(sys.registered().sort(), [...CONSEQUENCE_GAMES].sort());
   for (const g of CONSEQUENCE_GAMES) {

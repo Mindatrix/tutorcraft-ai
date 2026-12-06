@@ -1,9 +1,10 @@
 import { GameMode, type BattleConfig, type MapSetting, type ScenarioId } from './types';
 
-// The 6 official game worlds (plan 2026-10-26: river camping & survival theme + Dino Journey).
+// The game worlds: Đua thuyền (kayak_rush) and Câu cá (river_fishing).
 // A world is a VISUAL skin only: answers, AI rubric grading, Boss HP and anti-cheat
 // stay 100% on the server, so the same battle state drives every world.
 // Every world draws on the 2D stage (the 3D scenes were removed on 03/12/2026).
+// Owner, 06/12/2026: the 4 dropped games are deleted; see REMOVED_GAMES.
 
 export type GameModeStatus = 'upgraded' | 'replaced';
 
@@ -53,41 +54,6 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     promptHint: 'a friendly kayak race down a turquoise river',
     preview: null,
   },
-  [GameMode.MULTIVERSE_PORTAL_RPG]: {
-    id: GameMode.MULTIVERSE_PORTAL_RPG,
-    key: 'MULTIVERSE_PORTAL_RPG',
-    name: 'Multiverse Portal RPG',
-    nameVi: 'Phiêu lưu cổng không gian',
-    genre: 'Phiêu lưu nhập vai & cổng dịch chuyển',
-    blurb: 'Nữ chiến binh Scarlet chém Boss. Mỗi lần Boss yếu đi, một vết nứt không gian mở sang thế giới mới.',
-    icon: '🌀',
-    status: 'replaced',
-    replaces: 'Magic Tower RPG',
-    scenarios: BOSS_SCENARIOS,
-    camera: 'third_person',
-    fallbackMap: 'castle',
-    hud: { boss: 'Boss', hero: 'Scarlet' },
-    promptHint: 'a dark-fantasy boss that flees through spatial portals: foggy castle → neon cyberpunk city → desert ruins',
-    preview: null,
-  },
-  [GameMode.SUMMER_CAMP_QUESTS]: {
-    id: GameMode.SUMMER_CAMP_QUESTS,
-    key: 'SUMMER_CAMP_QUESTS',
-    name: 'Summer Camp Quests',
-    nameVi: 'Nhiệm vụ Trại Hè',
-    genre: 'Nhiệm vụ dã ngoại theo nhóm',
-    blurb: 'Picnic bên sông: dựng lều, nhóm lửa, nướng xiên, lọc nước. Mỗi câu đúng mở khóa một công cụ dã ngoại.',
-    icon: '⛺',
-    status: 'replaced',
-    replaces: 'Cosmic Card Battler',
-    scenarios: BOSS_SCENARIOS,
-    camera: 'third_person',
-    fallbackMap: 'forest',
-    hud: { boss: 'Nhiệm vụ trại', hero: 'Năng lượng' },
-    promptHint:
-      'a sunny riverside summer camp. The "boss" is the day\'s camp challenge list (e.g. "The Great Camp Checklist") voiced by a cheerful camp ranger; tasks are pitching the tent, lighting the campfire, grilling skewers, filtering water. Warm and encouraging, never scary',
-    preview: null,
-  },
   [GameMode.RIVER_FISHING]: {
     id: GameMode.RIVER_FISHING,
     key: 'RIVER_FISHING',
@@ -106,52 +72,23 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
       'a clear turquoise mountain river; students fish from a small aluminium boat. The "boss" is a legendary giant fish (e.g. "Old King Salmon") that only bites for anglers who answer well. Calm, nature-loving, fish are released unharmed',
     preview: null,
   },
-  [GameMode.RIVER_SURVIVAL]: {
-    id: GameMode.RIVER_SURVIVAL,
-    key: 'RIVER_SURVIVAL',
-    name: 'River Survival: Escape & Pursuit',
-    nameVi: 'Sinh Tồn Sông Nước',
-    genre: 'Sinh tồn 2 đội: Đào tẩu & Truy đuổi',
-    blurb: 'Thoát khỏi trại, làm nhiệm vụ mật mã, lẩn trốn trong bụi cây. Cướp công cụ của đội Săn Tìm để đuổi ngược và giải cứu đồng đội. 30 phút liền mạch.',
-    icon: '🧭',
-    status: 'replaced',
-    replaces: 'AI Agent World 3D',
-    // Switched off (config/gameFlags). Was a team boss battle; coop_raid is gone (05/12/2026).
-    scenarios: ['in_class'],
-    camera: 'third_person',
-    fallbackMap: 'forest',
-    hud: { boss: 'Đội Săn Tìm', hero: 'Sức bền' },
-    promptHint:
-      'a remote riverside forest at dusk. Young campers got stuck in a rival camp, cut their ropes on a sharp rock and escaped; the "boss" is the Pursuer squad tracking their footprints. Exciting hide-and-seek, kid-safe: nobody is hurt, caught players are simply "tagged" and can be rescued',
-    preview: null,
-  },
-  [GameMode.DINO_JOURNEY]: {
-    id: GameMode.DINO_JOURNEY,
-    key: 'DINO_JOURNEY',
-    name: 'Dino Journey',
-    nameVi: 'Hành trình khủng long',
-    genre: 'Phiêu lưu sinh tồn theo bầy',
-    blurb: 'Khủng long con chào đời giữa đồng cỏ, theo bố đi săn, tìm nước, qua đêm bão. Cuối hành trình, con đứng lên bảo vệ người cha già. Chơi một mình hoặc cả lớp là một bầy.',
-    icon: '🦖',
-    status: 'replaced',
-    replaces: 'Dino Island Run 2.5D',
-    scenarios: BOSS_SCENARIOS,
-    camera: 'third_person',
-    fallbackMap: 'forest',
-    hud: { boss: 'Thử thách', hero: 'Sức khỏe của bầy' },
-    promptHint:
-      'a prehistoric grassland. A baby dinosaur hatches and follows his father across plains, plateau and lake: hunting lessons, finding water, a stormy night, and finally standing up for his elderly father against bullies. The "boss" is each chapter\'s challenge. Warm, brave, kid-safe: nobody is hurt, bullies are scared away, never gory',
-    preview: null,
-  },
 };
 
 export const GAME_MODE_IDS = Object.values(GameMode) as GameMode[];
 
-/** Studio default for boss battles. Battles saved before game worlds keep the classic 2D canvas. */
-export const DEFAULT_BOSS_MODE: GameMode = GameMode.MULTIVERSE_PORTAL_RPG;
+/**
+ * Games deleted on 06/12/2026 (owner): Hành trình khủng long, Phiêu lưu cổng không gian, Sinh Tồn
+ * Sông Nước, Nhiệm vụ Trại Hè. A battle saved with one opens as "Làm bài thường" (normalizeConfig);
+ * an old demo link "demo-<one of them>" opens the demo the same way.
+ */
+export const REMOVED_GAMES = ['dino_journey', 'multiverse_portal', 'river_survival', 'summer_camp'] as const;
+
+export function isRemovedGame(value: unknown): boolean {
+  return typeof value === 'string' && (REMOVED_GAMES as readonly string[]).includes(value);
+}
 
 export function isGameMode(value: unknown): value is GameMode {
-  return typeof value === 'string' && value in GAME_MODES;
+  return typeof value === 'string' && Object.hasOwn(GAME_MODES, value);
 }
 
 export function modesForScenario(scenario: ScenarioId): GameMode[] {

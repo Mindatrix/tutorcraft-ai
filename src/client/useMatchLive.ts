@@ -1,27 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { SurvivalAction, SurvivalEvent } from '../engine';
 import { connectMatch, type MatchConnection, type MatchSnapshot } from './matchChannel';
 
-// Live class-match state for a 3D world (03/11/2026): the signed match channel (Realtime + polling)
-// of a session inside a class match. River Survival reads the players (free / caught / frozen, who
-// holds a net), the open dodge windows and the survival events, and sends its actions through the
-// server (`/api/match/action`, survivalRules.ts decides everything).
+// Live class-match state (03/11/2026): the signed match channel (Realtime + polling) of a session
+// inside a class match: the room's status, clock, roster and scores.
 
 export interface MatchLive {
   snap: MatchSnapshot | null;
-  /** Latest survival events (newest last, at most 12). */
-  events: SurvivalEvent[];
   /** Server clock (ms) as this device estimates it. */
   now: () => number;
-  /** Send a survival action; rejects with the server's Vietnamese reason. */
-  act: (a: SurvivalAction) => Promise<SurvivalEvent[]>;
 }
 
 export function useMatchLive(token: string | null, enabled: boolean): MatchLive | null {
   const [snap, setSnap] = useState<MatchSnapshot | null>(null);
-  const [events, setEvents] = useState<SurvivalEvent[]>([]);
   const conn = useRef<MatchConnection | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -32,11 +24,6 @@ export function useMatchLive(token: string | null, enabled: boolean): MatchLive 
       token,
       join: false,
       onChange: (s) => !stale && setSnap({ ...s }),
-      onMessage: (m) => {
-        if (stale || m.t !== 'survival') return;
-        const evs = (m.d as { events?: SurvivalEvent[] }).events ?? [];
-        if (evs.length) setEvents((e) => [...e, ...evs].slice(-12));
-      },
     }).then(
       (c) => {
         if (stale) c.close();
@@ -58,14 +45,6 @@ export function useMatchLive(token: string | null, enabled: boolean): MatchLive 
   if (!enabled || !ready) return null;
   return {
     snap,
-    events,
     now: () => conn.current?.now() ?? Date.now(),
-    act: async (a) => {
-      const c = conn.current;
-      if (!c) throw new Error('Chưa kết nối trận.');
-      const r = await c.act({ ...a, id: a.id ?? `${a.type}-${Date.now().toString(36)}` });
-      setEvents((e) => [...e, ...r.events].slice(-12));
-      return r.events;
-    },
   };
 }

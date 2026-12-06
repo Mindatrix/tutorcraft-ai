@@ -7,7 +7,8 @@ import type { ThemeDefinition, ThemeId } from './types';
 export const THEMES: Record<ThemeId, ThemeDefinition> = {
   rpg_classic: {
     id: 'rpg_classic',
-    name: 'Dungeon Quest',
+    // Default arena name of the Boss battle (shown in its lobby only). Was "Dungeon Quest" until 06/12/2026.
+    name: 'Hầm Ngục Thử Thách',
     genre: 'RPG',
     emoji: '🐉',
     bossName: 'Grammar Dragon',

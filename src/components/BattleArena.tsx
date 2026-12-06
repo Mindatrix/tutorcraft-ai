@@ -565,16 +565,14 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // Demo (U6): /student is the demo entry itself, so leaving goes back to its picker.
   const leave = () => (autostart?.onLeave ? autostart.onLeave() : router.push('/student'));
   const classSession = view?.slot !== undefined;
-  // River Survival class match: the signed match channel (players, nets, windows, events, actions).
-  const survivalLive = useMatchLive(token, world === 'river_survival' && classSession);
-  // Every other class game (step 2): the class room — waiting room, start, pause, end; in Đua
-  // thuyền its scores (at most every ~2 s) also move the team boats.
-  const classLive = useMatchLive(token, classSession && world !== 'river_survival');
+  // A class game (step 2): the class room — waiting room, start, pause, end; in Đua thuyền its
+  // scores (at most every ~2 s) also move the team boats.
+  const classLive = useMatchLive(token, classSession);
   const roomView = classLive?.snap?.view ?? joined?.view ?? null;
   const roomStatus = roomView?.status ?? null;
   const roomMeId = classLive?.snap?.me?.id ?? joined?.meId ?? null;
   const roomOffline = classLive?.snap?.link === 'offline';
-  const liveNow = (classLive ?? survivalLive)?.now;
+  const liveNow = classLive?.now;
   useEffect(() => {
     serverNow.current = liveNow ?? (() => Date.now());
   });
@@ -594,7 +592,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // point opens (and every few seconds while the match is paused or waits for the start).
   // On the server's clock (classTiming.nextPointWait): no fixed 1.5 s wait, so the 2nd and 3rd chốt
   // questions follow the reveal at once; "not yet" answers back off 0, 0.4, 1, 2, 3 s.
-  const nextPointAt = classSession && world !== 'river_survival' && phase === 'playing' && view && !view.question && !view.cast?.awaitingCast && !feedback && !halted ? (view.slot?.opensAt ?? 0) : null;
+  const nextPointAt = classSession && phase === 'playing' && view && !view.question && !view.cast?.awaitingCast && !feedback && !halted ? (view.slot?.opensAt ?? 0) : null;
   const pointTries = useRef<{ at: number; n: number }>({ at: -1, n: 0 });
   const [pointRetry, setPointRetry] = useState(0);
   useEffect(() => {
@@ -617,13 +615,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     );
     return () => clearTimeout(t);
   }, [nextPointAt, token, view, applyView, pointRetry]);
-  // A "Né lưới" / "Cướp lưới" window just opened for me: fetch the question the server now serves.
-  const myId = survivalLive?.snap?.me?.id ?? null;
-  const urgentKey = `${survivalLive?.snap?.view?.survival?.pendingTags.find((p) => p.escaper === myId)?.until ?? ''}:${survivalLive?.snap?.me?.snatchUntil ?? ''}`;
-  useEffect(() => {
-    if (!token || urgentKey === ':') return;
-    sessionApi.current(token).then((r) => applyView(r.view), () => undefined);
-  }, [token, urgentKey, applyView]);
   useEffect(() => (questionOpen ? holdDuck() : undefined), [questionOpen]);
   // U7: while playing, pulling down at the top of the page must not reload it (Chrome / Android).
   useEffect(() => {
@@ -680,7 +671,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       )}
       {phase !== 'lobby' && <Watermark tutorName={battle.tutorName} classCode={battle.classCode} studentId={sid.slice(0, 8)} dark={gamified} />}
       {/* Class match: the waiting room until the tutor starts, then a banner while paused / offline */}
-      {phase === 'playing' && classSession && world !== 'river_survival' && roomStatus === 'lobby' && (
+      {phase === 'playing' && classSession && roomStatus === 'lobby' && (
         <ClassLobby
           title={battle.topic}
           name={playerName}
@@ -697,7 +688,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           }}
         />
       )}
-      {phase === 'playing' && classSession && world !== 'river_survival' && roomStatus !== 'lobby' && <ClassStatusBar paused={roomStatus === 'paused'} offline={roomOffline} />}
+      {phase === 'playing' && classSession && roomStatus !== 'lobby' && <ClassStatusBar paused={roomStatus === 'paused'} offline={roomOffline} />}
       {classNote && phase === 'playing' && (
         <p role="status" className="fixed inset-x-0 top-0 z-[75] mx-auto max-w-md border-l-4 border-sky-400 bg-slate-900 px-4 py-2.5 text-sm font-bold text-sky-100 shadow-[4px_4px_0_rgb(0_0_0/.4)]">
           {classNote}{' '}

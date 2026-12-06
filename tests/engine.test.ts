@@ -138,6 +138,14 @@ test('boss validation fills phase fields', () => {
   assert.ok(E.GEMINI_RESPONSE_SCHEMA.properties.enrage_dialogue);
 });
 
+test('Boss arena name (06/12/2026): Vietnamese by default; an old saved "Dungeon Quest" reads as it too', () => {
+  const fb = E.defaultBoss('Past Simple', E.normalizeThemes(['rpg_classic']));
+  assert.equal(fb.map_name, 'Hầm Ngục Thử Thách');
+  assert.equal(E.sanitizeBoss({ map_name: 'Dungeon Quest' }, fb).map_name, 'Hầm Ngục Thử Thách');
+  assert.equal(E.sanitizeBoss({ map_name: '  Dungeon Quest ' }, fb).map_name, 'Hầm Ngục Thử Thách');
+  assert.equal(E.sanitizeBoss({ map_name: 'Lâu Đài Thì Quá Khứ' }, fb).map_name, 'Lâu Đài Thì Quá Khứ', 'a name the tutor or the AI wrote stays');
+});
+
 test('animation profiles: validation clamps, keyframes derive timing', () => {
   const p = E.validateAnimationProfile({ id: 'x', heroAttack: { windupMs: -50, travelMs: 99999 }, camera: { critical: { zoom: 9 } } });
   assert.equal(p.heroAttack.windupMs, 0);

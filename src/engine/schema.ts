@@ -5,7 +5,7 @@ import { normalizeLevel } from './levels';
 import { normalizeScenario } from './scenarios';
 import { normalizeThemes } from './themes';
 import { clampQuestionCount } from './questionCount';
-import { normalizeGameMode } from './gameModes';
+import { isRemovedGame, normalizeGameMode } from './gameModes';
 import { QUESTION_TYPE_IDS, isQuestionType, normalizeQuestionTypes, questionType, sanitizeTypedFields } from './questionTypes';
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
@@ -121,11 +121,14 @@ function normalizeTypeCounts(v: unknown): Partial<Record<QuestionType, number>> 
 export function normalizeConfig(raw: Record<string, unknown>): BattleConfig {
   const studentCount = Math.min(200, Math.max(1, Math.round(Number(raw.studentCount) || 1)));
   const scenario = normalizeScenario(raw.scenario);
+  // A game deleted on 06/12/2026 (owner): the battle opens as "Làm bài thường", without its world
+  // and its story. (Boat Race always plays Đua thuyền.)
+  const removed = scenario !== 'boat_race' && isRemovedGame(raw.gameMode);
   return {
     scenario,
     themes: normalizeThemes(raw.themes ?? raw.theme),
     durationMinutes: clampDuration(Number(raw.durationMinutes ?? 10)),
-    mode: raw.mode === 'standard' ? 'standard' : 'gamified',
+    mode: removed || raw.mode === 'standard' ? 'standard' : 'gamified',
     examType: 'individual',
     studentCount,
     teamSize: Math.min(10, Math.max(1, Math.round(Number(raw.teamSize) || 1))),
@@ -134,8 +137,8 @@ export function normalizeConfig(raw: Record<string, unknown>): BattleConfig {
     questionTypes: normalizeQuestionTypes(raw.questionTypes),
     questionCount: normalizeQuestionCount(raw.questionCount),
     typeCounts: normalizeTypeCounts(raw.typeCounts),
-    gameMode: normalizeGameMode(raw.gameMode, scenario),
-    scenarioKey: normalizeScenarioKey(raw.scenarioKey),
+    gameMode: removed ? undefined : normalizeGameMode(raw.gameMode, scenario),
+    scenarioKey: removed ? undefined : normalizeScenarioKey(raw.scenarioKey),
   };
 }
 

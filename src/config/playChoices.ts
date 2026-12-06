@@ -1,4 +1,4 @@
-import { GameMode, type ExamMode, type ScenarioId } from '../engine';
+import { GameMode, isRemovedGame, type ExamMode, type ScenarioId } from '../engine';
 import { isGameOn } from './gameFlags';
 
 // What the student plays (owner, 05/12/2026): ONE choice in the Game Studio in place of "Chọn kiểu
@@ -47,11 +47,13 @@ export function playChoice(id: PlayChoiceId): PlayChoice {
 }
 
 /** Saved settings → the choice they stand for (old battles included: coop_raid reads as in_class). */
-export function choiceOf(s: { scenario: string; mode: ExamMode; gameMode?: GameMode | null }): { choice: PlayChoiceId; place: PlayPlace } {
+export function choiceOf(s: { scenario: string; mode: ExamMode; gameMode?: GameMode | string | null }): { choice: PlayChoiceId; place: PlayPlace } {
   const place: PlayPlace = s.scenario === 'in_class' || s.scenario === 'coop_raid' ? 'in_class' : 'homework';
   let choice: PlayChoiceId;
   if (s.mode === 'standard') choice = 'standard';
   else if (s.scenario === 'boat_race') choice = 'kayak';
+  // A game deleted on 06/12/2026 (an old draft or battle): it plays as "Làm bài thường" (normalizeConfig).
+  else if (isRemovedGame(s.gameMode)) choice = 'standard';
   else if (s.gameMode === GameMode.RIVER_FISHING) choice = 'fishing';
   else choice = 'boss';
   // A game that is switched off is shown as the classic Boss battle (how it plays).

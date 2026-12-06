@@ -3,7 +3,7 @@ import { clientKey, rateLimit } from '../../../src/server/rateLimit';
 import { listScenarios } from '../../../src/server/scenarios';
 import { isGameOn, playableMatchGame } from '../../../src/config/gameFlags';
 
-/** Story scenarios for the Studio's world picker: GET /api/scenarios?game=dino_journey */
+/** Story scenarios of one game: GET /api/scenarios?game=kayak_rush */
 export async function GET(req: Request) {
   const limit = rateLimit(`scenarios:${clientKey(req)}`, 120, 60_000);
   if (!limit.ok) return Response.json({ error: 'Too many requests' }, { status: 429 });

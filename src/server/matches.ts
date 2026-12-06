@@ -1,5 +1,5 @@
 import { after } from 'next/server';
-import { isDemoBattleId, type CampStation } from '../engine';
+import { isDemoBattleId } from '../engine';
 import { loadBattle } from './battles';
 import { realtimeBroadcaster } from './matchBroadcast';
 import { createMatchService, MatchError, type MatchService } from './matchService';
@@ -58,7 +58,7 @@ export function answerGuard(token: string): ActGuard | undefined {
   return Promise.all(checks).then((r) => r.find((x) => !x.ok) ?? r[0]);
 }
 
-/** After a graded answer: feed the class match (scores, stage, Survival rules) without delaying the reply. */
+/** After a graded answer: feed the class match (scores, stage, class rescue) without delaying the reply. */
 export function matchAnswerTask(res: { matchId?: string | null; sessionId?: string; scored?: { correct: boolean; stars: number } | null; streak?: { wrongAt: number[] } | null }) {
   if (!res.matchId || !res.sessionId || !res.scored) return null;
   const { sessionId, scored } = res;
@@ -69,48 +69,6 @@ export function matchAnswerTask(res: { matchId?: string | null; sessionId?: stri
       .then(
         () => undefined,
         (e: unknown) => console.error('match onAnswer failed:', (e as Error).message),
-      );
-}
-
-/**
- * PR #6 integration (03/11): a Multiverse class student's pronunciation attempt counts toward the
- * squad quorum (ceil(N × 0.6)) and is broadcast as PORTAL_RESONANCE_UPDATE. Score and pass come
- * from the SERVER's grading (the speech service reply), never from the request body.
- */
-export function portalResonanceTask(
-  ctx: { matchId: string | null; sessionId: string; game: string | null },
-  reply: { accepted: boolean; targetId: string; score: number; passed: boolean },
-  mode: unknown,
-) {
-  if (!ctx.matchId || ctx.game !== 'multiverse_portal' || !reply.accepted) return null;
-  const matchId = ctx.matchId;
-  const m = mode === 'dictate' || mode === 'repeat' ? mode : 'shadow';
-  return () =>
-    matches()
-      .recordPortalResonance({ matchId, studentId: ctx.sessionId, targetId: reply.targetId, mode: m, score: reply.score, passed: reply.passed })
-      .then(
-        () => undefined,
-        (e: unknown) => console.error('portal resonance failed:', (e as Error).message),
-      );
-}
-
-/**
- * Summer Camp live match (03/11): a passed stone (server effect `camp_station`) counts for the
- * student's tent on the class Quest Board.
- */
-export function campQuestTask(
-  ctx: { matchId: string | null; sessionId: string; game: string | null },
-  reply: { accepted: boolean; effect?: { kind: string; stationId?: CampStation } },
-) {
-  if (!ctx.matchId || ctx.game !== 'summer_camp' || !reply.accepted || reply.effect?.kind !== 'camp_station' || !reply.effect.stationId) return null;
-  const matchId = ctx.matchId;
-  const stationId = reply.effect.stationId;
-  return () =>
-    matches()
-      .recordCampStation({ matchId, sessionId: ctx.sessionId, stationId })
-      .then(
-        () => undefined,
-        (e: unknown) => console.error('camp quest failed:', (e as Error).message),
       );
 }
 

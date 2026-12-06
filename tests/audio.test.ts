@@ -5,8 +5,7 @@ import * as E from '../src/engine';
 
 const catalog = JSON.parse(readFileSync('content/audio_catalog.json', 'utf8')) as (E.AudioTrack & { license: string; author: string; source: string; ai?: boolean })[];
 const ids = new Set(catalog.map((t) => t.id));
-const rooms = (JSON.parse(readFileSync('content/multiverse_rooms.json', 'utf8')).rooms as { id: string }[]).map((r) => r.id);
-const PLACES: E.SoundPlace[] = ['menu', 'kayak_rush', 'river_fishing', 'summer_camp', 'river_survival', 'dino_journey', 'multiverse_portal', ...rooms.map(E.roomPlace)];
+const PLACES: E.SoundPlace[] = ['menu', 'kayak_rush', 'river_fishing'];
 
 test('WP2 audio catalog: every file the sound plan names exists, licensed CC0 / public domain, no pending licence', () => {
   const missing: string[] = [];
@@ -27,18 +26,12 @@ test('WP2 audio catalog: every file the sound plan names exists, licensed CC0 / 
 test('WP2 music: a track per game, layers by mood, held 4 s before switching', () => {
   assert.equal(E.musicFor('kayak_rush'), 'down_the_river');
   assert.equal(E.musicFor('kayak_rush', 'boost'), 'happy_adventure');
-  assert.equal(E.musicFor('river_survival', 'tense'), 'dodging_lights');
-  assert.equal(E.musicFor('summer_camp', 'boost'), 'lofiagain', 'no boost layer → calm track');
-  assert.equal(E.musicFor('mv_courtyard'), null, 'snowy courtyard: wind only, no music');
-  assert.equal(E.roomPlace('r_bedroom'), 'mv_bedroom');
-  assert.equal(E.roomPlace('r_unknown_room'), 'multiverse_portal');
+  assert.equal(E.musicFor('river_fishing', 'boost'), 'LofiLoop', 'no boost layer → calm track');
 
   assert.equal(E.wantedMood('kayak_rush', { streak: 3 }), 'boost');
   assert.equal(E.wantedMood('kayak_rush', { leading: true }), 'boost');
   assert.equal(E.wantedMood('kayak_rush', { streak: 2 }), 'calm');
-  assert.equal(E.wantedMood('river_survival', { pursuerDistance: 5 }), 'tense');
-  assert.equal(E.wantedMood('river_survival', { caughtAgoSec: 3 }), 'tense');
-  assert.equal(E.wantedMood('river_survival', { pursuerDistance: 20, caughtAgoSec: 30 }), 'calm');
+  assert.equal(E.wantedMood('river_fishing', { streak: 5, leading: true }), 'calm', 'fishing has one layer');
 
   let s: E.MoodState = { mood: 'calm', pending: null, since: 0 };
   s = E.stepMood(s, 'boost', 10);
@@ -101,8 +94,8 @@ test('WP2 sound follows the picture: footsteps at foot contacts, alternating fee
 
   assert.deepEqual([0, 1, 2, 3].map((n) => E.footstepId('sand', n)), ['step_sand_l1', 'step_sand_r1', 'step_sand_l2', 'step_sand_r2']);
   assert.equal(E.footstepId('snow', 9), 'step_snow_01');
-  assert.equal(E.surfaceFor('mv_courtyard'), 'snow');
-  assert.equal(E.surfaceFor('dino_journey'), 'sand');
+  assert.equal(E.surfaceFor('kayak_rush'), 'wood');
+  assert.equal(E.surfaceFor('menu'), 'stone');
   assert.equal(E.cueId('splash', 7), 'splash_2');
   assert.ok(!E.crowdAllowed(3) && E.crowdAllowed(12), 'crowd chatter only in a busy scene');
 });

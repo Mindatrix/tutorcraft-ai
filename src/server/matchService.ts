@@ -9,43 +9,25 @@ import {
   avatarTemplate,
   suggestLook,
   MAX_MATCH_PLAYERS,
-  SURVIVAL,
-  addSurvivalPlayer,
   applyControl,
   balanceTeams,
   isGameMode,
   matchClockAt,
   matchTopic,
-  newSurvivalState,
   normalizeLevel,
   planRun,
   playPlanFor,
   resolveGameMode,
   splitGroups,
-  survivalAct,
-  survivalResult,
-  survivalSettle,
   hashString,
   RESCUE,
   newRescueState,
   openRescue,
   questionType,
   rescueAnswer,
-  rescueApplies,
   rescueExpire,
   scheduleAt,
   schedulePlanFor,
-  aggregatePortalResonanceUpdate,
-  applyCampStation,
-  emptyCampQuest,
-  tentQuestView,
-  type CampQuestState,
-  type CampStation,
-  createSquadQuorumState,
-  updateSquadQuorumSize,
-  type MultiverseRouteId,
-  type SquadContributionEvent,
-  type SquadQuorumState,
   type RescueEvent,
   type RescueState,
   type ClassResult,
@@ -58,12 +40,6 @@ import {
   type MatchTime,
   type MatchView,
   type PlayPlan,
-  type LastAnswers,
-  type SurvivalAction,
-  type SurvivalEvent,
-  type SurvivalPublic,
-  type SurvivalState,
-  type SurvivalTeam,
   DEFAULT_MATCH_MINUTES,
   matchLength,
   pickTeamWinner,
@@ -80,7 +56,7 @@ import type { RewardService } from './rewardService';
 // Class matches (plan phase B2): the server owns the clock, the teams, the scores and the rules;
 // devices only draw what they are told. No timers run on the server (Vercel functions sleep):
 // every request first "advances" the match — ends it when time is up, announces a new stage
-// once, settles River Survival windows — so whoever asks next sees the right state.
+// once — so whoever asks next sees the right state.
 
 export class MatchError extends Error {
   /** Extra fields for the JSON reply (e.g. a suggested free look). */
@@ -141,28 +117,12 @@ export interface TutorPlayer extends MatchPlayerView {
   answered: number;
   skill: number;
   lastSeenAt: number;
-  /** River Survival: actions the server refused (cheating signal). */
-  refused: number;
 }
 
 const ONLINE_MS = 45_000;
 const STATE_RETRIES = 8;
-const TEAM_NAMES: Partial<Record<string, [string, string]>> = {
-  [GameMode.RIVER_SURVIVAL]: ['escapers', 'pursuers'],
-};
-
-const isSurvivalState = (s: unknown): s is SurvivalState => !!s && typeof s === 'object' && 'players' in (s as object) && 'pendingTags' in (s as object);
-
-/** Latest answer per player, from the database: decides open dodge / snatch windows. */
-function answersOf(players: PlayerRow[]): LastAnswers {
-  const out: LastAnswers = {};
-  for (const p of players) if (p.lastAnswerAt != null && p.lastAnswerCorrect != null) out[p.id] = { at: p.lastAnswerAt, correct: p.lastAnswerCorrect };
-  return out;
-}
-
-/** Survival events everyone may see ("Cướp lưới" attempts stay with the one trying). */
-const publicEvents = (events: SurvivalEvent[]) => events.filter((e) => e.t !== 'snatch_try');
-
+/** Team names in a two-team match (Đua thuyền): stored in match_players.team. */
+const TEAM_NAMES = ['A', 'B'] as const;
 function endsAtOf(t: MatchTime): number | null {
   if (t.startedAt == null || t.status !== 'running') return null;
   return t.startedAt + t.pausedMs + (t.coreStages + (t.extended ? t.extraStages : 0)) * t.stageMs;
@@ -179,9 +139,9 @@ const timePatch = (t: MatchTime) => ({
 });
 
 /**
- * The store as this service sees it: a class room whose game is switched off (config/gameFlags,
- * 04/12/2026) reads as a room of the classic Boss battle (game null), so a room opened before the
- * game was dropped keeps working without its world's rules (teams, chases, portals, stations).
+ * The store as this service sees it: a class room whose game is switched off (config/gameFlags) or
+ * was deleted (06/12/2026) reads as a room without a game (game null), so a room opened before keeps
+ * working without that world's rules.
  */
 function playableStore(raw: MatchStore): MatchStore {
   const fix = (m: MatchRow | null): MatchRow | null => (m && m.game !== null && playableMatchGame(m.game) === null ? { ...m, game: null } : m);
@@ -200,8 +160,6 @@ export function createMatchService(deps: MatchDeps) {
   const now = deps.now ?? Date.now;
   const throttleMs = deps.throttleMs ?? 2000;
   const channel = (id: string): ChannelInfo => ({ topic: matchTopic(id), event: 'm', publicKey: matchPublicKey() });
-  /** A match's game never changes: remembered so answers in other games skip a read. */
-  const gameOf = new Map<string, string | null>();
 
   async function send(m: MatchRow, t: MatchMessageType, d: unknown, seq?: number) {
     const s = seq ?? (await store.nextSeq(m.id));
@@ -238,17 +196,6 @@ export function createMatchService(deps: MatchDeps) {
     return out;
   }
 
-  /** Net charges come from the database (players); rule broadcasts leave them out. */
-  function survivalPublic(state: unknown, players?: PlayerRow[]): SurvivalPublic | null {
-    if (!isSurvivalState(state)) return null;
-    const charge = new Map((players ?? []).map((p) => [p.id, p.charge]));
-    const out: SurvivalPublic['players'] = {};
-    for (const [id, p] of Object.entries(state.players)) {
-      out[id] = { team: p.team, free: p.free, immuneUntil: p.immuneUntil, frozenUntil: p.frozenUntil, netLostUntil: p.netLostUntil, revealedUntil: p.revealedUntil, stolenNet: p.stolenNet, ...(p.bot ? { bot: true } : {}), ...(charge.has(id) ? { charge: charge.get(id) } : {}) };
-    }
-    return { players: out, pendingTags: state.pendingTags };
-  }
-
   function viewOf(m: MatchRow, players: PlayerRow[], at: number, recv?: number): MatchView {
     return {
       id: m.id,
@@ -266,41 +213,30 @@ export function createMatchService(deps: MatchDeps) {
       roster: players.map((p) => rosterEntry(p, at)),
       scores: scoresOf(players, at),
       seq: m.seq,
-      survival: survivalPublic(m.state, players),
       result: (m.result as MatchResult | null) ?? null,
       muted: !!m.muted,
-      ...campQuestView(m),
     };
   }
 
-  function meOf(p: PlayerRow, m: MatchRow, at: number): MatchMe {
-    const snatch = isSurvivalState(m.state) ? m.state.pendingSnatches.find((s) => s.escaper === p.id && s.until > at) : undefined;
-    return { id: p.id, team: p.team, grp: p.grp, species: p.species, color: p.color, stars: p.stars, correct: p.correct, answered: p.answered, ...(p.team === 'pursuers' ? { charge: p.charge } : {}), ...(snatch ? { snatchUntil: snatch.until } : {}) };
+  function meOf(p: PlayerRow): MatchMe {
+    return { id: p.id, team: p.team, grp: p.grp, species: p.species, color: p.color, stars: p.stars, correct: p.correct, answered: p.answered };
   }
 
   // --------------------------------------------------------------------------- teams and results
 
-  function assignAtStart(m: MatchRow, players: PlayerRow[], at: number) {
+  function assignAtStart(m: MatchRow, players: PlayerRow[]) {
     const play = playPlanFor(m.game, players.length);
     const patches = new Map<string, { team: string | null; grp: number | null }>(players.map((p) => [p.id, { team: null, grp: null }]));
     const groups = (list: PlayerRow[]) => {
       if (play.groupSize > 0) splitGroups(list, play.groupSize).forEach((g, i) => g.forEach((p) => (patches.get(p.id)!.grp = i + 1)));
     };
     if (play.mode === 'teams') {
-      const names = TEAM_NAMES[m.game ?? ''] ?? ['A', 'B'];
       balanceTeams(players, play.teamRatio).forEach((list, i) => {
-        list.forEach((p) => (patches.get(p.id)!.team = names[i]));
+        list.forEach((p) => (patches.get(p.id)!.team = TEAM_NAMES[i]));
         groups(list);
       });
-    } else {
-      if (m.game === GameMode.RIVER_SURVIVAL) players.forEach((p) => (patches.get(p.id)!.team = 'escapers'));
-      groups(players);
-    }
-    const survival =
-      m.game === GameMode.RIVER_SURVIVAL
-        ? newSurvivalState(players.map((p) => ({ id: p.id, team: patches.get(p.id)!.team as SurvivalTeam })), { bots: play.bots, seed: hashString(m.seedKey), now: at })
-        : null;
-    return { play, patches: [...patches.entries()].map(([id, patch]) => ({ id, patch })), survival };
+    } else groups(players);
+    return { play, patches: [...patches.entries()].map(([id, patch]) => ({ id, patch })) };
   }
 
   /** A student who joins after the start: the team below its share, then the smallest group. */
@@ -309,11 +245,10 @@ export function createMatchService(deps: MatchDeps) {
     let team: string | null = null;
     let pool = players;
     if (play.mode === 'teams') {
-      const names = TEAM_NAMES[m.game ?? ''] ?? ['A', 'B'];
-      const first = players.filter((p) => p.team === names[0]).length;
-      team = first < Math.round((players.length + 1) * play.teamRatio) ? names[0] : names[1];
+      const first = players.filter((p) => p.team === TEAM_NAMES[0]).length;
+      team = first < Math.round((players.length + 1) * play.teamRatio) ? TEAM_NAMES[0] : TEAM_NAMES[1];
       pool = players.filter((p) => p.team === team);
-    } else if (m.game === GameMode.RIVER_SURVIVAL) team = 'escapers';
+    }
     if (play.groupSize <= 0) return { team, grp: null };
     const counts = new Map<number, number>();
     for (const p of pool) if (p.grp != null) counts.set(p.grp, (counts.get(p.grp) ?? 0) + 1);
@@ -352,88 +287,9 @@ export function createMatchService(deps: MatchDeps) {
 
   // ------------------------------------------------------------------- state changes (CAS loops)
 
-  type StepFn = (s: SurvivalState, ctx: { now: number; stage: number; level: number }) => { state: SurvivalState; events: SurvivalEvent[]; ok?: boolean; reason?: string };
-
-  /** Apply a Survival rule step with optimistic concurrency; broadcasts the public events. */
-  async function survivalStep(m: MatchRow, at: number, fn: StepFn): Promise<{ m: MatchRow; ok: boolean; reason?: string; events: SurvivalEvent[] }> {
-    let cur = m;
-    for (let i = 0; i < STATE_RETRIES; i++) {
-      if (!isSurvivalState(cur.state)) return { m: cur, ok: false, reason: 'Trận này không có luật Cướp Lưới.', events: [] };
-      const r = fn(cur.state, { now: at, stage: Math.max(1, matchClockAt(timeOf(cur), at).stage), level: cur.level });
-      if (r.state === cur.state) return { m: cur, ok: r.ok !== false, reason: r.reason, events: r.events };
-      const up = await store.update(cur.id, { state: r.state as unknown as Record<string, unknown>, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion });
-      if (up) {
-        const shown = publicEvents(r.events);
-        if (shown.length) await send(up, 'survival', { events: shown, survival: survivalPublic(up.state) });
-        return { m: up, ok: r.ok !== false, reason: r.reason, events: r.events };
-      }
-      const fresh = await store.get(cur.id);
-      if (!fresh) throw new MatchError(404, 'Không tìm thấy trận.');
-      cur = fresh;
-      await new Promise((res) => setTimeout(res, 15 + Math.random() * 40 * (i + 1)));
-    }
-    throw new MatchError(409, 'Trận đang bận, thử lại.');
-  }
-
-  /** Summer Camp tents' Quest Boards for the view (no student ids). */
-  const campQuestView = (m: MatchRow): { campQuest?: Record<string, ReturnType<typeof tentQuestView> & object> } => {
-    const cq = (m.state as { campQuest?: CampQuestState }).campQuest;
-    if (!cq) return {};
-    const out: Record<string, NonNullable<ReturnType<typeof tentQuestView>>> = {};
-    for (const [k, t] of Object.entries(cq.tents)) {
-      const v = tentQuestView(t);
-      if (v) out[k] = v;
-    }
-    return { campQuest: out };
-  };
-
   const rescueOf = (m: MatchRow): RescueState => (m.state as { rescue?: RescueState }).rescue ?? newRescueState();
 
-  const quorumOf = (m: MatchRow, routeId: MultiverseRouteId, squadSize: number): SquadQuorumState => {
-    const existing = (m.state as { portalQuorum?: SquadQuorumState }).portalQuorum;
-    if (existing && existing.routeId === routeId) {
-      return updateSquadQuorumSize(existing, squadSize, now());
-    }
-    return createSquadQuorumState(m.id, routeId, squadSize);
-  };
-
-  /** GDS-TC-2026-EXP §4.2 apply a squad portal resonance update with CAS retry and broadcast `portal_resonance`. */
-  async function portalResonanceStep(
-    m: MatchRow,
-    routeId: MultiverseRouteId,
-    squadSize: number,
-    event: SquadContributionEvent,
-  ): Promise<SquadQuorumState> {
-    let cur = m;
-    for (let i = 0; i < STATE_RETRIES; i++) {
-      const before = quorumOf(cur, routeId, squadSize);
-      const next = aggregatePortalResonanceUpdate(before, event);
-      if (next === before) return next;
-      const up = await store.update(
-        cur.id,
-        {
-          state: { ...cur.state, portalQuorum: next as unknown as Record<string, unknown> },
-          stateVersion: cur.stateVersion + 1,
-        },
-        { stateVersion: cur.stateVersion },
-      );
-      if (up) {
-        await send(up, 'portal_resonance', {
-          type: 'PORTAL_RESONANCE_UPDATE',
-          quorum: next,
-          event,
-        });
-        return next;
-      }
-      const fresh = await store.get(cur.id);
-      if (!fresh) throw new MatchError(404, 'Không tìm thấy trận.');
-      cur = fresh;
-      await new Promise((res) => setTimeout(res, 15 + Math.random() * 40 * (i + 1)));
-    }
-    throw new MatchError(409, 'Trận đang bận, thử lại.');
-  }
-
-  /** C4.14 apply a class-rescue step (same optimistic loop as Survival), then tell the class. */
+  /** C4.14 apply a class-rescue step (optimistic loop on the match state), then tell the class. */
   async function rescueStep(m: MatchRow, fn: (s: RescueState) => { state: RescueState; events: RescueEvent[] }, question?: RescueBroadcast['question']): Promise<{ m: MatchRow; events: RescueEvent[] }> {
     let cur = m;
     for (let i = 0; i < STATE_RETRIES; i++) {
@@ -469,7 +325,7 @@ export function createMatchService(deps: MatchDeps) {
   async function maybeRescue(matchId: string, playerId: string, wrongAt: number[], at: number) {
     if (wrongAt.length < RESCUE.wrongInRow) return null;
     let m = await store.get(matchId);
-    if (!m || m.status !== 'running' || !rescueApplies(m.game)) return null;
+    if (!m || m.status !== 'running') return null;
     const t = timeOf(m);
     const stage = matchClockAt(t, at).stage;
     if (matchClockAt(t, wrongAt[wrongAt.length - RESCUE.wrongInRow]).stage !== stage) return null;
@@ -492,18 +348,8 @@ export function createMatchService(deps: MatchDeps) {
     const ctl = applyControl(timeOf(m), 'end', at);
     if (!ctl.ok) return m;
     const players = await store.players(m.id);
-    let result: MatchResult;
-    let state = m.state;
-    if (isSurvivalState(m.state)) {
-      const endAt = ctl.time.endedAt ?? at;
-      const settled = survivalSettle(m.state, { now: endAt, stage: matchClockAt(ctl.time, endAt).stage, level: m.level }, answersOf(players)).state;
-      // Stars are counted per answer in match_players; the rule state keeps the actions.
-      const withStars = structuredClone(settled);
-      for (const p of players) if (withStars.players[p.id]) withStars.players[p.id].stars = p.stars;
-      result = { kind: 'survival', ...survivalResult(withStars) };
-      state = withStars as unknown as Record<string, unknown>;
-    } else result = classResult(players);
-    const up = await store.update(m.id, { ...timePatch(ctl.time), result, state }, { status: ['lobby', 'running', 'paused'] });
+    const result: MatchResult = classResult(players);
+    const up = await store.update(m.id, { ...timePatch(ctl.time), result }, { status: ['lobby', 'running', 'paused'] });
     if (!up) return (await store.get(m.id)) ?? m;
     await send(up, 'ended', { result, time: timeOf(up) });
     try {
@@ -514,7 +360,7 @@ export function createMatchService(deps: MatchDeps) {
     return up;
   }
 
-  /** Lazy timers: end when time is up, announce a new stage once, settle Survival windows. */
+  /** Lazy timers: end when time is up, announce a new stage once. */
   async function advance(m: MatchRow, at: number): Promise<MatchRow> {
     if (m.status === 'ended' || m.status === 'lobby') return m;
     const clock = matchClockAt(timeOf(m), at);
@@ -526,11 +372,6 @@ export function createMatchService(deps: MatchDeps) {
         cur = up;
         await send(up, 'stage', { stage: clock.stage, eventId: up.runPlan?.stages.find((s) => s.n === clock.stage)?.eventId ?? null });
       }
-    }
-    if (cur.status === 'running' && isSurvivalState(cur.state)) {
-      // Open windows are decided from the durable last answers (read only when one is open).
-      const answers = cur.state.pendingTags.length || cur.state.pendingSnatches.length ? answersOf(await store.players(cur.id)) : {};
-      cur = (await survivalStep(cur, at, (s, ctx) => survivalSettle(s, ctx, answers))).m;
     }
     return cur;
   }
@@ -559,8 +400,7 @@ export function createMatchService(deps: MatchDeps) {
 
   async function tutorView(m: MatchRow, at: number) {
     const players = await store.players(m.id);
-    const refused = isSurvivalState(m.state) ? m.state.rejected : {};
-    const list: TutorPlayer[] = players.map((p) => ({ ...rosterEntry(p, at), stars: p.stars, correct: p.correct, answered: p.answered, skill: p.skill, lastSeenAt: p.lastSeenAt, refused: refused[p.id] ?? 0 }));
+    const list: TutorPlayer[] = players.map((p) => ({ ...rosterEntry(p, at), stars: p.stars, correct: p.correct, answered: p.answered, skill: p.skill, lastSeenAt: p.lastSeenAt }));
     // Every student of the match has the same schedule, so the same total: the river's finish.
     const time = timeOf(m);
     const questionTotal = classQuestionTotal({ time, plan: schedulePlanFor(time, m.seedKey, await questionsIn(m.battleId)), studentId: '', level: 0 });
@@ -572,7 +412,7 @@ export function createMatchService(deps: MatchDeps) {
     if (!players.length) throw new MatchError(409, 'Chưa có học sinh nào vào phòng.');
     const ctl = applyControl(timeOf(m), 'start', at);
     if (!ctl.ok) throw new MatchError(ctl.status, ctl.reason);
-    const { play, patches, survival } = assignAtStart(m, players, at);
+    const { play, patches } = assignAtStart(m, players);
     const scenario = m.scenarioId && deps.scenario ? await deps.scenario(m.scenarioId).catch(() => null) : null;
     const recent = await store.recentEventIds(m.classCode, m.scenarioId, 3, m.tutorId).catch(() => []);
     const runPlan =
@@ -581,7 +421,7 @@ export function createMatchService(deps: MatchDeps) {
         : null;
     const up = await store.update(
       m.id,
-      { ...timePatch(ctl.time), play, runPlan, state: (survival ?? {}) as unknown as Record<string, unknown>, stateVersion: m.stateVersion + 1, announcedStage: 1 },
+      { ...timePatch(ctl.time), play, runPlan, state: {}, stateVersion: m.stateVersion + 1, announcedStage: 1 },
       { status: ['lobby'] },
     );
     if (!up) throw new MatchError(409, 'Trận đã bắt đầu rồi.');
@@ -608,7 +448,7 @@ export function createMatchService(deps: MatchDeps) {
       const at = now();
       const open = await store.forBattle(battle.id);
       if (open) return tutorView(await advance(open, at), at);
-      // A switched-off game (config/gameFlags) opens a classic Boss battle room.
+      // A switched-off game (config/gameFlags) opens a room without a game.
       const game = playableMatchGame(resolveGameMode(battle.config));
       try {
         const m = await store.create({
@@ -701,9 +541,8 @@ export function createMatchService(deps: MatchDeps) {
     },
 
     /**
-     * C2.1: a look is a template (journey character, or baby dinosaur in Dino Journey) + one of the
-     * 12 colours, unique in the match; a taken one is refused with a free suggestion. `name`
-     * replaces the display name.
+     * C2.1: a look is a template (journey character) + one of the 12 colours, unique in the match;
+     * a taken one is refused with a free suggestion. `name` replaces the display name.
      */
     async join(token: unknown, opts: { species?: unknown; color?: unknown; name?: unknown } = {}): Promise<StudentMatch> {
       const recv = now(); // NTP t1: before any database work
@@ -749,13 +588,9 @@ export function createMatchService(deps: MatchDeps) {
         throw e;
       }
       await store.linkSession(sess.id, m.id, m.game === GameMode.KAYAK_RUSH_3D ? player.team : null);
-      let cur = m;
-      if (isSurvivalState(cur.state) && player.team && !cur.state.players[player.id]) {
-        cur = (await survivalStep(cur, at, (s) => ({ state: addSurvivalPlayer(s, player.id, player.team as SurvivalTeam), events: [] }))).m;
-      }
       // Re-joining with a new session (out of questions, page reload) changes nothing others see.
-      if (!existing || existing.leftAt != null || species !== undefined || name) await send(cur, 'roster', { player: rosterEntry(player, at) });
-      return { view: viewOf(cur, await store.players(m.id), at, recv), me: meOf(player, cur, at), channel: channel(m.id) };
+      if (!existing || existing.leftAt != null || species !== undefined || name) await send(m, 'roster', { player: rosterEntry(player, at) });
+      return { view: viewOf(m, await store.players(m.id), at, recv), me: meOf(player), channel: channel(m.id) };
     },
 
     /** Reconnect / poll: the authoritative state for this student. */
@@ -770,7 +605,7 @@ export function createMatchService(deps: MatchDeps) {
       const m = await advance(m0, at);
       if (at - p.lastSeenAt > 10_000) await store.patchPlayers([{ id: p.id, patch: { lastSeenAt: at } }]);
       const players = await store.players(m.id);
-      return { view: viewOf(m, players, at, recv), me: meOf(players.find((x) => x.id === p.id) ?? p, m, at), channel: channel(m.id) };
+      return { view: viewOf(m, players, at, recv), me: meOf(players.find((x) => x.id === p.id) ?? p), channel: channel(m.id) };
     },
 
     async leave(token: unknown) {
@@ -782,44 +617,6 @@ export function createMatchService(deps: MatchDeps) {
       const m = await store.get(p.matchId);
       if (m && m.status !== 'ended') await send(m, 'roster', { player: rosterEntry({ ...p, leftAt: at }, at), left: true });
       return { ok: true };
-    },
-
-    /** River Survival actions (tag, snatch, freeze, rescue, retake), checked against the rules. */
-    async action(token: unknown, raw: unknown) {
-      const sess = await deps.session(token);
-      const p = await store.playerBySession(sess.id);
-      if (!p) throw new MatchError(404, 'Em chưa vào trận chung.');
-      const at = now();
-      const m0 = await store.get(p.matchId);
-      if (!m0) throw new MatchError(404, 'Không tìm thấy trận.');
-      const m = await advance(m0, at);
-      if (m.status !== 'running') throw new MatchError(409, m.status === 'paused' ? 'Trận đang tạm dừng.' : 'Trận không chạy.');
-      const action = parseAction(raw);
-      if (!action) throw new MatchError(400, 'Thao tác không hợp lệ.');
-      // A throw spends net charge first (atomic in the database); refunded if the rules refuse it.
-      const cost = action.type === 'tag' ? SURVIVAL.throwCost : 0;
-      const reserved = cost > 0 && (await store.useCharge(p.id, cost));
-      let r: Awaited<ReturnType<typeof survivalStep>>;
-      try {
-        r = await survivalStep(m, at, (s, ctx) => {
-          let input = s;
-          if (cost > 0 && s.players[p.id]) {
-            input = structuredClone(s);
-            input.players[p.id].charge = reserved ? cost : 0;
-          }
-          const res = survivalAct(input, p.id, action, ctx);
-          return res.ok ? res : { ...res, events: [] };
-        });
-      } catch (e) {
-        if (reserved) await store.refundCharge(p.id, cost);
-        throw e;
-      }
-      if (!r.ok) {
-        if (reserved) await store.refundCharge(p.id, cost);
-        throw new MatchError(409, r.reason ?? 'Không thực hiện được.');
-      }
-      const fresh = (await store.player(p.id)) ?? p;
-      return { events: r.events.filter((e) => e.t !== 'snatch_try' || e.escaper === p.id), survival: survivalPublic(r.m.state, [fresh]), me: meOf(fresh, r.m, at) };
     },
 
     /**
@@ -878,140 +675,26 @@ export function createMatchService(deps: MatchDeps) {
 
     /**
      * After a graded answer of a session that is in a match: counters, the scoreboard (throttled),
-     * the clock (stage / time up) and the Survival rules (net charge, open dodge / snatch windows).
+     * the clock (stage / time up), and a class rescue after 3 wrong answers in a row.
      */
     async onAnswer(sessionId: string, ans: { correct: boolean; stars: number; wrongAt?: number[] }) {
       const at = now();
       const tick = await store.answer(sessionId, ans.correct, ans.stars, throttleMs, at);
       if (!tick) return null;
-      let m: MatchRow | null = null;
       if (tick.broadcast) {
         // Scoreboard first (it came back with the answer), then the slower bookkeeping.
         const rows = tick.players ?? (await store.players(tick.matchId));
         await deps.broadcaster.send({ m: tick.matchId, s: tick.seq, t: 'scores', at: now(), d: scoresOf(rows, at) });
-        m = await store.get(tick.matchId);
+        const m = await store.get(tick.matchId);
         if (!m) return tick;
-        m = await advance(m, now());
+        await advance(m, now());
       }
-      if (m) gameOf.set(m.id, m.game);
-      if (!gameOf.has(tick.matchId)) {
-        m = await store.get(tick.matchId);
-        if (gameOf.size > 500) gameOf.clear();
-        gameOf.set(tick.matchId, m?.game ?? null);
-      }
-      if (gameOf.get(tick.matchId) !== GameMode.RIVER_SURVIVAL) {
-        if (!ans.correct && (ans.wrongAt?.length ?? 0) >= RESCUE.wrongInRow) {
-          await maybeRescue(tick.matchId, tick.playerId, ans.wrongAt!, at).catch((e: unknown) => console.warn('rescue not opened:', (e as Error).message));
-        }
-        return tick;
-      }
-      m ??= await store.get(tick.matchId);
-      // Net charge and stars were counted by match_answer. An open "Né lưới" / "Cướp lưới" window of
-      // this student is decided now; if that write loses every retry, the next settle decides it
-      // the same way from the durable last answer.
-      if (m && m.status === 'running' && isSurvivalState(m.state) && (m.state.pendingTags.some((t) => t.escaper === tick.playerId) || m.state.pendingSnatches.some((t) => t.escaper === tick.playerId))) {
-        const answered: LastAnswers = { [tick.playerId]: { at, correct: ans.correct } };
-        await survivalStep(m, at, (s, ctx) => survivalSettle(s, ctx, answered)).catch((e: unknown) => console.warn('survival window kept for the next settle:', (e as Error).message));
+      if (!ans.correct && (ans.wrongAt?.length ?? 0) >= RESCUE.wrongInRow) {
+        await maybeRescue(tick.matchId, tick.playerId, ans.wrongAt!, at).catch((e: unknown) => console.warn('rescue not opened:', (e as Error).message));
       }
       return tick;
     },
-
-    /**
-     * Summer Camp live match (03/11): a student's server-graded stone at a hub station counts for
-     * their tent's Quest Board (engine/campQuest.ts). One count per student per station; the
-     * station is done at ceil(tent size / 2) (≤ 3); broadcast `camp_quest` to the class.
-     */
-    async recordCampStation(params: { matchId: string; sessionId: string; stationId: CampStation }) {
-      const m0 = await store.get(params.matchId);
-      if (!m0 || m0.status !== 'running') return null;
-      const players = await store.players(m0.id);
-      const me = players.find((p) => p.sessionId === params.sessionId && p.leftAt == null);
-      if (!me) return null;
-      const tentKey = me.grp != null ? `g${me.grp}` : 'all';
-      const tentSize = players.filter((p) => p.leftAt == null && (me.grp == null || p.grp === me.grp)).length;
-      let cur = m0;
-      for (let i = 0; i < STATE_RETRIES; i++) {
-        const before = ((cur.state as { campQuest?: CampQuestState }).campQuest) ?? emptyCampQuest();
-        const r = applyCampStation(before, tentKey, tentSize, me.id, params.stationId);
-        if (!r.changed) return tentQuestView(r.tent);
-        const up = await store.update(cur.id, { state: { ...cur.state, campQuest: r.state as unknown as Record<string, unknown> }, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion });
-        if (up) {
-          await send(up, 'camp_quest', { tent: tentKey, quest: tentQuestView(r.tent), stationDone: r.stationDone ? params.stationId : null, flagRaised: r.flagRaised });
-          return tentQuestView(r.tent);
-        }
-        const fresh = await store.get(cur.id);
-        if (!fresh) throw new MatchError(404, 'Không tìm thấy trận.');
-        cur = fresh;
-        await new Promise((res) => setTimeout(res, 15 + Math.random() * 40 * (i + 1)));
-      }
-      throw new MatchError(409, 'Trận đang bận, thử lại.');
-    },
-
-    /**
-     * GDS-TC-2026-EXP §4.2 Record a student's Multiverse Phonetic Stone calibration
-     * toward the Squad Quorum (`Rv = Math.ceil(Nsquad * 0.60)`) and broadcast
-     * `PORTAL_RESONANCE_UPDATE` across all active student sessions in real time.
-     */
-    async recordPortalResonance(params: {
-      matchId: string;
-      studentId: string;
-      routeId?: MultiverseRouteId;
-      targetId: string;
-      mode?: 'shadow' | 'dictate' | 'tiles' | 'repeat';
-      score: number;
-      passed: boolean;
-    }): Promise<SquadQuorumState | null> {
-      const at = now();
-      const m = await store.get(params.matchId);
-      if (!m || m.status !== 'running') return null;
-      const players = await store.players(m.id);
-      const activePlayers = players.filter((p) => p.leftAt == null);
-      const squadSize = Math.max(1, activePlayers.length);
-      const routeId: MultiverseRouteId =
-        params.routeId ??
-        (m.scenarioId && /^mv-0[1-5]$/.test(m.scenarioId)
-          ? (m.scenarioId as MultiverseRouteId)
-          : 'mv-01');
-      const event: SquadContributionEvent = {
-        type: 'PORTAL_RESONANCE_UPDATE',
-        matchId: m.id,
-        routeId,
-        studentId: params.studentId,
-        targetId: params.targetId,
-        mode: params.mode ?? 'shadow',
-        score: params.score,
-        passed: params.passed,
-        timestampMs: at,
-      };
-      return portalResonanceStep(m, routeId, squadSize, event);
-    },
   };
-}
-
-function parseAction(raw: unknown): SurvivalAction | null {
-  if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
-  const id = typeof r.id === 'string' && /^[\w-]{1,40}$/.test(r.id) ? r.id : undefined;
-  const str = (v: unknown) => (typeof v === 'string' && v.length <= 64 ? v : null);
-  const list = (v: unknown) => (Array.isArray(v) ? v.slice(0, 5).map(str).filter((x): x is string => !!x) : null);
-  switch (r.type) {
-    case 'tag': {
-      const targets = list(r.targets);
-      return targets ? { type: 'tag', targets, id } : null;
-    }
-    case 'snatch':
-    case 'freeze':
-    case 'retake': {
-      const target = str(r.target);
-      return target ? { type: r.type, target, id } : null;
-    }
-    case 'rescue': {
-      const freed = r.freed === undefined ? undefined : list(r.freed) ?? undefined;
-      return { type: 'rescue', freed, id };
-    }
-    default:
-      return null;
-  }
 }
 
 export type MatchService = ReturnType<typeof createMatchService>;

@@ -1,14 +1,14 @@
 // Student avatars and story characters (plan C2). Pure data and rules, shared by the server
 // (which checks a student's look is free in the match) and the browser (picker, 3D scene).
 //
-//  - A student picks a template (a journey character, or a baby dinosaur in Dino Journey) and one
+//  - A student picks a template (a journey character) and one
 //    of 12 colours; template + colour is unique in a match (DB index), so 50 students always look
 //    different. Colour is applied by material (src/components/modes/three/avatar.ts).
 //  - The 12 story characters of every scenario get a library model: the one written in their
 //    clothing_text ("[asset_id] …", content side), else one chosen by age group and gender,
 //    tinted with their outfit colour so two characters on the same model still look different.
 
-import { GameMode } from './types';
+import type { GameMode } from './types';
 import { hashString } from './variants';
 
 export interface AvatarColor {
@@ -44,20 +44,10 @@ export interface AvatarTemplate {
   nameVi: string;
   /** Library model id (content/asset_catalog.json). */
   model: string;
-  kind: 'human' | 'dino';
+  kind: 'human';
 }
 
-/** Dino Journey herd (game_worlds.class_plan.species): same species allowed, never same species + colour. */
-export const DINO_TEMPLATES: AvatarTemplate[] = [
-  { id: 'trex', nameVi: 'T-rex', model: 'dino_trex_brown', kind: 'dino' },
-  { id: 'raptor', nameVi: 'Raptor', model: 'dino_raptor_rider', kind: 'dino' },
-  { id: 'triceratops', nameVi: 'Triceratops', model: 'dino_triceratops', kind: 'dino' },
-  { id: 'stegosaurus', nameVi: 'Stegosaurus', model: 'dino_stegosaurus', kind: 'dino' },
-  { id: 'diplodocus', nameVi: 'Diplodocus', model: 'dino_diplodocus', kind: 'dino' },
-  { id: 'sauropod', nameVi: 'Sauropod', model: 'dino_sauropod_grey', kind: 'dino' },
-];
-
-/** Journey characters for the river worlds and Multiverse: child-sized, five of six rigged. */
+/** Journey characters for the river worlds: child-sized, five of six rigged. */
 export const HUMAN_TEMPLATES: AvatarTemplate[] = [
   { id: 'sunny', nameVi: 'Cậu bé nắng', model: 'char_sunny_boy', kind: 'human' },
   { id: 'orange_tee', nameVi: 'Cậu bé áo cam', model: 'char_tpose_boy', kind: 'human' },
@@ -68,7 +58,8 @@ export const HUMAN_TEMPLATES: AvatarTemplate[] = [
 ];
 
 export function avatarTemplates(game: GameMode | string | null | undefined): AvatarTemplate[] {
-  return game === GameMode.DINO_JOURNEY ? DINO_TEMPLATES : HUMAN_TEMPLATES;
+  void game; // every game uses the journey characters (the dinosaur herd went with Dino Journey, 06/12/2026)
+  return HUMAN_TEMPLATES;
 }
 
 export function avatarTemplate(game: GameMode | string | null | undefined, id: unknown): AvatarTemplate | null {
@@ -124,8 +115,6 @@ const HUMAN_POOLS: Record<string, Record<'m' | 'f', string[]>> = {
   adult: { m: ['char_iridescent_voyager', 'char_wanderer', 'char_nomad_boy'], f: ['char_generic_female_2', 'char_female_a', 'char_female_b'] },
   elder: { m: ['char_wanderer'], f: ['char_female_b'] },
 };
-/** Multiverse also has fantasy characters. */
-const FANTASY: Record<'m' | 'f', string[]> = { m: [], f: ['char_grovaen_female', 'char_crimson_kick'] };
 
 /** "[asset_id] …" at the start of clothing_text (written by the content side). */
 export function taggedModel(clothingText: unknown): string | null {
@@ -163,11 +152,8 @@ export function castModels(game: GameMode | string, cast: StoryCharacter[]): Map
   const bySlot = [...cast].sort((a, b) => a.slot - b.slot);
   const genders = (c: StoryCharacter): ('m' | 'f')[] => (c.gender === 'm' || c.gender === 'f' ? [c.gender] : ['m', 'f']);
   const ageOf = (c: StoryCharacter) => (HUMAN_POOLS[String(c.age_group)] ? String(c.age_group) : 'child');
-  const poolOf = (c: StoryCharacter, age = ageOf(c)) => {
-    let pool = genders(c).flatMap((x) => HUMAN_POOLS[age][x]);
-    if (game === GameMode.MULTIVERSE_PORTAL_RPG) pool = [...pool, ...genders(c).flatMap((x) => FANTASY[x])];
-    return Array.from(new Set(pool));
-  };
+  void game; // the same pools in every game (Multiverse's fantasy characters went with it, 06/12/2026)
+  const poolOf = (c: StoryCharacter, age = ageOf(c)) => Array.from(new Set(genders(c).flatMap((x) => HUMAN_POOLS[age][x])));
   const pooled: StoryCharacter[] = [];
   for (const c of bySlot) {
     const tint = OUTFIT_HEX[String(c.outfit_color ?? '').toLowerCase()] ?? null;
