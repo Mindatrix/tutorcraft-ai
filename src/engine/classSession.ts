@@ -6,6 +6,7 @@ import { adaptState, matchSlots, pickForSlot, reviewForm, serverTimeOf, type Ask
 import { isAnswerCorrect, questionTimeLimit, questionType } from './questionTypes';
 import { FEEDBACK_MS, type Rebuilt, type SessionLogEntry } from './session';
 import { FREEZE_SECONDS } from './skills';
+import { resolveGameMode } from './gameModes';
 import type { Question } from './types';
 
 // WP7 (03/11/2026): a student's session inside a CLASS match follows the match's question schedule
@@ -98,8 +99,9 @@ export function rebuildClassSession(base: BattleCtx, sched: ClassSchedule, start
   if (loggedIdx >= 0 && (si < 0 || loggedIdx < si)) si = loggedIdx;
 
   const served: Question[] = [];
-  // Out of HP is not the end in a class match: the clock decides (owner, 03/11).
-  const ctx: BattleCtx = { ...base, questions: served, keepPlaying: true };
+  // Out of HP is not the end in a class match: the clock decides (owner, 03/11). Đấu Boss (no game
+  // world): the student is healed and a new boss comes when either runs out of HP (06/12/2026).
+  const ctx: BattleCtx = { ...base, questions: served, keepPlaying: true, respawn: isClassBoss(base.config) };
   const reduce = battleReducer(ctx);
   const history: AskedRecord[] = [];
   const results: boolean[] = [];
@@ -327,6 +329,11 @@ export function appendClassEntry(base: BattleCtx, sched: ClassSchedule, startedA
 }
 
 /** Questions a full class schedule asks (chốt counted ×3), for progress bars. */
+/** A class match plays Đấu Boss: the Boss mode without a game world (Đua thuyền, Câu cá). */
+export function isClassBoss(config: BattleCtx['config']): boolean {
+  return config.mode === 'gamified' && !resolveGameMode(config);
+}
+
 export function classQuestionTotal(sched: ClassSchedule): number {
   return matchSlots(sched.plan, sched.time.extended, sched.time.extraStages).reduce((n, s) => n + s.questions, 0);
 }

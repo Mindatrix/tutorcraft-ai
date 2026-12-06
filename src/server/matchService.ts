@@ -47,6 +47,8 @@ import {
   cleanName,
   nameProblem,
   matchMinutesOf,
+  KICKED_MESSAGE,
+  type BossNews,
 } from '../engine';
 import type { LoadedBattle } from './battles';
 import { matchPublicKey, type Broadcaster, type MatchPublicKey } from './matchBroadcast';
@@ -120,6 +122,22 @@ export interface TutorPlayer extends MatchPlayerView {
 }
 
 const ONLINE_MS = 45_000;
+
+/**
+ * A student the tutor asked to leave (owner, 06/12/2026), kept in matches.state.kicked: neither
+ * that session nor that student key can join the match again. What they played stays (the result
+ * is stored at the end like everyone's; a team's mean still counts them, like a student who left).
+ */
+interface KickRecord {
+  playerId: string;
+  sessionId: string | null;
+  studentKey: string;
+  at: number;
+}
+const kickedOf = (m: MatchRow): KickRecord[] => {
+  const list = (m.state as { kicked?: unknown }).kicked;
+  return Array.isArray(list) ? (list as KickRecord[]) : [];
+};
 const STATE_RETRIES = 8;
 /** Team names in a two-team match (Đua thuyền): stored in match_players.team. */
 const TEAM_NAMES = ['A', 'B'] as const;
@@ -169,7 +187,7 @@ export function createMatchService(deps: MatchDeps) {
 
   // ---------------------------------------------------------------------------------------- views
 
-  const rosterEntry = (p: PlayerRow, at: number): MatchPlayerView => ({
+  const rosterEntry = (p: PlayerRow, at: number, kicked = false): MatchPlayerView => ({
     id: p.id,
     nickname: p.nickname,
     avatar: p.avatar,
@@ -179,6 +197,7 @@ export function createMatchService(deps: MatchDeps) {
     color: p.color,
     online: p.leftAt == null && at - p.lastSeenAt < ONLINE_MS,
     left: p.leftAt != null,
+    ...(kicked ? { kicked: true } : {}),
   });
 
   function scoresOf(players: ScoreRow[], at: number): MatchScores {
@@ -197,6 +216,7 @@ export function createMatchService(deps: MatchDeps) {
   }
 
   function viewOf(m: MatchRow, players: PlayerRow[], at: number, recv?: number): MatchView {
+    const kicked = new Set(kickedOf(m).map((k) => k.playerId));
     return {
       id: m.id,
       status: m.status,
@@ -210,7 +230,7 @@ export function createMatchService(deps: MatchDeps) {
       ...(recv !== undefined ? { serverRecv: recv } : {}),
       runPlan: m.runPlan,
       play: m.play,
-      roster: players.map((p) => rosterEntry(p, at)),
+      roster: players.map((p) => rosterEntry(p, at, kicked.has(p.id))),
       scores: scoresOf(players, at),
       seq: m.seq,
       result: (m.result as MatchResult | null) ?? null,
@@ -400,11 +420,13 @@ export function createMatchService(deps: MatchDeps) {
 
   async function tutorView(m: MatchRow, at: number) {
     const players = await store.players(m.id);
-    const list: TutorPlayer[] = players.map((p) => ({ ...rosterEntry(p, at), stars: p.stars, correct: p.correct, answered: p.answered, skill: p.skill, lastSeenAt: p.lastSeenAt }));
+    const kicked = new Set(kickedOf(m).map((k) => k.playerId));
+    const list: TutorPlayer[] = players.map((p) => ({ ...rosterEntry(p, at, kicked.has(p.id)), stars: p.stars, correct: p.correct, answered: p.answered, skill: p.skill, lastSeenAt: p.lastSeenAt }));
     // Every student of the match has the same schedule, so the same total: the river's finish.
     const time = timeOf(m);
     const questionTotal = classQuestionTotal({ time, plan: schedulePlanFor(time, m.seedKey, await questionsIn(m.battleId)), studentId: '', level: 0 });
-    return { view: viewOf(m, players, at), players: list, clock: matchClockAt(time, at), questionTotal };
+    // The projector listens to the class channel for class Boss news (signed like every message).
+    return { view: viewOf(m, players, at), players: list, clock: matchClockAt(time, at), questionTotal, channel: channel(m.id) };
   }
 
   async function startMatch(m: MatchRow, at: number): Promise<MatchRow> {
@@ -421,7 +443,8 @@ export function createMatchService(deps: MatchDeps) {
         : null;
     const up = await store.update(
       m.id,
-      { ...timePatch(ctl.time), play, runPlan, state: {}, stateVersion: m.stateVersion + 1, announcedStage: 1 },
+      // A new state at the start, but who was asked to leave in the lobby stays out.
+      { ...timePatch(ctl.time), play, runPlan, state: kickedOf(m).length ? { kicked: kickedOf(m) } : {}, stateVersion: m.stateVersion + 1, announcedStage: 1 },
       { status: ['lobby'] },
     );
     if (!up) throw new MatchError(409, 'Trận đã bắt đầu rồi.');
@@ -513,6 +536,39 @@ export function createMatchService(deps: MatchDeps) {
       return tutorView(m, at);
     },
 
+    /**
+     * The tutor asks one student to leave (owner, 06/12/2026). The student is told at once (roster
+     * message) and on every later request; neither the session nor the student key can join this
+     * match again, and the session's answers are refused. Played answers and the result stay.
+     */
+    async kick(tutorId: string, matchId: string, playerId: unknown) {
+      const at = now();
+      let m = await advance(await owned(tutorId, matchId), at);
+      if (m.status === 'ended') throw new MatchError(409, 'Trận đã kết thúc.');
+      const p = typeof playerId === 'string' && /^[0-9a-f-]{36}$/i.test(playerId) ? await store.player(playerId) : null;
+      if (!p || p.matchId !== m.id) throw new MatchError(404, 'Không tìm thấy em này trong trận.');
+      let done = kickedOf(m).some((k) => k.playerId === p.id);
+      for (let i = 0; i < STATE_RETRIES && !done; i++) {
+        const rec: KickRecord = { playerId: p.id, sessionId: p.sessionId, studentKey: p.studentKey, at };
+        const up = await store.update(m.id, { state: { ...m.state, kicked: [...kickedOf(m), rec] }, stateVersion: m.stateVersion + 1 }, { stateVersion: m.stateVersion, status: ['lobby', 'running', 'paused'] });
+        if (up) {
+          m = up;
+          done = true;
+          break;
+        }
+        const fresh = await store.get(m.id);
+        if (!fresh) throw new MatchError(404, 'Không tìm thấy trận.');
+        if (fresh.status === 'ended') throw new MatchError(409, 'Trận đã kết thúc.');
+        m = fresh;
+        done = kickedOf(m).some((k) => k.playerId === p.id);
+      }
+      if (!done) throw new MatchError(409, 'Trận đang bận, thử lại.');
+      const leftAt = p.leftAt ?? at;
+      if (p.leftAt == null) await store.patchPlayers([{ id: p.id, patch: { leftAt } }]);
+      await send(m, 'roster', { player: rosterEntry({ ...p, leftAt }, at, true), left: true, kicked: true });
+      return tutorView(m, at);
+    },
+
     async tutorMatch(tutorId: string, ref: { matchId?: string; battleId?: string }) {
       const at = now();
       let m: MatchRow | null = null;
@@ -553,6 +609,8 @@ export function createMatchService(deps: MatchDeps) {
       if (!open) throw new MatchError(404, 'Lớp chưa mở trận chung.');
       const m = await advance(open, at);
       if (m.status === 'ended') throw new MatchError(409, 'Trận chung đã kết thúc.');
+      // Asked to leave: not with this session, nor with a new session of the same student key.
+      if (kickedOf(m).some((k) => k.sessionId === sess.id || k.studentKey === sess.studentKey)) throw new MatchError(403, KICKED_MESSAGE, { kicked: true });
       let species: string | null | undefined;
       let color: string | null | undefined;
       if (opts.species !== undefined || opts.color !== undefined) {
@@ -615,7 +673,8 @@ export function createMatchService(deps: MatchDeps) {
       const at = now();
       await store.patchPlayers([{ id: p.id, patch: { leftAt: at } }]);
       const m = await store.get(p.matchId);
-      if (m && m.status !== 'ended') await send(m, 'roster', { player: rosterEntry({ ...p, leftAt: at }, at), left: true });
+      const kicked = !!m && kickedOf(m).some((k) => k.playerId === p.id);
+      if (m && m.status !== 'ended') await send(m, 'roster', { player: rosterEntry({ ...p, leftAt: at }, at, kicked), left: true });
       return { ok: true };
     },
 
@@ -677,7 +736,7 @@ export function createMatchService(deps: MatchDeps) {
      * After a graded answer of a session that is in a match: counters, the scoreboard (throttled),
      * the clock (stage / time up), and a class rescue after 3 wrong answers in a row.
      */
-    async onAnswer(sessionId: string, ans: { correct: boolean; stars: number; wrongAt?: number[] }) {
+    async onAnswer(sessionId: string, ans: { correct: boolean; stars: number; wrongAt?: number[]; boss?: BossNews['events'] }) {
       const at = now();
       const tick = await store.answer(sessionId, ans.correct, ans.stars, throttleMs, at);
       if (!tick) return null;
@@ -688,6 +747,16 @@ export function createMatchService(deps: MatchDeps) {
         const m = await store.get(tick.matchId);
         if (!m) return tick;
         await advance(m, now());
+      }
+      if (ans.boss?.length) {
+        // Class Boss news for the projector (after the scoreboard: a newer message number), who
+        // brought a boss down; nobody is named for running out of HP.
+        const events = [...new Set(ans.boss)].filter((e) => e === 'respawn' || e === 'revive');
+        const name = events.includes('respawn') ? (await store.player(tick.playerId))?.nickname : undefined;
+        if (events.length) {
+          const news: BossNews = { events, ...(name ? { name } : {}) };
+          await deps.broadcaster.send({ m: tick.matchId, s: await store.nextSeq(tick.matchId), t: 'boss', at: now(), d: news });
+        }
       }
       if (!ans.correct && (ans.wrongAt?.length ?? 0) >= RESCUE.wrongInRow) {
         await maybeRescue(tick.matchId, tick.playerId, ans.wrongAt!, at).catch((e: unknown) => console.warn('rescue not opened:', (e as Error).message));

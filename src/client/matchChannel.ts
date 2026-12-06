@@ -93,7 +93,7 @@ export interface MatchConnection {
   receive(payload: unknown): Promise<boolean>;
 }
 
-const TYPES: MatchMessageType[] = ['state', 'stage', 'scores', 'roster', 'ended', 'rescue'];
+const TYPES: MatchMessageType[] = ['state', 'stage', 'scores', 'roster', 'ended', 'rescue', 'boss'];
 
 function b64urlBytes(s: string): Uint8Array<ArrayBuffer> {
   const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
@@ -126,6 +126,25 @@ export async function openSignedMessage(key: CryptoKey, payload: unknown): Promi
   } catch {
     return null;
   }
+}
+
+/**
+ * The tutor's projector (06/12/2026): listen to a match's signed messages without joining it (no
+ * presence, no polling: the tutor screen polls the server itself). Returns the stop function.
+ */
+export async function listenMatch(info: ChannelInfo, matchId: string, on: (msg: MatchMessage) => void): Promise<() => void> {
+  if (!secureChannelReady()) return () => undefined;
+  const key = await importMatchKey(info.publicKey);
+  const sb = (await import('./supabaseBrowser')).browserSupabase();
+  if (!sb) return () => undefined;
+  const ch = sb.channel(info.topic, { config: { broadcast: { self: false } } });
+  ch.on('broadcast', { event: info.event || MATCH_EVENT }, (m) => {
+    void openSignedMessage(key, m.payload).then((msg) => {
+      if (msg && msg.m === matchId) on(msg);
+    });
+  });
+  ch.subscribe();
+  return () => void sb.removeChannel(ch);
 }
 
 export async function connectMatch(opts: MatchConnectOptions): Promise<MatchConnection> {
@@ -247,6 +266,9 @@ export async function connectMatch(opts: MatchConnectOptions): Promise<MatchConn
       case 'rescue':
         // C4.14: kept as the latest rescue news; the game shows it (helper: the question).
         snap.rescue = msg.d as MatchSnapshot['rescue'];
+        break;
+      case 'boss':
+        // Class Boss news is for the projector; each student sees their own in the game.
         break;
     }
   }

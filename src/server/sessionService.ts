@@ -49,6 +49,7 @@ import {
   type ClassSlotView,
   type MatchTime,
   type Rebuilt,
+  KICKED_MESSAGE,
 } from '../engine';
 import { SKILL_IDS } from '../engine/skills';
 import { open, seal } from './crypto';
@@ -132,6 +133,16 @@ export interface ClassClock {
   time: MatchTime;
   seedKey: string;
   skill?: number | null;
+  /** The tutor asked this student to leave the match (owner, 06/12/2026): no more answers. */
+  kicked?: boolean;
+}
+
+/** A class schedule, and whether the student was asked to leave. */
+type SessionSchedule = ClassSchedule & { kicked?: boolean };
+
+/** Asked to leave: the session is not played any more (its result is still stored at the end). */
+function refuseKicked(sched: SessionSchedule | null) {
+  if (sched?.kicked) throw new SessionError(403, KICKED_MESSAGE);
 }
 
 /** A replay of a session: in order (solo / demo) or by the class schedule. */
@@ -247,12 +258,18 @@ export function createSessionService(deps: SessionDeps) {
   };
 
   /** The schedule of a session inside a class match (null: solo, demo, or no match clock). */
-  async function scheduleFor(rec: SessionRecord, battle: LoadedBattle, clock?: ClassClock | null): Promise<ClassSchedule | null> {
+  async function scheduleFor(rec: SessionRecord, battle: LoadedBattle, clock?: ClassClock | null): Promise<SessionSchedule | null> {
     if (!rec.matchId) return null;
     const m = clock !== undefined ? clock : deps.classSchedule ? await deps.classSchedule(rec.matchId, rec.id) : null;
     if (!m) return null;
     // Each student's own level (owner, 03/11): the class level moved by their recent accuracy.
-    return { time: m.time, plan: schedulePlanFor(m.time, m.seedKey, battle.questions.length), studentId: rec.id, level: personalLevel(Number(battle.config.level ?? 3), m.skill) };
+    return {
+      time: m.time,
+      plan: schedulePlanFor(m.time, m.seedKey, battle.questions.length),
+      studentId: rec.id,
+      level: personalLevel(Number(battle.config.level ?? 3), m.skill),
+      ...(m.kicked ? { kicked: true } : {}),
+    };
   }
 
   function replay(rec: SessionRecord, ctx: BattleCtx, sched: ClassSchedule | null, at: number, log = rec.log): Replay {
@@ -318,6 +335,7 @@ export function createSessionService(deps: SessionDeps) {
     graded: Map<number, { grade?: Grade; text?: string }>,
     prefetch?: AnswerPrefetch,
   ) {
+    refuseKicked(sched);
     if (rec.status !== 'active') throw new SessionError(409, 'Trận đấu đã kết thúc.');
     if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
 
@@ -422,6 +440,7 @@ export function createSessionService(deps: SessionDeps) {
 
     async current(token: unknown) {
       const { rec, ctx, sched } = await resolve(token);
+      refuseKicked(sched);
       const r = replay(rec, ctx, sched, now());
       return view(rec, r.ctx, r.rebuilt.state, r.slot, sched, r.rebuilt);
     },
@@ -539,6 +558,7 @@ export function createSessionService(deps: SessionDeps) {
      */
     async questionContext(token: unknown) {
       const { rec, ctx, sched } = await resolve(token);
+      refuseKicked(sched);
       const r = replay(rec, ctx, sched, now());
       const s = r.rebuilt.state;
       const open = s.phase === 'playing' && (!r.slot || r.slot.open) && (sched || r.rebuilt.served !== false);
@@ -563,6 +583,7 @@ export function createSessionService(deps: SessionDeps) {
       const at = now();
       const { store, rec, ctx, sched } = await resolve(token);
       if (!sched) throw new SessionError(409, 'Thử thách vàng chỉ có trong trận lớp.');
+      refuseKicked(sched);
       if (rec.status !== 'active') throw new SessionError(409, 'Trận đấu đã kết thúc.');
       if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
       const res = appendClassEntry(ctx, sched, rec.startedAt, rec.log, { t: 'golden', slot: '', at }, at);

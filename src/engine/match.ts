@@ -235,7 +235,20 @@ export type MatchMessageType =
   /** Time up or ended by the tutor: { result, time }. */
   | 'ended'
   /** C4.14 class rescue: a classmate is asked to help (or the rescue worked / failed). */
-  | 'rescue';
+  | 'rescue'
+  /** Class Boss (06/12/2026): a student brought a boss down / ran out of HP: { events, name? }. */
+  | 'boss';
+
+/** What the projector says about a class Boss event (no name when a student runs out of HP). */
+export interface BossNews {
+  /** 'respawn': a boss went down and a new one came; 'revive': someone ran out of HP and was healed. */
+  events: ('respawn' | 'revive')[];
+  /** Who brought the boss down (only with 'respawn'). */
+  name?: string;
+}
+
+/** The message a student sees when the tutor asked them to leave the match. */
+export const KICKED_MESSAGE = 'Gia sư đã mời em ra khỏi trận này. Em không vào lại trận này được.';
 
 export interface MatchMessage<T = unknown> {
   /** Match id: a message for another match is ignored. */
@@ -265,6 +278,8 @@ export interface MatchPlayerView {
   /** Seen by the server in the last 45 s. */
   online: boolean;
   left: boolean;
+  /** The tutor asked this student to leave (owner, 06/12/2026): no way back into this match. */
+  kicked?: boolean;
 }
 
 export interface MatchScores {

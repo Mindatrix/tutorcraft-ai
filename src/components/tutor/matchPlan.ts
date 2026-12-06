@@ -1,4 +1,4 @@
-import { matchLength, matchSlots, type MatchClock, type MatchMinutes } from '../../engine';
+import { matchLength, matchSlots, type BossNews, type MatchClock, type MatchMinutes } from '../../engine';
 
 // What the tutor is told before opening a match: how many questions each student gets for a length,
 // and whether the battle's material is shorter than that (earlier questions then come back in
@@ -33,3 +33,8 @@ export function clockLine(c: MatchClock): string {
 }
 
 export const STATUS_TEXT = { lobby: 'Phòng chờ', running: 'Đang chơi', paused: 'Tạm dừng', ended: 'Đã kết thúc' } as const;
+
+/** The projector's short line for a Boss event: who downed a boss is named, who ran out of HP is not. */
+export function bossNewsText(kind: BossNews['events'][number], name?: string): string {
+  return kind === 'respawn' ? `👹 Boss mới xuất hiện!${name ? ` (${name} vừa hạ Boss)` : ''}` : '💚 Một bạn hết máu, đã hồi lại — combo về 0';
+}

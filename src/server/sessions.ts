@@ -109,7 +109,7 @@ const persistResult: SessionDeps['persistResult'] = async ({ battle, rec, ctx, s
 const SCHEDULE_TTL_MS = 1_000;
 /** A student's player row (id, skill) is fixed when they join the match: read once, kept a while. */
 const PLAYER_TTL_MS = 10 * 60_000;
-type MatchRowLite = { time: MatchTime; seedKey: string };
+type MatchRowLite = { time: MatchTime; seedKey: string; kicked: string[] };
 const scheduleCache = new Map<string, { at: number; value: Promise<MatchRowLite | null> }>();
 const playerCache = new Map<string, { at: number; value: Promise<{ id: string; skill: number } | null> }>();
 let matchStore: SupabaseMatchStore | null = null;
@@ -131,12 +131,20 @@ async function classSchedule(matchId: string, sessionId: string): Promise<ClassC
   if (!db) return null;
   const store = (matchStore ??= new SupabaseMatchStore(db));
   const [m, player] = await Promise.all([
-    cached(scheduleCache, matchId, SCHEDULE_TTL_MS, () => store.get(matchId).then((r) => (r ? { time: timeOf(r), seedKey: r.seedKey } : null))),
+    cached(scheduleCache, matchId, SCHEDULE_TTL_MS, () =>
+      store.get(matchId).then((r) => (r ? { time: timeOf(r), seedKey: r.seedKey, kicked: kickedSessions(r.state) } : null)),
+    ),
     // Per-student level (owner, 03/11): match_players.skill, the recent accuracy in this class.
     cached(playerCache, sessionId, PLAYER_TTL_MS, () => store.playerBySession(sessionId).then((p) => (p ? { id: p.id, skill: p.skill } : null))),
   ]);
   if (!m) return null;
-  return { time: m.time, seedKey: m.seedKey, skill: player?.skill ?? null };
+  return { time: m.time, seedKey: m.seedKey, skill: player?.skill ?? null, ...(m.kicked.includes(sessionId) ? { kicked: true } : {}) };
+}
+
+/** Sessions the tutor asked to leave (matches.state.kicked, see matchService.kick). */
+function kickedSessions(state: Record<string, unknown>): string[] {
+  const list = state.kicked;
+  return Array.isArray(list) ? list.map((k) => (k as { sessionId?: unknown }).sessionId).filter((x): x is string => typeof x === 'string') : [];
 }
 
 export const sessions = createSessionService({ loadBattle: loadBattleCached, storeFor, persistResult, gradeOpen: gradeOpenResponse, classSchedule });

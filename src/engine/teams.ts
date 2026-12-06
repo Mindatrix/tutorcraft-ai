@@ -177,3 +177,67 @@ export function splitGroups<T extends SkilledPlayer>(players: T[], size: number)
   });
   return groups;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Class match results for students and the projector (owner, 06/12/2026): each team's mean right
+// answers per member, its total right answers and mean stars; the leading team (pickTeamWinner);
+// the class's progress. Never a list of who is last: each student only sees their own place.
+
+export interface ClassTeamStat {
+  team: TeamId;
+  name: string;
+  members: number;
+  totalCorrect: number;
+  meanCorrect: number;
+  meanStars: number;
+}
+
+export interface ClassStandings {
+  /** Both teams, or null when the match is not played in two teams. */
+  teams: [ClassTeamStat, ClassTeamStat] | null;
+  /** The team ahead (mean right answers, then mean stars), 'draw', or null without teams. */
+  leader: TeamId | 'draw' | null;
+  /** The whole class: students and right answers. */
+  players: number;
+  totalCorrect: number;
+}
+
+export interface StandingRow {
+  id: string;
+  team: string | null;
+  correct: number;
+  stars: number;
+}
+
+/** Everyone who played counts, including who left: a team's mean does not change by leaving. */
+export function classStandings(rows: StandingRow[]): ClassStandings {
+  const totalCorrect = rows.reduce((s, r) => s + r.correct, 0);
+  const has = (t: TeamId) => rows.some((r) => r.team === t);
+  if (!has('A') || !has('B')) return { teams: null, leader: null, players: rows.length, totalCorrect };
+  const stat = (team: TeamId): ClassTeamStat => {
+    const list = rows.filter((r) => r.team === team);
+    const correct = list.reduce((s, r) => s + r.correct, 0);
+    const stars = list.reduce((s, r) => s + r.stars, 0);
+    return { team, name: TEAM_NAMES[team], members: list.length, totalCorrect: correct, meanCorrect: correct / list.length, meanStars: stars / list.length };
+  };
+  const a = stat('A');
+  const b = stat('B');
+  const tally = (t: ClassTeamStat) => ({ team: t.team, members: t.members, correct: t.totalCorrect, stars: t.meanStars * t.members });
+  return { teams: [a, b], leader: pickTeamWinner(tally(a), tally(b)) as TeamId | 'draw', players: rows.length, totalCorrect };
+}
+
+/**
+ * One student's place in the class (more right answers first, then more stars; equal = same
+ * place), out of how many. null when the student is not in the list.
+ */
+export function classPlace(rows: StandingRow[], id: string): { place: number; of: number } | null {
+  const me = rows.find((r) => r.id === id);
+  if (!me) return null;
+  const ahead = rows.filter((r) => r.correct > me.correct || (r.correct === me.correct && r.stars > me.stars)).length;
+  return { place: ahead + 1, of: rows.length };
+}
+
+/** "2,5" — a mean for Vietnamese readers (one decimal, a comma). */
+export function meanText(n: number): string {
+  return (Math.round(n * 10) / 10).toFixed(1).replace('.', ',').replace(/,0$/, '');
+}

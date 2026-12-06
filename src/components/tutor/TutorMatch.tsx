@@ -3,19 +3,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
-import { DEFAULT_MATCH_MINUTES, GAME_MODES, MATCH_MINUTES, TEAM_NAMES, levelLabel, matchClockAt, matchMinutesOf, paceTier, type GameMode, type MatchMinutes, type MatchPlayerView, type MatchView } from '../../engine';
+import { DEFAULT_MATCH_MINUTES, GAME_MODES, MATCH_MINUTES, TEAM_NAMES, levelLabel, matchClockAt, matchMinutesOf, paceTier, type BossNews, type GameMode, type MatchMinutes, type MatchPlayerView, type MatchView } from '../../engine';
 import { authFetch } from '../../client/supabaseBrowser';
+import { listenMatch, type ChannelInfo } from '../../client/matchChannel';
+import ClassStandingsPanel from '../classroom/ClassStandingsPanel';
 import { forwardOnly, legText, sameLegs, teamLegs, type TeamLegs } from '../games/kayak/raceView';
 import TutorGate from '../auth/TutorGate';
 import TutorShell from './TutorShell';
 import TeamRiver from './TeamRiver';
-import { STATUS_TEXT, clockLine, countText, mmss, questionsFor } from './matchPlan';
+import { STATUS_TEXT, bossNewsText, clockLine, countText, mmss, questionsFor } from './matchPlan';
 
 // The tutor's class match screen (owner, 04/12/2026, step 1): open a match of 10 / 20 / 30 minutes
 // (default 10), show the code and QR, who has joined (online by the server's "last seen"), start,
 // pause / resume, add time, end (asks first), mute; the two team boats (mean right answers per
 // member, never moving back) for team games. "Chiếu lên lớp" shows the same in full screen.
 // The server decides everything; this screen polls GET /api/match every 2 s.
+// Owner, 06/12/2026: the class results (team means, the leader, the class's progress; never who is
+// last) here and on the projector, also once the match is over; the Boss news ("Boss mới xuất
+// hiện!", a student back at full HP) from the signed channel; "Mời ra" asks a student to leave.
 
 export default function TutorMatchPage({ battleId }: { battleId: string }) {
   return <TutorGate>{({ email, signOut }) => <TutorMatch battleId={battleId} email={email} signOut={signOut} />}</TutorGate>;
@@ -32,7 +37,18 @@ interface TutorData {
   players: TutorPlayer[];
   /** Questions every student of this match is served (with "Thêm giờ"): the river's finish. */
   questionTotal?: number;
+  /** The signed match channel: the projector's Boss news. */
+  channel?: ChannelInfo;
 }
+interface News {
+  id: number;
+  text: string;
+  tone: 'boss' | 'revive';
+  /** The same line again within a few seconds: one line, "×2". */
+  count: number;
+}
+const NEWS_MS = 5000;
+
 interface BattleInfo {
   id: string;
   code: string | null;
@@ -59,6 +75,9 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
   const [minutes, setMinutes] = useState<MatchMinutes>(DEFAULT_MATCH_MINUTES);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [projector, setProjector] = useState(false);
+  const [kickTarget, setKickTarget] = useState<TutorPlayer | null>(null);
+  const [kickBusy, setKickBusy] = useState(false);
+  const [news, setNews] = useState<News[]>([]);
   const [now, setNow] = useState(0);
   const [offset, setOffset] = useState(0); // server time − local time, from the last reply
   const matchId = data?.view.id ?? null;
@@ -67,6 +86,7 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
   // Stable: the dialogs' effects (focus, full screen) must not re-run on every clock tick.
   const closeProjector = useCallback(() => setProjector(false), []);
   const cancelEnd = useCallback(() => setConfirmEnd(false), []);
+  const cancelKick = useCallback(() => setKickTarget(null), []);
 
   const adopt = useCallback((d: TutorData | null) => {
     if (d) setOffset(d.view.serverNow - Date.now());
@@ -123,6 +143,46 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
     };
   }, [matchId, status, adopt]);
 
+  // Boss news (class Boss game): a new boss, a student back at full HP. Shown for a few seconds.
+  const channelInfo = data?.channel ?? null;
+  const channelTopic = channelInfo?.topic ?? null;
+  const channelRef = useRef(channelInfo);
+  useEffect(() => {
+    channelRef.current = channelInfo;
+  });
+  useEffect(() => {
+    const info = channelRef.current;
+    if (!matchId || !info || status === 'ended') return;
+    let stop: (() => void) | null = null;
+    let off = false;
+    const seen = new Set<number>();
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    listenMatch(info, matchId, (msg) => {
+      if (msg.t !== 'boss' || seen.has(msg.s)) return;
+      seen.add(msg.s);
+      const d = msg.d as BossNews;
+      const add = (d.events ?? []).map((k, i) => ({ id: msg.s * 10 + i, text: bossNewsText(k, d.name), tone: k === 'respawn' ? ('boss' as const) : ('revive' as const), count: 1 }));
+      if (!add.length) return;
+      setNews((n) => {
+        const merged = add.map((a) => ({ ...a, count: a.count + (n.find((x) => x.text === a.text)?.count ?? 0) }));
+        return [...merged, ...n.filter((x) => !add.some((a) => a.text === x.text))].slice(0, 3);
+      });
+      const t = setTimeout(() => {
+        timers.delete(t);
+        setNews((n) => n.filter((x) => !add.some((a) => a.id === x.id)));
+      }, NEWS_MS);
+      timers.add(t);
+    }).then(
+      (s) => (off ? s() : (stop = s)),
+      () => undefined,
+    );
+    return () => {
+      off = true;
+      stop?.();
+      for (const t of timers) clearTimeout(t);
+    };
+  }, [matchId, status === 'ended', channelTopic]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // The clock line ticks every second between replies.
   useEffect(() => {
     if (!matchId || status === 'ended') return;
@@ -159,6 +219,24 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
     } finally {
       setBusy(null);
       setConfirmEnd(false);
+    }
+  };
+
+  /** "Mời ra": the server stops that student's game; what they played stays. */
+  const kick = async (p: TutorPlayer) => {
+    if (!matchId) return;
+    setKickBusy(true);
+    setError(null);
+    try {
+      const res = await authFetch(`/api/match/${encodeURIComponent(matchId)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'kick', playerId: p.id }) });
+      const j = await readJson(res);
+      if (!res.ok) setError(String(j.error ?? 'Không mời em ra được.'));
+      else adopt(j as unknown as TutorData);
+    } catch {
+      setError('Mất kết nối. Thử lại.');
+    } finally {
+      setKickBusy(false);
+      setKickTarget(null);
     }
   };
 
@@ -217,7 +295,7 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
       )}
 
       {!live ? (
-        <OpenPanel battle={battle} gameName={gameName} minutes={minutes} setMinutes={setMinutes} busy={busy === 'create'} onOpen={create} ended={data?.view ?? null} endedPlayers={players} />
+        <OpenPanel battle={battle} gameName={gameName} minutes={minutes} setMinutes={setMinutes} busy={busy === 'create'} onOpen={create} ended={data?.view ?? null} endedPlayers={players} onProject={() => setProjector(true)} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           <div className="space-y-5">
@@ -255,13 +333,15 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
           </div>
 
           <div className="space-y-5 min-w-0">
+            <NewsList news={news} />
             {shownLegs && (
               <section aria-label="Hai đội" className="border-l-4 border-sky-400 bg-slate-900/80 p-4 sm:p-5 space-y-2">
                 <h2 className="font-bold text-white">Hai đội · trung bình câu đúng mỗi người</h2>
                 <TeamRiver legs={shownLegs} finish={finishFor(live.view)} />
               </section>
             )}
-            <Roster players={players} teams={isTeams} online={online} />
+            {live.view.status !== 'lobby' && <ClassStandingsPanel view={live.view} ended={false} />}
+            <Roster players={players} teams={isTeams} online={online} onKick={setKickTarget} />
           </div>
         </div>
       )}
@@ -269,19 +349,22 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
       {confirmEnd && live && (
         <ConfirmEnd busy={busy === 'end'} onCancel={cancelEnd} onEnd={() => void control('end')} />
       )}
-      {projector && live && (
-        <Projector onClose={closeProjector} code={battle.code} link={joinLink} title={battle.topic} clock={clock ? clockLine(clock) : ''} status={live.view.status} joined={present.length} online={online} legs={shownLegs} finish={finishFor(live.view)} names={present.map((p) => p.nickname)} />
+      {kickTarget && live && (
+        <ConfirmKick name={kickTarget.nickname} busy={kickBusy} onCancel={cancelKick} onKick={() => void kick(kickTarget)} />
+      )}
+      {projector && data && (
+        <Projector onClose={closeProjector} code={battle.code} link={joinLink} title={battle.topic} clock={live && clock ? clockLine(clock) : ''} view={data.view} joined={present.length} online={online} legs={shownLegs} finish={finishFor(data.view)} names={present.map((p) => p.nickname)} news={news} />
       )}
     </TutorShell>
   );
 }
 
-function OpenPanel({ battle, gameName, minutes, setMinutes, busy, onOpen, ended, endedPlayers }: { battle: BattleInfo; gameName: string; minutes: MatchMinutes; setMinutes: (m: MatchMinutes) => void; busy: boolean; onOpen: () => void; ended: MatchView | null; endedPlayers: TutorPlayer[] }) {
+function OpenPanel({ battle, gameName, minutes, setMinutes, busy, onOpen, ended, endedPlayers, onProject }: { battle: BattleInfo; gameName: string; minutes: MatchMinutes; setMinutes: (m: MatchMinutes) => void; busy: boolean; onOpen: () => void; ended: MatchView | null; endedPlayers: TutorPlayer[]; onProject: () => void }) {
   const want = questionsFor(minutes, battle.totalQuestions);
   const short = battle.totalQuestions < want.low;
   return (
     <div className="space-y-5">
-      {ended && <EndedSummary view={ended} players={endedPlayers} />}
+      {ended && <EndedSummary view={ended} players={endedPlayers} onProject={onProject} />}
       <section aria-labelledby="open-title" className="border-l-4 border-amber-300 bg-slate-900/80 p-5 space-y-4">
         <div>
           <h2 id="open-title" className="text-xl font-extrabold text-white">{ended ? 'Mở trận mới' : 'Mở trận lớp'}</h2>
@@ -325,7 +408,7 @@ function OpenPanel({ battle, gameName, minutes, setMinutes, busy, onOpen, ended,
   );
 }
 
-function EndedSummary({ view, players }: { view: MatchView; players: TutorPlayer[] }) {
+function EndedSummary({ view, players, onProject }: { view: MatchView; players: TutorPlayer[]; onProject: () => void }) {
   const top = [...players].sort((a, b) => b.correct - a.correct || b.answered - a.answered).slice(0, 5);
   const legs = view.play?.mode === 'teams' ? teamLegs({ roster: view.roster, correct: view.scores.correct }) : null;
   // The server's verdict (mean right answers, then mean stars, else a draw).
@@ -349,6 +432,10 @@ function EndedSummary({ view, players }: { view: MatchView; players: TutorPlayer
             </li>
           ))}
         </ol>
+      )}
+      {players.length > 0 && <ClassStandingsPanel view={view} ended />}
+      {players.length > 0 && (
+        <button type="button" onClick={onProject} className="w-full min-h-11 rounded-lg border border-slate-600 text-sm font-bold text-slate-200 hover:bg-white/10">Chiếu kết quả lên lớp (toàn màn hình)</button>
       )}
       <p className="text-xs text-slate-500">Kết quả từng em đã được máy chủ lưu; xem chi tiết ở bảng chẩn đoán của đấu trường.</p>
     </section>
@@ -384,7 +471,7 @@ function JoinCard({ code, link, size }: { code: string | null; link: string | nu
   );
 }
 
-function Roster({ players, teams, online }: { players: TutorPlayer[]; teams: boolean; online: number }) {
+function Roster({ players, teams, online, onKick }: { players: TutorPlayer[]; teams: boolean; online: number; onKick: (p: TutorPlayer) => void }) {
   const present = players.filter((p) => !p.left);
   const order = [...players].sort((a, b) => Number(a.left) - Number(b.left) || Number(b.online) - Number(a.online) || a.nickname.localeCompare(b.nickname, 'vi'));
   return (
@@ -397,7 +484,7 @@ function Roster({ players, teams, online }: { players: TutorPlayer[]; teams: boo
       ) : (
         <ul className="grid gap-1.5 sm:grid-cols-2" aria-label="Học sinh trong trận">
           {order.map((p) => {
-            const state = p.left ? 'đã rời' : p.online ? 'online' : 'mất kết nối';
+            const state = p.kicked ? 'đã mời ra' : p.left ? 'đã rời' : p.online ? 'online' : 'mất kết nối';
             return (
               <li key={p.id} data-player={p.id} className={`flex items-center gap-2 bg-slate-950 px-3 py-2 text-sm ${p.left ? 'opacity-50' : ''}`}>
                 <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${p.left ? 'bg-slate-600' : p.online ? 'bg-emerald-400' : 'bg-amber-400'}`} />
@@ -410,7 +497,12 @@ function Roster({ players, teams, online }: { players: TutorPlayer[]; teams: boo
                 )}
                 <span className="shrink-0 font-mono text-xs text-slate-400" aria-label={`${p.correct} câu đúng trên ${p.answered} câu đã trả lời`}>{p.correct}/{p.answered}</span>
                 {!p.left && !p.online && <span className="shrink-0 text-xs text-amber-300" aria-hidden>mất kết nối</span>}
-                {p.left && <span className="shrink-0 text-xs text-slate-300" aria-hidden>đã rời</span>}
+                {p.left && <span className="shrink-0 text-xs text-slate-300" aria-hidden>{p.kicked ? 'đã mời ra' : 'đã rời'}</span>}
+                {!p.left && (
+                  <button type="button" onClick={() => onKick(p)} className="shrink-0 min-h-8 rounded border border-slate-600 px-2 text-xs font-bold text-slate-300 hover:border-rose-400 hover:text-rose-200" aria-label={`Mời ${p.nickname} ra khỏi phòng`}>
+                    Mời ra
+                  </button>
+                )}
               </li>
             );
           })}
@@ -442,7 +534,43 @@ function ConfirmEnd({ busy, onCancel, onEnd }: { busy: boolean; onCancel: () => 
   );
 }
 
-function Projector({ onClose, code, link, title, clock, status, joined, online, legs, finish, names }: { onClose: () => void; code: string | null; link: string | null; title: string; clock: string; status: MatchView['status']; joined: number; online: number; legs: TeamLegs | null; finish: number; names: string[] }) {
+function ConfirmKick({ name, busy, onCancel, onKick }: { name: string; busy: boolean; onCancel: () => void; onKick: () => void }) {
+  const cancel = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    cancel.current?.focus();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [onCancel]);
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+      <div role="dialog" aria-modal="true" aria-labelledby="kick-title" aria-describedby="kick-body" className="w-full max-w-sm border-l-4 border-rose-400 bg-slate-900 p-6 space-y-4">
+        <h2 id="kick-title" className="text-xl font-extrabold text-white break-words">Mời {name} ra khỏi phòng?</h2>
+        <p id="kick-body" className="text-sm text-slate-300">Em sẽ thấy thông báo và về màn nhập mã, không vào lại trận này được. Kết quả em đã chơi vẫn được giữ và vẫn tính vào đội.</p>
+        <div className="grid grid-cols-2 gap-3">
+          <button ref={cancel} type="button" onClick={onCancel} className="tc-sticker tc-sticker--ghost">Huỷ</button>
+          <button type="button" onClick={onKick} disabled={busy} className="tc-sticker tc-sticker--coral disabled:opacity-50">{busy ? 'Đang mời ra…' : 'Mời ra'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NewsList({ news, big = false }: { news: News[]; big?: boolean }) {
+  return (
+    <ul aria-live="polite" aria-label="Tin trận đấu" className={`space-y-2 ${news.length ? '' : 'sr-only'}`}>
+      {news.map((n) => (
+        <li key={n.id} data-news={n.tone} className={`border-l-4 font-bold ${n.tone === 'boss' ? 'border-rose-400 bg-rose-950 text-rose-100' : 'border-emerald-400 bg-emerald-950 text-emerald-100'} ${big ? 'px-5 py-3 text-2xl md:text-4xl' : 'px-3 py-2 text-sm'}`}>
+          {n.text}
+          {n.count > 1 && <span className="ml-2 font-black opacity-80">×{n.count}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Projector({ onClose, code, link, title, clock, view, joined, online, legs, finish, names, news }: { onClose: () => void; code: string | null; link: string | null; title: string; clock: string; view: MatchView; joined: number; online: number; legs: TeamLegs | null; finish: number; names: string[]; news: News[] }) {
+  const status = view.status;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
@@ -470,21 +598,33 @@ function Projector({ onClose, code, link, title, clock, status, joined, online, 
           </div>
           <button type="button" onClick={onClose} className="shrink-0 min-h-11 rounded-lg border border-slate-500 px-4 text-sm font-bold hover:bg-white/10">Thoát chiếu</button>
         </div>
-        <div className="grid flex-1 gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
-          <JoinCard code={code} link={link} size={260} />
-          <div className="space-y-5 min-w-0">
-            <p className="text-3xl md:text-5xl font-black">{joined} em đã vào <span className="text-emerald-300 text-xl md:text-3xl">· {online} online</span></p>
-            {legs ? (
-              <TeamRiver legs={legs} finish={finish} big />
-            ) : (
-              <ul aria-label="Các em đã vào" className="flex flex-wrap gap-2">
-                {names.map((n, i) => (
-                  <li key={`${n}-${i}`} className="rounded-lg bg-white/10 px-3 py-1.5 text-lg md:text-2xl font-bold">{n}</li>
-                ))}
-              </ul>
-            )}
+        <NewsList news={news} big />
+        {status === 'ended' ? (
+          // The final result: the team means and the leader, the class's progress. No names.
+          <div className="flex-1 space-y-6">
+            {legs && <TeamRiver legs={legs} finish={finish} big />}
+            <ClassStandingsPanel view={view} ended big />
           </div>
-        </div>
+        ) : (
+          <div className="grid flex-1 gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
+            <JoinCard code={code} link={link} size={status === 'lobby' ? 260 : 180} />
+            <div className="space-y-5 min-w-0">
+              <p className="text-3xl md:text-5xl font-black">{joined} em đã vào <span className="text-emerald-300 text-xl md:text-3xl">· {online} online</span></p>
+              {legs && <TeamRiver legs={legs} finish={finish} big />}
+              {status === 'lobby' ? (
+                !legs && (
+                  <ul aria-label="Các em đã vào" className="flex flex-wrap gap-2">
+                    {names.map((n, i) => (
+                      <li key={`${n}-${i}`} className="rounded-lg bg-white/10 px-3 py-1.5 text-lg md:text-2xl font-bold">{n}</li>
+                    ))}
+                  </ul>
+                )
+              ) : (
+                <ClassStandingsPanel view={view} ended={false} big />
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

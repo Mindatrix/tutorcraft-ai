@@ -19,6 +19,7 @@ import {
   nextPointWait,
   questionCountdown,
   nameProblem,
+  KICKED_MESSAGE,
   type MatchView,
   raceSeed,
   rollGacha,
@@ -55,6 +56,7 @@ import { useMatchLive } from '../client/useMatchLive';
 import { INSECURE_CLASS_MESSAGE, secureChannelReady } from '../client/matchChannel';
 import { joinClass, switchStudent, useClassOpen } from '../client/classJoin';
 import ClassLobby, { ClassStatusBar } from './classroom/ClassLobby';
+import ClassStandingsPanel from './classroom/ClassStandingsPanel';
 import { useCastFlow } from '../client/useCastFlow';
 import { readTier } from './modes/gfxTier';
 import SubtitleBar from './modes/SubtitleBar';
@@ -216,6 +218,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const classOpen = !!classInfo?.open && classInfo.status !== 'ended';
   const [classNote, setClassNote] = useState<string | null>(null);
   const [joined, setJoined] = useState<{ view: MatchView | null; meId: string | null } | null>(null);
+  // The tutor asked this student to leave the class match (owner, 06/12/2026).
+  const [kickedOut, setKickedOut] = useState(false);
   const [switching, setSwitching] = useState(false);
   const nameHint = classOpen ? nameProblem(nickname) : null;
   // http://<LAN address> has no WebCrypto: the class channel cannot run, say so (owner, 05/12/2026).
@@ -335,6 +339,17 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     [tokenKey],
   );
 
+  /**
+   * The tutor asked this student to leave: stop this game for good (the server refuses its answers
+   * and a rejoin) and forget the session here; the panel says so and goes back to the code entry.
+   */
+  const kickOut = useCallback(() => {
+    remove(tokenKey);
+    setRetry(null);
+    setHalted(KICKED_MESSAGE);
+    setKickedOut(true);
+  }, [tokenKey]);
+
   // Cast flow: the next view waits for the student's tap (reveal → card → scene).
   const clearReveal = useCallback(() => setFeedback(null), []);
   const { casting, castError, castLine, holdForTap, continueAfterReveal } = useCastFlow({ token, view, halted, clearReveal, applyView, finish, haltSession });
@@ -429,6 +444,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           if (cur) applyView(cur.view);
         } else if (e instanceof ApiError && (e.status === 401 || e.status === 404)) {
           haltSession(e.message);
+        } else if (e instanceof ApiError && e.status === 403) {
+          kickOut();
         } else {
           // Any other refusal (429, 5xx…): never loop — the student re-sends with "Thử lại".
           setRetry({ questionId: qid, payload, network: false, attempts: 1 });
@@ -438,7 +455,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         setPending(false);
       }
     },
-    [token, view, pending, feedback, halted, applyView, afterLockIn, haltSession],
+    [token, view, pending, feedback, halted, applyView, afterLockIn, haltSession, kickOut],
   );
 
   /** Matching: each pair is checked by the server; only the last one locks the question in. */
@@ -458,12 +475,13 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           const cur = await sessionApi.current(token).catch(() => null);
           if (cur) setView(cur.view);
         } else if (e instanceof ApiError && (e.status === 401 || e.status === 404)) haltSession(e.message);
+        else if (e instanceof ApiError && e.status === 403) kickOut();
         else setNetError((e as Error).message);
       } finally {
         setPending(false);
       }
     },
-    [token, view, pending, feedback, halted, afterLockIn, haltSession],
+    [token, view, pending, feedback, halted, afterLockIn, haltSession, kickOut],
   );
 
   const submitRef = useRef(submit);
@@ -523,6 +541,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           setJoined({ view: j.view, meId: j.meId });
           // Now linked to the match: the server serves the class schedule (no question before the start).
           first = (await sessionApi.current(res.token)).view;
+        } else if (j.status === 403) {
+          // Asked to leave this match before: no way back in (the unused session just expires).
+          setKickedOut(true);
+          return;
         } else if (j.status === 404 || j.status === 409) {
           // Closed, ended or full meanwhile: play on alone, and say so.
           setClassNote(`${j.message} Em đang chơi luyện tập${isRace ? ' với bot' : ''}, điểm không tính vào trận lớp.`);
@@ -570,6 +592,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       }
     } catch (e) {
       if (e instanceof ApiError && (e.status === 401 || e.status === 404)) haltSession(e.message);
+      else if (e instanceof ApiError && e.status === 403) kickOut();
       else setNetError((e as Error).message);
     } finally {
       setPending(false);
@@ -614,12 +637,19 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const classSession = view?.slot !== undefined;
   // A class game (step 2): the class room — waiting room, start, pause, end; in Đua thuyền its
   // scores (at most every ~2 s) also move the team boats.
-  const classLive = useMatchLive(token, classSession);
+  const classLive = useMatchLive(token, classSession && !kickedOut);
   const roomView = classLive?.snap?.view ?? joined?.view ?? null;
   const roomStatus = roomView?.status ?? null;
   const roomMeId = classLive?.snap?.me?.id ?? joined?.meId ?? null;
   const roomOffline = classLive?.snap?.link === 'offline';
   const liveNow = classLive?.now;
+  // Asked to leave while playing: the roster says so (live, or at the next poll).
+  const meKicked = !!roomMeId && !!roomView?.roster.some((p) => p.id === roomMeId && p.kicked);
+  useEffect(() => {
+    if (!meKicked || kickedOut) return;
+    const t = setTimeout(kickOut, 0);
+    return () => clearTimeout(t);
+  }, [meKicked, kickedOut, kickOut]);
   useEffect(() => {
     serverNow.current = liveNow ?? (() => Date.now());
   });
@@ -631,10 +661,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   }, [token, roomKey, phase, classSession, applyView]);
   // The tutor ended the match (or its time ran out): this student's game ends with it.
   useEffect(() => {
-    if (!token || phase !== 'playing' || !classSession || !(roomStatus === 'ended' || view?.state.phase === 'result')) return;
+    if (!token || phase !== 'playing' || !classSession || kickedOut || !(roomStatus === 'ended' || view?.state.phase === 'result')) return;
     const t = setTimeout(() => void finish(token), 0);
     return () => clearTimeout(t);
-  }, [token, phase, classSession, roomStatus, view?.state.phase, finish]);
+  }, [token, phase, classSession, kickedOut, roomStatus, view?.state.phase, finish]);
   // Between two points of the class schedule the server serves no question: ask again when the next
   // point opens (and every few seconds while the match is paused or waits for the start).
   // On the server's clock (classTiming.nextPointWait): no fixed 1.5 s wait, so the 2nd and 3rd chốt
@@ -717,6 +747,16 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         </>
       )}
       {phase !== 'lobby' && <Watermark tutorName={battle.tutorName} classCode={battle.classCode} studentId={sid.slice(0, 8)} dark={gamified} />}
+      {kickedOut && (
+        <div className="fixed inset-0 z-[95] grid place-items-center bg-slate-950/90 px-4">
+          <section role="alertdialog" aria-modal="true" aria-labelledby="kicked-title" aria-describedby="kicked-text" className="w-full max-w-sm border-l-4 border-rose-400 bg-slate-900 p-5 text-white shadow-[6px_6px_0_rgb(0_0_0/.45)] space-y-3">
+            <h2 id="kicked-title" className="font-display text-xl font-extrabold">🚪 Em đã ra khỏi phòng</h2>
+            <p id="kicked-text" className="text-sm text-slate-200">{KICKED_MESSAGE}</p>
+            <p className="text-xs text-slate-400">Phần em đã chơi vẫn được giữ.</p>
+            <button autoFocus onClick={() => router.push('/student/play?out=1')} className="tc-sticker w-full !bg-amber-300">Về màn nhập mã</button>
+          </section>
+        </div>
+      )}
       {/* Class match: the waiting room until the tutor starts, then a banner while paused / offline */}
       {phase === 'playing' && classSession && roomStatus === 'lobby' && (
         <ClassLobby
@@ -987,7 +1027,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               onClick={() => setBeatsShown(false)}
             >
               {beats.slice(0, 2).map((b, i) => (
-                <div key={`${b.text}-${i}`} className={`text-sm rounded-xl px-3 py-2 border shadow-lg shadow-black/50 ${b.kind === 'quest' ? 'border-emerald-500/50 bg-emerald-950 text-emerald-200' : b.kind === 'phase' ? 'border-fuchsia-500/50 bg-fuchsia-950 text-fuchsia-100' : 'border-orange-500/50 bg-orange-950 text-orange-100'} ${i ? 'text-sm/5 saturate-50' : ''}`}>
+                <div key={`${b.text}-${i}`} className={`text-sm rounded-xl px-3 py-2 border shadow-lg shadow-black/50 ${b.kind === 'quest' || b.kind === 'revive' ? 'border-emerald-500/50 bg-emerald-950 text-emerald-200' : b.kind === 'respawn' ? 'border-rose-500/60 bg-rose-950 text-rose-100 font-bold' : b.kind === 'phase' ? 'border-fuchsia-500/50 bg-fuchsia-950 text-fuchsia-100' : 'border-orange-500/50 bg-orange-950 text-orange-100'} ${i ? 'text-sm/5 saturate-50' : ''}`}>
                   {terms ? relabelBeat(b, terms, termCtx) : b.text}
                 </div>
               ))}
@@ -1123,7 +1163,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               {pending && !feedback && <p className={`text-xs ${muted2} flex items-center gap-1`}><Loader2 className="w-3 h-3 animate-spin" /> Đang chấm…</p>}
             </div>
 
-            {halted && (
+            {halted && !kickedOut && (
               <div role="alert" className="p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-400 text-sm flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> {halted} Trận này không thể chơi tiếp.</span>
                 <button onClick={() => window.location.reload()} className="px-3 py-1 rounded-lg bg-rose-500 text-white font-bold shrink-0">Vào lại</button>
@@ -1246,7 +1286,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
             {stepGame && <ReviewLaterList items={reviewList(reviewMarks, reviewLog)} />}
 
-            {isRace && board?.teams && board.teams.teams[0].members.length > 0 && board.teams.teams[1].members.length > 0 && (
+            {classSession && roomView && <ClassStandingsPanel view={roomView} meId={roomMeId} ended={roomStatus === 'ended'} />}
+
+            {/* A class match shows its own results above: no list of names with scores there. */}
+            {!classSession && isRace && board?.teams && board.teams.teams[0].members.length > 0 && board.teams.teams[1].members.length > 0 && (
               <div className="border-l-4 border-sky-400 bg-white/5 p-3 text-left space-y-2">
                 <div className="font-bold text-sm text-center">
                   {board.teams.winner === 'draw' ? '🤝 Hai đội hoà nhau' : `🏆 ${board.teams.teams.find((t) => t.team === board.teams!.winner)?.name} dẫn đầu`}
@@ -1268,7 +1311,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                 </p>
               </div>
             )}
-            {board && board.leaderboard.length > 0 && (
+            {!classSession && board && board.leaderboard.length > 0 && (
               <div className="text-left max-w-sm mx-auto">
                 <div className="font-bold text-sm mb-2 flex items-center gap-1"><Trophy className="w-4 h-4 text-amber-400" /> Leaderboard</div>
                 <ol className="space-y-1">

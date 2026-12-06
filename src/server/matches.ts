@@ -61,13 +61,21 @@ export function answerGuard(token: string): ActGuard | undefined {
 }
 
 /** After a graded answer: feed the class match (scores, stage, class rescue) without delaying the reply. */
-export function matchAnswerTask(res: { matchId?: string | null; sessionId?: string; scored?: { correct: boolean; stars: number } | null; streak?: { wrongAt: number[] } | null }) {
+export function matchAnswerTask(res: {
+  matchId?: string | null;
+  sessionId?: string;
+  scored?: { correct: boolean; stars: number } | null;
+  streak?: { wrongAt: number[] } | null;
+  afterAnswer?: { event?: { beats?: { kind: string }[] } | null } | null;
+}) {
   if (!res.matchId || !res.sessionId || !res.scored) return null;
   const { sessionId, scored } = res;
   const wrongAt = res.streak?.wrongAt ?? [];
+  // Class Boss (06/12/2026): a new boss / a student healed, for the projector.
+  const boss = (res.afterAnswer?.event?.beats ?? []).map((b) => b.kind).filter((k): k is 'respawn' | 'revive' => k === 'respawn' || k === 'revive');
   return () =>
     matches()
-      .onAnswer(sessionId, { ...scored, wrongAt })
+      .onAnswer(sessionId, { ...scored, wrongAt, ...(boss.length ? { boss } : {}) })
       .then(
         () => undefined,
         (e: unknown) => console.error('match onAnswer failed:', (e as Error).message),
