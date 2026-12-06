@@ -38,3 +38,26 @@ export const STATUS_TEXT = { lobby: 'Phòng chờ', running: 'Đang chơi', paus
 export function bossNewsText(kind: BossNews['events'][number], name?: string): string {
   return kind === 'respawn' ? `👹 Boss mới xuất hiện!${name ? ` (${name} vừa hạ Boss)` : ''}` : '💚 Một bạn hết máu, đã hồi lại — combo về 0';
 }
+
+const REPEAT_FORM = 'câu đã hỏi sẽ quay lại ở dạng khác (đổi thứ tự đáp án, hoặc chỉ còn 2 lựa chọn)';
+
+/**
+ * A 30-minute match on a battle under 60 questions (owner, 06/12/2026, round 1b): warn the tutor
+ * when opening it and when "Thêm giờ" is pressed; never blocked. null from 60 questions on.
+ */
+export function thirtyMinuteNote(battleQuestions: number, when: 'open' | 'extend'): string | null {
+  const n = battleQuestions;
+  if (n >= 60) return null;
+  const want = questionsFor(30, n);
+  const ext = questionsFor(30, n, true);
+  const full = questionsFor(30, 60);
+  if (when === 'extend') {
+    return ext.low > n
+      ? `Đã thêm giờ: mỗi em ${countText(ext)} câu, đấu trường chỉ có ${n} câu (dưới 60), nên ${REPEAT_FORM}.`
+      : `Đã thêm giờ: mỗi em ${countText(ext)} câu, đấu trường có ${n} câu (dưới 60), vừa đủ câu mới.`;
+  }
+  const head = `Đấu trường có ${n} câu, dưới 60 câu: trận 30 phút hỏi mỗi em ${countText(want)} câu`;
+  if (want.low > n) return `${head}, nên ${REPEAT_FORM}. Bấm “Thêm giờ” (${countText(ext)} câu) thì lặp nhiều hơn.`;
+  if (ext.low > n) return `${head} (đủ 60 câu thì ${countText(full)}). Nếu bấm “Thêm giờ”, mỗi em ${countText(ext)} câu: ${REPEAT_FORM}.`;
+  return `${head} (đủ 60 câu thì ${countText(full)}). Nếu bấm “Thêm giờ”, mỗi em ${countText(ext)} câu, vừa đủ câu mới.`;
+}

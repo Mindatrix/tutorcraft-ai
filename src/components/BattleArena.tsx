@@ -20,6 +20,9 @@ import {
   questionCountdown,
   nameProblem,
   KICKED_MESSAGE,
+  classStandings,
+  classTeamOutcome,
+  meanText,
   type MatchView,
   raceSeed,
   rollGacha,
@@ -56,7 +59,7 @@ import { useMatchLive } from '../client/useMatchLive';
 import { INSECURE_CLASS_MESSAGE, secureChannelReady } from '../client/matchChannel';
 import { joinClass, switchStudent, useClassOpen } from '../client/classJoin';
 import ClassLobby, { ClassStatusBar } from './classroom/ClassLobby';
-import ClassStandingsPanel from './classroom/ClassStandingsPanel';
+import ClassStandingsPanel, { standingRowsOf } from './classroom/ClassStandingsPanel';
 import { useCastFlow } from '../client/useCastFlow';
 import { readTier } from './modes/gfxTier';
 import SubtitleBar from './modes/SubtitleBar';
@@ -729,6 +732,14 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const fullScreen = fishFull || kayakFull;
   const myTeam: TeamId | null = view?.team === 'A' || view?.team === 'B' ? view.team : null;
   const roomTeams = classSession && roomView ? teamLegs({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
+  // Đua thuyền in a class match (round 1b): the result screen tells the team's result, no bot.
+  const classRace = isRace && classSession && roomView ? (() => {
+    const standings = classStandings(standingRowsOf(roomView));
+    const ended = roomStatus === 'ended';
+    const verdict = roomView.result?.kind === 'class' ? roomView.result.winner : null;
+    const winner = ended && (verdict === 'A' || verdict === 'B' || verdict === 'draw') ? verdict : standings.leader;
+    return { ...classTeamOutcome(myTeam, standings.teams ? winner : null, ended), team: standings.teams?.find((t) => t.team === myTeam) ?? null };
+  })() : null;
   // "Bot Dễ": the level's name only (the CEFR band is on the lobby), short enough for a boat's tag.
   const botName = `Bot ${levelLabel(config.level).split(' · ')[0]}`;
   // The waiting screen of Đua thuyền / Câu cá (owner, 05/12/2026): the game's own name, scene and
@@ -1246,11 +1257,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             )}
             {score && (
               <>
-                <div className="text-5xl">{isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
+                <div className="text-5xl">{classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
                 <h1 className="text-2xl md:text-3xl font-black">
-                  {isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
+                  {classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
                 </h1>
-                {terms && score.bossDefeated && <p className="text-sm font-semibold text-emerald-300">{terms.result.winNote}</p>}
+                {classRace?.mine && <p data-my-team className="text-sm font-bold text-sky-300">{classRace.mine}</p>}
+                {terms && score.bossDefeated && !classRace && <p className="text-sm font-semibold text-emerald-300">{terms.result.winNote}</p>}
                 <p className={`text-sm ${muted2}`}>
                   Đúng {score.correct} / {battle.totalQuestions} câu · chính xác {Math.round(score.accuracy * 100)}%
                   {gamified ? ` · combo cao nhất x${score.maxCombo}` : ''}
@@ -1260,7 +1272,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                     <Ring label="Gems" value={`+${score.gems}`} color="#fbbf24" />
                     <Ring label="EXP" value={`+${score.exp}`} color="#60a5fa" />
                     <div className="w-full">
-                      {isRace && final?.race
+                      {classRace
+                        ? classRace.team && <Stat label={`${classRace.team.name} · câu đúng trung bình mỗi bạn`} value={meanText(classRace.team.meanCorrect)} className="text-sky-400" />
+                        : isRace && final?.race
                         ? <Stat label="Bạn – Bot (chặng đúng)" value={`${final.race.playerDistance} – ${final.race.botDistance}`} className="text-sky-400" />
                         : <Stat label={terms ? `${capFirst(terms.heroHp)} còn lại` : 'HP còn lại'} value={`${final?.hpRemaining ?? 0} / ${scaling.playerHp}`} className="text-emerald-400" />}
                     </div>

@@ -11,7 +11,7 @@ import { forwardOnly, legText, sameLegs, teamLegs, type TeamLegs } from '../game
 import TutorGate from '../auth/TutorGate';
 import TutorShell from './TutorShell';
 import TeamRiver from './TeamRiver';
-import { STATUS_TEXT, bossNewsText, clockLine, countText, mmss, questionsFor } from './matchPlan';
+import { STATUS_TEXT, bossNewsText, clockLine, countText, mmss, questionsFor, thirtyMinuteNote } from './matchPlan';
 
 // The tutor's class match screen (owner, 04/12/2026, step 1): open a match of 10 / 20 / 30 minutes
 // (default 10), show the code and QR, who has joined (online by the server's "last seen"), start,
@@ -280,6 +280,8 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
   const players = data?.players ?? [];
   const present = players.filter((p) => !p.left);
   const online = present.filter((p) => p.online).length;
+  // "Thêm giờ" on a 30-minute match under 60 questions: say what that means (never blocked).
+  const extendNote = live && live.view.time.extended && matchMinutesOf(live.view.time) === 30 ? thirtyMinuteNote(battle.totalQuestions, 'extend') : null;
   const finishFor = (v: MatchView) => {
     if (data?.questionTotal) return data.questionTotal;
     const m = matchMinutesOf(v.time);
@@ -328,6 +330,9 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
                 </button>
                 <button type="button" onClick={() => setConfirmEnd(true)} disabled={!!busy} className="tc-sticker tc-sticker--coral !px-3 disabled:opacity-50">Kết thúc trận</button>
               </div>
+              {extendNote && (
+                <p role="status" data-extend-note className="text-sm text-amber-200 border-l-2 border-amber-300 pl-3">{extendNote}</p>
+              )}
               <button type="button" onClick={() => setProjector(true)} className="w-full min-h-11 rounded-lg border border-slate-600 text-sm font-bold text-slate-200 hover:bg-white/10">Chiếu lên lớp (toàn màn hình)</button>
             </section>
           </div>
@@ -361,7 +366,9 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
 
 function OpenPanel({ battle, gameName, minutes, setMinutes, busy, onOpen, ended, endedPlayers, onProject }: { battle: BattleInfo; gameName: string; minutes: MatchMinutes; setMinutes: (m: MatchMinutes) => void; busy: boolean; onOpen: () => void; ended: MatchView | null; endedPlayers: TutorPlayer[]; onProject: () => void }) {
   const want = questionsFor(minutes, battle.totalQuestions);
-  const short = battle.totalQuestions < want.low;
+  // 30 minutes under 60 questions: its own warning (round 1b); other lengths: when material runs short.
+  const thirty = minutes === 30 ? thirtyMinuteNote(battle.totalQuestions, 'open') : null;
+  const short = minutes !== 30 && battle.totalQuestions < want.low;
   return (
     <div className="space-y-5">
       {ended && <EndedSummary view={ended} players={endedPlayers} onProject={onProject} />}
@@ -395,6 +402,9 @@ function OpenPanel({ battle, gameName, minutes, setMinutes, busy, onOpen, ended,
           <p data-repeat-note className="text-sm text-amber-200 border-l-2 border-amber-300 pl-3">
             Trận {minutes} phút hỏi mỗi em {countText(want)} câu, đấu trường chỉ có {battle.totalQuestions} câu: câu đã hỏi sẽ quay lại ở dạng khác (đổi thứ tự đáp án, hoặc chỉ còn 2 lựa chọn).
           </p>
+        )}
+        {thirty && (
+          <p data-repeat-note data-thirty-note className="text-sm text-amber-200 border-l-2 border-amber-300 pl-3">{thirty}</p>
         )}
         {paceTier(battle.totalQuestions) === 'large' && minutes === 30 && (
           <p className="text-sm text-slate-400">Đấu trường từ 60 câu: trận 30 phút có 8–9 câu mỗi chặng.</p>

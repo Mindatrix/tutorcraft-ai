@@ -241,3 +241,17 @@ export function classPlace(rows: StandingRow[], id: string): { place: number; of
 export function meanText(n: number): string {
   return (Math.round(n * 10) / 10).toFixed(1).replace('.', ',').replace(/,0$/, '');
 }
+
+/**
+ * Đua thuyền in a class match (owner, 06/12/2026, round 1b): the student's result screen says how
+ * their team did, never "Bạn – Bot" (there is no bot in a class match). `winner` is the server's
+ * verdict once the match is over (else the team ahead now); no team (a class of one): just done.
+ */
+export function classTeamOutcome(myTeam: TeamId | null, winner: TeamId | 'draw' | null, ended = true): { icon: string; title: string; mine: string | null } {
+  const mine = myTeam ? `Đội của em: ${TEAM_NAMES[myTeam]}` : null;
+  if (!myTeam || !winner) return { icon: '🛶', title: 'Hoàn thành trận lớp!', mine };
+  if (winner === 'draw') return { icon: '🤝', title: ended ? 'Hai đội hoà nhau!' : 'Hai đội đang ngang nhau', mine };
+  const name = TEAM_NAMES[winner];
+  if (winner === myTeam) return { icon: '🏆', title: ended ? `${name} thắng!` : `${name} đang dẫn đầu!`, mine: `${mine} · cả đội giỏi lắm!` };
+  return { icon: '🌊', title: ended ? `${name} thắng` : `${name} đang dẫn đầu`, mine: `${mine} · lần sau cố lên nhé!` };
+}
