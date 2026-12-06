@@ -11,6 +11,12 @@ import { minPlausibleMs, type AnswerTiming } from './anticheat';
 
 /** The client shows answer feedback this long before the next question appears. */
 export const FEEDBACK_MS = 1400;
+/**
+ * Đấu Boss (owner, 06/12/2026): the student may tap past the feedback. The tap reaches the server
+ * (a `next` entry) and the next question's clock starts then, but never earlier than this after the
+ * last answer, and never later than FEEDBACK_MS (not tapping = exactly as before).
+ */
+export const TAP_MIN_MS = 300;
 /** Network allowance before a late answer counts as a timeout. */
 export const TIMEOUT_GRACE_MS = 2500;
 
@@ -42,7 +48,13 @@ export type SessionLogEntry =
    * here (never earlier than the usual FEEDBACK_MS after the last answer). Only the first one per
    * question counts: a repeated cast (lost reply, double tap, reload) keeps the first time.
    */
-  | { t: 'ready'; qid: number; at: number };
+  | { t: 'ready'; qid: number; at: number }
+  /**
+   * Đấu Boss (06/12/2026): the student tapped past the feedback, so question `qid` was shown now.
+   * Its clock starts here, clamped to [last answer + TAP_MIN_MS, last answer + FEEDBACK_MS]. Only
+   * the first one per question counts. Never in cast-flow or class sessions.
+   */
+  | { t: 'next'; qid: number; at: number };
 
 export interface Rebuilt {
   state: BattleState;
@@ -55,6 +67,9 @@ export interface Rebuilt {
   castFlow?: boolean;
   /** Cast flow: the current question has been served (cast). Always true outside the cast flow. */
   served?: boolean;
+  /** Đấu Boss tap: server time of the last answer, and whether the current question was tapped to. */
+  lastAnswerAt?: number | null;
+  tapped?: boolean;
 }
 
 export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLogEntry[]): Rebuilt {
@@ -66,6 +81,8 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
   let freezeAt: number | null = null;
   let castFlow = false;
   let servedQid: number | null = null;
+  let lastAnswerAt: number | null = null;
+  let tappedQid: number | null = null;
 
   for (const e of log) {
     if (s.phase !== 'playing') break;
@@ -80,6 +97,14 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
         servedQid = q.id;
         issuedAt = Math.max(issuedAt, e.at);
         if (freezeAt !== null) freezeAt = Math.max(freezeAt, issuedAt);
+      }
+      continue;
+    }
+    if (e.t === 'next') {
+      // First tap for the current question, after an answer, outside the cast flow; else nothing.
+      if (!castFlow && lastAnswerAt !== null && e.qid === q.id && tappedQid !== q.id) {
+        tappedQid = q.id;
+        issuedAt = Math.min(issuedAt, Math.max(e.at, lastAnswerAt + TAP_MIN_MS));
       }
       continue;
     }
@@ -120,10 +145,20 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
     timings.push({ questionId: q.id, elapsedMs: elapsed - frozenMs, minPlausibleMs: minPlausibleMs(q, typed), timedOut, typedWords: typed });
     s = reduce(s, { type: 'NEXT' });
     issuedAt = e.at + FEEDBACK_MS;
+    lastAnswerAt = e.at;
     freezeAt = null;
   }
   const current = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
-  return { state: s, afterLastAnswer, timings, issuedAt, castFlow, served: !castFlow || (!!current && servedQid === current.id) };
+  return {
+    state: s,
+    afterLastAnswer,
+    timings,
+    issuedAt,
+    castFlow,
+    served: !castFlow || (!!current && servedQid === current.id),
+    lastAnswerAt,
+    tapped: !!current && tappedQid === current.id,
+  };
 }
 
 export type AppendResult = { ok: true; rebuilt: Rebuilt; afterAnswer: BattleState | null } | { ok: false; status: number; reason: string };
@@ -135,6 +170,11 @@ export function appendEntry(ctx: BattleCtx, startedAt: number, log: SessionLogEn
   const current = ctx.questions[before.state.idx];
 
   if (entry.t === 'flow') return { ok: false, status: 400, reason: 'Thao tác không hợp lệ.' };
+  if (entry.t === 'next') {
+    if (before.castFlow) return { ok: false, status: 400, reason: 'Trận này dùng bước quăng câu.' };
+    if (entry.qid !== current.id || before.lastAnswerAt == null) return { ok: false, status: 409, reason: 'Không phải câu kế tiếp.' };
+    return { ok: true, rebuilt: rebuildSession(ctx, startedAt, [...log, entry]), afterAnswer: null };
+  }
   if (entry.t === 'ready') {
     if (!before.castFlow) return { ok: false, status: 400, reason: 'Trận này không dùng bước quăng câu.' };
     if (entry.qid !== current.id || before.served) return { ok: false, status: 409, reason: 'Câu này đã được quăng.' };

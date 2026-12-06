@@ -1,20 +1,21 @@
-import { normalizeBattleCode } from '../../../src/engine';
+import { isDemoBattleId, normalizeBattleCode } from '../../../src/engine';
 import { loadBattleByCode } from '../../../src/server/battles';
-import { clientKey, rateLimit, rateLimitShared } from '../../../src/server/rateLimit';
+import { clientKey, rateLimit, rateLimitFor } from '../../../src/server/rateLimit';
 import { SESSION_HEADER, sessionErrorResponse, sessions } from '../../../src/server/sessions';
 
 /** Start a battle session. Returns an AES-256-GCM sealed token and the first question (no answer). */
 export async function POST(req: Request) {
-  // 150/min per IP: a whole class joins from one school Wi-Fi at once.
-  const limit = await rateLimitShared(`session-start:${clientKey(req)}`, 150, 60_000);
-  if (!limit.ok) return Response.json({ error: `Quá nhiều yêu cầu. Thử lại sau ${limit.retryAfterSec}s.` }, { status: 429, headers: { 'Retry-After': String(limit.retryAfterSec) } });
-
   let body: Record<string, unknown>;
   try {
     body = await req.json();
   } catch {
     return Response.json({ error: 'Body không phải JSON hợp lệ.' }, { status: 400 });
   }
+  // 150/min per IP: a whole class joins from one school Wi-Fi at once. A demo battle is counted in
+  // memory (no Supabase call); everything else in Supabase as before.
+  const demo = typeof body.battleId === 'string' && isDemoBattleId(body.battleId);
+  const limit = await rateLimitFor(demo, `session-start${demo ? '-demo' : ''}:${clientKey(req)}`, 150, 60_000);
+  if (!limit.ok) return Response.json({ error: `Quá nhiều yêu cầu. Thử lại sau ${limit.retryAfterSec}s.` }, { status: 429, headers: { 'Retry-After': String(limit.retryAfterSec) } });
   try {
     let battleId = typeof body.battleId === 'string' ? body.battleId.slice(0, 64) : '';
     const code = normalizeBattleCode(body.code);

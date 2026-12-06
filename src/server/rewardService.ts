@@ -59,12 +59,15 @@ export function createRewardService(deps: { coins: CoinStore; now?: () => number
   const { coins } = deps;
   const now = deps.now ?? Date.now;
   const answerRef = (sessionId: string, qid: number) => `${sessionId}:${qid}`;
+  /** Whether the golden challenge was taken for this question (its answer pays ×2). */
+  const isGolden = (studentKey: string, sessionId: string, qid: number) => coins.has(studentKey, 'golden_accept', answerRef(sessionId, qid));
 
   return {
     /** After the server graded an answer. Wrong answers give 0 and never take coins away. */
-    async answer(a: { studentKey: string; sessionId: string; matchId: string | null; qid: number; correct: boolean; timeMs: number; rightInRow: number }): Promise<AnswerReward> {
+    async answer(a: { studentKey: string; sessionId: string; matchId: string | null; qid: number; correct: boolean; timeMs: number; rightInRow: number; golden?: boolean }): Promise<AnswerReward> {
       if (!a.correct) return { ...answerCoins({ ...a, golden: false }), awarded: 0, balance: null };
-      const golden = await coins.has(a.studentKey, 'golden_accept', answerRef(a.sessionId, a.qid));
+      // `golden` may come read already (isGolden, in parallel with the answer's write).
+      const golden = typeof a.golden === 'boolean' ? a.golden : await isGolden(a.studentKey, a.sessionId, a.qid);
       const c = answerCoins({ correct: a.correct, timeMs: a.timeMs, rightInRow: a.rightInRow, golden });
       if (c.total <= 0) return { ...c, awarded: 0, balance: null };
       const r = await coins.apply(
@@ -98,6 +101,8 @@ export function createRewardService(deps: { coins: CoinStore; now?: () => number
       if (!r.ok && r.code !== 'duplicate') throw new RewardError(429, 'Thử lại sau.');
       return { tier, hint, line, cost: r.ok ? cost : 0, balance: r.balance, free };
     },
+
+    isGolden,
 
     /** C4.9: the student took the golden challenge for this question (a marker: the answer pays ×2). */
     async acceptGolden(a: { studentKey: string; sessionId: string; matchId: string | null; qid: number }): Promise<boolean> {

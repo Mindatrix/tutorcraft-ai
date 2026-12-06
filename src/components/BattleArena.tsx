@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Zap, Shield, Snowflake, Eye, Timer, Volume2, VolumeX, Music, RotateCcw, Trophy, Gift, WifiOff, Lock, ScrollText, AlertTriangle, Loader2 } from 'lucide-react';
 import {
   FEEDBACK_MS,
+  TAP_MIN_MS,
   MAX_MP,
   SCENARIOS,
   SKILLS,
@@ -338,6 +339,16 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const clearReveal = useCallback(() => setFeedback(null), []);
   const { casting, castError, castLine, holdForTap, continueAfterReveal } = useCastFlow({ token, view, halted, clearReveal, applyView, finish, haltSession });
 
+  // Đấu Boss (owner, 06/12/2026): the student may tap past the feedback ("Câu tiếp"). The server
+  // records the tap (sessionApi.next) and starts the next question's clock then; not tapping keeps
+  // the usual feedback time. Anything sent to the server after a tap waits for the tap to be
+  // recorded (tapGate), or, if it was not, until the usual feedback time is over: an answer never
+  // reaches the server before its question opened there.
+  const bossTap = gamified && !world && !isRace;
+  const tapRef = useRef<{ timer: ReturnType<typeof setTimeout>; advance: () => void; qid: number; shownAt: number } | null>(null);
+  const tapGate = useRef<Promise<void> | null>(null);
+  const [tapShown, setTapShown] = useState(false);
+
   /** A response locked the question in: show the server's verdict, then move on. */
   const afterLockIn = useCallback(
     (res: ActResponse, q: PublicQuestion, tok: string) => {
@@ -354,14 +365,47 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       if (holdForTap(res, tok)) return;
       // Written answers get longer to read the AI's feedback before the next question.
       const hold = !res.afterAnswer ? 0 : q.type === 'mcq' ? FEEDBACK_MS : FEEDBACK_MS + 2600;
-      setTimeout(() => {
+      const advance = () => {
         setFeedback(null);
         applyView(res.view);
         if (res.view.state.phase === 'result') void finish(tok);
+      };
+      const next = res.view.question;
+      const canTap = bossTap && hold > 0 && !!next && res.view.state.phase === 'playing' && res.view.slot === undefined && !res.view.cast;
+      const timer = setTimeout(() => {
+        if (tapRef.current?.timer === timer) tapRef.current = null;
+        setTapShown(false);
+        advance();
       }, hold);
+      if (canTap && next) {
+        const entry = { timer, advance, qid: next.id, shownAt: performance.now() };
+        tapRef.current = entry;
+        // The button shows a moment after the verdict (the server's minimum, so a tap is never early).
+        setTimeout(() => {
+          if (tapRef.current === entry) setTapShown(true);
+        }, TAP_MIN_MS);
+      }
     },
-    [applyView, finish, stepGame, holdForTap],
+    [applyView, finish, stepGame, holdForTap, bossTap],
   );
+
+  /** Đấu Boss: "Câu tiếp" — show the next question now and tell the server when it opened. */
+  const tapNext = useCallback(() => {
+    const t = tapRef.current;
+    if (!t || !token) return;
+    tapRef.current = null;
+    clearTimeout(t.timer);
+    setTapShown(false);
+    t.advance();
+    // Not recorded (lost reply, refused): wait until the usual feedback time is over before sending.
+    const usual = t.shownAt + FEEDBACK_MS;
+    const waitUsual = () => new Promise<void>((r) => setTimeout(r, Math.max(0, usual - performance.now())));
+    const gate = sessionApi.next(token, t.qid).then((r) => (r.open ? undefined : waitUsual()), waitUsual);
+    tapGate.current = gate;
+    void gate.then(() => {
+      if (tapGate.current === gate) tapGate.current = null;
+    });
+  }, [token]);
 
   const submit = useCallback(
     async (payload: AnswerPayload, questionId?: number) => {
@@ -371,6 +415,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       setPending(true);
       setNetError(null);
       try {
+        if (tapGate.current) await tapGate.current;
         const res = await sessionApi.answer(token, qid, payload);
         setRetry(null);
         afterLockIn(res, q, token);
@@ -404,6 +449,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       setPending(true);
       setNetError(null);
       try {
+        if (tapGate.current) await tapGate.current;
         const res = await sessionApi.pair(token, q.id, left, right);
         if (res.afterAnswer) afterLockIn(res, q, token);
         else setView(res.view); // keep the timer running
@@ -515,6 +561,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     if (!token || pending || feedback || halted) return;
     setPending(true);
     try {
+      if (tapGate.current) await tapGate.current;
       const res = await sessionApi.cast(token, skill);
       setView(res.view);
       if (skill === 'freeze') {
@@ -1067,6 +1114,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                 onAdvance={setAdvance}
               />
               {feedback?.reveal?.explanation && <p className={`text-xs ${muted2}`}>💡 {feedback.reveal.explanation}</p>}
+              {feedback && tapShown && (
+                <button type="button" onClick={tapNext} data-tap-next className="w-full min-h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">
+                  Câu tiếp ▶
+                </button>
+              )}
               {!feedback && question.hint && <p className="text-xs text-amber-400">🐾 {question.hint}</p>}
               {pending && !feedback && <p className={`text-xs ${muted2} flex items-center gap-1`}><Loader2 className="w-3 h-3 animate-spin" /> Đang chấm…</p>}
             </div>

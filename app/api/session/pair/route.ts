@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { answerGuard, matchAnswerTask } from '../../../../src/server/matches';
-import { answerCoins } from '../../../../src/server/rewards';
+import { answerCoins, answerGolden } from '../../../../src/server/rewards';
 import { clientKey, rateLimit } from '../../../../src/server/rateLimit';
 import { SESSION_HEADER, sessionErrorResponse, sessions } from '../../../../src/server/sessions';
 
@@ -24,17 +24,18 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Body không phải JSON hợp lệ.' }, { status: 400 });
   }
   try {
-    const res = await sessions.act(token, { kind: 'pair', questionId: body.questionId, left: body.left, right: body.right }, answerGuard(token));
+    const res = await sessions.act(token, { kind: 'pair', questionId: body.questionId, left: body.left, right: body.right }, answerGuard(token), answerGolden);
     const task = matchAnswerTask(res);
     if (task) after(task);
     // C4.16 coins when the last pair completes the question (server grading and timing only).
     const coins = await answerCoins(res);
-    const { sessionId: _sid, battleId: _bid, matchId: _mid, studentKey: _key, streak: _streak, ...out } = res;
+    const { sessionId: _sid, battleId: _bid, matchId: _mid, studentKey: _key, streak: _streak, golden: _golden, ...out } = res;
     void _sid;
     void _bid;
     void _mid;
     void _key;
     void _streak;
+    void _golden;
     return Response.json({ ...out, coins }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return sessionErrorResponse(e);

@@ -156,6 +156,38 @@ export function peekSession(token: unknown): { sid: string; bid: string } | null
 /** Durable rate-limit check started by the route; awaited before anything is written. */
 export type ActGuard = Promise<{ ok: boolean; retryAfterSec: number }>;
 
+/**
+ * The coin step's read, started by the route before the answer is written (06/12/2026) so it runs
+ * in parallel with the write: whether this right answer carries the golden ×2 marker. Only asked
+ * for a right answer. undefined = unknown (the coin step reads it itself).
+ */
+export type AnswerPrefetch = (a: { battleId: string; sessionId: string; studentKey: string; qid: number }) => Promise<boolean | undefined>;
+
+/**
+ * What the class match counts (right or wrong, 1-3 stars by speed, 0 when wrong) and, for C4 coins
+ * and class rescue, this answer's server timing, the right streak and the server times of the
+ * trailing wrong answers (newest last, at most 3). Both null for a skill cast.
+ */
+function scoredFor(afterAnswer: BattleState | null, served: BattleCtx, entry: SessionLogEntry, ctx: BattleCtx, at: number, log: SessionLogEntry[]) {
+  let scored: { correct: boolean; stars: number } | null = null;
+  let streak: { qid: number; timeMs: number; rightInRow: number; wrongAt: number[] } | null = null;
+  const last = afterAnswer?.answers[afterAnswer.answers.length - 1];
+  const lastQ = last ? served.questions.find((x) => x.id === last.questionId) : undefined;
+  if (last && lastQ && entry.t !== 'cast' && afterAnswer) {
+    const correct = isAnswerCorrect(lastQ, last);
+    scored = { correct, stars: answerStars({ correct, score: last.score, timeMs: last.timeMs, limitMs: questionTimeLimit(lastQ, ctx.config.level) * 1000 }) };
+    const answeredAt = (qid: number) => [...log].reverse().find((x) => (x.t === 'answer' || x.t === 'pair') && x.qid === qid)?.at ?? at;
+    const wrongAt: number[] = [];
+    for (const a of [...afterAnswer.answers].reverse()) {
+      const q = served.questions.find((x) => x.id === a.questionId);
+      if (!q || isAnswerCorrect(q, a) || wrongAt.length >= 3) break;
+      wrongAt.unshift(answeredAt(a.questionId));
+    }
+    streak = { qid: lastQ.id, timeMs: last.timeMs, rightInRow: correct ? afterAnswer.combo : 0, wrongAt };
+  }
+  return { scored, streak };
+}
+
 /** Raw answer payload from the client, before validation. */
 export type RawAction =
   | { kind: 'answer'; questionId: unknown; chosenIdx?: unknown; response?: unknown }
@@ -258,17 +290,104 @@ export function createSessionService(deps: SessionDeps) {
     }
   }
 
-  async function resolve(token: unknown) {
+  /**
+   * Session + battle for a token. The session row and the battle load in parallel. `cached`: the
+   * store's own copy of the row from this process's last read or write may stand in for the read
+   * (06/12/2026, one Supabase round trip less per answer). Such a copy can only be behind, never
+   * ahead: the write it leads to is refused when the row moved on (version, match, team), and every
+   * caller then reads the row again (`fromCache` = redo with a fresh read on any refusal).
+   */
+  async function resolve(token: unknown, opts: { cached?: boolean } = {}) {
     const p = open<TokenPayload>(token);
     if (!p || typeof p.sid !== 'string' || typeof p.bid !== 'string') throw new SessionError(401, 'Phiên đấu không hợp lệ.');
     if (p.exp < now()) throw new SessionError(401, 'Phiên đấu đã hết hạn — hãy vào lại trận.');
     const store = deps.storeFor(p.bid);
-    const rec = await store.get(p.sid);
+    const hit = opts.cached ? (store.peek?.(p.sid) ?? null) : null;
+    const [rec, battle] = await Promise.all([hit ?? store.get(p.sid), deps.loadBattle(p.bid)]);
     if (!rec || rec.battleId !== p.bid) throw new SessionError(404, 'Không tìm thấy phiên đấu.');
-    const battle = await deps.loadBattle(rec.battleId);
     if (!battle) throw new SessionError(404, 'Đấu trường không còn tồn tại.');
     const sched = await scheduleFor(rec, battle);
-    return { store, rec, battle, ctx: contextFor(battle, rec.variant, rec.id), sched };
+    return { store, rec, battle, ctx: contextFor(battle, rec.variant, rec.id), sched, fromCache: !!hit };
+  }
+
+  /** One try of `act` on a session read (fresh or this process's copy). null = the write was refused. */
+  async function actOnce(
+    { store, rec, ctx, sched }: Awaited<ReturnType<typeof resolve>>,
+    raw: RawAction,
+    at: number,
+    graded: Map<number, { grade?: Grade; text?: string }>,
+    prefetch?: AnswerPrefetch,
+  ) {
+    if (rec.status !== 'active') throw new SessionError(409, 'Trận đấu đã kết thúc.');
+    if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+
+    let entry: SessionLogEntry;
+    let grade: Grade | undefined;
+    if (raw.kind === 'answer' || raw.kind === 'pair') {
+      const qid = Number(raw.questionId);
+      if (!Number.isInteger(qid)) throw new SessionError(400, 'Câu trả lời không hợp lệ.');
+      const before = replay(rec, ctx, sched, at);
+      const current = before.rebuilt.state;
+      if (before.slot && !before.slot.open) throw new SessionError(409, 'Chưa tới điểm hỏi — chờ câu tiếp theo nhé.');
+      const q = current.phase === 'playing' ? before.ctx.questions[current.idx] : undefined;
+      if (!q || q.id !== qid) throw new SessionError(409, 'Câu hỏi này đã được trả lời hoặc không phải câu hiện tại.');
+
+      if (raw.kind === 'pair') {
+        const left = Number(raw.left);
+        const right = fromDisplayId(rightPermutation(ctx, q), Number(raw.right));
+        if (!Number.isInteger(left) || right === null) throw new SessionError(400, 'Cặp nối không hợp lệ.');
+        entry = { t: 'pair', qid, l: left, r: right, at };
+      } else if (questionType(q) === 'mcq' || Number(raw.chosenIdx) === -1) {
+        const chosen = Number(raw.chosenIdx);
+        if (!Number.isInteger(chosen)) throw new SessionError(400, 'Câu trả lời không hợp lệ.');
+        entry = { t: 'answer', qid, chosen, at };
+      } else {
+        let g = graded.get(qid);
+        if (!g) {
+          g = await gradeAnswer(ctx, q, raw.response);
+          graded.set(qid, g);
+        }
+        grade = g.grade;
+        entry = { t: 'answer', qid, chosen: 0, at, grade, ...(g.text ? { response: g.text } : {}) };
+      }
+    } else {
+      if (!SKILL_IDS.includes(raw.skill as SkillId)) throw new SessionError(400, 'Kỹ năng không hợp lệ.');
+      entry = { t: 'cast', skill: raw.skill as SkillId, at: now() };
+    }
+
+    const res = sched ? appendClassEntry(ctx, sched, rec.startedAt, rec.log, entry, at) : appendEntry(ctx, rec.startedAt, rec.log, entry);
+    if (!res.ok) throw new SessionError(res.status, res.reason);
+    // Class sessions store the entry stamped with its schedule point (appendClassEntry).
+    const classRes = sched ? (res as Extract<ClassAppend, { ok: true }>) : null;
+    if (classRes) entry = classRes.entry;
+    const stored = classRes ? classRes.rebuilt : null;
+    const served = stored ? stored.ctx : ctx;
+    // The last answer ends the match: from now on the result must reach battle_results even if
+    // the student's browser never sends the final submit (picked up by retryPending).
+    const over = res.rebuilt.state.phase === 'result';
+    const updated: SessionRecord = { ...rec, log: [...rec.log, entry], ...(over ? { resultSaved: false } : {}) };
+    // The coin step's one read (golden marker) runs in parallel with the write (06/12/2026).
+    const pre = scoredFor(res.afterAnswer, served, entry, ctx, at, updated.log);
+    const golden =
+      prefetch && pre.scored?.correct && pre.streak
+        ? prefetch({ battleId: rec.battleId, sessionId: rec.id, studentKey: rec.studentKey, qid: pre.streak.qid }).catch(() => undefined)
+        : undefined;
+    if (!(await store.update(updated, rec.version))) return null; // the row moved on: caller decides
+
+    const reveal: AnswerReveal | null = res.afterAnswer ? revealFor(served, res.afterAnswer, grade) : null;
+    const { scored, streak } = pre;
+    return {
+      view: view(updated, served, res.rebuilt.state, stored?.slot ?? null, sched, sched ? undefined : (res.rebuilt as Rebuilt)),
+      afterAnswer: res.afterAnswer,
+      reveal,
+      scored,
+      streak,
+      sessionId: rec.id,
+      battleId: rec.battleId,
+      studentKey: rec.studentKey,
+      matchId: rec.matchId ?? null,
+      golden: await golden,
+    };
   }
 
   return {
@@ -315,20 +434,74 @@ export function createSessionService(deps: SessionDeps) {
     async ready(token: unknown, index: unknown) {
       const at = now();
       for (let attempt = 0; ; attempt++) {
-        const { store, rec, ctx, sched } = await resolve(token);
-        if (sched) throw new SessionError(400, 'Trận lớp không dùng bước quăng câu.');
-        const before = rebuildSession(ctx, rec.startedAt, rec.log);
-        if (!before.castFlow) throw new SessionError(400, 'Trận này không dùng bước quăng câu.');
-        const s = before.state;
-        const q = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
-        if (rec.status !== 'active' || !q || before.served || index !== s.idx) return view(rec, ctx, s, null, null, before);
-        if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
-        const entry: SessionLogEntry = { t: 'ready', qid: q.id, at };
-        const res = appendEntry(ctx, rec.startedAt, rec.log, entry);
-        if (!res.ok) throw new SessionError(res.status, res.reason);
+        // First try on this process's copy of the session (one write, no read); a copy that is
+        // behind is caught by the write or by any refusal, and then the row is read again.
+        const { store, rec, ctx, sched, fromCache } = await resolve(token, { cached: attempt === 0 });
+        let entry: SessionLogEntry;
+        let rebuilt: Rebuilt;
+        try {
+          if (sched) throw new SessionError(400, 'Trận lớp không dùng bước quăng câu.');
+          const before = rebuildSession(ctx, rec.startedAt, rec.log);
+          if (!before.castFlow) throw new SessionError(400, 'Trận này không dùng bước quăng câu.');
+          const s = before.state;
+          const q = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
+          if (rec.status !== 'active' || !q || before.served || index !== s.idx) {
+            if (fromCache) continue; // nothing to write: answer from the real row
+            return view(rec, ctx, s, null, null, before);
+          }
+          if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+          entry = { t: 'ready', qid: q.id, at };
+          const res = appendEntry(ctx, rec.startedAt, rec.log, entry);
+          if (!res.ok) throw new SessionError(res.status, res.reason);
+          rebuilt = res.rebuilt;
+        } catch (e) {
+          if (fromCache && e instanceof SessionError) continue;
+          throw e;
+        }
         const updated: SessionRecord = { ...rec, log: [...rec.log, entry] };
-        if (await store.update(updated, rec.version)) return view(updated, ctx, res.rebuilt.state, null, null, res.rebuilt);
-        // Someone else wrote first (a second tap): read again; it is most likely served by now.
+        if (await store.update(updated, rec.version)) return view(updated, ctx, rebuilt.state, null, null, rebuilt);
+        // Someone else wrote first (a second tap), or the copy was behind: read again; it is most
+        // likely served by now.
+        if (attempt >= 2) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
+      }
+    },
+
+    /**
+     * Đấu Boss (owner, 06/12/2026): the student tapped past the answer feedback to question `qid`.
+     * Its clock starts now instead of FEEDBACK_MS after the answer (engine: never sooner than
+     * TAP_MIN_MS after it). Solo / demo Boss only: no game world, no class match, no cast flow.
+     * Safe to repeat: once the question is open (tapped, or its feedback time is over) nothing is
+     * written. `open` false = not the next question (the client then waits the normal feedback time).
+     */
+    async next(token: unknown, qidRaw: unknown): Promise<{ open: boolean }> {
+      const at = now();
+      const qid = Number(qidRaw);
+      if (!Number.isInteger(qid)) throw new SessionError(400, 'Câu hỏi không hợp lệ.');
+      for (let attempt = 0; ; attempt++) {
+        const { store, rec, ctx, sched, fromCache } = await resolve(token, { cached: attempt === 0 });
+        let entry: SessionLogEntry;
+        try {
+          if (sched) throw new SessionError(400, 'Trận lớp đi theo lịch chung.');
+          if (ctx.config.mode !== 'gamified' || resolveGameMode(ctx.config)) throw new SessionError(400, 'Chỉ Đấu Boss có bước chạm sang câu.');
+          const before = rebuildSession(ctx, rec.startedAt, rec.log);
+          if (before.castFlow) throw new SessionError(400, 'Trận này dùng bước quăng câu.');
+          const s = before.state;
+          const q = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
+          const current = rec.status === 'active' && !!q && q.id === qid && before.lastAnswerAt != null;
+          if (current && (before.tapped || at >= before.issuedAt)) return { open: true };
+          if (!current) {
+            if (fromCache) continue; // the copy may be behind: look at the real row
+            return { open: false };
+          }
+          if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+          entry = { t: 'next', qid, at };
+          const res = appendEntry(ctx, rec.startedAt, rec.log, entry);
+          if (!res.ok) throw new SessionError(res.status, res.reason);
+        } catch (e) {
+          if (fromCache && e instanceof SessionError) continue;
+          throw e;
+        }
+        if (await store.update({ ...rec, log: [...rec.log, entry] }, rec.version)) return { open: true };
         if (attempt >= 2) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
       }
     },
@@ -339,89 +512,25 @@ export function createSessionService(deps: SessionDeps) {
       return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null };
     },
 
-    async act(token: unknown, raw: RawAction, guard?: ActGuard) {
+    async act(token: unknown, raw: RawAction, guard?: ActGuard, prefetch?: AnswerPrefetch) {
       const at = now(); // stamped on arrival — AI grading time doesn't count against the student
-      // The durable rate limit runs in parallel with loading the session, not after it.
-      const [{ store, rec, ctx, sched }, limit] = await Promise.all([resolve(token), guard ?? null]);
-      if (limit && !limit.ok) throw new SessionError(429, `Gửi quá nhanh. Thử lại sau ${limit.retryAfterSec}s.`);
-      if (rec.status !== 'active') throw new SessionError(409, 'Trận đấu đã kết thúc.');
-      if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
-
-      let entry: SessionLogEntry;
-      let grade: Grade | undefined;
-      if (raw.kind === 'answer' || raw.kind === 'pair') {
-        const qid = Number(raw.questionId);
-        if (!Number.isInteger(qid)) throw new SessionError(400, 'Câu trả lời không hợp lệ.');
-        const before = replay(rec, ctx, sched, at);
-        const current = before.rebuilt.state;
-        if (before.slot && !before.slot.open) throw new SessionError(409, 'Chưa tới điểm hỏi — chờ câu tiếp theo nhé.');
-        const q = current.phase === 'playing' ? before.ctx.questions[current.idx] : undefined;
-        if (!q || q.id !== qid) throw new SessionError(409, 'Câu hỏi này đã được trả lời hoặc không phải câu hiện tại.');
-
-        if (raw.kind === 'pair') {
-          const left = Number(raw.left);
-          const right = fromDisplayId(rightPermutation(ctx, q), Number(raw.right));
-          if (!Number.isInteger(left) || right === null) throw new SessionError(400, 'Cặp nối không hợp lệ.');
-          entry = { t: 'pair', qid, l: left, r: right, at };
-        } else if (questionType(q) === 'mcq' || Number(raw.chosenIdx) === -1) {
-          const chosen = Number(raw.chosenIdx);
-          if (!Number.isInteger(chosen)) throw new SessionError(400, 'Câu trả lời không hợp lệ.');
-          entry = { t: 'answer', qid, chosen, at };
-        } else {
-          const graded = await gradeAnswer(ctx, q, raw.response);
-          grade = graded.grade;
-          entry = { t: 'answer', qid, chosen: 0, at, grade, ...(graded.text ? { response: graded.text } : {}) };
+      // The durable rate limit runs in parallel with loading the session, not after it, and is
+      // awaited before anything is written. First try on this process's copy of the session row
+      // (06/12/2026): a copy that is behind ends in a refusal (any SessionError, or the write
+      // finding a newer row) and the whole answer is redone once on a fresh read. A written answer
+      // is graded once (the grade is kept for the redo).
+      const graded = new Map<number, { grade?: Grade; text?: string }>();
+      for (let attempt = 0; ; attempt++) {
+        const [r, limit] = await Promise.all([resolve(token, { cached: attempt === 0 }), attempt === 0 ? (guard ?? null) : null]);
+        if (limit && !limit.ok) throw new SessionError(429, `Gửi quá nhanh. Thử lại sau ${limit.retryAfterSec}s.`);
+        try {
+          const out = await actOnce(r, raw, at, graded, prefetch);
+          if (out) return out;
+        } catch (e) {
+          if (!(r.fromCache && e instanceof SessionError)) throw e;
         }
-      } else {
-        if (!SKILL_IDS.includes(raw.skill as SkillId)) throw new SessionError(400, 'Kỹ năng không hợp lệ.');
-        entry = { t: 'cast', skill: raw.skill as SkillId, at: now() };
+        if (!r.fromCache) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
       }
-
-      const res = sched ? appendClassEntry(ctx, sched, rec.startedAt, rec.log, entry, at) : appendEntry(ctx, rec.startedAt, rec.log, entry);
-      if (!res.ok) throw new SessionError(res.status, res.reason);
-      // Class sessions store the entry stamped with its schedule point (appendClassEntry).
-      const classRes = sched ? (res as Extract<ClassAppend, { ok: true }>) : null;
-      if (classRes) entry = classRes.entry;
-      const stored = classRes ? classRes.rebuilt : null;
-      const served = stored ? stored.ctx : ctx;
-      // The last answer ends the match: from now on the result must reach battle_results even if
-      // the student's browser never sends the final submit (picked up by retryPending).
-      const over = res.rebuilt.state.phase === 'result';
-      const updated: SessionRecord = { ...rec, log: [...rec.log, entry], ...(over ? { resultSaved: false } : {}) };
-      if (!(await store.update(updated, rec.version))) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
-
-      const reveal: AnswerReveal | null = res.afterAnswer ? revealFor(served, res.afterAnswer, grade) : null;
-      // What the class match counts: right or wrong, and 1-3 stars by speed (0 when wrong).
-      let scored: { correct: boolean; stars: number } | null = null;
-      // C4 coins and class rescue: this answer's server timing, the right streak, and the server
-      // times of the trailing wrong answers (newest last, at most 3).
-      let streak: { qid: number; timeMs: number; rightInRow: number; wrongAt: number[] } | null = null;
-      const last = res.afterAnswer?.answers[res.afterAnswer.answers.length - 1];
-      const lastQ = last ? served.questions.find((x) => x.id === last.questionId) : undefined;
-      if (last && lastQ && entry.t !== 'cast' && res.afterAnswer) {
-        const correct = isAnswerCorrect(lastQ, last);
-        scored = { correct, stars: answerStars({ correct, score: last.score, timeMs: last.timeMs, limitMs: questionTimeLimit(lastQ, ctx.config.level) * 1000 }) };
-        const log = updated.log;
-        const answeredAt = (qid: number) => [...log].reverse().find((x) => (x.t === 'answer' || x.t === 'pair') && x.qid === qid)?.at ?? at;
-        const wrongAt: number[] = [];
-        for (const a of [...res.afterAnswer.answers].reverse()) {
-          const q = served.questions.find((x) => x.id === a.questionId);
-          if (!q || isAnswerCorrect(q, a) || wrongAt.length >= 3) break;
-          wrongAt.unshift(answeredAt(a.questionId));
-        }
-        streak = { qid: lastQ.id, timeMs: last.timeMs, rightInRow: correct ? res.afterAnswer.combo : 0, wrongAt };
-      }
-      return {
-        view: view(updated, served, res.rebuilt.state, stored?.slot ?? null, sched, sched ? undefined : (res.rebuilt as Rebuilt)),
-        afterAnswer: res.afterAnswer,
-        reveal,
-        scored,
-        streak,
-        sessionId: rec.id,
-        battleId: rec.battleId,
-        studentKey: rec.studentKey,
-        matchId: rec.matchId ?? null,
-      };
     },
 
     /**

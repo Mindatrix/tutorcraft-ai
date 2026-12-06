@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { answerGuard, matchAnswerTask } from '../../../../src/server/matches';
-import { answerCoins } from '../../../../src/server/rewards';
+import { answerCoins, answerGolden } from '../../../../src/server/rewards';
 import { clientKey, rateLimit } from '../../../../src/server/rateLimit';
 import { SESSION_HEADER, sessionErrorResponse, sessions } from '../../../../src/server/sessions';
 
@@ -26,17 +26,18 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Body không phải JSON hợp lệ.' }, { status: 400 });
   }
   try {
-    const res = await sessions.act(token, { kind: 'answer', questionId: body.questionId, chosenIdx: body.chosenIdx, response: body.response }, answerGuard(token));
+    const res = await sessions.act(token, { kind: 'answer', questionId: body.questionId, chosenIdx: body.chosenIdx, response: body.response }, answerGuard(token), answerGolden);
     const task = matchAnswerTask(res);
     if (task) after(task);
     // C4.16 coins, from the server's own grading, timing and streak (wrong = 0, never negative).
     const coins = await answerCoins(res);
-    const { sessionId: _sid, battleId: _bid, matchId: _mid, studentKey: _key, streak: _streak, ...out } = res;
+    const { sessionId: _sid, battleId: _bid, matchId: _mid, studentKey: _key, streak: _streak, golden: _golden, ...out } = res;
     void _sid;
     void _bid;
     void _mid;
     void _key;
     void _streak;
+    void _golden;
     return Response.json({ ...out, coins }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return sessionErrorResponse(e);

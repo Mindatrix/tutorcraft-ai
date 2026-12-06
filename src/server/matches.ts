@@ -5,7 +5,7 @@ import { realtimeBroadcaster } from './matchBroadcast';
 import { createMatchService, MatchError, type MatchService } from './matchService';
 import { rewards } from './rewards';
 import { SupabaseMatchStore } from './matchStore';
-import { rateLimitShared } from './rateLimit';
+import { rateLimit, rateLimitShared } from './rateLimit';
 import { scenarioMeta } from './scenarios';
 import { SessionError, peekSession, type ActGuard } from './sessionService';
 import { sessions } from './sessions';
@@ -53,6 +53,8 @@ export function matches(): MatchService {
 export function answerGuard(token: string): ActGuard | undefined {
   const p = peekSession(token);
   if (!p) return undefined;
+  // Demo: in-process memory, no Supabase call (06/12/2026).
+  if (isDemoBattleId(p.bid)) return Promise.resolve(rateLimit(`answer:${p.sid}`, 60, 60_000));
   const checks = [rateLimitShared(`answer:${p.sid}`, 60, 60_000)];
   if (!isDemoBattleId(p.bid)) checks.push(rateLimitShared(`answer-class:${p.bid}`, 3000, 60_000));
   return Promise.all(checks).then((r) => r.find((x) => !x.ok) ?? r[0]);

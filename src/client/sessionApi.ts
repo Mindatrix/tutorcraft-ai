@@ -75,6 +75,8 @@ export const sessionApi = {
     call<ActResponse>('/api/session/pair', { method: 'POST', token, body: JSON.stringify({ questionId, left, right }) }),
   /** Cast flow: serve question `index` now. Safe to repeat: same question, first cast time kept. */
   ready: (token: string, index: number) => call<{ view: SessionView }>('/api/session/ready', { method: 'POST', token, body: JSON.stringify({ index }) }),
+  /** Đấu Boss: the student tapped past the feedback to question `questionId` (its clock starts now). */
+  next: (token: string, questionId: number) => call<{ open: boolean }>('/api/session/next', { method: 'POST', token, body: JSON.stringify({ questionId }) }),
   cast: (token: string, skill: SkillId) => call<ActResponse>('/api/session/cast', { method: 'POST', token, body: JSON.stringify({ skill }) }),
   finalize: (token: string) => call<FinalizeResponse>('/api/battle-result', { method: 'POST', token, body: '{}' }),
 };
