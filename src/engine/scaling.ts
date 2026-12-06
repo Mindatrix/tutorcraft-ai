@@ -53,15 +53,15 @@ export function wrongPenalty(questions: number, level?: DifficultyLevel): number
  * an all-multiple-choice battle still gives exactly Q × 100.
  */
 export function computeScaling(
-  config: Pick<BattleConfig, 'durationMinutes' | 'scenario' | 'teamSize' | 'level'>,
+  config: Pick<BattleConfig, 'durationMinutes' | 'level'>,
   questionCount?: number,
   questions?: Pick<Question, 'type' | 'difficulty'>[],
 ): BattleScaling {
   const q = questions?.length ? questions.length : questionCount && questionCount > 0 ? questionCount : totalQuestions(config.durationMinutes);
-  const team = config.scenario === 'coop_raid' ? config.teamSize : 1;
+  // One player per boss: the shared team boss went with coop_raid (05/12/2026).
   return {
     totalQuestions: q,
-    bossHp: questions?.length ? bossHpForQuestions(questions, team) : bossHp(q, team),
+    bossHp: questions?.length ? bossHpForQuestions(questions) : bossHp(q),
     playerHp: PLAYER_MAX_HP,
     wrongPenalty: wrongPenalty(q, config.level),
   };

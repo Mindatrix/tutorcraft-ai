@@ -19,12 +19,17 @@ import {
   type StoryBeat,
 } from '../../engine';
 import BattleCanvas from '../BattleCanvas';
+import GameScenePreview from '../games/GameScenePreview';
+import { choiceOf, playChoice } from '../../config/playChoices';
 import QuestionEditor from './QuestionEditor';
 import { field, label, type PublishedBattle, type StudioDraft } from './types';
 import { authFetch } from '../../client/supabaseBrowser';
 
 export default function PreviewStep({ draft, onBack, onPublished }: { draft: StudioDraft; onBack: () => void; onPublished: (p: PublishedBattle) => void }) {
   const [boss, setBoss] = useState<BossProfile>(draft.boss);
+  // What the students play (05/12/2026): the Boss, its arena and its HP only for Đấu Boss.
+  const choice = choiceOf(draft.settings).choice;
+  const bossGame = choice === 'boss';
   const [questions, setQuestions] = useState<Question[]>(draft.questions);
   const [publishing, setPublishing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,7 +103,8 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
 
   const problems = questions.map(questionProblem);
   const problemCount = problems.filter(Boolean).length;
-  const canPublish = questions.length >= 2 && problemCount === 0 && boss.boss_name.trim().length > 0;
+  // The AI's boss is still saved for every choice (same data); only Đấu Boss shows and edits it.
+  const canPublish = questions.length >= 2 && problemCount === 0 && (!bossGame || boss.boss_name.trim().length > 0);
 
   const publish = async () => {
     if (!canPublish) return;
@@ -117,10 +123,10 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
           config: {
             scenario: s.scenario,
             mode: s.mode,
-            themes: s.themes,
+            themes: ['rpg_classic'],
             durationMinutes: s.durationMinutes,
             studentCount: s.studentCount,
-            teamSize: s.teamSize,
+            teamSize: 1,
             classCode: s.classCode || undefined,
             questionTypes: Array.from(new Set(questions.map(questionType))),
             tutorName: s.tutorName || undefined,
@@ -128,7 +134,7 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
             level: s.level,
             gameMode: s.gameMode ?? undefined,
             scenarioKey: s.scenarioKey,
-            examType: s.scenario === 'coop_raid' ? 'group' : 'individual',
+            examType: 'individual',
           },
         }),
       });
@@ -187,10 +193,22 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
         </div>
       )}
 
-      {/* Boss + arena */}
+      {/* Đua thuyền / Câu cá: the game's own scene, nothing to edit */}
+      {(choice === 'kayak' || choice === 'fishing') && (
+        <section className="border-l-4 border-sky-400 bg-white/[0.04] p-5 space-y-3" data-preview-game={choice}>
+          <h2 className="text-lg font-bold text-sky-300">{playChoice(choice).icon} {playChoice(choice).name}</h2>
+          <GameScenePreview game={choice === 'kayak' ? 'kayak_rush' : 'river_fishing'} hero={{ avatar: '🦊' }} legs={questions.length} className="border-2 border-slate-700" />
+          <p className="text-sm text-slate-400">{playChoice(choice).blurb}</p>
+        </section>
+      )}
+      {choice === 'standard' && (
+        <p className="border-l-4 border-slate-500 bg-white/[0.04] px-5 py-3 text-sm text-slate-300">📋 Làm bài thường: học sinh chỉ thấy câu hỏi, không có game.</p>
+      )}
+
+      {/* Đấu Boss: the Boss + arena */}
+      {bossGame && (
       <section className="border-l-4 border-rose-400 bg-white/[0.04] p-5 space-y-4">
         <h2 className="text-lg font-bold text-rose-400">👹 Boss & Bản đồ</h2>
-        {draft.settings.mode === 'gamified' ? (
           <>
             <BattleCanvas boss={boss} heroAvatar="🦊" heroName="Học sinh" bossHp={sim.bossHp} bossMax={bossMax} hp={sim.hp} hpMax={100} shield={false} event={sim.event} bossPhase={sim.phase} />
             <div className="flex flex-wrap gap-2">
@@ -202,9 +220,6 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
               <PreviewBtn onClick={() => setSim({ bossHp: bossMax, hp: 100, phase: 1, event: null })}>↺ Đặt lại</PreviewBtn>
             </div>
           </>
-        ) : (
-          <p className="text-sm text-slate-400">Chế độ Standard Academic không hiển thị Boss cho học sinh.</p>
-        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -267,6 +282,7 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
           </div>
         </div>
       </section>
+      )}
 
       {/* Teaching notes */}
       {draft.teaching_notes.length > 0 && (
@@ -287,9 +303,9 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
       <section className="border-l-4 border-slate-500 bg-white/[0.04] p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold text-blue-400">⚔️ Câu hỏi ({questions.length}) · Boss HP {weightedHp.toLocaleString('en-US')}</h2>
+            <h2 className="text-lg font-bold text-blue-400">Câu hỏi ({questions.length}){bossGame ? ` · Boss HP ${weightedHp.toLocaleString('en-US')}` : ''}</h2>
             <p className="text-xs text-slate-500">
-              {typeCounts.map(([t, n]) => `${QUESTION_TYPES[t].icon} ${QUESTION_TYPES[t].nameVi} ×${n}`).join(' · ')} — HP tính theo dạng bài và độ khó (tự luận ×3, đọc hiểu ×2.5, nối cặp ×2…)
+              {typeCounts.map(([t, n]) => `${QUESTION_TYPES[t].icon} ${QUESTION_TYPES[t].nameVi} ×${n}`).join(' · ')}{bossGame ? ' — HP tính theo dạng bài và độ khó (tự luận ×3, đọc hiểu ×2.5, nối cặp ×2…)' : ''}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -300,7 +316,7 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
           </div>
         </div>
         {questions.map((q, i) => (
-          <QuestionEditor key={q.id} q={q} index={i} level={draft.settings.level} problem={problems[i]} onChange={(nq) => replaceQ(i, nq)} onRemove={() => removeQ(i)} />
+          <QuestionEditor key={q.id} q={q} index={i} level={draft.settings.level} problem={problems[i]} onChange={(nq) => replaceQ(i, nq)} onRemove={() => removeQ(i)} showHp={bossGame} />
         ))}
       </section>
 

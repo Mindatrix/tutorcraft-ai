@@ -2,7 +2,7 @@ import type { BattleConfig, BattlePayload, BossProfile, Difficulty, Question, Qu
 import { BOSS_AVATAR_IDS, MAP_SETTING_IDS, sanitizeBoss } from './boss';
 import { clampDuration } from './scaling';
 import { normalizeLevel } from './levels';
-import { isScenarioId } from './scenarios';
+import { normalizeScenario } from './scenarios';
 import { normalizeThemes } from './themes';
 import { clampQuestionCount } from './questionCount';
 import { normalizeGameMode } from './gameModes';
@@ -120,15 +120,15 @@ function normalizeTypeCounts(v: unknown): Partial<Record<QuestionType, number>> 
 
 export function normalizeConfig(raw: Record<string, unknown>): BattleConfig {
   const studentCount = Math.min(200, Math.max(1, Math.round(Number(raw.studentCount) || 1)));
-  const scenario = isScenarioId(raw.scenario) ? raw.scenario : 'homework';
+  const scenario = normalizeScenario(raw.scenario);
   return {
     scenario,
     themes: normalizeThemes(raw.themes ?? raw.theme),
     durationMinutes: clampDuration(Number(raw.durationMinutes ?? 10)),
     mode: raw.mode === 'standard' ? 'standard' : 'gamified',
-    examType: raw.examType === 'group' || scenario === 'coop_raid' ? 'group' : 'individual',
+    examType: 'individual',
     studentCount,
-    teamSize: Math.min(10, Math.max(1, Math.round(Number(raw.teamSize) || (scenario === 'coop_raid' ? 4 : 1)))),
+    teamSize: Math.min(10, Math.max(1, Math.round(Number(raw.teamSize) || 1))),
     cefrLevel: str(raw.cefrLevel, 4) ?? undefined,
     level: normalizeLevel(raw.level),
     questionTypes: normalizeQuestionTypes(raw.questionTypes),

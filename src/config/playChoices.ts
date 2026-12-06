@@ -1,0 +1,67 @@
+import { GameMode, type ExamMode, type ScenarioId } from '../engine';
+import { isGameOn } from './gameFlags';
+
+// What the student plays (owner, 05/12/2026): ONE choice in the Game Studio in place of "Chọn kiểu
+// chơi" + "Trò chơi". Stored exactly as before (scenario, mode, gameMode), so saved battles, the
+// server and every game read it unchanged:
+//   Đua thuyền       → scenario boat_race, gameMode kayak_rush, gamified
+//   Câu cá           → scenario homework | in_class, gameMode river_fishing, gamified (+ its story)
+//   Đấu Boss         → scenario homework | in_class, no gameMode (the classic Boss battle), gamified
+//   Làm bài thường   → scenario homework | in_class, no gameMode, standard (no game)
+// "Ở nhà / Trên lớp" (homework / in_class) is asked for the last three.
+
+export type PlayChoiceId = 'kayak' | 'fishing' | 'boss' | 'standard';
+export type PlayPlace = 'homework' | 'in_class';
+
+export interface PlayChoice {
+  id: PlayChoiceId;
+  name: string;
+  icon: string;
+  blurb: string;
+  /** The game it plays (null: the classic Boss battle, or no game at all). */
+  game: GameMode | null;
+  mode: ExamMode;
+  /** Ask "Ở nhà / Trên lớp". */
+  asksPlace: boolean;
+}
+
+export const PLAY_CHOICES: PlayChoice[] = [
+  { id: 'kayak', name: 'Đua thuyền', icon: '🛶', blurb: 'Mỗi câu đúng là một chặng chèo. Đua với thuyền Bot, hoặc cả lớp chia hai đội.', game: GameMode.KAYAK_RUSH_3D, mode: 'gamified', asksPlace: false },
+  { id: 'fishing', name: 'Câu cá', icon: '🎣', blurb: 'Mỗi câu đúng kéo một con cá vào giỏ; trả lời tốt để câu được Cá khủng.', game: GameMode.RIVER_FISHING, mode: 'gamified', asksPlace: true },
+  { id: 'boss', name: 'Đấu Boss', icon: '⚔️', blurb: 'Trả lời đúng để đánh Boss do AI tạo từ chính bài học.', game: null, mode: 'gamified', asksPlace: true },
+  { id: 'standard', name: 'Làm bài thường', icon: '📋', blurb: 'Bài kiểm tra gọn, không có game, không gây xao nhãng.', game: null, mode: 'standard', asksPlace: true },
+];
+
+export const PLAY_PLACES: { id: PlayPlace; name: string; blurb: string }[] = [
+  { id: 'homework', name: 'Ở nhà', blurb: 'Học sinh tự làm, được làm lại.' },
+  { id: 'in_class', name: 'Trên lớp', blurb: 'Cả lớp cùng chơi, trả lời nhanh được thêm điểm, có bảng xếp hạng.' },
+];
+
+/** The choices that can be picked now (a game switched off in config/gameFlags is left out). */
+export function playChoicesOn(): PlayChoice[] {
+  return PLAY_CHOICES.filter((c) => !c.game || isGameOn(c.game));
+}
+
+export function playChoice(id: PlayChoiceId): PlayChoice {
+  return PLAY_CHOICES.find((c) => c.id === id)!;
+}
+
+/** Saved settings → the choice they stand for (old battles included: coop_raid reads as in_class). */
+export function choiceOf(s: { scenario: string; mode: ExamMode; gameMode?: GameMode | null }): { choice: PlayChoiceId; place: PlayPlace } {
+  const place: PlayPlace = s.scenario === 'in_class' || s.scenario === 'coop_raid' ? 'in_class' : 'homework';
+  let choice: PlayChoiceId;
+  if (s.mode === 'standard') choice = 'standard';
+  else if (s.scenario === 'boat_race') choice = 'kayak';
+  else if (s.gameMode === GameMode.RIVER_FISHING) choice = 'fishing';
+  else choice = 'boss';
+  // A game that is switched off is shown as the classic Boss battle (how it plays).
+  const c = playChoice(choice);
+  return { choice: c.game && !isGameOn(c.game) ? 'boss' : choice, place };
+}
+
+/** The choice → the fields that are saved. */
+export function settingsFor(choice: PlayChoiceId, place: PlayPlace): { scenario: ScenarioId; mode: ExamMode; gameMode: GameMode | null } {
+  const c = playChoice(choice);
+  const scenario: ScenarioId = choice === 'kayak' ? 'boat_race' : place;
+  return { scenario, mode: c.mode, gameMode: c.game };
+}

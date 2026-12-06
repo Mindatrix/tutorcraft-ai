@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Zap, Shield, Snowflake, Eye, Timer, Volume2, VolumeX, Music, RotateCcw, Trophy, Gift, WifiOff, Users, Lock, ScrollText, AlertTriangle, Loader2 } from 'lucide-react';
+import { Zap, Shield, Snowflake, Eye, Timer, Volume2, VolumeX, Music, RotateCcw, Trophy, Gift, WifiOff, Lock, ScrollText, AlertTriangle, Loader2 } from 'lucide-react';
 import {
   FEEDBACK_MS,
   MAX_MP,
@@ -9,7 +9,6 @@ import {
   SKILLS,
   SKILL_IDS,
   TEAM_NAMES,
-  THEMES,
   botPlan,
   botPosition,
   botStepTimes,
@@ -22,7 +21,6 @@ import {
   type MatchView,
   raceSeed,
   rollGacha,
-  themeForQuestion,
   QUESTION_TYPES,
   GAME_MODES,
   questionTimeLimit,
@@ -50,6 +48,7 @@ import BattleCanvas from './BattleCanvas';
 import { useRouter } from 'next/navigation';
 import RaceTrack from './RaceTrack';
 import Scenery from './scenery/Scenery';
+import GameScenePreview from './games/GameScenePreview';
 import ModeStage from './modes/ModeStage';
 import { useMatchLive } from '../client/useMatchLive';
 import { INSECURE_CLASS_MESSAGE, secureChannelReady } from '../client/matchChannel';
@@ -230,7 +229,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
   const display = feedback?.state ?? view?.state ?? null;
   const question = feedback?.question ?? view?.question ?? null;
-  const theme = themeForQuestion(config.themes, display?.idx ?? 0);
   // Story stage from question progress (the server match clock takes over in phase B).
   const stage = stageForProgress(question?.index ?? display?.idx ?? 0, view?.totalQuestions ?? battle.totalQuestions);
   const subtitleLines = battle.subtitles?.[stage] ?? [];
@@ -665,12 +663,18 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const roomTeams = classSession && roomView ? teamLegs({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
   // "Bot Dễ": the level's name only (the CEFR band is on the lobby), short enough for a boat's tag.
   const botName = `Bot ${levelLabel(config.level).split(' · ')[0]}`;
+  // The waiting screen of Đua thuyền / Câu cá (owner, 05/12/2026): the game's own name, scene and
+  // button; no Boss, "Battle" or theme name. Other battles keep the Boss lobby.
+  const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : null;
+  const lobbyLook = lobbyGame === 'kayak_rush'
+    ? { name: '🛶 Đua thuyền', unit: 'chặng', note: classOpen ? 'Hai đội đua nhau: thuyền mỗi đội đi theo số câu đúng trung bình của các bạn trong đội.' : 'Mỗi câu đúng là một chặng chèo. Về đích trước thuyền Bot là thắng.', cta: '🛶 Xuất phát' }
+    : { name: '🎣 Câu cá', unit: 'câu', note: 'Mỗi câu đúng kéo một con cá vào giỏ. Trả lời tốt để câu được Cá khủng.', cta: '🎣 Ra hồ câu cá' };
 
   return (
     <div className={`tc-protected relative isolate min-h-screen ${shell} px-4 py-5 md:p-8 font-sans ${phase !== 'lobby' ? 'select-none [-webkit-touch-callout:none]' : ''}`}>
       {gamified && (
         <>
-          <Scenery id={config.scenario} className="fixed inset-0 -z-10 h-full w-full opacity-50" />
+          {!fishGame && <Scenery id={config.scenario} className="fixed inset-0 -z-10 h-full w-full opacity-50" />}
           <div aria-hidden className="fixed inset-0 -z-10 bg-gradient-to-b from-slate-950/60 via-slate-950/75 to-slate-950/90" />
         </>
       )}
@@ -752,30 +756,37 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
         {/* Lobby */}
         {phase === 'lobby' && !autostart && (
-          <div className={`border rounded-2xl p-6 space-y-5 ${card}`}>
-            {gamified && (
-              <div className="flex items-center gap-4">
-                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-[3px] border-amber-300 shadow-[4px_4px_0_rgb(0_0_0/.5)]"><Scenery id={config.scenario} className="h-full w-full" /></div>
-                <span aria-hidden className="text-5xl">{theme.emoji}</span>
-              </div>
+          <div className={`border rounded-2xl p-6 space-y-5 ${card}`} data-lobby={lobbyGame ?? (gamified ? 'boss' : 'standard')}>
+            {lobbyGame ? (
+              <>
+                <GameScenePreview game={lobbyGame} hero={{ avatar }} legs={battle.totalQuestions} classMatch={classOpen} className="rounded-xl border-2 border-slate-700" />
+                <div>
+                  <h1 className="text-2xl font-extrabold">{lobbyLook.name}</h1>
+                  <p className={`text-sm mt-1 ${muted2}`}>{battle.totalQuestions} {lobbyLook.unit} · ~{config.durationMinutes} phút · Mức {levelLabel(config.level)}</p>
+                  <p className="text-sm mt-2">{lobbyLook.note}</p>
+                </div>
+              </>
+            ) : (
+              <>
+                {gamified && (
+                  <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-[3px] border-amber-300 shadow-[4px_4px_0_rgb(0_0_0/.5)]"><Scenery id={config.scenario} className="h-full w-full" /></div>
+                )}
+                <div>
+                  <div className={`text-xs font-bold uppercase tracking-wider ${gamified ? 'text-blue-400' : 'text-blue-600'}`}>
+                    {scenario.name} · {scenario.style}
+                  </div>
+                  <h1 className="text-2xl font-extrabold mt-1">{gamified ? boss.map_name : 'Academic Test'}</h1>
+                  {gamified && (
+                    <p className="text-sm font-bold text-rose-400 mt-1">{terms ? `${terms.bossEmoji} ${terms.boss}` : `👹 Boss: ${boss.boss_name}`}</p>
+                  )}
+                  <p className={`text-sm mt-1 ${muted2}`}>
+                    {battle.totalQuestions} questions · ~{config.durationMinutes} min
+                    {gamified ? ` · ${terms ? capFirst(terms.bossHp) : 'Boss HP'} ${scaling.bossHp.toLocaleString('en-US')}` : ''}
+                    {` · Mức ${levelLabel(config.level)}`}
+                  </p>
+                </div>
+              </>
             )}
-            <div>
-              <div className={`text-xs font-bold uppercase tracking-wider ${gamified ? 'text-blue-400' : 'text-blue-600'}`}>
-                {scenario.name} · {scenario.style}
-              </div>
-              <h1 className="text-2xl font-extrabold mt-1">{gamified ? `${theme.emoji} ${boss.map_name}` : 'Academic Test'}</h1>
-              {gamified && (
-                <p className="text-sm font-bold text-rose-400 mt-1">
-                  {terms ? `${terms.bossEmoji} ${terms.boss}` : `👹 Boss: ${boss.boss_name}`}
-                  <span className={`font-normal ${muted2}`}> · {config.themes.map((t) => THEMES[t].name).join(' × ')}</span>
-                </p>
-              )}
-              <p className={`text-sm mt-1 ${muted2}`}>
-                {battle.totalQuestions} questions · ~{config.durationMinutes} min
-                {gamified ? ` · ${terms ? capFirst(terms.bossHp) : 'Boss HP'} ${scaling.bossHp.toLocaleString('en-US')}` : ''}
-                {` · Mức ${levelLabel(config.level)}`}
-              </p>
-            </div>
 
             {classOpen && !secure && (
               <p role="alert" data-insecure className="border-l-4 border-rose-400 bg-rose-400/10 px-4 py-3 text-sm font-bold text-rose-100">
@@ -822,7 +833,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             </div>
 
             <button onClick={start} disabled={starting} className="tc-sticker w-full !py-4 !text-lg disabled:opacity-60 disabled:pointer-events-none">
-              {starting && <Loader2 className="w-5 h-5 animate-spin" />} {classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : gamified ? '⚔️ Enter Battle' : 'Start Test'}
+              {starting && <Loader2 className="w-5 h-5 animate-spin" />} {classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : lobbyGame ? lobbyLook.cta : gamified ? '⚔️ Enter Battle' : 'Start Test'}
             </button>
             {netError && <p role="alert" className="text-sm text-rose-400">{netError}</p>}
           </div>
@@ -1192,12 +1203,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
             {stepGame && <ReviewLaterList items={reviewList(reviewMarks, reviewLog)} />}
 
-            {board && config.scenario === 'coop_raid' && board.totalDamage != null && (
-              <div className="text-sm space-y-1">
-                <div className="font-bold flex items-center justify-center gap-1"><Users className="w-4 h-4" /> Raid progress ({board.participants} heroes)</div>
-                <Bar label={terms ? `${capFirst(terms.bossHp)} (cả lớp)` : 'Shared Boss HP'} value={Math.max(0, scaling.bossHp - board.totalDamage)} max={scaling.bossHp} gradient={theme.accent} />
-              </div>
-            )}
             {isRace && board?.teams && board.teams.teams[0].members.length > 0 && board.teams.teams[1].members.length > 0 && (
               <div className="border-l-4 border-sky-400 bg-white/5 p-3 text-left space-y-2">
                 <div className="font-bold text-sm text-center">
@@ -1240,21 +1245,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             )}
           </div>
         )}
-      </div>
-    </div>
-  );
-}
-
-function Bar({ label, value, max, gradient }: { label: string; value: number; max: number; gradient: string }) {
-  const pct = max ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  return (
-    <div className="border-l-4 border-rose-400 bg-slate-900/85 p-3 space-y-2">
-      <div className="flex justify-between items-center text-xs font-bold gap-2">
-        <span className="text-rose-300 truncate">{label}</span>
-        <span className="bg-slate-950 px-2 py-0.5 text-slate-200 shrink-0">{Math.round(value).toLocaleString('en-US')} / {max.toLocaleString('en-US')}</span>
-      </div>
-      <div className="w-full bg-slate-950 h-4 overflow-hidden border-2 border-slate-950">
-        <div className={`tc-stripes bg-gradient-to-r ${gradient} h-full transition-all duration-500`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

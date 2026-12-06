@@ -26,9 +26,7 @@ test('GameMode enum: the 6 official worlds, old modes removed', () => {
 test('Kayak Rush is the Boat Race world; the other 5 run boss battles', () => {
   assert.deepEqual(modesForScenario('boat_race'), [GameMode.KAYAK_RUSH_3D]);
   assert.deepEqual(modesForScenario('homework'), [GameMode.MULTIVERSE_PORTAL_RPG, GameMode.SUMMER_CAMP_QUESTS, GameMode.RIVER_FISHING, GameMode.DINO_JOURNEY]);
-  for (const s of ['in_class', 'coop_raid'] as const) {
-    assert.deepEqual(modesForScenario(s), [GameMode.MULTIVERSE_PORTAL_RPG, GameMode.SUMMER_CAMP_QUESTS, GameMode.RIVER_FISHING, GameMode.RIVER_SURVIVAL, GameMode.DINO_JOURNEY]);
-  }
+  assert.deepEqual(modesForScenario('in_class'), [GameMode.MULTIVERSE_PORTAL_RPG, GameMode.SUMMER_CAMP_QUESTS, GameMode.RIVER_FISHING, GameMode.RIVER_SURVIVAL, GameMode.DINO_JOURNEY]);
   assert.equal(normalizeGameMode('river_fishing', 'boat_race'), GameMode.KAYAK_RUSH_3D);
   assert.equal(normalizeGameMode('kayak_rush', 'homework'), undefined, 'kayak needs the race engine');
   assert.equal(normalizeGameMode('river_survival', 'homework'), undefined, 'survival is a group game');
@@ -41,6 +39,7 @@ test('Kayak Rush is the Boat Race world; the other 5 run boss battles', () => {
 
 test('normalizeConfig keeps a valid world and drops anything else (visual only)', () => {
   assert.equal(normalizeConfig({ scenario: 'homework', gameMode: 'river_fishing' }).gameMode, 'river_fishing');
+  // An old coop_raid battle reads as in_class (05/12/2026), its world kept when in_class runs it.
   assert.equal(normalizeConfig({ scenario: 'coop_raid', gameMode: 'river_survival' }).gameMode, 'river_survival');
   assert.equal(normalizeConfig({ scenario: 'homework', gameMode: 'ai_agent_world' }).gameMode, undefined);
   assert.equal(normalizeConfig({ scenario: 'homework', gameMode: '<script>' }).gameMode, undefined);

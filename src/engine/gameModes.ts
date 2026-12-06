@@ -33,7 +33,7 @@ export interface GameModeDefinition {
   preview: string | null;
 }
 
-const BOSS_SCENARIOS: ScenarioId[] = ['homework', 'in_class', 'coop_raid'];
+const BOSS_SCENARIOS: ScenarioId[] = ['homework', 'in_class'];
 
 export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
   [GameMode.KAYAK_RUSH_3D]: {
@@ -116,8 +116,8 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     icon: '🧭',
     status: 'replaced',
     replaces: 'AI Agent World 3D',
-    // Interim: plays as a team boss battle until the dedicated 2-team scenario ships (plan tasks 45–47).
-    scenarios: ['coop_raid', 'in_class'],
+    // Switched off (config/gameFlags). Was a team boss battle; coop_raid is gone (05/12/2026).
+    scenarios: ['in_class'],
     camera: 'third_person',
     fallbackMap: 'forest',
     hud: { boss: 'Đội Săn Tìm', hero: 'Sức bền' },

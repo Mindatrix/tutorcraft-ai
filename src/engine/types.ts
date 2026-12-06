@@ -1,7 +1,10 @@
 // Core types for the TutorCraft 3D Lego Engine.
 // Dimension 1 = Scenario, Dimension 2 = Theme, Dimension 3 = Duration.
 
-export type ScenarioId = 'homework' | 'in_class' | 'coop_raid' | 'boat_race';
+// Owner, 05/12/2026: "Đột kích tổ đội" (coop_raid) is gone; a battle saved with it opens as in_class
+// (normalizeScenario). The Game Studio picks one of: Đua thuyền, Câu cá, Đấu Boss, Làm bài thường
+// (config/playChoices.ts), stored with the same fields as before (scenario, mode, gameMode).
+export type ScenarioId = 'homework' | 'in_class' | 'boat_race';
 
 /**
  * The 5 official game worlds (see gameModes.ts). Visual skin only — scoring stays on the server.
@@ -19,18 +22,11 @@ export const GameMode = {
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 
-export type ThemeId =
-  | 'minecraft'
-  | 'chess'
-  | 'genshin'
-  | 'moba_lol'
-  | 'nintendo_ps5'
-  | 'tower_defense'
-  | 'card_tcg'
-  | 'arcade_racing'
-  | 'sports_blitz'
-  | 'trivia_arena'
-  | 'rpg_classic';
+/**
+ * One theme left (owner, 05/12/2026: "Bối cảnh game" removed from the Studio). Battles saved with
+ * another theme id (minecraft, genshin, …) still open: normalizeThemes turns any of them into this one.
+ */
+export type ThemeId = 'rpg_classic';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
@@ -40,7 +36,8 @@ export type DifficultyLevel = 0 | 1 | 2 | 3 | 4 | 5;
 /** Standard = clean academic quiz, Gamified = full RPG battle. */
 export type ExamMode = 'standard' | 'gamified';
 
-export type ExamType = 'individual' | 'group';
+/** 'group' went with coop_raid (05/12/2026); a saved 'group' reads as 'individual'. */
+export type ExamType = 'individual';
 
 export type SkillTag = 'grammar' | 'vocabulary' | 'reading' | 'listening' | 'pronunciation' | 'other';
 
@@ -147,13 +144,13 @@ export interface Grade {
 
 export interface BattleConfig {
   scenario: ScenarioId;
-  /** One or more themes; several = blended theme. */
+  /** Always ['rpg_classic'] now (05/12/2026); kept in the saved format. */
   themes: ThemeId[];
   durationMinutes: number;
   mode: ExamMode;
   examType: ExamType;
   studentCount: number;
-  /** Players sharing one boss in a Co-op Raid. */
+  /** Kept in the saved format; no longer changes anything since coop_raid was removed (05/12/2026). */
   teamSize: number;
   cefrLevel?: string;
   /** Overall difficulty level 0–5 (0 = Beginner) (see levels.ts). Missing = 3. */

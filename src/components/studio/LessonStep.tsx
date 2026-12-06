@@ -1,28 +1,22 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import ScenarioCarousel3D from '../ScenarioCarousel3D';
 import ParticleThinking from '../ParticleThinking';
 import { Sparkles, Loader2, Upload, AlertTriangle, X } from 'lucide-react';
 import {
   MAX_DURATION,
   MIN_DURATION,
-  THEMES,
-  THEME_IDS,
   LEVELS,
   LEVEL_IDS,
   computeScaling,
   timeLimitFor,
   variantCodes,
-  type ThemeId,
   QUESTION_TYPES,
   QUESTION_TYPE_IDS,
   plannedQuestionCount,
   clampQuestionCount,
   MIN_QUESTIONS,
   MAX_QUESTIONS,
-  DEFAULT_BOSS_MODE,
-  resolveGameMode,
   DOC_MAX_CHARS,
   DOCX_MIME,
   extractDocxText,
@@ -31,9 +25,9 @@ import {
 } from '../../engine';
 import { field, label, type StudioDraft, type StudioSettings } from './types';
 import { authFetch } from '../../client/supabaseBrowser';
-import WorldPicker from './WorldPicker';
-import { playableGame } from '../../config/gameFlags';
+import PlayPicker from './PlayPicker';
 import ScenarioPicker from './ScenarioPicker';
+import { choiceOf, playChoice, settingsFor, type PlayChoiceId, type PlayPlace } from '../../config/playChoices';
 import { canInflateInBrowser, inflateRawBrowser } from '../../client/inflate';
 
 const TEXT_TYPES = ['text/plain', 'text/markdown'];
@@ -95,15 +89,28 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   themes: ['rpg_classic'],
   durationMinutes: 10,
   studentCount: 1,
-  teamSize: 4,
+  teamSize: 1,
   questionTypes: ['mcq'],
   questionCount: 0,
-  gameMode: playableGame(DEFAULT_BOSS_MODE),
+  // Đấu Boss, ở nhà (config/playChoices).
+  gameMode: null,
 };
 
+/** Settings as one of the four choices (an old or switched-off combination is read as what it plays). */
+function asChoice(s: StudioSettings, choice: PlayChoiceId, place: PlayPlace): StudioSettings {
+  const next = settingsFor(choice, place);
+  return { ...s, ...next, themes: ['rpg_classic'], teamSize: 1, scenarioKey: choice === 'fishing' ? s.scenarioKey : undefined };
+}
+
 export default function LessonStep({ initial, onGenerated }: { initial: StudioSettings; onGenerated: (d: StudioDraft) => void }) {
-  // A draft saved with a game that is now hidden falls back to the classic Boss battle.
-  const [s, setS] = useState<StudioSettings>(() => ({ ...initial, gameMode: playableGame(initial.gameMode) }));
+  // What the students play (one choice, 05/12/2026); a draft saved with a game that is now hidden
+  // falls back to the classic Boss battle. "Ở nhà / Trên lớp" is kept while switching choices.
+  const [picked, setPicked] = useState(() => choiceOf(initial));
+  const [s, setS] = useState<StudioSettings>(() => asChoice(initial, picked.choice, picked.place));
+  const pick = (choice: PlayChoiceId, place: PlayPlace) => {
+    setPicked({ choice, place });
+    setS((prev) => asChoice(prev, choice, place));
+  };
   const [doc, setDoc] = useState<UploadedDoc | null>(null);
   const [lessonText, setLessonText] = useState('');
   const [loading, setLoading] = useState(false);
@@ -113,15 +120,13 @@ export default function LessonStep({ initial, onGenerated }: { initial: StudioSe
   const set = <K extends keyof StudioSettings>(k: K, v: StudioSettings[K]) => setS((prev) => ({ ...prev, [k]: v }));
   const plannedCount = s.questionCount ? clampQuestionCount(s.questionCount) : plannedQuestionCount(s.durationMinutes, s.questionTypes);
   // Estimate only: the real Boss HP is weighted by each question's format in step 2.
-  const scaling = useMemo(() => computeScaling({ durationMinutes: s.durationMinutes, scenario: s.scenario, teamSize: s.teamSize, level: s.level }, plannedCount), [s.durationMinutes, s.scenario, s.teamSize, s.level, plannedCount]);
+  const scaling = useMemo(() => computeScaling({ durationMinutes: s.durationMinutes, level: s.level }, plannedCount), [s.durationMinutes, s.level, plannedCount]);
   const avgWeight = s.questionTypes.reduce((n, t) => n + QUESTION_TYPES[t].weight, 0) / Math.max(1, s.questionTypes.length);
   const toggleType = (t: QuestionType) =>
     set('questionTypes', s.questionTypes.includes(t) ? (s.questionTypes.length > 1 ? s.questionTypes.filter((x) => x !== t) : s.questionTypes) : [...s.questionTypes, t]);
   const variants = variantCodes(s.studentCount);
   const canGenerate = !!(s.topic.trim() || doc || lessonText.trim());
-
-  const toggleTheme = (id: ThemeId) =>
-    set('themes', s.themes.includes(id) ? (s.themes.length > 1 ? s.themes.filter((t) => t !== id) : s.themes) : [...s.themes, id]);
+  const working = picked.choice === 'boss' ? `AI đang thiết kế Boss & ${scaling.totalQuestions} câu hỏi` : `AI đang soạn ${scaling.totalQuestions} câu hỏi`;
 
   const onFile = async (file: File | undefined) => {
     setError(null);
@@ -160,7 +165,7 @@ export default function LessonStep({ initial, onGenerated }: { initial: StudioSe
         questionCount: s.questionCount || undefined,
         gameMode: s.gameMode ?? undefined,
         scenarioKey: s.scenarioKey,
-        examType: s.scenario === 'coop_raid' ? 'group' : 'individual',
+        examType: 'individual',
         document,
       };
       const res = await authFetch('/api/generate-battle', {
@@ -238,10 +243,10 @@ export default function LessonStep({ initial, onGenerated }: { initial: StudioSe
         </div>
       </Section>
 
-      <Section n={2} title="Chọn kiểu chơi" hint="Kéo hoặc bấm vào thẻ để chọn.">
-        <ScenarioCarousel3D value={s.scenario} onChange={(id) => set('scenario', id)} />
-        <WorldPicker scenario={s.scenario} value={s.gameMode} onChange={(m) => set('gameMode', m)} />
-        <ScenarioPicker game={resolveGameMode({ scenario: s.scenario, gameMode: s.gameMode ?? undefined })} value={s.scenarioKey} onChange={(id) => set('scenarioKey', id)} />
+      <Section n={2} title="Trò chơi" hint="Học sinh sẽ chơi gì? Chọn một.">
+        <PlayPicker choice={picked.choice} place={picked.place} onChange={pick} />
+        {/* Câu cá keeps its story scenarios (stages, characters, subtitles). */}
+        <ScenarioPicker game={picked.choice === 'fishing' ? s.gameMode ?? null : null} value={s.scenarioKey} onChange={(id) => set('scenarioKey', id)} />
       </Section>
 
       <Section n={3} title="Mức độ khó" hint="Dành cho học viên từ 5 tuổi. Càng lên cao câu càng khó, thời gian mỗi câu càng ngắn, bot đua thuyền càng mạnh.">
@@ -261,19 +266,8 @@ export default function LessonStep({ initial, onGenerated }: { initial: StudioSe
         <p className="text-xs text-slate-400 mt-3">{s.cefrLevel ? `CEFR bạn chọn: ${s.cefrLevel}.` : `CEFR tự động: ${LEVELS[s.level].cefr}.`}</p>
       </Section>
 
-      <Section n={4} title="Chế độ và dạng bài">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {([['gamified', '⚔️ Gamified RPG Battle', 'Boss, đồ hoạ trận đấu, kỹ năng'], ['standard', '📋 Standard Academic', 'Gọn, không gây xao nhãng']] as const).map(([id, name, desc]) => {
-            const on = s.mode === id;
-            return (
-              <button type="button" key={id} onClick={() => set('mode', id)} aria-pressed={on} className={`flex items-start gap-3 border-2 p-3 text-left transition ${on ? 'border-slate-950 bg-amber-300 text-slate-950 shadow-[4px_4px_0_#000]' : 'border-slate-600 hover:border-amber-300'}`}>
-                <span aria-hidden className={`mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${on ? 'border-slate-950' : 'border-slate-500'}`}>{on && <span className="h-2.5 w-2.5 rounded-full bg-slate-950" />}</span>
-                <span><span className="block text-sm font-extrabold">{name}</span><span className={`block text-xs ${on ? 'text-slate-800' : 'text-slate-400'}`}>{desc}</span></span>
-              </button>
-            );
-          })}
-        </div>
-        <p className={`${label} mt-6`}>Dạng bài, chọn 1 hoặc trộn nhiều ({s.questionTypes.length} đã chọn)</p>
+      <Section n={4} title="Dạng bài">
+        <p className={label}>Chọn 1 hoặc trộn nhiều ({s.questionTypes.length} đã chọn)</p>
         <div className="flex flex-wrap gap-3">
           {QUESTION_TYPE_IDS.map((t) => {
             const def = QUESTION_TYPES[t];
@@ -288,25 +282,7 @@ export default function LessonStep({ initial, onGenerated }: { initial: StudioSe
         <p className="text-xs text-slate-500 mt-3">Tự luận và Đọc hiểu được AI chấm theo Rubric (gia sư chỉnh ở bước sau). Bài dài hơn nên cùng thời lượng sẽ có ít câu hơn.</p>
       </Section>
 
-      <Section n={5} title="Bối cảnh game" hint={`Chọn 1 hoặc trộn nhiều (${s.themes.length} đã chọn).`}>
-        <fieldset disabled={s.mode === 'standard'} className="disabled:opacity-40">
-          <div className="flex flex-wrap gap-x-5 gap-y-4">
-            {THEME_IDS.map((id) => {
-              const t = THEMES[id];
-              const on = s.themes.includes(id);
-              return (
-                <button type="button" key={id} onClick={() => toggleTheme(id)} aria-pressed={on} className="group flex w-24 flex-col items-center gap-1.5 text-center">
-                  <span className={`grid h-16 w-16 place-items-center rounded-full border-2 text-3xl transition ${on ? 'border-slate-950 bg-amber-300 shadow-[4px_4px_0_#000] scale-105' : 'border-slate-600 bg-slate-800 group-hover:border-amber-300'}`}>{t.emoji}</span>
-                  <span className={`text-xs font-bold leading-tight ${on ? 'text-amber-300' : 'text-slate-200'}`}>{t.name}</span>
-                  <span className="text-[10px] leading-tight text-slate-500">{t.genre}</span>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-      </Section>
-
-      <Section n={6} title="Thời lượng và lớp học" last>
+      <Section n={5} title="Thời lượng và lớp học" last>
         <label className={label} htmlFor="duration">Thời lượng: <span className="text-amber-300">{s.durationMinutes} phút</span></label>
         <input id="duration" type="range" min={MIN_DURATION} max={MAX_DURATION} value={s.durationMinutes} onChange={(e) => set('durationMinutes', Number(e.target.value))} className="w-full accent-amber-400" />
         <label className={`${label} mt-5 block`} htmlFor="qcount">Số câu (để trống = tự tính theo thời lượng)</label>
@@ -314,7 +290,7 @@ export default function LessonStep({ initial, onGenerated }: { initial: StudioSe
         <p className="mt-1 text-xs text-slate-400">Mẹo: gõ “20 câu” hoặc “5 trắc nghiệm, 3 điền từ” ngay ở ô chủ đề, hệ thống sẽ tự hiểu.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-6">
           <Metric label="Số câu hỏi" value={scaling.totalQuestions} color="#fb923c" />
-          <Metric label="Boss HP (ước tính)" value={`~${Math.round((scaling.bossHp * avgWeight) / 50) * 50}`} color="#ec4899" />
+          {picked.choice === 'boss' && <Metric label="Boss HP (ước tính)" value={`~${Math.round((scaling.bossHp * avgWeight) / 50) * 50}`} color="#ec4899" />}
           <Metric label="Thời gian / câu" value={`${timeLimitFor('easy', s.level)}–${timeLimitFor('hard', s.level)}s`} color="#38bdf8" />
         </div>
         <div className="mt-6 grid grid-cols-2 gap-5">
@@ -322,12 +298,6 @@ export default function LessonStep({ initial, onGenerated }: { initial: StudioSe
             <label className={label} htmlFor="students">Số học sinh</label>
             <input id="students" type="number" min={1} max={200} value={s.studentCount} onChange={(e) => set('studentCount', Math.max(1, Number(e.target.value) || 1))} className={field} />
           </div>
-          {s.scenario === 'coop_raid' && (
-            <div>
-              <label className={label} htmlFor="team">Thành viên mỗi tổ</label>
-              <input id="team" type="number" min={2} max={10} value={s.teamSize} onChange={(e) => set('teamSize', Math.min(10, Math.max(2, Number(e.target.value) || 2)))} className={field} />
-            </div>
-          )}
         </div>
         {variants.length > 0 && (
           <p className="mt-4 text-xs text-emerald-400">🛡️ Chống gian lận bật: {variants.length} mã đề ({variants[0]}–{variants[variants.length - 1]}), xáo trộn thứ tự câu hỏi và đáp án.</p>
@@ -335,9 +305,9 @@ export default function LessonStep({ initial, onGenerated }: { initial: StudioSe
       </Section>
 
       <div className="mt-10">
-        {loading && <ParticleThinking text="Đang soạn bài…" hint={`AI đang thiết kế Boss & ${scaling.totalQuestions} câu hỏi`} />}
+        {loading && <ParticleThinking text="Đang soạn bài…" hint={working} />}
         <button type="submit" disabled={loading || !canGenerate} className="tc-sticker w-full !py-4 !text-lg disabled:opacity-50 disabled:pointer-events-none">
-          {loading ? <><Loader2 className="w-5 h-5 animate-spin" /> AI đang thiết kế Boss & {scaling.totalQuestions} câu hỏi…</> : <><Sparkles className="w-5 h-5" /> AI sinh Đấu trường RPG</>}
+          {loading ? <><Loader2 className="w-5 h-5 animate-spin" /> {working}…</> : <><Sparkles className="w-5 h-5" /> AI soạn bài: {playChoice(picked.choice).name}</>}
         </button>
         {error && <p role="alert" className="mt-3 text-sm text-rose-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {error}</p>}
       </div>

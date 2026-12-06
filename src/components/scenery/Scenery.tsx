@@ -67,34 +67,6 @@ function InClass() {
   );
 }
 
-function CoopRaid() {
-  return (
-    <>
-      <defs>
-        <linearGradient id="sc-cr" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#0b0420" />
-          <stop offset="0.65" stopColor="#6d28d9" />
-          <stop offset="1" stopColor="#c026d3" />
-        </linearGradient>
-      </defs>
-      <rect width="800" height="400" fill="url(#sc-cr)" />
-      <Stars />
-      <circle cx="560" cy="120" r="70" fill="#f5e9ff" opacity="0.95" />
-      <circle cx="585" cy="108" r="60" fill="#6d28d9" opacity="0.28" />
-      <g className="tc-bob" style={{ transformOrigin: '560px 120px' }}>
-        <path d="M470 130 C500 70 540 90 560 120 C580 90 625 70 660 128 C630 112 600 126 585 148 L560 134 L535 148 C520 124 495 116 470 130Z" fill="#0b0420" />
-      </g>
-      <path d="M0 330 L90 240 L170 310 L260 210 L350 300 L430 250 L520 320 L640 230 L730 300 L800 260 V400 H0Z" fill="#2a0a52" />
-      <g fill="#12052b">
-        <rect x="60" y="270" width="26" height="70" /><polygon points="56,270 73,240 90,270" />
-        <rect x="100" y="285" width="22" height="55" /><polygon points="96,285 111,262 126,285" />
-        <rect x="140" y="260" width="30" height="80" /><polygon points="136,260 155,228 174,260" />
-      </g>
-      <path d="M0 360 Q200 335 400 355 T800 345 V400 H0Z" fill="#12052b" />
-    </>
-  );
-}
-
 function BoatRace() {
   return (
     <>
@@ -130,7 +102,6 @@ export default function Scenery({ id, className = '' }: { id: ScenarioId; classN
     <svg aria-hidden viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" className={`pointer-events-none ${className}`}>
       {id === 'homework' && <Homework />}
       {id === 'in_class' && <InClass />}
-      {id === 'coop_raid' && <CoopRaid />}
       {id === 'boat_race' && <BoatRace />}
     </svg>
   );

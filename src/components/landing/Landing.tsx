@@ -1,12 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { GAME_MODES, SCENARIOS, SCENARIO_IDS, LEVELS, LEVEL_IDS, type GameMode } from '../../engine';
+import { GAME_MODES, LEVELS, LEVEL_IDS, type GameMode } from '../../engine';
 import { BEVEL_CLIP } from '../modes/gfx';
 import { QUESTION_TYPES, QUESTION_TYPE_IDS } from '../../engine/questionTypes';
-import { LOOK } from '../scenarioLook';
 import Tilt from '../Tilt';
 import JoinForm from '../JoinForm';
 import Scenery from '../scenery/Scenery';
+import LakeScene from '../games/fishing/LakeScene';
+import { playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import { SLOGAN_LEAD } from '../../config/brand';
 import { isGameOn } from '../../config/gameFlags';
 import { STUDY_TOOLS, studyHref } from '../../config/studyTools';
@@ -18,7 +19,7 @@ const SKY = '#d7ecff';
 
 const STEPS = [
   { n: '01', icon: '📝', t: 'Dán bài học', d: 'Gia sư nhập chủ đề, đoạn văn hoặc tải tài liệu lên.', bg: '#fcd34d' },
-  { n: '02', icon: '✨', t: 'AI sinh trận đấu', d: 'Boss, câu hỏi và luật chơi được tạo theo mức độ khó bạn chọn.', bg: '#fb7185' },
+  { n: '02', icon: '✨', t: 'AI soạn câu hỏi', d: 'Theo mức độ khó bạn chọn, rồi chọn trò chơi: đua thuyền, câu cá, đấu Boss hoặc làm bài thường.', bg: '#fb7185' },
   { n: '03', icon: '🎟️', t: 'Chia sẻ mã lớp', d: 'Học viên nhập mã, vào trận trên điện thoại, không cần tài khoản.', bg: '#7dd3fc' },
 ];
 
@@ -51,7 +52,7 @@ export function Hero() {
             Biến mỗi bài học thành <span className="tc-gold">một cuộc dạo chơi.</span>
           </h1>
           <DoodleSwirl className="mt-1 h-8 w-32 text-amber-300" />
-          <p className="mt-4 text-slate-300 max-w-lg text-lg leading-relaxed">TutorCraft AI sinh Boss, câu hỏi và đua thuyền từ chính bài của bạn. Chơi cùng lớp, theo mức độ từ A1 cho bé 5 tuổi.</p>
+          <p className="mt-4 text-slate-300 max-w-lg text-lg leading-relaxed">TutorCraft AI soạn câu hỏi từ chính bài của bạn, rồi biến thành đua thuyền, câu cá hay đấu Boss. Chơi cùng lớp, theo mức độ từ A1 cho bé 5 tuổi.</p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link href="/tutor/create" className="tc-sticker">🧑‍🏫 Gia sư — Mở Game Studio</Link>
             <Link href="/student" className="tc-sticker tc-sticker--ghost">Chơi thử trận demo →</Link>
@@ -71,7 +72,7 @@ export function Hero() {
           <div className="relative w-[min(84vw,420px)] aspect-square">
             <svg aria-hidden viewBox="0 0 100 100" className="tc-spin-slow absolute inset-[-4%] h-[108%] w-[108%] text-amber-300/60"><circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" strokeWidth="0.6" strokeDasharray="1.5 3" /></svg>
             <div className="absolute left-0 top-[10%] w-[66%] aspect-square overflow-hidden rounded-full border-[3px] border-amber-300"><Scenery id="boat_race" className="h-full w-full" /></div>
-            <div className="absolute right-0 top-0 w-[42%] aspect-square overflow-hidden rounded-full border-[3px] border-fuchsia-300"><Scenery id="coop_raid" className="h-full w-full" /></div>
+            <div className="absolute right-0 top-0 w-[42%] aspect-square overflow-hidden rounded-full border-[3px] border-fuchsia-300"><Scenery id="homework" className="h-full w-full" /></div>
             <div className="absolute right-[4%] bottom-[2%] w-[40%] aspect-square overflow-hidden rounded-full border-[3px] border-rose-300"><Scenery id="in_class" className="h-full w-full" /></div>
             <DoodleStar className="absolute -left-2 top-0 h-10 w-10 text-amber-300" />
             <DoodleStar className="absolute right-[40%] bottom-[8%] h-6 w-6 text-sky-300" />
@@ -106,6 +107,13 @@ export function Formats() {
   );
 }
 
+/** The art of each choice (Câu cá: the game's own lake). */
+function ChoiceArt({ id }: { id: PlayChoiceId }) {
+  const cls = 'absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-110';
+  if (id === 'fishing') return <div className={cls}><LakeScene hero={{ avatar: '🧒' }} line="in" bossPhase={1} shield={false} /></div>;
+  return <Scenery id={id === 'kayak' ? 'boat_race' : id === 'boss' ? 'in_class' : 'homework'} className={cls} />;
+}
+
 export function Games() {
   return (
     <section id="games" style={{ background: CREAM, color: INK }} className="relative overflow-hidden px-4 pt-14 pb-24">
@@ -116,18 +124,17 @@ export function Games() {
         <h2 className="text-4xl md:text-6xl font-extrabold mt-1 leading-[1.05]">Bốn kiểu chơi,<br /><span className="text-orange-500">một</span> <span className="text-rose-500">bài học.</span></h2>
         <p className="mt-3 max-w-xl text-slate-600">Rê chuột để thẻ nghiêng theo. Gia sư chọn kiểu chơi ngay khi tạo trận.</p>
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-14">
-          {SCENARIO_IDS.map((id, i) => {
-            const l = LOOK[id];
+          {playChoicesOn().map((c, i) => {
             return (
-              <Tilt key={id} className={i % 2 ? 'lg:mt-14' : ''}>
-                <article className="group relative h-[400px] overflow-hidden rounded-t-[999px] border-[3px] bg-[#1b1448] shadow-[8px_8px_0_#1b1448] text-white" style={{ borderColor: INK }}>
-                  <Scenery id={id} className="absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-110" />
+              <Tilt key={c.id} className={i % 2 ? 'lg:mt-14' : ''}>
+                <article data-play-choice={c.id} className="group relative h-[400px] overflow-hidden rounded-t-[999px] border-[3px] bg-[#1b1448] shadow-[8px_8px_0_#1b1448] text-white" style={{ borderColor: INK }}>
+                  <ChoiceArt id={c.id} />
                   <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
-                  <span className="absolute left-0 right-0 top-14 text-center text-5xl drop-shadow" aria-hidden>{l.icon}</span>
+                  <span className="absolute left-0 right-0 top-14 text-center text-5xl drop-shadow" aria-hidden>{c.icon}</span>
                   <span className="absolute right-3 top-1/2 text-sm font-bold text-white/80">0{i + 1}</span>
                   <div className="absolute inset-x-0 bottom-0 border-t-[3px] p-4 text-[#1b1448]" style={{ background: CARD_TONES[i], borderColor: INK }}>
-                    <h3 className="font-extrabold text-xl leading-tight">{SCENARIOS[id].nameVi}</h3>
-                    <p className="mt-1 text-base leading-snug">{l.blurb}</p>
+                    <h3 className="font-extrabold text-xl leading-tight">{c.name}</h3>
+                    <p className="mt-1 text-base leading-snug">{c.blurb}</p>
                   </div>
                 </article>
               </Tilt>
@@ -245,7 +252,7 @@ export function Numbers() {
   const items = [
     { n: QUESTION_TYPE_IDS.length, l: 'dạng bài', c: '#fb923c' },
     { n: LEVEL_IDS.length, l: 'mức độ khó', c: '#ec4899' },
-    { n: SCENARIO_IDS.length, l: 'kiểu chơi', c: '#38bdf8' },
+    { n: playChoicesOn().length, l: 'kiểu chơi', c: '#38bdf8' },
     { n: '5+', l: 'tuổi, bé nào cũng chơi được', c: '#fb7185', hot: true },
   ];
   return (

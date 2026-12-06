@@ -15,7 +15,7 @@ export const DEMO_DEFAULT_GAME: GameMode = GameMode.MULTIVERSE_PORTAL_RPG;
 
 export const DEMO_CONFIG: BattleConfig = {
   scenario: 'homework',
-  themes: ['minecraft', 'genshin', 'moba_lol'],
+  themes: ['rpg_classic'],
   durationMinutes: 4,
   mode: 'gamified',
   examType: 'individual',
