@@ -1,0 +1,1257 @@
+{
+  "version": 1,
+  "lessons": [
+    {
+      "id": "a1-01-morning-routine",
+      "level": "A1",
+      "order": 1,
+      "titleVi": "Buổi sáng trước giờ đi học",
+      "topicVi": "Sinh hoạt hằng ngày",
+      "descriptionVi": "Nghe Minh kể về buổi sáng từ lúc thức dậy đến khi đi xe buýt tới trường.",
+      "lines": [
+        {
+          "speaker": "Minh",
+          "en": "Every morning, I wake up at six thirty.",
+          "vi": "Mỗi sáng, mình thức dậy lúc sáu giờ rưỡi."
+        },
+        {
+          "speaker": "Minh",
+          "en": "I wash my face and eat bread with milk for breakfast.",
+          "vi": "Mình rửa mặt rồi ăn bánh mì với sữa cho bữa sáng."
+        },
+        {
+          "speaker": "Minh",
+          "en": "At seven fifteen, I take the green bus to school.",
+          "vi": "Lúc bảy giờ mười lăm, mình bắt xe buýt màu xanh lá đến trường."
+        },
+        {
+          "speaker": "Minh",
+          "en": "My first class starts at eight o'clock.",
+          "vi": "Tiết học đầu tiên của mình bắt đầu lúc tám giờ đúng."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-01-q1",
+          "promptVi": "Minh thức dậy lúc mấy giờ mỗi sáng?",
+          "options": ["6:00", "6:30", "7:15", "8:00"],
+          "correctIndex": 1,
+          "explanationVi": "Minh nói: \"I wake up at six thirty\" (6 giờ 30)."
+        },
+        {
+          "id": "a1-01-q2",
+          "promptVi": "Minh ăn gì vào bữa sáng?",
+          "options": ["Cơm và trứng", "Phở và nước cam", "Bánh mì và sữa", "Táo và chuối"],
+          "correctIndex": 2,
+          "explanationVi": "Trong câu thứ hai, Minh ăn \"bread with milk\" (bánh mì với sữa)."
+        },
+        {
+          "id": "a1-01-q3",
+          "promptVi": "Minh đến trường bằng phương tiện nào?",
+          "options": ["Đi bộ", "Xe đạp", "Xe buýt màu xanh lá", "Ô tô của bố"],
+          "correctIndex": 2,
+          "explanationVi": "Minh nói: \"I take the green bus to school\"."
+        },
+        {
+          "id": "a1-01-q4",
+          "promptVi": "Tiết học đầu tiên bắt đầu lúc mấy giờ?",
+          "options": ["7:15", "7:30", "8:00", "8:30"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối nêu rõ: \"My first class starts at eight o'clock\"."
+        }
+      ]
+    },
+    {
+      "id": "a1-02-fruit-shop",
+      "level": "A1",
+      "order": 2,
+      "titleVi": "Mua trái cây ở cửa hàng nhỏ",
+      "topicVi": "Mua sắm & đồ ăn",
+      "descriptionVi": "Nghe cuộc trò chuyện ngắn giữa Lan và cô bán hàng khi mua táo và chuối.",
+      "lines": [
+        {
+          "speaker": "Cô bán hàng",
+          "en": "Good morning! Can I help you today?",
+          "vi": "Chào buổi sáng! Hôm nay cháu muốn mua gì nào?"
+        },
+        {
+          "speaker": "Lan",
+          "en": "Hello! I would like four red apples and six bananas, please.",
+          "vi": "Cháu chào cô! Cho cháu bốn quả táo đỏ và sáu quả chuối ạ."
+        },
+        {
+          "speaker": "Cô bán hàng",
+          "en": "Here you are. Do you want a small bag?",
+          "vi": "Của cháu đây. Cháu có cần một chiếc túi nhỏ không?"
+        },
+        {
+          "speaker": "Lan",
+          "en": "No, thank you. I have my own bag. How much is it?",
+          "vi": "Không cần đâu ạ, cháu có mang túi riêng. Hết bao nhiêu tiền ạ?"
+        },
+        {
+          "speaker": "Cô bán hàng",
+          "en": "It is five dollars in total.",
+          "vi": "Tổng cộng hết năm đô la cháu nhé."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-02-q1",
+          "promptVi": "Lan mua mấy quả táo đỏ?",
+          "options": ["2 quả", "4 quả", "5 quả", "6 quả"],
+          "correctIndex": 1,
+          "explanationVi": "Lan nói: \"four red apples\" (4 quả táo đỏ)."
+        },
+        {
+          "id": "a1-02-q2",
+          "promptVi": "Ngoài táo, Lan còn mua loại quả nào?",
+          "options": ["Cam", "Nho", "Chuối", "Dưa hấu"],
+          "correctIndex": 2,
+          "explanationVi": "Lan mua thêm \"six bananas\" (6 quả chuối)."
+        },
+        {
+          "id": "a1-02-q3",
+          "promptVi": "Vì sao Lan không lấy túi của cửa hàng?",
+          "options": ["Túi quá nhỏ", "Lan đã mang túi riêng", "Túi tính thêm tiền", "Lan quên không nghe"],
+          "correctIndex": 1,
+          "explanationVi": "Lan trả lời: \"I have my own bag\" (cháu có mang túi riêng)."
+        },
+        {
+          "id": "a1-02-q4",
+          "promptVi": "Tổng số tiền Lan phải trả là bao nhiêu?",
+          "options": ["3 đô la", "4 đô la", "5 đô la", "6 đô la"],
+          "correctIndex": 2,
+          "explanationVi": "Cô bán hàng báo giá: \"It is five dollars in total\"."
+        }
+      ]
+    },
+    {
+      "id": "a1-03-my-family",
+      "level": "A1",
+      "order": 3,
+      "titleVi": "Giới thiệu gia đình nhỏ",
+      "topicVi": "Gia đình",
+      "descriptionVi": "Nghe An giới thiệu về các thành viên và nghề nghiệp trong nhà.",
+      "lines": [
+        {
+          "speaker": "An",
+          "en": "There are four people in my family.",
+          "vi": "Gia đình mình có bốn người."
+        },
+        {
+          "speaker": "An",
+          "en": "My father is a doctor and he works at a big hospital.",
+          "vi": "Bố mình là bác sĩ và bố làm việc ở một bệnh viện lớn."
+        },
+        {
+          "speaker": "An",
+          "en": "My mother is a teacher at a primary school.",
+          "vi": "Mẹ mình là giáo viên tại một trường tiểu học."
+        },
+        {
+          "speaker": "An",
+          "en": "My little sister is seven years old and she loves drawing cats.",
+          "vi": "Em gái mình bảy tuổi và em ấy rất thích vẽ mèo."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-03-q1",
+          "promptVi": "Gia đình An có bao nhiêu người?",
+          "options": ["3 người", "4 người", "5 người", "6 người"],
+          "correctIndex": 1,
+          "explanationVi": "Câu đầu tiên: \"There are four people in my family\"."
+        },
+        {
+          "id": "a1-03-q2",
+          "promptVi": "Bố của An làm nghề gì?",
+          "options": ["Giáo viên", "Tài xế", "Bác sĩ", "Kỹ sư"],
+          "correctIndex": 2,
+          "explanationVi": "An nói: \"My father is a doctor\"."
+        },
+        {
+          "id": "a1-03-q3",
+          "promptVi": "Mẹ của An làm việc ở đâu?",
+          "options": ["Bệnh viện lớn", "Trường tiểu học", "Thư viện", "Văn phòng"],
+          "correctIndex": 1,
+          "explanationVi": "An giới thiệu mẹ là giáo viên ở \"a primary school\" (trường tiểu học)."
+        },
+        {
+          "id": "a1-03-q4",
+          "promptVi": "Em gái của An thích làm gì?",
+          "options": ["Đọc sách", "Hát", "Vẽ mèo", "Chơi bóng đá"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối: \"she loves drawing cats\" (em ấy rất thích vẽ mèo)."
+        }
+      ]
+    },
+    {
+      "id": "a1-04-school-library",
+      "level": "A1",
+      "order": 4,
+      "titleVi": "Mượn sách ở thư viện trường",
+      "topicVi": "Trường học",
+      "descriptionVi": "Nghe cuộc hội thoại giữa học sinh và cô thủ thư về việc mượn sách.",
+      "lines": [
+        {
+          "speaker": "Nam",
+          "en": "Excuse me, where are the English story books?",
+          "vi": "Thưa cô, sách truyện tiếng Anh để ở đâu ạ?"
+        },
+        {
+          "speaker": "Cô thủ thư",
+          "en": "They are on the blue shelf near the window.",
+          "vi": "Chúng nằm trên giá sách màu xanh dương gần cửa sổ em nhé."
+        },
+        {
+          "speaker": "Nam",
+          "en": "Thank you! Can I borrow two books today?",
+          "vi": "Em cảm ơn cô! Hôm nay em có thể mượn hai quyển sách không ạ?"
+        },
+        {
+          "speaker": "Cô thủ thư",
+          "en": "Yes, please bring them back next Monday.",
+          "vi": "Được chứ, em nhớ mang trả vào thứ Hai tuần tới nhé."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-04-q1",
+          "promptVi": "Nam đang tìm loại sách nào?",
+          "options": ["Sách toán", "Sách truyện tiếng Anh", "Từ điển", "Sách lịch sử"],
+          "correctIndex": 1,
+          "explanationVi": "Nam hỏi về \"English story books\" (sách truyện tiếng Anh)."
+        },
+        {
+          "id": "a1-04-q2",
+          "promptVi": "Giá sách đó nằm ở vị trí nào?",
+          "options": ["Gần cửa ra vào", "Gần bàn cô thủ thư", "Trên giá màu xanh dương gần cửa sổ", "Ở tầng hai"],
+          "correctIndex": 2,
+          "explanationVi": "Cô thủ thư chỉ: \"on the blue shelf near the window\"."
+        },
+        {
+          "id": "a1-04-q3",
+          "promptVi": "Nam muốn mượn bao nhiêu quyển sách?",
+          "options": ["1 quyển", "2 quyển", "3 quyển", "4 quyển"],
+          "correctIndex": 1,
+          "explanationVi": "Nam hỏi: \"Can I borrow two books today?\""
+        },
+        {
+          "id": "a1-04-q4",
+          "promptVi": "Khi nào Nam cần trả sách?",
+          "options": ["Ngày mai", "Thứ Sáu này", "Thứ Hai tuần tới", "Cuối tháng"],
+          "correctIndex": 2,
+          "explanationVi": "Cô thủ thư dặn: \"bring them back next Monday\"."
+        }
+      ]
+    },
+    {
+      "id": "a1-05-weather-park",
+      "level": "A1",
+      "order": 5,
+      "titleVi": "Thời tiết hôm nay ở công viên",
+      "topicVi": "Thời tiết & ngoài trời",
+      "descriptionVi": "Nghe hai bạn bàn nhau đi công viên khi trời nắng mát.",
+      "lines": [
+        {
+          "speaker": "Mai",
+          "en": "Look outside! The sun is shining and the sky is very clear.",
+          "vi": "Nhìn ra ngoài kìa! Trời đang nắng và bầu trời rất trong xanh."
+        },
+        {
+          "speaker": "Huy",
+          "en": "Is it hot today?",
+          "vi": "Hôm nay trời có nóng không?"
+        },
+        {
+          "speaker": "Mai",
+          "en": "No, it is cool and windy. Let us go to the park after lunch.",
+          "vi": "Không, trời mát và có gió. Ăn trưa xong tụi mình ra công viên đi."
+        },
+        {
+          "speaker": "Huy",
+          "en": "Great idea! I will bring my ball and two bottles of water.",
+          "vi": "Ý hay đấy! Mình sẽ mang bóng và hai chai nước."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-05-q1",
+          "promptVi": "Thời tiết hôm nay như thế nào?",
+          "options": ["Mưa to và lạnh", "Nắng gắt và rất nóng", "Có nắng, mát mẻ và có gió", "Nhiều mây và sương mù"],
+          "correctIndex": 2,
+          "explanationVi": "Mai tả: \"The sun is shining\", \"cool and windy\"."
+        },
+        {
+          "id": "a1-05-q2",
+          "promptVi": "Hai bạn định đi công viên vào lúc nào?",
+          "options": ["Buổi sáng sớm", "Sau bữa trưa", "Buổi tối", "Sáng mai"],
+          "correctIndex": 1,
+          "explanationVi": "Mai rủ: \"go to the park after lunch\" (sau bữa trưa)."
+        },
+        {
+          "id": "a1-05-q3",
+          "promptVi": "Huy sẽ mang theo món đồ gì?",
+          "options": ["Xe đạp và mũ", "Quả bóng và hai chai nước", "Sách và bánh mì", "Áo mưa và ô"],
+          "correctIndex": 1,
+          "explanationVi": "Huy nói: \"I will bring my ball and two bottles of water\"."
+        },
+        {
+          "id": "a1-05-q4",
+          "promptVi": "Thái độ của Huy với lời rủ của Mai là gì?",
+          "options": ["Rất hào hứng đồng ý", "Từ chối vì bận", "Muốn ở nhà ngủ", "Sợ trời mưa"],
+          "correctIndex": 0,
+          "explanationVi": "Huy đáp ngay: \"Great idea!\" (Ý hay đấy!)."
+        }
+      ]
+    },
+    {
+      "id": "a1-06-pet-dog",
+      "level": "A1",
+      "order": 6,
+      "titleVi": "Chú chó nhỏ ở nhà",
+      "topicVi": "Thú cưng",
+      "descriptionVi": "Nghe Linh kể về chú chó nhỏ màu nâu tên là Lucky.",
+      "lines": [
+        {
+          "speaker": "Linh",
+          "en": "I have a small brown dog named Lucky.",
+          "vi": "Mình có một chú chó nhỏ màu nâu tên là Lucky."
+        },
+        {
+          "speaker": "Linh",
+          "en": "He has long ears and a short tail.",
+          "vi": "Cậu ấy có đôi tai dài và chiếc đuôi ngắn."
+        },
+        {
+          "speaker": "Linh",
+          "en": "Every afternoon, Lucky likes running in our garden.",
+          "vi": "Mỗi buổi chiều, Lucky thích chạy nhảy trong khu vườn nhà mình."
+        },
+        {
+          "speaker": "Linh",
+          "en": "At night, he sleeps on a soft mat near my bed.",
+          "vi": "Ban đêm, cậu ấy ngủ trên tấm thảm mềm gần giường của mình."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-06-q1",
+          "promptVi": "Chú chó Lucky có màu lông gì?",
+          "options": ["Trắng", "Đen", "Nâu", "Vàng"],
+          "correctIndex": 2,
+          "explanationVi": "Linh nói: \"a small brown dog\" (chú chó nhỏ màu nâu)."
+        },
+        {
+          "id": "a1-06-q2",
+          "promptVi": "Đặc điểm ngoại hình của Lucky là gì?",
+          "options": ["Tai ngắn, đuôi dài", "Tai dài, đuôi ngắn", "Chân rất dài", "Mắt màu xanh"],
+          "correctIndex": 1,
+          "explanationVi": "Câu hai: \"long ears and a short tail\"."
+        },
+        {
+          "id": "a1-06-q3",
+          "promptVi": "Mỗi buổi chiều Lucky thích làm gì?",
+          "options": ["Ngủ trên giường", "Chạy trong vườn", "Bơi dưới hồ", "Ăn kem"],
+          "correctIndex": 1,
+          "explanationVi": "Linh kể: \"likes running in our garden\"."
+        },
+        {
+          "id": "a1-06-q4",
+          "promptVi": "Ban đêm Lucky ngủ ở đâu?",
+          "options": ["Ngoài sân", "Trong bếp", "Trên tấm thảm mềm gần giường Linh", "Trên ghế sofa"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối: \"on a soft mat near my bed\"."
+        }
+      ]
+    },
+    {
+      "id": "a1-07-favorite-drink",
+      "level": "A1",
+      "order": 7,
+      "titleVi": "Gọi đồ uống cùng bạn",
+      "topicVi": "Ăn uống",
+      "descriptionVi": "Nghe hai người bạn gọi đồ uống tại một quán nước nhỏ gần trường.",
+      "lines": [
+        {
+          "speaker": "Nhân viên",
+          "en": "Welcome! What would you like to drink?",
+          "vi": "Chào mừng hai bạn! Hai bạn muốn uống gì ạ?"
+        },
+        {
+          "speaker": "Trang",
+          "en": "I want a glass of cold orange juice, please.",
+          "vi": "Cho mình một ly nước cam lạnh nhé."
+        },
+        {
+          "speaker": "Khoa",
+          "en": "And I would like a cup of hot tea with no sugar.",
+          "vi": "Còn mình muốn một tách trà nóng không đường."
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "Sure! Please sit at table three. Your drinks will be ready soon.",
+          "vi": "Vâng! Hai bạn ngồi bàn số ba nhé. Đồ uống sẽ ra ngay ạ."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-07-q1",
+          "promptVi": "Trang gọi đồ uống gì?",
+          "options": ["Sữa nóng", "Nước cam lạnh", "Trà đá", "Cà phê sữa"],
+          "correctIndex": 1,
+          "explanationVi": "Trang gọi \"a glass of cold orange juice\"."
+        },
+        {
+          "id": "a1-07-q2",
+          "promptVi": "Khoa yêu cầu trà của mình như thế nào?",
+          "options": ["Nhiều đá", "Thêm sữa", "Nóng và không đường", "Thêm chanh và đường"],
+          "correctIndex": 2,
+          "explanationVi": "Khoa nói: \"hot tea with no sugar\" (trà nóng không đường)."
+        },
+        {
+          "id": "a1-07-q3",
+          "promptVi": "Nhân viên mời hai bạn ngồi ở bàn số mấy?",
+          "options": ["Bàn số 1", "Bàn số 2", "Bàn số 3", "Bàn số 5"],
+          "correctIndex": 2,
+          "explanationVi": "Nhân viên mời: \"Please sit at table three\"."
+        },
+        {
+          "id": "a1-07-q4",
+          "promptVi": "Cuộc trò chuyện này diễn ra ở đâu?",
+          "options": ["Ở quán nước", "Ở thư viện", "Ở bệnh viện", "Ở bến xe buýt"],
+          "correctIndex": 0,
+          "explanationVi": "Nhân viên hỏi gọi đồ uống và chỉ số bàn cho khách."
+        }
+      ]
+    },
+    {
+      "id": "a1-08-bedroom",
+      "level": "A1",
+      "order": 8,
+      "titleVi": "Căn phòng nhỏ của mình",
+      "topicVi": "Nhà cửa",
+      "descriptionVi": "Nghe Hà miêu tả đồ đạc và góc học tập trong phòng ngủ.",
+      "lines": [
+        {
+          "speaker": "Hà",
+          "en": "My bedroom is small, but it is clean and bright.",
+          "vi": "Phòng ngủ của mình nhỏ nhưng sạch sẽ và sáng sủa."
+        },
+        {
+          "speaker": "Hà",
+          "en": "There is a white desk next to the window.",
+          "vi": "Có một chiếc bàn học màu trắng ở cạnh cửa sổ."
+        },
+        {
+          "speaker": "Hà",
+          "en": "On the desk, I keep my computer, a lamp, and three pens.",
+          "vi": "Trên bàn, mình để máy tính, một chiếc đèn và ba cây bút."
+        },
+        {
+          "speaker": "Hà",
+          "en": "I usually do my homework there every evening.",
+          "vi": "Mình thường làm bài tập về nhà ở đó vào mỗi buổi tối."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-08-q1",
+          "promptVi": "Phòng ngủ của Hà được miêu tả như thế nào?",
+          "options": ["Lớn và tối", "Nhỏ, sạch sẽ và sáng sủa", "Rất cũ", "Ồn ào"],
+          "correctIndex": 1,
+          "explanationVi": "Hà nói: \"small, but it is clean and bright\"."
+        },
+        {
+          "id": "a1-08-q2",
+          "promptVi": "Chiếc bàn học màu trắng đặt ở đâu?",
+          "options": ["Giữa phòng", "Cạnh cửa ra vào", "Cạnh cửa sổ", "Trong góc tối"],
+          "correctIndex": 2,
+          "explanationVi": "Câu hai: \"next to the window\" (cạnh cửa sổ)."
+        },
+        {
+          "id": "a1-08-q3",
+          "promptVi": "Trên bàn học có bao nhiêu cây bút?",
+          "options": ["1 cây", "2 cây", "3 cây", "5 cây"],
+          "correctIndex": 2,
+          "explanationVi": "Hà kể: \"my computer, a lamp, and three pens\"."
+        },
+        {
+          "id": "a1-08-q4",
+          "promptVi": "Hà thường làm bài tập vào lúc nào?",
+          "options": ["Sáng sớm", "Buổi trưa", "Mỗi buổi tối", "Chỉ ngày Chủ nhật"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối: \"every evening\" (mỗi buổi tối)."
+        }
+      ]
+    },
+    {
+      "id": "a1-09-asking-way",
+      "level": "A1",
+      "order": 9,
+      "titleVi": "Hỏi đường tới bưu điện",
+      "topicVi": "Chỉ đường",
+      "descriptionVi": "Nghe một vị khách hỏi đường tới bưu điện gần nhất.",
+      "lines": [
+        {
+          "speaker": "Khách",
+          "en": "Excuse me, is there a post office near here?",
+          "vi": "Xin lỗi, gần đây có bưu điện nào không ạ?"
+        },
+        {
+          "speaker": "Người đi đường",
+          "en": "Yes. Go straight along this street for two minutes.",
+          "vi": "Có chứ. Bạn đi thẳng theo con phố này khoảng hai phút."
+        },
+        {
+          "speaker": "Người đi đường",
+          "en": "Then turn left at the corner. It is opposite the bank.",
+          "vi": "Sau đó rẽ trái ở góc đường. Bưu điện nằm đối diện ngân hàng."
+        },
+        {
+          "speaker": "Khách",
+          "en": "Thank you very much for your help!",
+          "vi": "Cảm ơn bạn rất nhiều vì đã giúp đỡ!"
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-09-q1",
+          "promptVi": "Người khách đang tìm địa điểm nào?",
+          "options": ["Ngân hàng", "Bưu điện", "Bệnh viện", "Nhà ga"],
+          "correctIndex": 1,
+          "explanationVi": "Người khách hỏi: \"is there a post office near here?\""
+        },
+        {
+          "id": "a1-09-q2",
+          "promptVi": "Đầu tiên, người khách cần đi thẳng khoảng bao lâu?",
+          "options": ["2 phút", "5 phút", "10 phút", "15 phút"],
+          "correctIndex": 0,
+          "explanationVi": "Hướng dẫn: \"Go straight along this street for two minutes\"."
+        },
+        {
+          "id": "a1-09-q3",
+          "promptVi": "Tới góc đường, người khách cần rẽ hướng nào?",
+          "options": ["Rẽ phải", "Rẽ trái", "Quay lại", "Đi tiếp qua cầu"],
+          "correctIndex": 1,
+          "explanationVi": "Hướng dẫn: \"turn left at the corner\" (rẽ trái ở góc đường)."
+        },
+        {
+          "id": "a1-09-q4",
+          "promptVi": "Bưu điện nằm đối diện địa điểm nào?",
+          "options": ["Công viên", "Trường học", "Ngân hàng", "Chợ"],
+          "correctIndex": 2,
+          "explanationVi": "Câu ba: \"It is opposite the bank\" (đối diện ngân hàng)."
+        }
+      ]
+    },
+    {
+      "id": "a1-10-sunday-plan",
+      "level": "A1",
+      "order": 10,
+      "titleVi": "Kế hoạch ngày Chủ nhật",
+      "topicVi": "Cuối tuần",
+      "descriptionVi": "Nghe Đức và Nga trao đổi về dự định ngày Chủ nhật.",
+      "lines": [
+        {
+          "speaker": "Đức",
+          "en": "What are you going to do this Sunday, Nga?",
+          "vi": "Chủ nhật này cậu định làm gì thế, Nga?"
+        },
+        {
+          "speaker": "Nga",
+          "en": "In the morning, I will visit my grandparents with my parents.",
+          "vi": "Buổi sáng mình sẽ cùng bố mẹ đi thăm ông bà."
+        },
+        {
+          "speaker": "Đức",
+          "en": "That sounds nice! What about the afternoon?",
+          "vi": "Nghe vui quá! Thế còn buổi chiều thì sao?"
+        },
+        {
+          "speaker": "Nga",
+          "en": "We will watch a funny movie at home and eat pizza.",
+          "vi": "Nhà mình sẽ xem một bộ phim hài ở nhà và ăn pizza."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a1-10-q1",
+          "promptVi": "Sáng Chủ nhật, Nga sẽ đi đâu?",
+          "options": ["Đi biển", "Đi thăm ông bà", "Đi siêu thị", "Đi học thêm"],
+          "correctIndex": 1,
+          "explanationVi": "Nga nói: \"I will visit my grandparents\" (đi thăm ông bà)."
+        },
+        {
+          "id": "a1-10-q2",
+          "promptVi": "Nga đi thăm ông bà cùng ai?",
+          "options": ["Một mình", "Với Đức", "Với bố mẹ", "Với bạn cùng lớp"],
+          "correctIndex": 2,
+          "explanationVi": "Nga đi \"with my parents\" (cùng bố mẹ)."
+        },
+        {
+          "id": "a1-10-q3",
+          "promptVi": "Buổi chiều gia đình Nga sẽ xem thể loại phim gì?",
+          "options": ["Phim hành động", "Phim hài", "Phim kinh dị", "Phim tài liệu"],
+          "correctIndex": 1,
+          "explanationVi": "Câu cuối: \"watch a funny movie\" (xem một bộ phim hài)."
+        },
+        {
+          "id": "a1-10-q4",
+          "promptVi": "Gia đình Nga dự định ăn món gì khi xem phim?",
+          "options": ["Mì ý", "Bánh ngọt", "Pizza", "Cơm gà"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối nêu: \"and eat pizza\"."
+        }
+      ]
+    },
+    {
+      "id": "a2-01-train-ticket",
+      "level": "A2",
+      "order": 1,
+      "titleVi": "Mua vé tàu đi thăm thành phố",
+      "topicVi": "Đi lại & giao thông",
+      "descriptionVi": "Nghe cuộc hội thoại tại quầy vé ga tàu về giờ khởi hành và số sân ga.",
+      "lines": [
+        {
+          "speaker": "Hành khách",
+          "en": "Hello, I need a return ticket to River City for tomorrow morning.",
+          "vi": "Xin chào, tôi cần một vé khứ hồi đi River City cho sáng mai."
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "The early train leaves at eight twenty and arrives at ten o'clock.",
+          "vi": "Chuyến tàu sớm khởi hành lúc tám giờ hai mươi và đến nơi lúc mười giờ đúng."
+        },
+        {
+          "speaker": "Hành khách",
+          "en": "That is perfect. Which platform does it leave from?",
+          "vi": "Giờ đó rất hợp lý. Tàu khởi hành từ sân ga số mấy vậy?"
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "Platform four. Please arrive fifteen minutes early to check your bag.",
+          "vi": "Sân ga số bốn ạ. Anh vui lòng đến sớm mười lăm phút để kiểm tra hành lý."
+        },
+        {
+          "speaker": "Hành khách",
+          "en": "Got it. Can I pay by card?",
+          "vi": "Tôi hiểu rồi. Tôi có thể thanh toán bằng thẻ không?"
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-01-q1",
+          "promptVi": "Hành khách muốn mua loại vé nào?",
+          "options": ["Vé một chiều", "Vé khứ hồi", "Vé tháng", "Vé trẻ em"],
+          "correctIndex": 1,
+          "explanationVi": "Hành khách hỏi mua \"a return ticket\" (vé khứ hồi)."
+        },
+        {
+          "id": "a2-01-q2",
+          "promptVi": "Chuyến tàu sớm khởi hành lúc mấy giờ?",
+          "options": ["8:00", "8:20", "9:20", "10:00"],
+          "correctIndex": 1,
+          "explanationVi": "Nhân viên nói: \"leaves at eight twenty\" (8:20)."
+        },
+        {
+          "id": "a2-01-q3",
+          "promptVi": "Tàu rời ga từ sân ga số mấy?",
+          "options": ["Sân ga 2", "Sân ga 3", "Sân ga 4", "Sân ga 5"],
+          "correctIndex": 2,
+          "explanationVi": "Nhân viên báo: \"Platform four\" (sân ga số 4)."
+        },
+        {
+          "id": "a2-01-q4",
+          "promptVi": "Hành khách được khuyên đến sớm bao nhiêu phút?",
+          "options": ["5 phút", "10 phút", "15 phút", "30 phút"],
+          "correctIndex": 2,
+          "explanationVi": "Câu bốn: \"Please arrive fifteen minutes early\"."
+        }
+      ]
+    },
+    {
+      "id": "a2-02-seeing-doctor",
+      "level": "A2",
+      "order": 2,
+      "titleVi": "Khám bệnh khi bị cảm nhẹ",
+      "topicVi": "Sức khỏe",
+      "descriptionVi": "Nghe bác sĩ hỏi triệu chứng và dặn dò cách nghỉ ngơi cho bệnh nhân.",
+      "lines": [
+        {
+          "speaker": "Bác sĩ",
+          "en": "Good afternoon, Tuan. What seems to be the problem today?",
+          "vi": "Chào buổi chiều Tuấn. Hôm nay cháu thấy trong người thế nào?"
+        },
+        {
+          "speaker": "Tuấn",
+          "en": "I have had a sore throat and a mild headache since yesterday evening.",
+          "vi": "Cháu bị đau họng và hơi đau đầu từ tối hôm qua ạ."
+        },
+        {
+          "speaker": "Bác sĩ",
+          "en": "Your temperature is normal, so it is just a common cold.",
+          "vi": "Nhiệt độ của cháu bình thường, vậy chỉ là cảm lạnh thông thường thôi."
+        },
+        {
+          "speaker": "Bác sĩ",
+          "en": "Take this medicine twice a day after meals and drink plenty of warm water.",
+          "vi": "Cháu uống thuốc này hai lần một ngày sau bữa ăn và uống nhiều nước ấm nhé."
+        },
+        {
+          "speaker": "Tuấn",
+          "en": "Should I stay home from football practice tomorrow?",
+          "vi": "Ngày mai cháu có nên nghỉ tập bóng đá không ạ?"
+        },
+        {
+          "speaker": "Bác sĩ",
+          "en": "Yes, get enough rest for two days and you will feel much better.",
+          "vi": "Có chứ, cháu nghỉ ngơi đầy đủ hai ngày là sẽ khỏe hơn nhiều."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-02-q1",
+          "promptVi": "Tuấn bắt đầu thấy khó chịu từ khi nào?",
+          "options": ["Sáng nay", "Tối hôm qua", "Ba ngày trước", "Tuần trước"],
+          "correctIndex": 1,
+          "explanationVi": "Tuấn nói: \"since yesterday evening\" (từ tối hôm qua)."
+        },
+        {
+          "id": "a2-02-q2",
+          "promptVi": "Bác sĩ chẩn đoán Tuấn bị gì?",
+          "options": ["Sốt cao", "Đau dạ dày", "Cảm lạnh thông thường", "Dị ứng"],
+          "correctIndex": 2,
+          "explanationVi": "Bác sĩ kết luận: \"it is just a common cold\"."
+        },
+        {
+          "id": "a2-02-q3",
+          "promptVi": "Tuấn cần uống thuốc như thế nào?",
+          "options": ["Một lần trước bữa sáng", "Hai lần một ngày sau bữa ăn", "Ba lần trước khi ngủ", "Không cần uống thuốc"],
+          "correctIndex": 1,
+          "explanationVi": "Bác sĩ dặn: \"twice a day after meals\"."
+        },
+        {
+          "id": "a2-02-q4",
+          "promptVi": "Bác sĩ khuyên Tuấn nghỉ ngơi trong bao lâu?",
+          "options": ["1 ngày", "2 ngày", "5 ngày", "1 tuần"],
+          "correctIndex": 1,
+          "explanationVi": "Câu cuối: \"get enough rest for two days\"."
+        },
+        {
+          "id": "a2-02-q5",
+          "promptVi": "Bác sĩ khuyên Tuấn nên uống gì?",
+          "options": ["Nước đá lạnh", "Nước ngọt", "Nhiều nước ấm", "Cà phê"],
+          "correctIndex": 2,
+          "explanationVi": "Câu bốn: \"drink plenty of warm water\"."
+        }
+      ]
+    },
+    {
+      "id": "a2-03-cooking-dinner",
+      "level": "A2",
+      "order": 3,
+      "titleVi": "Nấu bữa tối cùng mẹ",
+      "topicVi": "Ẩm thực & gia đình",
+      "descriptionVi": "Nghe hai mẹ con chuẩn bị món canh rau và cá rán cho bữa tối.",
+      "lines": [
+        {
+          "speaker": "Mẹ",
+          "en": "Chi, could you help me prepare dinner tonight? Your aunt is coming over.",
+          "vi": "Chi ơi, tối nay con phụ mẹ nấu bữa tối nhé? Cô của con sắp sang chơi."
+        },
+        {
+          "speaker": "Chi",
+          "en": "Of course! What are we going to cook?",
+          "vi": "Dạ vâng! Nhà mình định nấu món gì thế mẹ?"
+        },
+        {
+          "speaker": "Mẹ",
+          "en": "I will fry the fish, and you can wash the vegetables for the soup.",
+          "vi": "Mẹ sẽ rán cá, còn con rửa rau để nấu canh nhé."
+        },
+        {
+          "speaker": "Chi",
+          "en": "Okay. Do we have enough tomatoes in the fridge?",
+          "vi": "Vâng ạ. Trong tủ lạnh nhà mình có đủ cà chua không mẹ?"
+        },
+        {
+          "speaker": "Mẹ",
+          "en": "Let me check. Oh, we only have one left, so let us use carrots instead.",
+          "vi": "Để mẹ xem. Ồ, chỉ còn một quả thôi, vậy mình dùng cà rốt thay thế nhé."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-03-q1",
+          "promptVi": "Ai sắp sang nhà Chi ăn tối?",
+          "options": ["Ông bà", "Cô của Chi", "Bạn cùng lớp", "Bác hàng xóm"],
+          "correctIndex": 1,
+          "explanationVi": "Mẹ nói: \"Your aunt is coming over\" (cô của con sắp sang)."
+        },
+        {
+          "id": "a2-03-q2",
+          "promptVi": "Mẹ giao cho Chi làm việc gì?",
+          "options": ["Rán cá", "Nấu cơm", "Rửa rau nấu canh", "Đi chợ mua thịt"],
+          "correctIndex": 2,
+          "explanationVi": "Mẹ phân công: \"you can wash the vegetables for the soup\"."
+        },
+        {
+          "id": "a2-03-q3",
+          "promptVi": "Trong tủ lạnh còn lại mấy quả cà chua?",
+          "options": ["Không còn quả nào", "1 quả", "3 quả", "5 quả"],
+          "correctIndex": 1,
+          "explanationVi": "Mẹ kiểm tra: \"we only have one left\"."
+        },
+        {
+          "id": "a2-03-q4",
+          "promptVi": "Hai mẹ con quyết định dùng nguyên liệu nào thay thế?",
+          "options": ["Khoai tây", "Cà rốt", "Hành tây", "Nấm"],
+          "correctIndex": 1,
+          "explanationVi": "Câu cuối: \"let us use carrots instead\"."
+        }
+      ]
+    },
+    {
+      "id": "a2-04-science-museum",
+      "level": "A2",
+      "order": 4,
+      "titleVi": "Chuyến tham quan bảo tàng khoa học",
+      "topicVi": "Giáo dục & dã ngoại",
+      "descriptionVi": "Nghe cô giáo thông báo lịch trình chuyến đi bảo tàng vào thứ Bảy.",
+      "lines": [
+        {
+          "speaker": "Cô giáo",
+          "en": "Attention class! This Saturday we are visiting the City Science Museum.",
+          "vi": "Cả lớp chú ý! Thứ Bảy này lớp mình sẽ đi tham quan Bảo tàng Khoa học Thành phố."
+        },
+        {
+          "speaker": "Cô giáo",
+          "en": "Please meet at the school gate at seven forty-five so the bus can leave on time.",
+          "vi": "Các em tập trung tại cổng trường lúc bảy giờ bốn lăm để xe buýt khởi hành đúng giờ nhé."
+        },
+        {
+          "speaker": "Cô giáo",
+          "en": "Remember to bring a notebook, a pen, and your student card for free entry.",
+          "vi": "Nhớ mang theo vở ghi, bút và thẻ học sinh để được miễn phí vé vào cửa."
+        },
+        {
+          "speaker": "Cô giáo",
+          "en": "We will have lunch in the museum garden and return to school at three thirty.",
+          "vi": "Chúng ta sẽ ăn trưa trong khu vườn của bảo tàng và quay về trường lúc ba giờ rưỡi."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-04-q1",
+          "promptVi": "Lớp học sẽ đi tham quan vào thứ mấy?",
+          "options": ["Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"],
+          "correctIndex": 2,
+          "explanationVi": "Cô giáo thông báo: \"This Saturday\"."
+        },
+        {
+          "id": "a2-04-q2",
+          "promptVi": "Học sinh cần tập trung ở cổng trường lúc mấy giờ?",
+          "options": ["7:15", "7:30", "7:45", "8:00"],
+          "correctIndex": 2,
+          "explanationVi": "Câu hai: \"at seven forty-five\" (7:45)."
+        },
+        {
+          "id": "a2-04-q3",
+          "promptVi": "Học sinh mang thẻ học sinh để làm gì?",
+          "options": ["Để mượn sách", "Để được miễn phí vé vào cửa", "Để giảm giá bữa trưa", "Để lên xe buýt"],
+          "correctIndex": 1,
+          "explanationVi": "Câu ba: \"your student card for free entry\"."
+        },
+        {
+          "id": "a2-04-q4",
+          "promptVi": "Cả lớp sẽ quay về trường lúc mấy giờ?",
+          "options": ["2:30", "3:00", "3:30", "4:30"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối: \"return to school at three thirty\" (3:30)."
+        }
+      ]
+    },
+    {
+      "id": "a2-05-lost-umbrella",
+      "level": "A2",
+      "order": 5,
+      "titleVi": "Tìm chiếc ô bị bỏ quên",
+      "topicVi": "Tình huống hằng ngày",
+      "descriptionVi": "Nghe cuộc gọi hỏi tìm chiếc ô bỏ quên ở câu lạc bộ thể thao.",
+      "lines": [
+        {
+          "speaker": "Nhân viên",
+          "en": "Green Sports Club, how may I help you?",
+          "vi": "Câu lạc bộ Thể thao Green xin nghe, tôi có thể giúp gì cho bạn?"
+        },
+        {
+          "speaker": "Khánh",
+          "en": "Hi, I think I left my umbrella near the swimming pool this morning.",
+          "vi": "Chào anh, em nghĩ sáng nay em bỏ quên chiếc ô gần bể bơi ạ."
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "What color is it? We found two umbrellas today.",
+          "vi": "Ô của em màu gì? Hôm nay bọn anh nhặt được hai chiếc ô."
+        },
+        {
+          "speaker": "Khánh",
+          "en": "It is dark blue with a wooden handle.",
+          "vi": "Chiếc ô màu xanh dương đậm và có tay cầm bằng gỗ ạ."
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "Good news, we have it at the front desk. You can pick it up before eight tonight.",
+          "vi": "Tin vui là bọn anh đang giữ nó ở quầy lễ tân. Em có thể qua lấy trước tám giờ tối nay nhé."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-05-q1",
+          "promptVi": "Khánh nghi mình bỏ quên ô ở khu vực nào?",
+          "options": ["Sân bóng rổ", "Phòng tập nhảy", "Gần bể bơi", "Bãi gửi xe"],
+          "correctIndex": 2,
+          "explanationVi": "Khánh nói: \"near the swimming pool\" (gần bể bơi)."
+        },
+        {
+          "id": "a2-05-q2",
+          "promptVi": "Hôm nay câu lạc bộ nhặt được mấy chiếc ô?",
+          "options": ["1 chiếc", "2 chiếc", "3 chiếc", "4 chiếc"],
+          "correctIndex": 1,
+          "explanationVi": "Nhân viên cho biết: \"We found two umbrellas today\"."
+        },
+        {
+          "id": "a2-05-q3",
+          "promptVi": "Đặc điểm chiếc ô của Khánh là gì?",
+          "options": ["Màu đỏ, tay cầm nhựa", "Màu xanh đậm, tay cầm gỗ", "Màu đen, gấp gọn", "Màu vàng có hoa"],
+          "correctIndex": 1,
+          "explanationVi": "Khánh tả: \"dark blue with a wooden handle\"."
+        },
+        {
+          "id": "a2-05-q4",
+          "promptVi": "Khánh có thể đến nhận lại ô ở đâu và trước mấy giờ?",
+          "options": ["Ở bể bơi trước 6 giờ", "Ở quầy lễ tân trước 8 giờ tối", "Ở cổng chính vào sáng mai", "Ở phòng bảo vệ trước 9 giờ"],
+          "correctIndex": 1,
+          "explanationVi": "Câu cuối: \"at the front desk. You can pick it up before eight tonight\"."
+        }
+      ]
+    },
+    {
+      "id": "a2-06-learning-guitar",
+      "level": "A2",
+      "order": 6,
+      "titleVi": "Bắt đầu học đàn ghi-ta",
+      "topicVi": "Sở thích",
+      "descriptionVi": "Nghe Phong chia sẻ trải nghiệm sau ba tháng tập chơi đàn ghi-ta.",
+      "lines": [
+        {
+          "speaker": "Phong",
+          "en": "I started learning the guitar three months ago at a local music center.",
+          "vi": "Mình bắt đầu học đàn ghi-ta từ ba tháng trước ở một trung tâm âm nhạc gần nhà."
+        },
+        {
+          "speaker": "Phong",
+          "en": "At first, my fingers hurt a little, and changing chords was quite hard.",
+          "vi": "Lúc đầu ngón tay mình hơi đau và việc chuyển hợp âm khá khó."
+        },
+        {
+          "speaker": "Phong",
+          "en": "Now I practice for twenty minutes every afternoon after school.",
+          "vi": "Bây giờ mình tập khoảng hai mươi phút mỗi buổi chiều sau giờ học."
+        },
+        {
+          "speaker": "Phong",
+          "en": "Last week, I played a whole song for my family, and everyone smiled.",
+          "vi": "Tuần trước mình đã đánh trọn một bài hát cho cả nhà nghe và mọi người đều mỉm cười."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-06-q1",
+          "promptVi": "Phong bắt đầu học đàn ghi-ta từ bao lâu trước?",
+          "options": ["1 tháng trước", "3 tháng trước", "6 tháng trước", "1 năm trước"],
+          "correctIndex": 1,
+          "explanationVi": "Câu một: \"three months ago\" (ba tháng trước)."
+        },
+        {
+          "id": "a2-06-q2",
+          "promptVi": "Khó khăn ban đầu của Phong là gì?",
+          "options": ["Không có đàn", "Đau ngón tay và khó chuyển hợp âm", "Không thích thầy giáo", "Không có thời gian"],
+          "correctIndex": 1,
+          "explanationVi": "Câu hai: \"my fingers hurt a little, and changing chords was quite hard\"."
+        },
+        {
+          "id": "a2-06-q3",
+          "promptVi": "Hiện tại Phong luyện tập bao lâu mỗi ngày?",
+          "options": ["10 phút", "20 phút", "45 phút", "1 tiếng"],
+          "correctIndex": 1,
+          "explanationVi": "Câu ba: \"practice for twenty minutes every afternoon\"."
+        },
+        {
+          "id": "a2-06-q4",
+          "promptVi": "Tuần trước Phong đã làm được điều gì?",
+          "options": ["Mua đàn mới", "Biểu diễn ở trường", "Chơi trọn một bài hát cho gia đình nghe", "Viết một bài hát mới"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối: \"played a whole song for my family\"."
+        }
+      ]
+    },
+    {
+      "id": "a2-07-bookstore-gift",
+      "level": "A2",
+      "order": 7,
+      "titleVi": "Chọn quà sinh nhật ở hiệu sách",
+      "topicVi": "Mua sắm & bạn bè",
+      "descriptionVi": "Nghe hai người bạn chọn quà sinh nhật phù hợp cho bạn thích vẽ và đọc truyện.",
+      "lines": [
+        {
+          "speaker": "Vy",
+          "en": "Tomorrow is Binh's birthday, and I still do not know what to buy him.",
+          "vi": "Ngày mai là sinh nhật Bình mà mình vẫn chưa biết mua gì tặng cậu ấy."
+        },
+        {
+          "speaker": "Quân",
+          "en": "He really likes space stories and drawing robots, right?",
+          "vi": "Cậu ấy rất thích truyện vũ trụ và vẽ rô-bốt đúng không?"
+        },
+        {
+          "speaker": "Vy",
+          "en": "Yes! Look at this set of twelve colored pencils. It is on sale today.",
+          "vi": "Đúng rồi! Nhìn bộ mười hai cây bút chì màu này xem. Hôm nay đang giảm giá đấy."
+        },
+        {
+          "speaker": "Quân",
+          "en": "Nice choice! I can also buy him a sketchbook to go with the pencils.",
+          "vi": "Chọn khéo đấy! Mình cũng có thể mua thêm một quyển sổ vẽ đi kèm với bút chì."
+        },
+        {
+          "speaker": "Vy",
+          "en": "He will love that. Let us ask the cashier to wrap them together.",
+          "vi": "Cậu ấy sẽ thích lắm đây. Tụi mình nhờ thu ngân gói chung lại nhé."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-07-q1",
+          "promptVi": "Khi nào là sinh nhật của Bình?",
+          "options": ["Hôm nay", "Ngày mai", "Cuối tuần sau", "Tháng sau"],
+          "correctIndex": 1,
+          "explanationVi": "Vy nói: \"Tomorrow is Binh's birthday\"."
+        },
+        {
+          "id": "a2-07-q2",
+          "promptVi": "Sở thích của Bình là gì?",
+          "options": ["Đọc truyện vũ trụ và vẽ rô-bốt", "Nấu ăn và làm vườn", "Bơi lội và đá bóng", "Chơi cờ vua"],
+          "correctIndex": 0,
+          "explanationVi": "Quân nhắc: \"likes space stories and drawing robots\"."
+        },
+        {
+          "id": "a2-07-q3",
+          "promptVi": "Vy chọn mua món quà gì?",
+          "options": ["Một quyển truyện tranh", "Bộ 12 bút chì màu đang giảm giá", "Một chiếc ba lô", "Một mô hình rô-bốt"],
+          "correctIndex": 1,
+          "explanationVi": "Vy chọn \"this set of twelve colored pencils. It is on sale today\"."
+        },
+        {
+          "id": "a2-07-q4",
+          "promptVi": "Quân định mua thêm món gì đi kèm?",
+          "options": ["Bút máy", "Sổ vẽ", "Hộp bút", "Thước kẻ"],
+          "correctIndex": 1,
+          "explanationVi": "Quân nói: \"buy him a sketchbook\" (quyển sổ vẽ)."
+        }
+      ]
+    },
+    {
+      "id": "a2-08-weather-forecast",
+      "level": "A2",
+      "order": 8,
+      "titleVi": "Bản tin thời tiết cuối tuần",
+      "topicVi": "Thời tiết",
+      "descriptionVi": "Nghe bản tin dự báo thời tiết ngắn cho thứ Bảy và Chủ nhật.",
+      "lines": [
+        {
+          "speaker": "Phát thanh viên",
+          "en": "Here is your weekend weather forecast for the city.",
+          "vi": "Sau đây là bản tin dự báo thời tiết cuối tuần cho thành phố."
+        },
+        {
+          "speaker": "Phát thanh viên",
+          "en": "Saturday morning will be sunny and warm, around twenty-eight degrees.",
+          "vi": "Sáng thứ Bảy trời sẽ nắng ấm, khoảng hai mươi tám độ."
+        },
+        {
+          "speaker": "Phát thanh viên",
+          "en": "However, dark clouds will arrive in the late afternoon, bringing light rain.",
+          "vi": "Tuy nhiên, mây đen sẽ kéo đến vào cuối buổi chiều kèm theo mưa nhỏ."
+        },
+        {
+          "speaker": "Phát thanh viên",
+          "en": "Sunday will be cooler and dry, which is great for outdoor sports.",
+          "vi": "Chủ nhật trời sẽ mát hơn và khô ráo, rất thích hợp cho các môn thể thao ngoài trời."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-08-q1",
+          "promptVi": "Nhiệt độ sáng thứ Bảy khoảng bao nhiêu độ?",
+          "options": ["20 độ", "24 độ", "28 độ", "35 độ"],
+          "correctIndex": 2,
+          "explanationVi": "Bản tin nêu: \"around twenty-eight degrees\" (khoảng 28 độ)."
+        },
+        {
+          "id": "a2-08-q2",
+          "promptVi": "Cuối chiều thứ Bảy có thể xảy ra hiện tượng gì?",
+          "options": ["Nắng gắt hơn", "Có mây đen và mưa nhỏ", "Gió bão lớn", "Có tuyết rơi"],
+          "correctIndex": 1,
+          "explanationVi": "Câu ba: \"dark clouds will arrive... bringing light rain\"."
+        },
+        {
+          "id": "a2-08-q3",
+          "promptVi": "Thời tiết ngày Chủ nhật như thế nào?",
+          "options": ["Mưa cả ngày", "Nóng bức", "Mát hơn và khô ráo", "Nhiều sương mù"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối: \"Sunday will be cooler and dry\"."
+        },
+        {
+          "id": "a2-08-q4",
+          "promptVi": "Ngày Chủ nhật rất thích hợp cho hoạt động nào?",
+          "options": ["Các môn thể thao ngoài trời", "Ở trong nhà tránh bão", "Mặc áo khoác dày", "Đốt lửa sưởi ấm"],
+          "correctIndex": 0,
+          "explanationVi": "Bản tin gợi ý: \"great for outdoor sports\"."
+        }
+      ]
+    },
+    {
+      "id": "a2-09-english-club",
+      "level": "A2",
+      "order": 9,
+      "titleVi": "Đăng ký câu lạc bộ tiếng Anh",
+      "topicVi": "Học tập & ngoại khóa",
+      "descriptionVi": "Nghe thông tin về lịch sinh hoạt và cách tham gia câu lạc bộ tiếng Anh ở trường.",
+      "lines": [
+        {
+          "speaker": "Học sinh",
+          "en": "Hi, I want to join the school English club. When do you usually meet?",
+          "vi": "Chào bạn, mình muốn tham gia câu lạc bộ tiếng Anh của trường. Câu lạc bộ thường họp lúc nào thế?"
+        },
+        {
+          "speaker": "Chủ nhiệm CLB",
+          "en": "We meet every Thursday afternoon from four to five thirty in room two-oh-four.",
+          "vi": "Bọn mình gặp nhau mỗi chiều thứ Năm từ bốn giờ đến năm giờ rưỡi tại phòng 204."
+        },
+        {
+          "speaker": "Học sinh",
+          "en": "What activities do members do during the meetings?",
+          "vi": "Các thành viên thường làm hoạt động gì trong buổi sinh hoạt vậy?"
+        },
+        {
+          "speaker": "Chủ nhiệm CLB",
+          "en": "We play word games, practice speaking in pairs, and sometimes watch short videos.",
+          "vi": "Bọn mình chơi trò chơi từ vựng, luyện nói theo cặp và thỉnh thoảng xem video ngắn."
+        },
+        {
+          "speaker": "Chủ nhiệm CLB",
+          "en": "It is completely free. Just write your name and class on this sheet.",
+          "vi": "Hoàn toàn miễn phí. Bạn chỉ cần ghi tên và lớp vào tờ danh sách này nhé."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-09-q1",
+          "promptVi": "Câu lạc bộ tiếng Anh sinh hoạt vào chiều thứ mấy?",
+          "options": ["Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu"],
+          "correctIndex": 2,
+          "explanationVi": "Chủ nhiệm CLB nói: \"every Thursday afternoon\" (mỗi chiều thứ Năm)."
+        },
+        {
+          "id": "a2-09-q2",
+          "promptVi": "Buổi sinh hoạt diễn ra tại phòng nào?",
+          "options": ["Phòng 104", "Phòng 204", "Phòng 304", "Thư viện"],
+          "correctIndex": 1,
+          "explanationVi": "Địa điểm là \"room two-oh-four\" (phòng 204)."
+        },
+        {
+          "id": "a2-09-q3",
+          "promptVi": "Hoạt động nào KHÔNG được nhắc đến trong bài?",
+          "options": ["Chơi trò chơi từ vựng", "Luyện nói theo cặp", "Xem video ngắn", "Làm bài kiểm tra ngữ pháp dài"],
+          "correctIndex": 3,
+          "explanationVi": "CLB chỉ nhắc tới word games, speaking in pairs và short videos."
+        },
+        {
+          "id": "a2-09-q4",
+          "promptVi": "Chi phí tham gia câu lạc bộ là bao nhiêu?",
+          "options": ["Miễn phí", "20 nghìn đồng", "50 nghìn đồng", "Chỉ miễn phí tháng đầu"],
+          "correctIndex": 0,
+          "explanationVi": "Câu cuối khẳng định: \"It is completely free\"."
+        }
+      ]
+    },
+    {
+      "id": "a2-10-beach-trip",
+      "level": "A2",
+      "order": 10,
+      "titleVi": "Chuẩn bị cho chuyến đi biển",
+      "topicVi": "Du lịch & kỳ nghỉ",
+      "descriptionVi": "Nghe hai chị em kiểm tra đồ dùng cần mang theo trước chuyến đi biển hai ngày.",
+      "lines": [
+        {
+          "speaker": "Chị",
+          "en": "Have you packed your backpack for our two-day beach trip, Long?",
+          "vi": "Long ơi, em đã xếp ba lô cho chuyến đi biển hai ngày của nhà mình chưa?"
+        },
+        {
+          "speaker": "Long",
+          "en": "Almost! I packed my swimsuit, a towel, sunglasses, and two T-shirts.",
+          "vi": "Gần xong rồi chị! Em đã xếp đồ bơi, khăn tắm, kính mát và hai chiếc áo phông."
+        },
+        {
+          "speaker": "Chị",
+          "en": "Do not forget sunscreen and a hat because the beach will be very sunny.",
+          "vi": "Đừng quên kem chống nắng và mũ nhé vì ngoài biển sẽ rất nắng đấy."
+        },
+        {
+          "speaker": "Long",
+          "en": "Thanks for reminding me! Should I bring my camera too?",
+          "vi": "Cảm ơn chị đã nhắc! Em có nên mang theo máy ảnh không?"
+        },
+        {
+          "speaker": "Chị",
+          "en": "Yes, definitely! We can take photos of the sunrise together tomorrow morning.",
+          "vi": "Tất nhiên rồi! Sáng mai chị em mình có thể cùng chụp ảnh bình minh."
+        }
+      ],
+      "questions": [
+        {
+          "id": "a2-10-q1",
+          "promptVi": "Chuyến đi biển kéo dài mấy ngày?",
+          "options": ["1 ngày", "2 ngày", "3 ngày", "5 ngày"],
+          "correctIndex": 1,
+          "explanationVi": "Câu đầu: \"our two-day beach trip\" (chuyến đi biển hai ngày)."
+        },
+        {
+          "id": "a2-10-q2",
+          "promptVi": "Long ĐÃ xếp những món đồ nào vào ba lô?",
+          "options": ["Đồ bơi, khăn tắm, kính mát và hai áo phông", "Áo mưa, ủng và ô", "Sách vở và bút", "Giày thể thao và bóng"],
+          "correctIndex": 0,
+          "explanationVi": "Long liệt kê: \"swimsuit, a towel, sunglasses, and two T-shirts\"."
+        },
+        {
+          "id": "a2-10-q3",
+          "promptVi": "Người chị nhắc Long đừng quên hai món đồ gì?",
+          "options": ["Tiền và vé tàu", "Kem chống nắng và mũ", "Đồ ăn nhẹ và nước", "Dép và tất"],
+          "correctIndex": 1,
+          "explanationVi": "Chị dặn: \"Do not forget sunscreen and a hat\"."
+        },
+        {
+          "id": "a2-10-q4",
+          "promptVi": "Hai chị em định dùng máy ảnh để chụp cảnh gì vào sáng mai?",
+          "options": ["Hoàng hôn", "Bình minh", "Chợ cá", "Ngọn hải đăng"],
+          "correctIndex": 1,
+          "explanationVi": "Câu cuối: \"take photos of the sunrise together tomorrow morning\"."
+        }
+      ]
+    }
+  ]
+}
