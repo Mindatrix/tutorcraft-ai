@@ -7,7 +7,6 @@ import {
     FALLBACK_TEACHING_NOTES,
     planQuestionTypes,
     configTypes,
-    averageWeight,
     plannedQuestionCount,
     normalizeConfig,
     parseRequestedCounts,
@@ -20,11 +19,15 @@ import {
     type QuestionType,
 } from '../../../src/engine';
 import { generateWithFailSafe } from '../../../src/server/gemini';
+
+// Gemini: 20 s, one 20 s retry on a lighter model, then the question bank (src/server/gemini.ts).
+export const maxDuration = 60;
 import { DocumentError, parseDocument, type DocumentInput } from '../../../src/server/documents';
 import { buildBattlePrompt } from '../../../src/server/prompt';
 import { rateLimitShared } from '../../../src/server/rateLimit';
 import { serverSupabase } from '../../../src/server/supabase-server';
 import { UNAUTHORIZED, requireTutor } from '../../../src/server/auth';
+import { withPlayableGame } from '../../../src/config/gameFlags';
 
 const RATE_LIMIT = 5; // generations per IP per minute
 async function dueReviewTopics(classCode: string): Promise<string[]> {
@@ -85,11 +88,12 @@ export async function POST(req: Request) {
     // Counts typed in the topic ("20 câu", "5 trắc nghiệm, 3 điền từ") beat the Studio field —
     // except for a Studio "refill" call, which asks for exactly the questions to replace.
     const asked = body.refill === true ? {} as ReturnType<typeof parseRequestedCounts> : parseRequestedCounts(topic);
-    const config = normalizeConfig({
+    // A switched-off game (config/gameFlags) does not flavour the questions: classic Boss battle.
+    const config = withPlayableGame(normalizeConfig({
         ...body,
         questionCount: asked.total ?? body.questionCount,
         typeCounts: asked.perType ?? body.typeCounts,
-    });
+    }));
     const classCode = typeof body.classCode === 'string' && body.classCode.trim() ? body.classCode.trim().slice(0, 40) : 'default';
     const types = configTypes(config);
     // Mixed formats take longer per question, so fewer of them fit the same duration.
@@ -113,7 +117,7 @@ export async function POST(req: Request) {
 
     // Accept the AI output if it delivers at least 80% of the requested questions.
     const minQuestions = Math.max(1, Math.ceil(Q * 0.8));
-    const ai = await generateWithFailSafe(prompt, parsedDoc.inline, (raw) => validateBattlePayload(raw, minQuestions, bossFallback), Math.round(Q * averageWeight(types)));
+    const ai = await generateWithFailSafe(prompt, parsedDoc.inline, (raw) => validateBattlePayload(raw, minQuestions, bossFallback));
 
     // The format plan the AI was given; bank top-ups follow it so the mix stays as requested.
     const plan: QuestionType[] = config.typeCounts

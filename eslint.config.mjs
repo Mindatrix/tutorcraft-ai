@@ -18,6 +18,10 @@ const eslintConfig = defineConfig([
     ".preview-tmp/**",
     "unity/**",
     "public/**",
+    // other sessions' git worktrees (each has its own .next build output)
+    ".claude/**",
+    // local session notes (Remember plugin), not source
+    ".remember/**",
   ]),
 ]);
 

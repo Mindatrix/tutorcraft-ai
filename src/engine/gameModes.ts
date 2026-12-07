@@ -1,9 +1,10 @@
 import { GameMode, type BattleConfig, type MapSetting, type ScenarioId } from './types';
 
-// The 5 official game worlds (plan 2026-10). A world is a VISUAL skin only: answers,
-// AI rubric grading, Boss HP and anti-cheat stay 100% on the server, so the same
-// battle state drives every world. Renderer ladder: Unity WebGL (Kayak only) →
-// Three.js → 2D canvas (weak device or no WebGL).
+// The game worlds: Đua thuyền (kayak_rush) and Câu cá (river_fishing).
+// A world is a VISUAL skin only: answers, AI rubric grading, Boss HP and anti-cheat
+// stay 100% on the server, so the same battle state drives every world.
+// Every world draws on the 2D stage (the 3D scenes were removed on 03/12/2026).
+// Owner, 06/12/2026: the 4 dropped games are deleted; see REMOVED_GAMES.
 
 export type GameModeStatus = 'upgraded' | 'replaced';
 
@@ -29,17 +30,19 @@ export interface GameModeDefinition {
   hud: { boss: string; hero: string };
   /** One line for the AI prompt so boss names / dialogue fit the world. */
   promptHint: string;
+  /** In-game screenshot for Landing / Studio (public path), or null when there is none yet. */
+  preview: string | null;
 }
 
-const BOSS_SCENARIOS: ScenarioId[] = ['homework', 'in_class', 'coop_raid'];
+const BOSS_SCENARIOS: ScenarioId[] = ['homework', 'in_class'];
 
 export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
   [GameMode.KAYAK_RUSH_3D]: {
     id: GameMode.KAYAK_RUSH_3D,
     key: 'KAYAK_RUSH_3D',
-    name: 'Kayak Rush 3D',
+    name: 'Kayak Rush',
     nameVi: 'Đua thuyền Kayak',
-    genre: 'Đua thuyền Low-Poly 1v1 & Đội',
+    genre: 'Đua thuyền 1v1 & đội',
     blurb: 'Sông xanh ngọc, mũ ngộ nghĩnh, gỗ xoay và quái cây. Trả lời đúng để tăng tốc Nitro.',
     icon: '🛶',
     status: 'upgraded',
@@ -49,80 +52,70 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     fallbackMap: 'sky_arena',
     hud: { boss: 'Đối thủ', hero: 'Thuyền của bạn' },
     promptHint: 'a friendly kayak race down a turquoise river',
+    preview: null,
   },
-  [GameMode.MULTIVERSE_PORTAL_RPG]: {
-    id: GameMode.MULTIVERSE_PORTAL_RPG,
-    key: 'MULTIVERSE_PORTAL_RPG',
-    name: 'Multiverse Portal RPG',
-    nameVi: 'Phiêu lưu cổng không gian',
-    genre: 'Action RPG 3D & cổng dịch chuyển',
-    blurb: 'Nữ chiến binh Scarlet chém Boss. Mỗi lần Boss yếu đi, một vết nứt không gian mở sang thế giới mới.',
-    icon: '🌀',
+  [GameMode.RIVER_FISHING]: {
+    id: GameMode.RIVER_FISHING,
+    key: 'RIVER_FISHING',
+    name: 'River Fishing Challenge',
+    nameVi: 'Câu Cá Trại Hè',
+    genre: 'Câu cá bên hồ',
+    blurb: 'Đứng trên bến gỗ bên hồ xanh ngọc. Mỗi câu đúng kéo một con cá vào giỏ, trả lời nhanh được cá to; làm Cá khủng hết sức để câu được nó.',
+    icon: '🎣',
     status: 'replaced',
-    replaces: 'Magic Tower RPG',
+    replaces: 'Dino Island Run 2.5D',
     scenarios: BOSS_SCENARIOS,
     camera: 'third_person',
-    fallbackMap: 'castle',
-    hud: { boss: 'Boss', hero: 'Scarlet' },
-    promptHint: 'a dark-fantasy boss that flees through spatial portals: foggy castle → neon cyberpunk city → desert ruins',
+    fallbackMap: 'forest',
+    hud: { boss: 'Cá khủng', hero: 'Độ bền dây' },
+    promptHint:
+      'a clear turquoise mountain river; students fish from a small aluminium boat. The "boss" is a legendary giant fish (e.g. "Old King Salmon") that only bites for anglers who answer well. Calm, nature-loving, fish are released unharmed',
+    preview: null,
   },
-  [GameMode.COSMIC_CARD_BATTLER]: {
-    id: GameMode.COSMIC_CARD_BATTLER,
-    key: 'COSMIC_CARD_BATTLER',
-    name: 'Cosmic Card Battler',
-    nameVi: 'Thẻ bài vũ trụ',
-    genre: 'Thẻ bài 3D & tia laser',
-    blurb: 'Bàn đấu ngân hà, Hub trung tâm. Kéo thẻ đáp án vào Hub để bắn tia laser vào Boss.',
-    icon: '🃏',
-    status: 'upgraded',
-    replaces: 'Eye of Truth Card',
-    scenarios: BOSS_SCENARIOS,
-    camera: 'table',
-    fallbackMap: 'sky_arena',
-    hud: { boss: 'Lõi Boss', hero: 'Năng lượng' },
-    promptHint: 'a cosmic crystal entity guarding a galaxy card table; students attack it with magic cards',
-  },
-  [GameMode.DINO_ISLAND_RUN_2D]: {
-    id: GameMode.DINO_ISLAND_RUN_2D,
-    key: 'DINO_ISLAND_RUN_2D',
-    name: 'Dino Island Run 2.5D',
-    nameVi: 'Khủng long phiêu lưu',
-    genre: 'Platformer 2.5D giải cứu bạn bè',
-    blurb: 'Chú khủng long xanh nhảy qua bẫy đá, ném xương. Mỗi câu đúng phá một lồng sắt cứu bạn.',
-    icon: '🦖',
+  // Leo núi (owner, 07/12/2026): solo first, against the student's own best on this device. A
+  // wrong answer never ends the climb (no defeat at 0 HP, battleState). "Trên lớp" comes later.
+  [GameMode.MOUNTAIN_CLIMB]: {
+    id: GameMode.MOUNTAIN_CLIMB,
+    key: 'MOUNTAIN_CLIMB',
+    name: 'Mountain Climb',
+    nameVi: 'Leo núi',
+    genre: 'Leo núi một mình',
+    blurb: 'Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai thì đứng yên nghỉ, không bị rơi.',
+    icon: '⛰️',
     status: 'replaced',
-    replaces: 'Wasteland Survival',
-    scenarios: BOSS_SCENARIOS,
+    replaces: 'none',
+    scenarios: ['homework'],
     camera: 'side_2_5d',
-    fallbackMap: 'volcano',
-    hud: { boss: 'Vua T-Rex', hero: 'Dino' },
-    promptHint: 'a tyrant T-Rex king on a volcano island who locked baby dinosaurs in iron cages; each correct answer frees one (cute, age-appropriate)',
-  },
-  [GameMode.AI_AGENT_WORLD_3D]: {
-    id: GameMode.AI_AGENT_WORLD_3D,
-    key: 'AI_AGENT_WORLD_3D',
-    name: 'AI Agent World 3D',
-    nameVi: 'Thế giới AI Agent',
-    genre: 'Đảo học tập ảo Isometric',
-    blurb: 'Văn phòng học tập nhìn nghiêng 45°. Đi tới Orion, Kai, Quinn để nhận và làm BTVN.',
-    icon: '🤖',
-    status: 'replaced',
-    replaces: 'Dungeon Labyrinth',
-    scenarios: BOSS_SCENARIOS,
-    camera: 'isometric',
     fallbackMap: 'sky_arena',
-    hud: { boss: 'BTVN còn lại', hero: 'Năng lượng' },
-    promptHint: 'a playful "Homework Glitch" bug-monster hiding in a virtual learning office run by AI agents Orion, Kai and Quinn (friendly, never scary)',
+    hud: { boss: 'Đỉnh núi', hero: 'Sức leo' },
+    promptHint: 'a friendly mountain climb on a sunny day: every right answer is one more step up the trail to the summit flag',
+    preview: null,
   },
 };
 
 export const GAME_MODE_IDS = Object.values(GameMode) as GameMode[];
 
-/** Studio default for boss battles. Battles saved before game worlds keep the classic 2D canvas. */
-export const DEFAULT_BOSS_MODE: GameMode = GameMode.MULTIVERSE_PORTAL_RPG;
+/**
+ * Games deleted on 06/12/2026 (owner): Hành trình khủng long, Phiêu lưu cổng không gian, Sinh Tồn
+ * Sông Nước, Nhiệm vụ Trại Hè. A battle saved with one opens as "Làm bài thường" (normalizeConfig);
+ * an old demo link "demo-<one of them>" opens the demo the same way.
+ */
+export const REMOVED_GAMES = ['dino_journey', 'multiverse_portal', 'river_survival', 'summer_camp'] as const;
+
+export function isRemovedGame(value: unknown): boolean {
+  return typeof value === 'string' && (REMOVED_GAMES as readonly string[]).includes(value);
+}
+
+/** Games with story scenarios (content/scenarios_v2.json) and class run events: the two river games. */
+export const STORY_GAMES: readonly GameMode[] = [GameMode.KAYAK_RUSH_3D, GameMode.RIVER_FISHING];
+
+/** Leo núi: a wrong answer never ends it, the climb is worked out on the server (climb.ts). */
+export function isClimbGame(game: unknown): boolean {
+  return game === GameMode.MOUNTAIN_CLIMB;
+}
 
 export function isGameMode(value: unknown): value is GameMode {
-  return typeof value === 'string' && value in GAME_MODES;
+  return typeof value === 'string' && Object.hasOwn(GAME_MODES, value);
 }
 
 export function modesForScenario(scenario: ScenarioId): GameMode[] {

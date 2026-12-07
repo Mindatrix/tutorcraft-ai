@@ -1,0 +1,269 @@
+{
+  "generatedAt": "2026-12-07T06:05:26.954Z",
+  "levels": [
+    "A1",
+    "A2"
+  ],
+  "sources": {
+    "viwiktionary": "https://kaikki.org/viwiktionary/rawdata.html (dump 2026-10-02, extracted 2026-11-03)",
+    "cefrj": "https://github.com/openlanguageprofiles/olp-en-cefrj (CEFR-J Vocabulary Profile 1.5)",
+    "overrides": "scripts/dictionary/overrides-a1.csv"
+  },
+  "counts": {
+    "A1": {
+      "total": 1064,
+      "included": 1024,
+      "excluded": 38,
+      "manualOverride": 0,
+      "withIpa": 894,
+      "withExample": 743
+    },
+    "A2": {
+      "total": 1243,
+      "included": 1193,
+      "excluded": 49,
+      "manualOverride": 0,
+      "withIpa": 916,
+      "withExample": 736
+    },
+    "totalCandidates": 2307,
+    "totalIncluded": 2217,
+    "totalExcluded": 87
+  },
+  "excludedReasons": {
+    "missing_no_en_entry": 77,
+    "missing_no_gloss": 7,
+    "missing_all_junk": 3
+  },
+  "excludedWords": {
+    "missing_no_en_entry": [
+      "alarm clock (A2)",
+      "am (A1)",
+      "best (A1)",
+      "board game (A2)",
+      "burger (A1)",
+      "bus station (A2)",
+      "bus stop (A2)",
+      "car park (A2)",
+      "CD (A1)",
+      "CD player (A1)",
+      "classical music (A2)",
+      "dining room (A1)",
+      "driver's license/driving licence (A2)",
+      "first name (A2)",
+      "good afternoon (A1)",
+      "good morning (A1)",
+      "good night (A1)",
+      "grandparent (A1)",
+      "guidebook (A2)",
+      "haircut (A1)",
+      "headteacher (A2)",
+      "hers (A1)",
+      "herself (A2)",
+      "himself (A2)",
+      "hip hop/hip-hop/hiphop (A2)",
+      "his (A1)",
+      "hometown (A1)",
+      "ID card (A2)",
+      "kilo (A2)",
+      "last name (A1)",
+      "lifestyle (A2)",
+      "living room (A1)",
+      "'m (A1)",
+      "main course (A2)",
+      "mineral water (A2)",
+      "MP3 player (A2)",
+      "Ms./Ms (A2)",
+      "no one (A2)",
+      "o'clock (A1)",
+      "off (A1)",
+      "olive oil (A2)",
+      "Olympics (A1)",
+      "opera (A1)",
+      "ours (A1)",
+      "ourselves (A2)",
+      "out of (A2)",
+      "PC (A2)",
+      "penfriend/pen friend (A2)",
+      "petrol station (A2)",
+      "post office (A2)",
+      "problem (A1)",
+      "'re (A1)",
+      "rose (A1)",
+      "'s (A1)",
+      "schoolchild (A2)",
+      "schoolwork (A2)",
+      "shop assistant (A2)",
+      "single (A2)",
+      "sitting room (A2)",
+      "snowboarding (A2)",
+      "soft drink (A2)",
+      "sports center/sports centre (A2)",
+      "stove (A2)",
+      "strongly (A2)",
+      "swimming costume (A2)",
+      "table tennis (A2)",
+      "tablespoon (A2)",
+      "teenage (A2)",
+      "text message (A2)",
+      "theirs (A2)",
+      "these (A1)",
+      "tour guide (A2)",
+      "web page (A2)",
+      "which (A1)",
+      "whose (A1)",
+      "worldwide (A2)",
+      "yourself (A1)"
+    ],
+    "missing_no_gloss": [
+      "baby (A1)",
+      "digital camera (A2)",
+      "eat (A1)",
+      "machine (A1)",
+      "new (A1)",
+      "table (A1)",
+      "white (A1)"
+    ],
+    "missing_all_junk": [
+      "granddad (A2)",
+      "grandpa (A1)",
+      "should (A1)"
+    ]
+  },
+  "sizes": {
+    "indexKB": 167.2,
+    "indexGzipKB": 52,
+    "shardsCount": 25,
+    "shardsTotalKB": 1787.7,
+    "shardsTotalGzipKB": 309.4,
+    "totalKB": 1954.9,
+    "totalGzipKB": 361.4
+  },
+  "shards": {
+    "a": {
+      "count": 144,
+      "kb": 113.8,
+      "gzipKb": 20.2
+    },
+    "b": {
+      "count": 152,
+      "kb": 117.7,
+      "gzipKb": 19.2
+    },
+    "c": {
+      "count": 209,
+      "kb": 171.5,
+      "gzipKb": 28.4
+    },
+    "d": {
+      "count": 109,
+      "kb": 85.8,
+      "gzipKb": 14.9
+    },
+    "e": {
+      "count": 90,
+      "kb": 64.8,
+      "gzipKb": 10.1
+    },
+    "f": {
+      "count": 127,
+      "kb": 107.9,
+      "gzipKb": 17.8
+    },
+    "g": {
+      "count": 65,
+      "kb": 50.1,
+      "gzipKb": 8.7
+    },
+    "h": {
+      "count": 86,
+      "kb": 68.1,
+      "gzipKb": 11.9
+    },
+    "i": {
+      "count": 61,
+      "kb": 49.5,
+      "gzipKb": 8.7
+    },
+    "j": {
+      "count": 20,
+      "kb": 16.5,
+      "gzipKb": 3.4
+    },
+    "k": {
+      "count": 21,
+      "kb": 18.3,
+      "gzipKb": 3.6
+    },
+    "l": {
+      "count": 81,
+      "kb": 68.2,
+      "gzipKb": 12.4
+    },
+    "m": {
+      "count": 106,
+      "kb": 80.6,
+      "gzipKb": 13.3
+    },
+    "n": {
+      "count": 47,
+      "kb": 37.6,
+      "gzipKb": 7.1
+    },
+    "o": {
+      "count": 43,
+      "kb": 36.5,
+      "gzipKb": 7
+    },
+    "p": {
+      "count": 161,
+      "kb": 129.4,
+      "gzipKb": 21.4
+    },
+    "q": {
+      "count": 11,
+      "kb": 10.3,
+      "gzipKb": 2.4
+    },
+    "r": {
+      "count": 102,
+      "kb": 89,
+      "gzipKb": 16.1
+    },
+    "s": {
+      "count": 289,
+      "kb": 240.6,
+      "gzipKb": 40.6
+    },
+    "t": {
+      "count": 134,
+      "kb": 104,
+      "gzipKb": 18.1
+    },
+    "u": {
+      "count": 35,
+      "kb": 24.8,
+      "gzipKb": 4.6
+    },
+    "v": {
+      "count": 19,
+      "kb": 13.7,
+      "gzipKb": 2.9
+    },
+    "w": {
+      "count": 90,
+      "kb": 78.2,
+      "gzipKb": 13.9
+    },
+    "y": {
+      "count": 13,
+      "kb": 9.5,
+      "gzipKb": 2.2
+    },
+    "z": {
+      "count": 2,
+      "kb": 1.3,
+      "gzipKb": 0.6
+    }
+  }
+}

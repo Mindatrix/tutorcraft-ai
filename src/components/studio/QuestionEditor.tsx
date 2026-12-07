@@ -41,9 +41,11 @@ interface Props {
   problem: string | null;
   onChange: (q: Question) => void;
   onRemove: () => void;
+  /** Show the question's share of the Boss HP (only Đấu Boss has a Boss, owner 05/12/2026). */
+  showHp?: boolean;
 }
 
-export default function QuestionEditor({ q, index, level, problem, onChange, onRemove }: Props) {
+export default function QuestionEditor({ q, index, level, problem, onChange, onRemove, showHp = true }: Props) {
   const type = questionType(q);
   // Editing a bank question makes it the tutor's own: the "ngân hàng" badge goes away.
   const set = (patch: Partial<Question>) => onChange({ ...q, ...patch, from_bank: undefined });
@@ -54,14 +56,14 @@ export default function QuestionEditor({ q, index, level, problem, onChange, onR
         <span className="text-xs font-bold text-blue-400">Câu {index + 1}</span>
         <select aria-label="Dạng bài" value={type} onChange={(e) => onChange({ ...convertQuestion(q, e.target.value as QuestionType), from_bank: undefined })} className={`${small} font-bold text-amber-300`}>
           {QUESTION_TYPE_IDS.map((t) => (
-            <option key={t} value={t}>{QUESTION_TYPES[t].icon} {QUESTION_TYPES[t].nameVi} · ×{QUESTION_TYPES[t].weight} HP</option>
+            <option key={t} value={t}>{QUESTION_TYPES[t].icon} {QUESTION_TYPES[t].nameVi}{showHp ? ` · ×${QUESTION_TYPES[t].weight} HP` : ''}</option>
           ))}
         </select>
         <select aria-label="Độ khó" value={q.difficulty} onChange={(e) => set({ difficulty: e.target.value as Difficulty })} className={small}>
           {DIFFICULTIES.map((d) => <option key={d} value={d}>{d} · {questionTimeLimit({ type, difficulty: d }, level)}s</option>)}
         </select>
         <input aria-label="Chủ điểm" value={q.topic} onChange={(e) => set({ topic: e.target.value.slice(0, 80) })} className={`${small} flex-1 min-w-24`} />
-        <span className="text-xs text-rose-300 font-mono" title="Phần Boss HP của câu này">{questionShare(q)} HP</span>
+        {showHp && <span className="text-xs text-rose-300 font-mono" title="Phần Boss HP của câu này">{questionShare(q)} HP</span>}
         {q.is_review && <span className="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-400">ôn tập</span>}
         {q.from_bank && <span className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300" title="AI không tạo đủ câu: câu này lấy từ ngân hàng câu hỏi chung, không theo bài học của bạn. Sửa nội dung, xoá, hoặc bấm “Nhờ AI viết lại”.">⚠ ngân hàng dự phòng</span>}
         <button type="button" onClick={onRemove} aria-label={`Xoá câu ${index + 1}`} className="ml-auto text-slate-500 hover:text-rose-400"><Trash2 className="w-4 h-4" /></button>

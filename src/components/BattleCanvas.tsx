@@ -129,6 +129,15 @@ export default function BattleCanvas(props: BattleCanvasProps) {
         } else if (b.kind === 'quest') {
           burst(heroPos, '#34d399', 24, 180);
           float({ x: heroPos.x, y: heroPos.y - h * 0.38 }, '🏅 QUEST!', '#6ee7b7', 20);
+        } else if (b.kind === 'respawn') {
+          // Class Boss (owner, 06/12/2026): a downed boss is replaced by a new one, full HP.
+          if (!a.reduced) a.phaseFlash = now() + 400;
+          burst(bossPos, '#fb7185', 36, 240);
+          float({ x: bossPos.x, y: bossPos.y - h * 0.32 }, 'BOSS MỚI!', '#fda4af', 24);
+        } else if (b.kind === 'revive') {
+          // Class Boss: the hero is back at full HP (combo reset), never out of the match.
+          burst(heroPos, '#4ade80', 20, 160);
+          float({ x: heroPos.x, y: heroPos.y - h * 0.38 }, '💚 HỒI MÁU', '#86efac', 20);
         }
       }
     };

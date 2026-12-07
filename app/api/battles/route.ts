@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import {
+  isDemoBattleId,
   MAX_QUESTIONS,
   computeScaling,
   defaultBoss,
@@ -12,6 +13,8 @@ import {
 import { demoLoadedBattle, loadBattle, loadBattleByCode, publicBattle, saveBattle } from '../../../src/server/battles';
 import { clientKey, rateLimit, rateLimitShared } from '../../../src/server/rateLimit';
 import { UNAUTHORIZED, ensureTutorProfile, requireTutor } from '../../../src/server/auth';
+import { scenarioSubtitles } from '../../../src/server/scenarios';
+import { withPlayableGame } from '../../../src/config/gameFlags';
 
 /** Publish a battle the tutor reviewed and edited in the Studio. */
 export async function POST(req: Request) {
@@ -29,7 +32,8 @@ export async function POST(req: Request) {
 
   const topic = typeof body.topic === 'string' && body.topic.trim() ? body.topic.trim().slice(0, 300) : 'Bài học';
   const rawConfig = (body.config ?? {}) as Record<string, unknown>;
-  const config = normalizeConfig(rawConfig);
+  // A switched-off game (config/gameFlags) is not saved: the battle is the classic Boss battle.
+  const config = withPlayableGame(normalizeConfig(rawConfig));
   const classCode = typeof rawConfig.classCode === 'string' && rawConfig.classCode.trim() ? rawConfig.classCode.trim().slice(0, 40) : 'default';
 
   let payload;
@@ -72,9 +76,11 @@ export async function GET(req: Request) {
   const code = normalizeBattleCode(params.get('code'));
   if (!id && !code) return NextResponse.json({ error: 'Mã đấu trường không hợp lệ.' }, { status: 400 });
 
-  const battle = id === 'demo' ? demoLoadedBattle() : id ? await loadBattle(id) : await loadBattleByCode(code!);
+  const battle = isDemoBattleId(id) ? demoLoadedBattle(id!) : id ? await loadBattle(id) : await loadBattleByCode(code!);
   if (!battle) return NextResponse.json({ error: 'Không tìm thấy đấu trường.' }, { status: 404 });
 
   // Never the questions or answers — those are served one at a time by /api/session.
-  return NextResponse.json(publicBattle(battle), { headers: { 'Cache-Control': 'no-store' } });
+  // Story subtitles (by stage) come along: they are the scenario's text, not answers.
+  const subtitles = await scenarioSubtitles(battle.config.scenarioKey);
+  return NextResponse.json({ ...publicBattle(battle), subtitles }, { headers: { 'Cache-Control': 'no-store' } });
 }

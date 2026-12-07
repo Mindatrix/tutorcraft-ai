@@ -1,6 +1,7 @@
 'use client';
 
-import type { AnswerReveal, BattleScore, BattleState, PublicQuestion, RaceOutcome, SkillId } from '../engine';
+import type { ClassSlotView } from '../engine/classSession';
+import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, RaceOutcome, SkillId } from '../engine';
 
 // Thin client for the server-authoritative battle session API.
 
@@ -13,6 +14,10 @@ export interface SessionView {
   state: BattleState;
   question: PublicQuestion | null;
   team?: 'A' | 'B' | null;
+  /** WP7: present (object or null) only for a session inside a class match. */
+  slot?: ClassSlotView | null;
+  /** Cast flow (Câu Cá Trại Hè, solo / demo): the question is served when the student casts. */
+  cast?: { awaitingCast: boolean; elapsedMs: number };
 }
 
 export interface ActResponse {
@@ -30,6 +35,8 @@ export interface FinalizeResponse {
   /** Kept on the server and queued for writing; nothing for the student to redo. */
   pending?: boolean;
   race?: RaceOutcome | null;
+  /** Leo núi: steps and the top, decided by the server. */
+  climb?: ClimbOutcome | null;
   error?: string;
 }
 
@@ -59,7 +66,7 @@ async function call<T>(path: string, init: RequestInit & { token?: string }): Pr
 }
 
 export const sessionApi = {
-  start: (body: { battleId: string; variant: number | null; nickname: string; avatar: string; studentKey: string }) =>
+  start: (body: { battleId: string; variant: number | null; nickname: string; avatar: string; studentKey: string; castFlow?: boolean }) =>
     call<{ token: string; view: SessionView }>('/api/session', { method: 'POST', body: JSON.stringify(body) }),
   current: (token: string) => call<{ view: SessionView }>('/api/session', { method: 'GET', token }),
   /** mcq: { chosenIdx } (-1 = timeout). Other formats: { response } — graded on the server. */
@@ -68,6 +75,10 @@ export const sessionApi = {
   /** Matching: try one pair (right = the card's display id). */
   pair: (token: string, questionId: number, left: number, right: number) =>
     call<ActResponse>('/api/session/pair', { method: 'POST', token, body: JSON.stringify({ questionId, left, right }) }),
+  /** Cast flow: serve question `index` now. Safe to repeat: same question, first cast time kept. */
+  ready: (token: string, index: number) => call<{ view: SessionView }>('/api/session/ready', { method: 'POST', token, body: JSON.stringify({ index }) }),
+  /** Đấu Boss: the student tapped past the feedback to question `questionId` (its clock starts now). */
+  next: (token: string, questionId: number) => call<{ open: boolean }>('/api/session/next', { method: 'POST', token, body: JSON.stringify({ questionId }) }),
   cast: (token: string, skill: SkillId) => call<ActResponse>('/api/session/cast', { method: 'POST', token, body: JSON.stringify({ skill }) }),
   finalize: (token: string) => call<FinalizeResponse>('/api/battle-result', { method: 'POST', token, body: '{}' }),
 };

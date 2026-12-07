@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import * as E from '../src/engine';
 import type { AnswerRecord } from '../src/engine';
 
-test('5 levels: level 3 keeps legacy behaviour, others scale monotonically', () => {
-  assert.deepEqual(E.LEVEL_IDS, [1, 2, 3, 4, 5]);
+test('6 levels (0 = Beginner): level 3 keeps legacy behaviour, others scale monotonically', () => {
+  assert.deepEqual(E.LEVEL_IDS, [0, 1, 2, 3, 4, 5]);
   assert.deepEqual([E.timeLimitFor('easy', 3), E.timeLimitFor('medium', 3), E.timeLimitFor('hard', 3)], [30, 45, 60]);
   assert.equal(E.timeLimitFor('medium'), E.timeLimitFor('medium', 3));
   const t = E.LEVEL_IDS.map((l) => E.timeLimitFor('medium', l));
@@ -24,18 +24,21 @@ test('normalizeConfig clamps level and defaults to 3', () => {
   assert.equal(E.normalizeConfig({ ...base, level: 5 }).level, 5);
   assert.equal(E.normalizeConfig({ ...base, level: 99 }).level, 3);
   assert.equal(E.normalizeConfig({ ...base, level: 'abc' }).level, 3);
+  assert.equal(E.normalizeConfig({ ...base, level: 0 }).level, 0, 'Beginner (0) must survive normalisation');
+  assert.equal(E.normalizeConfig({ ...base, level: null }).level, 3);
+  assert.equal(E.normalizeConfig({ ...base, level: -1 }).level, 3);
   assert.equal(E.normalizeConfig({ scenario: 'boat_race' }).scenario, 'boat_race');
 });
 
 test('bot plan is deterministic and stronger at higher levels', () => {
   const seed = E.raceSeed('b1', 2, 3);
   assert.deepEqual(E.botPlan(seed, 20, 3), E.botPlan(seed, 20, 3));
-  const acc = (lv: 1 | 2 | 3 | 4 | 5) => {
+  const acc = (lv: 0 | 1 | 2 | 3 | 4 | 5) => {
     let n = 0;
     for (let s = 0; s < 40; s++) n += E.botPlan(`seed${s}`, 30, lv).filter((x) => x.correct).length;
     return n / (40 * 30);
   };
-  assert.ok(acc(1) < acc(3) && acc(3) < acc(5));
+  assert.ok(acc(0) < acc(1) && acc(1) < acc(3) && acc(3) < acc(5));
 });
 
 test('race outcome: more correct wins, tie goes to the faster boat, server caps time', () => {
@@ -93,4 +96,24 @@ test('team race: even split by join order, scored per member', () => {
   assert.equal(E.teamRace([row('a', 4, 10), row('b', 4, 20)]).winner, 'B'); // tie → speed bonus
   assert.equal(E.teamRace([row('a', 4, 10), row('b', 4, 10)]).winner, 'draw');
   assert.ok(Math.abs(E.teamRace(Array.from({ length: 9 }, (_, i) => row(String(i), 1))).teams[0].members.length - 4) <= 1);
+});
+
+test('A1.6: every level 0..5 is complete; labels; out-of-range falls back to 3', () => {
+  for (const lv of E.LEVEL_IDS) {
+    const d = E.LEVELS[lv];
+    assert.equal(d.level, lv);
+    assert.ok(Math.abs(d.mix.easy + d.mix.medium + d.mix.hard - 1) < 1e-9, `mix of level ${lv} sums to 1`);
+    assert.ok(d.guidance.length > 20 && d.nameVi && d.cefr);
+  }
+  assert.equal(E.LEVELS[0].cefr, 'Pre-A1');
+  assert.equal(E.LEVELS[0].mix.easy, 1, 'Beginner only gets easy questions');
+  assert.equal(E.levelLabel(0), 'Beginner · Pre-A1');
+  assert.equal(E.levelLabel(5), 'Rất khó · C1');
+  assert.equal(E.levelLabel(undefined), E.levelLabel(3));
+  assert.equal(E.levelLabel(6), E.levelLabel(3));
+  assert.equal(E.levelLabel('0'), 'Beginner · Pre-A1', 'a level read back from a form or JSON as text');
+  // Beginner is the most forgiving: longest time, most mistakes allowed, weakest race bot.
+  assert.ok(E.timeLimitFor('easy', 0) > E.timeLimitFor('easy', 1));
+  assert.ok(E.wrongPenalty(20, 0) < E.wrongPenalty(20, 1));
+  assert.ok(E.LEVELS[0].bot.accuracy < E.LEVELS[1].bot.accuracy);
 });

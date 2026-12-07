@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import QRCode from 'qrcode';
 import { Copy, Download, MessageCircle, Plus, RefreshCw, BarChart3, AlertTriangle } from 'lucide-react';
-import type { TeamRace } from '../../engine';
+import { levelLabel, type TeamRace } from '../../engine';
 import type { PublishedBattle } from './types';
 import { authFetch } from '../../client/supabaseBrowser';
 
@@ -96,6 +97,7 @@ export default function ShareStep({ battle, onNew }: { battle: PublishedBattle; 
         ) : (
           <p className="text-sm text-slate-600">Chưa có mã ngắn (cần chạy supabase/schema.sql). Học sinh dùng link hoặc QR bên dưới.</p>
         )}
+        {battle.level !== undefined && <p className="text-sm font-bold text-[#1b1448]">🎚 Mức {levelLabel(battle.level)}</p>}
         <div className="border-t-2 border-dashed border-[#1b1448]/30" />
         <p className="text-sm text-slate-600">Học sinh vào trang chủ, nhập mã — hoặc quét QR.</p>
 
@@ -116,6 +118,14 @@ export default function ShareStep({ battle, onNew }: { battle: PublishedBattle; 
           </button>
         </div>
         {notice && <p role="status" className="text-sm font-bold text-emerald-700">{notice}</p>}
+      </section>
+
+      <section aria-label="Trận lớp" className="border-l-4 border-amber-300 bg-slate-900/80 p-5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <p className="flex-1 text-sm text-slate-300">Cả lớp chơi cùng lúc: mở trận lớp, chờ các em vào rồi bấm bắt đầu. Đấu trường này luôn có trong “Đấu trường của tôi”.</p>
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/tutor/match?battle=${encodeURIComponent(battle.battle_id)}`} className="tc-sticker">Mở trận lớp</Link>
+          <Link href="/tutor/battles" className="tc-sticker tc-sticker--ghost">Đấu trường của tôi</Link>
+        </div>
       </section>
 
       {battle.variants.length > 0 && (
@@ -149,7 +159,12 @@ export default function ShareStep({ battle, onNew }: { battle: PublishedBattle; 
           </div>
         ))}
         {diag?.teams && (
-          <div className="grid grid-cols-2 gap-2 pt-2">
+          <p className="text-xs text-slate-400 pt-2" data-team-board={diag.teams.source ?? 'results'}>
+            {diag.teams.source === 'match' ? 'Trận lớp gần nhất' : 'Các lượt đã nộp'} · {diag.teams.winner === 'draw' ? 'Hoà' : `${diag.teams.teams.find((t) => t.team === diag.teams!.winner)?.name} thắng`} · tính theo trung bình câu đúng mỗi người{diag.teams.source === 'match' ? ', bằng nhau thì xét trung bình sao' : ''}
+          </p>
+        )}
+        {diag?.teams && (
+          <div className="grid grid-cols-2 gap-2">
             {diag.teams.teams.map((t) => (
               <div key={t.team} className={`rounded-xl border p-3 ${t.team === 'A' ? 'border-sky-500/40' : 'border-orange-500/40'} ${diag.teams!.winner === t.team ? 'bg-emerald-500/10' : ''}`}>
                 <div className="text-sm font-bold">{diag.teams!.winner === t.team ? '🏆 ' : ''}{t.name}</div>

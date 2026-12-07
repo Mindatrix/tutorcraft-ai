@@ -16,8 +16,10 @@ export interface StudioSettings {
   questionTypes: QuestionType[];
   /** Exact number of questions; 0 / missing = automatic from the duration. */
   questionCount?: number;
-  /** 3D game world; null = classic 2D canvas. Boat Race always plays Kayak Rush. */
+  /** Game world; null = classic 2D Boss battle. Boat Race always plays Kayak Rush. */
   gameMode?: GameMode | null;
+  /** Story scenario in that world (game_scenarios.id): stages, characters, level-aware subtitles. */
+  scenarioKey?: string;
 }
 
 export interface StudioDraft {
@@ -55,6 +57,8 @@ export interface PublishedBattle {
   variants: number[];
   warning?: string;
   lessonTitle: string;
+  /** Difficulty level the battle was published with (0 = Beginner). */
+  level?: DifficultyLevel;
 }
 
 export const field =

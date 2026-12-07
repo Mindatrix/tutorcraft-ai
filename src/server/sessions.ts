@@ -1,15 +1,17 @@
-import { DEMO_BATTLE_ID, gradeAnswer, isAnswerCorrect, needsReview, nextReview, questionTimeLimit, questionType } from '../engine';
+import { isDemoBattleId, gradeAnswer, isAnswerCorrect, needsReview, nextReview, questionTimeLimit, questionType } from '../engine';
 import { gradeOpenResponse } from './grader';
 import { loadBattleCached } from './battles';
 import { serverSupabase } from './supabase-server';
 import { MemorySessionStore, SupabaseSessionStore, type SessionStore } from './sessionStore';
-import { createSessionService, SessionError, type SessionDeps } from './sessionService';
+import { SupabaseMatchStore, timeOf } from './matchStore';
+import type { MatchTime } from '../engine';
+import { createSessionService, SessionError, type ClassClock, type SessionDeps } from './sessionService';
 
 const demoStore = new MemorySessionStore();
 let dbStore: SupabaseSessionStore | null = null;
 
 function storeFor(battleId: string): SessionStore {
-  if (battleId === DEMO_BATTLE_ID) return demoStore;
+  if (isDemoBattleId(battleId)) return demoStore;
   const db = serverSupabase();
   if (!db) throw new SessionError(503, 'Chưa cấu hình Supabase.');
   dbStore ??= new SupabaseSessionStore(db);
@@ -41,7 +43,7 @@ function openResponses(rec: Parameters<SessionDeps['persistResult']>[0]['rec'], 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const persistResult: SessionDeps['persistResult'] = async ({ battle, rec, ctx, state, score, hpRemaining }) => {
-  if (battle.id === DEMO_BATTLE_ID) return 'skipped';
+  if (isDemoBattleId(battle.id)) return 'skipped';
   const db = serverSupabase();
   if (!db) return 'skipped';
 
@@ -101,7 +103,51 @@ const persistResult: SessionDeps['persistResult'] = async ({ battle, rec, ctx, s
   return true;
 };
 
-export const sessions = createSessionService({ loadBattle: loadBattleCached, storeFor, persistResult, gradeOpen: gradeOpenResponse });
+// WP7: the clock of a class match, for sessions that follow the question schedule. Cached for a
+// moment so 50 students answering at the same point cost one read per server instance; a pause or
+// "Kéo dài" reaches the schedule within that time.
+const SCHEDULE_TTL_MS = 1_000;
+/** A student's player row (id, skill) is fixed when they join the match: read once, kept a while. */
+const PLAYER_TTL_MS = 10 * 60_000;
+type MatchRowLite = { time: MatchTime; seedKey: string; kicked: string[] };
+const scheduleCache = new Map<string, { at: number; value: Promise<MatchRowLite | null> }>();
+const playerCache = new Map<string, { at: number; value: Promise<{ id: string; skill: number } | null> }>();
+let matchStore: SupabaseMatchStore | null = null;
+
+function cached<T>(cache: Map<string, { at: number; value: Promise<T> }>, key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+  const t = Date.now();
+  const hit = cache.get(key);
+  if (hit && t - hit.at < ttl) return hit.value;
+  const value = load();
+  // A failed read is not cached and fails the request (never silently fall back to the solo order).
+  value.catch(() => cache.delete(key));
+  if (cache.size > 500) cache.clear();
+  cache.set(key, { at: t, value });
+  return value;
+}
+
+async function classSchedule(matchId: string, sessionId: string): Promise<ClassClock | null> {
+  const db = serverSupabase();
+  if (!db) return null;
+  const store = (matchStore ??= new SupabaseMatchStore(db));
+  const [m, player] = await Promise.all([
+    cached(scheduleCache, matchId, SCHEDULE_TTL_MS, () =>
+      store.get(matchId).then((r) => (r ? { time: timeOf(r), seedKey: r.seedKey, kicked: kickedSessions(r.state) } : null)),
+    ),
+    // Per-student level (owner, 03/11): match_players.skill, the recent accuracy in this class.
+    cached(playerCache, sessionId, PLAYER_TTL_MS, () => store.playerBySession(sessionId).then((p) => (p ? { id: p.id, skill: p.skill } : null))),
+  ]);
+  if (!m) return null;
+  return { time: m.time, seedKey: m.seedKey, skill: player?.skill ?? null, ...(m.kicked.includes(sessionId) ? { kicked: true } : {}) };
+}
+
+/** Sessions the tutor asked to leave (matches.state.kicked, see matchService.kick). */
+function kickedSessions(state: Record<string, unknown>): string[] {
+  const list = state.kicked;
+  return Array.isArray(list) ? list.map((k) => (k as { sessionId?: unknown }).sessionId).filter((x): x is string => typeof x === 'string') : [];
+}
+
+export const sessions = createSessionService({ loadBattle: loadBattleCached, storeFor, persistResult, gradeOpen: gradeOpenResponse, classSchedule });
 
 export const SESSION_HEADER = 'x-battle-session';
 

@@ -1,0 +1,1054 @@
+'use client';
+
+import Link from 'next/link';
+import StudyBackLink from '../learn/StudyBackLink';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  ArrowUpDown,
+  BookOpen,
+  Clock,
+  Copy,
+  FileEdit,
+  Folder,
+  FolderPlus,
+  Layers,
+  Lock,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
+import {
+  checkFlashcardStorageHealth,
+  createMockFlashcardRepository,
+  DEFAULT_REFERENCE_TIME_MS,
+  resetCorruptedFlashcardStorage,
+  type FlashcardRepository,
+  type StorageHealthStatus,
+} from './repository';
+import { StorageErrorBanner } from './FlashcardStatusBanner';
+import type { CefrLevel, DeckFolder, DeckSummary, LibrarySortBy } from './types';
+
+const CEFR_LEVELS: CefrLevel[] = ['Beginner', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+// Hydration (owner, 05/12/2026): the server has no localStorage and renders the seed data. The
+// browser's first render must be the same, so the saved library is read only once hydration is done
+// (`inBrowser` turns true right after it); until then the page shows the seed with "(đang đồng bộ)".
+const noSubscribe = () => () => undefined;
+const inBrowserSnapshot = () => true;
+const onServerSnapshot = () => false;
+
+interface LibrarySource {
+  repo: FlashcardRepository;
+  /** "Now" for due counts: the fixed reference time on the server and while hydrating. */
+  nowMs: number;
+}
+
+/** The seed library: what the server renders, and the browser's first render (no localStorage). */
+function seedLibrary(): LibrarySource {
+  return { repo: createMockFlashcardRepository({ storage: false }), nowMs: DEFAULT_REFERENCE_TIME_MS };
+}
+
+/** The student's saved library (localStorage), opened once after hydration, at the real time. */
+function savedLibrary(): LibrarySource {
+  return { repo: createMockFlashcardRepository(), nowMs: Date.now() };
+}
+
+function formatUpdatedVi(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  return `Cập nhật ${dd}/${mm}`;
+}
+
+export default function LibraryView() {
+  const router = useRouter();
+  const [version, setVersion] = useState(0);
+  const [storageSync, setStorageSync] = useState(0);
+  const hydrated = useSyncExternalStore(noSubscribe, inBrowserSnapshot, onServerSnapshot);
+  // Seed only (no localStorage read or write) until hydrated; then reload on cross-tab storage updates (e.g. Từ điển).
+  const { repo, nowMs } = useMemo(() => {
+    void storageSync;
+    return hydrated ? savedLibrary() : seedLibrary();
+  }, [hydrated, storageSync]);
+  const storageHealth: StorageHealthStatus = useMemo(() => {
+    void storageSync;
+    void version;
+    return hydrated ? checkFlashcardStorageHealth() : { ok: true };
+  }, [hydrated, storageSync, version]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === 'tutorcraft_flashcard_demo_v1') {
+        setStorageSync((n) => n + 1);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [hydrated]);
+
+  const [search, setSearch] = useState('');
+  const [folderFilter, setFolderFilter] = useState<'all' | 'drafts' | string>('all');
+  const [sortBy, setSortBy] = useState<LibrarySortBy>('updated_desc');
+
+  // Tạo bộ thẻ nháp mới (mặc định riêng tư)
+  const [showCreateDeck, setShowCreateDeck] = useState(false);
+  const [newDeckTitle, setNewDeckTitle] = useState('');
+  const [newDeckDesc, setNewDeckDesc] = useState('');
+  const [newDeckFolderId, setNewDeckFolderId] = useState<string>('');
+  const [newDeckLevel, setNewDeckLevel] = useState<CefrLevel>('A2');
+
+  // Tạo / đổi tên / xóa thư mục
+  const [showCreateFolder, setShowCreateFolder] = useState(false);
+  const [newFolderName, setNewFolderName] = useState('');
+  const [renamingFolderId, setRenamingFolderId] = useState<string | null>(null);
+  const [renamingFolderName, setRenamingFolderName] = useState('');
+  const [confirmDeleteFolderId, setConfirmDeleteFolderId] = useState<string | null>(null);
+
+  // Thông báo trạng thái / xác nhận xóa bộ thẻ
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const folders: DeckFolder[] = useMemo(() => {
+    void version;
+    return repo.listFolders();
+  }, [repo, version]);
+
+  const stats = useMemo(() => {
+    void version;
+    return repo.getLibraryStats(nowMs);
+  }, [repo, version, nowMs]);
+
+  const allSummaries: DeckSummary[] = useMemo(() => {
+    void version;
+    return repo.listDeckSummaries(
+      {
+        search: '',
+        folderFilter: 'all',
+        sortBy: 'updated_desc',
+      },
+      nowMs,
+    );
+  }, [repo, version, nowMs]);
+
+  const summaries: DeckSummary[] = useMemo(() => {
+    void version;
+    return repo.listDeckSummaries(
+      {
+        search,
+        folderFilter,
+        sortBy,
+      },
+      nowMs,
+    );
+  }, [repo, version, search, folderFilter, sortBy, nowMs]);
+
+  const folderDeckCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of allSummaries) {
+      if (s.deck.folderId) {
+        counts.set(s.deck.folderId, (counts.get(s.deck.folderId) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [allSummaries]);
+
+  const handleCreateDeck = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newDeckTitle.trim()) return;
+    const created = repo.createDraftDeck({
+      title: newDeckTitle,
+      description: newDeckDesc,
+      folderId: newDeckFolderId || null,
+      level: newDeckLevel,
+    });
+    setNewDeckTitle('');
+    setNewDeckDesc('');
+    setShowCreateDeck(false);
+    setVersion((v) => v + 1);
+    router.push(`/flashcard-demo/edit/${created.id}`);
+  };
+
+  const handleCreateFolder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newFolderName.trim()) return;
+    const folder = repo.createFolder({ name: newFolderName });
+    setNewFolderName('');
+    setShowCreateFolder(false);
+    setFolderFilter(folder.id);
+    setVersion((v) => v + 1);
+    setNotice(`Đã tạo thư mục "${folder.name}".`);
+  };
+
+  const handleRenameFolder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!renamingFolderId || !renamingFolderName.trim()) return;
+    const updated = repo.renameFolder(renamingFolderId, renamingFolderName);
+    if (updated) {
+      setRenamingFolderId(null);
+      setRenamingFolderName('');
+      setVersion((v) => v + 1);
+      setNotice(`Đã đổi tên thư mục thành "${updated.name}".`);
+    }
+  };
+
+  const handleDeleteFolder = (folderId: string, folderName: string) => {
+    const res = repo.deleteFolder(folderId);
+    setConfirmDeleteFolderId(null);
+    if (renamingFolderId === folderId) {
+      setRenamingFolderId(null);
+      setRenamingFolderName('');
+    }
+    if (folderFilter === folderId) {
+      setFolderFilter('all');
+    }
+    if (res.deleted) {
+      setVersion((v) => v + 1);
+      setNotice(
+        res.affectedDecks > 0
+          ? `Đã xóa thư mục "${folderName}". ${res.affectedDecks} bộ thẻ bên trong vẫn được giữ nguyên (chuyển về chưa xếp thư mục).`
+          : `Đã xóa thư mục "${folderName}".`,
+      );
+    }
+  };
+
+  const handleMoveDeck = (
+    deckId: string,
+    deckTitle: string,
+    nextFolderId: string | null,
+  ) => {
+    const moved = repo.moveDeckToFolder(deckId, nextFolderId);
+    if (moved) {
+      const targetName =
+        nextFolderId === null
+          ? 'Chưa xếp thư mục'
+          : folders.find((f) => f.id === nextFolderId)?.name ?? 'thư mục mới';
+      setVersion((v) => v + 1);
+      setNotice(`Đã chuyển "${deckTitle}" sang ${targetName}.`);
+    }
+  };
+
+  const handleDuplicate = (deckId: string) => {
+    const copy = repo.duplicateDeck(deckId);
+    if (copy) {
+      setVersion((v) => v + 1);
+      setNotice(`Đã tạo bản sao nháp riêng tư "${copy.title}".`);
+    }
+  };
+
+  const handleDelete = (deckId: string, title: string) => {
+    repo.deleteDeck(deckId);
+    setConfirmDeleteId(null);
+    setVersion((v) => v + 1);
+    setNotice(`Đã xóa bộ thẻ "${title}".`);
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
+      {/* Sticky Translucent Apple-Style Header */}
+      <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 md:px-8">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+            <StudyBackLink />
+            <span
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0071E3] text-white"
+              aria-hidden="true"
+            >
+              <Layers className="h-4 w-4" />
+            </span>
+            <span className="hidden text-[15px] font-bold tracking-tight text-[#1D1D1F] sm:inline">
+              TutorCraft
+            </span>
+            <span className="hidden text-xs text-[#6E6E73] sm:inline">
+              / Thư viện Flashcard
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <span className="hidden items-center gap-1.5 text-xs font-medium text-[#515154] md:inline-flex">
+              <Lock className="h-3.5 w-3.5 text-[#6E6E73]" />
+              Mặc định riêng tư
+            </span>
+            <Link
+              href="/flashcard-demo/review"
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full border border-black/20 bg-white px-3 text-xs sm:px-3.5 font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
+            >
+              <span>Ôn hôm nay</span>
+              {stats.dueToday > 0 && (
+                <span className="rounded-full bg-[#0071E3] px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                  {stats.dueToday}
+                </span>
+              )}
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setShowCreateDeck((prev) => !prev);
+                setShowCreateFolder(false);
+              }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0071E3] px-3 text-sm sm:px-4 font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-95 active:bg-[#005BB5]"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Tạo bộ thẻ</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <StorageErrorBanner
+        health={storageHealth}
+        onRetry={() => setStorageSync((n) => n + 1)}
+        onReset={() => {
+          resetCorruptedFlashcardStorage();
+          setStorageSync((n) => n + 1);
+          setNotice('Đã khôi phục dữ liệu mẫu mặc định.');
+        }}
+      />
+
+      {/* Full-Bleed Alabaster Hero Band (Apple VN Editorial 2D) */}
+      <section className="relative overflow-hidden border-b border-black/10 bg-[#F5F5F7]">
+        {/* Subtle 2D flat horizon illustration — no 3D, no emoji */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 180"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-20 w-full opacity-55"
+        >
+          <path
+            d="M0 180 C240 110, 480 125, 740 150 C920 168, 1080 122, 1200 142 L1200 180 Z"
+            fill="#E7F1FC"
+          />
+        </svg>
+
+        <div className="relative mx-auto max-w-[1280px] px-4 py-8 md:px-8 md:py-11">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-2xl">
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+                Nhánh 2 · Mục 1 · Thư viện từ vựng 2D
+              </p>
+              <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1D1D1F] md:text-[40px]">
+                Thư viện Flashcard
+              </h1>
+              <p className="mt-2 text-[15px] text-[#515154] md:text-[17px]">
+                Biến mỗi bài học thành một cuộc dạo chơi — sắp xếp theo thư mục,
+                tiếp tục bản nháp và ôn đúng nhịp.
+              </p>
+            </div>
+
+            {/* Hairline Editorial KPI Strip — no rounded rectangle boxes */}
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-black/10 pt-4 sm:grid-cols-4 lg:border-t-0 lg:pt-0">
+              <div className="border-l border-black/10 pl-3">
+                <dt className="text-xs font-medium text-[#6E6E73]">Bộ thẻ</dt>
+                <dd className="mt-0.5 text-2xl font-bold tracking-tight text-[#1D1D1F]">
+                  {stats.totalDecks}
+                </dd>
+              </div>
+              <div className="border-l border-black/10 pl-3">
+                <dt className="text-xs font-medium text-[#6E6E73]">Tổng số từ</dt>
+                <dd className="mt-0.5 text-2xl font-bold tracking-tight text-[#1D1D1F]">
+                  {stats.totalWords}
+                </dd>
+              </div>
+              <div className="border-l border-black/10 pl-3">
+                <Link
+                  href="/flashcard-demo/review"
+                  className="block min-h-[44px] hover:underline"
+                >
+                  <dt className="text-xs font-medium text-[#6E6E73]">
+                    Cần ôn hôm nay
+                  </dt>
+                  <dd className="mt-0.5 text-2xl font-bold tracking-tight text-[#0071E3]">
+                    {stats.dueToday}
+                  </dd>
+                </Link>
+              </div>
+              <div className="border-l border-black/10 pl-3">
+                <dt className="text-xs font-medium text-[#6E6E73]">Bản nháp</dt>
+                <dd className="mt-0.5 text-2xl font-bold tracking-tight text-[#D9531E]">
+                  {stats.draftDecks}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {/* Inline Draft Creation Strip (Full-bleed Obsidian contrast band when open) */}
+      {showCreateDeck && (
+        <section
+          aria-label="Tạo bộ thẻ nháp mới"
+          className="border-b border-black/10 bg-[#18181A] text-[#F5F5F7]"
+        >
+          <form
+            onSubmit={handleCreateDeck}
+            className="mx-auto max-w-[1280px] px-4 py-6 md:px-8"
+          >
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-bold tracking-tight text-white">
+                  Tạo bản nháp bộ thẻ mới
+                </h2>
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#A1A1A6]">
+                  <Lock className="h-3.5 w-3.5" />
+                  Bộ thẻ mới luôn lưu ở trạng thái Riêng tư và Bản nháp.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateDeck(false)}
+                aria-label="Đóng khung tạo bộ thẻ"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-[#F5F5F7] hover:bg-white/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+              <div className="md:col-span-4">
+                <label
+                  htmlFor="new-deck-title"
+                  className="mb-1 block text-xs font-medium text-[#A1A1A6]"
+                >
+                  Tên bộ thẻ
+                </label>
+                <input
+                  id="new-deck-title"
+                  type="text"
+                  required
+                  value={newDeckTitle}
+                  onChange={(e) => setNewDeckTitle(e.target.value)}
+                  placeholder="Ví dụ: Đồ dùng học tập (A1)"
+                  className="min-h-[44px] w-full border-b border-white/30 bg-[#272729] px-3 text-sm text-white placeholder:text-[#8E8E93] focus:border-[#2997FF] focus:outline-none"
+                />
+              </div>
+
+              <div className="md:col-span-3">
+                <label
+                  htmlFor="new-deck-folder"
+                  className="mb-1 block text-xs font-medium text-[#A1A1A6]"
+                >
+                  Thư mục
+                </label>
+                <select
+                  id="new-deck-folder"
+                  value={newDeckFolderId}
+                  onChange={(e) => setNewDeckFolderId(e.target.value)}
+                  className="min-h-[44px] w-full border-b border-white/30 bg-[#272729] px-3 text-sm text-white focus:border-[#2997FF] focus:outline-none"
+                >
+                  <option value="">Chưa xếp thư mục</option>
+                  {folders.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-2">
+                <label
+                  htmlFor="new-deck-level"
+                  className="mb-1 block text-xs font-medium text-[#A1A1A6]"
+                >
+                  Trình độ
+                </label>
+                <select
+                  id="new-deck-level"
+                  value={newDeckLevel}
+                  onChange={(e) => setNewDeckLevel(e.target.value as CefrLevel)}
+                  className="min-h-[44px] w-full border-b border-white/30 bg-[#272729] px-3 text-sm text-white focus:border-[#2997FF] focus:outline-none"
+                >
+                  {CEFR_LEVELS.map((lv) => (
+                    <option key={lv} value={lv}>
+                      {lv}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="md:col-span-3">
+                <label
+                  htmlFor="new-deck-desc"
+                  className="mb-1 block text-xs font-medium text-[#A1A1A6]"
+                >
+                  Mô tả ngắn
+                </label>
+                <input
+                  id="new-deck-desc"
+                  type="text"
+                  value={newDeckDesc}
+                  onChange={(e) => setNewDeckDesc(e.target.value)}
+                  placeholder="Ghi chú chủ đề..."
+                  className="min-h-[44px] w-full border-b border-white/30 bg-[#272729] px-3 text-sm text-white placeholder:text-[#8E8E93] focus:border-[#2997FF] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                type="submit"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] active:scale-95"
+              >
+                <FileEdit className="h-4 w-4" />
+                <span>Lưu bản nháp riêng tư</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCreateDeck(false)}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-white/25 px-5 text-sm font-medium text-[#F5F5F7] hover:bg-white/10"
+              >
+                Hủy
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      {/* Main Content Area: Left Folder Rail (Desktop 1440px) + Editorial Deck List */}
+      <main className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
+        {notice && (
+          <div
+            role="status"
+            className="mb-6 flex items-center justify-between gap-3 border-l-2 border-[#0071E3] bg-[#EDF5FF] px-4 py-3 text-sm text-[#1D1D1F]"
+          >
+            <span>{notice}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              aria-label="Đóng thông báo"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Folder Navigation Rail (Horizontal scroll pills on 375px, Vertical rail on 1440px) */}
+          <aside className="lg:col-span-3" aria-label="Danh sách thư mục">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#6E6E73]">
+                Thư mục
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowCreateFolder((prev) => !prev)}
+                className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline"
+              >
+                <FolderPlus className="h-3.5 w-3.5" />
+                <span>Thư mục mới</span>
+              </button>
+            </div>
+
+            {showCreateFolder && (
+              <form
+                onSubmit={handleCreateFolder}
+                className="mb-4 flex items-center gap-2 border-b border-black/15 pb-3"
+              >
+                <label htmlFor="new-folder-name" className="sr-only">
+                  Tên thư mục mới
+                </label>
+                <input
+                  id="new-folder-name"
+                  type="text"
+                  required
+                  value={newFolderName}
+                  onChange={(e) => setNewFolderName(e.target.value)}
+                  placeholder="Tên thư mục..."
+                  className="min-h-[40px] min-w-0 flex-1 border-b border-black/25 bg-transparent px-1 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="min-h-[36px] shrink-0 rounded-full bg-[#0071E3] px-3.5 text-xs font-semibold text-white hover:bg-[#0076DF]"
+                >
+                  Thêm
+                </button>
+              </form>
+            )}
+
+            <nav className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:pb-0">
+              <button
+                type="button"
+                onClick={() => setFolderFilter('all')}
+                className={`flex min-h-[44px] shrink-0 items-center justify-between gap-3 rounded-full px-3.5 text-left text-sm transition-colors lg:w-full lg:rounded-none lg:border-l-2 lg:px-3 ${
+                  folderFilter === 'all'
+                    ? 'bg-[#1D1D1F] font-semibold text-white lg:border-[#0071E3] lg:bg-[#F5F5F7] lg:text-[#1D1D1F]'
+                    : 'bg-[#F5F5F7] text-[#515154] hover:text-[#1D1D1F] lg:border-transparent lg:bg-transparent lg:hover:bg-[#F5F5F7]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 shrink-0" />
+                  <span>Tất cả bộ thẻ</span>
+                </span>
+                <span className="text-xs opacity-75">{stats.totalDecks}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setFolderFilter('drafts')}
+                className={`flex min-h-[44px] shrink-0 items-center justify-between gap-3 rounded-full px-3.5 text-left text-sm transition-colors lg:w-full lg:rounded-none lg:border-l-2 lg:px-3 ${
+                  folderFilter === 'drafts'
+                    ? 'bg-[#D9531E] font-semibold text-white lg:border-[#D9531E] lg:bg-[#FDF1EB] lg:text-[#A63608]'
+                    : 'bg-[#F5F5F7] text-[#515154] hover:text-[#1D1D1F] lg:border-transparent lg:bg-transparent lg:hover:bg-[#F5F5F7]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <FileEdit className="h-4 w-4 shrink-0" />
+                  <span>Bản nháp</span>
+                </span>
+                <span className="text-xs opacity-80">{stats.draftDecks}</span>
+              </button>
+
+              {folders.map((folder) => {
+                const active = folderFilter === folder.id;
+                const count = folderDeckCounts.get(folder.id) ?? 0;
+                return (
+                  <button
+                    key={folder.id}
+                    type="button"
+                    onClick={() => setFolderFilter(folder.id)}
+                    className={`flex min-h-[44px] shrink-0 items-center justify-between gap-3 rounded-full px-3.5 text-left text-sm transition-colors lg:w-full lg:rounded-none lg:border-l-2 lg:px-3 ${
+                      active
+                        ? 'bg-[#0071E3] font-semibold text-white lg:border-[#0071E3] lg:bg-[#EDF5FF] lg:text-[#005BB5]'
+                        : 'bg-[#F5F5F7] text-[#515154] hover:text-[#1D1D1F] lg:border-transparent lg:bg-transparent lg:hover:bg-[#F5F5F7]'
+                    }`}
+                  >
+                    <span className="inline-flex min-w-0 items-center gap-2">
+                      <Folder
+                        className="h-4 w-4 shrink-0"
+                        style={{ color: active ? undefined : folder.accentHex }}
+                      />
+                      <span className="truncate">{folder.name}</span>
+                    </span>
+                    <span className="text-xs opacity-75">{count}</span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Thao tác quản lý thư mục đang chọn (đổi tên / xóa có xác nhận) */}
+            {(() => {
+              const activeFolder = folders.find((f) => f.id === folderFilter);
+              if (!activeFolder) return null;
+              const activeCount = folderDeckCounts.get(activeFolder.id) ?? 0;
+              return (
+                <div className="mt-3 border border-black/12 bg-[#F5F5F7] p-3 text-xs">
+                  <p className="font-semibold text-[#1D1D1F]">
+                    Thư mục: {activeFolder.name} ({activeCount} bộ)
+                  </p>
+
+                  {renamingFolderId === activeFolder.id ? (
+                    <form
+                      onSubmit={handleRenameFolder}
+                      className="mt-2 flex flex-col gap-2"
+                    >
+                      <label htmlFor="rename-folder-input" className="sr-only">
+                        Tên mới của thư mục
+                      </label>
+                      <input
+                        id="rename-folder-input"
+                        type="text"
+                        required
+                        value={renamingFolderName}
+                        onChange={(e) => setRenamingFolderName(e.target.value)}
+                        className="min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                      />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="submit"
+                          className="min-h-[44px] flex-1 rounded-full bg-[#0071E3] px-3 text-xs font-semibold text-white hover:bg-[#0076DF]"
+                        >
+                          Lưu tên
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRenamingFolderId(null);
+                            setRenamingFolderName('');
+                          }}
+                          className="min-h-[44px] rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#515154]"
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    </form>
+                  ) : confirmDeleteFolderId === activeFolder.id ? (
+                    <div className="mt-2 space-y-2 border-t border-black/10 pt-2">
+                      <p className="leading-snug text-[#A63608]">
+                        Xóa thư mục này?{' '}
+                        {activeCount > 0
+                          ? `${activeCount} bộ thẻ bên trong sẽ KHÔNG bị mất mà chuyển về chưa xếp thư mục.`
+                          : 'Thư mục hiện đang trống.'}
+                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDeleteFolder(
+                              activeFolder.id,
+                              activeFolder.name,
+                            )
+                          }
+                          className="min-h-[44px] flex-1 rounded-full bg-[#D9531E] px-3 text-xs font-semibold text-white hover:bg-[#B84114]"
+                        >
+                          Xác nhận xóa
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteFolderId(null)}
+                          className="min-h-[44px] rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#515154]"
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRenamingFolderId(activeFolder.id);
+                          setRenamingFolderName(activeFolder.name);
+                          setConfirmDeleteFolderId(null);
+                        }}
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>Đổi tên</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmDeleteFolderId(activeFolder.id);
+                          setRenamingFolderId(null);
+                        }}
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#D9531E]/40 bg-white px-3 text-xs font-semibold text-[#D9531E] hover:bg-[#FDF1EB]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Xóa thư mục</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </aside>
+
+          {/* Right Main Column: Search + Sort + Editorial Deck List */}
+          <section className="lg:col-span-9" aria-label="Danh sách bộ thẻ">
+            {/* Search & Sort Controls */}
+            <div className="flex flex-col gap-3 border-b border-black/15 pb-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative flex-1">
+                <Search
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]"
+                  aria-hidden="true"
+                />
+                <label htmlFor="library-search" className="sr-only">
+                  Tìm bộ thẻ hoặc từ vựng
+                </label>
+                <input
+                  id="library-search"
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Tìm tên bộ thẻ, thư mục hoặc từ tiếng Anh..."
+                  className="min-h-[46px] w-full rounded-full border border-black/15 bg-[#F5F5F7] pl-10 pr-9 text-sm text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label="Xóa từ khóa tìm kiếm"
+                    className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/10"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <ArrowUpDown
+                  className="h-4 w-4 shrink-0 text-[#6E6E73]"
+                  aria-hidden="true"
+                />
+                <label htmlFor="library-sort" className="sr-only">
+                  Sắp xếp bộ thẻ
+                </label>
+                <select
+                  id="library-sort"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as LibrarySortBy)}
+                  className="min-h-[46px] flex-1 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:flex-none"
+                >
+                  <option value="updated_desc">Mới cập nhật</option>
+                  <option value="title_asc">Tên A → Z</option>
+                  <option value="words_desc">Nhiều từ nhất</option>
+                  <option value="due_desc">Cần ôn nhiều nhất</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Result Count Line */}
+            <div className="flex items-center justify-between py-3 text-xs text-[#6E6E73]">
+              <span>
+                Hiển thị <strong className="text-[#1D1D1F]">{summaries.length}</strong>{' '}
+                bộ thẻ
+                {!hydrated ? ' (đang đồng bộ)' : ''}
+              </span>
+              {(search || folderFilter !== 'all') && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setFolderFilter('all');
+                  }}
+                  className="font-semibold text-[#0071E3] hover:underline"
+                >
+                  Xem tất cả
+                </button>
+              )}
+            </div>
+
+            {/* Editorial Hairline Deck List (Zero rounded-rectangle card soup) */}
+            {summaries.length === 0 ? (
+              <div className="border-t border-black/10 py-14 text-center">
+                <p className="text-base font-semibold text-[#1D1D1F]">
+                  Chưa tìm thấy bộ thẻ nào phù hợp.
+                </p>
+                <p className="mt-1 text-sm text-[#6E6E73]">
+                  Thử đổi từ khóa tìm kiếm, chọn thư mục khác hoặc tạo một bản nháp mới.
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch('');
+                      setFolderFilter('all');
+                    }}
+                    className="min-h-[44px] rounded-full border border-[#0071E3] px-5 text-sm font-semibold text-[#0071E3] hover:bg-[#EDF5FF]"
+                  >
+                    Xóa bộ lọc
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCreateDeck(true)}
+                    className="min-h-[44px] rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                  >
+                    Tạo bản nháp mới
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <ul className="divide-y divide-black/10 border-t border-b border-black/10">
+                {summaries.map((summary) => {
+                  const { deck, folderName, wordCount, dueCount, previewWords } =
+                    summary;
+                  const isDraft = deck.status === 'draft';
+
+                  return (
+                    <li
+                      key={deck.id}
+                      className="group py-5 transition-colors duration-150 hover:bg-[#F5F5F7]/60 md:px-3"
+                    >
+                      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                        {/* Left: Title, badges, preview words */}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center border border-black/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-[#1D1D1F]">
+                              {deck.level}
+                            </span>
+
+                            {isDraft && (
+                              <span className="inline-flex items-center gap-1 bg-[#FDF1EB] px-2 py-0.5 text-[11px] font-bold text-[#A63608]">
+                                <FileEdit className="h-3 w-3" />
+                                Bản nháp
+                              </span>
+                            )}
+
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6E6E73]">
+                              <Lock className="h-3 w-3" />
+                              {deck.visibility === 'private'
+                                ? 'Riêng tư'
+                                : deck.visibility === 'class'
+                                  ? 'Trong lớp'
+                                  : 'Chia sẻ'}
+                            </span>
+
+                            {folderName && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#515154]">
+                                <Folder className="h-3 w-3 text-[#6E6E73]" />
+                                {folderName}
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="mt-1.5 text-[19px] font-bold leading-snug tracking-[-0.015em] text-[#1D1D1F]">
+                            {deck.title}
+                          </h3>
+
+                          <p className="mt-1 text-sm text-[#515154]">
+                            {deck.description}
+                          </p>
+
+                          {/* Preview words with IPA */}
+                          {previewWords.length > 0 && (
+                            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                              {previewWords.map((w) => (
+                                <span
+                                  key={w.id}
+                                  className="inline-flex items-baseline gap-1.5"
+                                >
+                                  <strong className="font-semibold text-[#1D1D1F]">
+                                    {w.english}
+                                  </strong>
+                                  <span
+                                    className="text-[#0071E3]"
+                                    style={{
+                                      fontFamily:
+                                        "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
+                                    }}
+                                  >
+                                    {w.ipa}
+                                  </span>
+                                </span>
+                              ))}
+                              {wordCount > previewWords.length && (
+                                <span className="text-[#6E6E73]">
+                                  +{wordCount - previewWords.length} từ khác
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Meta strip: word count, due count, updated time */}
+                          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6E6E73]">
+                            <span className="font-semibold text-[#1D1D1F]">
+                              {wordCount} từ
+                            </span>
+                            {dueCount > 0 ? (
+                              <span className="font-semibold text-[#0071E3]">
+                                {dueCount} từ cần ôn hôm nay
+                              </span>
+                            ) : (
+                              <span>
+                                {isDraft
+                                  ? 'Chưa phát hành'
+                                  : 'Đã ôn gọn hôm nay'}
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              {formatUpdatedVi(deck.updatedAt)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Right: Actions */}
+                        <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:pt-1">
+                          {isDraft ? (
+                            <Link
+                              href={`/flashcard-demo/edit/${deck.id}`}
+                              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#0071E3] px-5 text-sm font-semibold text-[#0071E3] transition-transform duration-150 hover:bg-[#0071E3] hover:text-white active:scale-95"
+                            >
+                              Tiếp tục soạn
+                            </Link>
+                          ) : (
+                            <>
+                              <Link
+                                href={`/flashcard-demo/deck/${deck.id}`}
+                                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-95 active:bg-[#005BB5]"
+                              >
+                                Mở bộ thẻ
+                              </Link>
+                              <Link
+                                href={`/flashcard-demo/edit/${deck.id}`}
+                                aria-label={`Soạn bộ thẻ ${deck.title}`}
+                                title="Soạn bộ thẻ"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Link>
+                            </>
+                          )}
+
+                          <label
+                            htmlFor={`move-deck-${deck.id}`}
+                            className="sr-only"
+                          >
+                            Chuyển bộ thẻ {deck.title} sang thư mục khác
+                          </label>
+                          <select
+                            id={`move-deck-${deck.id}`}
+                            value={deck.folderId ?? ''}
+                            onChange={(e) =>
+                              handleMoveDeck(
+                                deck.id,
+                                deck.title,
+                                e.target.value || null,
+                              )
+                            }
+                            aria-label={`Chuyển bộ thẻ ${deck.title} sang thư mục khác`}
+                            className="min-h-[44px] max-w-[165px] rounded-full border border-black/15 bg-white px-3 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          >
+                            <option value="">Chưa xếp thư mục</option>
+                            {folders.map((f) => (
+                              <option key={f.id} value={f.id}>
+                                {f.name}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDuplicate(deck.id)}
+                            aria-label={`Nhân bản bộ thẻ ${deck.title}`}
+                            title="Nhân bản thành bản nháp riêng tư"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-[#515154] hover:border-black/30 hover:text-[#1D1D1F]"
+                          >
+                            <Copy className="h-4 w-4" />
+                          </button>
+
+                          {confirmDeleteId === deck.id ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(deck.id, deck.title)}
+                                className="min-h-[40px] rounded-full bg-[#D9531E] px-3.5 text-xs font-semibold text-white hover:bg-[#B84114]"
+                              >
+                                Xác nhận xóa
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="min-h-[40px] rounded-full border border-black/15 px-3 text-xs font-medium text-[#515154]"
+                              >
+                                Hủy
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(deck.id)}
+                              aria-label={`Xóa bộ thẻ ${deck.title}`}
+                              title="Xóa bộ thẻ"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-[#515154] hover:border-[#D9531E] hover:text-[#D9531E]"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}

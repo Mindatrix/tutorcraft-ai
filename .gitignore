@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -43,5 +44,23 @@ next-env.d.ts
 # compiled unit tests
 /.test-build/
 
-# Unity WebGL build output (rebuild: Unity > TutorCraft > Build WebGL). The app falls back to Three.js when absent.
-/public/unity/
+
+# Meshy
+.meshy-state.json
+
+# Python bytecode (scripts/scenarios-v2)
+__pycache__/
+
+# HDRI 2K (4–7 MB mỗi ảnh) nằm cùng thư viện model, ngoài git: ~/Documents/3D_tutorcraft/hdri → CDN hdri/ (docs/operations.md)
+/public/assets/hdri/*_2k.hdr
+
+# FPS benchmark reports (scripts/fps-benchmark.mjs)
+/_report/
+
+# Session notes of the Remember plugin (local only)
+/.remember/
+
+certificates
+
+# Raw dictionary datasets (local only, never commit)
+/data-raw/

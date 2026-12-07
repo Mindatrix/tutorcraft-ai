@@ -1,22 +1,43 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Zap, Shield, Snowflake, Eye, Timer, Volume2, VolumeX, RotateCcw, Trophy, Gift, WifiOff, Users, Lock, ScrollText, AlertTriangle, Loader2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Zap, Shield, Snowflake, Eye, Timer, Volume2, VolumeX, Music, RotateCcw, Trophy, Gift, WifiOff, Lock, ScrollText, AlertTriangle, Loader2 } from 'lucide-react';
 import {
   FEEDBACK_MS,
+  TAP_MIN_MS,
   MAX_MP,
   SCENARIOS,
   SKILLS,
   SKILL_IDS,
   TEAM_NAMES,
-  THEMES,
   botPlan,
   botPosition,
   botStepTimes,
   computeScaling,
+  isDemoBattleId,
+  matchMinutesOf,
+  nextPointWait,
+  questionCountdown,
+  nameProblem,
+  KICKED_MESSAGE,
+  classStandings,
+  classTeamOutcome,
+  meanText,
+  bigFishOf,
+  bigFishText,
+  lakeTeams,
+  showLootChest,
+  climbBestKey,
+  climbStations,
+  isNewClimbBest,
+  mountainHeight,
+  nextClimbBest,
+  readClimbBest,
+  type ClimbBest,
+  showRetry,
+  type MatchView,
   raceSeed,
   rollGacha,
-  themeForQuestion,
   QUESTION_TYPES,
   GAME_MODES,
   questionTimeLimit,
@@ -24,31 +45,60 @@ import {
   type AnswerReveal,
   type BattleConfig,
   type BattleState,
+  type FeedbackTone,
   type BossProfile,
   type LootItem,
   type PublicQuestion,
   type SkillId,
   type StoryBeat,
   type TeamRace,
+  levelLabel,
+  stageForProgress,
+  type SubtitleLine,
 } from '../engine';
 import { dropResult, load, queueResult, remove, save, studentKey } from '../client/storage';
 import { initSfx, play, setMuted } from '../client/sfx';
+import { holdDuck, initAudio, setMoodSignals, setMusicEnabled, setSfxEnabled, setSoundPlace, stopSound } from '../client/audio';
 import { ApiError, sessionApi, type ActResponse, type FinalizeResponse, type SessionView } from '../client/sessionApi';
 import AnswerPanel, { type AnswerPayload } from './AnswerPanel';
 import BattleCanvas from './BattleCanvas';
-import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import RaceTrack from './RaceTrack';
 import Scenery from './scenery/Scenery';
-import ModeStage, { StageFrame } from './modes/ModeStage';
-
-// Three.js is heavy: load it only when a Boat Race actually starts.
-const KayakRush = dynamic(() => import('./modes/KayakRush'), { ssr: false });
-const PortalIntro = dynamic(() => import('./PortalIntro'), { ssr: false });
-const RaceSceneUnity = dynamic(() => import('./RaceSceneUnity'), { ssr: false });
+import GameScenePreview from './games/GameScenePreview';
+import ModeStage from './modes/ModeStage';
+import { useMatchLive } from '../client/useMatchLive';
+import { INSECURE_CLASS_MESSAGE, secureChannelReady } from '../client/matchChannel';
+import { joinClass, switchStudent, useClassOpen } from '../client/classJoin';
+import ClassLobby, { ClassStatusBar } from './classroom/ClassLobby';
+import ClassStandingsPanel, { standingRowsOf } from './classroom/ClassStandingsPanel';
+import { useCastFlow } from '../client/useCastFlow';
+import { readTier } from './modes/gfxTier';
+import SubtitleBar from './modes/SubtitleBar';
 import { useContentGuard, useWindowFocused, Watermark } from './ContentGuard';
+import FishingFullscreen from './games/fishing/FishingFullscreen';
+import KayakFullscreen from './games/kayak/KayakFullscreen';
+import RiverScene from './games/kayak/RiverScene';
+import { BOT_LOOK, teamLook } from './games/kayak/Kayak';
+import { KAYAK_WORDS } from './games/kayak/kayakWords';
+import ClimbFullscreen from './games/climb/ClimbFullscreen';
+import MountainScene from './games/climb/MountainScene';
+import { CLIMB_WORDS } from './games/climb/climbWords';
+import { flatLookFor } from './games/kit/hero/flatLook';
+import { teamLegs, type TeamId } from './games/kayak/raceView';
+import LakeScene from './games/fishing/LakeScene';
+import { catches as fishCatches } from './games/fishingRules';
+import ReviewLaterList from './games/kit/ReviewLaterList';
+import { playableGame } from '../config/gameFlags';
+import { trackQuestionStart, type QuestionStart } from './games/fishCatalog';
+import { reviewList, toggleIn, type ReviewItem } from './games/kit/studyTools';
+import { relabel, relabelBeat, relabelQuest, termsFor, type RelabelCtx } from '../config/gameTerms';
 
 /** Wall clock for event handlers (kept out of render). */
 const wallClock = () => Date.now();
+/** How long a story beat floats over the stage. */
+const BEAT_MS = 4500;
+const RARITY_VI: Record<'common' | 'rare' | 'epic' | 'legendary', string> = { common: 'thường', rare: 'hiếm', epic: 'sử thi', legendary: 'huyền thoại' };
 
 const PETS = ['🐣', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲', '🐧', '🐯', '🦉'];
 const SKILL_ICONS: Record<SkillId, typeof Shield> = { shield: Shield, freeze: Snowflake, eye_of_truth: Eye };
@@ -70,6 +120,8 @@ export interface ArenaBattle {
   totalQuestions: number;
   /** Boss HP weighted by question format (from the server). */
   bossMaxHp?: number;
+  /** Story subtitles of the battle's scenario, by stage (1..8). */
+  subtitles?: Record<number, SubtitleLine[]>;
 }
 
 interface Leaderboard {
@@ -85,21 +137,35 @@ interface Feedback {
   question: PublicQuestion;
 }
 
-export default function BattleArena({ battle, variant, prefs }: { battle: ArenaBattle; variant: number | null; prefs: Prefs }) {
+/** Demo entry (U6): the player already chose a name and a character, so the arena starts at once. */
+export interface ArenaAutostart {
+  nickname: string;
+  avatar: string;
+  /** Picture of the chosen character (/characters/thumbs/…), shown on the race boat. */
+  thumb?: string;
+  /** The thumb is a standing person: the race zooms on head to waist. */
+  thumbBust?: boolean;
+  /** Back to the demo picker. */
+  onLeave?: () => void;
+}
+
+/** secureChannelReady() never changes while the page is open. */
+const noSubscribe = () => () => undefined;
+
+export default function BattleArena({ battle, variant, prefs, autostart }: { battle: ArenaBattle; variant: number | null; prefs: Prefs; autostart?: ArenaAutostart }) {
   const { config, boss } = battle;
   const baseScaling = useMemo(() => computeScaling(config, battle.totalQuestions), [config, battle.totalQuestions]);
   const tokenKey = `tc:session:${battle.id}:${variant ?? 0}`;
   const gamified = config.mode === 'gamified';
   const scenario = SCENARIOS[config.scenario];
   const isRace = config.scenario === 'boat_race';
-  // 3D game world (visual only; null = classic 2D canvas for battles saved before worlds existed).
-  const world = resolveGameMode(config);
+  // Game world (visual only; null = classic 2D canvas for battles saved before worlds existed).
+  // A game that is switched off (config/gameFlags) plays as the classic Boss battle; the server
+  // already sends such battles without it, this is the same rule on this side.
+  const world = playableGame(resolveGameMode(config));
   const plan = useMemo(() => botPlan(raceSeed(battle.id, variant, config.level), battle.totalQuestions, config.level), [battle.id, variant, config.level, battle.totalQuestions]);
-  // Renderer ladder: Unity WebGL build → Three.js scene → 2D lanes.
-  const [renderer, setRenderer] = useState<'unity' | 'three' | '2d'>('unity');
-  const noUnity = useCallback(() => setRenderer('three'), []);
-  const no3d = useCallback(() => setRenderer('2d'), []);
-  const scene3d = renderer !== '2d';
+  // Effects tier picked in Settings (session): weak devices get the light sound ambience.
+  const [renderTier] = useState(readTier);
   const [limits, setLimits] = useState<number[]>([]); // per-question time limits seen so far (drives the bot's pace)
 
   const [phase, setPhase] = useState<'lobby' | 'playing' | 'result'>('lobby');
@@ -111,26 +177,81 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [pending, setPending] = useState(false);
   const [netError, setNetError] = useState<string | null>(null);
-  const [retry, setRetry] = useState<{ questionId: number; payload: AnswerPayload } | null>(null);
+  // network = lost connection (auto re-send with backoff); otherwise only the "Thử lại" button re-sends.
+  const [retry, setRetry] = useState<{ questionId: number; payload: AnswerPayload; network: boolean; attempts: number } | null>(null);
+  // The session is gone for good (expired token, battle deleted): no more automatic requests.
+  const [halted, setHalted] = useState<string | null>(null);
   const [charge, setCharge] = useState(0);
   const [advance, setAdvance] = useState(0);
   const [deadline, setDeadline] = useState(0);
+  // The timer ring's 100%: the question's own time, or less when the class point closes sooner.
+  const [ringTotal, setRingTotal] = useState(0);
+  // The server's clock as estimated by the class channel (Date.now() until it is connected): class
+  // timing must not depend on this device's clock being right (owner, 05/12/2026).
+  const serverNow = useRef<() => number>(() => Date.now());
   const [frozenUntil, setFrozenUntil] = useState(0);
   const [clock, setClock] = useState(0);
   const [beats, setBeats] = useState<StoryBeat[]>([]);
+  // A new beat shows over the stage for a few seconds, then fades (tap to close sooner).
+  const [beatsShown, setBeatsShown] = useState(false);
+  useEffect(() => {
+    if (!beatsShown) return;
+    const t = setTimeout(() => setBeatsShown(false), BEAT_MS);
+    return () => clearTimeout(t);
+  }, [beats, beatsShown]);
   const [final, setFinal] = useState<FinalizeResponse | null>(null);
   const [finalError, setFinalError] = useState<string | null>(null);
   const [board, setBoard] = useState<Leaderboard | null>(null);
   const [loot, setLoot] = useState<LootItem | null>(null);
   const [guardToast, setGuardToast] = useState(false);
   const [starting, setStarting] = useState(false);
+  // Câu Cá Trại Hè full screen (03/12/2026). Solo / demo sessions use the cast flow (useCastFlow):
+  // the server serves each question when the student casts (view.cast), so the reveal, the fish card
+  // and the lake are not answer time.
+  const fishGame = world === 'river_fishing' && gamified;
+  // Đua thuyền Kayak full screen (04/12/2026), the same steps; solo / demo use the cast flow too
+  // ("Chạm để chèo"), a class match races two team boats.
+  const kayakGame = world === 'kayak_rush' && gamified && isRace;
+  // Leo núi (owner, 07/12/2026): played alone, full screen, "Chạm để leo" (cast flow too).
+  const climbGame = world === 'mountain_climb' && gamified;
+  /** A game played full screen in steps: "Ôn lại sau" is kept for its result screen. */
+  const stepGame = fishGame || kayakGame || climbGame;
+  // Leo núi: the student's best climb of this mountain, on this device only (no account). Read again
+  // at each start; written once the server has given the result (the effect below).
+  const climbKey = climbBestKey(battle.id, variant);
+  const [climbBest, setClimbBest] = useState<ClimbBest | null>(() => (climbGame ? readClimbBest(load<unknown>(climbKey, null)) : null));
+  useEffect(() => {
+    if (!climbGame || !final || final.flagged || !final.climb) return;
+    save(climbKey, nextClimbBest(climbBest, final.climb));
+  }, [climbGame, final, climbBest, climbKey]);
+  // "Ôn lại sau" (04/12/2026): the questions marked in this game, and what each answer's reveal showed,
+  // for the list on the result screen. This game only: memory, not saved, not sent.
+  const [reviewMarks, setReviewMarks] = useState<number[]>([]);
+  const [reviewLog, setReviewLog] = useState<Record<number, ReviewItem>>({});
+  // The state each question started from: the reveal's "-N sức Cá khủng" counts the whole question
+  // (a matching question takes strength with every right pair before the last one locks it in).
+  const [qStart, setQStart] = useState<QuestionStart | null>(null);
+  if (fishGame && view && view.state.idx !== qStart?.idx) setQStart(trackQuestionStart(qStart, view.state));
 
   const [muted, setMutedState] = useState(prefs.muted);
-  const [nickname, setNickname] = useState(() => prefs.profile?.nickname ?? `Hero${Math.floor(1000 + Math.random() * 9000)}`);
-  const [avatar, setAvatar] = useState(prefs.profile?.avatar ?? PETS[0]);
-  const [anonymous, setAnonymous] = useState(prefs.profile?.anonymous ?? false);
+  const [musicOn, setMusicOn] = useState(() => load<boolean>('tc:music', true));
+  const [nickname, setNickname] = useState(() => autostart?.nickname || prefs.profile?.nickname || `Hero${Math.floor(1000 + Math.random() * 9000)}`);
+  const [avatar, setAvatar] = useState(autostart?.avatar ?? prefs.profile?.avatar ?? PETS[0]);
+  const [anonymous, setAnonymous] = useState(autostart ? false : (prefs.profile?.anonymous ?? false));
   const [online, setOnline] = useState(prefs.online);
   const [sid] = useState(() => studentKey());
+  // Class match (owner, 04/12/2026, step 2): is one open for this battle? Then "Vào phòng chờ"
+  // joins it; else the student practises alone (with the bot in Đua thuyền).
+  const classInfo = useClassOpen(battle.id, phase === 'lobby' && !autostart && !isDemoBattleId(battle.id));
+  const classOpen = !!classInfo?.open && classInfo.status !== 'ended';
+  const [classNote, setClassNote] = useState<string | null>(null);
+  const [joined, setJoined] = useState<{ view: MatchView | null; meId: string | null } | null>(null);
+  // The tutor asked this student to leave the class match (owner, 06/12/2026).
+  const [kickedOut, setKickedOut] = useState(false);
+  const [switching, setSwitching] = useState(false);
+  const nameHint = classOpen ? nameProblem(nickname) : null;
+  // http://<LAN address> has no WebCrypto: the class channel cannot run, say so (owner, 05/12/2026).
+  const secure = useSyncExternalStore(noSubscribe, secureChannelReady, () => true);
 
   const focused = useWindowFocused();
   const flashGuard = useCallback(() => {
@@ -141,8 +262,11 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
 
   const display = feedback?.state ?? view?.state ?? null;
   const question = feedback?.question ?? view?.question ?? null;
-  const theme = themeForQuestion(config.themes, display?.idx ?? 0);
-  const playerName = anonymous ? 'Anonymous' : nickname || 'Hero';
+  // Story stage from question progress (the server match clock takes over in phase B).
+  const stage = stageForProgress(question?.index ?? display?.idx ?? 0, view?.totalQuestions ?? battle.totalQuestions);
+  const subtitleLines = battle.subtitles?.[stage] ?? [];
+  // A class match shows every name to the tutor: no anonymous seat there.
+  const playerName = anonymous && !classOpen ? 'Anonymous' : nickname || 'Hero';
   const timeLeft = Math.max(0, Math.ceil((deadline - clock) / 1000));
   const freezeLeft = Math.max(0, Math.ceil((frozenUntil - clock) / 1000));
 
@@ -169,7 +293,11 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
     setAdvance(0);
     const t = Date.now();
     setClock(t);
-    setDeadline(t + v.state.questionTime * 1000);
+    // Cast flow: after a reload the question may have been served a while ago (server's own count).
+    // Class match: the countdown also ends when the server closes the point (its slot.closesAt).
+    const cd = questionCountdown({ localNow: t, serverNow: serverNow.current(), questionTimeMs: v.state.questionTime * 1000, elapsedMs: v.cast?.elapsedMs, opensAt: v.question ? v.slot?.opensAt : null, closesAt: v.question ? v.slot?.closesAt : null });
+    setDeadline(cd.deadline);
+    setRingTotal(cd.totalSec);
     setFrozenUntil(0);
   }, [config.level]);
 
@@ -207,6 +335,7 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
           if (v.status !== 'active') return remove(tokenKey);
           setToken(saved);
           initSfx(prefs.muted);
+          initAudio();
           if (v.state.phase === 'playing') {
             applyView(v);
             setPhase('playing');
@@ -228,62 +357,144 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /** The server no longer knows this session (expired / battle removed): stop and offer a fresh start. */
+  const haltSession = useCallback(
+    (message: string) => {
+      remove(tokenKey);
+      setRetry(null);
+      setHalted(message || 'Phiên đấu không còn hiệu lực.');
+    },
+    [tokenKey],
+  );
+
+  /**
+   * The tutor asked this student to leave: stop this game for good (the server refuses its answers
+   * and a rejoin) and forget the session here; the panel says so and goes back to the code entry.
+   */
+  const kickOut = useCallback(() => {
+    remove(tokenKey);
+    setRetry(null);
+    setHalted(KICKED_MESSAGE);
+    setKickedOut(true);
+  }, [tokenKey]);
+
+  // Cast flow: the next view waits for the student's tap (reveal → card → scene).
+  const clearReveal = useCallback(() => setFeedback(null), []);
+  const { casting, castError, castLine, holdForTap, continueAfterReveal } = useCastFlow({ token, view, halted, clearReveal, applyView, finish, haltSession });
+
+  // Đấu Boss (owner, 06/12/2026): the student may tap past the feedback ("Câu tiếp"). The server
+  // records the tap (sessionApi.next) and starts the next question's clock then; not tapping keeps
+  // the usual feedback time. Anything sent to the server after a tap waits for the tap to be
+  // recorded (tapGate), or, if it was not, until the usual feedback time is over: an answer never
+  // reaches the server before its question opened there.
+  const bossTap = gamified && !world && !isRace;
+  const tapRef = useRef<{ timer: ReturnType<typeof setTimeout>; advance: () => void; qid: number; shownAt: number } | null>(null);
+  const tapGate = useRef<Promise<void> | null>(null);
+  const [tapShown, setTapShown] = useState(false);
+
   /** A response locked the question in: show the server's verdict, then move on. */
   const afterLockIn = useCallback(
     (res: ActResponse, q: PublicQuestion, tok: string) => {
       if (res.afterAnswer) {
         setFeedback({ state: res.afterAnswer, reveal: res.reveal, question: q });
+        if (stepGame) setReviewLog((log) => ({ ...log, [q.index]: { question: q, reveal: res.reveal } }));
         const newBeats = res.afterAnswer.event?.beats ?? [];
-        if (newBeats.length) setBeats((b) => [...newBeats, ...b].slice(0, 4));
+        if (newBeats.length) {
+          setBeats((b) => [...newBeats, ...b].slice(0, 4));
+          setBeatsShown(true);
+        }
       }
+      // Cast flow: the student taps on through the reveal and the fish card (continueAfterReveal).
+      if (holdForTap(res, tok)) return;
       // Written answers get longer to read the AI's feedback before the next question.
       const hold = !res.afterAnswer ? 0 : q.type === 'mcq' ? FEEDBACK_MS : FEEDBACK_MS + 2600;
-      setTimeout(() => {
+      const advance = () => {
         setFeedback(null);
         applyView(res.view);
         if (res.view.state.phase === 'result') void finish(tok);
+      };
+      const next = res.view.question;
+      const canTap = bossTap && hold > 0 && !!next && res.view.state.phase === 'playing' && res.view.slot === undefined && !res.view.cast;
+      const timer = setTimeout(() => {
+        if (tapRef.current?.timer === timer) tapRef.current = null;
+        setTapShown(false);
+        advance();
       }, hold);
+      if (canTap && next) {
+        const entry = { timer, advance, qid: next.id, shownAt: performance.now() };
+        tapRef.current = entry;
+        // The button shows a moment after the verdict (the server's minimum, so a tap is never early).
+        setTimeout(() => {
+          if (tapRef.current === entry) setTapShown(true);
+        }, TAP_MIN_MS);
+      }
     },
-    [applyView, finish],
+    [applyView, finish, stepGame, holdForTap, bossTap],
   );
+
+  /** Đấu Boss: "Câu tiếp" — show the next question now and tell the server when it opened. */
+  const tapNext = useCallback(() => {
+    const t = tapRef.current;
+    if (!t || !token) return;
+    tapRef.current = null;
+    clearTimeout(t.timer);
+    setTapShown(false);
+    t.advance();
+    // Not recorded (lost reply, refused): wait until the usual feedback time is over before sending.
+    const usual = t.shownAt + FEEDBACK_MS;
+    const waitUsual = () => new Promise<void>((r) => setTimeout(r, Math.max(0, usual - performance.now())));
+    const gate = sessionApi.next(token, t.qid).then((r) => (r.open ? undefined : waitUsual()), waitUsual);
+    tapGate.current = gate;
+    void gate.then(() => {
+      if (tapGate.current === gate) tapGate.current = null;
+    });
+  }, [token]);
 
   const submit = useCallback(
     async (payload: AnswerPayload, questionId?: number) => {
       const q = view?.question;
-      if (!token || !q || pending || feedback) return;
+      if (!token || !q || pending || feedback || halted) return;
       const qid = questionId ?? q.id;
       setPending(true);
       setNetError(null);
       try {
+        if (tapGate.current) await tapGate.current;
         const res = await sessionApi.answer(token, qid, payload);
         setRetry(null);
         afterLockIn(res, q, token);
       } catch (e) {
         if (e instanceof ApiError && e.status === 0) {
-          setRetry({ questionId: qid, payload });
+          setRetry((r) => ({ questionId: qid, payload, network: true, attempts: (r?.attempts ?? 0) + 1 }));
           setNetError('Mất kết nối — câu trả lời chưa được gửi.');
         } else if (e instanceof ApiError && e.status === 409) {
           // Out of sync (e.g. double tap): reload the server's truth.
           const cur = await sessionApi.current(token).catch(() => null);
           if (cur) applyView(cur.view);
+        } else if (e instanceof ApiError && (e.status === 401 || e.status === 404)) {
+          haltSession(e.message);
+        } else if (e instanceof ApiError && e.status === 403) {
+          kickOut();
         } else {
+          // Any other refusal (429, 5xx…): never loop — the student re-sends with "Thử lại".
+          setRetry({ questionId: qid, payload, network: false, attempts: 1 });
           setNetError((e as Error).message);
         }
       } finally {
         setPending(false);
       }
     },
-    [token, view, pending, feedback, applyView, afterLockIn],
+    [token, view, pending, feedback, halted, applyView, afterLockIn, haltSession, kickOut],
   );
 
   /** Matching: each pair is checked by the server; only the last one locks the question in. */
   const tryPair = useCallback(
     async (left: number, right: number) => {
       const q = view?.question;
-      if (!token || !q || pending || feedback) return;
+      if (!token || !q || pending || feedback || halted) return;
       setPending(true);
       setNetError(null);
       try {
+        if (tapGate.current) await tapGate.current;
         const res = await sessionApi.pair(token, q.id, left, right);
         if (res.afterAnswer) afterLockIn(res, q, token);
         else setView(res.view); // keep the timer running
@@ -291,12 +502,14 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
         if (e instanceof ApiError && e.status === 409) {
           const cur = await sessionApi.current(token).catch(() => null);
           if (cur) setView(cur.view);
-        } else setNetError((e as Error).message);
+        } else if (e instanceof ApiError && (e.status === 401 || e.status === 404)) haltSession(e.message);
+        else if (e instanceof ApiError && e.status === 403) kickOut();
+        else setNetError((e as Error).message);
       } finally {
         setPending(false);
       }
     },
-    [token, view, pending, feedback, afterLockIn],
+    [token, view, pending, feedback, halted, afterLockIn, haltSession, kickOut],
   );
 
   const submitRef = useRef(submit);
@@ -306,19 +519,21 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
 
   // Local countdown display; the server keeps its own clock and has the final say on timeouts.
   useEffect(() => {
-    if (phase !== 'playing' || feedback || !view?.question) return;
+    if (phase !== 'playing' || feedback || !view?.question || halted) return;
     const t = setInterval(() => {
       const n = Date.now();
       setClock(n);
       if (n >= deadline && !pending && !retry) void submitRef.current({ chosenIdx: -1 });
     }, 250);
     return () => clearInterval(t);
-  }, [phase, feedback, view, deadline, pending, retry]);
+  }, [phase, feedback, view, deadline, pending, retry, halted]);
 
-  // Auto-retry a lost answer when the connection returns.
+  // Auto-retry a lost answer once online, backing off 1 s, 2 s, 4 s … 30 s (server down ≠ hammer it).
   useEffect(() => {
-    if (online && retry && !pending) void submitRef.current(retry.payload, retry.questionId);
-  }, [online, retry, pending]);
+    if (!online || !retry?.network || pending || halted) return;
+    const t = setTimeout(() => void submitRef.current(retry.payload, retry.questionId), Math.min(30_000, 1000 * 2 ** Math.max(0, retry.attempts - 1)));
+    return () => clearTimeout(t);
+  }, [online, retry, pending, halted]);
 
   // One sound per event.
   const lastSfx = useRef<number | null>(null);
@@ -329,29 +544,55 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
     play(ev.kind === 'blocked' || ev.kind === 'buff' ? 'skill' : ev.kind === 'ultimate' ? 'critical' : ev.kind === 'miss' ? 'wrong' : ev.kind);
   }, [display?.event]);
 
-  const [portal, setPortal] = useState(false);
-  const portalDone = useRef<(() => void) | null>(null);
-
   const start = async () => {
+    const toClass = classOpen && !autostart;
+    if (toClass && !secure) {
+      setNetError(INSECURE_CLASS_MESSAGE);
+      return;
+    }
+    if (toClass && nameHint) {
+      setNetError(nameHint);
+      return;
+    }
     initSfx(muted);
+    initAudio();
     save('tc:profile', { nickname, avatar, anonymous });
     setStarting(true);
     setNetError(null);
+    setClassNote(null);
     try {
-      // Portal intro first, so the server-side question timer starts after it.
-      if (gamified) {
-        await new Promise<void>((resolve) => { portalDone.current = resolve; setPortal(true); });
-        setPortal(false);
+      const res = await sessionApi.start({ battleId: battle.id, variant, nickname: playerName, avatar, studentKey: sid, castFlow: stepGame });
+      let first = res.view;
+      if (toClass) {
+        const j = await joinClass(res.token, playerName);
+        if (j.ok) {
+          setJoined({ view: j.view, meId: j.meId });
+          // Now linked to the match: the server serves the class schedule (no question before the start).
+          first = (await sessionApi.current(res.token)).view;
+        } else if (j.status === 403) {
+          // Asked to leave this match before: no way back in (the unused session just expires).
+          setKickedOut(true);
+          return;
+        } else if (j.status === 404 || j.status === 409) {
+          // Closed, ended or full meanwhile: play on alone, and say so.
+          setClassNote(`${j.message} Em đang chơi luyện tập${isRace ? ' với bot' : ''}, điểm không tính vào trận lớp.`);
+        } else {
+          // A refused name, or no network: stay here (the unused session just expires).
+          setNetError(j.message);
+          return;
+        }
       }
-      const res = await sessionApi.start({ battleId: battle.id, variant, nickname: playerName, avatar, studentKey: sid });
       save(tokenKey, res.token);
       setToken(res.token);
       setFinal(null);
       setFinalError(null);
       setBoard(null);
       setLoot(null);
+      if (climbGame) setClimbBest(readClimbBest(load<unknown>(climbKey, null)));
       setBeats([]);
-      applyView(res.view);
+      setReviewMarks([]);
+      setReviewLog({});
+      applyView(first);
       setPhase('playing');
     } catch (e) {
       setNetError((e as Error).message);
@@ -360,10 +601,18 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
     }
   };
 
+  // U6 demo: no lobby, start right away (a timer, so React's dev double-mount cancels the first one).
+  useEffect(() => {
+    if (!autostart) return;
+    const t = setTimeout(() => void start(), 0);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   const cast = async (skill: SkillId) => {
-    if (!token || pending || feedback) return;
+    if (!token || pending || feedback || halted) return;
     setPending(true);
     try {
+      if (tapGate.current) await tapGate.current;
       const res = await sessionApi.cast(token, skill);
       setView(res.view);
       if (skill === 'freeze') {
@@ -371,7 +620,9 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
         setDeadline((d) => d + 30_000);
       }
     } catch (e) {
-      setNetError((e as Error).message);
+      if (e instanceof ApiError && (e.status === 401 || e.status === 404)) haltSession(e.message);
+      else if (e instanceof ApiError && e.status === 403) kickOut();
+      else setNetError((e as Error).message);
     } finally {
       setPending(false);
     }
@@ -381,8 +632,106 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
     const m = !muted;
     setMutedState(m);
     setMuted(m);
-    save('tc:muted', m);
+    setSfxEnabled(!m);
   };
+
+  const toggleMusic = () => {
+    const on = !musicOn;
+    setMusicOn(on);
+    setMusicEnabled(on);
+  };
+
+  // Sound (WP2): the world's music and ambience while playing (weak phones: synthesized ambience),
+  // music layers by mood (kayak: leading or 3 right in a row), music 8 dB down while a question is open.
+  useEffect(() => {
+    if (phase !== 'playing' || !gamified) return;
+    setSoundPlace(world ?? 'menu', { lowPower: renderTier !== 'high' });
+    return () => stopSound();
+  }, [phase, gamified, world, renderTier]);
+  const moodRef = useRef({ leading: false, streak: 0 });
+  const leading = !!race && race.playerPos > race.botPos;
+  const streak = display?.combo ?? 0;
+  useEffect(() => {
+    moodRef.current = { leading, streak };
+  }, [leading, streak]);
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const id = setInterval(() => setMoodSignals(moodRef.current), 1000);
+    return () => clearInterval(id);
+  }, [phase]);
+  const questionOpen = phase === 'playing' && !!question && !feedback;
+  const router = useRouter();
+  // Demo (U6): /student is the demo entry itself, so leaving goes back to its picker.
+  const leave = () => (autostart?.onLeave ? autostart.onLeave() : router.push('/student'));
+  const classSession = view?.slot !== undefined;
+  // A class game (step 2): the class room — waiting room, start, pause, end; in Đua thuyền its
+  // scores (at most every ~2 s) also move the team boats.
+  const classLive = useMatchLive(token, classSession && !kickedOut);
+  const roomView = classLive?.snap?.view ?? joined?.view ?? null;
+  const roomStatus = roomView?.status ?? null;
+  const roomMeId = classLive?.snap?.me?.id ?? joined?.meId ?? null;
+  const roomOffline = classLive?.snap?.link === 'offline';
+  const liveNow = classLive?.now;
+  // Asked to leave while playing: the roster says so (live, or at the next poll).
+  const meKicked = !!roomMeId && !!roomView?.roster.some((p) => p.id === roomMeId && p.kicked);
+  useEffect(() => {
+    if (!meKicked || kickedOut) return;
+    const t = setTimeout(kickOut, 0);
+    return () => clearTimeout(t);
+  }, [meKicked, kickedOut, kickOut]);
+  useEffect(() => {
+    serverNow.current = liveNow ?? (() => Date.now());
+  });
+  // The room changed (started, paused, resumed, "Thêm giờ"): fetch this student's question again.
+  const roomKey = roomView ? `${roomView.status}:${roomView.time.startedAt ?? ''}:${roomView.time.extended}` : '';
+  useEffect(() => {
+    if (!token || !roomKey || phase !== 'playing' || !classSession) return;
+    sessionApi.current(token).then((r) => applyView(r.view), () => undefined);
+  }, [token, roomKey, phase, classSession, applyView]);
+  // The tutor ended the match (or its time ran out): this student's game ends with it.
+  useEffect(() => {
+    if (!token || phase !== 'playing' || !classSession || kickedOut || !(roomStatus === 'ended' || view?.state.phase === 'result')) return;
+    const t = setTimeout(() => void finish(token), 0);
+    return () => clearTimeout(t);
+  }, [token, phase, classSession, kickedOut, roomStatus, view?.state.phase, finish]);
+  // Between two points of the class schedule the server serves no question: ask again when the next
+  // point opens (and every few seconds while the match is paused or waits for the start).
+  // On the server's clock (classTiming.nextPointWait): no fixed 1.5 s wait, so the 2nd and 3rd chốt
+  // questions follow the reveal at once; "not yet" answers back off 0, 0.4, 1, 2, 3 s.
+  const nextPointAt = classSession && phase === 'playing' && view && !view.question && !view.cast?.awaitingCast && !feedback && !halted ? (view.slot?.opensAt ?? 0) : null;
+  const pointTries = useRef<{ at: number; n: number }>({ at: -1, n: 0 });
+  const [pointRetry, setPointRetry] = useState(0);
+  useEffect(() => {
+    if (nextPointAt === null || !token) return;
+    const tries = pointTries.current.at === nextPointAt ? pointTries.current.n : 0;
+    const t = setTimeout(
+      () =>
+        sessionApi.current(token).then(
+          (r) => {
+            pointTries.current = { at: nextPointAt, n: r.view.question ? 0 : tries + 1 };
+            applyView(r.view);
+          },
+          () => {
+            // No answer (network): try again, backing off like a "not yet".
+            pointTries.current = { at: nextPointAt, n: tries + 1 };
+            setPointRetry((x) => x + 1);
+          },
+        ),
+      nextPointWait(nextPointAt, serverNow.current(), tries),
+    );
+    return () => clearTimeout(t);
+  }, [nextPointAt, token, view, applyView, pointRetry]);
+  useEffect(() => (questionOpen ? holdDuck() : undefined), [questionOpen]);
+  // U7: while playing, pulling down at the top of the page must not reload it (Chrome / Android).
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const root = document.documentElement;
+    const before = root.style.overscrollBehaviorY;
+    root.style.overscrollBehaviorY = 'contain';
+    return () => {
+      root.style.overscrollBehaviorY = before;
+    };
+  }, [phase]);
 
   const openChest = () => {
     const item = rollGacha(Math.random());
@@ -397,17 +746,94 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
   const muted2 = gamified ? 'text-slate-400' : 'text-slate-500';
   const spiritBeast = !!display?.quests.find((q) => q.id === 'spirit_beast' && q.status === 'done');
   const score = final?.score ?? null;
+  // Per-game wording (config/gameTerms): a game with its own story swaps "Boss", "HP" and the boss
+  // profile's names in everything shown here. Display only: the engine text is not changed.
+  const terms = termsFor(world);
+  const termCtx: RelabelCtx = { bossNames: [boss.boss_name, boss.phase2_name], bossSkills: boss.boss_skills, quests: display?.quests ?? [] };
+  const say = (text: string, tone?: FeedbackTone) => (terms ? relabel(text, terms, termCtx, tone) : text);
+  const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  // Câu Cá Trại Hè plays full screen in four steps (games/fishing/FishingFullscreen).
+  const fishFull = fishGame && !!terms?.steps && phase === 'playing' && !!display;
+  const kayakFull = kayakGame && phase === 'playing' && !!display;
+  const climbFull = climbGame && phase === 'playing' && !!display;
+  const fullScreen = fishFull || kayakFull || climbFull;
+  // Leo núi: the server's climb, and whether it beat the best kept on this device.
+  const climbDone = climbGame && final && !final.flagged ? (final.climb ?? null) : null;
+  const climbRecord = !!climbDone && isNewClimbBest(climbBest, climbDone);
+  // The session stores the team for Đua thuyền only; Câu cá cả lớp: the class room's roster says it.
+  const roomTeam = roomView?.roster.find((p) => p.id === roomMeId)?.team ?? null;
+  const myTeam: TeamId | null = view?.team === 'A' || view?.team === 'B' ? view.team : roomTeam === 'A' || roomTeam === 'B' ? roomTeam : null;
+  const roomTeams = classSession && roomView ? teamLegs({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
+  // Câu cá cả lớp (round 2): the two teams' baskets and Cá khủng, from the class room's scores.
+  const roomLake = fishGame && classSession && roomView ? lakeTeams({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
+  // Đua thuyền (round 1b) and Câu cá (round 2) in a class match: the result screen tells the team's
+  // result, no bot and no Cá khủng of one's own.
+  const classRace = (isRace || fishGame) && classSession && roomView ? (() => {
+    const standings = classStandings(standingRowsOf(roomView));
+    const ended = roomStatus === 'ended';
+    const verdict = roomView.result?.kind === 'class' ? roomView.result.winner : null;
+    const winner = ended && (verdict === 'A' || verdict === 'B' || verdict === 'draw') ? verdict : standings.leader;
+    const team = standings.teams?.find((t) => t.team === myTeam) ?? null;
+    // Cá khủng of the student's team: the server's count once the match is over.
+    const serverFish = myTeam && roomView.result?.kind === 'class' ? roomView.result.bigFish?.[myTeam] : undefined;
+    const bigFish = fishGame && team ? (serverFish ?? bigFishOf(team.meanCorrect).caught) : null;
+    return { ...classTeamOutcome(myTeam, standings.teams ? winner : null, ended, fishGame ? '🎣' : '🛶'), team, bigFish };
+  })() : null;
+  // "Bot Dễ": the level's name only (the CEFR band is on the lobby), short enough for a boat's tag.
+  const botName = `Bot ${levelLabel(config.level).split(' · ')[0]}`;
+  // The waiting screen of Đua thuyền / Câu cá (owner, 05/12/2026): the game's own name, scene and
+  // button; no Boss, "Battle" or theme name. Other battles keep the Boss lobby.
+  const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : climbGame ? 'mountain_climb' : null;
+  const lobbyLook = lobbyGame === 'mountain_climb'
+    ? { name: '⛰️ Leo núi', unit: 'câu', note: `Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. ${climbBest ? `Kỷ lục của em: ${climbBest.steps}/${mountainHeight(battle.totalQuestions)} bậc.` : 'Lên đỉnh để lập kỷ lục đầu tiên!'}`, cta: '⛰️ Bắt đầu leo' }
+    : lobbyGame === 'kayak_rush'
+    ? { name: '🛶 Đua thuyền', unit: 'chặng', note: classOpen ? 'Hai đội đua nhau: thuyền mỗi đội đi theo số câu đúng trung bình của các bạn trong đội.' : 'Mỗi câu đúng là một chặng chèo. Về đích trước thuyền Bot là thắng.', cta: '🛶 Xuất phát' }
+    : { name: '🎣 Câu cá', unit: 'câu', note: classOpen ? 'Hai đội câu chung một hồ: mỗi câu đúng thêm một con cá vào giỏ của đội. Cả đội cùng câu Cá khủng.' : 'Mỗi câu đúng kéo một con cá vào giỏ. Trả lời tốt để câu được Cá khủng.', cta: '🎣 Ra hồ câu cá' };
 
   return (
     <div className={`tc-protected relative isolate min-h-screen ${shell} px-4 py-5 md:p-8 font-sans ${phase !== 'lobby' ? 'select-none [-webkit-touch-callout:none]' : ''}`}>
       {gamified && (
         <>
-          <Scenery id={config.scenario} className="fixed inset-0 -z-10 h-full w-full opacity-50" />
+          {!fishGame && <Scenery id={config.scenario} className="fixed inset-0 -z-10 h-full w-full opacity-50" />}
           <div aria-hidden className="fixed inset-0 -z-10 bg-gradient-to-b from-slate-950/60 via-slate-950/75 to-slate-950/90" />
         </>
       )}
-      {portal && <PortalIntro onDone={() => portalDone.current?.()} />}
       {phase !== 'lobby' && <Watermark tutorName={battle.tutorName} classCode={battle.classCode} studentId={sid.slice(0, 8)} dark={gamified} />}
+      {kickedOut && (
+        <div className="fixed inset-0 z-[95] grid place-items-center bg-slate-950/90 px-4">
+          <section role="alertdialog" aria-modal="true" aria-labelledby="kicked-title" aria-describedby="kicked-text" className="w-full max-w-sm border-l-4 border-rose-400 bg-slate-900 p-5 text-white shadow-[6px_6px_0_rgb(0_0_0/.45)] space-y-3">
+            <h2 id="kicked-title" className="font-display text-xl font-extrabold">🚪 Em đã ra khỏi phòng</h2>
+            <p id="kicked-text" className="text-sm text-slate-200">{KICKED_MESSAGE}</p>
+            <p className="text-xs text-slate-400">Phần em đã chơi vẫn được giữ.</p>
+            <button autoFocus onClick={() => router.push('/student/play?out=1')} className="tc-sticker w-full !bg-amber-300">Về màn nhập mã</button>
+          </section>
+        </div>
+      )}
+      {/* Class match: the waiting room until the tutor starts, then a banner while paused / offline */}
+      {phase === 'playing' && classSession && roomStatus === 'lobby' && (
+        <ClassLobby
+          title={battle.topic}
+          name={playerName}
+          avatar={avatar}
+          roster={roomView?.roster ?? []}
+          meId={roomMeId}
+          minutes={roomView ? matchMinutesOf(roomView.time) : (classInfo?.minutes ?? null)}
+          offline={roomOffline}
+          insecure={!secure}
+          switching={switching}
+          onSwitch={() => {
+            setSwitching(true);
+            void switchStudent(token);
+          }}
+        />
+      )}
+      {phase === 'playing' && classSession && roomStatus !== 'lobby' && <ClassStatusBar paused={roomStatus === 'paused'} offline={roomOffline} />}
+      {classNote && phase === 'playing' && (
+        <p role="status" className="fixed inset-x-0 top-0 z-[75] mx-auto max-w-md border-l-4 border-sky-400 bg-slate-900 px-4 py-2.5 text-sm font-bold text-sky-100 shadow-[4px_4px_0_rgb(0_0_0/.4)]">
+          {classNote}{' '}
+          <button type="button" onClick={() => setClassNote(null)} className="underline">Đã hiểu</button>
+        </p>
+      )}
       {guardToast && (
         <div role="status" className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold flex items-center gap-2 shadow-xl">
           <Lock className="w-4 h-4" /> Nội dung đề thi được bảo vệ bản quyền
@@ -432,45 +858,97 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
                 <WifiOff className="w-3.5 h-3.5" /> Offline
               </span>
             )}
-            <button onClick={toggleMute} aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'} className={`p-2 rounded-xl border ${gamified ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-300 hover:bg-slate-100'}`}>
+            {gamified && (
+              <button onClick={toggleMusic} aria-pressed={musicOn} aria-label={musicOn ? 'Tắt nhạc' : 'Bật nhạc'} title={musicOn ? 'Tắt nhạc' : 'Bật nhạc'} className={`relative grid place-items-center p-2 pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-xl border border-slate-700 hover:bg-slate-800 ${musicOn ? '' : 'text-slate-500'}`}>
+                <Music className="w-4 h-4" />
+                {!musicOn && <span aria-hidden className="absolute left-1/2 top-1/2 h-0.5 w-5 -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-current" />}
+              </button>
+            )}
+            <button onClick={toggleMute} aria-pressed={!muted} aria-label={muted ? 'Bật hiệu ứng âm thanh' : 'Tắt hiệu ứng âm thanh'} title={muted ? 'Bật hiệu ứng' : 'Tắt hiệu ứng'} className={`grid place-items-center p-2 pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-xl border ${gamified ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-300 hover:bg-slate-100'}`}>
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Lobby */}
-        {phase === 'lobby' && (
-          <div className={`border rounded-2xl p-6 space-y-5 ${card}`}>
-            {gamified && (
-              <div className="flex items-center gap-4">
-                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-[3px] border-amber-300 shadow-[4px_4px_0_rgb(0_0_0/.5)]"><Scenery id={config.scenario} className="h-full w-full" /></div>
-                <span aria-hidden className="text-5xl">{theme.emoji}</span>
-              </div>
+        {/* Demo (U6): opening the game, or the reason it did not open */}
+        {phase === 'lobby' && autostart && (
+          <div className={`border rounded-2xl p-6 text-center space-y-3 ${card}`}>
+            {netError ? (
+              <>
+                <p role="alert" className="text-sm text-rose-400">{netError}</p>
+                <button onClick={start} disabled={starting} className="tc-sticker mx-auto !py-2.5 !text-sm">Thử lại</button>
+              </>
+            ) : (
+              <p className="flex items-center justify-center gap-2 font-bold"><Loader2 className="w-5 h-5 animate-spin" /> Đang mở game…</p>
             )}
-            <div>
-              <div className={`text-xs font-bold uppercase tracking-wider ${gamified ? 'text-blue-400' : 'text-blue-600'}`}>
-                {scenario.name} · {scenario.style}
-              </div>
-              <h1 className="text-2xl font-extrabold mt-1">{gamified ? `${theme.emoji} ${boss.map_name}` : 'Academic Test'}</h1>
-              {gamified && (
-                <p className="text-sm font-bold text-rose-400 mt-1">
-                  👹 Boss: {boss.boss_name}
-                  <span className={`font-normal ${muted2}`}> · {config.themes.map((t) => THEMES[t].name).join(' × ')}</span>
-                </p>
-              )}
-              <p className={`text-sm mt-1 ${muted2}`}>
-                {battle.totalQuestions} questions · ~{config.durationMinutes} min
-                {gamified ? ` · Boss HP ${scaling.bossHp.toLocaleString('en-US')}` : ''}
+          </div>
+        )}
+
+        {/* Lobby */}
+        {phase === 'lobby' && !autostart && (
+          <div className={`border rounded-2xl p-6 space-y-5 ${card}`} data-lobby={lobbyGame ?? (gamified ? 'boss' : 'standard')}>
+            {lobbyGame ? (
+              <>
+                <GameScenePreview game={lobbyGame} hero={{ avatar }} legs={battle.totalQuestions} classMatch={classOpen} className="rounded-xl border-2 border-slate-700" />
+                <div>
+                  <h1 className="text-2xl font-extrabold">{lobbyLook.name}</h1>
+                  <p className={`text-sm mt-1 ${muted2}`}>{battle.totalQuestions} {lobbyLook.unit} · ~{config.durationMinutes} phút · Mức {levelLabel(config.level)}</p>
+                  <p className="text-sm mt-2">{lobbyLook.note}</p>
+                </div>
+              </>
+            ) : (
+              <>
+                {gamified && (
+                  <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-[3px] border-amber-300 shadow-[4px_4px_0_rgb(0_0_0/.5)]"><Scenery id={config.scenario} className="h-full w-full" /></div>
+                )}
+                <div>
+                  <div className={`text-xs font-bold uppercase tracking-wider ${gamified ? 'text-blue-400' : 'text-blue-600'}`}>
+                    {scenario.name} · {scenario.style}
+                  </div>
+                  <h1 className="text-2xl font-extrabold mt-1">{gamified ? boss.map_name : 'Academic Test'}</h1>
+                  {gamified && (
+                    <p className="text-sm font-bold text-rose-400 mt-1">{terms ? `${terms.bossEmoji} ${terms.boss}` : `👹 Boss: ${boss.boss_name}`}</p>
+                  )}
+                  <p className={`text-sm mt-1 ${muted2}`}>
+                    {battle.totalQuestions} questions · ~{config.durationMinutes} min
+                    {gamified ? ` · ${terms ? capFirst(terms.bossHp) : 'Boss HP'} ${scaling.bossHp.toLocaleString('en-US')}` : ''}
+                    {` · Mức ${levelLabel(config.level)}`}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {classOpen && !secure && (
+              <p role="alert" data-insecure className="border-l-4 border-rose-400 bg-rose-400/10 px-4 py-3 text-sm font-bold text-rose-100">
+                {INSECURE_CLASS_MESSAGE}
               </p>
-            </div>
+            )}
+            {classInfo && (secure || !classOpen) && (
+              <p data-class-open={classOpen ? classInfo.status : 'none'} className={`border-l-4 px-4 py-3 text-sm ${classOpen ? 'border-emerald-400 bg-emerald-400/10 font-bold' : `border-slate-500 ${muted2}`}`}>
+                {!classOpen
+                  ? `Chưa có trận lớp đang mở: em chơi luyện tập${isRace ? ' với bot' : ''}.`
+                  : classInfo.status === 'lobby'
+                    ? `Lớp đang mở trận chung${classInfo.minutes ? ` ${classInfo.minutes} phút` : ''}. Vào phòng chờ rồi đợi gia sư bắt đầu.`
+                    : 'Trận lớp đang diễn ra. Em vào muộn vẫn được chơi tiếp cùng lớp.'}
+              </p>
+            )}
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold" htmlFor="nick">Nickname</label>
-              <input id="nick" value={nickname} onChange={(e) => setNickname(e.target.value.slice(0, 24))} disabled={anonymous} className={`w-full rounded-xl px-4 py-3 border focus:outline-none focus:border-blue-500 ${gamified ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-300'} disabled:opacity-50`} />
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-                Hide my name on the leaderboard
-              </label>
+              <label className="text-sm font-semibold" htmlFor="nick">{classOpen ? 'Tên của em' : 'Nickname'}</label>
+              <input id="nick" value={nickname} onChange={(e) => { setNickname(e.target.value.slice(0, 24)); setNetError(null); }} disabled={anonymous && !classOpen} aria-describedby="nick-hint" aria-invalid={!!nameHint && nickname.trim() !== ''} autoComplete="off" className={`w-full rounded-xl px-4 py-3 border focus:outline-none focus:border-blue-500 ${gamified ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-300'} disabled:opacity-50`} />
+              <p id="nick-hint" className={`text-xs ${muted2}`}>Chỉ dùng tên gọi, không ghi họ tên đầy đủ.</p>
+              {classOpen ? (
+                prefs.profile && (
+                  <button type="button" onClick={() => { setSwitching(true); void switchStudent(null); }} disabled={switching} className={`min-h-11 text-sm underline ${muted2}`}>
+                    Không phải {prefs.profile.nickname}? Đổi người
+                  </button>
+                )
+              ) : (
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
+                  Hide my name on the leaderboard
+                </label>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -485,35 +963,58 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
             </div>
 
             <button onClick={start} disabled={starting} className="tc-sticker w-full !py-4 !text-lg disabled:opacity-60 disabled:pointer-events-none">
-              {starting && <Loader2 className="w-5 h-5 animate-spin" />} {gamified ? '⚔️ Enter Battle' : 'Start Test'}
+              {starting && <Loader2 className="w-5 h-5 animate-spin" />} {classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : lobbyGame ? lobbyLook.cta : gamified ? '⚔️ Enter Battle' : 'Start Test'}
             </button>
             {netError && <p role="alert" className="text-sm text-rose-400">{netError}</p>}
           </div>
         )}
 
         {/* Battle scene — stays mounted into the result screen so the boss break + chest drop can play */}
-        {isRace && race && renderer === 'unity' && phase !== 'lobby' && display && <RaceSceneUnity playerPos={race.playerPos} botPos={race.botPos} result={final?.race?.result ?? null} onUnavailable={noUnity} />}
-        {isRace && race && renderer === 'three' && phase !== 'lobby' && display && (
-          <StageFrame tone="#5eead4">
-            <KayakRush playerPos={race.playerPos} botPos={race.botPos} heroName={playerName} botName={`Bot Cấp ${config.level ?? 3}`} event={display.event} finished={phase === 'result'} result={final?.race?.result ?? null} onUnavailable={no3d} />
-          </StageFrame>
-        )}
-        {isRace && race && phase !== 'lobby' && display && (
-          <RaceTrack compact={scene3d}
+        {isRace && race && phase !== 'lobby' && display && !kayakGame && (
+          <RaceTrack
             heroAvatar={avatar}
+            heroThumb={autostart?.thumb}
+            heroThumbBust={autostart?.thumbBust}
             heroName={playerName}
             playerPos={race.playerPos}
             botPos={race.botPos}
             playerCorrect={race.playerCorrect}
             botCorrect={race.botCorrect}
+            answered={display.answers.length}
             total={race.total}
-            botName={`Bot Cấp ${config.level ?? 3}`}
+            botName={`Bot ${levelLabel(config.level)}`}
             finished={phase === 'result'}
-            teamName={view?.team ? TEAM_NAMES[view.team] : null}
+            teamName={!autostart && view?.team ? TEAM_NAMES[view.team] : null}
             teamTone={view?.team ?? null}
           />
         )}
-        {!isRace && gamified && phase !== 'lobby' && display && (() => {
+        {/* Đua thuyền: the river again on the result screen (play itself is full screen) */}
+        {kayakGame && phase === 'result' && display && race && (
+          <div className="relative h-44 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-60">
+            <RiverScene
+              layout="across"
+              total={race.total}
+              hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+              boats={[
+                { id: 'me', legs: final?.race?.playerDistance ?? race.playerCorrect, tone: myTeam === 'B' ? 'orange' : 'sky', look: flatLookFor({ avatar, thumb: autostart?.thumb }), name: 'Bạn', me: true, stroke: 'rest' },
+                ...(classSession
+                  ? (['A', 'B'] as const).map((t) => ({ id: t, legs: board?.teams?.teams.find((x) => x.team === t)?.distance ?? roomTeams?.[t].legs ?? 0, tone: t === 'A' ? ('sky' as const) : ('orange' as const), look: teamLook(t === 'A' ? 'sky' : 'orange'), name: TEAM_NAMES[t], stroke: 'rest' as const }))
+                  : [{ id: 'bot', legs: final?.race?.botDistance ?? race.botCorrect, tone: 'orange' as const, look: BOT_LOOK, name: botName, stroke: 'rest' as const }]),
+              ]}
+            />
+          </div>
+        )}
+        {/* Leo núi: the mountain again on the result screen (play itself is full screen) */}
+        {climbGame && phase === 'result' && display && (() => {
+          const h = mountainHeight(view?.totalQuestions ?? battle.totalQuestions);
+          const steps = Math.min(h, climbDone?.steps ?? display.climb?.steps ?? 0);
+          return (
+            <div className="relative h-72 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-80" data-climb-result="">
+              <MountainScene hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }} steps={steps} height={h} stations={climbStations(h)} best={climbBest?.steps ?? null} pose={h > 0 && steps >= h ? 'summit' : 'rest'} />
+            </div>
+          );
+        })()}
+        {!isRace && gamified && phase !== 'lobby' && display && !fishFull && !climbGame && (() => {
           const canvas2d = (
             <BattleCanvas
               boss={world && world !== 'kayak_rush' ? { ...boss, map_setting: GAME_MODES[world].fallbackMap } : boss}
@@ -535,63 +1036,198 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
             />
           );
           if (!world || world === 'kayak_rush') return canvas2d;
+          // Câu Cá Trại Hè: the lake again on the result screen (play itself is full screen).
+          if (world === 'river_fishing' && terms?.steps)
+            return (
+              <div className="relative h-40 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-56">
+                <LakeScene hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }} line="in" bossPhase={display.bossPhase} shield={false} />
+              </div>
+            );
+          const stage2d = canvas2d;
           return (
             <ModeStage
               mode={world}
-              fallback={canvas2d}
-              scene={{
-                boss,
-                heroName: playerName,
-                topic: battle.topic,
-                bossHp: display.bossHp,
-                bossMax: scaling.bossHp,
-                hp: display.hp,
-                hpMax: scaling.playerHp,
-                shield: display.shield,
-                event: display.event,
-                bossPhase: display.bossPhase,
-                enraged: display.enraged,
-                qIndex: question?.index ?? display.idx,
-                qTotal: view?.totalQuestions ?? battle.totalQuestions,
-                results: display.answers.map((a) => (a.damage ?? 0) > 0),
-                combo: display.combo,
-                finished: phase === 'result',
-                outcome: display.outcome,
-                question: question ? { type: question.type, topic: question.topic, options: question.options, hub: question.hub } : null,
-                removed: display.removed,
-                // Answering from inside the scene goes through the same server call as the answer buttons.
-                onPickOption: phase === 'playing' && question?.type === 'mcq' && !feedback && !pending ? (i) => void submit({ chosenIdx: i }) : undefined,
-                onFocusQuestion: () => document.getElementById('tc-question')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
-              }}
+              fallback={stage2d}
+              hud={
+                phase === 'playing'
+                  ? {
+                      standingLabel: 'Tiến độ',
+                      standing: [
+                        { name: 'Câu đã trả lời', value: `${display.answers.length}/${view?.totalQuestions ?? battle.totalQuestions}`, me: true },
+                        { name: GAME_MODES[world].hud.boss, value: `${Math.round((display.bossHp / Math.max(1, scaling.bossHp)) * 100)}% còn lại` },
+                        { name: GAME_MODES[world].hud.hero, value: `${Math.round((display.hp / Math.max(1, scaling.playerHp)) * 100)}%` },
+                      ],
+                      playerName,
+                      avatar,
+                      levelText: levelLabel(config.level),
+                      mp: display.mp,
+                      combo: display.combo,
+                      correct: display.correct,
+                      total: view?.totalQuestions ?? battle.totalQuestions,
+                      canCast: !feedback && !pending && !halted,
+                      onCast: (id) => void cast(id),
+                      quiet: questionOpen,
+                      onLeave: leave,
+                    }
+                  : undefined
+              }
             />
           );
         })()}
+        {/* Story subtitles (A2): share of English follows the level; below the stage, never over the answers */}
+        {(gamified || isRace) && phase !== 'lobby' && display && subtitleLines.length > 0 && !fullScreen && (
+          <SubtitleBar key={stage} lines={subtitleLines} level={config.level} title={`Phụ đề chặng ${stage}`} />
+        )}
 
-        {/* Story beats: boss transformation, enrage taunts, quest completions */}
-        {gamified && phase === 'playing' && beats.length > 0 && (
-          <div className="space-y-1.5" aria-live="polite">
-            {beats.slice(0, 2).map((b, i) => (
-              <div key={`${b.text}-${i}`} className={`text-sm rounded-xl px-3 py-2 border ${b.kind === 'quest' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : b.kind === 'phase' ? 'border-fuchsia-500/40 bg-fuchsia-500/10 text-fuchsia-200' : 'border-orange-500/40 bg-orange-500/10 text-orange-200'} ${i ? 'opacity-60' : ''}`}>
-                {b.text}
-              </div>
-            ))}
+        {/* Story beats: boss transformation, enrage taunts, quest completions. They float over the
+            stage (anchored to its bottom edge) and fade after a few seconds, so they never push the
+            question and its answers down on a phone. */}
+        {gamified && phase === 'playing' && beats.length > 0 && !fullScreen && (
+          <div className="relative h-0 z-30" aria-live="polite">
+            <div
+              className={`absolute inset-x-0 bottom-2 space-y-1.5 transition-opacity duration-500 motion-reduce:transition-none ${beatsShown ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+              onClick={() => setBeatsShown(false)}
+            >
+              {beats.slice(0, 2).map((b, i) => (
+                <div key={`${b.text}-${i}`} className={`text-sm rounded-xl px-3 py-2 border shadow-lg shadow-black/50 ${b.kind === 'quest' || b.kind === 'revive' ? 'border-emerald-500/50 bg-emerald-950 text-emerald-200' : b.kind === 'respawn' ? 'border-rose-500/60 bg-rose-950 text-rose-100 font-bold' : b.kind === 'phase' ? 'border-fuchsia-500/50 bg-fuchsia-950 text-fuchsia-100' : 'border-orange-500/50 bg-orange-950 text-orange-100'} ${i ? 'text-sm/5 saturate-50' : ''}`}>
+                  {terms ? relabelBeat(b, terms, termCtx) : b.text}
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
         {/* Playing */}
-        {phase === 'playing' && display && question && (
+        {fishFull && display && terms && (
+          <FishingFullscreen
+            terms={terms}
+            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+            state={display}
+            question={question}
+            feedback={feedback}
+            total={view?.totalQuestions ?? battle.totalQuestions}
+            bossHp={display.bossHp}
+            bossMax={scaling.bossHp}
+            hpShare={display.hp / Math.max(1, scaling.playerHp)}
+            catches={fishCatches(display.answers, (i) => limits[i] ?? display.questionTime)}
+            tapFlow={!!view?.cast}
+            classMatch={classSession}
+            casting={casting}
+            castError={castError && (castError.offline ? (terms.steps?.castError ?? castError.message) : castError.message)}
+            onCast={() => void castLine()}
+            onContinue={continueAfterReveal}
+            timeLeft={Math.min(timeLeft, display.questionTime + 30)}
+            freezeLeft={freezeLeft}
+            questionTime={ringTotal || display.questionTime}
+            pending={pending}
+            blurred={!focused}
+            onAnswer={(p) => void submit(p)}
+            onPair={(l, r) => void tryPair(l, r)}
+            reviewMarks={reviewMarks}
+            onToggleReview={(i) => setReviewMarks((m) => toggleIn(m, i))}
+            onCharge={setCharge}
+            onAdvance={setAdvance}
+            before={qStart?.idx === display.idx ? qStart.state : (view?.state ?? display)}
+            // Two teams: Cá khủng is the team's, so the student's own Cá khủng beats are not shown.
+            beats={beatsShown ? beats.filter((b) => !roomLake || (b.kind !== 'phase' && b.kind !== 'enrage')).slice(0, 2).map((b) => relabelBeat(b, terms, termCtx)) : []}
+            lake={roomLake ? { teams: roomLake, myTeam } : null}
+            subtitles={subtitleLines.length > 0 ? <SubtitleBar key={stage} lines={subtitleLines} level={config.level} title={`Phụ đề chặng ${stage}`} /> : undefined}
+            netError={netError}
+            onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
+            halted={halted}
+            muted={muted}
+            onToggleMute={toggleMute}
+            onLeave={leave}
+          />
+        )}
+
+        {climbFull && display && (
+          <ClimbFullscreen
+            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+            state={display}
+            before={view?.state ?? display}
+            question={question}
+            feedback={feedback}
+            total={view?.totalQuestions ?? battle.totalQuestions}
+            best={climbBest}
+            tapFlow={!!view?.cast}
+            casting={casting}
+            castError={castError && (castError.offline ? CLIMB_WORDS.climbError : castError.message)}
+            onCast={() => void castLine()}
+            onContinue={continueAfterReveal}
+            timeLeft={Math.min(timeLeft, display.questionTime + 30)}
+            freezeLeft={freezeLeft}
+            questionTime={ringTotal || display.questionTime}
+            pending={pending}
+            blurred={!focused}
+            onAnswer={(p) => void submit(p)}
+            onPair={(l, r) => void tryPair(l, r)}
+            reviewMarks={reviewMarks}
+            onToggleReview={(i) => setReviewMarks((m) => toggleIn(m, i))}
+            onCharge={setCharge}
+            onAdvance={setAdvance}
+            netError={netError}
+            onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
+            halted={halted}
+            muted={muted}
+            onToggleMute={toggleMute}
+            onLeave={leave}
+          />
+        )}
+
+        {kayakFull && display && (
+          <KayakFullscreen
+            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+            state={display}
+            before={view?.state ?? display}
+            question={question}
+            feedback={feedback}
+            total={view?.totalQuestions ?? battle.totalQuestions}
+            bot={classSession ? null : { name: botName, legs: race ? race.botPos * race.total : 0 }}
+            teams={roomTeams}
+            myTeam={classSession ? myTeam : null}
+            soloTeam={!classSession && !autostart ? myTeam : null}
+            tapFlow={!!view?.cast}
+            classMatch={classSession}
+            casting={casting}
+            castError={castError && (castError.offline ? KAYAK_WORDS.paddleError : castError.message)}
+            onCast={() => void castLine()}
+            onContinue={continueAfterReveal}
+            timeLeft={Math.min(timeLeft, display.questionTime + 30)}
+            freezeLeft={freezeLeft}
+            questionTime={ringTotal || display.questionTime}
+            pending={pending}
+            blurred={!focused}
+            onAnswer={(p) => void submit(p)}
+            onPair={(l, r) => void tryPair(l, r)}
+            reviewMarks={reviewMarks}
+            onToggleReview={(i) => setReviewMarks((m) => toggleIn(m, i))}
+            onCharge={setCharge}
+            onAdvance={setAdvance}
+            subtitles={subtitleLines.length > 0 ? <SubtitleBar key={stage} lines={subtitleLines} level={config.level} title={`Phụ đề chặng ${stage}`} /> : undefined}
+            netError={netError}
+            onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
+            halted={halted}
+            muted={muted}
+            onToggleMute={toggleMute}
+            onLeave={leave}
+          />
+        )}
+
+        {phase === 'playing' && display && question && !fullScreen && (
           <>
-            <div className={`border rounded-2xl p-3 flex items-center justify-between ${card}`}>
-              <div className={`flex items-center gap-2 font-bold text-sm ${freezeLeft > 0 ? 'text-cyan-400' : timeLeft <= 5 ? 'text-rose-500' : 'text-amber-500'}`}>
+            <div className={`border rounded-2xl p-3 flex items-center justify-between gap-2 ${card}`}>
+              <div className={`flex items-center gap-2 font-bold text-sm whitespace-nowrap ${freezeLeft > 0 ? 'text-cyan-400' : timeLeft <= 5 ? 'text-rose-500' : 'text-amber-500'}`}>
                 {freezeLeft > 0 ? <Snowflake className="w-4 h-4" /> : <Timer className="w-4 h-4" />}
                 {freezeLeft > 0 ? `Frozen ${freezeLeft}s · ` : ''}
                 {feedback ? '—' : `${Math.min(timeLeft, display.questionTime + 30)}s`}
                 <span className={`font-normal ${muted2}`}>· {question.difficulty}</span>
               </div>
-              <div className="flex items-center gap-2">
-                {question.is_review && <span className="text-xs px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 font-semibold">Review</span>}
-                {gamified && display.bossPhase === 2 && <span className="text-xs px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 font-bold">Phase 2</span>}
-                {gamified && display.combo >= 2 && <span className="px-3 py-1 bg-purple-500/20 border border-purple-500/40 text-purple-300 rounded-full text-xs font-black">🔥 Combo x{display.combo}</span>}
+              {/* One line on a 375 px phone: the chips never wrap (a taller bar pushed answer D off screen). */}
+              <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                {question.is_review && <span className="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-500 font-semibold">Review</span>}
+                {gamified && display.bossPhase === 2 && <span className="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-fuchsia-500/20 text-fuchsia-300 font-bold">{terms ? terms.phase2Chip : 'Phase 2'}</span>}
+                {gamified && display.combo >= 2 && <span className="px-2 sm:px-3 py-0.5 sm:py-1 bg-purple-500/20 border border-purple-500/40 text-purple-300 rounded-full text-[11px] sm:text-xs font-black">🔥 <span className="hidden sm:inline">Combo </span>x{display.combo}</span>}
               </div>
             </div>
 
@@ -616,11 +1252,23 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
                 onAdvance={setAdvance}
               />
               {feedback?.reveal?.explanation && <p className={`text-xs ${muted2}`}>💡 {feedback.reveal.explanation}</p>}
+              {feedback && tapShown && (
+                <button type="button" onClick={tapNext} data-tap-next className="w-full min-h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm">
+                  Câu tiếp ▶
+                </button>
+              )}
               {!feedback && question.hint && <p className="text-xs text-amber-400">🐾 {question.hint}</p>}
               {pending && !feedback && <p className={`text-xs ${muted2} flex items-center gap-1`}><Loader2 className="w-3 h-3 animate-spin" /> Đang chấm…</p>}
             </div>
 
-            {netError && (
+            {halted && !kickedOut && (
+              <div role="alert" className="p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-rose-400 text-sm flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> {halted} Trận này không thể chơi tiếp.</span>
+                <button onClick={() => window.location.reload()} className="px-3 py-1 rounded-lg bg-rose-500 text-white font-bold shrink-0">Vào lại</button>
+              </div>
+            )}
+
+            {netError && !halted && (
               <div role="alert" className="p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-500 text-sm flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> {netError}</span>
                 {retry && <button onClick={() => submit(retry.payload, retry.questionId)} className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold">Thử lại</button>}
@@ -654,7 +1302,7 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
             {gamified && display.quests.length > 0 && (
               <div className={`border rounded-2xl p-3 space-y-2 ${card}`}>
                 <div className="text-xs font-bold text-emerald-400 flex items-center gap-1"><ScrollText className="w-3.5 h-3.5" /> Nhiệm vụ phụ</div>
-                {display.quests.map((q) => (
+                {display.quests.map((q) => ({ ...q, ...(terms ? relabelQuest(q, terms, termCtx) : {}) })).map((q) => (
                   <div key={q.id} className={`text-xs flex items-start justify-between gap-2 ${q.status === 'failed' ? 'opacity-40 line-through' : ''}`}>
                     <div>
                       <span className="font-bold">{q.status === 'done' ? '✅' : q.status === 'failed' ? '✖' : '⬜'} {q.title}</span>
@@ -668,7 +1316,7 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
 
             {display.feedback && (
               <div role="status" className={`p-3 rounded-xl border text-center font-bold text-sm ${display.feedback.tone === 'wrong' ? 'bg-rose-500/15 border-rose-500/40 text-rose-500' : display.feedback.tone === 'critical' ? 'bg-amber-500/15 border-amber-500/40 text-amber-500' : 'bg-blue-600/15 border-blue-500/40 text-blue-500'}`}>
-                {display.feedback.text}
+                {say(display.feedback.text, display.feedback.tone)}
               </div>
             )}
           </>
@@ -696,50 +1344,75 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
             )}
             {score && (
               <>
-                <div className="text-5xl">{isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
+                <div className="text-5xl">{climbDone ? (climbDone.summit ? '🚩' : '⛰️') : classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
                 <h1 className="text-2xl md:text-3xl font-black">
-                  {isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : view?.state.outcome === 'defeat' ? 'DEFEATED!' : score.bossDefeated ? 'BOSS DEFEATED!' : 'Battle Complete!'}
+                  {climbDone ? (climbDone.summit ? CLIMB_WORDS.summit : `Em leo được ${climbDone.steps}/${climbDone.height} bậc`) : classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
                 </h1>
+                {climbDone && (
+                  <p data-climb-record={climbRecord ? 'new' : 'kept'} className={`text-sm font-bold ${climbRecord ? 'text-violet-300' : muted2}`}>
+                    {climbRecord
+                      ? `🏅 Kỷ lục mới của em: ${climbDone.steps} bậc${climbBest ? ` (lần trước ${climbBest.steps})` : ''}!`
+                      : climbBest
+                        ? `Kỷ lục của em vẫn là ${climbBest.steps} bậc. Leo lại để phá kỷ lục nhé!`
+                        : 'Chưa có kỷ lục. Leo lại để lập kỷ lục đầu tiên nhé!'}
+                  </p>
+                )}
+                {classRace?.mine && <p data-my-team className="text-sm font-bold text-sky-300">{classRace.mine}</p>}
+                {terms && score.bossDefeated && !classRace && <p className="text-sm font-semibold text-emerald-300">{terms.result.winNote}</p>}
                 <p className={`text-sm ${muted2}`}>
-                  {score.correct} / {battle.totalQuestions} correct · {Math.round(score.accuracy * 100)}% accuracy
-                  {gamified ? ` · Best combo x${score.maxCombo}` : ''}
+                  Đúng {score.correct} / {battle.totalQuestions} câu · chính xác {Math.round(score.accuracy * 100)}%
+                  {gamified ? ` · combo cao nhất x${score.maxCombo}` : ''}
                 </p>
                 {gamified && (
                   <div className="flex flex-wrap items-center justify-center gap-6 max-w-sm mx-auto">
                     <Ring label="Gems" value={`+${score.gems}`} color="#fbbf24" />
                     <Ring label="EXP" value={`+${score.exp}`} color="#60a5fa" />
                     <div className="w-full">
-                      {isRace && final?.race
+                      {classRace
+                        ? classRace.team && (
+                            <div className="grid gap-2">
+                              <Stat label={`${fishGame ? `Giỏ ${classRace.team.name}` : classRace.team.name} · ${fishGame ? 'cá' : 'câu đúng'} trung bình mỗi bạn`} value={meanText(classRace.team.meanCorrect)} className="text-sky-400" />
+                              {classRace.bigFish !== null && <Stat label={`Cá khủng ${classRace.team.name} câu được`} value={bigFishText(classRace.bigFish)} className="text-amber-300" />}
+                            </div>
+                          )
+                        : climbDone
+                        ? (
+                            <div className="grid gap-2">
+                              <Stat label={climbDone.summit ? 'Đã lên đỉnh · bậc đã leo' : 'Bậc đã leo'} value={`${climbDone.steps} / ${climbDone.height}`} className="text-amber-300" />
+                              <Stat label="Trạm nghỉ đã qua · chuỗi đúng dài nhất" value={`${climbDone.stationsReached}/${climbDone.stations.length} · ${climbDone.bestStreak} câu`} className="text-sky-400" />
+                            </div>
+                          )
+                        : isRace && final?.race
                         ? <Stat label="Bạn – Bot (chặng đúng)" value={`${final.race.playerDistance} – ${final.race.botDistance}`} className="text-sky-400" />
-                        : <Stat label="HP còn lại" value={`${final?.hpRemaining ?? 0} / ${scaling.playerHp}`} className="text-emerald-400" />}
+                        : <Stat label={terms ? `${capFirst(terms.heroHp)} còn lại` : 'HP còn lại'} value={`${final?.hpRemaining ?? 0} / ${scaling.playerHp}`} className="text-emerald-400" />}
                     </div>
                     {score.questGems > 0 && <div className="col-span-2 text-xs font-bold text-emerald-400">🏅 Nhiệm vụ phụ: +{score.questGems} Gems</div>}
-                    {score.milestoneMultiplier > 1 && <div className="col-span-2 text-xs font-bold text-emerald-400">🎯 Expected Score reached — x{score.milestoneMultiplier} multiplier!</div>}
+                    {score.milestoneMultiplier > 1 && <div className="col-span-2 text-xs font-bold text-emerald-400">🎯 Đạt điểm kỳ vọng: Gems x{score.milestoneMultiplier}!</div>}
                   </div>
                 )}
                 <div className={`text-xs ${muted2}`}>✅ Điểm do máy chủ tính từ nhật ký trận đấu{final?.saved ? ' · đã lưu' : ''}</div>
                 {final?.pending && (
                   <p role="status" className="text-xs font-semibold text-amber-400">⏳ Chưa ghi được vào sổ điểm của lớp — hệ thống đang tự gửi lại, bạn không cần chơi lại.</p>
                 )}
-                {gamified && score.bossDefeated && (
+                {/* Câu cá cả lớp in two teams: Cá khủng is the team's, so no chest of one's own (round 2b). */}
+                {showLootChest({ gamified, bossDefeated: score.bossDefeated, fishingTeams: fishGame && classSession && roomView?.play?.mode === 'teams' }) && (
                   <div>
                     {!loot ? (
-                      <button onClick={openChest} className="tc-sticker"><Gift className="w-5 h-5" /> Open Gacha Chest</button>
+                      <button onClick={openChest} className="tc-sticker"><Gift className="w-5 h-5" /> Mở rương quà</button>
                     ) : (
-                      <div className="text-sm font-bold">Loot Dropped! {loot.emoji} {loot.name} <span className={`uppercase text-xs ${muted2}`}>({loot.rarity})</span></div>
+                      <div className="text-sm font-bold">Nhận được quà! {loot.emoji} {loot.name} <span className={`text-xs ${muted2}`}>({RARITY_VI[loot.rarity]})</span></div>
                     )}
                   </div>
                 )}
               </>
             )}
 
-            {board && config.scenario === 'coop_raid' && board.totalDamage != null && (
-              <div className="text-sm space-y-1">
-                <div className="font-bold flex items-center justify-center gap-1"><Users className="w-4 h-4" /> Raid progress ({board.participants} heroes)</div>
-                <Bar label="Shared Boss HP" value={Math.max(0, scaling.bossHp - board.totalDamage)} max={scaling.bossHp} gradient={theme.accent} />
-              </div>
-            )}
-            {isRace && board?.teams && board.teams.teams[0].members.length > 0 && board.teams.teams[1].members.length > 0 && (
+            {stepGame && <ReviewLaterList items={reviewList(reviewMarks, reviewLog)} />}
+
+            {classSession && roomView && <ClassStandingsPanel view={roomView} meId={roomMeId} ended={roomStatus === 'ended'} />}
+
+            {/* A class match shows its own results above: no list of names with scores there. */}
+            {!classSession && isRace && board?.teams && board.teams.teams[0].members.length > 0 && board.teams.teams[1].members.length > 0 && (
               <div className="border-l-4 border-sky-400 bg-white/5 p-3 text-left space-y-2">
                 <div className="font-bold text-sm text-center">
                   {board.teams.winner === 'draw' ? '🤝 Hai đội hoà nhau' : `🏆 ${board.teams.teams.find((t) => t.team === board.teams!.winner)?.name} dẫn đầu`}
@@ -754,10 +1427,14 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
                     </div>
                   ))}
                 </div>
-                <p className="text-[11px] text-slate-500 text-center">Chia đội đều theo thứ tự vào phòng; điểm đội = số chặng đúng trung bình mỗi người.</p>
+                <p className="text-[11px] text-slate-500 text-center">
+                  {board.teams.source === 'match'
+                    ? 'Trận lớp gần nhất: đội có trung bình câu đúng mỗi người cao hơn thắng; bằng nhau thì xét trung bình sao.'
+                    : 'Chia đội đều theo thứ tự vào phòng; điểm đội = số chặng đúng trung bình mỗi người.'}
+                </p>
               </div>
             )}
-            {board && board.leaderboard.length > 0 && (
+            {!classSession && board && board.leaderboard.length > 0 && (
               <div className="text-left max-w-sm mx-auto">
                 <div className="font-bold text-sm mb-2 flex items-center gap-1"><Trophy className="w-4 h-4 text-amber-400" /> Leaderboard</div>
                 <ol className="space-y-1">
@@ -770,28 +1447,13 @@ export default function BattleArena({ battle, variant, prefs }: { battle: ArenaB
                 </ol>
               </div>
             )}
-            {final && (scenario.allowRetry || battle.id === 'demo') && (
+            {final && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: classSession }) && (
               <button onClick={start} className="tc-sticker w-full max-w-sm mx-auto !bg-emerald-300">
-                <RotateCcw className="w-5 h-5" /> Play Again
+                <RotateCcw className="w-5 h-5" /> Chơi lại
               </button>
             )}
           </div>
         )}
-      </div>
-    </div>
-  );
-}
-
-function Bar({ label, value, max, gradient }: { label: string; value: number; max: number; gradient: string }) {
-  const pct = max ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
-  return (
-    <div className="border-l-4 border-rose-400 bg-slate-900/85 p-3 space-y-2">
-      <div className="flex justify-between items-center text-xs font-bold gap-2">
-        <span className="text-rose-300 truncate">{label}</span>
-        <span className="bg-slate-950 px-2 py-0.5 text-slate-200 shrink-0">{Math.round(value).toLocaleString('en-US')} / {max.toLocaleString('en-US')}</span>
-      </div>
-      <div className="w-full bg-slate-950 h-4 overflow-hidden border-2 border-slate-950">
-        <div className={`tc-stripes bg-gradient-to-r ${gradient} h-full transition-all duration-500`} style={{ width: `${pct}%` }} />
       </div>
     </div>
   );

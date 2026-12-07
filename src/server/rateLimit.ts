@@ -36,6 +36,14 @@ export async function rateLimitShared(key: string, limit: number, windowMs: numb
   return rateLimit(key, limit, windowMs);
 }
 
+/**
+ * Demo battles (06/12/2026): they live in this process's memory (memory session store, memory coins),
+ * so their limits are counted in memory too: no Supabase round trip on a demo request.
+ */
+export function rateLimitFor(demo: boolean, key: string, limit: number, windowMs: number): Promise<{ ok: boolean; retryAfterSec: number }> {
+  return demo ? Promise.resolve(rateLimit(key, limit, windowMs)) : rateLimitShared(key, limit, windowMs);
+}
+
 export function clientKey(req: Request): string {
   const fwd = req.headers.get('x-forwarded-for');
   return (fwd?.split(',')[0] || req.headers.get('x-real-ip') || 'local').trim();

@@ -1,7 +1,6 @@
-import BattleLoader from '../../src/components/BattleLoader';
-import { DEMO_BATTLE_ID } from '../../src/engine/demo';
+import StudentHome from '../../src/components/student/StudentHome';
 
-// Demo battle — runs fully on the built-in question bank, no database needed.
-export default function StudentDemoPage() {
-    return <BattleLoader battleId={DEMO_BATTLE_ID} />;
+// Student home (2D): join a class battle by code, or play a demo battle. Also the PWA start_url.
+export default function StudentPage() {
+  return <StudentHome />;
 }

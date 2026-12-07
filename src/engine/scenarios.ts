@@ -8,8 +8,6 @@ export interface ScenarioDefinition {
   /** Answering faster earns bonus points (Time Attack). */
   speedBonus: boolean;
   showLeaderboard: boolean;
-  /** Boss HP is shared across the team. */
-  sharedBoss: boolean;
   allowRetry: boolean;
 }
 
@@ -21,7 +19,6 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     style: 'Single Player · Async · Story Mode',
     speedBonus: false,
     showLeaderboard: false,
-    sharedBoss: false,
     allowRetry: true,
   },
   in_class: {
@@ -31,17 +28,6 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     style: 'Speed Run · Time Attack · Leaderboard',
     speedBonus: true,
     showLeaderboard: true,
-    sharedBoss: false,
-    allowRetry: false,
-  },
-  coop_raid: {
-    id: 'coop_raid',
-    name: 'Co-op Raid',
-    nameVi: 'Đột kích tổ đội',
-    style: 'Group Assessment · Shared Boss HP · Turn-based Synergy',
-    speedBonus: false,
-    showLeaderboard: true,
-    sharedBoss: true,
     allowRetry: false,
   },
   boat_race: {
@@ -51,7 +37,6 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
     style: '1v1 vs Bot · Race · Speed Bonus',
     speedBonus: true,
     showLeaderboard: true,
-    sharedBoss: false,
     allowRetry: true,
   },
 };
@@ -59,11 +44,29 @@ export const SCENARIOS: Record<ScenarioId, ScenarioDefinition> = {
 export const SCENARIO_IDS = Object.keys(SCENARIOS) as ScenarioId[];
 
 export function isScenarioId(value: unknown): value is ScenarioId {
-  return typeof value === 'string' && value in SCENARIOS;
+  return typeof value === 'string' && Object.hasOwn(SCENARIOS, value);
+}
+
+/** Scenarios that no longer exist, and what a battle saved with one plays as (owner, 05/12/2026). */
+const LEGACY_SCENARIOS: Record<string, ScenarioId> = { coop_raid: 'in_class' };
+
+/** A saved or requested scenario: a current one, a removed one's replacement, else homework. */
+export function normalizeScenario(value: unknown): ScenarioId {
+  if (isScenarioId(value)) return value;
+  return typeof value === 'string' && Object.hasOwn(LEGACY_SCENARIOS, value) ? LEGACY_SCENARIOS[value] : 'homework';
 }
 
 /** Speed bonus for Time Attack: up to +50 points for an instant answer. */
 export function speedBonus(timeMs: number, limitSec: number): number {
   const ratio = 1 - Math.min(1, timeMs / (limitSec * 1000));
   return Math.round(50 * ratio);
+}
+
+/**
+ * "Chơi lại" on the result screen: when the scenario allows it, or in a demo; never after a class
+ * match (owner, 06/12/2026, round 1c): the match is over for the whole class, a new game would be
+ * a solo one outside it.
+ */
+export function showRetry(o: { allowRetry: boolean; demo: boolean; classMatch: boolean }): boolean {
+  return !o.classMatch && (o.allowRetry || o.demo);
 }

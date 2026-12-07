@@ -1,0 +1,813 @@
+import { playableMatchGame } from '../config/gameFlags';
+import { randomUUID } from 'node:crypto';
+import {
+  AVATAR_COLORS,
+  GameMode,
+  MATCH_AUDIO_CONTROLS,
+  MATCH_CONTROLS,
+  avatarColor,
+  avatarTemplate,
+  suggestLook,
+  MAX_MATCH_PLAYERS,
+  applyControl,
+  balanceTeams,
+  isGameMode,
+  isClimbGame,
+  STORY_GAMES,
+  matchClockAt,
+  matchTopic,
+  normalizeLevel,
+  planRun,
+  playPlanFor,
+  resolveGameMode,
+  splitGroups,
+  hashString,
+  RESCUE,
+  newRescueState,
+  openRescue,
+  questionType,
+  rescueAnswer,
+  rescueExpire,
+  scheduleAt,
+  schedulePlanFor,
+  type RescueEvent,
+  type RescueState,
+  type ClassResult,
+  type MatchControl,
+  type MatchMe,
+  type MatchMessageType,
+  type MatchPlayerView,
+  type MatchResult,
+  type MatchScores,
+  type MatchTime,
+  type MatchView,
+  type PlayPlan,
+  DEFAULT_MATCH_MINUTES,
+  matchLength,
+  pickTeamWinner,
+  bigFishByTeam,
+  bigFishNow,
+  bigFishPeak,
+  classQuestionTotal,
+  cleanName,
+  nameProblem,
+  matchMinutesOf,
+  KICKED_MESSAGE,
+  type BossNews,
+} from '../engine';
+import type { LoadedBattle } from './battles';
+import { matchPublicKey, type Broadcaster, type MatchPublicKey } from './matchBroadcast';
+import { MatchStoreError, timeOf, type MatchRow, type MatchStore, type PlayerRow, type ScoreRow } from './matchStore';
+import type { RewardService } from './rewardService';
+
+// Class matches (plan phase B2): the server owns the clock, the teams, the scores and the rules;
+// devices only draw what they are told. No timers run on the server (Vercel functions sleep):
+// every request first "advances" the match — ends it when time is up, announces a new stage
+// once — so whoever asks next sees the right state.
+
+export class MatchError extends Error {
+  /** Extra fields for the JSON reply (e.g. a suggested free look). */
+  constructor(public status: number, message: string, public extra?: Record<string, unknown>) {
+    super(message);
+  }
+}
+
+export interface StudentSession {
+  id: string;
+  battleId: string;
+  studentKey: string;
+  nickname: string;
+  avatar: string;
+}
+
+export interface MatchDeps {
+  store: MatchStore;
+  broadcaster: Broadcaster;
+  loadBattle(id: string): Promise<LoadedBattle | null>;
+  /** Opens a student's sealed session token; throws (401/404) when it is not valid. */
+  session(token: unknown): Promise<StudentSession>;
+  /** Scenario tags and fish species (fishing "fish of the day"), null when unknown. */
+  scenario?(id: string): Promise<{ tags: string[]; species: string[] } | null>;
+  now?: () => number;
+  /** Scoreboard broadcasts at most this often per match. */
+  throttleMs?: number;
+  /** C4 coins (class rescue, gift box, golden challenge). Without it those pay nothing. */
+  rewards?: RewardService;
+  /**
+   * The match just ended (time up or the tutor ended it), once. The wiring stores every student's
+   * result on the server from here (owner, 03/11), so nothing waits for the browsers.
+   */
+  onEnded?(info: { matchId: string; time: MatchTime; seedKey: string; players: { sessionId: string | null; skill: number }[] }): void;
+}
+
+/** C4.14 a rescue as the class sees it: who helps whom, and the helper's question (no answer key). */
+export interface RescueBroadcast {
+  events: RescueEvent[];
+  question?: { id: number; question: string; options: string[] } | null;
+}
+
+export interface ChannelInfo {
+  topic: string;
+  event: string;
+  publicKey: MatchPublicKey;
+}
+
+export interface StudentMatch {
+  view: MatchView;
+  me: MatchMe;
+  channel: ChannelInfo;
+}
+
+export interface TutorPlayer extends MatchPlayerView {
+  stars: number;
+  correct: number;
+  answered: number;
+  skill: number;
+  lastSeenAt: number;
+}
+
+const ONLINE_MS = 45_000;
+
+/**
+ * A student the tutor asked to leave (owner, 06/12/2026), kept in matches.state.kicked: neither
+ * that session nor that student key can join the match again. What they played stays (the result
+ * is stored at the end like everyone's; a team's mean still counts them, like a student who left).
+ */
+interface KickRecord {
+  playerId: string;
+  sessionId: string | null;
+  studentKey: string;
+  at: number;
+}
+const kickedOf = (m: MatchRow): KickRecord[] => {
+  const list = (m.state as { kicked?: unknown }).kicked;
+  return Array.isArray(list) ? (list as KickRecord[]) : [];
+};
+/**
+ * Câu cá cả lớp (round 2b): each team's highest Cá khủng count before a late join lowered its mean,
+ * in matches.state.bigFishPeak; the final result never shows fewer (classFishing.ts bigFishPeak).
+ */
+const peakOf = (m: MatchRow): Record<string, number> | null => {
+  const v = (m.state as { bigFishPeak?: unknown }).bigFishPeak;
+  return v && typeof v === 'object' ? (v as Record<string, number>) : null;
+};
+const STATE_RETRIES = 8;
+/** Team names in a two-team match (Đua thuyền, Câu cá): stored in match_players.team. */
+const TEAM_NAMES = ['A', 'B'] as const;
+function endsAtOf(t: MatchTime): number | null {
+  if (t.startedAt == null || t.status !== 'running') return null;
+  return t.startedAt + t.pausedMs + (t.coreStages + (t.extended ? t.extraStages : 0)) * t.stageMs;
+}
+
+const timePatch = (t: MatchTime) => ({
+  status: t.status,
+  startedAt: t.startedAt,
+  pausedAt: t.pausedAt,
+  pausedMs: t.pausedMs,
+  endedAt: t.endedAt,
+  extended: t.extended,
+  endsAt: endsAtOf(t),
+});
+
+/**
+ * The store as this service sees it: a class room whose game is switched off (config/gameFlags) or
+ * was deleted (06/12/2026) reads as a room without a game (game null), so a room opened before keeps
+ * working without that world's rules.
+ */
+function playableStore(raw: MatchStore): MatchStore {
+  const fix = (m: MatchRow | null): MatchRow | null => (m && m.game !== null && playableMatchGame(m.game) === null ? { ...m, game: null } : m);
+  return new Proxy(raw, {
+    get(target, key) {
+      const v = Reflect.get(target, key, target);
+      if (typeof v !== 'function') return v;
+      if (key === 'get' || key === 'forBattle' || key === 'update' || key === 'create') return async (...args: unknown[]) => fix(await v.apply(target, args));
+      return v.bind(target);
+    },
+  });
+}
+
+export function createMatchService(deps: MatchDeps) {
+  const store = playableStore(deps.store);
+  const now = deps.now ?? Date.now;
+  const throttleMs = deps.throttleMs ?? 2000;
+  const channel = (id: string): ChannelInfo => ({ topic: matchTopic(id), event: 'm', publicKey: matchPublicKey() });
+
+  async function send(m: MatchRow, t: MatchMessageType, d: unknown, seq?: number) {
+    const s = seq ?? (await store.nextSeq(m.id));
+    await deps.broadcaster.send({ m: m.id, s, t, at: now(), d });
+    return s;
+  }
+
+  // ---------------------------------------------------------------------------------------- views
+
+  const rosterEntry = (p: PlayerRow, at: number, kicked = false): MatchPlayerView => ({
+    id: p.id,
+    nickname: p.nickname,
+    avatar: p.avatar,
+    team: p.team,
+    grp: p.grp,
+    species: p.species,
+    color: p.color,
+    online: p.leftAt == null && at - p.lastSeenAt < ONLINE_MS,
+    left: p.leftAt != null,
+    ...(kicked ? { kicked: true } : {}),
+  });
+
+  function scoresOf(players: ScoreRow[], at: number): MatchScores {
+    const out: MatchScores = { players: {}, correct: {}, teams: {}, recent: [] };
+    for (const p of players) {
+      out.players[p.id] = p.stars;
+      out.correct[p.id] = p.correct;
+      if (p.team) out.teams[p.team] = (out.teams[p.team] ?? 0) + p.stars;
+    }
+    out.recent = players
+      .filter((p) => p.lastCorrectAt != null && at - p.lastCorrectAt < 5000)
+      .sort((a, b) => (b.lastCorrectAt ?? 0) - (a.lastCorrectAt ?? 0))
+      .slice(0, 5)
+      .map((p) => p.id);
+    return out;
+  }
+
+  function viewOf(m: MatchRow, players: PlayerRow[], at: number, recv?: number): MatchView {
+    const kicked = new Set(kickedOf(m).map((k) => k.playerId));
+    return {
+      id: m.id,
+      status: m.status,
+      game: m.game,
+      scenarioId: m.scenarioId,
+      level: m.level,
+      time: timeOf(m),
+      // Stamped when the reply is built (after the database work), not when the request came in:
+      // devices take their clock offset from it (27/10 load test: a slow join skewed one by 4 s).
+      serverNow: now(),
+      ...(recv !== undefined ? { serverRecv: recv } : {}),
+      runPlan: m.runPlan,
+      play: m.play,
+      roster: players.map((p) => rosterEntry(p, at, kicked.has(p.id))),
+      scores: scoresOf(players, at),
+      seq: m.seq,
+      result: (m.result as MatchResult | null) ?? null,
+      muted: !!m.muted,
+    };
+  }
+
+  function meOf(p: PlayerRow): MatchMe {
+    return { id: p.id, team: p.team, grp: p.grp, species: p.species, color: p.color, stars: p.stars, correct: p.correct, answered: p.answered };
+  }
+
+  // --------------------------------------------------------------------------- teams and results
+
+  function assignAtStart(m: MatchRow, players: PlayerRow[]) {
+    const play = playPlanFor(m.game, players.length);
+    const patches = new Map<string, { team: string | null; grp: number | null }>(players.map((p) => [p.id, { team: null, grp: null }]));
+    const groups = (list: PlayerRow[]) => {
+      if (play.groupSize > 0) splitGroups(list, play.groupSize).forEach((g, i) => g.forEach((p) => (patches.get(p.id)!.grp = i + 1)));
+    };
+    if (play.mode === 'teams') {
+      balanceTeams(players, play.teamRatio).forEach((list, i) => {
+        list.forEach((p) => (patches.get(p.id)!.team = TEAM_NAMES[i]));
+        groups(list);
+      });
+    } else groups(players);
+    return { play, patches: [...patches.entries()].map(([id, patch]) => ({ id, patch })) };
+  }
+
+  /** A student who joins after the start: the team below its share, then the smallest group. */
+  function assignLate(m: MatchRow, players: PlayerRow[]): { team: string | null; grp: number | null } {
+    const play = m.play ?? playPlanFor(m.game, players.length + 1);
+    let team: string | null = null;
+    let pool = players;
+    if (play.mode === 'teams') {
+      const first = players.filter((p) => p.team === TEAM_NAMES[0]).length;
+      team = first < Math.round((players.length + 1) * play.teamRatio) ? TEAM_NAMES[0] : TEAM_NAMES[1];
+      pool = players.filter((p) => p.team === team);
+    }
+    if (play.groupSize <= 0) return { team, grp: null };
+    const counts = new Map<number, number>();
+    for (const p of pool) if (p.grp != null) counts.set(p.grp, (counts.get(p.grp) ?? 0) + 1);
+    const open = [...counts.entries()].filter(([, n]) => n < play.groupSize + 1).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+    return { team, grp: open[0]?.[0] ?? Math.max(0, ...counts.keys()) + 1 };
+  }
+
+  function classResult(players: PlayerRow[], game: string | null, peak: Record<string, number> | null = null): ClassResult {
+    const teams: Record<string, number> = {};
+    const correct: Record<string, number> = {};
+    const members: Record<string, number> = {};
+    for (const p of players) {
+      if (!p.team) continue;
+      teams[p.team] = (teams[p.team] ?? 0) + p.stars;
+      correct[p.team] = (correct[p.team] ?? 0) + p.correct;
+      members[p.team] = (members[p.team] ?? 0) + 1;
+    }
+    const names = Object.keys(teams);
+    let winner: ClassResult['winner'] = null;
+    if (names.length === 2) {
+      // Owner, 04/12/2026: mean right answers per member, then mean stars, else a draw — the same
+      // rule as the tutor's screen and the Chia sẻ board (pickTeamWinner).
+      const tally = (n: string) => ({ team: n, members: members[n], correct: correct[n], stars: teams[n] });
+      winner = pickTeamWinner(tally(names[0]), tally(names[1]));
+    }
+    return {
+      kind: 'class',
+      teams,
+      correct,
+      members,
+      winner,
+      // Câu cá cả lớp (07/12/2026): the Cá khủng each team landed, from the same totals.
+      // Never fewer than the most a team had before a late join lowered its mean (round 2b).
+      ...(game === GameMode.RIVER_FISHING && names.length === 2 ? { bigFish: bigFishPeak(peak, bigFishByTeam(correct, members)) } : {}),
+      totalStars: players.reduce((s, p) => s + p.stars, 0),
+      top: [...players].sort((a, b) => b.stars - a.stars || b.correct - a.correct).slice(0, 5).map((p) => ({ id: p.id, nickname: p.nickname, stars: p.stars })),
+    };
+  }
+
+  // ------------------------------------------------------------------- state changes (CAS loops)
+
+  const rescueOf = (m: MatchRow): RescueState => (m.state as { rescue?: RescueState }).rescue ?? newRescueState();
+
+  /** C4.14 apply a class-rescue step (optimistic loop on the match state), then tell the class. */
+  async function rescueStep(m: MatchRow, fn: (s: RescueState) => { state: RescueState; events: RescueEvent[] }, question?: RescueBroadcast['question']): Promise<{ m: MatchRow; events: RescueEvent[] }> {
+    let cur = m;
+    for (let i = 0; i < STATE_RETRIES; i++) {
+      const before = rescueOf(cur);
+      const r = fn(before);
+      if (r.state === before) return { m: cur, events: r.events };
+      const up = await store.update(cur.id, { state: { ...cur.state, rescue: r.state as unknown as Record<string, unknown> }, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion });
+      if (up) {
+        if (r.events.length) await send(up, 'rescue', { events: r.events, ...(question ? { question } : {}) } satisfies RescueBroadcast);
+        return { m: up, events: r.events };
+      }
+      const fresh = await store.get(cur.id);
+      if (!fresh) throw new MatchError(404, 'Không tìm thấy trận.');
+      cur = fresh;
+      await new Promise((res) => setTimeout(res, 15 + Math.random() * 40 * (i + 1)));
+    }
+    throw new MatchError(409, 'Trận đang bận, thử lại.');
+  }
+
+  /** The rescue question: an easy multiple-choice one of the battle, chosen by the request id. */
+  async function rescueQuestion(m: MatchRow, requestId: string) {
+    const battle = await deps.loadBattle(m.battleId);
+    const mcq = (battle?.questions ?? []).filter((q) => questionType(q) === 'mcq' && q.options.length >= 2);
+    const easy = mcq.filter((q) => q.difficulty === 'easy');
+    const pool = easy.length ? easy : mcq;
+    return pool.length ? pool[hashString(`${m.seedKey}:${requestId}`) % pool.length] : null;
+  }
+
+  /**
+   * C4.14 after a wrong answer: the 3rd wrong in a row inside one stage opens a rescue for a
+   * classmate. `wrongAt` = server times of the trailing wrong answers (from the session log).
+   */
+  async function maybeRescue(matchId: string, playerId: string, wrongAt: number[], at: number) {
+    if (wrongAt.length < RESCUE.wrongInRow) return null;
+    let m = await store.get(matchId);
+    if (!m || m.status !== 'running') return null;
+    const t = timeOf(m);
+    const stage = matchClockAt(t, at).stage;
+    if (matchClockAt(t, wrongAt[wrongAt.length - RESCUE.wrongInRow]).stage !== stage) return null;
+    const s = rescueOf(m);
+    if (s.helped.includes(`${playerId}:${stage}`)) return null;
+    const players = await store.players(matchId);
+    const mates = players.map((p) => rosterEntry(p, at));
+    const requestId = `r-${playerId}-${stage}`;
+    const q = await rescueQuestion(m, requestId);
+    if (!q) return null;
+    m = (await rescueStep(m, (cur) => {
+      const expired = rescueExpire(cur, at);
+      const opened = openRescue(expired.state, { needy: playerId, stage, at, qid: q.id }, mates, m!.seedKey);
+      return { state: opened.state, events: [...expired.events, ...opened.events] };
+    }, { id: q.id, question: q.question, options: q.options })).m;
+    return m;
+  }
+
+  /**
+   * Câu cá cả lớp, just before a student joins late (round 2b): keep each team's Cá khủng count now,
+   * the most it can have shown (right answers only go up until a late join lowers a team's mean).
+   * Optimistic loop on matches.state, like "Mời ra"; nothing is written when no count went up.
+   */
+  async function notePeak(m: MatchRow, players: PlayerRow[]): Promise<MatchRow> {
+    if (m.game !== GameMode.RIVER_FISHING || m.play?.mode !== 'teams') return m;
+    const now = bigFishNow({ roster: players.map((p) => ({ id: p.id, team: p.team })), correct: Object.fromEntries(players.map((p) => [p.id, p.correct])) });
+    if (!now) return m;
+    let cur = m;
+    for (let i = 0; i < STATE_RETRIES; i++) {
+      const before = peakOf(cur);
+      const next = bigFishPeak(before, now);
+      if (before && Object.keys(next).every((t) => next[t] === before[t])) return cur;
+      const up = await store.update(cur.id, { state: { ...cur.state, bigFishPeak: next }, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion, status: ['running', 'paused'] });
+      if (up) return up;
+      const fresh = await store.get(cur.id);
+      if (!fresh || fresh.status === 'ended') return fresh ?? cur;
+      cur = fresh;
+    }
+    return cur;
+  }
+
+  async function endMatch(m: MatchRow, at: number): Promise<MatchRow> {
+    const ctl = applyControl(timeOf(m), 'end', at);
+    if (!ctl.ok) return m;
+    const players = await store.players(m.id);
+    const result: MatchResult = classResult(players, m.game, peakOf(m));
+    const up = await store.update(m.id, { ...timePatch(ctl.time), result }, { status: ['lobby', 'running', 'paused'] });
+    if (!up) return (await store.get(m.id)) ?? m;
+    await send(up, 'ended', { result, time: timeOf(up) });
+    try {
+      deps.onEnded?.({ matchId: up.id, time: timeOf(up), seedKey: up.seedKey, players: players.map((p) => ({ sessionId: p.sessionId, skill: p.skill })) });
+    } catch (e) {
+      console.error('match onEnded failed:', e instanceof Error ? e.message : String(e));
+    }
+    return up;
+  }
+
+  /** Lazy timers: end when time is up, announce a new stage once. */
+  async function advance(m: MatchRow, at: number): Promise<MatchRow> {
+    if (m.status === 'ended' || m.status === 'lobby') return m;
+    const clock = matchClockAt(timeOf(m), at);
+    if (clock.over) return endMatch(m, at);
+    let cur = m;
+    if (m.status === 'running' && clock.stage > m.announcedStage) {
+      const up = await store.update(m.id, { announcedStage: clock.stage }, { announcedBelow: clock.stage, status: ['running'] });
+      if (up) {
+        cur = up;
+        await send(up, 'stage', { stage: clock.stage, eventId: up.runPlan?.stages.find((s) => s.n === clock.stage)?.eventId ?? null });
+      }
+    }
+    return cur;
+  }
+
+  // --------------------------------------------------------------------------------- tutor side
+
+  async function owned(tutorId: string, matchId: string): Promise<MatchRow> {
+    const m = typeof matchId === 'string' && /^[0-9a-f-]{36}$/i.test(matchId) ? await store.get(matchId) : null;
+    if (!m || !m.tutorId || m.tutorId !== tutorId) throw new MatchError(404, 'Không tìm thấy trận của bạn.');
+    return m;
+  }
+
+  // Questions in the battle, per battle (a published battle's questions do not change).
+  const battleSize = new Map<string, number>();
+  async function questionsIn(battleId: string): Promise<number> {
+    const hit = battleSize.get(battleId);
+    if (hit !== undefined) return hit;
+    const b = await deps.loadBattle(battleId).catch(() => null);
+    const n = b?.questions?.length ?? 20;
+    if (b) {
+      if (battleSize.size > 500) battleSize.delete(battleSize.keys().next().value!);
+      battleSize.set(battleId, n);
+    }
+    return n;
+  }
+
+  async function tutorView(m: MatchRow, at: number) {
+    const players = await store.players(m.id);
+    const kicked = new Set(kickedOf(m).map((k) => k.playerId));
+    const list: TutorPlayer[] = players.map((p) => ({ ...rosterEntry(p, at, kicked.has(p.id)), stars: p.stars, correct: p.correct, answered: p.answered, skill: p.skill, lastSeenAt: p.lastSeenAt }));
+    // Every student of the match has the same schedule, so the same total: the river's finish.
+    const time = timeOf(m);
+    const questionTotal = classQuestionTotal({ time, plan: schedulePlanFor(time, m.seedKey, await questionsIn(m.battleId)), studentId: '', level: 0 });
+    // The projector listens to the class channel for class Boss news (signed like every message).
+    return { view: viewOf(m, players, at), players: list, clock: matchClockAt(time, at), questionTotal, channel: channel(m.id) };
+  }
+
+  async function startMatch(m: MatchRow, at: number): Promise<MatchRow> {
+    const players = (await store.players(m.id)).filter((p) => p.leftAt == null);
+    if (!players.length) throw new MatchError(409, 'Chưa có học sinh nào vào phòng.');
+    const ctl = applyControl(timeOf(m), 'start', at);
+    if (!ctl.ok) throw new MatchError(ctl.status, ctl.reason);
+    const { play, patches } = assignAtStart(m, players);
+    const scenario = m.scenarioId && deps.scenario ? await deps.scenario(m.scenarioId).catch(() => null) : null;
+    const recent = await store.recentEventIds(m.classCode, m.scenarioId, 3, m.tutorId).catch(() => []);
+    const runPlan =
+      m.game && isGameMode(m.game) && STORY_GAMES.includes(m.game)
+        ? planRun({ game: m.game, scenarioId: m.scenarioId ?? m.game, tags: scenario?.tags ?? [], seedKey: m.seedKey, recent, species: scenario?.species })
+        : null;
+    const up = await store.update(
+      m.id,
+      // A new state at the start, but who was asked to leave in the lobby stays out.
+      { ...timePatch(ctl.time), play, runPlan, state: kickedOf(m).length ? { kicked: kickedOf(m) } : {}, stateVersion: m.stateVersion + 1, announcedStage: 1 },
+      { status: ['lobby'] },
+    );
+    if (!up) throw new MatchError(409, 'Trận đã bắt đầu rồi.');
+    await store.patchPlayers(patches);
+    if (m.game === GameMode.KAYAK_RUSH_3D) {
+      // Boat race results group by battle_sessions.team: keep it the same as the match team.
+      const byId = new Map(patches.map((p) => [p.id, p.patch.team]));
+      await Promise.all(players.filter((p) => p.sessionId).map((p) => store.linkSession(p.sessionId!, m.id, byId.get(p.id) ?? null)));
+    }
+    await send(up, 'state', { time: timeOf(up), view: viewOf(up, await store.players(m.id), at) });
+    return up;
+  }
+
+  return {
+    /**
+     * Tutor opens a live class match for one of their battles (idempotent while one is open).
+     * `minutes`: 10, 20 or 30 only (default 10, owner 04/12/2026); anything else is refused.
+     */
+    async create(tutorId: string, battleId: string, opts: { minutes?: unknown } = {}) {
+      const length = matchLength(opts.minutes === undefined ? DEFAULT_MATCH_MINUTES : opts.minutes);
+      if (!length) throw new MatchError(400, 'Độ dài trận chỉ được là 10, 20 hoặc 30 phút.');
+      const battle = await deps.loadBattle(battleId);
+      if (!battle || !battle.tutorId || battle.tutorId !== tutorId) throw new MatchError(404, 'Không tìm thấy đấu trường của bạn.');
+      // Leo núi is played alone for now (owner, 07/12/2026): "Trên lớp" comes in a later round.
+      if (isClimbGame(playableMatchGame(resolveGameMode(battle.config)))) throw new MatchError(409, 'Leo núi trên lớp sắp có. Bài này để học sinh tự chơi ở nhà.');
+      const at = now();
+      const open = await store.forBattle(battle.id);
+      if (open) return tutorView(await advance(open, at), at);
+      // A switched-off game (config/gameFlags) opens a room without a game.
+      const game = playableMatchGame(resolveGameMode(battle.config));
+      try {
+        const m = await store.create({
+          battleId: battle.id,
+          tutorId,
+          // The class as battle_results knows it (skill lookups); the battle code is for joining.
+          classCode: battle.config.classCode || battle.code || 'default',
+          game: game ?? null,
+          scenarioId: battle.config.scenarioKey ?? null,
+          level: normalizeLevel(battle.config.level),
+          status: 'lobby',
+          startedAt: null,
+          pausedAt: null,
+          pausedMs: 0,
+          endedAt: null,
+          endsAt: null,
+          stageMs: length.stageMs,
+          coreStages: length.coreStages,
+          extraStages: 2,
+          extended: false,
+          seedKey: `${battle.id}#${randomUUID().slice(0, 8)}`,
+          runPlan: null,
+          play: null,
+          state: {},
+          muted: false,
+        });
+        return tutorView(m, at);
+      } catch (e) {
+        if (e instanceof MatchStoreError && e.code === 'open_exists') {
+          const again = await store.forBattle(battle.id);
+          if (again) return tutorView(again, at);
+        }
+        throw e;
+      }
+    },
+
+    async control(tutorId: string, matchId: string, action: unknown) {
+      const at = now();
+      if (MATCH_AUDIO_CONTROLS.includes(action as 'mute')) {
+        // C3.2: one switch for the whole class, any time before the end.
+        const m0 = await owned(tutorId, matchId);
+        const up = await store.update(m0.id, { muted: action === 'mute' }, { status: ['lobby', 'running', 'paused'] });
+        if (!up) throw new MatchError(409, 'Trận đã kết thúc.');
+        await send(up, 'state', { time: timeOf(up), muted: up.muted });
+        return tutorView(up, at);
+      }
+      if (!MATCH_CONTROLS.includes(action as MatchControl)) throw new MatchError(400, 'Thao tác không hợp lệ.');
+      let m = await advance(await owned(tutorId, matchId), at);
+      const a = action as MatchControl;
+      if (a === 'start') m = await startMatch(m, at);
+      else if (a === 'end') {
+        if (m.status === 'ended') throw new MatchError(409, 'Trận đã kết thúc.');
+        m = await endMatch(m, at);
+      } else {
+        const ctl = applyControl(timeOf(m), a, at);
+        if (!ctl.ok) throw new MatchError(ctl.status, ctl.reason);
+        const up = await store.update(m.id, timePatch(ctl.time), { status: [m.status] });
+        if (!up) throw new MatchError(409, 'Trận vừa thay đổi, hãy thử lại.');
+        m = up;
+        await send(m, 'state', { time: timeOf(m), muted: m.muted });
+      }
+      return tutorView(m, at);
+    },
+
+    /**
+     * The tutor asks one student to leave (owner, 06/12/2026). The student is told at once (roster
+     * message) and on every later request; neither the session nor the student key can join this
+     * match again, and the session's answers are refused. Played answers and the result stay.
+     */
+    async kick(tutorId: string, matchId: string, playerId: unknown) {
+      const at = now();
+      let m = await advance(await owned(tutorId, matchId), at);
+      if (m.status === 'ended') throw new MatchError(409, 'Trận đã kết thúc.');
+      const p = typeof playerId === 'string' && /^[0-9a-f-]{36}$/i.test(playerId) ? await store.player(playerId) : null;
+      if (!p || p.matchId !== m.id) throw new MatchError(404, 'Không tìm thấy em này trong trận.');
+      let done = kickedOf(m).some((k) => k.playerId === p.id);
+      for (let i = 0; i < STATE_RETRIES && !done; i++) {
+        const rec: KickRecord = { playerId: p.id, sessionId: p.sessionId, studentKey: p.studentKey, at };
+        const up = await store.update(m.id, { state: { ...m.state, kicked: [...kickedOf(m), rec] }, stateVersion: m.stateVersion + 1 }, { stateVersion: m.stateVersion, status: ['lobby', 'running', 'paused'] });
+        if (up) {
+          m = up;
+          done = true;
+          break;
+        }
+        const fresh = await store.get(m.id);
+        if (!fresh) throw new MatchError(404, 'Không tìm thấy trận.');
+        if (fresh.status === 'ended') throw new MatchError(409, 'Trận đã kết thúc.');
+        m = fresh;
+        done = kickedOf(m).some((k) => k.playerId === p.id);
+      }
+      if (!done) throw new MatchError(409, 'Trận đang bận, thử lại.');
+      const leftAt = p.leftAt ?? at;
+      if (p.leftAt == null) await store.patchPlayers([{ id: p.id, patch: { leftAt } }]);
+      await send(m, 'roster', { player: rosterEntry({ ...p, leftAt }, at, true), left: true, kicked: true });
+      return tutorView(m, at);
+    },
+
+    async tutorMatch(tutorId: string, ref: { matchId?: string; battleId?: string }) {
+      const at = now();
+      let m: MatchRow | null = null;
+      if (ref.matchId) m = await owned(tutorId, ref.matchId);
+      else if (ref.battleId) {
+        m = await store.forBattle(ref.battleId, true);
+        if (m && m.tutorId !== tutorId) m = null;
+      }
+      if (!m) return null;
+      return tutorView(await advance(m, at), at);
+    },
+
+    // ------------------------------------------------------------------------------ student side
+
+    /**
+     * Before joining (no session yet): is a class match of this battle open? Only that, its status
+     * and length — no names, no scores. The student page then says "vào phòng chờ" or "luyện tập".
+     */
+    async openFor(battleId: unknown): Promise<{ open: boolean; status?: MatchRow['status']; minutes?: number }> {
+      if (typeof battleId !== 'string' || !battleId || battleId.length > 64) return { open: false };
+      const m0 = await store.forBattle(battleId);
+      if (!m0) return { open: false };
+      const m = await advance(m0, now());
+      if (m.status === 'ended') return { open: false };
+      return { open: true, status: m.status, minutes: matchMinutesOf(timeOf(m)) };
+    },
+
+    /**
+     * C2.1: a look is a template (journey character) + one of the 12 colours, unique in the match;
+     * a taken one is refused with a free suggestion. `name` replaces the display name.
+     */
+    async join(token: unknown, opts: { species?: unknown; color?: unknown; name?: unknown } = {}): Promise<StudentMatch> {
+      const recv = now(); // NTP t1: before any database work
+      const sess = await deps.session(token);
+      const at = now();
+      // The open match, else the latest one (so a latecomer hears "it is over", not "not open").
+      const open = await store.forBattle(sess.battleId, true);
+      if (!open) throw new MatchError(404, 'Lớp chưa mở trận chung.');
+      const m = await advance(open, at);
+      if (m.status === 'ended') throw new MatchError(409, 'Trận chung đã kết thúc.');
+      // Asked to leave: not with this session, nor with a new session of the same student key.
+      if (kickedOf(m).some((k) => k.sessionId === sess.id || k.studentKey === sess.studentKey)) throw new MatchError(403, KICKED_MESSAGE, { kicked: true });
+      let species: string | null | undefined;
+      let color: string | null | undefined;
+      if (opts.species !== undefined || opts.color !== undefined) {
+        const t = avatarTemplate(m.game, opts.species);
+        const c = avatarColor(opts.color);
+        if (!t || !c) throw new MatchError(400, 'Mẫu nhân vật hoặc màu không hợp lệ.');
+        species = t.id;
+        color = c.hex;
+      }
+      const name = cleanName(opts.name) || null;
+      // Names show on the tutor's projector: a short list of rude words is refused (owner, 04/12).
+      const shown = name ?? sess.nickname;
+      if (nameProblem(shown)) throw new MatchError(400, nameProblem(shown)!);
+      const players = await store.players(m.id);
+      const existing = players.find((p) => p.studentKey === sess.studentKey);
+      const active = players.filter((p) => p.leftAt == null && p.studentKey !== sess.studentKey);
+      const lookTaken = () => {
+        const others = players.filter((p) => p.studentKey !== sess.studentKey && p.species && p.color).map((p) => ({ template: p.species!, color: p.color! }));
+        const s2 = suggestLook(m.game, { template: species ?? undefined, color: color ?? undefined }, others);
+        const t = avatarTemplate(m.game, s2?.template);
+        const c = AVATAR_COLORS.find((x) => x.hex === s2?.color);
+        return new MatchError(409, `Đã có bạn chọn kiểu này${t && c ? `. Gợi ý: ${t.nameVi}, màu ${c.nameVi}` : ''}.`, { suggest: s2 });
+      };
+      if (species && color && players.some((p) => p.studentKey !== sess.studentKey && p.species === species && p.color === color)) throw lookTaken();
+      if (!existing && active.length >= MAX_MATCH_PLAYERS) throw new MatchError(409, `Trận đã đủ ${MAX_MATCH_PLAYERS} em.`);
+      const skill = existing?.skill ?? (await store.skillOf(m.classCode, sess.studentKey).catch(() => null)) ?? 0.6;
+      const late = !existing && m.status !== 'lobby' ? assignLate(m, active) : { team: existing?.team ?? null, grp: existing?.grp ?? null };
+      // A late joiner lowers the mean of their team: keep the Cá khủng count it had (round 2b).
+      if (!existing && m.status !== 'lobby') await notePeak(m, players);
+      let player: PlayerRow;
+      try {
+        player = await store.join({ matchId: m.id, sessionId: sess.id, studentKey: sess.studentKey, nickname: name ?? existing?.nickname ?? sess.nickname, avatar: sess.avatar, skill, ...late, species, color }, at);
+      } catch (e) {
+        if (e instanceof MatchStoreError && e.code === 'look_taken') throw lookTaken(); // lost a race with another student
+        throw e;
+      }
+      await store.linkSession(sess.id, m.id, m.game === GameMode.KAYAK_RUSH_3D ? player.team : null);
+      // Re-joining with a new session (out of questions, page reload) changes nothing others see.
+      if (!existing || existing.leftAt != null || species !== undefined || name) await send(m, 'roster', { player: rosterEntry(player, at) });
+      return { view: viewOf(m, await store.players(m.id), at, recv), me: meOf(player), channel: channel(m.id) };
+    },
+
+    /** Reconnect / poll: the authoritative state for this student. */
+    async state(token: unknown): Promise<StudentMatch> {
+      const recv = now(); // NTP t1: before any database work
+      const sess = await deps.session(token);
+      const p = await store.playerBySession(sess.id);
+      if (!p) throw new MatchError(404, 'Em chưa vào trận chung.');
+      const at = now();
+      const m0 = await store.get(p.matchId);
+      if (!m0) throw new MatchError(404, 'Không tìm thấy trận.');
+      const m = await advance(m0, at);
+      if (at - p.lastSeenAt > 10_000) await store.patchPlayers([{ id: p.id, patch: { lastSeenAt: at } }]);
+      const players = await store.players(m.id);
+      return { view: viewOf(m, players, at, recv), me: meOf(players.find((x) => x.id === p.id) ?? p), channel: channel(m.id) };
+    },
+
+    async leave(token: unknown) {
+      const sess = await deps.session(token);
+      const p = await store.playerBySession(sess.id);
+      if (!p) return { ok: true };
+      const at = now();
+      await store.patchPlayers([{ id: p.id, patch: { leftAt: at } }]);
+      const m = await store.get(p.matchId);
+      const kicked = !!m && kickedOf(m).some((k) => k.playerId === p.id);
+      if (m && m.status !== 'ended') await send(m, 'roster', { player: rosterEntry({ ...p, leftAt: at }, at, kicked), left: true });
+      return { ok: true };
+    },
+
+    /**
+     * C4.14 the helper answers the rescue question (graded here against the battle's key). Right and
+     * in time: both students get coins. The right option is shown afterwards, like any answer.
+     */
+    async answerRescue(token: unknown, requestId: unknown, choice: unknown) {
+      const at = now();
+      const s = await deps.session(token);
+      const me = await store.playerBySession(s.id);
+      if (!me) throw new MatchError(404, 'Em chưa ở trong trận nào.');
+      let m = await store.get(me.matchId);
+      if (!m) throw new MatchError(404, 'Không tìm thấy trận.');
+      m = await advance(m, at);
+      const req = rescueOf(m).open.find((r) => r.id === String(requestId) && r.helper === me.id);
+      if (!req) throw new MatchError(404, 'Không có lượt cứu hộ nào cho em.');
+      const q = req.qid != null ? (await deps.loadBattle(m.battleId))?.questions.find((x) => x.id === req.qid) : undefined;
+      if (!q) throw new MatchError(409, 'Câu cứu hộ không còn.');
+      const correct = Number(choice) === q.correct_idx;
+      const r = await rescueStep(m, (cur) => rescueAnswer(cur, { helperId: me.id, requestId: req.id, correct, at }));
+      const done = r.events.find((e) => e.t === 'rescued');
+      let coins = 0;
+      if (done && done.t === 'rescued' && deps.rewards) {
+        const needy = await store.player(req.needy);
+        const pay = [me, needy].filter((p): p is PlayerRow => !!p).map((p) => ({ studentKey: p.studentKey, coins: done.coins[p.id] ?? 0 }));
+        await deps.rewards.rescue({ requestId: req.id, matchId: m.id, pay });
+        coins = done.coins[me.id] ?? 0;
+      }
+      return { correct: !!done, coins, rightIdx: q.correct_idx, events: r.events };
+    },
+
+    /** C4.18 the gift box after the match: only once it ended, only for a student who answered. */
+    async openBox(token: unknown) {
+      const s = await deps.session(token);
+      const me = await store.playerBySession(s.id);
+      if (!me) throw new MatchError(404, 'Em chưa ở trong trận nào.');
+      let m = await store.get(me.matchId);
+      if (!m) throw new MatchError(404, 'Không tìm thấy trận.');
+      m = await advance(m, now());
+      if (m.status !== 'ended') throw new MatchError(409, 'Hộp quà mở khi trận kết thúc.');
+      if (me.answered < 1) throw new MatchError(409, 'Trả lời ít nhất một câu để nhận hộp quà.');
+      if (!deps.rewards) throw new MatchError(503, 'Chưa bật xu.');
+      return deps.rewards.openBox({ studentKey: me.studentKey, matchId: m.id });
+    },
+
+    /** C4.9 whether the match is at a golden point right now (same schedule on every device). */
+    async goldenNow(matchId: string) {
+      const at = now();
+      const m = await store.get(matchId);
+      if (!m || m.status !== 'running') return false;
+      const battle = await deps.loadBattle(m.battleId);
+      const plan = schedulePlanFor(timeOf(m), m.seedKey, battle?.questions.length ?? 20);
+      const s = scheduleAt(timeOf(m), at, plan);
+      return s.phase === 'question' && !!s.slot?.golden;
+    },
+
+    /**
+     * After a graded answer of a session that is in a match: counters, the scoreboard (throttled),
+     * the clock (stage / time up), and a class rescue after 3 wrong answers in a row.
+     */
+    async onAnswer(sessionId: string, ans: { correct: boolean; stars: number; wrongAt?: number[]; boss?: BossNews['events'] }) {
+      const at = now();
+      const tick = await store.answer(sessionId, ans.correct, ans.stars, throttleMs, at);
+      if (!tick) return null;
+      if (tick.broadcast) {
+        // Scoreboard first (it came back with the answer), then the slower bookkeeping.
+        const rows = tick.players ?? (await store.players(tick.matchId));
+        await deps.broadcaster.send({ m: tick.matchId, s: tick.seq, t: 'scores', at: now(), d: scoresOf(rows, at) });
+        const m = await store.get(tick.matchId);
+        if (!m) return tick;
+        await advance(m, now());
+      }
+      if (ans.boss?.length) {
+        // Class Boss news for the projector (after the scoreboard: a newer message number), who
+        // brought a boss down; nobody is named for running out of HP.
+        const events = [...new Set(ans.boss)].filter((e) => e === 'respawn' || e === 'revive');
+        const name = events.includes('respawn') ? (await store.player(tick.playerId))?.nickname : undefined;
+        if (events.length) {
+          const news: BossNews = { events, ...(name ? { name } : {}) };
+          await deps.broadcaster.send({ m: tick.matchId, s: await store.nextSeq(tick.matchId), t: 'boss', at: now(), d: news });
+        }
+      }
+      if (!ans.correct && (ans.wrongAt?.length ?? 0) >= RESCUE.wrongInRow) {
+        await maybeRescue(tick.matchId, tick.playerId, ans.wrongAt!, at).catch((e: unknown) => console.warn('rescue not opened:', (e as Error).message));
+      }
+      return tick;
+    },
+  };
+}
+
+export type MatchService = ReturnType<typeof createMatchService>;
+export type { PlayPlan };

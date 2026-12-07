@@ -14,13 +14,15 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" }, // no embedding the arena in other sites
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
         ],
       },
     ];
   },
+  // No managed agent blocks in AGENTS.md (03/12/2026): no feedback pass, no upgrade reminders.
   experimental: {
-    agentFeedback: true,
+    agentFeedback: false,
+    agentUpgrade: false,
   },
   cacheComponents: true,
   partialPrefetching: true,
@@ -32,6 +34,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  allowedDevOrigins: ['192.168.1.99'],
 };
 
 export default nextConfig;

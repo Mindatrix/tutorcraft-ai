@@ -11,15 +11,50 @@ import { minPlausibleMs, type AnswerTiming } from './anticheat';
 
 /** The client shows answer feedback this long before the next question appears. */
 export const FEEDBACK_MS = 1400;
+/**
+ * Đấu Boss (owner, 06/12/2026): the student may tap past the feedback. The tap reaches the server
+ * (a `next` entry) and the next question's clock starts then, but never earlier than this after the
+ * last answer, and never later than FEEDBACK_MS (not tapping = exactly as before).
+ */
+export const TAP_MIN_MS = 300;
 /** Network allowance before a late answer counts as a timeout. */
 export const TIMEOUT_GRACE_MS = 2500;
 
+/**
+ * Class matches (WP7): answers carry the schedule point they were given at (`slot`, e.g. "s3-2")
+ * and the server time the question was served (`iss`), so a replay never has to map old times
+ * through pauses. Solo / demo sessions leave both out.
+ */
+interface SlotStamp {
+  slot?: string;
+  iss?: number;
+}
+
 export type SessionLogEntry =
   /** `grade` is computed by the server BEFORE the entry is written — replays never re-grade. */
-  | { t: 'answer'; qid: number; chosen: number; at: number; grade?: Grade; response?: string }
+  | ({ t: 'answer'; qid: number; chosen: number; at: number; grade?: Grade; response?: string } & SlotStamp)
   /** Matching: one pair try, both as ORIGINAL indices (the server maps display ids). */
-  | { t: 'pair'; qid: number; l: number; r: number; at: number }
-  | { t: 'cast'; skill: SkillId; at: number };
+  | ({ t: 'pair'; qid: number; l: number; r: number; at: number } & SlotStamp)
+  | { t: 'cast'; skill: SkillId; at: number }
+  /** C4.9 class match: the student took the golden challenge at this point (harder question). */
+  | { t: 'golden'; slot: string; at: number }
+  /**
+   * Cast flow (Câu Cá Trại Hè, solo / demo, 03/12/2026): the first entry of a session whose client
+   * casts the line before each question. Sessions without it replay exactly as before.
+   */
+  | { t: 'flow'; flow: 'cast'; at: number }
+  /**
+   * Cast flow: the student cast the line, so the server served question `qid` now. Its clock starts
+   * here (never earlier than the usual FEEDBACK_MS after the last answer). Only the first one per
+   * question counts: a repeated cast (lost reply, double tap, reload) keeps the first time.
+   */
+  | { t: 'ready'; qid: number; at: number }
+  /**
+   * Đấu Boss (06/12/2026): the student tapped past the feedback, so question `qid` was shown now.
+   * Its clock starts here, clamped to [last answer + TAP_MIN_MS, last answer + FEEDBACK_MS]. Only
+   * the first one per question counts. Never in cast-flow or class sessions.
+   */
+  | { t: 'next'; qid: number; at: number };
 
 export interface Rebuilt {
   state: BattleState;
@@ -28,6 +63,13 @@ export interface Rebuilt {
   timings: AnswerTiming[];
   /** Server time the current question was served. */
   issuedAt: number;
+  /** The session uses the cast flow (a `flow` entry opens its log). */
+  castFlow?: boolean;
+  /** Cast flow: the current question has been served (cast). Always true outside the cast flow. */
+  served?: boolean;
+  /** Đấu Boss tap: server time of the last answer, and whether the current question was tapped to. */
+  lastAnswerAt?: number | null;
+  tapped?: boolean;
 }
 
 export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLogEntry[]): Rebuilt {
@@ -37,16 +79,42 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
   const timings: AnswerTiming[] = [];
   let issuedAt = startedAt;
   let freezeAt: number | null = null;
+  let castFlow = false;
+  let servedQid: number | null = null;
+  let lastAnswerAt: number | null = null;
+  let tappedQid: number | null = null;
 
   for (const e of log) {
     if (s.phase !== 'playing') break;
     const q = ctx.questions[s.idx];
+    if (e.t === 'flow') {
+      castFlow = true;
+      continue;
+    }
+    if (e.t === 'ready') {
+      // First cast for the current question only; a repeat or a stale one changes nothing.
+      if (castFlow && e.qid === q.id && servedQid !== q.id) {
+        servedQid = q.id;
+        issuedAt = Math.max(issuedAt, e.at);
+        if (freezeAt !== null) freezeAt = Math.max(freezeAt, issuedAt);
+      }
+      continue;
+    }
+    if (e.t === 'next') {
+      // First tap for the current question, after an answer, outside the cast flow; else nothing.
+      if (!castFlow && lastAnswerAt !== null && e.qid === q.id && tappedQid !== q.id) {
+        tappedQid = q.id;
+        issuedAt = Math.min(issuedAt, Math.max(e.at, lastAnswerAt + TAP_MIN_MS));
+      }
+      continue;
+    }
     if (e.t === 'cast') {
       const before = s;
       s = reduce(s, { type: 'CAST', skill: e.skill });
       if (e.skill === 'freeze' && s !== before) freezeAt = Math.max(issuedAt, e.at);
       continue;
     }
+    if (e.t === 'golden') continue; // class matches only (classSession.ts)
     if (e.qid !== q.id) continue; // stale or forged answer for another question
 
     // Time spent frozen doesn't count — but only the part that actually elapsed.
@@ -77,9 +145,20 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
     timings.push({ questionId: q.id, elapsedMs: elapsed - frozenMs, minPlausibleMs: minPlausibleMs(q, typed), timedOut, typedWords: typed });
     s = reduce(s, { type: 'NEXT' });
     issuedAt = e.at + FEEDBACK_MS;
+    lastAnswerAt = e.at;
     freezeAt = null;
   }
-  return { state: s, afterLastAnswer, timings, issuedAt };
+  const current = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
+  return {
+    state: s,
+    afterLastAnswer,
+    timings,
+    issuedAt,
+    castFlow,
+    served: !castFlow || (!!current && servedQid === current.id),
+    lastAnswerAt,
+    tapped: !!current && tappedQid === current.id,
+  };
 }
 
 export type AppendResult = { ok: true; rebuilt: Rebuilt; afterAnswer: BattleState | null } | { ok: false; status: number; reason: string };
@@ -90,8 +169,21 @@ export function appendEntry(ctx: BattleCtx, startedAt: number, log: SessionLogEn
   if (before.state.phase !== 'playing') return { ok: false, status: 409, reason: 'Trận đấu đã kết thúc.' };
   const current = ctx.questions[before.state.idx];
 
+  if (entry.t === 'flow') return { ok: false, status: 400, reason: 'Thao tác không hợp lệ.' };
+  if (entry.t === 'next') {
+    if (before.castFlow) return { ok: false, status: 400, reason: 'Trận này dùng bước quăng câu.' };
+    if (entry.qid !== current.id || before.lastAnswerAt == null) return { ok: false, status: 409, reason: 'Không phải câu kế tiếp.' };
+    return { ok: true, rebuilt: rebuildSession(ctx, startedAt, [...log, entry]), afterAnswer: null };
+  }
+  if (entry.t === 'ready') {
+    if (!before.castFlow) return { ok: false, status: 400, reason: 'Trận này không dùng bước quăng câu.' };
+    if (entry.qid !== current.id || before.served) return { ok: false, status: 409, reason: 'Câu này đã được quăng.' };
+    return { ok: true, rebuilt: rebuildSession(ctx, startedAt, [...log, entry]), afterAnswer: null };
+  }
   if (entry.t === 'answer' || entry.t === 'pair') {
     if (entry.qid !== current.id) return { ok: false, status: 409, reason: 'Câu hỏi này đã được trả lời hoặc không phải câu hiện tại.' };
+    // Cast flow: the question was never sent before the cast, so an answer before it is refused.
+    if (!before.served) return { ok: false, status: 409, reason: 'Hãy quăng câu trước khi trả lời.' };
     if (entry.t === 'pair' && questionType(current) !== 'matching') return { ok: false, status: 400, reason: 'Câu hiện tại không phải dạng nối cặp.' };
     const after = rebuildSession(ctx, startedAt, [...log, entry]);
     if (entry.t === 'pair') {

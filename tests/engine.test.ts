@@ -34,7 +34,7 @@ test('duration scaling follows the blueprint formula', () => {
   assert.equal(E.bossHp(15), 1500);
   assert.equal(E.bossHp(15, 4), 6000);
   assert.deepEqual([E.timeLimitFor('easy'), E.timeLimitFor('medium'), E.timeLimitFor('hard')], [30, 45, 60]);
-  assert.equal(E.computeScaling({ durationMinutes: 10, scenario: 'homework', teamSize: 1 }, 7).bossHp, 700);
+  assert.equal(E.computeScaling({ durationMinutes: 10 }, 7).bossHp, 700);
 });
 
 test('skills, variants, SM-2, codes', () => {
@@ -130,12 +130,20 @@ test('quest gems are added to the score', () => {
 });
 
 test('boss validation fills phase fields', () => {
-  const fb = E.defaultBoss('Past Simple', ['genshin']);
+  const fb = E.defaultBoss('Past Simple', E.normalizeThemes(['genshin']));
   const b = E.sanitizeBoss({ boss_name: 'X', boss_avatar: 'unicorn', phase2_name: 'Y' }, fb);
   assert.equal(b.boss_avatar, fb.boss_avatar);
   assert.equal(b.phase2_name, 'Y');
   assert.equal(b.enrage_dialogue, fb.enrage_dialogue);
   assert.ok(E.GEMINI_RESPONSE_SCHEMA.properties.enrage_dialogue);
+});
+
+test('Boss arena name (06/12/2026): Vietnamese by default; an old saved "Dungeon Quest" reads as it too', () => {
+  const fb = E.defaultBoss('Past Simple', E.normalizeThemes(['rpg_classic']));
+  assert.equal(fb.map_name, 'Hầm Ngục Thử Thách');
+  assert.equal(E.sanitizeBoss({ map_name: 'Dungeon Quest' }, fb).map_name, 'Hầm Ngục Thử Thách');
+  assert.equal(E.sanitizeBoss({ map_name: '  Dungeon Quest ' }, fb).map_name, 'Hầm Ngục Thử Thách');
+  assert.equal(E.sanitizeBoss({ map_name: 'Lâu Đài Thì Quá Khứ' }, fb).map_name, 'Lâu Đài Thì Quá Khứ', 'a name the tutor or the AI wrote stays');
 });
 
 test('animation profiles: validation clamps, keyframes derive timing', () => {

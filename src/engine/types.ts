@@ -1,43 +1,44 @@
 // Core types for the TutorCraft 3D Lego Engine.
 // Dimension 1 = Scenario, Dimension 2 = Theme, Dimension 3 = Duration.
 
-export type ScenarioId = 'homework' | 'in_class' | 'coop_raid' | 'boat_race';
+// Owner, 05/12/2026: "Đột kích tổ đội" (coop_raid) is gone; a battle saved with it opens as in_class
+// (normalizeScenario). The Game Studio picks one of: Đua thuyền, Câu cá, Đấu Boss, Làm bài thường
+// (config/playChoices.ts), stored with the same fields as before (scenario, mode, gameMode).
+export type ScenarioId = 'homework' | 'in_class' | 'boat_race';
 
 /**
  * The 5 official game worlds (see gameModes.ts). Visual skin only — scoring stays on the server.
- * Cancelled: WASTELAND (Wasteland Survival), DUNGEON (Dungeon Labyrinth), MAGIC_TOWER (Magic Tower 1v1).
+ * Plan 2026-10-26 (river camping & survival theme): Cosmic Card Battler → Summer Camp Quests,
+ * Dino Island Run → River Fishing Challenge, AI Agent World → River Survival: Escape & Pursuit.
+ * Cancelled earlier: Wasteland Survival, Dungeon Labyrinth, Magic Tower 1v1.
  */
+// Owner, 06/12/2026: the 4 dropped games (dino_journey, multiverse_portal, river_survival,
+// summer_camp) are deleted. A battle saved with one opens as "Làm bài thường" (REMOVED_GAMES in
+// gameModes.ts, applied by normalizeConfig).
 export const GameMode = {
   KAYAK_RUSH_3D: 'kayak_rush',
-  MULTIVERSE_PORTAL_RPG: 'multiverse_portal',
-  COSMIC_CARD_BATTLER: 'cosmic_card',
-  DINO_ISLAND_RUN_2D: 'dino_island',
-  AI_AGENT_WORLD_3D: 'ai_agent_world',
+  RIVER_FISHING: 'river_fishing',
+  // Leo núi (owner, 07/12/2026): climb a step per right answer; a wrong answer never drops you.
+  MOUNTAIN_CLIMB: 'mountain_climb',
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 
-export type ThemeId =
-  | 'minecraft'
-  | 'chess'
-  | 'genshin'
-  | 'moba_lol'
-  | 'nintendo_ps5'
-  | 'tower_defense'
-  | 'card_tcg'
-  | 'arcade_racing'
-  | 'sports_blitz'
-  | 'trivia_arena'
-  | 'rpg_classic';
+/**
+ * One theme left (owner, 05/12/2026: "Bối cảnh game" removed from the Studio). Battles saved with
+ * another theme id (minecraft, genshin, …) still open: normalizeThemes turns any of them into this one.
+ */
+export type ThemeId = 'rpg_classic';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
 /** 5 teaching levels the tutor picks: 1 = Dễ … 5 = Rất khó. Default 3 (Trung bình). */
-export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
+export type DifficultyLevel = 0 | 1 | 2 | 3 | 4 | 5;
 
 /** Standard = clean academic quiz, Gamified = full RPG battle. */
 export type ExamMode = 'standard' | 'gamified';
 
-export type ExamType = 'individual' | 'group';
+/** 'group' went with coop_raid (05/12/2026); a saved 'group' reads as 'individual'. */
+export type ExamType = 'individual';
 
 export type SkillTag = 'grammar' | 'vocabulary' | 'reading' | 'listening' | 'pronunciation' | 'other';
 
@@ -76,6 +77,12 @@ export interface Question {
   topic: string;
   skill_tag: SkillTag;
   hint?: string;
+  /**
+   * Vietnamese meaning of the question's English sentence / target word, for the tier-1 hint
+   * (C4.11). Never quotes the right answer. Server only (not in PublicQuestion). Optional: old
+   * questions without it fall back to `hint`.
+   */
+  meaning_vi?: string;
   explanation?: string;
   /** True when injected from the spaced-repetition review pool. */
   is_review?: boolean;
@@ -138,16 +145,16 @@ export interface Grade {
 
 export interface BattleConfig {
   scenario: ScenarioId;
-  /** One or more themes; several = blended theme. */
+  /** Always ['rpg_classic'] now (05/12/2026); kept in the saved format. */
   themes: ThemeId[];
   durationMinutes: number;
   mode: ExamMode;
   examType: ExamType;
   studentCount: number;
-  /** Players sharing one boss in a Co-op Raid. */
+  /** Kept in the saved format; no longer changes anything since coop_raid was removed (05/12/2026). */
   teamSize: number;
   cefrLevel?: string;
-  /** Overall difficulty level 1–5 (see levels.ts). Missing = 3. */
+  /** Overall difficulty level 0–5 (0 = Beginner) (see levels.ts). Missing = 3. */
   level?: DifficultyLevel;
   /** Question formats the tutor asked the AI for. Missing = ['mcq']. */
   questionTypes?: QuestionType[];
@@ -157,6 +164,8 @@ export interface BattleConfig {
   typeCounts?: Partial<Record<QuestionType, number>>;
   /** 3D game world. Missing = classic 2D canvas (battles saved before worlds existed). */
   gameMode?: GameMode;
+  /** Story scenario of that world (game_scenarios.id, e.g. "dino-01"): stages, characters, subtitles. */
+  scenarioKey?: string;
 }
 
 export interface BattleScaling {

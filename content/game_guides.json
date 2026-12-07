@@ -1,0 +1,139 @@
+{
+ "version": 1,
+ "note": "Khung \"Cách chơi\" trong game (WP10 U4, 02/11/2026). Mỗi game: goal (1 câu), controls / skills / tips (tối đa 6 dòng mỗi mục, tiếng Việt). Claude chat chỉnh nội dung; code đọc qua src/config/gameGuides.ts.",
+ "games": {
+  "kayak_rush": {
+   "goal": "Chèo kayak về đích. Mỗi câu trả lời đúng là một chặng chèo lên. Chơi một mình thì đua với thuyền Bot; chơi cả lớp thì đua cùng đội, thuyền mỗi đội đi theo số chặng đúng trung bình mỗi người.",
+   "controls": [
+    "Chạm vào khúc sông (hoặc nhấn Space / Enter) để chèo: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này. Chơi cả lớp thì câu hỏi tự đến theo đồng hồ của lớp.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục.",
+    "Nút trợ giúp nằm dưới đáp án. Esc hoặc nút Thoát để rời cuộc đua."
+   ],
+   "skills": [
+    "Nghe câu: máy đọc to câu hỏi bằng giọng tiếng Anh, chỗ trống đọc là \"blank\"; chạm lần nữa để dừng. Nút \"Giọng\" đổi giữa Anh-Mỹ (US) và Anh-Anh (UK), máy nhớ lựa chọn. Không có giọng tiếng Anh thì nút không hiện.",
+    "Gạch đáp án: bật lên rồi chạm (hoặc nhấn phím 1–4) vào đáp án để gạch hoặc bỏ gạch; lúc này chạm không nộp bài. Tắt nút để chọn đáp án. Sang câu mới thì các gạch được xoá.",
+    "Ôn lại sau: đánh dấu câu đang làm, hoặc ngay ở màn đúng/sai (chạm lần nữa để bỏ). Cuối trận xem lại các câu đã đánh dấu kèm đáp án đúng và giải thích; danh sách chỉ giữ trong ván này."
+   ],
+   "tips": [
+    "Bằng số chặng thì ai trả lời nhanh hơn (tính tổng thời gian trả lời) sẽ thắng. Bot chỉ chèo trong lúc bạn đang trả lời câu hỏi.",
+    "Trả lời sai hoặc hết giờ thì thuyền chao đảo nhưng không bị lùi.",
+    "Góc trên bên phải: chặng của bạn và của Bot, hoặc số chặng trung bình mỗi người của hai đội. Thuyền đội không bao giờ lùi.",
+    "Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi."
+   ]
+  },
+  "multiverse_portal": {
+   "goal": "Cùng nữ chiến binh Scarlet đánh bại Boss. Mỗi câu trả lời đúng là một nhát chém; Boss yếu đi thì vết nứt không gian mở sang thế giới mới.",
+   "controls": [
+    "Trả lời câu hỏi ở khung bên dưới cảnh.",
+    "Kỹ năng: bấm các nút dưới câu hỏi, hoặc phím 1, 2, 3 trên máy tính.",
+    "Thanh công cụ trên cùng: âm thanh, cài đặt, cách chơi, rời trận."
+   ],
+   "skills": [
+    "Khiên: chặn hình phạt của một lần trả lời sai.",
+    "Đóng băng: dừng đồng hồ 30 giây để suy nghĩ.",
+    "Mắt thần: bỏ bớt 2 đáp án sai."
+   ],
+   "tips": [
+    "Trả lời đúng liên tiếp để ra đòn mạnh hơn.",
+    "Boss sang hình dạng thứ hai khi còn một nửa máu: đọc câu hỏi chậm lại.",
+    "Sai không bị trừ xu."
+   ]
+  },
+  "summer_camp": {
+   "goal": "Hoàn thành nhiệm vụ trại hè bên sông: dựng lều, nhóm lửa, nướng xiên, lọc nước. Mỗi câu đúng mở khóa một công cụ dã ngoại.",
+   "controls": [
+    "Trả lời câu hỏi ở khung bên dưới cảnh.",
+    "Kỹ năng: bấm các nút dưới câu hỏi, hoặc phím 1, 2, 3 trên máy tính.",
+    "Thanh công cụ trên cùng: âm thanh, cài đặt, cách chơi, rời trận."
+   ],
+   "skills": [
+    "Khiên: chặn hình phạt của một lần trả lời sai.",
+    "Đóng băng: dừng đồng hồ 30 giây để suy nghĩ.",
+    "Mắt thần: bỏ bớt 2 đáp án sai."
+   ],
+   "tips": [
+    "Thanh \"Nhiệm vụ trại\" giảm dần khi em trả lời đúng; về 0 là xong trại.",
+    "Giữ thanh \"Năng lượng\" bằng cách trả lời cẩn thận.",
+    "Sai không bị trừ xu."
+   ]
+  },
+  "river_fishing": {
+   "goal": "Đứng trên bến gỗ câu cá. Mỗi câu trả lời đúng kéo được một con cá vào giỏ; trả lời càng nhanh cá càng to. Làm Cá khủng dưới đáy hồ hết sức để câu được nó.",
+   "controls": [
+    "Chạm vào hồ (hoặc nhấn Space / Enter) để quăng câu: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục; câu đúng hiện thẻ cá vừa câu được.",
+    "Nút trợ giúp nằm dưới đáp án. Esc hoặc nút Thoát để rời trận."
+   ],
+   "skills": [
+    "Nghe câu: máy đọc to câu hỏi bằng giọng tiếng Anh, chỗ trống đọc là \"blank\"; chạm lần nữa để dừng. Nút \"Giọng\" đổi giữa Anh-Mỹ (US) và Anh-Anh (UK), máy nhớ lựa chọn. Không có giọng tiếng Anh thì nút không hiện.",
+    "Gạch đáp án: bật lên rồi chạm (hoặc nhấn phím 1–4) vào đáp án để gạch hoặc bỏ gạch; lúc này chạm không nộp bài. Tắt nút để chọn đáp án. Sang câu mới thì các gạch được xoá.",
+    "Ôn lại sau: đánh dấu câu đang làm, hoặc ngay ở màn đúng/sai (chạm lần nữa để bỏ). Cuối trận xem lại các câu đã đánh dấu kèm đáp án đúng và giải thích; danh sách chỉ giữ trong ván này."
+   ],
+   "tips": [
+    "Trả lời trong ⅓ thời gian đầu được cá to, ⅓ giữa được cá vừa, chậm hơn được cá nhỏ.",
+    "Thẻ cá (tên, hạng, cân nặng) chỉ để vui, không tính điểm; hạng theo cỡ cá: nhỏ Thường, vừa Hiếm, to Quý. Góc trên bên phải đếm số cá đã câu theo từng hạng.",
+    "\"Độ bền dây\" giảm khi trả lời sai hoặc hết giờ: đọc kỹ, gạch bớt các đáp án chắc chắn sai rồi mới chọn.",
+    "Cá khủng hết sức là lên bờ; chụp ảnh xong thì thả nó về hồ.",
+    "Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi."
+   ]
+  },
+  "river_survival": {
+   "goal": "Thoát khỏi trại, giải mật mã, lẩn trốn trong bụi cây; cướp công cụ của đội Săn Tìm để đuổi ngược và giải cứu đồng đội.",
+   "controls": [
+    "Trả lời câu hỏi ở khung bên dưới cảnh.",
+    "Kỹ năng: bấm các nút dưới câu hỏi, hoặc phím 1, 2, 3 trên máy tính.",
+    "Thanh công cụ trên cùng: âm thanh, cài đặt, cách chơi, rời trận."
+   ],
+   "skills": [
+    "Khiên: chặn hình phạt của một lần trả lời sai.",
+    "Đóng băng: dừng đồng hồ 30 giây để suy nghĩ.",
+    "Mắt thần: bỏ bớt 2 đáp án sai."
+   ],
+   "tips": [
+    "Giữ \"Sức bền\": trả lời đúng để đội Săn Tìm yếu đi.",
+    "Đóng băng thời gian khi gặp câu dài.",
+    "Sai không bị trừ xu."
+   ]
+  },
+  "dino_journey": {
+   "goal": "Khủng long con theo bố đi săn, tìm nước, vượt đêm bão; cuối hành trình đứng lên bảo vệ người cha già. Mỗi câu đúng giúp cả bầy vượt thử thách.",
+   "controls": [
+    "Trả lời câu hỏi ở khung bên dưới cảnh.",
+    "Kỹ năng: bấm các nút dưới câu hỏi, hoặc phím 1, 2, 3 trên máy tính.",
+    "Thanh công cụ trên cùng: âm thanh, cài đặt, cách chơi, rời trận."
+   ],
+   "skills": [
+    "Khiên: chặn hình phạt của một lần trả lời sai.",
+    "Đóng băng: dừng đồng hồ 30 giây để suy nghĩ.",
+    "Mắt thần: bỏ bớt 2 đáp án sai."
+   ],
+   "tips": [
+    "\"Sức khỏe của bầy\" giảm khi trả lời sai.",
+    "Cả lớp là một bầy: mỗi em trả lời đúng đều giúp bầy.",
+    "Sai không bị trừ xu."
+   ]
+  },
+  "mountain_climb": {
+   "goal": "Leo lên đỉnh núi. Mỗi câu trả lời đúng leo một bậc; từ câu đúng liên tiếp thứ ba, mỗi câu đúng leo hai bậc. Trả lời đúng hết là vừa tới cờ đỉnh. Em leo một mình và thử phá kỷ lục của chính mình.",
+   "controls": [
+    "Chạm vào sườn núi (hoặc nhấn Space / Enter) để leo: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục.",
+    "Nút trợ giúp nằm dưới đáp án. Esc hoặc nút Thoát để dừng leo."
+   ],
+   "skills": [
+    "Nghe câu: máy đọc to câu hỏi bằng giọng tiếng Anh, chỗ trống đọc là \"blank\"; chạm lần nữa để dừng. Nút \"Giọng\" đổi giữa Anh-Mỹ (US) và Anh-Anh (UK), máy nhớ lựa chọn. Không có giọng tiếng Anh thì nút không hiện.",
+    "Gạch đáp án: bật lên rồi chạm (hoặc nhấn phím 1–4) vào đáp án để gạch hoặc bỏ gạch; lúc này chạm không nộp bài. Tắt nút để chọn đáp án. Sang câu mới thì các gạch được xoá.",
+    "Ôn lại sau: đánh dấu câu đang làm, hoặc ngay ở màn đúng/sai (chạm lần nữa để bỏ). Cuối trận xem lại các câu đã đánh dấu kèm đáp án đúng và giải thích; danh sách chỉ giữ trong ván này."
+   ],
+   "tips": [
+    "Sai hoặc hết giờ thì em chỉ đứng yên nghỉ, không bị rơi xuống. Chuỗi câu đúng liên tiếp về 0.",
+    "Đúng liền nhiều câu để leo hai bậc một lần, đó là cách nhanh nhất lên đỉnh.",
+    "Dọc đường có trạm nghỉ để em biết mình đã leo được bao xa.",
+    "Kỷ lục được lưu trên máy này, không cần tài khoản. Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi."
+   ]
+  }
+ }
+}

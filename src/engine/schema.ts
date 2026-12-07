@@ -2,10 +2,10 @@ import type { BattleConfig, BattlePayload, BossProfile, Difficulty, Question, Qu
 import { BOSS_AVATAR_IDS, MAP_SETTING_IDS, sanitizeBoss } from './boss';
 import { clampDuration } from './scaling';
 import { normalizeLevel } from './levels';
-import { isScenarioId } from './scenarios';
+import { normalizeScenario } from './scenarios';
 import { normalizeThemes } from './themes';
 import { clampQuestionCount } from './questionCount';
-import { normalizeGameMode } from './gameModes';
+import { isRemovedGame, normalizeGameMode } from './gameModes';
 import { QUESTION_TYPE_IDS, isQuestionType, normalizeQuestionTypes, questionType, sanitizeTypedFields } from './questionTypes';
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
@@ -39,6 +39,7 @@ export function sanitizeQuestion(raw: unknown, id: number): Question | null {
     skill_tag,
     topic: str(r.topic, 80) ?? 'general',
     hint: str(r.hint, 300) ?? undefined,
+    meaning_vi: str(r.meaning_vi, 300) ?? undefined,
     explanation: str(r.explanation, 400) ?? undefined,
   };
 }
@@ -61,6 +62,7 @@ function sanitizeTypedQuestion(r: Record<string, unknown>, id: number): Question
     skill_tag,
     topic: str(r.topic, 80) ?? 'general',
     hint: str(r.hint, 300) ?? undefined,
+    meaning_vi: str(r.meaning_vi, 300) ?? undefined,
     explanation: str(r.explanation, 600) ?? undefined,
     ...(r.is_review === true ? { is_review: true } : {}),
     ...fields,
@@ -118,22 +120,31 @@ function normalizeTypeCounts(v: unknown): Partial<Record<QuestionType, number>> 
 
 export function normalizeConfig(raw: Record<string, unknown>): BattleConfig {
   const studentCount = Math.min(200, Math.max(1, Math.round(Number(raw.studentCount) || 1)));
-  const scenario = isScenarioId(raw.scenario) ? raw.scenario : 'homework';
+  const scenario = normalizeScenario(raw.scenario);
+  // A game deleted on 06/12/2026 (owner): the battle opens as "Làm bài thường", without its world
+  // and its story. (Boat Race always plays Đua thuyền.)
+  const removed = scenario !== 'boat_race' && isRemovedGame(raw.gameMode);
   return {
     scenario,
     themes: normalizeThemes(raw.themes ?? raw.theme),
     durationMinutes: clampDuration(Number(raw.durationMinutes ?? 10)),
-    mode: raw.mode === 'standard' ? 'standard' : 'gamified',
-    examType: raw.examType === 'group' || scenario === 'coop_raid' ? 'group' : 'individual',
+    mode: removed || raw.mode === 'standard' ? 'standard' : 'gamified',
+    examType: 'individual',
     studentCount,
-    teamSize: Math.min(10, Math.max(1, Math.round(Number(raw.teamSize) || (scenario === 'coop_raid' ? 4 : 1)))),
+    teamSize: Math.min(10, Math.max(1, Math.round(Number(raw.teamSize) || 1))),
     cefrLevel: str(raw.cefrLevel, 4) ?? undefined,
     level: normalizeLevel(raw.level),
     questionTypes: normalizeQuestionTypes(raw.questionTypes),
     questionCount: normalizeQuestionCount(raw.questionCount),
     typeCounts: normalizeTypeCounts(raw.typeCounts),
-    gameMode: normalizeGameMode(raw.gameMode, scenario),
+    gameMode: removed ? undefined : normalizeGameMode(raw.gameMode, scenario),
+    scenarioKey: removed ? undefined : normalizeScenarioKey(raw.scenarioKey),
   };
+}
+
+/** game_scenarios.id: lower-case slug such as "dino-01" / "kayak-03". */
+export function normalizeScenarioKey(raw: unknown): string | undefined {
+  return typeof raw === 'string' && /^[a-z][a-z0-9_-]{1,39}$/.test(raw.trim()) ? raw.trim() : undefined;
 }
 
 /** JSON schema sent to Gemini's structured output (OpenAPI subset). */
@@ -176,6 +187,7 @@ export const GEMINI_RESPONSE_SCHEMA = {
           topic: { type: 'STRING' },
           skill_tag: { type: 'STRING', enum: SKILL_TAGS },
           hint: { type: 'STRING' },
+          meaning_vi: { type: 'STRING' },
           explanation: { type: 'STRING' },
           // essay / reading
           passage: { type: 'STRING' },
@@ -215,7 +227,7 @@ export const GEMINI_RESPONSE_SCHEMA = {
         // considers unimportant (measured: mcq without correct_idx, cloze without gaps).
         // So the answer-key fields are required everywhere; unused formats send [] / -1.
         required: [
-          'type', 'question', 'difficulty', 'topic', 'skill_tag', 'hint', 'explanation',
+          'type', 'question', 'difficulty', 'topic', 'skill_tag', 'hint', 'meaning_vi', 'explanation',
           'options', 'correct_idx', 'gaps', 'text', 'word_bank',
           'hub', 'pairs', 'deep_insight',
           'source', 'cue', 'answers', 'key_phrases', 'tokens',

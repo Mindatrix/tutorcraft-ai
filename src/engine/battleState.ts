@@ -6,6 +6,8 @@ import { MAX_MP, SKILLS, FREEZE_SECONDS, canCast, mpGain, optionsToRemove } from
 import { miracleBuffFor } from './dda';
 import { pick, themeForQuestion } from './themes';
 import { advanceQuests, pickQuests, type QuestState } from './quests';
+import { climbProgress, type ClimbProgress } from './climb';
+import { isClimbGame } from './gameModes';
 
 // Pure battle state machine shared by every theme and scenario.
 // The UI only renders state and dispatches actions.
@@ -18,11 +20,32 @@ export interface BattleCtx {
   boss?: BossProfile;
   /** Per-session seed: shuffles matching cards / reorder chips differently for every student. */
   seed?: number;
+  /**
+   * Class matches (owner, 03/11): running out of HP never ends the session; the student plays on
+   * until the match clock ends it.
+   */
+  keepPlaying?: boolean;
+  /**
+   * Đấu Boss in a class match (owner, 06/12/2026): out of HP = full HP again and the combo back to
+   * 0 (never out of the match); the boss out of HP = a new boss at full HP. Score is untouched.
+   */
+  respawn?: boolean;
+  /**
+   * Câu cá in a class match (owner, 07/12/2026): the line out of strength = a new line (full, combo
+   * back to 0), never out of the match. Cá khủng is the team's (classFishing.ts), not the student's.
+   */
+  retie?: boolean;
 }
+
+/** Class Boss: the student's and the boss's "out of HP" messages (owner, 06/12/2026). */
+export const REVIVE_TEXT = '💚 Em hết máu, hồi lại rồi, combo về 0';
+export const NEW_BOSS_TEXT = '👹 Boss mới xuất hiện!';
+/** Câu cá in a class match: the student's own line snapped and was replaced. */
+export const RETIE_TEXT = '🪢 Dây đứt, đã thay dây mới, combo về 0';
 
 /** Story moments layered on top of an event: boss transformation, enrage, quest completion. */
 export interface StoryBeat {
-  kind: 'phase' | 'enrage' | 'quest';
+  kind: 'phase' | 'enrage' | 'quest' | 'revive' | 'respawn' | 'retie';
   text: string;
 }
 
@@ -72,6 +95,11 @@ export interface BattleState {
   quests: QuestState[];
   /** Matching question in progress, else null. */
   match: MatchProgress | null;
+  /** Class Boss (`respawn`): bosses brought down and times the student ran out of HP. */
+  bossesDown?: number;
+  /** Leo núi: the climb so far, from the answers (climb.ts), worked out here with the score. */
+  climb?: ClimbProgress;
+  revives?: number;
   /** Increments on every event so the UI can fire one SFX / animation per event. */
   event: { kind: BattleEvent; n: number; amount?: number; beats?: StoryBeat[] } | null;
 }
@@ -171,7 +199,8 @@ function answer(s: BattleState, chosen: number, ctx: BattleCtx, grade?: Grade, r
   if (r === s || ctx.config.mode !== 'gamified') return r;
   const q = ctx.questions[s.idx];
   const last = r.answers[r.answers.length - 1];
-  return applyStory(s, r, q, !!last && isAnswerCorrect(q, last), last?.timeMs ?? 0, ctx);
+  const told = applyStory(s, r, q, !!last && isAnswerCorrect(q, last), last?.timeMs ?? 0, ctx);
+  return isClimbGame(ctx.config.gameMode) ? { ...told, climb: climbProgress(ctx.questions, told.answers) } : told;
 }
 
 function currentMatch(s: BattleState, q: Question): MatchProgress {
@@ -316,10 +345,33 @@ function pair(s: BattleState, left: number, right: number, ctx: BattleCtx): Batt
   return next.match!.matched.length === n ? answer(next, 0, ctx) : next;
 }
 
+/**
+ * Class Boss (owner, 06/12/2026), after an answer or a pair: the boss out of HP comes back as a new
+ * boss (full HP, first form, calm); the student out of HP is healed in full and loses the combo.
+ * Nothing else changes (answers, damage dealt, stars and coins come from the answers).
+ */
+function classRules(prev: BattleState, s: BattleState, ctx: BattleCtx): BattleState {
+  if (!(ctx.respawn || ctx.retie) || s === prev || s.phase !== 'playing') return s;
+  const beats: StoryBeat[] = [];
+  let out = s;
+  if (ctx.respawn && s.bossHp <= 0) {
+    out = { ...out, bossHp: ctx.scaling.bossHp, bossPhase: 1, enraged: false, bossesDown: (s.bossesDown ?? 0) + 1 };
+    beats.push({ kind: 'respawn', text: NEW_BOSS_TEXT });
+  }
+  if (s.hp <= 0) {
+    out = { ...out, hp: ctx.scaling.playerHp, combo: 0, revives: (s.revives ?? 0) + 1 };
+    beats.push(ctx.respawn ? { kind: 'revive', text: REVIVE_TEXT } : { kind: 'retie', text: RETIE_TEXT });
+  }
+  if (!beats.length) return out;
+  const ev: NonNullable<BattleState['event']> = out.event ?? { kind: 'skill', n: 1 };
+  return { ...out, event: { ...ev, beats: [...(ev.beats ?? []), ...beats] } };
+}
+
 function next(s: BattleState, ctx: BattleCtx): BattleState {
   if (s.phase !== 'playing' || s.selected === null) return s;
   const gamified = ctx.config.mode === 'gamified';
-  if (gamified && s.hp <= 0 && ctx.config.scenario !== 'boat_race') { // a race is decided by distance, not HP
+  // A race is decided by distance, not HP; Leo núi never drops the climber (a wrong answer = stand still).
+  if (gamified && s.hp <= 0 && !ctx.keepPlaying && ctx.config.scenario !== 'boat_race' && !isClimbGame(ctx.config.gameMode)) {
     return { ...s, phase: 'result', outcome: 'defeat', event: emit(s, 'defeat') };
   }
   if (s.idx + 1 >= ctx.questions.length) {
@@ -390,9 +442,9 @@ export function battleReducer(ctx: BattleCtx) {
         if (s.timeLeft <= 1) return answer({ ...s, timeLeft: 0 }, -1, ctx);
         return { ...s, timeLeft: s.timeLeft - 1 };
       case 'ANSWER':
-        return answer(s, a.idx, ctx, a.grade, a.response);
+        return classRules(s, answer(s, a.idx, ctx, a.grade, a.response), ctx);
       case 'PAIR':
-        return pair(s, a.left, a.right, ctx);
+        return classRules(s, pair(s, a.left, a.right, ctx), ctx);
       case 'NEXT':
         return next(s, ctx);
       case 'CAST':

@@ -6,10 +6,14 @@ import {
   buildVariant,
   computeScaling,
   raceOutcome,
+  climbOutcome,
+  isClimbGame,
+  type ClimbOutcome,
   raceSeed,
   publicQuestion,
   questGems,
   rebuildSession,
+  resolveGameMode,
   revealFor,
   scoreBattle,
   teamForIndex,
@@ -35,6 +39,20 @@ import {
   type PublicQuestion,
   type SessionLogEntry,
   type SkillId,
+  answerStars,
+  isAnswerCorrect,
+  questionTimeLimit,
+  appendClassEntry,
+  classQuestionTotal,
+  personalLevel,
+  rebuildClassSession,
+  schedulePlanFor,
+  type ClassAppend,
+  type ClassSchedule,
+  type ClassSlotView,
+  type MatchTime,
+  type Rebuilt,
+  KICKED_MESSAGE,
 } from '../engine';
 import { SKILL_IDS } from '../engine/skills';
 import { open, seal } from './crypto';
@@ -65,7 +83,25 @@ export interface SessionView {
   state: BattleState;
   question: PublicQuestion | null;
   team?: SessionRecord['team'];
+  /**
+   * WP7 class match: the schedule point of the current question. `question` is null until the
+   * point opens; the client shows the countdown from `opensAt`. null for solo / demo sessions.
+   */
+  slot?: ClassSlotView | null;
+  /**
+   * Cast flow (Câu Cá Trại Hè, solo / demo): present only for such a session. `question` stays
+   * null until the student casts (`awaitingCast`); then `elapsedMs` says how long ago the server
+   * served it, so a reloaded page shows the time actually left.
+   */
+  cast?: { awaitingCast: boolean; elapsedMs: number };
 }
+
+/**
+ * Games whose solo / demo sessions may use the cast flow (the question is served on cast): Câu Cá
+ * Trại Hè (03/12/2026), Đua thuyền Kayak ("Chạm để chèo", owner 04/12/2026) and Leo núi ("Chạm để
+ * leo", owner 07/12/2026).
+ */
+const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush', 'mountain_climb']);
 
 export interface FinalizeResult {
   flagged: boolean;
@@ -77,6 +113,8 @@ export interface FinalizeResult {
   pending?: boolean;
   /** Boat Race only: server-decided result against the bot. */
   race?: RaceOutcome | null;
+  /** Leo núi only: steps climbed and the top, from the server's own log (climb.ts). */
+  climb?: ClimbOutcome | null;
 }
 
 /** 'skipped' = intentionally not stored (demo battle / no database). */
@@ -88,12 +126,83 @@ export interface SessionDeps {
   persistResult: (input: { battle: LoadedBattle; rec: SessionRecord; ctx: BattleCtx; state: BattleState; score: BattleScore; hpRemaining: number; timings: AnswerTiming[] }) => Promise<PersistOutcome>;
   /** Essay / reading grader (AI rubric). Defaults to the rule-based grader. */
   gradeOpen?: (q: Question, text: string) => Promise<Grade>;
+  /**
+   * WP7: the clock and seed of a class match. With it, a session inside a match follows the
+   * question schedule (classSession.ts); without it (or null) the session runs in order.
+   */
+  classSchedule?: (matchId: string, sessionId: string) => Promise<ClassClock | null>;
   now?: () => number;
+}
+
+/** The clock and seed of a class match, and the student's recent accuracy (match_players.skill). */
+export interface ClassClock {
+  time: MatchTime;
+  seedKey: string;
+  skill?: number | null;
+  /** The tutor asked this student to leave the match (owner, 06/12/2026): no more answers. */
+  kicked?: boolean;
+}
+
+/** A class schedule, and whether the student was asked to leave. */
+type SessionSchedule = ClassSchedule & { kicked?: boolean };
+
+/** Asked to leave: the session is not played any more (its result is still stored at the end). */
+function refuseKicked(sched: SessionSchedule | null) {
+  if (sched?.kicked) throw new SessionError(403, KICKED_MESSAGE);
+}
+
+/** A replay of a session: in order (solo / demo) or by the class schedule. */
+interface Replay {
+  rebuilt: Rebuilt;
+  /** The questions as served (class: picked per point, reviews in their new form). */
+  ctx: BattleCtx;
+  slot: ClassSlotView | null;
 }
 
 /** Salted hash shared with the browser (Web Crypto SHA-256, first 16 hex chars). */
 export function phraseHash(salt: string, text: string): string {
   return createHash('sha256').update(hashInput(salt, text)).digest('hex').slice(0, 16);
+}
+
+/** Session id and battle id inside a token, without touching the database (rate-limit keys). */
+export function peekSession(token: unknown): { sid: string; bid: string } | null {
+  const p = open<TokenPayload>(token);
+  return p && typeof p.sid === 'string' && typeof p.bid === 'string' ? { sid: p.sid, bid: p.bid } : null;
+}
+
+/** Durable rate-limit check started by the route; awaited before anything is written. */
+export type ActGuard = Promise<{ ok: boolean; retryAfterSec: number }>;
+
+/**
+ * The coin step's read, started by the route before the answer is written (06/12/2026) so it runs
+ * in parallel with the write: whether this right answer carries the golden ×2 marker. Only asked
+ * for a right answer. undefined = unknown (the coin step reads it itself).
+ */
+export type AnswerPrefetch = (a: { battleId: string; sessionId: string; studentKey: string; qid: number }) => Promise<boolean | undefined>;
+
+/**
+ * What the class match counts (right or wrong, 1-3 stars by speed, 0 when wrong) and, for C4 coins
+ * and class rescue, this answer's server timing, the right streak and the server times of the
+ * trailing wrong answers (newest last, at most 3). Both null for a skill cast.
+ */
+function scoredFor(afterAnswer: BattleState | null, served: BattleCtx, entry: SessionLogEntry, ctx: BattleCtx, at: number, log: SessionLogEntry[]) {
+  let scored: { correct: boolean; stars: number } | null = null;
+  let streak: { qid: number; timeMs: number; rightInRow: number; wrongAt: number[] } | null = null;
+  const last = afterAnswer?.answers[afterAnswer.answers.length - 1];
+  const lastQ = last ? served.questions.find((x) => x.id === last.questionId) : undefined;
+  if (last && lastQ && entry.t !== 'cast' && afterAnswer) {
+    const correct = isAnswerCorrect(lastQ, last);
+    scored = { correct, stars: answerStars({ correct, score: last.score, timeMs: last.timeMs, limitMs: questionTimeLimit(lastQ, ctx.config.level) * 1000 }) };
+    const answeredAt = (qid: number) => [...log].reverse().find((x) => (x.t === 'answer' || x.t === 'pair') && x.qid === qid)?.at ?? at;
+    const wrongAt: number[] = [];
+    for (const a of [...afterAnswer.answers].reverse()) {
+      const q = served.questions.find((x) => x.id === a.questionId);
+      if (!q || isAnswerCorrect(q, a) || wrongAt.length >= 3) break;
+      wrongAt.unshift(answeredAt(a.questionId));
+    }
+    streak = { qid: lastQ.id, timeMs: last.timeMs, rightInRow: correct ? afterAnswer.combo : 0, wrongAt };
+  }
+  return { scored, streak };
 }
 
 /** Raw answer payload from the client, before validation. */
@@ -137,15 +246,43 @@ export function createSessionService(deps: SessionDeps) {
     return pq;
   };
 
-  const view = (rec: SessionRecord, ctx: BattleCtx, state: BattleState): SessionView => ({
-    battleId: rec.battleId,
-    status: rec.status,
-    totalQuestions: ctx.questions.length,
-    bossMaxHp: ctx.scaling.bossHp,
-    state,
-    question: decorate(rec, ctx, state),
-    team: rec.team ?? null,
-  });
+  const view = (rec: SessionRecord, ctx: BattleCtx, state: BattleState, slot: ClassSlotView | null = null, sched: ClassSchedule | null = null, rb?: Rebuilt): SessionView => {
+    // Cast flow (solo only): the question is sent once the student has cast, never before.
+    const cast = !sched && rb?.castFlow ? { awaitingCast: state.phase === 'playing' && !rb.served, elapsedMs: rb.served ? Math.max(0, now() - rb.issuedAt) : 0 } : null;
+    return {
+      battleId: rec.battleId,
+      status: rec.status,
+      totalQuestions: sched ? classQuestionTotal(sched) : ctx.questions.length,
+      bossMaxHp: ctx.scaling.bossHp,
+      state,
+      // A class question stays hidden until its point opens (every device at the same second).
+      question: (slot && !slot.open) || cast?.awaitingCast ? null : decorate(rec, ctx, state),
+      team: rec.team ?? null,
+      ...(sched ? { slot } : {}),
+      ...(cast ? { cast } : {}),
+    };
+  };
+
+  /** The schedule of a session inside a class match (null: solo, demo, or no match clock). */
+  async function scheduleFor(rec: SessionRecord, battle: LoadedBattle, clock?: ClassClock | null): Promise<SessionSchedule | null> {
+    if (!rec.matchId) return null;
+    const m = clock !== undefined ? clock : deps.classSchedule ? await deps.classSchedule(rec.matchId, rec.id) : null;
+    if (!m) return null;
+    // Each student's own level (owner, 03/11): the class level moved by their recent accuracy.
+    return {
+      time: m.time,
+      plan: schedulePlanFor(m.time, m.seedKey, battle.questions.length),
+      studentId: rec.id,
+      level: personalLevel(Number(battle.config.level ?? 3), m.skill),
+      ...(m.kicked ? { kicked: true } : {}),
+    };
+  }
+
+  function replay(rec: SessionRecord, ctx: BattleCtx, sched: ClassSchedule | null, at: number, log = rec.log): Replay {
+    if (!sched) return { rebuilt: rebuildSession(ctx, rec.startedAt, log), ctx, slot: null };
+    const r = rebuildClassSession(ctx, sched, rec.startedAt, log, at);
+    return { rebuilt: r, ctx: r.ctx, slot: r.slot };
+  }
 
   /** Grade a non-mcq answer on the server. The client's own scoring is never read. */
   async function gradeAnswer(ctx: BattleCtx, q: Question, response: unknown): Promise<{ grade?: Grade; text?: string }> {
@@ -176,20 +313,109 @@ export function createSessionService(deps: SessionDeps) {
     }
   }
 
-  async function resolve(token: unknown) {
+  /**
+   * Session + battle for a token. The session row and the battle load in parallel. `cached`: the
+   * store's own copy of the row from this process's last read or write may stand in for the read
+   * (06/12/2026, one Supabase round trip less per answer). Such a copy can only be behind, never
+   * ahead: the write it leads to is refused when the row moved on (version, match, team), and every
+   * caller then reads the row again (`fromCache` = redo with a fresh read on any refusal).
+   */
+  async function resolve(token: unknown, opts: { cached?: boolean } = {}) {
     const p = open<TokenPayload>(token);
     if (!p || typeof p.sid !== 'string' || typeof p.bid !== 'string') throw new SessionError(401, 'Phiên đấu không hợp lệ.');
     if (p.exp < now()) throw new SessionError(401, 'Phiên đấu đã hết hạn — hãy vào lại trận.');
     const store = deps.storeFor(p.bid);
-    const rec = await store.get(p.sid);
+    const hit = opts.cached ? (store.peek?.(p.sid) ?? null) : null;
+    const [rec, battle] = await Promise.all([hit ?? store.get(p.sid), deps.loadBattle(p.bid)]);
     if (!rec || rec.battleId !== p.bid) throw new SessionError(404, 'Không tìm thấy phiên đấu.');
-    const battle = await deps.loadBattle(rec.battleId);
     if (!battle) throw new SessionError(404, 'Đấu trường không còn tồn tại.');
-    return { store, rec, battle, ctx: contextFor(battle, rec.variant, rec.id) };
+    const sched = await scheduleFor(rec, battle);
+    return { store, rec, battle, ctx: contextFor(battle, rec.variant, rec.id), sched, fromCache: !!hit };
+  }
+
+  /** One try of `act` on a session read (fresh or this process's copy). null = the write was refused. */
+  async function actOnce(
+    { store, rec, ctx, sched }: Awaited<ReturnType<typeof resolve>>,
+    raw: RawAction,
+    at: number,
+    graded: Map<number, { grade?: Grade; text?: string }>,
+    prefetch?: AnswerPrefetch,
+  ) {
+    refuseKicked(sched);
+    if (rec.status !== 'active') throw new SessionError(409, 'Trận đấu đã kết thúc.');
+    if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+
+    let entry: SessionLogEntry;
+    let grade: Grade | undefined;
+    if (raw.kind === 'answer' || raw.kind === 'pair') {
+      const qid = Number(raw.questionId);
+      if (!Number.isInteger(qid)) throw new SessionError(400, 'Câu trả lời không hợp lệ.');
+      const before = replay(rec, ctx, sched, at);
+      const current = before.rebuilt.state;
+      if (before.slot && !before.slot.open) throw new SessionError(409, 'Chưa tới điểm hỏi — chờ câu tiếp theo nhé.');
+      const q = current.phase === 'playing' ? before.ctx.questions[current.idx] : undefined;
+      if (!q || q.id !== qid) throw new SessionError(409, 'Câu hỏi này đã được trả lời hoặc không phải câu hiện tại.');
+
+      if (raw.kind === 'pair') {
+        const left = Number(raw.left);
+        const right = fromDisplayId(rightPermutation(ctx, q), Number(raw.right));
+        if (!Number.isInteger(left) || right === null) throw new SessionError(400, 'Cặp nối không hợp lệ.');
+        entry = { t: 'pair', qid, l: left, r: right, at };
+      } else if (questionType(q) === 'mcq' || Number(raw.chosenIdx) === -1) {
+        const chosen = Number(raw.chosenIdx);
+        if (!Number.isInteger(chosen)) throw new SessionError(400, 'Câu trả lời không hợp lệ.');
+        entry = { t: 'answer', qid, chosen, at };
+      } else {
+        let g = graded.get(qid);
+        if (!g) {
+          g = await gradeAnswer(ctx, q, raw.response);
+          graded.set(qid, g);
+        }
+        grade = g.grade;
+        entry = { t: 'answer', qid, chosen: 0, at, grade, ...(g.text ? { response: g.text } : {}) };
+      }
+    } else {
+      if (!SKILL_IDS.includes(raw.skill as SkillId)) throw new SessionError(400, 'Kỹ năng không hợp lệ.');
+      entry = { t: 'cast', skill: raw.skill as SkillId, at: now() };
+    }
+
+    const res = sched ? appendClassEntry(ctx, sched, rec.startedAt, rec.log, entry, at) : appendEntry(ctx, rec.startedAt, rec.log, entry);
+    if (!res.ok) throw new SessionError(res.status, res.reason);
+    // Class sessions store the entry stamped with its schedule point (appendClassEntry).
+    const classRes = sched ? (res as Extract<ClassAppend, { ok: true }>) : null;
+    if (classRes) entry = classRes.entry;
+    const stored = classRes ? classRes.rebuilt : null;
+    const served = stored ? stored.ctx : ctx;
+    // The last answer ends the match: from now on the result must reach battle_results even if
+    // the student's browser never sends the final submit (picked up by retryPending).
+    const over = res.rebuilt.state.phase === 'result';
+    const updated: SessionRecord = { ...rec, log: [...rec.log, entry], ...(over ? { resultSaved: false } : {}) };
+    // The coin step's one read (golden marker) runs in parallel with the write (06/12/2026).
+    const pre = scoredFor(res.afterAnswer, served, entry, ctx, at, updated.log);
+    const golden =
+      prefetch && pre.scored?.correct && pre.streak
+        ? prefetch({ battleId: rec.battleId, sessionId: rec.id, studentKey: rec.studentKey, qid: pre.streak.qid }).catch(() => undefined)
+        : undefined;
+    if (!(await store.update(updated, rec.version))) return null; // the row moved on: caller decides
+
+    const reveal: AnswerReveal | null = res.afterAnswer ? revealFor(served, res.afterAnswer, grade) : null;
+    const { scored, streak } = pre;
+    return {
+      view: view(updated, served, res.rebuilt.state, stored?.slot ?? null, sched, sched ? undefined : (res.rebuilt as Rebuilt)),
+      afterAnswer: res.afterAnswer,
+      reveal,
+      scored,
+      streak,
+      sessionId: rec.id,
+      battleId: rec.battleId,
+      studentKey: rec.studentKey,
+      matchId: rec.matchId ?? null,
+      golden: await golden,
+    };
   }
 
   return {
-    async start(input: { battleId: string; variant: unknown; nickname: unknown; avatar: unknown; studentKey: unknown }) {
+    async start(input: { battleId: string; variant: unknown; nickname: unknown; avatar: unknown; studentKey: unknown; castFlow?: unknown }) {
       const battle = await deps.loadBattle(input.battleId);
       if (!battle) throw new SessionError(404, 'Không tìm thấy đấu trường.');
       const variant = Number.isInteger(input.variant) && (input.variant as number) > 0 ? (input.variant as number) : null;
@@ -208,70 +434,183 @@ export function createSessionService(deps: SessionDeps) {
         version: 0,
         team: battle.config.scenario === 'boat_race' ? teamForIndex(await deps.storeFor(battle.id).countForBattle(battle.id)) : null,
       };
+      // Cast flow: asked for by the client, and only for a game that has it.
+      const game = resolveGameMode(battle.config);
+      if (input.castFlow === true && game && CAST_FLOW_GAMES.has(game)) rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt }];
       await deps.storeFor(battle.id).create(rec);
       const ctx = contextFor(battle, variant, rec.id);
       const token = seal({ sid: rec.id, bid: battle.id, exp: now() + SESSION_TTL_MS } satisfies TokenPayload);
-      return { token, view: view(rec, ctx, rebuildSession(ctx, rec.startedAt, []).state) };
+      const rb = rebuildSession(ctx, rec.startedAt, rec.log);
+      return { token, view: view(rec, ctx, rb.state, null, null, rb) };
     },
 
     async current(token: unknown) {
-      const { rec, ctx } = await resolve(token);
-      return view(rec, ctx, rebuildSession(ctx, rec.startedAt, rec.log).state);
+      const { rec, ctx, sched } = await resolve(token);
+      refuseKicked(sched);
+      const r = replay(rec, ctx, sched, now());
+      return view(rec, r.ctx, r.rebuilt.state, r.slot, sched, r.rebuilt);
     },
 
-    async act(token: unknown, raw: RawAction) {
+    /**
+     * Cast flow: the student cast the line for question number `index` (0-based); serve it and start
+     * its clock. Safe to repeat (lost reply, double tap, reload): once the question is served, every
+     * call returns the same question and keeps the first cast time. A stale index changes nothing.
+     */
+    async ready(token: unknown, index: unknown) {
+      const at = now();
+      for (let attempt = 0; ; attempt++) {
+        // First try on this process's copy of the session (one write, no read); a copy that is
+        // behind is caught by the write or by any refusal, and then the row is read again.
+        const { store, rec, ctx, sched, fromCache } = await resolve(token, { cached: attempt === 0 });
+        let entry: SessionLogEntry;
+        let rebuilt: Rebuilt;
+        try {
+          if (sched) throw new SessionError(400, 'Trận lớp không dùng bước quăng câu.');
+          const before = rebuildSession(ctx, rec.startedAt, rec.log);
+          if (!before.castFlow) throw new SessionError(400, 'Trận này không dùng bước quăng câu.');
+          const s = before.state;
+          const q = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
+          if (rec.status !== 'active' || !q || before.served || index !== s.idx) {
+            if (fromCache) continue; // nothing to write: answer from the real row
+            return view(rec, ctx, s, null, null, before);
+          }
+          if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+          entry = { t: 'ready', qid: q.id, at };
+          const res = appendEntry(ctx, rec.startedAt, rec.log, entry);
+          if (!res.ok) throw new SessionError(res.status, res.reason);
+          rebuilt = res.rebuilt;
+        } catch (e) {
+          if (fromCache && e instanceof SessionError) continue;
+          throw e;
+        }
+        const updated: SessionRecord = { ...rec, log: [...rec.log, entry] };
+        if (await store.update(updated, rec.version)) return view(updated, ctx, rebuilt.state, null, null, rebuilt);
+        // Someone else wrote first (a second tap), or the copy was behind: read again; it is most
+        // likely served by now.
+        if (attempt >= 2) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
+      }
+    },
+
+    /**
+     * Đấu Boss (owner, 06/12/2026): the student tapped past the answer feedback to question `qid`.
+     * Its clock starts now instead of FEEDBACK_MS after the answer (engine: never sooner than
+     * TAP_MIN_MS after it). Solo / demo Boss only: no game world, no class match, no cast flow.
+     * Safe to repeat: once the question is open (tapped, or its feedback time is over) nothing is
+     * written. `open` false = not the next question (the client then waits the normal feedback time).
+     */
+    async next(token: unknown, qidRaw: unknown): Promise<{ open: boolean }> {
+      const at = now();
+      const qid = Number(qidRaw);
+      if (!Number.isInteger(qid)) throw new SessionError(400, 'Câu hỏi không hợp lệ.');
+      for (let attempt = 0; ; attempt++) {
+        const { store, rec, ctx, sched, fromCache } = await resolve(token, { cached: attempt === 0 });
+        let entry: SessionLogEntry;
+        try {
+          if (sched) throw new SessionError(400, 'Trận lớp đi theo lịch chung.');
+          if (ctx.config.mode !== 'gamified' || resolveGameMode(ctx.config)) throw new SessionError(400, 'Chỉ Đấu Boss có bước chạm sang câu.');
+          const before = rebuildSession(ctx, rec.startedAt, rec.log);
+          if (before.castFlow) throw new SessionError(400, 'Trận này dùng bước quăng câu.');
+          const s = before.state;
+          const q = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
+          const current = rec.status === 'active' && !!q && q.id === qid && before.lastAnswerAt != null;
+          if (current && (before.tapped || at >= before.issuedAt)) return { open: true };
+          if (!current) {
+            if (fromCache) continue; // the copy may be behind: look at the real row
+            return { open: false };
+          }
+          if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+          entry = { t: 'next', qid, at };
+          const res = appendEntry(ctx, rec.startedAt, rec.log, entry);
+          if (!res.ok) throw new SessionError(res.status, res.reason);
+        } catch (e) {
+          if (fromCache && e instanceof SessionError) continue;
+          throw e;
+        }
+        if (await store.update({ ...rec, log: [...rec.log, entry] }, rec.version)) return { open: true };
+        if (attempt >= 2) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
+      }
+    },
+
+    /** Who the token belongs to (class matches use it to find the student's match player). */
+    async student(token: unknown) {
+      const { rec } = await resolve(token);
+      return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null };
+    },
+
+    async act(token: unknown, raw: RawAction, guard?: ActGuard, prefetch?: AnswerPrefetch) {
       const at = now(); // stamped on arrival — AI grading time doesn't count against the student
-      const { store, rec, ctx } = await resolve(token);
+      // The durable rate limit runs in parallel with loading the session, not after it, and is
+      // awaited before anything is written. First try on this process's copy of the session row
+      // (06/12/2026): a copy that is behind ends in a refusal (any SessionError, or the write
+      // finding a newer row) and the whole answer is redone once on a fresh read. A written answer
+      // is graded once (the grade is kept for the redo).
+      const graded = new Map<number, { grade?: Grade; text?: string }>();
+      for (let attempt = 0; ; attempt++) {
+        const [r, limit] = await Promise.all([resolve(token, { cached: attempt === 0 }), attempt === 0 ? (guard ?? null) : null]);
+        if (limit && !limit.ok) throw new SessionError(429, `Gửi quá nhanh. Thử lại sau ${limit.retryAfterSec}s.`);
+        try {
+          const out = await actOnce(r, raw, at, graded, prefetch);
+          if (out) return out;
+        } catch (e) {
+          if (!(r.fromCache && e instanceof SessionError)) throw e;
+        }
+        if (!r.fromCache) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
+      }
+    },
+
+    /**
+     * The current question with its answer key, for server-side helpers (C4 hints). Never send
+     * `question` to the client: only what the helper derives from it.
+     */
+    async questionContext(token: unknown) {
+      const { rec, ctx, sched } = await resolve(token);
+      refuseKicked(sched);
+      const r = replay(rec, ctx, sched, now());
+      const s = r.rebuilt.state;
+      const open = s.phase === 'playing' && (!r.slot || r.slot.open) && (sched || r.rebuilt.served !== false);
+      return {
+        sessionId: rec.id,
+        battleId: rec.battleId,
+        studentKey: rec.studentKey,
+        matchId: rec.matchId ?? null,
+        game: ctx.config.gameMode ?? null,
+        question: open ? r.ctx.questions[s.idx] ?? null : null,
+        issuedAt: r.rebuilt.issuedAt,
+        wrongInRow: s.wrongStreak,
+      };
+    },
+
+    /**
+     * C4.9 class match: the student takes the golden challenge at the current glowing point. The
+     * question is swapped for a harder one (one difficulty step up); the answer then pays double.
+     * Returns the new question id (for the coin marker) and the view with the new question.
+     */
+    async takeGolden(token: unknown) {
+      const at = now();
+      const { store, rec, ctx, sched } = await resolve(token);
+      if (!sched) throw new SessionError(409, 'Thử thách vàng chỉ có trong trận lớp.');
+      refuseKicked(sched);
       if (rec.status !== 'active') throw new SessionError(409, 'Trận đấu đã kết thúc.');
       if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
-
-      let entry: SessionLogEntry;
-      let grade: Grade | undefined;
-      if (raw.kind === 'answer' || raw.kind === 'pair') {
-        const qid = Number(raw.questionId);
-        if (!Number.isInteger(qid)) throw new SessionError(400, 'Câu trả lời không hợp lệ.');
-        const current = rebuildSession(ctx, rec.startedAt, rec.log).state;
-        const q = current.phase === 'playing' ? ctx.questions[current.idx] : undefined;
-        if (!q || q.id !== qid) throw new SessionError(409, 'Câu hỏi này đã được trả lời hoặc không phải câu hiện tại.');
-
-        if (raw.kind === 'pair') {
-          const left = Number(raw.left);
-          const right = fromDisplayId(rightPermutation(ctx, q), Number(raw.right));
-          if (!Number.isInteger(left) || right === null) throw new SessionError(400, 'Cặp nối không hợp lệ.');
-          entry = { t: 'pair', qid, l: left, r: right, at };
-        } else if (questionType(q) === 'mcq' || Number(raw.chosenIdx) === -1) {
-          const chosen = Number(raw.chosenIdx);
-          if (!Number.isInteger(chosen)) throw new SessionError(400, 'Câu trả lời không hợp lệ.');
-          entry = { t: 'answer', qid, chosen, at };
-        } else {
-          const graded = await gradeAnswer(ctx, q, raw.response);
-          grade = graded.grade;
-          entry = { t: 'answer', qid, chosen: 0, at, grade, ...(graded.text ? { response: graded.text } : {}) };
-        }
-      } else {
-        if (!SKILL_IDS.includes(raw.skill as SkillId)) throw new SessionError(400, 'Kỹ năng không hợp lệ.');
-        entry = { t: 'cast', skill: raw.skill as SkillId, at: now() };
-      }
-
-      const res = appendEntry(ctx, rec.startedAt, rec.log, entry);
+      const res = appendClassEntry(ctx, sched, rec.startedAt, rec.log, { t: 'golden', slot: '', at }, at);
       if (!res.ok) throw new SessionError(res.status, res.reason);
-      // The last answer ends the match: from now on the result must reach battle_results even if
-      // the student's browser never sends the final submit (picked up by retryPending).
-      const over = res.rebuilt.state.phase === 'result';
-      const updated: SessionRecord = { ...rec, log: [...rec.log, entry], ...(over ? { resultSaved: false } : {}) };
+      const updated: SessionRecord = { ...rec, log: [...rec.log, res.entry] };
       if (!(await store.update(updated, rec.version))) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
-
-      const reveal: AnswerReveal | null = res.afterAnswer ? revealFor(ctx, res.afterAnswer, grade) : null;
+      const st = res.rebuilt.state;
+      const q = res.rebuilt.ctx.questions[st.idx];
       return {
-        view: view(updated, ctx, res.rebuilt.state),
-        afterAnswer: res.afterAnswer,
-        reveal,
+        view: view(updated, res.rebuilt.ctx, st, res.rebuilt.slot, sched),
+        qid: q?.id ?? null,
+        sessionId: rec.id,
+        studentKey: rec.studentKey,
+        matchId: rec.matchId ?? null,
+        battleId: rec.battleId,
       };
     },
 
     async finalize(token: unknown): Promise<FinalizeResult> {
-      const { store, rec, battle, ctx } = await resolve(token);
-      return finalizeRecord(store, rec, battle, ctx);
+      const { store, rec, battle, ctx, sched } = await resolve(token);
+      return finalizeRecord(store, rec, battle, ctx, sched);
     },
 
     /**
@@ -279,6 +618,34 @@ export function createSessionService(deps: SessionDeps) {
      * (insert failed, or the final submit never arrived). Safe to run anywhere, any time:
      * every step is idempotent and goes through the same anti-cheat checks.
      */
+    /**
+     * The class match ended (time up or the tutor ended it): score and store every student's
+     * session on the server, without waiting for the browsers (owner, 03/11). Idempotent: a
+     * session already finished is returned as stored; a failed write stays in the retry queue.
+     */
+    async finalizeMatch(input: { matchId: string; time: MatchTime; seedKey: string; players: { sessionId: string | null; skill?: number | null }[] }): Promise<{ tried: number; saved: number; flagged: number; failed: number }> {
+      const out = { tried: 0, saved: 0, flagged: 0, failed: 0 };
+      const store = deps.storeFor('');
+      for (const p of input.players.slice(0, 80)) {
+        if (!p.sessionId) continue;
+        try {
+          const rec = await store.get(p.sessionId);
+          if (!rec || rec.matchId !== input.matchId || rec.status === 'flagged') continue;
+          const battle = await deps.loadBattle(rec.battleId);
+          if (!battle) continue;
+          out.tried += 1;
+          const sched = await scheduleFor(rec, battle, { time: input.time, seedKey: input.seedKey, skill: p.skill });
+          const res = await finalizeRecord(store, rec, battle, contextFor(battle, rec.variant, rec.id), sched);
+          if (res.saved) out.saved += 1;
+          if (res.flagged) out.flagged += 1;
+        } catch (e) {
+          out.failed += 1;
+          console.error(`finalize at match end failed for session ${p.sessionId}:`, e instanceof Error ? e.message : String(e));
+        }
+      }
+      return out;
+    },
+
     async retryPending(limit = 10, idleMs = 2 * 60_000): Promise<{ tried: number; saved: number; flagged: number }> {
       const out = { tried: 0, saved: 0, flagged: 0 };
       const store = deps.storeFor('');
@@ -287,7 +654,7 @@ export function createSessionService(deps: SessionDeps) {
         try {
           const battle = await deps.loadBattle(rec.battleId);
           if (!battle) continue;
-          const res = await finalizeRecord(store, rec, battle, contextFor(battle, rec.variant, rec.id));
+          const res = await finalizeRecord(store, rec, battle, contextFor(battle, rec.variant, rec.id), await scheduleFor(rec, battle));
           if (res.saved) out.saved += 1;
           if (res.flagged) out.flagged += 1;
         } catch {
@@ -299,14 +666,17 @@ export function createSessionService(deps: SessionDeps) {
   };
 
   /** Score from the server's own log and write it (once). Re-entrant: retries a failed save. */
-  async function finalizeRecord(store: SessionStore, rec: SessionRecord, battle: LoadedBattle, ctx: BattleCtx): Promise<FinalizeResult> {
+  async function finalizeRecord(store: SessionStore, rec: SessionRecord, battle: LoadedBattle, base: BattleCtx, sched: ClassSchedule | null = null): Promise<FinalizeResult> {
     if (rec.status === 'flagged') return { flagged: true, reasons: rec.flags, score: null, hpRemaining: null, saved: false };
 
-    const { state, timings } = rebuildSession(ctx, rec.startedAt, rec.log);
+    // Class sessions are scored on the questions they were actually served.
+    const r = replay(rec, base, sched, now());
+    const { state, timings } = r.rebuilt;
+    const ctx = r.ctx;
     if (rec.status === 'finished') {
       // Idempotent: a second submit returns the stored outcome instead of paying out twice —
       // but if the first write failed, this is the retry.
-      const stored = { flagged: false, reasons: [], score: rec.result, hpRemaining: rec.result?.hpRemaining ?? null, race: rec.result?.race ?? null };
+      const stored = { flagged: false, reasons: [], score: rec.result, hpRemaining: rec.result?.hpRemaining ?? null, race: rec.result?.race ?? null, climb: rec.result?.climb ?? null };
       // resultSaved: true = written · null = never stored (demo battle) · false = retry now.
       if (rec.resultSaved !== false || !rec.result) return { ...stored, saved: rec.resultSaved === true };
       const outcome = await deps.persistResult({ battle, rec, ctx, state, score: rec.result, hpRemaining: rec.result.hpRemaining, timings });
@@ -328,16 +698,17 @@ export function createSessionService(deps: SessionDeps) {
     const race = ctx.config.scenario === 'boat_race'
       ? raceOutcome(ctx.questions, state.answers, raceSeed(battle.id, rec.variant, ctx.config.level), ctx.config.level)
       : null;
+    const climb = isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? climbOutcome(ctx.questions, state.answers) : null;
     const outcome = await deps.persistResult({ battle, rec, ctx, state, score, hpRemaining, timings });
-    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race }, resultSaved: outcome === 'skipped' ? null : outcome };
+    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race, ...(climb ? { climb } : {}) }, resultSaved: outcome === 'skipped' ? null : outcome };
     if (!(await store.update(finished, rec.version))) {
       // Raced with another submit (double tap, or the server's retry sweep): report what won.
       const now2 = await store.get(rec.id);
-      if (now2?.status === 'finished') return finalizeRecord(store, now2, battle, ctx);
+      if (now2?.status === 'finished') return finalizeRecord(store, now2, battle, base, sched);
       throw new SessionError(409, 'Kết quả đã được nộp.');
     }
     if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
-    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race };
+    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race, climb };
   }
 }
 
