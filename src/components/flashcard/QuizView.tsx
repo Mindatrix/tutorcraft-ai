@@ -28,10 +28,17 @@ import {
 } from './quiz-engine';
 import QuizPrintSheet from './QuizPrintSheet';
 import {
+  checkFlashcardStorageHealth,
   createMockFlashcardRepository,
   isCardReadyForStudy,
+  resetCorruptedFlashcardStorage,
   type FlashcardRepository,
+  type StorageHealthStatus,
 } from './repository';
+import {
+  FlashcardLoadingScreen,
+  StorageErrorBanner,
+} from './FlashcardStatusBanner';
 import type { Deck, Word } from './types';
 import {
   SpeechNoticeToast,
@@ -109,7 +116,24 @@ export default function QuizView({
   const [totalQuizMs, setTotalQuizMs] = useState(0);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [storageHealth, setStorageHealth] = useState<StorageHealthStatus>({
+    ok: true,
+  });
+  const [reloadTick, setReloadTick] = useState(0);
   const speech = useFlashcardSpeech();
+
+  // Nhấn Esc đóng hộp xác nhận thoát
+  useEffect(() => {
+    if (!showExitConfirm) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowExitConfirm(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showExitConfirm]);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,6 +163,7 @@ export default function QuizView({
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
+      setStorageHealth(checkFlashcardStorageHealth());
       const repo = createMockFlashcardRepository();
       repoRef.current = repo;
       const found = repo.getDeckById(deckId);
@@ -159,7 +184,7 @@ export default function QuizView({
     return () => {
       cancelled = true;
     };
-  }, [deckId]);
+  }, [deckId, reloadTick]);
 
   const speakWord = useCallback(
     (text: string, slow = false) => {
@@ -375,11 +400,7 @@ export default function QuizView({
   }, [records, readyWords]);
 
   if (!loaded) {
-    return (
-      <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
-        Đang chuẩn bị bài kiểm tra...
-      </div>
-    );
+    return <FlashcardLoadingScreen label="Đang chuẩn bị bài kiểm tra..." />;
   }
 
   if (!deck) {
@@ -491,6 +512,15 @@ export default function QuizView({
           </div>
         )}
       </header>
+
+      <StorageErrorBanner
+        health={storageHealth}
+        onRetry={() => setReloadTick((n) => n + 1)}
+        onReset={() => {
+          resetCorruptedFlashcardStorage();
+          setReloadTick((n) => n + 1);
+        }}
+      />
 
       {/* Hộp xác nhận khi thoát giữa chừng */}
       {showExitConfirm && (

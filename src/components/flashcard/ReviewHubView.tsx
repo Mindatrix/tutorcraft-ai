@@ -18,10 +18,17 @@ import FlipStudyView, { type MultiDeckFlipSession } from './FlipStudyView';
 import LearnView, { type MultiDeckLearnSession } from './LearnView';
 import { DEMO_STUDENT_ID } from './mock-data';
 import {
+  checkFlashcardStorageHealth,
   createMockFlashcardRepository,
   DEFAULT_REFERENCE_TIME_MS,
+  resetCorruptedFlashcardStorage,
   type ReviewSnapshotData,
+  type StorageHealthStatus,
 } from './repository';
+import {
+  FlashcardLoadingScreen,
+  StorageErrorBanner,
+} from './FlashcardStatusBanner';
 import {
   buildRelatedDistractorPool,
   computeClearedMistakeWords,
@@ -71,10 +78,14 @@ export default function ReviewHubView({
   const [selectedDueDeckId, setSelectedDueDeckId] = useState<string>('all');
   const [speakingWordId, setSpeakingWordId] = useState<string | null>(null);
   const [sessionBatchKey, setSessionBatchKey] = useState(0);
+  const [storageHealth, setStorageHealth] = useState<StorageHealthStatus>({
+    ok: true,
+  });
 
   const speech = useFlashcardSpeech();
 
   const reloadData = useCallback(() => {
+    setStorageHealth(checkFlashcardStorageHealth());
     const repo = createMockFlashcardRepository();
     const freshNow = Date.now();
     setNowMs(freshNow);
@@ -83,7 +94,14 @@ export default function ReviewHubView({
   }, []);
 
   useEffect(() => {
-    reloadData();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      reloadData();
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [reloadData, mode, sessionBatchKey]);
 
   const reviewInput = useMemo(() => {
@@ -224,11 +242,7 @@ export default function ReviewHubView({
   }, [mode, snapshot, missedItems]);
 
   if (!loaded) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-white text-sm text-[#6E6E73]">
-        Đang tải dữ liệu ôn tập...
-      </div>
-    );
+    return <FlashcardLoadingScreen label="Đang tải dữ liệu ôn tập..." />;
   }
 
   // Nếu đang mở phiên Ôn hôm nay (Lật thẻ gộp nhiều bộ)
@@ -293,6 +307,15 @@ export default function ReviewHubView({
           />
         </div>
       </header>
+
+      <StorageErrorBanner
+        health={storageHealth}
+        onRetry={reloadData}
+        onReset={() => {
+          resetCorruptedFlashcardStorage();
+          reloadData();
+        }}
+      />
 
       {/* Hero & 3-Metric Simple Progress Strip */}
       <section className="border-b border-black/10 bg-[#F5F5F7]">

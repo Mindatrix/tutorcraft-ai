@@ -27,13 +27,17 @@ import BulkImportPanel from './BulkImportPanel';
 import type { ParsedBulkCard } from './bulk-import';
 import ImagePickerPanel from './ImagePickerPanel';
 import {
+  checkFlashcardStorageHealth,
   createMockFlashcardRepository,
   isCardCompletelyEmpty,
   isCardMissingSide,
   matchesCardSearch,
+  resetCorruptedFlashcardStorage,
   type EditableCardInput,
   type FlashcardRepository,
+  type StorageHealthStatus,
 } from './repository';
+import { StorageErrorBanner } from './FlashcardStatusBanner';
 import type {
   CefrLevel,
   DeckFolder,
@@ -119,6 +123,10 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
   const [cardSearch, setCardSearch] = useState('');
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
+  const [storageHealth, setStorageHealth] = useState<StorageHealthStatus>({
+    ok: true,
+  });
+  const [reloadTick, setReloadTick] = useState(0);
 
   // Kéo thả đổi thứ tự
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -134,6 +142,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
+      setStorageHealth(checkFlashcardStorageHealth());
       const repo = createMockFlashcardRepository();
       repoRef.current = repo;
       setFolders(repo.listFolders());
@@ -194,7 +203,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [deckId]);
+  }, [deckId, reloadTick]);
 
   const persistNow = useCallback(
     (nextPayload: {
@@ -534,6 +543,15 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           </div>
         </div>
       </header>
+
+      <StorageErrorBanner
+        health={storageHealth}
+        onRetry={() => setReloadTick((n) => n + 1)}
+        onReset={() => {
+          resetCorruptedFlashcardStorage();
+          setReloadTick((n) => n + 1);
+        }}
+      />
 
       {/* Full-Bleed Alabaster Deck Metadata Band */}
       <section className="border-b border-black/10 bg-[#F5F5F7]">

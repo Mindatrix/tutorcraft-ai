@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Check, FileSpreadsheet, Plus, X } from 'lucide-react';
 import {
   parseBulkImportText,
@@ -36,6 +36,17 @@ export default function BulkImportPanel({
   const [rawText, setRawText] = useState('');
   const [mode, setMode] = useState<BulkDelimiterMode>('auto');
   const [customDelimiter, setCustomDelimiter] = useState('|');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const result = useMemo(
     () => parseBulkImportText(rawText, mode, customDelimiter),

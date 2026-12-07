@@ -57,12 +57,20 @@ export default function ImagePickerPanel({
 
   useEffect(() => {
     mountedRef.current = true;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
     return () => {
       mountedRef.current = false;
       searchRequestIdRef.current += 1;
       uploadRequestIdRef.current += 1;
+      window.removeEventListener('keydown', onKeyDown);
     };
-  }, []);
+  }, [onClose]);
 
   // Gợi ý từ khóa từ cả thuật ngữ (tiếng Anh) và nghĩa (tiếng Việt)
   const suggestedKeywords = useMemo(() => {
@@ -102,7 +110,14 @@ export default function ImagePickerPanel({
   );
 
   useEffect(() => {
-    void runSearch(initialQuery, demoForceError);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      void runSearch(initialQuery, demoForceError);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [initialQuery, demoForceError, runSearch]);
 
   const handleSubmit = (e: React.FormEvent) => {

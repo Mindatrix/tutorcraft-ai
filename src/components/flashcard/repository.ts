@@ -144,6 +144,91 @@ interface StoreSnapshot {
 
 const STORAGE_KEY = 'tutorcraft_flashcard_demo_v1';
 
+export type StorageHealthStatus =
+  | { ok: true }
+  | {
+      ok: false;
+      kind: 'corrupted' | 'quota_exceeded' | 'storage_error';
+      message: string;
+    };
+
+const REVIEW_BOX_DAYS = [0, 1, 3, 7, 14] as const;
+
+/**
+ * Chuẩn hóa bản ghi Review từ dữ liệu cũ (thiếu trường thì dùng giá trị mặc định an toàn).
+ */
+export function normalizeReviewRecord(
+  raw: Partial<Review> | null | undefined,
+  fallbackNowIso: string = new Date(DEFAULT_REFERENCE_TIME_MS).toISOString(),
+): Review | null {
+  if (!raw || typeof raw !== 'object') return null;
+  if (typeof raw.wordId !== 'string' || !raw.wordId.trim()) return null;
+
+  const deckId = typeof raw.deckId === 'string' ? raw.deckId : '';
+  const studentId =
+    typeof raw.studentId === 'string' && raw.studentId.trim()
+      ? raw.studentId
+      : DEMO_STUDENT_ID;
+
+  let boxNum =
+    typeof raw.box === 'number' && Number.isFinite(raw.box)
+      ? Math.max(0, Math.min(4, Math.round(raw.box)))
+      : -1;
+
+  const rawInterval =
+    typeof raw.intervalDays === 'number' &&
+    Number.isFinite(raw.intervalDays) &&
+    raw.intervalDays >= 0
+      ? raw.intervalDays
+      : null;
+
+  if (boxNum === -1) {
+    if (rawInterval === null || rawInterval === 0) boxNum = 0;
+    else if (rawInterval <= 1) boxNum = 1;
+    else if (rawInterval <= 3) boxNum = 2;
+    else if (rawInterval <= 7) boxNum = 3;
+    else boxNum = 4;
+  }
+
+  const box = boxNum as Review['box'];
+  const intervalDays = rawInterval !== null ? rawInterval : REVIEW_BOX_DAYS[box];
+  const nextReviewAt =
+    typeof raw.nextReviewAt === 'string' &&
+    Number.isFinite(Date.parse(raw.nextReviewAt))
+      ? raw.nextReviewAt
+      : fallbackNowIso;
+
+  return {
+    id:
+      typeof raw.id === 'string' && raw.id.trim()
+        ? raw.id
+        : `rev-${deckId || 'default'}-${raw.wordId}`,
+    studentId,
+    wordId: raw.wordId,
+    deckId,
+    box,
+    intervalDays,
+    nextReviewAt,
+    lastReviewedAt:
+      typeof raw.lastReviewedAt === 'string' &&
+      Number.isFinite(Date.parse(raw.lastReviewedAt))
+        ? raw.lastReviewedAt
+        : null,
+    lapseCount:
+      typeof raw.lapseCount === 'number' &&
+      Number.isFinite(raw.lapseCount) &&
+      raw.lapseCount >= 0
+        ? Math.floor(raw.lapseCount)
+        : 0,
+    repCount:
+      typeof raw.repCount === 'number' &&
+      Number.isFinite(raw.repCount) &&
+      raw.repCount >= 0
+        ? Math.floor(raw.repCount)
+        : 0,
+  };
+}
+
 function createInitialSnapshot(): StoreSnapshot {
   return {
     folders: INITIAL_FOLDERS.map((f) => ({ ...f })),
@@ -158,32 +243,97 @@ function createInitialSnapshot(): StoreSnapshot {
   };
 }
 
-function loadSnapshot(): StoreSnapshot {
-  if (typeof window === 'undefined') return createInitialSnapshot();
+export function parseSnapshotRaw(raw: string | null): {
+  snapshot: StoreSnapshot;
+  health: StorageHealthStatus;
+} {
+  if (!raw) {
+    return { snapshot: createInitialSnapshot(), health: { ok: true } };
+  }
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialSnapshot();
     const parsed = JSON.parse(raw) as Partial<StoreSnapshot>;
     if (
+      !parsed ||
+      typeof parsed !== 'object' ||
       !Array.isArray(parsed.decks) ||
       !Array.isArray(parsed.folders) ||
       !Array.isArray(parsed.words) ||
       !Array.isArray(parsed.deckWords)
     ) {
-      return createInitialSnapshot();
+      return {
+        snapshot: createInitialSnapshot(),
+        health: {
+          ok: false,
+          kind: 'corrupted',
+          message:
+            'Dữ liệu flashcard trong trình duyệt bị hỏng cấu trúc. Bạn có thể thử tải lại hoặc khôi phục dữ liệu mẫu.',
+        },
+      };
     }
+
+    const normalizedReviews = Array.isArray(parsed.reviews)
+      ? parsed.reviews
+          .map((r) => normalizeReviewRecord(r))
+          .filter((r): r is Review => r !== null)
+      : [];
+
     return {
-      folders: parsed.folders,
-      words: parsed.words,
-      decks: parsed.decks,
-      deckWords: parsed.deckWords,
-      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
-      answerEvents: Array.isArray(parsed.answerEvents) ? parsed.answerEvents : [],
-      bestMatchTimesMs:
-        parsed.bestMatchTimesMs && typeof parsed.bestMatchTimesMs === 'object'
-          ? parsed.bestMatchTimesMs
-          : {},
+      snapshot: {
+        folders: parsed.folders,
+        words: parsed.words,
+        decks: parsed.decks,
+        deckWords: parsed.deckWords,
+        reviews: normalizedReviews,
+        answerEvents: Array.isArray(parsed.answerEvents)
+          ? parsed.answerEvents
+          : [],
+        bestMatchTimesMs:
+          parsed.bestMatchTimesMs && typeof parsed.bestMatchTimesMs === 'object'
+            ? parsed.bestMatchTimesMs
+            : {},
+      },
+      health: { ok: true },
     };
+  } catch {
+    return {
+      snapshot: createInitialSnapshot(),
+      health: {
+        ok: false,
+        kind: 'corrupted',
+        message:
+          'Không thể đọc dữ liệu flashcard vì bộ nhớ trình duyệt bị lỗi JSON. Bạn có thể thử lại hoặc khôi phục dữ liệu mẫu.',
+      },
+    };
+  }
+}
+
+export function checkFlashcardStorageHealth(): StorageHealthStatus {
+  if (typeof window === 'undefined') return { ok: true };
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return parseSnapshotRaw(raw).health;
+  } catch {
+    return {
+      ok: false,
+      kind: 'storage_error',
+      message:
+        'Trình duyệt đang chặn hoặc không thể truy cập bộ nhớ cục bộ (localStorage).',
+    };
+  }
+}
+
+export function resetCorruptedFlashcardStorage(): {
+  ok: boolean;
+  error?: 'quota_exceeded' | 'storage_error';
+} {
+  return saveSnapshot(createInitialSnapshot());
+}
+
+function loadSnapshot(): StoreSnapshot {
+  if (typeof window === 'undefined') return createInitialSnapshot();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return parseSnapshotRaw(raw).snapshot;
   } catch {
     return createInitialSnapshot();
   }
