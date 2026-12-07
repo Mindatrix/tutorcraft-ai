@@ -26,7 +26,16 @@ import {
   loadSearchHistory,
   removeHistoryWord,
 } from './history';
-import { listSampleEntries, lookup, suggestWords } from './lookup';
+import {
+  listSampleEntries,
+  lookupWithStaticData,
+  suggestWithStaticIndex,
+} from './lookup';
+import {
+  getCachedDictionaryIndex,
+  loadDictionaryIndex,
+  type DictionaryIndexTuple,
+} from './static-store';
 import SaveToFlashcardPanel from './SaveToFlashcardPanel';
 import {
   getMissingAccentMessage,
@@ -72,10 +81,20 @@ const LEVEL_STYLES: Record<CefrLevel, string> = {
   C2: 'border-[#1D1D1F]/25 bg-[#EDEDF2] text-[#1D1D1F]',
 };
 
-export default function DictionaryView() {
+export interface DictionaryViewProps {
+  /** Chỉ hiển thị nhãn "chưa duyệt" cho gia sư trên màn hình thật (mặc định true ở bản demo). */
+  showReviewBadge?: boolean;
+}
+
+export default function DictionaryView({
+  showReviewBadge = true,
+}: DictionaryViewProps = {}) {
   const allEntries = useMemo(() => listSampleEntries(), []);
 
   const [query, setQuery] = useState('');
+  const [staticIndex, setStaticIndex] = useState<DictionaryIndexTuple[]>(
+    () => getCachedDictionaryIndex() ?? [],
+  );
   const [viewState, setViewState] = useState<ViewState>({ status: 'idle' });
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [levelFilter, setLevelFilter] = useState<'all' | CefrLevel>('all');
@@ -103,17 +122,27 @@ export default function DictionaryView() {
   const requestIdRef = useRef(0);
 
   useEffect(() => {
-    setHistory(loadSearchHistory());
+    let active = true;
     const supported = isSpeechSupported();
-    setSpeechAvailable(supported);
-    setVoicePrefs(loadVoicePreferences());
+
+    queueMicrotask(() => {
+      if (!active) return;
+      setHistory(loadSearchHistory());
+      setSpeechAvailable(supported);
+      setVoicePrefs(loadVoicePreferences());
+      if (!supported) {
+        setVoicesLoaded(true);
+      }
+    });
 
     if (!supported) {
-      setVoicesLoaded(true);
-      return;
+      return () => {
+        active = false;
+      };
     }
 
     const unsubscribe = subscribeVoices((rawVoices) => {
+      if (!active) return;
       setUsVoices(getVoicesForAccent('en-US', rawVoices));
       setGbVoices(getVoicesForAccent('en-GB', rawVoices));
       if (rawVoices.length > 0) {
@@ -123,10 +152,11 @@ export default function DictionaryView() {
 
     // Đảm bảo không treo trạng thái "đang tải giọng" nếu máy không có giọng nào
     const fallbackTimer = window.setTimeout(() => {
-      setVoicesLoaded(true);
+      if (active) setVoicesLoaded(true);
     }, 1500);
 
     return () => {
+      active = false;
       window.clearTimeout(fallbackTimer);
       unsubscribe();
       stopSpeaking();
@@ -164,7 +194,19 @@ export default function DictionaryView() {
     return () => document.removeEventListener('mousedown', onPointerDown);
   }, []);
 
-  const suggestions = useMemo(() => suggestWords(query, 7), [query]);
+  const ensureIndexLoaded = useCallback(() => {
+    if (staticIndex.length > 0) return;
+    void loadDictionaryIndex().then((items) => {
+      if (items.length > 0) {
+        setStaticIndex(items);
+      }
+    });
+  }, [staticIndex.length]);
+
+  const suggestions = useMemo(
+    () => suggestWithStaticIndex(query, staticIndex, 7),
+    [query, staticIndex],
+  );
 
   const filteredSampleEntries = useMemo(() => {
     if (levelFilter === 'all') return allEntries;
@@ -190,9 +232,9 @@ export default function DictionaryView() {
       const currentRequestId = ++requestIdRef.current;
       setViewState({ status: 'loading', query: cleaned || 'curious' });
 
-      const result = await lookup(cleaned || 'curious', {
-        delayMs: 180,
+      const result = await lookupWithStaticData(cleaned || 'curious', {
         simulateError: options?.simulateError,
+        indexItems: staticIndex,
       });
 
       if (currentRequestId !== requestIdRef.current) return;
@@ -218,7 +260,7 @@ export default function DictionaryView() {
         });
       }
     },
-    [],
+    [staticIndex],
   );
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -355,9 +397,11 @@ export default function DictionaryView() {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-1.5 border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-1 text-xs font-medium text-[#854D00] md:inline-flex">
-              Dữ liệu mẫu · chưa duyệt
-            </span>
+            {showReviewBadge && (
+              <span className="hidden items-center gap-1.5 border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-1 text-xs font-medium text-[#854D00] md:inline-flex">
+                Kho A1–A2 · có mục chưa duyệt
+              </span>
+            )}
             <Link
               href="/flashcard-demo"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
@@ -428,15 +472,17 @@ export default function DictionaryView() {
                   value={query}
                   onChange={(event) => {
                     const nextVal = event.target.value;
+                    ensureIndexLoaded();
                     setQuery(nextVal);
                     setIsDropdownOpen(nextVal.trim().length > 0);
                     setActiveIndex(-1);
                   }}
                   onFocus={() => {
+                    ensureIndexLoaded();
                     if (query.trim().length > 0) setIsDropdownOpen(true);
                   }}
                   onKeyDown={handleInputKeyDown}
-                  placeholder="Nhập từ tiếng Anh... (ví dụ: curious, take off, resilient)"
+                  placeholder="Nhập từ tiếng Anh hoặc nghĩa tiếng Việt... (vd: hospital, bệnh viện)"
                   className="min-h-[52px] w-full border border-black/20 bg-white pl-12 pr-12 text-[16px] text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-2 focus:outline-offset-0 focus:outline-[#0071E3]"
                 />
                 {query.length > 0 && (
@@ -551,14 +597,16 @@ export default function DictionaryView() {
                     <h2 className="text-[22px] font-bold tracking-tight text-[#1D1D1F]">
                       Chọn một từ để bắt đầu tra cứu
                     </h2>
-                    <span className="border border-[#E5C88F] bg-[#FBF5EA] px-2 py-0.5 text-xs font-medium text-[#854D00]">
-                      chưa duyệt
-                    </span>
+                    {showReviewBadge && (
+                      <span className="border border-[#E5C88F] bg-[#FBF5EA] px-2 py-0.5 text-xs font-medium text-[#854D00]">
+                        chưa duyệt
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1.5 text-[15px] text-[#515154]">
-                    Bộ dữ liệu nháp hiện có {allEntries.length} từ mẫu tự soạn
-                    từ Beginner đến C2. Gõ vào ô tìm kiếm phía trên hoặc chọn
-                    nhanh một từ gợi ý bên dưới.
+                    Tra cứu hơn 2.200 từ CEFR-J (A1–A2) kèm {allEntries.length} từ
+                    mẫu. Gõ từ tiếng Anh hoặc nghĩa tiếng Việt vào ô tìm kiếm phía
+                    trên để nhận gợi ý ngay.
                   </p>
                 </div>
 
@@ -671,11 +719,12 @@ export default function DictionaryView() {
                     Không tìm thấy kết quả
                   </p>
                   <h2 className="mt-1 text-[24px] font-bold tracking-tight text-[#1D1D1F]">
-                    Chưa có từ “{viewState.query}” trong dữ liệu mẫu
+                    Chưa có mục từ khớp chính xác “{viewState.query}”
                   </h2>
                   <p className="mt-1.5 text-[15px] text-[#515154]">
-                    Bản thử nghiệm hiện dùng {allEntries.length} từ mẫu tự soạn.
-                    Kiểm tra lại chính tả hoặc thử một từ gần nhất bên dưới.
+                    Kho hiện gồm các từ CEFR-J cấp A1–A2 và {allEntries.length} từ
+                    mẫu. Nếu bạn vừa tìm bằng tiếng Việt hoặc gõ chưa đúng chính tả,
+                    hãy chọn một từ phù hợp bên dưới.
                   </p>
                 </div>
 
@@ -729,11 +778,12 @@ export default function DictionaryView() {
                     >
                       Cấp độ {viewState.entry.level}
                     </span>
-                    {viewState.entry.source.reviewStatus === 'draft' && (
-                      <span className="border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-0.5 text-xs font-semibold text-[#854D00]">
-                        Nội dung nháp · chưa duyệt
-                      </span>
-                    )}
+                    {showReviewBadge &&
+                      viewState.entry.source.reviewStatus === 'draft' && (
+                        <span className="border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-0.5 text-xs font-semibold text-[#854D00]">
+                          chưa duyệt
+                        </span>
+                      )}
                     <span className="text-xs text-[#6E6E73]">
                       {viewState.entry.senses.length} nét nghĩa
                     </span>
@@ -787,7 +837,9 @@ export default function DictionaryView() {
                       <span className="text-xs font-bold uppercase tracking-wide opacity-80">
                         US
                       </span>
-                      <span className="font-sans">{viewState.entry.ipa}</span>
+                      {viewState.entry.ipa && (
+                        <span className="font-sans">{viewState.entry.ipa}</span>
+                      )}
                     </button>
 
                     {viewState.entry.ipaUk && (
@@ -1015,36 +1067,42 @@ export default function DictionaryView() {
                         <p className="mt-2 text-[20px] font-bold leading-snug text-[#1D1D1F] md:text-[22px]">
                           {sense.vietnamese}
                         </p>
-                        <p className="mt-1.5 text-[15px] leading-relaxed text-[#515154]">
-                          {sense.englishDef}
-                        </p>
+                        {sense.englishDef.trim().length > 0 && (
+                          <p className="mt-1.5 text-[15px] leading-relaxed text-[#515154]">
+                            {sense.englishDef}
+                          </p>
+                        )}
 
                         {/* Example Block */}
-                        <div className="mt-4 border-l-2 border-[#0071E3] pl-4">
-                          <div className="flex items-start justify-between gap-3">
-                            <p className="text-[15px] font-medium leading-relaxed text-[#1D1D1F]">
-                              {sense.exampleEn}
-                            </p>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleSpeak(exSpeakKey, sense.exampleEn, 'en-US')
-                              }
-                              aria-label={`Nghe câu ví dụ: ${sense.exampleEn}`}
-                              aria-pressed={speakingKey === exSpeakKey}
-                              className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-[#0071E3] ${
-                                speakingKey === exSpeakKey
-                                  ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                                  : 'border-black/15 bg-white text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]'
-                              }`}
-                            >
-                              <Volume2 className="h-4 w-4" aria-hidden="true" />
-                            </button>
+                        {sense.exampleEn.trim().length > 0 && (
+                          <div className="mt-4 border-l-2 border-[#0071E3] pl-4">
+                            <div className="flex items-start justify-between gap-3">
+                              <p className="text-[15px] font-medium leading-relaxed text-[#1D1D1F]">
+                                {sense.exampleEn}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleSpeak(exSpeakKey, sense.exampleEn, 'en-US')
+                                }
+                                aria-label={`Nghe câu ví dụ: ${sense.exampleEn}`}
+                                aria-pressed={speakingKey === exSpeakKey}
+                                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-[#0071E3] ${
+                                  speakingKey === exSpeakKey
+                                    ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                                    : 'border-black/15 bg-white text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]'
+                                }`}
+                              >
+                                <Volume2 className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </div>
+                            {sense.exampleVi.trim().length > 0 && (
+                              <p className="mt-1 text-sm text-[#515154]">
+                                {sense.exampleVi}
+                              </p>
+                            )}
                           </div>
-                          <p className="mt-1 text-sm text-[#515154]">
-                            {sense.exampleVi}
-                          </p>
-                        </div>
+                        )}
                       </div>
                     );
                   })}
@@ -1089,16 +1147,18 @@ export default function DictionaryView() {
                         {viewState.entry.source.license}
                       </dd>
                     </div>
-                    <div>
-                      <dt className="inline font-semibold text-[#1D1D1F]">
-                        Kiểm duyệt:{' '}
-                      </dt>
-                      <dd className="inline font-medium text-[#854D00]">
-                        {viewState.entry.source.reviewStatus === 'draft'
-                          ? 'chưa duyệt'
-                          : 'đã duyệt'}
-                      </dd>
-                    </div>
+                    {showReviewBadge && (
+                      <div>
+                        <dt className="inline font-semibold text-[#1D1D1F]">
+                          Kiểm duyệt:{' '}
+                        </dt>
+                        <dd className="inline font-medium text-[#854D00]">
+                          {viewState.entry.source.reviewStatus === 'draft'
+                            ? 'chưa duyệt'
+                            : 'đã duyệt'}
+                        </dd>
+                      </div>
+                    )}
                     {viewState.entry.source.plannedPipeline && (
                       <div>
                         <dt className="inline font-semibold text-[#1D1D1F]">
@@ -1201,7 +1261,7 @@ export default function DictionaryView() {
                   Kho từ mẫu ({filteredSampleEntries.length}/{allEntries.length})
                 </h2>
                 <p className="mt-0.5 text-xs text-[#6E6E73]">
-                  Cấp độ tạm: Beginner, A1–C2 · chưa duyệt
+                  Cấp độ: Beginner, A1–C2{showReviewBadge ? ' · chưa duyệt' : ''}
                 </p>
               </div>
 
