@@ -104,9 +104,17 @@ export interface ReviewSnapshotData {
   answerEvents: AnswerEvent[];
 }
 
+export interface DeleteFolderResult {
+  deleted: boolean;
+  affectedDecks: number;
+}
+
 export interface FlashcardRepository {
   listFolders(): DeckFolder[];
   createFolder(input: CreateFolderInput): DeckFolder;
+  renameFolder(folderId: string, name: string): DeckFolder | null;
+  deleteFolder(folderId: string): DeleteFolderResult;
+  moveDeckToFolder(deckId: string, folderId: string | null): Deck | null;
   listDeckSummaries(query: LibraryQuery, nowMs?: number): DeckSummary[];
   getLibraryStats(nowMs?: number): LibraryStats;
   getReviewSnapshotData(): ReviewSnapshotData;
@@ -204,10 +212,26 @@ function saveSnapshot(snapshot: StoreSnapshot): PersistResult {
 
 function normalizeVi(text: string): string {
   return text
+    .replace(/[đĐ]/g, 'd')
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim();
+}
+
+/**
+ * Tìm kiếm thẻ trong một bộ thẻ (hỗ trợ bỏ dấu tiếng Việt & đ/Đ -> d).
+ */
+export function matchesCardSearch(
+  card: Pick<Word, 'english' | 'vietnamese' | 'ipa' | 'exampleEn' | 'exampleVi'>,
+  query: string,
+): boolean {
+  const needle = normalizeVi(query);
+  if (!needle) return true;
+  const hay = normalizeVi(
+    `${card.english} ${card.vietnamese} ${card.ipa} ${card.exampleEn} ${card.exampleVi}`,
+  );
+  return hay.includes(needle);
 }
 
 export interface MockRepositoryOptions {
@@ -274,6 +298,59 @@ export function createMockFlashcardRepository(
       state = { ...state, folders: [...state.folders, folder] };
       persist();
       return folder;
+    },
+
+    renameFolder(folderId, name) {
+      const trimmed = name.trim();
+      if (!trimmed) return null;
+      const existing = state.folders.find((f) => f.id === folderId);
+      if (!existing) return null;
+      const updated: DeckFolder = { ...existing, name: trimmed };
+      state = {
+        ...state,
+        folders: state.folders.map((f) => (f.id === folderId ? updated : f)),
+      };
+      persist();
+      return updated;
+    },
+
+    deleteFolder(folderId) {
+      const exists = state.folders.some((f) => f.id === folderId);
+      if (!exists) return { deleted: false, affectedDecks: 0 };
+      let affectedDecks = 0;
+      const nextDecks = state.decks.map((d) => {
+        if (d.folderId === folderId) {
+          affectedDecks += 1;
+          return { ...d, folderId: null };
+        }
+        return d;
+      });
+      state = {
+        ...state,
+        folders: state.folders.filter((f) => f.id !== folderId),
+        decks: nextDecks,
+      };
+      persist();
+      return { deleted: true, affectedDecks };
+    },
+
+    moveDeckToFolder(deckId, folderId) {
+      const deck = state.decks.find((d) => d.id === deckId);
+      if (!deck) return null;
+      if (folderId !== null && !state.folders.some((f) => f.id === folderId)) {
+        return null;
+      }
+      const updated: Deck = {
+        ...deck,
+        folderId,
+        updatedAt: new Date().toISOString(),
+      };
+      state = {
+        ...state,
+        decks: state.decks.map((d) => (d.id === deckId ? updated : d)),
+      };
+      persist();
+      return updated;
     },
 
     listDeckSummaries(query, nowMs = DEFAULT_REFERENCE_TIME_MS) {

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   ArrowUpDown,
   BookOpen,
@@ -63,9 +63,24 @@ function formatUpdatedVi(iso: string): string {
 export default function LibraryView() {
   const router = useRouter();
   const [version, setVersion] = useState(0);
+  const [storageSync, setStorageSync] = useState(0);
   const hydrated = useSyncExternalStore(noSubscribe, inBrowserSnapshot, onServerSnapshot);
-  // Seed only (no localStorage read or write) until hydrated; then the saved library, read once.
-  const { repo, nowMs } = useMemo(() => (hydrated ? savedLibrary() : seedLibrary()), [hydrated]);
+  // Seed only (no localStorage read or write) until hydrated; then reload on cross-tab storage updates (e.g. Từ điển).
+  const { repo, nowMs } = useMemo(() => {
+    void storageSync;
+    return hydrated ? savedLibrary() : seedLibrary();
+  }, [hydrated, storageSync]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === 'tutorcraft_flashcard_demo_v1') {
+        setStorageSync((n) => n + 1);
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [hydrated]);
 
   const [search, setSearch] = useState('');
   const [folderFilter, setFolderFilter] = useState<'all' | 'drafts' | string>('all');
@@ -78,11 +93,14 @@ export default function LibraryView() {
   const [newDeckFolderId, setNewDeckFolderId] = useState<string>('');
   const [newDeckLevel, setNewDeckLevel] = useState<CefrLevel>('A2');
 
-  // Tạo thư mục mới
+  // Tạo / đổi tên / xóa thư mục
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
+  const [renamingFolderId, setRenamingFolderId] = useState<string | null>(null);
+  const [renamingFolderName, setRenamingFolderName] = useState('');
+  const [confirmDeleteFolderId, setConfirmDeleteFolderId] = useState<string | null>(null);
 
-  // Thông báo trạng thái / xác nhận xóa
+  // Thông báo trạng thái / xác nhận xóa bộ thẻ
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -155,6 +173,54 @@ export default function LibraryView() {
     setFolderFilter(folder.id);
     setVersion((v) => v + 1);
     setNotice(`Đã tạo thư mục "${folder.name}".`);
+  };
+
+  const handleRenameFolder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!renamingFolderId || !renamingFolderName.trim()) return;
+    const updated = repo.renameFolder(renamingFolderId, renamingFolderName);
+    if (updated) {
+      setRenamingFolderId(null);
+      setRenamingFolderName('');
+      setVersion((v) => v + 1);
+      setNotice(`Đã đổi tên thư mục thành "${updated.name}".`);
+    }
+  };
+
+  const handleDeleteFolder = (folderId: string, folderName: string) => {
+    const res = repo.deleteFolder(folderId);
+    setConfirmDeleteFolderId(null);
+    if (renamingFolderId === folderId) {
+      setRenamingFolderId(null);
+      setRenamingFolderName('');
+    }
+    if (folderFilter === folderId) {
+      setFolderFilter('all');
+    }
+    if (res.deleted) {
+      setVersion((v) => v + 1);
+      setNotice(
+        res.affectedDecks > 0
+          ? `Đã xóa thư mục "${folderName}". ${res.affectedDecks} bộ thẻ bên trong vẫn được giữ nguyên (chuyển về chưa xếp thư mục).`
+          : `Đã xóa thư mục "${folderName}".`,
+      );
+    }
+  };
+
+  const handleMoveDeck = (
+    deckId: string,
+    deckTitle: string,
+    nextFolderId: string | null,
+  ) => {
+    const moved = repo.moveDeckToFolder(deckId, nextFolderId);
+    if (moved) {
+      const targetName =
+        nextFolderId === null
+          ? 'Chưa xếp thư mục'
+          : folders.find((f) => f.id === nextFolderId)?.name ?? 'thư mục mới';
+      setVersion((v) => v + 1);
+      setNotice(`Đã chuyển "${deckTitle}" sang ${targetName}.`);
+    }
   };
 
   const handleDuplicate = (deckId: string) => {
@@ -543,6 +609,113 @@ export default function LibraryView() {
                 );
               })}
             </nav>
+
+            {/* Thao tác quản lý thư mục đang chọn (đổi tên / xóa có xác nhận) */}
+            {(() => {
+              const activeFolder = folders.find((f) => f.id === folderFilter);
+              if (!activeFolder) return null;
+              const activeCount = folderDeckCounts.get(activeFolder.id) ?? 0;
+              return (
+                <div className="mt-3 border border-black/12 bg-[#F5F5F7] p-3 text-xs">
+                  <p className="font-semibold text-[#1D1D1F]">
+                    Thư mục: {activeFolder.name} ({activeCount} bộ)
+                  </p>
+
+                  {renamingFolderId === activeFolder.id ? (
+                    <form
+                      onSubmit={handleRenameFolder}
+                      className="mt-2 flex flex-col gap-2"
+                    >
+                      <label htmlFor="rename-folder-input" className="sr-only">
+                        Tên mới của thư mục
+                      </label>
+                      <input
+                        id="rename-folder-input"
+                        type="text"
+                        required
+                        value={renamingFolderName}
+                        onChange={(e) => setRenamingFolderName(e.target.value)}
+                        className="min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                      />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="submit"
+                          className="min-h-[44px] flex-1 rounded-full bg-[#0071E3] px-3 text-xs font-semibold text-white hover:bg-[#0076DF]"
+                        >
+                          Lưu tên
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRenamingFolderId(null);
+                            setRenamingFolderName('');
+                          }}
+                          className="min-h-[44px] rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#515154]"
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    </form>
+                  ) : confirmDeleteFolderId === activeFolder.id ? (
+                    <div className="mt-2 space-y-2 border-t border-black/10 pt-2">
+                      <p className="leading-snug text-[#A63608]">
+                        Xóa thư mục này?{' '}
+                        {activeCount > 0
+                          ? `${activeCount} bộ thẻ bên trong sẽ KHÔNG bị mất mà chuyển về chưa xếp thư mục.`
+                          : 'Thư mục hiện đang trống.'}
+                      </p>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDeleteFolder(
+                              activeFolder.id,
+                              activeFolder.name,
+                            )
+                          }
+                          className="min-h-[44px] flex-1 rounded-full bg-[#D9531E] px-3 text-xs font-semibold text-white hover:bg-[#B84114]"
+                        >
+                          Xác nhận xóa
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteFolderId(null)}
+                          className="min-h-[44px] rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#515154]"
+                        >
+                          Hủy
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRenamingFolderId(activeFolder.id);
+                          setRenamingFolderName(activeFolder.name);
+                          setConfirmDeleteFolderId(null);
+                        }}
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-black/15 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        <span>Đổi tên</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmDeleteFolderId(activeFolder.id);
+                          setRenamingFolderId(null);
+                        }}
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#D9531E]/40 bg-white px-3 text-xs font-semibold text-[#D9531E] hover:bg-[#FDF1EB]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Xóa thư mục</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </aside>
 
           {/* Right Main Column: Search + Sort + Editorial Deck List */}
@@ -781,6 +954,33 @@ export default function LibraryView() {
                               </Link>
                             </>
                           )}
+
+                          <label
+                            htmlFor={`move-deck-${deck.id}`}
+                            className="sr-only"
+                          >
+                            Chuyển bộ thẻ {deck.title} sang thư mục khác
+                          </label>
+                          <select
+                            id={`move-deck-${deck.id}`}
+                            value={deck.folderId ?? ''}
+                            onChange={(e) =>
+                              handleMoveDeck(
+                                deck.id,
+                                deck.title,
+                                e.target.value || null,
+                              )
+                            }
+                            aria-label={`Chuyển bộ thẻ ${deck.title} sang thư mục khác`}
+                            className="min-h-[44px] max-w-[165px] rounded-full border border-black/15 bg-white px-3 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          >
+                            <option value="">Chưa xếp thư mục</option>
+                            {folders.map((f) => (
+                              <option key={f.id} value={f.id}>
+                                {f.name}
+                              </option>
+                            ))}
+                          </select>
 
                           <button
                             type="button"
