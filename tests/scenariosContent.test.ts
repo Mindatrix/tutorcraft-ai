@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GAME_MODE_IDS, isGameMode, isRemovedGame, planRun, runPlanEventIds, type GameMode } from '../src/engine';
+import { STORY_GAMES, isGameMode, isRemovedGame, planRun, runPlanEventIds, type GameMode } from '../src/engine';
 
 interface Stage { n: number; minutes: number; optional: boolean; question_hook: string; assets: string[] }
 interface Scenario { id: string; game: string; seq: number; tags: string[]; stages: Stage[]; characters: unknown[]; asset_ids: string[] }
@@ -14,7 +14,8 @@ const live = scenarios.filter((s) => isGameMode(s.game));
 
 test('scenario set v2: 6 worlds × 5 scenarios, 12 characters, 6 × 5-minute stages + 2 optional', () => {
   assert.equal(scenarios.length, 30);
-  for (const g of GAME_MODE_IDS) assert.deepEqual(scenarios.filter((s) => s.game === g).map((s) => s.seq).sort(), [1, 2, 3, 4, 5], g);
+  // Story games only (Leo núi, 07/12/2026, has no story scenarios).
+  for (const g of STORY_GAMES) assert.deepEqual(scenarios.filter((s) => s.game === g).map((s) => s.seq).sort(), [1, 2, 3, 4, 5], g);
   for (const s of scenarios) {
     assert.ok(isGameMode(s.game) || isRemovedGame(s.game), s.id);
     assert.equal(s.characters.length, 12, s.id);

@@ -15,6 +15,7 @@ export * from './subtitles';
 export * from './assetLoader';
 export * from './scoring';
 export * from './race';
+export * from './climb';
 export * from './teams';
 export * from './classFishing';
 export * from './rewards';

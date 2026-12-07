@@ -18,6 +18,8 @@ export type ScenarioId = 'homework' | 'in_class' | 'boat_race';
 export const GameMode = {
   KAYAK_RUSH_3D: 'kayak_rush',
   RIVER_FISHING: 'river_fishing',
+  // Leo núi (owner, 07/12/2026): climb a step per right answer; a wrong answer never drops you.
+  MOUNTAIN_CLIMB: 'mountain_climb',
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 

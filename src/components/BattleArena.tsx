@@ -27,6 +27,13 @@ import {
   bigFishText,
   lakeTeams,
   showLootChest,
+  climbBestKey,
+  climbStations,
+  isNewClimbBest,
+  mountainHeight,
+  nextClimbBest,
+  readClimbBest,
+  type ClimbBest,
   showRetry,
   type MatchView,
   raceSeed,
@@ -74,6 +81,9 @@ import KayakFullscreen from './games/kayak/KayakFullscreen';
 import RiverScene from './games/kayak/RiverScene';
 import { BOT_LOOK, teamLook } from './games/kayak/Kayak';
 import { KAYAK_WORDS } from './games/kayak/kayakWords';
+import ClimbFullscreen from './games/climb/ClimbFullscreen';
+import MountainScene from './games/climb/MountainScene';
+import { CLIMB_WORDS } from './games/climb/climbWords';
 import { flatLookFor } from './games/kit/hero/flatLook';
 import { teamLegs, type TeamId } from './games/kayak/raceView';
 import LakeScene from './games/fishing/LakeScene';
@@ -202,8 +212,18 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // Đua thuyền Kayak full screen (04/12/2026), the same steps; solo / demo use the cast flow too
   // ("Chạm để chèo"), a class match races two team boats.
   const kayakGame = world === 'kayak_rush' && gamified && isRace;
+  // Leo núi (owner, 07/12/2026): played alone, full screen, "Chạm để leo" (cast flow too).
+  const climbGame = world === 'mountain_climb' && gamified;
   /** A game played full screen in steps: "Ôn lại sau" is kept for its result screen. */
-  const stepGame = fishGame || kayakGame;
+  const stepGame = fishGame || kayakGame || climbGame;
+  // Leo núi: the student's best climb of this mountain, on this device only (no account). Read again
+  // at each start; written once the server has given the result (the effect below).
+  const climbKey = climbBestKey(battle.id, variant);
+  const [climbBest, setClimbBest] = useState<ClimbBest | null>(() => (climbGame ? readClimbBest(load<unknown>(climbKey, null)) : null));
+  useEffect(() => {
+    if (!climbGame || !final || final.flagged || !final.climb) return;
+    save(climbKey, nextClimbBest(climbBest, final.climb));
+  }, [climbGame, final, climbBest, climbKey]);
   // "Ôn lại sau" (04/12/2026): the questions marked in this game, and what each answer's reveal showed,
   // for the list on the result screen. This game only: memory, not saved, not sent.
   const [reviewMarks, setReviewMarks] = useState<number[]>([]);
@@ -568,6 +588,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       setFinalError(null);
       setBoard(null);
       setLoot(null);
+      if (climbGame) setClimbBest(readClimbBest(load<unknown>(climbKey, null)));
       setBeats([]);
       setReviewMarks([]);
       setReviewLog({});
@@ -734,7 +755,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // Câu Cá Trại Hè plays full screen in four steps (games/fishing/FishingFullscreen).
   const fishFull = fishGame && !!terms?.steps && phase === 'playing' && !!display;
   const kayakFull = kayakGame && phase === 'playing' && !!display;
-  const fullScreen = fishFull || kayakFull;
+  const climbFull = climbGame && phase === 'playing' && !!display;
+  const fullScreen = fishFull || kayakFull || climbFull;
+  // Leo núi: the server's climb, and whether it beat the best kept on this device.
+  const climbDone = climbGame && final && !final.flagged ? (final.climb ?? null) : null;
+  const climbRecord = !!climbDone && isNewClimbBest(climbBest, climbDone);
   // The session stores the team for Đua thuyền only; Câu cá cả lớp: the class room's roster says it.
   const roomTeam = roomView?.roster.find((p) => p.id === roomMeId)?.team ?? null;
   const myTeam: TeamId | null = view?.team === 'A' || view?.team === 'B' ? view.team : roomTeam === 'A' || roomTeam === 'B' ? roomTeam : null;
@@ -758,8 +783,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const botName = `Bot ${levelLabel(config.level).split(' · ')[0]}`;
   // The waiting screen of Đua thuyền / Câu cá (owner, 05/12/2026): the game's own name, scene and
   // button; no Boss, "Battle" or theme name. Other battles keep the Boss lobby.
-  const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : null;
-  const lobbyLook = lobbyGame === 'kayak_rush'
+  const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : climbGame ? 'mountain_climb' : null;
+  const lobbyLook = lobbyGame === 'mountain_climb'
+    ? { name: '⛰️ Leo núi', unit: 'câu', note: `Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. ${climbBest ? `Kỷ lục của em: ${climbBest.steps}/${mountainHeight(battle.totalQuestions)} bậc.` : 'Lên đỉnh để lập kỷ lục đầu tiên!'}`, cta: '⛰️ Bắt đầu leo' }
+    : lobbyGame === 'kayak_rush'
     ? { name: '🛶 Đua thuyền', unit: 'chặng', note: classOpen ? 'Hai đội đua nhau: thuyền mỗi đội đi theo số câu đúng trung bình của các bạn trong đội.' : 'Mỗi câu đúng là một chặng chèo. Về đích trước thuyền Bot là thắng.', cta: '🛶 Xuất phát' }
     : { name: '🎣 Câu cá', unit: 'câu', note: classOpen ? 'Hai đội câu chung một hồ: mỗi câu đúng thêm một con cá vào giỏ của đội. Cả đội cùng câu Cá khủng.' : 'Mỗi câu đúng kéo một con cá vào giỏ. Trả lời tốt để câu được Cá khủng.', cta: '🎣 Ra hồ câu cá' };
 
@@ -977,7 +1004,17 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             />
           </div>
         )}
-        {!isRace && gamified && phase !== 'lobby' && display && !fishFull && (() => {
+        {/* Leo núi: the mountain again on the result screen (play itself is full screen) */}
+        {climbGame && phase === 'result' && display && (() => {
+          const h = mountainHeight(view?.totalQuestions ?? battle.totalQuestions);
+          const steps = Math.min(h, climbDone?.steps ?? display.climb?.steps ?? 0);
+          return (
+            <div className="relative h-72 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-80" data-climb-result="">
+              <MountainScene hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }} steps={steps} height={h} stations={climbStations(h)} best={climbBest?.steps ?? null} pose={h > 0 && steps >= h ? 'summit' : 'rest'} />
+            </div>
+          );
+        })()}
+        {!isRace && gamified && phase !== 'lobby' && display && !fishFull && !climbGame && (() => {
           const canvas2d = (
             <BattleCanvas
               boss={world && world !== 'kayak_rush' ? { ...boss, map_setting: GAME_MODES[world].fallbackMap } : boss}
@@ -1095,6 +1132,40 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             beats={beatsShown ? beats.filter((b) => !roomLake || (b.kind !== 'phase' && b.kind !== 'enrage')).slice(0, 2).map((b) => relabelBeat(b, terms, termCtx)) : []}
             lake={roomLake ? { teams: roomLake, myTeam } : null}
             subtitles={subtitleLines.length > 0 ? <SubtitleBar key={stage} lines={subtitleLines} level={config.level} title={`Phụ đề chặng ${stage}`} /> : undefined}
+            netError={netError}
+            onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
+            halted={halted}
+            muted={muted}
+            onToggleMute={toggleMute}
+            onLeave={leave}
+          />
+        )}
+
+        {climbFull && display && (
+          <ClimbFullscreen
+            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+            state={display}
+            before={view?.state ?? display}
+            question={question}
+            feedback={feedback}
+            total={view?.totalQuestions ?? battle.totalQuestions}
+            best={climbBest}
+            tapFlow={!!view?.cast}
+            casting={casting}
+            castError={castError && (castError.offline ? CLIMB_WORDS.climbError : castError.message)}
+            onCast={() => void castLine()}
+            onContinue={continueAfterReveal}
+            timeLeft={Math.min(timeLeft, display.questionTime + 30)}
+            freezeLeft={freezeLeft}
+            questionTime={ringTotal || display.questionTime}
+            pending={pending}
+            blurred={!focused}
+            onAnswer={(p) => void submit(p)}
+            onPair={(l, r) => void tryPair(l, r)}
+            reviewMarks={reviewMarks}
+            onToggleReview={(i) => setReviewMarks((m) => toggleIn(m, i))}
+            onCharge={setCharge}
+            onAdvance={setAdvance}
             netError={netError}
             onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
             halted={halted}
@@ -1273,10 +1344,19 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             )}
             {score && (
               <>
-                <div className="text-5xl">{classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
+                <div className="text-5xl">{climbDone ? (climbDone.summit ? '🚩' : '⛰️') : classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
                 <h1 className="text-2xl md:text-3xl font-black">
-                  {classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
+                  {climbDone ? (climbDone.summit ? CLIMB_WORDS.summit : `Em leo được ${climbDone.steps}/${climbDone.height} bậc`) : classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
                 </h1>
+                {climbDone && (
+                  <p data-climb-record={climbRecord ? 'new' : 'kept'} className={`text-sm font-bold ${climbRecord ? 'text-violet-300' : muted2}`}>
+                    {climbRecord
+                      ? `🏅 Kỷ lục mới của em: ${climbDone.steps} bậc${climbBest ? ` (lần trước ${climbBest.steps})` : ''}!`
+                      : climbBest
+                        ? `Kỷ lục của em vẫn là ${climbBest.steps} bậc. Leo lại để phá kỷ lục nhé!`
+                        : 'Chưa có kỷ lục. Leo lại để lập kỷ lục đầu tiên nhé!'}
+                  </p>
+                )}
                 {classRace?.mine && <p data-my-team className="text-sm font-bold text-sky-300">{classRace.mine}</p>}
                 {terms && score.bossDefeated && !classRace && <p className="text-sm font-semibold text-emerald-300">{terms.result.winNote}</p>}
                 <p className={`text-sm ${muted2}`}>
@@ -1293,6 +1373,13 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                             <div className="grid gap-2">
                               <Stat label={`${fishGame ? `Giỏ ${classRace.team.name}` : classRace.team.name} · ${fishGame ? 'cá' : 'câu đúng'} trung bình mỗi bạn`} value={meanText(classRace.team.meanCorrect)} className="text-sky-400" />
                               {classRace.bigFish !== null && <Stat label={`Cá khủng ${classRace.team.name} câu được`} value={bigFishText(classRace.bigFish)} className="text-amber-300" />}
+                            </div>
+                          )
+                        : climbDone
+                        ? (
+                            <div className="grid gap-2">
+                              <Stat label={climbDone.summit ? 'Đã lên đỉnh · bậc đã leo' : 'Bậc đã leo'} value={`${climbDone.steps} / ${climbDone.height}`} className="text-amber-300" />
+                              <Stat label="Trạm nghỉ đã qua · chuỗi đúng dài nhất" value={`${climbDone.stationsReached}/${climbDone.stations.length} · ${climbDone.bestStreak} câu`} className="text-sky-400" />
                             </div>
                           )
                         : isRace && final?.race

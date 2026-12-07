@@ -11,9 +11,9 @@ import {
   resolveGameMode,
 } from '../src/engine';
 
-test('GameMode enum: Đua thuyền and Câu cá; old and deleted modes are gone', () => {
-  assert.deepEqual(Object.keys(GameMode), ['KAYAK_RUSH_3D', 'RIVER_FISHING']);
-  assert.equal(GAME_MODE_IDS.length, 2);
+test('GameMode enum: Đua thuyền, Câu cá and Leo núi (07/12/2026); old and deleted modes are gone', () => {
+  assert.deepEqual(Object.keys(GameMode), ['KAYAK_RUSH_3D', 'RIVER_FISHING', 'MOUNTAIN_CLIMB']);
+  assert.equal(GAME_MODE_IDS.length, 3);
   const replaced = ['COSMIC_CARD_BATTLER', 'DINO_ISLAND_RUN_2D', 'AI_AGENT_WORLD_3D', 'cosmic_card', 'dino_island', 'ai_agent_world'];
   // Deleted on 06/12/2026 (owner): tests/droppedGames.test.ts checks their old battles still open.
   replaced.push('MULTIVERSE_PORTAL_RPG', 'SUMMER_CAMP_QUESTS', 'RIVER_SURVIVAL', 'DINO_JOURNEY', 'multiverse_portal', 'summer_camp', 'river_survival', 'dino_journey');
@@ -24,9 +24,9 @@ test('GameMode enum: Đua thuyền and Câu cá; old and deleted modes are gone'
   for (const id of GAME_MODE_IDS) assert.equal(GameMode[GAME_MODES[id].key], id);
 });
 
-test('Kayak Rush is the Boat Race world; Câu cá runs at home and in class', () => {
+test('Kayak Rush is the Boat Race world; Câu cá runs at home and in class; Leo núi at home only (for now)', () => {
   assert.deepEqual(modesForScenario('boat_race'), [GameMode.KAYAK_RUSH_3D]);
-  assert.deepEqual(modesForScenario('homework'), [GameMode.RIVER_FISHING]);
+  assert.deepEqual(modesForScenario('homework'), [GameMode.RIVER_FISHING, GameMode.MOUNTAIN_CLIMB]);
   assert.deepEqual(modesForScenario('in_class'), [GameMode.RIVER_FISHING]);
   assert.equal(normalizeGameMode('river_fishing', 'boat_race'), GameMode.KAYAK_RUSH_3D);
   assert.equal(normalizeGameMode('kayak_rush', 'homework'), undefined, 'kayak needs the race engine');

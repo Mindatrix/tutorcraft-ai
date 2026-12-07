@@ -1,20 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME_MODE_IDS, GameMode, RUN_EVENTS, planRun, runEventById, runEventsFor, runPlanEventIds } from '../src/engine';
+import { STORY_GAMES, GameMode, RUN_EVENTS, planRun, runEventById, runEventsFor, runPlanEventIds } from '../src/engine';
 
 const S = (game: GameMode, tags: string[] = [], seedKey = 'battle-1#1', extra = {}) =>
   planRun({ game, scenarioId: `${game}-x`, tags, seedKey, ...extra });
 
 test('run events: unique ids, every world has events and finales', () => {
   assert.equal(new Set(RUN_EVENTS.map((e) => e.id)).size, RUN_EVENTS.length);
-  for (const g of GAME_MODE_IDS) {
+  for (const g of STORY_GAMES) {
     const pool = runEventsFor(g);
     assert.ok(pool.filter((e) => e.kind === 'event').length >= 8, g);
     assert.ok(pool.filter((e) => e.kind === 'finale').length >= 2, g);
     assert.ok(pool.filter((e) => e.kind === 'weather').length >= 3, g);
   }
-  // Only the two river worlds are left (06/12/2026): both share the river weather pack.
-  for (const g of GAME_MODE_IDS) assert.ok(runEventsFor(g).some((e) => e.game === 'river'), g);
+  // The two river worlds (06/12/2026) share the river weather pack. Leo núi has no class run events.
+  for (const g of STORY_GAMES) assert.ok(runEventsFor(g).some((e) => e.game === 'river'), g);
 });
 
 test('planRun is deterministic per match and differs between matches', () => {
@@ -24,7 +24,7 @@ test('planRun is deterministic per match and differs between matches', () => {
 });
 
 test('planRun shape: stage 1 calm, 2+ twists in stages 2-5, one finale, no repeats', () => {
-  for (const g of GAME_MODE_IDS) {
+  for (const g of STORY_GAMES) {
     for (let i = 0; i < 40; i++) {
       const p = S(g, [], `m${i}`);
       assert.deepEqual(p.stages.map((s) => s.n), [1, 2, 3, 4, 5, 6, 7, 8]);

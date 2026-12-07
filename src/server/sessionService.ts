@@ -6,6 +6,9 @@ import {
   buildVariant,
   computeScaling,
   raceOutcome,
+  climbOutcome,
+  isClimbGame,
+  type ClimbOutcome,
   raceSeed,
   publicQuestion,
   questGems,
@@ -95,9 +98,10 @@ export interface SessionView {
 
 /**
  * Games whose solo / demo sessions may use the cast flow (the question is served on cast): Câu Cá
- * Trại Hè (03/12/2026) and Đua thuyền Kayak ("Chạm để chèo", owner 04/12/2026).
+ * Trại Hè (03/12/2026), Đua thuyền Kayak ("Chạm để chèo", owner 04/12/2026) and Leo núi ("Chạm để
+ * leo", owner 07/12/2026).
  */
-const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush']);
+const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush', 'mountain_climb']);
 
 export interface FinalizeResult {
   flagged: boolean;
@@ -109,6 +113,8 @@ export interface FinalizeResult {
   pending?: boolean;
   /** Boat Race only: server-decided result against the bot. */
   race?: RaceOutcome | null;
+  /** Leo núi only: steps climbed and the top, from the server's own log (climb.ts). */
+  climb?: ClimbOutcome | null;
 }
 
 /** 'skipped' = intentionally not stored (demo battle / no database). */
@@ -670,7 +676,7 @@ export function createSessionService(deps: SessionDeps) {
     if (rec.status === 'finished') {
       // Idempotent: a second submit returns the stored outcome instead of paying out twice —
       // but if the first write failed, this is the retry.
-      const stored = { flagged: false, reasons: [], score: rec.result, hpRemaining: rec.result?.hpRemaining ?? null, race: rec.result?.race ?? null };
+      const stored = { flagged: false, reasons: [], score: rec.result, hpRemaining: rec.result?.hpRemaining ?? null, race: rec.result?.race ?? null, climb: rec.result?.climb ?? null };
       // resultSaved: true = written · null = never stored (demo battle) · false = retry now.
       if (rec.resultSaved !== false || !rec.result) return { ...stored, saved: rec.resultSaved === true };
       const outcome = await deps.persistResult({ battle, rec, ctx, state, score: rec.result, hpRemaining: rec.result.hpRemaining, timings });
@@ -692,8 +698,9 @@ export function createSessionService(deps: SessionDeps) {
     const race = ctx.config.scenario === 'boat_race'
       ? raceOutcome(ctx.questions, state.answers, raceSeed(battle.id, rec.variant, ctx.config.level), ctx.config.level)
       : null;
+    const climb = isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? climbOutcome(ctx.questions, state.answers) : null;
     const outcome = await deps.persistResult({ battle, rec, ctx, state, score, hpRemaining, timings });
-    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race }, resultSaved: outcome === 'skipped' ? null : outcome };
+    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race, ...(climb ? { climb } : {}) }, resultSaved: outcome === 'skipped' ? null : outcome };
     if (!(await store.update(finished, rec.version))) {
       // Raced with another submit (double tap, or the server's retry sweep): report what won.
       const now2 = await store.get(rec.id);
@@ -701,7 +708,7 @@ export function createSessionService(deps: SessionDeps) {
       throw new SessionError(409, 'Kết quả đã được nộp.');
     }
     if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
-    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race };
+    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race, climb };
   }
 }
 

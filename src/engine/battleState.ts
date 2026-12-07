@@ -6,6 +6,8 @@ import { MAX_MP, SKILLS, FREEZE_SECONDS, canCast, mpGain, optionsToRemove } from
 import { miracleBuffFor } from './dda';
 import { pick, themeForQuestion } from './themes';
 import { advanceQuests, pickQuests, type QuestState } from './quests';
+import { climbProgress, type ClimbProgress } from './climb';
+import { isClimbGame } from './gameModes';
 
 // Pure battle state machine shared by every theme and scenario.
 // The UI only renders state and dispatches actions.
@@ -95,6 +97,8 @@ export interface BattleState {
   match: MatchProgress | null;
   /** Class Boss (`respawn`): bosses brought down and times the student ran out of HP. */
   bossesDown?: number;
+  /** Leo núi: the climb so far, from the answers (climb.ts), worked out here with the score. */
+  climb?: ClimbProgress;
   revives?: number;
   /** Increments on every event so the UI can fire one SFX / animation per event. */
   event: { kind: BattleEvent; n: number; amount?: number; beats?: StoryBeat[] } | null;
@@ -195,7 +199,8 @@ function answer(s: BattleState, chosen: number, ctx: BattleCtx, grade?: Grade, r
   if (r === s || ctx.config.mode !== 'gamified') return r;
   const q = ctx.questions[s.idx];
   const last = r.answers[r.answers.length - 1];
-  return applyStory(s, r, q, !!last && isAnswerCorrect(q, last), last?.timeMs ?? 0, ctx);
+  const told = applyStory(s, r, q, !!last && isAnswerCorrect(q, last), last?.timeMs ?? 0, ctx);
+  return isClimbGame(ctx.config.gameMode) ? { ...told, climb: climbProgress(ctx.questions, told.answers) } : told;
 }
 
 function currentMatch(s: BattleState, q: Question): MatchProgress {
@@ -365,7 +370,8 @@ function classRules(prev: BattleState, s: BattleState, ctx: BattleCtx): BattleSt
 function next(s: BattleState, ctx: BattleCtx): BattleState {
   if (s.phase !== 'playing' || s.selected === null) return s;
   const gamified = ctx.config.mode === 'gamified';
-  if (gamified && s.hp <= 0 && !ctx.keepPlaying && ctx.config.scenario !== 'boat_race') { // a race is decided by distance, not HP
+  // A race is decided by distance, not HP; Leo núi never drops the climber (a wrong answer = stand still).
+  if (gamified && s.hp <= 0 && !ctx.keepPlaying && ctx.config.scenario !== 'boat_race' && !isClimbGame(ctx.config.gameMode)) {
     return { ...s, phase: 'result', outcome: 'defeat', event: emit(s, 'defeat') };
   }
   if (s.idx + 1 >= ctx.questions.length) {

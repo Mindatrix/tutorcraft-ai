@@ -12,6 +12,8 @@ import {
   applyControl,
   balanceTeams,
   isGameMode,
+  isClimbGame,
+  STORY_GAMES,
   matchClockAt,
   matchTopic,
   normalizeLevel,
@@ -475,7 +477,7 @@ export function createMatchService(deps: MatchDeps) {
     const scenario = m.scenarioId && deps.scenario ? await deps.scenario(m.scenarioId).catch(() => null) : null;
     const recent = await store.recentEventIds(m.classCode, m.scenarioId, 3, m.tutorId).catch(() => []);
     const runPlan =
-      m.game && isGameMode(m.game)
+      m.game && isGameMode(m.game) && STORY_GAMES.includes(m.game)
         ? planRun({ game: m.game, scenarioId: m.scenarioId ?? m.game, tags: scenario?.tags ?? [], seedKey: m.seedKey, recent, species: scenario?.species })
         : null;
     const up = await store.update(
@@ -505,6 +507,8 @@ export function createMatchService(deps: MatchDeps) {
       if (!length) throw new MatchError(400, 'Độ dài trận chỉ được là 10, 20 hoặc 30 phút.');
       const battle = await deps.loadBattle(battleId);
       if (!battle || !battle.tutorId || battle.tutorId !== tutorId) throw new MatchError(404, 'Không tìm thấy đấu trường của bạn.');
+      // Leo núi is played alone for now (owner, 07/12/2026): "Trên lớp" comes in a later round.
+      if (isClimbGame(playableMatchGame(resolveGameMode(battle.config)))) throw new MatchError(409, 'Leo núi trên lớp sắp có. Bài này để học sinh tự chơi ở nhà.');
       const at = now();
       const open = await store.forBattle(battle.id);
       if (open) return tutorView(await advance(open, at), at);

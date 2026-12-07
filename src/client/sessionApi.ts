@@ -1,7 +1,7 @@
 'use client';
 
 import type { ClassSlotView } from '../engine/classSession';
-import type { AnswerReveal, BattleScore, BattleState, PublicQuestion, RaceOutcome, SkillId } from '../engine';
+import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, RaceOutcome, SkillId } from '../engine';
 
 // Thin client for the server-authoritative battle session API.
 
@@ -35,6 +35,8 @@ export interface FinalizeResponse {
   /** Kept on the server and queued for writing; nothing for the student to redo. */
   pending?: boolean;
   race?: RaceOutcome | null;
+  /** Leo núi: steps and the top, decided by the server. */
+  climb?: ClimbOutcome | null;
   error?: string;
 }
 

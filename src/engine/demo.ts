@@ -85,15 +85,15 @@ export function formatShowcaseQuestions(): Question[] {
   return order.map((q, i) => ({ ...q, id: i + 1 }));
 }
 
-/** The story world each demo shows (first scenario of the game). */
-export const DEMO_SCENARIO_KEYS: Record<GameMode, string> = {
+/** The story world each demo shows (first scenario of the game). Leo núi has no story scenarios. */
+export const DEMO_SCENARIO_KEYS: Partial<Record<GameMode, string>> = {
   [GameMode.KAYAK_RUSH_3D]: 'kayak-01',
   [GameMode.RIVER_FISHING]: 'fish-01',
 };
 
 /** A demo battle: a game's (Đua thuyền, Câu cá), or with no game the classic Boss battle ("Làm bài thường" with mode standard). */
 export function demoBattle(game: GameMode | null = null, mode: ExamMode = 'gamified'): { topic: string; config: BattleConfig; payload: BattlePayload } {
-  const world = game ? { gameMode: game, scenarioKey: DEMO_SCENARIO_KEYS[game] } : {};
+  const world = game ? { gameMode: game, ...(DEMO_SCENARIO_KEYS[game] ? { scenarioKey: DEMO_SCENARIO_KEYS[game] } : {}) } : {};
   return {
     topic: 'Thì hiện tại đơn — Present simple (Demo)',
     config: { ...DEMO_CONFIG, mode: game ? 'gamified' : mode, scenario: demoScenario(game), ...world, level: 1, durationMinutes: 6, questionTypes: ['mcq'] },

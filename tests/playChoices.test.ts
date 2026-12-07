@@ -13,9 +13,9 @@ import { MemorySessionStore } from '../src/server/sessionStore';
 //  - Đột kích tổ đội (coop_raid) is gone: a battle saved with it opens as in_class;
 //  - "Bối cảnh game" is gone: one theme is left, and a battle saved with another still opens.
 
-test('play choices: the four choices, in order, all on', () => {
-  assert.deepEqual(PLAY_CHOICES.map((c) => c.id), ['kayak', 'fishing', 'boss', 'standard']);
-  assert.deepEqual(playChoicesOn().map((c) => c.id), ['kayak', 'fishing', 'boss', 'standard']);
+test('play choices: the five choices (Leo núi added 07/12/2026), in order, all on', () => {
+  assert.deepEqual(PLAY_CHOICES.map((c) => c.id), ['kayak', 'fishing', 'climb', 'boss', 'standard']);
+  assert.deepEqual(playChoicesOn().map((c) => c.id), ['kayak', 'fishing', 'climb', 'boss', 'standard']);
   assert.deepEqual(PLAY_PLACES.map((p) => p.id), ['homework', 'in_class']);
 });
 

@@ -193,11 +193,11 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
         </div>
       )}
 
-      {/* Đua thuyền / Câu cá: the game's own scene, nothing to edit */}
-      {(choice === 'kayak' || choice === 'fishing') && (
+      {/* Đua thuyền / Câu cá / Leo núi: the game's own scene, nothing to edit */}
+      {(choice === 'kayak' || choice === 'fishing' || choice === 'climb') && (
         <section className="border-l-4 border-sky-400 bg-white/[0.04] p-5 space-y-3" data-preview-game={choice}>
           <h2 className="text-lg font-bold text-sky-300">{playChoice(choice).icon} {playChoice(choice).name}</h2>
-          <GameScenePreview game={choice === 'kayak' ? 'kayak_rush' : 'river_fishing'} hero={{ avatar: '🦊' }} legs={questions.length} className="border-2 border-slate-700" />
+          <GameScenePreview game={choice === 'kayak' ? 'kayak_rush' : choice === 'climb' ? 'mountain_climb' : 'river_fishing'} hero={{ avatar: '🦊' }} legs={questions.length} className="border-2 border-slate-700" />
           <p className="text-sm text-slate-400">{playChoice(choice).blurb}</p>
         </section>
       )}

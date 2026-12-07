@@ -1,6 +1,7 @@
 import { GAME_MODE_IDS, modesForScenario, type GameMode, type ScenarioId } from '../engine';
 
-// Which games students and tutors can pick: Đua thuyền (kayak_rush) and Câu cá (river_fishing).
+// Which games students and tutors can pick: Đua thuyền (kayak_rush), Câu cá (river_fishing) and
+// Leo núi (mountain_climb, 07/12/2026).
 // A game can be switched off here without deleting it (a new game while it is being built). A battle
 // or a class room that names a switched-off game plays as the classic Boss battle instead
 // (withPlayableGame on every battle the server loads or saves, playableMatchGame on every class room
@@ -10,6 +11,7 @@ import { GAME_MODE_IDS, modesForScenario, type GameMode, type ScenarioId } from 
 export const GAME_FLAGS: Record<GameMode, boolean> = {
   kayak_rush: true,
   river_fishing: true,
+  mountain_climb: true,
 };
 
 export function isGameOn(game: GameMode | null | undefined): game is GameMode {

@@ -7,6 +7,7 @@ import Tilt from '../Tilt';
 import JoinForm from '../JoinForm';
 import Scenery from '../scenery/Scenery';
 import LakeScene from '../games/fishing/LakeScene';
+import MountainScene from '../games/climb/MountainScene';
 import { playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import { SLOGAN_LEAD } from '../../config/brand';
 import { isGameOn } from '../../config/gameFlags';
@@ -23,7 +24,8 @@ const STEPS = [
   { n: '03', icon: '🎟️', t: 'Chia sẻ mã lớp', d: 'Học viên nhập mã, vào trận trên điện thoại, không cần tài khoản.', bg: '#7dd3fc' },
 ];
 
-const CARD_TONES = ['#fcd34d', '#fb7185', '#c4b5fd', '#6ee7b7'];
+const CARD_TONES = ['#fcd34d', '#fb7185', '#fdba74', '#c4b5fd', '#6ee7b7'];
+const COUNT_WORDS = ['Không', 'Một', 'Hai', 'Ba', 'Bốn', 'Năm', 'Sáu'];
 const STAIR_TONES = ['#a5f3fc', '#6ee7b7', '#bef264', '#fcd34d', '#fb923c', '#fb7185'];
 
 export function Hero() {
@@ -107,24 +109,26 @@ export function Formats() {
   );
 }
 
-/** The art of each choice (Câu cá: the game's own lake). */
+/** The art of each choice (Câu cá: the game's own lake; Leo núi: its mountain). */
 function ChoiceArt({ id }: { id: PlayChoiceId }) {
   const cls = 'absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-110';
   if (id === 'fishing') return <div className={cls}><LakeScene hero={{ avatar: '🧒' }} line="in" bossPhase={1} shield={false} /></div>;
+  if (id === 'climb') return <div className={cls}><MountainScene hero={{ avatar: '🧒' }} steps={6} height={10} stations={[]} best={null} pose="climb" safeTop={60} safeBottom={120} /></div>;
   return <Scenery id={id === 'kayak' ? 'boat_race' : id === 'boss' ? 'in_class' : 'homework'} className={cls} />;
 }
 
 export function Games() {
+  const choices = playChoicesOn();
   return (
     <section id="games" style={{ background: CREAM, color: INK }} className="relative overflow-hidden px-4 pt-14 pb-24">
       <DoodleStar className="absolute right-[8%] top-10 h-14 w-14 text-rose-400" />
       <DoodleBook className="absolute left-[3%] top-[34%] hidden lg:block h-14 w-16 text-indigo-300" />
       <div className="max-w-6xl mx-auto relative">
         <p className="text-sm tracking-widest text-slate-500">01 / 05</p>
-        <h2 className="text-4xl md:text-6xl font-extrabold mt-1 leading-[1.05]">Bốn kiểu chơi,<br /><span className="text-orange-500">một</span> <span className="text-rose-500">bài học.</span></h2>
+        <h2 className="text-4xl md:text-6xl font-extrabold mt-1 leading-[1.05]">{COUNT_WORDS[choices.length] ?? choices.length} kiểu chơi,<br /><span className="text-orange-500">một</span> <span className="text-rose-500">bài học.</span></h2>
         <p className="mt-3 max-w-xl text-slate-600">Rê chuột để thẻ nghiêng theo. Gia sư chọn kiểu chơi ngay khi tạo trận.</p>
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-14">
-          {playChoicesOn().map((c, i) => {
+        <div className={`mt-12 grid grid-cols-1 sm:grid-cols-2 ${choices.length > 4 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-x-8 gap-y-14`}>
+          {choices.map((c, i) => {
             return (
               <Tilt key={c.id} className={i % 2 ? 'lg:mt-14' : ''}>
                 <article data-play-choice={c.id} className="group relative h-[400px] overflow-hidden rounded-t-[999px] border-[3px] bg-[#1b1448] shadow-[8px_8px_0_#1b1448] text-white" style={{ borderColor: INK }}>
@@ -132,7 +136,7 @@ export function Games() {
                   <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
                   <span className="absolute left-0 right-0 top-14 text-center text-5xl drop-shadow" aria-hidden>{c.icon}</span>
                   <span className="absolute right-3 top-1/2 text-sm font-bold text-white/80">0{i + 1}</span>
-                  <div className="absolute inset-x-0 bottom-0 border-t-[3px] p-4 text-[#1b1448]" style={{ background: CARD_TONES[i], borderColor: INK }}>
+                  <div className="absolute inset-x-0 bottom-0 border-t-[3px] p-4 text-[#1b1448]" style={{ background: CARD_TONES[i % CARD_TONES.length], borderColor: INK }}>
                     <h3 className="font-extrabold text-xl leading-tight">{c.name}</h3>
                     <p className="mt-1 text-base leading-snug">{c.blurb}</p>
                   </div>
@@ -146,10 +150,10 @@ export function Games() {
   );
 }
 
-const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing'];
+const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing', 'mountain_climb'];
 /** Games switched on in config/gameFlags. */
 const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
-const WORLD_TONES = ['#5eead4', '#86efac'];
+const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74'];
 
 /** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {
@@ -174,7 +178,8 @@ export function Worlds() {
             const m = GAME_MODES[id];
             // Each game keeps its own colour whichever games are switched on.
             const i = WORLD_ORDER.indexOf(id) % WORLD_TONES.length;
-            const wide = n < 2;
+            // Three games fill one row; otherwise the first two are wide.
+            const wide = WORLDS_ON.length !== 3 && n < 2;
             return (
               <article key={id} className={`group ${wide ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
                 <div style={{ filter: 'drop-shadow(6px 6px 0 #000)' }}>

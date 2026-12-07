@@ -114,6 +114,26 @@
     "Cả lớp là một bầy: mỗi em trả lời đúng đều giúp bầy.",
     "Sai không bị trừ xu."
    ]
+  },
+  "mountain_climb": {
+   "goal": "Leo lên đỉnh núi. Mỗi câu trả lời đúng leo một bậc; từ câu đúng liên tiếp thứ ba, mỗi câu đúng leo hai bậc. Trả lời đúng hết là vừa tới cờ đỉnh. Em leo một mình và thử phá kỷ lục của chính mình.",
+   "controls": [
+    "Chạm vào sườn núi (hoặc nhấn Space / Enter) để leo: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục.",
+    "Nút trợ giúp nằm dưới đáp án. Esc hoặc nút Thoát để dừng leo."
+   ],
+   "skills": [
+    "Nghe câu: máy đọc to câu hỏi bằng giọng tiếng Anh, chỗ trống đọc là \"blank\"; chạm lần nữa để dừng. Nút \"Giọng\" đổi giữa Anh-Mỹ (US) và Anh-Anh (UK), máy nhớ lựa chọn. Không có giọng tiếng Anh thì nút không hiện.",
+    "Gạch đáp án: bật lên rồi chạm (hoặc nhấn phím 1–4) vào đáp án để gạch hoặc bỏ gạch; lúc này chạm không nộp bài. Tắt nút để chọn đáp án. Sang câu mới thì các gạch được xoá.",
+    "Ôn lại sau: đánh dấu câu đang làm, hoặc ngay ở màn đúng/sai (chạm lần nữa để bỏ). Cuối trận xem lại các câu đã đánh dấu kèm đáp án đúng và giải thích; danh sách chỉ giữ trong ván này."
+   ],
+   "tips": [
+    "Sai hoặc hết giờ thì em chỉ đứng yên nghỉ, không bị rơi xuống. Chuỗi câu đúng liên tiếp về 0.",
+    "Đúng liền nhiều câu để leo hai bậc một lần, đó là cách nhanh nhất lên đỉnh.",
+    "Dọc đường có trạm nghỉ để em biết mình đã leo được bao xa.",
+    "Kỷ lục được lưu trên máy này, không cần tài khoản. Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi."
+   ]
   }
  }
 }

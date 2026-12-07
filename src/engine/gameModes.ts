@@ -72,6 +72,25 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
       'a clear turquoise mountain river; students fish from a small aluminium boat. The "boss" is a legendary giant fish (e.g. "Old King Salmon") that only bites for anglers who answer well. Calm, nature-loving, fish are released unharmed',
     preview: null,
   },
+  // Leo núi (owner, 07/12/2026): solo first, against the student's own best on this device. A
+  // wrong answer never ends the climb (no defeat at 0 HP, battleState). "Trên lớp" comes later.
+  [GameMode.MOUNTAIN_CLIMB]: {
+    id: GameMode.MOUNTAIN_CLIMB,
+    key: 'MOUNTAIN_CLIMB',
+    name: 'Mountain Climb',
+    nameVi: 'Leo núi',
+    genre: 'Leo núi một mình',
+    blurb: 'Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai thì đứng yên nghỉ, không bị rơi.',
+    icon: '⛰️',
+    status: 'replaced',
+    replaces: 'none',
+    scenarios: ['homework'],
+    camera: 'side_2_5d',
+    fallbackMap: 'sky_arena',
+    hud: { boss: 'Đỉnh núi', hero: 'Sức leo' },
+    promptHint: 'a friendly mountain climb on a sunny day: every right answer is one more step up the trail to the summit flag',
+    preview: null,
+  },
 };
 
 export const GAME_MODE_IDS = Object.values(GameMode) as GameMode[];
@@ -85,6 +104,14 @@ export const REMOVED_GAMES = ['dino_journey', 'multiverse_portal', 'river_surviv
 
 export function isRemovedGame(value: unknown): boolean {
   return typeof value === 'string' && (REMOVED_GAMES as readonly string[]).includes(value);
+}
+
+/** Games with story scenarios (content/scenarios_v2.json) and class run events: the two river games. */
+export const STORY_GAMES: readonly GameMode[] = [GameMode.KAYAK_RUSH_3D, GameMode.RIVER_FISHING];
+
+/** Leo núi: a wrong answer never ends it, the climb is worked out on the server (climb.ts). */
+export function isClimbGame(game: unknown): boolean {
+  return game === GameMode.MOUNTAIN_CLIMB;
 }
 
 export function isGameMode(value: unknown): value is GameMode {
