@@ -102,17 +102,24 @@ export default function LearnView({
   );
 
   useEffect(() => {
-    const fsSupported =
-      typeof document !== 'undefined' &&
-      Boolean(document.fullscreenEnabled) &&
-      typeof document.documentElement.requestFullscreen === 'function';
-    setCanFullscreen(fsSupported);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const fsSupported =
+        typeof document !== 'undefined' &&
+        Boolean(document.fullscreenEnabled) &&
+        typeof document.documentElement.requestFullscreen === 'function';
+      setCanFullscreen(fsSupported);
+    });
 
     const onFsChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('fullscreenchange', onFsChange);
+    };
   }, []);
 
   const startNewSession = useCallback(
@@ -141,53 +148,60 @@ export default function LearnView({
   );
 
   useEffect(() => {
-    const repo = createMockFlashcardRepository();
-    repoRef.current = repo;
-    if (mistakesSession) {
-      const syntheticDeck: Deck = {
-        id: 'multi-mistakes',
-        title: mistakesSession.title,
-        description: '',
-        folderId: null,
-        ownerId: DEMO_STUDENT_ID,
-        ownerRole: 'student',
-        visibility: 'private',
-        status: 'published',
-        level: 'A2',
-        createdAt: '',
-        updatedAt: '',
-      };
-      const valid = mistakesSession.words.filter((w) => isCardReadyForStudy(w));
-      const pool =
-        mistakesSession.distractorPool.length > 0
-          ? mistakesSession.distractorPool
-          : valid;
-      setDeck(syntheticDeck);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const repo = createMockFlashcardRepository();
+      repoRef.current = repo;
+      if (mistakesSession) {
+        const syntheticDeck: Deck = {
+          id: 'multi-mistakes',
+          title: mistakesSession.title,
+          description: '',
+          folderId: null,
+          ownerId: DEMO_STUDENT_ID,
+          ownerRole: 'student',
+          visibility: 'private',
+          status: 'published',
+          level: 'A2',
+          createdAt: '',
+          updatedAt: '',
+        };
+        const valid = mistakesSession.words.filter((w) => isCardReadyForStudy(w));
+        const pool =
+          mistakesSession.distractorPool.length > 0
+            ? mistakesSession.distractorPool
+            : valid;
+        setDeck(syntheticDeck);
+        setReadyWords(valid);
+        setDistractorPool(pool);
+        if (valid.length > 0) {
+          startNewSession(valid, false, pool);
+        }
+        setLoaded(true);
+        return;
+      }
+      const found = repo.getDeckById(deckId);
+      if (!found) {
+        setDeck(null);
+        setLoaded(true);
+        return;
+      }
+      const items = repo.getDeckWords(deckId);
+      const valid = items
+        .map((it) => it.word)
+        .filter((w) => isCardReadyForStudy(w));
+      setDeck(found);
       setReadyWords(valid);
-      setDistractorPool(pool);
+      setDistractorPool(valid);
       if (valid.length > 0) {
-        startNewSession(valid, false, pool);
+        startNewSession(valid, false, valid);
       }
       setLoaded(true);
-      return;
-    }
-    const found = repo.getDeckById(deckId);
-    if (!found) {
-      setDeck(null);
-      setLoaded(true);
-      return;
-    }
-    const items = repo.getDeckWords(deckId);
-    const valid = items
-      .map((it) => it.word)
-      .filter((w) => isCardReadyForStudy(w));
-    setDeck(found);
-    setReadyWords(valid);
-    setDistractorPool(valid);
-    if (valid.length > 0) {
-      startNewSession(valid, false, valid);
-    }
-    setLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [deckId, mistakesSession, startNewSession]);
 
   const handleToggleNoTyping = () => {
@@ -220,15 +234,27 @@ export default function LearnView({
   };
 
   const speakEnglish = useCallback(
-    (text: string) => {
+    (text: string, slow = false) => {
       if (!text.trim()) return;
       void speech.speak(text, {
+        slow,
         onStart: () => setSpeaking(true),
         onEnd: () => setSpeaking(false),
       });
     },
     [speech],
   );
+
+  // Tự động đọc tiếng Anh khi vào Bậc 3 (Nghe rồi gõ lại / Nghe rồi chọn nghĩa)
+  useEffect(() => {
+    if (!prompt || feedback) return;
+    if (
+      prompt.direction === 'listen_to_en' ||
+      prompt.direction === 'listen_to_vi'
+    ) {
+      speakEnglish(prompt.word.english, false);
+    }
+  }, [prompt, feedback, speakEnglish]);
 
   const handleContinue = useCallback(() => {
     if (!pendingNextState) return;
@@ -273,7 +299,8 @@ export default function LearnView({
         studentId: DEMO_STUDENT_ID,
         wordId: prompt.word.id,
         source: 'learn',
-        questionType: prompt.kind,
+        questionType:
+          prompt.kind === 'listen_type' ? 'listening' : prompt.kind,
         isCorrect,
         durationMs,
         assignmentId,
@@ -285,7 +312,7 @@ export default function LearnView({
       setPendingNextState(transition.nextState);
 
       const correctAnswer =
-        prompt.direction === 'en_to_vi'
+        prompt.direction === 'en_to_vi' || prompt.direction === 'listen_to_vi'
           ? prompt.word.vietnamese
           : prompt.word.english;
 
@@ -294,17 +321,22 @@ export default function LearnView({
       if (isCorrect) {
         if (transition.masteredNow) {
           headline = 'Chính xác! Đã thuộc từ này.';
-          detail = 'Bạn đã vượt qua cả 2 bậc cho từ này.';
-        } else {
+          detail = 'Bạn đã vượt qua đủ 3 bậc cho từ này.';
+        } else if (transition.nextStage === 2) {
           headline = 'Chính xác! Lên Bậc 2.';
           detail = noTyping
             ? 'Từ này sẽ quay lại ở Bậc 2 (chọn từ tiếng Anh).'
             : 'Từ này sẽ quay lại ở Bậc 2 (gõ từ tiếng Anh).';
+        } else {
+          headline = 'Chính xác! Lên Bậc 3.';
+          detail = noTyping
+            ? 'Từ này sẽ quay lại ở Bậc 3 (nghe rồi chọn nghĩa).'
+            : 'Từ này sẽ quay lại ở Bậc 3 (nghe rồi gõ lại từ tiếng Anh).';
         }
       } else {
         headline = isUnknown ? 'Không sao — xem đáp án để nhớ nhé!' : 'Chưa đúng.';
-        detail = transition.demotedToStage1
-          ? 'Sai 2 lần ở Bậc 2 — lùi về Bậc 1 để củng cố lại.'
+        detail = transition.demoted
+          ? `Sai 2 lần liên tiếp ở Bậc ${transition.previousStage} — lùi về Bậc ${transition.nextStage} để củng cố lại.`
           : 'Từ này sẽ quay lại sau 2 câu nữa.';
       }
 
@@ -615,14 +647,20 @@ export default function LearnView({
                     className={`px-2.5 py-0.5 font-bold ${
                       prompt.stage === 1
                         ? 'bg-[#0071E3] text-white'
-                        : 'bg-[#168052] text-white'
+                        : prompt.stage === 2
+                          ? 'bg-[#168052] text-white'
+                          : 'bg-[#7C3AED] text-white'
                     }`}
                   >
                     {prompt.stage === 1
-                      ? 'Bậc 1/2 · Nhận diện'
-                      : prompt.kind === 'typing'
-                        ? 'Bậc 2/2 · Gõ từ'
-                        : 'Bậc 2/2 · Chọn từ'}
+                      ? 'Bậc 1/3 · Chọn đáp án'
+                      : prompt.stage === 2
+                        ? prompt.kind === 'typing'
+                          ? 'Bậc 2/3 · Gõ từ'
+                          : 'Bậc 2/3 · Chọn từ'
+                        : prompt.kind === 'listen_type'
+                          ? 'Bậc 3/3 · Nghe rồi gõ lại'
+                          : 'Bậc 3/3 · Nghe rồi chọn nghĩa'}
                   </span>
                   {mistakesSession?.wordDeckTitleMap[prompt.word.id] && (
                     <span className="max-w-[160px] truncate border border-white/20 bg-white/10 px-2 py-0.5 font-semibold text-white/90 sm:max-w-[240px]">
@@ -671,38 +709,83 @@ export default function LearnView({
                         : 'w-full max-w-4xl items-center text-center'
                     }`}
                   >
-                    <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#A1A1A6] md:text-xs">
-                      {prompt.direction === 'en_to_vi'
-                        ? 'Chọn nghĩa tiếng Việt đúng'
-                        : prompt.kind === 'typing'
-                          ? 'Gõ từ tiếng Anh tương ứng'
-                          : 'Chọn từ tiếng Anh tương ứng'}
-                    </span>
+                    {prompt.direction === 'listen_to_en' ||
+                    prompt.direction === 'listen_to_vi' ? (
+                      <div className="flex flex-col items-center gap-3">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#A1A1A6] md:text-xs">
+                          {prompt.direction === 'listen_to_en'
+                            ? 'Nghe phát âm rồi gõ lại từ tiếng Anh'
+                            : 'Nghe phát âm rồi chọn nghĩa tiếng Việt đúng'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => speakEnglish(prompt.word.english, false)}
+                          aria-label="Nghe lại từ tiếng Anh"
+                          className={`inline-flex h-20 w-20 items-center justify-center rounded-full border-2 transition-transform active:scale-95 md:h-24 md:w-24 landscape:h-16 landscape:w-16 ${
+                            speaking
+                              ? 'border-[#2997FF] bg-[#0071E3] text-white'
+                              : 'border-white/30 bg-white/10 text-white hover:border-[#2997FF] hover:bg-white/20'
+                          }`}
+                        >
+                          <Volume2 className="h-9 w-9 md:h-10 md:w-10" />
+                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              speakEnglish(prompt.word.english, false)
+                            }
+                            className="min-h-[44px] rounded-full border border-white/25 px-4 text-xs font-semibold text-white hover:bg-white/10"
+                          >
+                            Nghe lại
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              speakEnglish(prompt.word.english, true)
+                            }
+                            className="min-h-[44px] rounded-full border border-white/25 px-4 text-xs font-semibold text-[#D1D1D6] hover:bg-white/10"
+                          >
+                            Nghe chậm
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#A1A1A6] md:text-xs">
+                          {prompt.direction === 'en_to_vi'
+                            ? 'Chọn nghĩa tiếng Việt đúng'
+                            : prompt.kind === 'typing'
+                              ? 'Gõ từ tiếng Anh tương ứng'
+                              : 'Chọn từ tiếng Anh tương ứng'}
+                        </span>
 
-                    <p
-                      style={{
-                        fontSize: hasCardImage
-                          ? 'clamp(22px, min(4vw, 7dvh), 50px)'
-                          : 'clamp(26px, min(5vw, 8.5dvh), 60px)',
-                      }}
-                      className="w-full whitespace-normal break-words font-extrabold leading-[1.14] tracking-tight text-white"
-                    >
-                      {prompt.direction === 'en_to_vi'
-                        ? prompt.word.english
-                        : prompt.word.vietnamese}
-                    </p>
+                        <p
+                          style={{
+                            fontSize: hasCardImage
+                              ? 'clamp(22px, min(4vw, 7dvh), 50px)'
+                              : 'clamp(26px, min(5vw, 8.5dvh), 60px)',
+                          }}
+                          className="w-full whitespace-normal break-words font-extrabold leading-[1.14] tracking-tight text-white"
+                        >
+                          {prompt.direction === 'en_to_vi'
+                            ? prompt.word.english
+                            : prompt.word.vietnamese}
+                        </p>
 
-                    {prompt.direction === 'en_to_vi' && prompt.word.ipa && (
-                      <p
-                        style={{
-                          fontFamily:
-                            "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
-                          fontSize: 'clamp(15px, min(2vw, 3.6dvh), 24px)',
-                        }}
-                        className="mt-1.5 text-[#2997FF]"
-                      >
-                        {prompt.word.ipa}
-                      </p>
+                        {prompt.direction === 'en_to_vi' && prompt.word.ipa && (
+                          <p
+                            style={{
+                              fontFamily:
+                                "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
+                              fontSize: 'clamp(15px, min(2vw, 3.6dvh), 24px)',
+                            }}
+                            className="mt-1.5 text-[#2997FF]"
+                          >
+                            {prompt.word.ipa}
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>
@@ -772,7 +855,8 @@ export default function LearnView({
                     </div>
                   )}
 
-                  {prompt.kind === 'typing' && (
+                  {(prompt.kind === 'typing' ||
+                    prompt.kind === 'listen_type') && (
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();

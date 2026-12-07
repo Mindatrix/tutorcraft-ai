@@ -10,8 +10,10 @@ import {
   ClipboardCheck,
   Clock,
   HelpCircle,
+  Image as ImageIcon,
   Maximize2,
   Minimize2,
+  Printer,
   RotateCcw,
   Volume2,
   X,
@@ -24,6 +26,7 @@ import {
   type QuizQuestionKind,
   type QuizQuestionLimit,
 } from './quiz-engine';
+import QuizPrintSheet from './QuizPrintSheet';
 import {
   createMockFlashcardRepository,
   isCardReadyForStudy,
@@ -86,6 +89,17 @@ export default function QuizView({
   // Thiết lập trước khi làm bài
   const [phase, setPhase] = useState<'setup' | 'running' | 'summary'>('setup');
   const [selectedLimit, setSelectedLimit] = useState<QuizQuestionLimit>(10);
+  // Mặc định ẩn ảnh để tránh lộ đáp án; có công tắc bật ảnh
+  const [showImages, setShowImages] = useState(false);
+  // In bài kiểm tra cho gia sư (có trang đáp án riêng)
+  const [printQuestions, setPrintQuestions] = useState<QuizQuestion[] | null>(
+    null,
+  );
+  // Hiện đáp án đúng ngay khi bấm "Em chưa biết"
+  const [unknownReveal, setUnknownReveal] = useState<{
+    correctAnswerDisplay: string;
+    isLast: boolean;
+  } | null>(null);
 
   // Trạng thái đang làm bài (không báo đúng/sai trong lúc làm)
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -98,39 +112,53 @@ export default function QuizView({
   const speech = useFlashcardSpeech();
 
   useEffect(() => {
-    const fsSupported =
-      typeof document !== 'undefined' &&
-      Boolean(document.fullscreenEnabled) &&
-      typeof document.documentElement.requestFullscreen === 'function';
-    setCanFullscreen(fsSupported);
-    setHasSpeech(
-      typeof window !== 'undefined' && 'speechSynthesis' in window,
-    );
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const fsSupported =
+        typeof document !== 'undefined' &&
+        Boolean(document.fullscreenEnabled) &&
+        typeof document.documentElement.requestFullscreen === 'function';
+      setCanFullscreen(fsSupported);
+      setHasSpeech(
+        typeof window !== 'undefined' && 'speechSynthesis' in window,
+      );
+    });
 
     const onFsChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
     document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
+    return () => {
+      cancelled = true;
+      document.removeEventListener('fullscreenchange', onFsChange);
+    };
   }, []);
 
   useEffect(() => {
-    const repo = createMockFlashcardRepository();
-    repoRef.current = repo;
-    const found = repo.getDeckById(deckId);
-    if (!found) {
-      setDeck(null);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const repo = createMockFlashcardRepository();
+      repoRef.current = repo;
+      const found = repo.getDeckById(deckId);
+      if (!found) {
+        setDeck(null);
+        setLoaded(true);
+        return;
+      }
+      const items = repo.getDeckWords(deckId);
+      const valid = items
+        .map((it) => it.word)
+        .filter((w) => isCardReadyForStudy(w));
+      setDeck(found);
+      setReadyWords(valid);
+      setSelectedLimit(valid.length >= 10 ? 10 : 'all');
       setLoaded(true);
-      return;
-    }
-    const items = repo.getDeckWords(deckId);
-    const valid = items
-      .map((it) => it.word)
-      .filter((w) => isCardReadyForStudy(w));
-    setDeck(found);
-    setReadyWords(valid);
-    setSelectedLimit(valid.length >= 10 ? 10 : 'all');
-    setLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [deckId]);
 
   const speakWord = useCallback(
@@ -186,8 +214,30 @@ export default function QuizView({
     setRecords([]);
     setTotalQuizMs(0);
     setShowExitConfirm(false);
+    setUnknownReveal(null);
     setPhase('running');
   };
+
+  const openPrintPreview = (wordsPool: Word[], limit: QuizQuestionLimit) => {
+    const paperQuestions = generateQuizQuestions(wordsPool, {
+      limit,
+      allowListening: false,
+    });
+    setPrintQuestions(paperQuestions);
+  };
+
+  const advanceAfterUnknown = useCallback(() => {
+    if (!unknownReveal) return;
+    const wasLast = unknownReveal.isLast;
+    setUnknownReveal(null);
+    if (wasLast) {
+      setTotalQuizMs(Date.now() - quizStartMsRef.current);
+      setPhase('summary');
+    } else {
+      setCurrentIdx((idx) => idx + 1);
+      questionShownAtRef.current = Date.now();
+    }
+  }, [unknownReveal]);
 
   const submitAnswer = useCallback(
     (payload: {
@@ -240,7 +290,17 @@ export default function QuizView({
       setRecords(nextRecords);
       setTypedInput('');
 
-      if (currentIdx + 1 >= questions.length) {
+      const isLast = currentIdx + 1 >= questions.length;
+      if (payload.isUnknown) {
+        // Khi bấm "Em chưa biết": tính là sai, hiện đáp án đúng ngay rồi cho học sinh bấm tiếp
+        setUnknownReveal({
+          correctAnswerDisplay,
+          isLast,
+        });
+        return;
+      }
+
+      if (isLast) {
         setTotalQuizMs(now - quizStartMsRef.current);
         setPhase('summary');
       } else {
@@ -251,9 +311,19 @@ export default function QuizView({
     [currentQuestion, records, currentIdx, questions.length, assignmentId],
   );
 
-  // Phím tắt 1-4 cho Trắc nghiệm / Nghe / Đúng-Sai
+  // Phím tắt 1-4 cho Trắc nghiệm / Nghe / Đúng-Sai và Enter khi đang xem đáp án "Em chưa biết"
   useEffect(() => {
     if (phase !== 'running' || !currentQuestion || showExitConfirm) return;
+    if (unknownReveal) {
+      const onEnter = (e: KeyboardEvent) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          advanceAfterUnknown();
+        }
+      };
+      window.addEventListener('keydown', onEnter);
+      return () => window.removeEventListener('keydown', onEnter);
+    }
     if (currentQuestion.kind === 'typing') return;
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -284,7 +354,14 @@ export default function QuizView({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [phase, currentQuestion, showExitConfirm, submitAnswer]);
+  }, [
+    phase,
+    currentQuestion,
+    showExitConfirm,
+    unknownReveal,
+    advanceAfterUnknown,
+    submitAnswer,
+  ]);
 
   const summary = useMemo(() => {
     const total = records.length;
@@ -545,6 +622,32 @@ export default function QuizView({
                 </div>
               </div>
 
+              {/* Công tắc bật/tắt ảnh minh họa (mặc định tắt để tránh lộ đáp án) */}
+              <div className="mt-5 flex items-center justify-between gap-3 border-t border-black/10 pt-4">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[#1D1D1F]">
+                    Hiện ảnh minh họa trong câu hỏi
+                  </p>
+                  <p className="text-xs text-[#6E6E73]">
+                    Mặc định tắt để ảnh không làm lộ đáp án. Bật khi cần gợi ý trực quan.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={showImages}
+                  onClick={() => setShowImages((v) => !v)}
+                  className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-bold transition-colors ${
+                    showImages
+                      ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                      : 'border-black/20 bg-white text-[#1D1D1F] hover:border-[#0071E3]'
+                  }`}
+                >
+                  <ImageIcon className="h-4 w-4" />
+                  <span>{showImages ? 'Đang bật ảnh' : 'Đang ẩn ảnh'}</span>
+                </button>
+              </div>
+
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
@@ -552,6 +655,14 @@ export default function QuizView({
                   className="inline-flex min-h-[50px] flex-1 items-center justify-center rounded-full bg-[#0071E3] px-6 text-base font-bold text-white hover:bg-[#0076DF] active:scale-[0.99]"
                 >
                   Bắt đầu kiểm tra
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openPrintPreview(readyWords, selectedLimit)}
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-full border border-black/20 bg-white px-5 text-sm font-bold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                >
+                  <Printer className="h-4 w-4" />
+                  <span>In bài kiểm tra</span>
                 </button>
               </div>
             </section>
@@ -608,6 +719,14 @@ export default function QuizView({
                       </span>
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => openPrintPreview(readyWords, selectedLimit)}
+                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-5 text-sm font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                  >
+                    <Printer className="h-4 w-4" />
+                    <span>In bài kiểm tra</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => setPhase('setup')}
@@ -712,6 +831,18 @@ export default function QuizView({
                   {KIND_LABEL_VI[currentQuestion.kind]}
                 </span>
 
+                {/* Ảnh minh họa: mặc định ẩn, chỉ hiện khi bật công tắc "Hiện ảnh" */}
+                {showImages && currentQuestion.image?.url && (
+                  <div className="mb-2 flex max-h-[28dvh] w-full max-w-xs items-center justify-center overflow-hidden border border-white/15 bg-white p-1.5">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={currentQuestion.image.url}
+                      alt={currentQuestion.image.alt}
+                      className="max-h-[24dvh] w-full object-contain"
+                    />
+                  </div>
+                )}
+
                 {currentQuestion.kind === 'listening' ? (
                   <div className="flex flex-col items-center gap-3">
                     <button
@@ -806,6 +937,34 @@ export default function QuizView({
 
               {/* Khu trả lời ở đáy */}
               <div className="shrink-0 space-y-2">
+                {unknownReveal ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex flex-col gap-3 border-2 border-[#D9531E] bg-[#FDF1EB] p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#A63608]">
+                        Em chưa biết · Đáp án đúng
+                      </p>
+                      <p className="mt-0.5 text-lg font-extrabold text-[#1D1D1F]">
+                        {unknownReveal.correctAnswerDisplay}
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#515154]">
+                        Tính là chưa đúng, không trừ gì thêm; câu này sẽ được giữ lại để ôn cuối bài.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      autoFocus
+                      onClick={advanceAfterUnknown}
+                      className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] px-6 text-sm font-bold text-white hover:bg-black"
+                    >
+                      {unknownReveal.isLast ? 'Xem kết quả' : 'Câu tiếp theo'}
+                    </button>
+                  </div>
+                ) : (
+                  <>
                 {currentQuestion.kind === 'true_false' && (
                   <div className="grid grid-cols-2 gap-2 md:gap-3">
                     <button
@@ -929,11 +1088,23 @@ export default function QuizView({
                     <span>Em chưa biết</span>
                   </button>
                 </div>
+                  </>
+                )}
               </div>
             </div>
           )
         )}
       </main>
+      {printQuestions && (
+        <QuizPrintSheet
+          deckTitle={deck.title}
+          deckLevel={deck.level}
+          questions={printQuestions}
+          showImages={showImages}
+          onRegenerate={() => openPrintPreview(readyWords, selectedLimit)}
+          onClose={() => setPrintQuestions(null)}
+        />
+      )}
       <SpeechNoticeToast
         notice={speech.speechNotice}
         onClose={speech.clearNotice}

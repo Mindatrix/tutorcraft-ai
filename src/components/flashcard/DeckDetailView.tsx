@@ -19,6 +19,7 @@ import {
   Pause,
   Pencil,
   Play,
+  Search,
   Shuffle,
   Star,
   Volume2,
@@ -28,6 +29,7 @@ import {
   createMockFlashcardRepository,
   isCardMissingSide,
   isCardReadyForStudy,
+  matchesCardSearch,
   type FlashcardRepository,
 } from './repository';
 import type { Deck, DeckWord, Word } from './types';
@@ -76,6 +78,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
 
   // Trạng thái danh sách thuật ngữ
   const [termSort, setTermSort] = useState<TermSort>('original');
+  const [termSearch, setTermSearch] = useState('');
   const [onlyStarred, setOnlyStarred] = useState(false);
   const [hideMeanings, setHideMeanings] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
@@ -84,26 +87,33 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
   const speech = useFlashcardSpeech();
 
   useEffect(() => {
-    const repo = createMockFlashcardRepository();
-    repoRef.current = repo;
-    const found = repo.getDeckById(deckId);
-    if (!found) {
-      setDeck(null);
-      setLoaded(true);
-      return;
-    }
-    const folders = repo.listFolders();
-    const folder = folders.find((f) => f.id === found.folderId) ?? null;
-    const deckItems = repo.getDeckWords(deckId);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const repo = createMockFlashcardRepository();
+      repoRef.current = repo;
+      const found = repo.getDeckById(deckId);
+      if (!found) {
+        setDeck(null);
+        setLoaded(true);
+        return;
+      }
+      const folders = repo.listFolders();
+      const folder = folders.find((f) => f.id === found.folderId) ?? null;
+      const deckItems = repo.getDeckWords(deckId);
 
-    setDeck(found);
-    setFolderName(folder ? folder.name : null);
-    setItems(deckItems);
-    const readyIds = deckItems
-      .filter((it) => isCardReadyForStudy(it.word))
-      .map((it) => it.deckWord.id);
-    setPreviewOrder(readyIds);
-    setLoaded(true);
+      setDeck(found);
+      setFolderName(folder ? folder.name : null);
+      setItems(deckItems);
+      const readyIds = deckItems
+        .filter((it) => isCardReadyForStudy(it.word))
+        .map((it) => it.deckWord.id);
+      setPreviewOrder(readyIds);
+      setLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [deckId]);
 
   const studyReadyItems = useMemo(
@@ -227,6 +237,9 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
     let list = onlyStarred
       ? items.filter((it) => it.deckWord.starred)
       : [...items];
+    if (termSearch.trim()) {
+      list = list.filter((it) => matchesCardSearch(it.word, termSearch));
+    }
     if (termSort === 'alpha_asc') {
       list = [...list].sort((a, b) =>
         (a.word.english || a.word.vietnamese).localeCompare(
@@ -241,7 +254,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
       );
     }
     return list;
-  }, [items, onlyStarred, termSort]);
+  }, [items, onlyStarred, termSearch, termSort]);
 
   if (!loaded) {
     return (
@@ -392,7 +405,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                   <span>Học khó dần</span>
                 </span>
                 <span className="text-[11px] opacity-80">
-                  2 bậc · Nhận diện → Gõ
+                  3 bậc · Chọn → Gõ → Nghe
                 </span>
               </Link>
             ) : (
@@ -770,6 +783,34 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <div className="relative min-w-[200px] flex-1 sm:w-56 sm:flex-none">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]"
+                    aria-hidden="true"
+                  />
+                  <label htmlFor="deck-term-search" className="sr-only">
+                    Tìm trong bộ thẻ
+                  </label>
+                  <input
+                    id="deck-term-search"
+                    type="search"
+                    value={termSearch}
+                    onChange={(e) => setTermSearch(e.target.value)}
+                    placeholder="Tìm từ hoặc nghĩa..."
+                    className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-9 text-xs font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+                  />
+                  {termSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setTermSearch('')}
+                      aria-label="Xóa từ khóa tìm trong bộ thẻ"
+                      className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:text-[#1D1D1F]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
                 <button
                   type="button"
                   onClick={() => {

@@ -7,14 +7,20 @@ import {
 } from './quiz-engine';
 import type { Word } from './types';
 
-export type LearnStage = 1 | 2;
-export type LearnQuestionKind = 'multiple_choice' | 'typing';
+export type LearnStage = 1 | 2 | 3;
+export type LearnQuestionKind = 'multiple_choice' | 'typing' | 'listen_type';
+export type LearnPromptDirection =
+  | 'en_to_vi'
+  | 'vi_to_en'
+  | 'listen_to_en'
+  | 'listen_to_vi';
 
 export interface LearnWordProgress {
   wordId: string;
   stage: LearnStage;
   mastered: boolean;
-  stage2ConsecutiveWrong: number;
+  /** Số lần sai liên tiếp tại bậc hiện tại (Bậc 2 hoặc Bậc 3) */
+  consecutiveWrong: number;
 }
 
 export interface LearnSessionState {
@@ -30,7 +36,7 @@ export interface LearnPrompt {
   stage: LearnStage;
   kind: LearnQuestionKind;
   /** Chiều hỏi hiển thị cho người học */
-  direction: 'en_to_vi' | 'vi_to_en';
+  direction: LearnPromptDirection;
   choices?: QuizChoiceOption[];
 }
 
@@ -39,7 +45,7 @@ export interface LearnTransitionResult {
   previousStage: LearnStage;
   nextStage: LearnStage;
   masteredNow: boolean;
-  demotedToStage1: boolean;
+  demoted: boolean;
 }
 
 /**
@@ -60,7 +66,7 @@ export function createLearnSession(
       wordId: w.id,
       stage: 1,
       mastered: false,
-      stage2ConsecutiveWrong: 0,
+      consecutiveWrong: 0,
     };
     queue.push(w.id);
   }
@@ -82,12 +88,11 @@ export function countMasteredWords(state: LearnSessionState): number {
 }
 
 /**
- * Luật chuyển bậc Học khó dần (2 bậc):
- * - Bậc 1 đúng -> lên Bậc 2, chèn lại sau 2 thẻ (hoặc cuối hàng đợi).
- * - Bậc 1 sai  -> giữ Bậc 1, chèn lại sau 2 thẻ.
- * - Bậc 2 đúng -> đánh dấu đã thuộc (mastered = true), rời hàng đợi.
- * - Bậc 2 sai lần 1 -> giữ Bậc 2, chèn lại sau 2 thẻ.
- * - Bậc 2 sai 2 lần liên tiếp -> lùi về Bậc 1, đặt lại bộ đếm sai, chèn lại sau 2 thẻ.
+ * Luật chuyển bậc Học khó dần (3 bậc):
+ * - Bậc 1 (Chọn đáp án): đúng -> lên Bậc 2; sai -> giữ Bậc 1.
+ * - Bậc 2 (Gõ từ): đúng -> lên Bậc 3; sai lần 1 -> giữ Bậc 2; sai 2 lần liên tiếp -> lùi về Bậc 1.
+ * - Bậc 3 (Nghe rồi gõ lại): đúng -> đánh dấu đã thuộc (mastered = true), rời hàng đợi;
+ *   sai lần 1 -> giữ Bậc 3; sai 2 lần liên tiếp -> lùi về Bậc 2.
  */
 export function applyLearnAnswer(
   state: LearnSessionState,
@@ -99,7 +104,7 @@ export function applyLearnAnswer(
       previousStage: 1,
       nextStage: 1,
       masteredNow: false,
-      demotedToStage1: false,
+      demoted: false,
     };
   }
 
@@ -110,29 +115,44 @@ export function applyLearnAnswer(
 
   let nextStage: LearnStage = prev.stage;
   let masteredNow = false;
-  let demotedToStage1 = false;
-  let nextStage2Wrong = prev.stage2ConsecutiveWrong;
+  let demoted = false;
+  let nextConsecutiveWrong = prev.consecutiveWrong;
 
   if (prev.stage === 1) {
     if (isCorrect) {
       nextStage = 2;
-      nextStage2Wrong = 0;
+      nextConsecutiveWrong = 0;
     } else {
       nextStage = 1;
+      nextConsecutiveWrong = 0;
     }
-  } else {
-    // Đang ở Bậc 2
+  } else if (prev.stage === 2) {
     if (isCorrect) {
-      masteredNow = true;
-      nextStage2Wrong = 0;
+      nextStage = 3;
+      nextConsecutiveWrong = 0;
     } else {
-      nextStage2Wrong = prev.stage2ConsecutiveWrong + 1;
-      if (nextStage2Wrong >= 2) {
+      nextConsecutiveWrong = prev.consecutiveWrong + 1;
+      if (nextConsecutiveWrong >= 2) {
         nextStage = 1;
-        nextStage2Wrong = 0;
-        demotedToStage1 = true;
+        nextConsecutiveWrong = 0;
+        demoted = true;
       } else {
         nextStage = 2;
+      }
+    }
+  } else {
+    // Bậc 3: Nghe rồi gõ lại
+    if (isCorrect) {
+      masteredNow = true;
+      nextConsecutiveWrong = 0;
+    } else {
+      nextConsecutiveWrong = prev.consecutiveWrong + 1;
+      if (nextConsecutiveWrong >= 2) {
+        nextStage = 2;
+        nextConsecutiveWrong = 0;
+        demoted = true;
+      } else {
+        nextStage = 3;
       }
     }
   }
@@ -153,7 +173,7 @@ export function applyLearnAnswer(
         wordId: currentWordId,
         stage: nextStage,
         mastered: masteredNow,
-        stage2ConsecutiveWrong: nextStage2Wrong,
+        consecutiveWrong: nextConsecutiveWrong,
       },
     },
   };
@@ -163,13 +183,15 @@ export function applyLearnAnswer(
     previousStage,
     nextStage,
     masteredNow,
-    demotedToStage1,
+    demoted,
   };
 }
 
 /**
- * Tạo câu hỏi cho từ đầu hàng đợi, tái sử dụng pickUniqueDistractors từ quiz-engine.ts.
- * Xử lý an toàn bộ 1 thẻ hoặc các nghĩa trùng nhau (không lặp vô hạn, không trùng đáp án).
+ * Tạo câu hỏi cho từ đầu hàng đợi theo 3 tầng:
+ * - Bậc 1: Chọn đáp án (Anh -> Việt; hoặc gõ nếu bộ 1 thẻ/trùng nghĩa và không bật noTyping)
+ * - Bậc 2: Gõ từ (Việt -> Anh; hoặc trắc nghiệm ngược khi bật "Không cần gõ chữ")
+ * - Bậc 3: Nghe rồi gõ lại (Nghe -> gõ tiếng Anh; hoặc Nghe -> chọn nghĩa khi bật "Không cần gõ chữ")
  */
 export function buildLearnPrompt(
   state: LearnSessionState,
@@ -186,6 +208,44 @@ export function buildLearnPrompt(
 
   const turnKey = `learn-t${state.turnCount}-${word.id}-s${progress.stage}`;
   const distractors = pickUniqueDistractors(word, validWordsPool, 3, rng);
+
+  // Bậc 3: Nghe rồi gõ lại (hoặc Nghe rồi chọn nghĩa khi bật "Không cần gõ chữ")
+  if (progress.stage === 3) {
+    if (!noTyping) {
+      return {
+        turnKey,
+        word,
+        stage: 3,
+        kind: 'listen_type',
+        direction: 'listen_to_en',
+      };
+    }
+
+    const choices: QuizChoiceOption[] = shuffleWithRng(
+      [
+        {
+          id: `learn-correct-${word.id}`,
+          label: word.vietnamese,
+          isCorrect: true,
+        },
+        ...distractors.map((d, idx) => ({
+          id: `learn-dist-${idx}-${d.id}`,
+          label: d.vietnamese,
+          isCorrect: false,
+        })),
+      ],
+      rng,
+    );
+
+    return {
+      turnKey,
+      word,
+      stage: 3,
+      kind: 'multiple_choice',
+      direction: 'listen_to_vi',
+      choices,
+    };
+  }
 
   // Bậc 2 với chế độ gõ chữ thông thường
   if (progress.stage === 2 && !noTyping) {

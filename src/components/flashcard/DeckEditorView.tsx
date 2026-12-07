@@ -18,6 +18,7 @@ import {
   Lock,
   Plus,
   RotateCcw,
+  Search,
   SlidersHorizontal,
   Trash2,
   X,
@@ -29,6 +30,7 @@ import {
   createMockFlashcardRepository,
   isCardCompletelyEmpty,
   isCardMissingSide,
+  matchesCardSearch,
   type EditableCardInput,
   type FlashcardRepository,
 } from './repository';
@@ -114,6 +116,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
   const [demoForceImageError, setDemoForceImageError] = useState(false);
   const [sidesSwappedLabel, setSidesSwappedLabel] = useState(false);
   const [showBulkImport, setShowBulkImport] = useState(false);
+  const [cardSearch, setCardSearch] = useState('');
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
 
@@ -128,62 +131,69 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
 
   // Nạp dữ liệu từ lớp repository duy nhất khi mount
   useEffect(() => {
-    const repo = createMockFlashcardRepository();
-    repoRef.current = repo;
-    setFolders(repo.listFolders());
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const repo = createMockFlashcardRepository();
+      repoRef.current = repo;
+      setFolders(repo.listFolders());
 
-    const deck = repo.getDeckById(deckId);
-    if (!deck) {
-      setNotFound(true);
-      return;
-    }
+      const deck = repo.getDeckById(deckId);
+      if (!deck) {
+        setNotFound(true);
+        return;
+      }
 
-    const items = repo.getDeckWords(deckId);
-    setTitle(deck.title);
-    setDescription(deck.description);
-    setFolderId(deck.folderId);
-    setLevel(deck.level);
-    setVisibility(deck.visibility);
-    setStatus(deck.status);
-    setViewerRole(deck.ownerRole);
-    setCards(
-      items.length > 0
-        ? items.map(({ deckWord, word }, idx) => ({
-            localId: deckWord.id || `card-init-${idx}`,
-            deckWordId: deckWord.id,
-            wordId: word.id,
-            english: word.english,
-            vietnamese: word.vietnamese,
-            partOfSpeech: word.partOfSpeech,
-            ipa: word.ipa,
-            exampleEn: word.exampleEn,
-            exampleVi: word.exampleVi,
-            level: word.level,
-            image: word.image,
-            starred: deckWord.starred,
-          }))
-        : [
-            {
-              localId: 'card-empty-0',
-              english: '',
-              vietnamese: '',
-              partOfSpeech: 'noun',
-              ipa: '',
-              exampleEn: '',
-              exampleVi: '',
-              level: deck.level,
-              image: null,
-              starred: false,
-            },
-          ],
-    );
+      const items = repo.getDeckWords(deckId);
+      setTitle(deck.title);
+      setDescription(deck.description);
+      setFolderId(deck.folderId);
+      setLevel(deck.level);
+      setVisibility(deck.visibility);
+      setStatus(deck.status);
+      setViewerRole(deck.ownerRole);
+      setCards(
+        items.length > 0
+          ? items.map(({ deckWord, word }, idx) => ({
+              localId: deckWord.id || `card-init-${idx}`,
+              deckWordId: deckWord.id,
+              wordId: word.id,
+              english: word.english,
+              vietnamese: word.vietnamese,
+              partOfSpeech: word.partOfSpeech,
+              ipa: word.ipa,
+              exampleEn: word.exampleEn,
+              exampleVi: word.exampleVi,
+              level: word.level,
+              image: word.image,
+              starred: deckWord.starred,
+            }))
+          : [
+              {
+                localId: 'card-empty-0',
+                english: '',
+                vietnamese: '',
+                partOfSpeech: 'noun',
+                ipa: '',
+                exampleEn: '',
+                exampleVi: '',
+                level: deck.level,
+                image: null,
+                starred: false,
+              },
+            ],
+      );
 
-    isLoadedRef.current = true;
-    loadedDeckIdRef.current = deck.id;
-    isDirtyRef.current = false;
-    latestPayloadRef.current = null;
-    setSaveState('saved');
-    setLastSavedAt(formatClockVi(new Date()));
+      isLoadedRef.current = true;
+      loadedDeckIdRef.current = deck.id;
+      isDirtyRef.current = false;
+      latestPayloadRef.current = null;
+      setSaveState('saved');
+      setLastSavedAt(formatClockVi(new Date()));
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [deckId]);
 
   const persistNow = useCallback(
@@ -703,6 +713,34 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-[180px] flex-1 sm:w-52 sm:flex-none">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]"
+                aria-hidden="true"
+              />
+              <label htmlFor="editor-card-search" className="sr-only">
+                Tìm thẻ đang soạn
+              </label>
+              <input
+                id="editor-card-search"
+                type="search"
+                value={cardSearch}
+                onChange={(e) => setCardSearch(e.target.value)}
+                placeholder="Tìm trong bộ thẻ..."
+                className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-9 text-xs font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+              />
+              {cardSearch && (
+                <button
+                  type="button"
+                  onClick={() => setCardSearch('')}
+                  aria-label="Xóa từ khóa tìm thẻ"
+                  className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:text-[#1D1D1F]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
             <button
               type="button"
               onClick={() => setShowBulkImport((v) => !v)}
@@ -822,7 +860,31 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           </div>
         ) : (
           <ol className="divide-y divide-black/12 border-b border-black/12">
-            {cards.map((card, index) => {
+            {(() => {
+              const filteredCards = cards
+                .map((card, index) => ({ card, index }))
+                .filter(({ card }) =>
+                  cardSearch.trim()
+                    ? matchesCardSearch(card, cardSearch)
+                    : true,
+                );
+              if (cardSearch.trim() && filteredCards.length === 0) {
+                return (
+                  <li className="py-10 text-center">
+                    <p className="text-sm font-semibold text-[#1D1D1F]">
+                      Không tìm thấy thẻ nào khớp với &ldquo;{cardSearch}&rdquo;.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setCardSearch('')}
+                      className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-[#0071E3] px-4 text-xs font-semibold text-[#0071E3] hover:bg-[#EDF5FF]"
+                    >
+                      Hiện lại tất cả {cards.length} thẻ
+                    </button>
+                  </li>
+                );
+              }
+              return filteredCards.map(({ card, index }) => {
               const isExpanded = Boolean(expandedCardIds[card.localId]);
               const isDragging = dragIndex === index;
               const isDropTarget =
@@ -1188,7 +1250,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                   )}
                 </li>
               );
-            })}
+              });
+            })()}
           </ol>
         )}
 

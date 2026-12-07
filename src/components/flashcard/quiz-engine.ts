@@ -27,6 +27,8 @@ export interface QuizQuestion {
   english: string;
   vietnamese: string;
   ipa: string;
+  /** Ảnh minh họa của từ (mặc định ẩn khi kiểm tra, chỉ hiện khi bật công tắc) */
+  image?: Word['image'];
   /** Dùng cho dạng true_false: nghĩa tiếng Việt ghép kèm để học sinh phán đoán Đúng/Sai */
   shownMeaning?: string;
   expectedBoolean?: boolean;
@@ -154,6 +156,7 @@ export function generateQuizQuestions(
         english: word.english,
         vietnamese: word.vietnamese,
         ipa: word.ipa,
+        image: word.image ?? null,
         shownMeaning,
         expectedBoolean: !wantFalse,
       };
@@ -183,6 +186,7 @@ export function generateQuizQuestions(
         english: word.english,
         vietnamese: word.vietnamese,
         ipa: word.ipa,
+        image: word.image ?? null,
         choices: optionsList,
       };
     }
@@ -194,6 +198,7 @@ export function generateQuizQuestions(
       english: word.english,
       vietnamese: word.vietnamese,
       ipa: word.ipa,
+      image: word.image ?? null,
     };
   });
 }
