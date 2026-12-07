@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SlidersHorizontal, X } from 'lucide-react';
 import {
+  getAllEnglishVoices,
   getMissingAccentMessage,
   getVoicesForAccent,
   isSpeechSupported,
@@ -24,6 +25,8 @@ export interface FlashcardSpeechController {
   setAccent: (next: SpeechAccent) => void;
   speechAvailable: boolean;
   voicesLoaded: boolean;
+  /** true khi trình duyệt có ít nhất 1 giọng đọc tiếng Anh (lang bắt đầu bằng "en") */
+  hasEnglishVoice: boolean;
   usVoices: VoiceOption[];
   gbVoices: VoiceOption[];
   activeUsVoice: VoiceOption | null;
@@ -50,33 +53,47 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
   const [voicesLoaded, setVoicesLoaded] = useState(false);
   const [usVoices, setUsVoices] = useState<VoiceOption[]>([]);
   const [gbVoices, setGbVoices] = useState<VoiceOption[]>([]);
+  const [hasEnglishVoice, setHasEnglishVoice] = useState(true);
   const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>({});
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    const supported = isSpeechSupported();
-    setSpeechAvailable(supported);
-    setAccentState(loadPreferredAccent());
-    setVoicePrefs(loadVoicePreferences());
+    let cancelled = false;
+    let unsubscribe = () => {};
+    let fallbackTimer = 0;
 
-    if (!supported) {
-      setVoicesLoaded(true);
-      return;
-    }
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const supported = isSpeechSupported();
+      setSpeechAvailable(supported);
+      setAccentState(loadPreferredAccent());
+      setVoicePrefs(loadVoicePreferences());
 
-    const unsubscribe = subscribeVoices((rawVoices) => {
-      setUsVoices(getVoicesForAccent('en-US', rawVoices));
-      setGbVoices(getVoicesForAccent('en-GB', rawVoices));
-      if (rawVoices.length > 0) {
+      if (!supported) {
+        setHasEnglishVoice(false);
         setVoicesLoaded(true);
+        return;
       }
+
+      unsubscribe = subscribeVoices((rawVoices) => {
+        if (cancelled) return;
+        setUsVoices(getVoicesForAccent('en-US', rawVoices));
+        setGbVoices(getVoicesForAccent('en-GB', rawVoices));
+        if (rawVoices.length > 0) {
+          setHasEnglishVoice(getAllEnglishVoices(rawVoices).length > 0);
+          setVoicesLoaded(true);
+        }
+      });
+
+      fallbackTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        setHasEnglishVoice(getAllEnglishVoices().length > 0);
+        setVoicesLoaded(true);
+      }, 1500);
     });
 
-    const fallbackTimer = window.setTimeout(() => {
-      setVoicesLoaded(true);
-    }, 1500);
-
     return () => {
+      cancelled = true;
       window.clearTimeout(fallbackTimer);
       unsubscribe();
       stopSpeaking();
@@ -156,6 +173,7 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
     setAccent,
     speechAvailable,
     voicesLoaded,
+    hasEnglishVoice,
     usVoices,
     gbVoices,
     activeUsVoice,

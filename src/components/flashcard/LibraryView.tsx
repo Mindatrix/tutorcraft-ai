@@ -21,10 +21,14 @@ import {
   X,
 } from 'lucide-react';
 import {
+  checkFlashcardStorageHealth,
   createMockFlashcardRepository,
   DEFAULT_REFERENCE_TIME_MS,
+  resetCorruptedFlashcardStorage,
   type FlashcardRepository,
+  type StorageHealthStatus,
 } from './repository';
+import { StorageErrorBanner } from './FlashcardStatusBanner';
 import type { CefrLevel, DeckFolder, DeckSummary, LibrarySortBy } from './types';
 
 const CEFR_LEVELS: CefrLevel[] = ['Beginner', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -70,6 +74,11 @@ export default function LibraryView() {
     void storageSync;
     return hydrated ? savedLibrary() : seedLibrary();
   }, [hydrated, storageSync]);
+  const storageHealth: StorageHealthStatus = useMemo(() => {
+    void storageSync;
+    void version;
+    return hydrated ? checkFlashcardStorageHealth() : { ok: true };
+  }, [hydrated, storageSync, version]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -289,6 +298,16 @@ export default function LibraryView() {
           </div>
         </div>
       </header>
+
+      <StorageErrorBanner
+        health={storageHealth}
+        onRetry={() => setStorageSync((n) => n + 1)}
+        onReset={() => {
+          resetCorruptedFlashcardStorage();
+          setStorageSync((n) => n + 1);
+          setNotice('Đã khôi phục dữ liệu mẫu mặc định.');
+        }}
+      />
 
       {/* Full-Bleed Alabaster Hero Band (Apple VN Editorial 2D) */}
       <section className="relative overflow-hidden border-b border-black/10 bg-[#F5F5F7]">

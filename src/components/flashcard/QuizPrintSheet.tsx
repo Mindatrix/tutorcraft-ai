@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Printer, RefreshCw, X } from 'lucide-react';
 import type { QuizQuestion } from './quiz-engine';
 
@@ -44,6 +45,17 @@ export default function QuizPrintSheet({
       window.print();
     }
   };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   return (
     <div

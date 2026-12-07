@@ -26,12 +26,19 @@ import {
   X,
 } from 'lucide-react';
 import {
+  checkFlashcardStorageHealth,
   createMockFlashcardRepository,
   isCardMissingSide,
   isCardReadyForStudy,
   matchesCardSearch,
+  resetCorruptedFlashcardStorage,
   type FlashcardRepository,
+  type StorageHealthStatus,
 } from './repository';
+import {
+  FlashcardLoadingScreen,
+  StorageErrorBanner,
+} from './FlashcardStatusBanner';
 import type { Deck, DeckWord, Word } from './types';
 import {
   SpeechNoticeToast,
@@ -84,12 +91,17 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [speakingWordId, setSpeakingWordId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [storageHealth, setStorageHealth] = useState<StorageHealthStatus>({
+    ok: true,
+  });
+  const [reloadTick, setReloadTick] = useState(0);
   const speech = useFlashcardSpeech();
 
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
+      setStorageHealth(checkFlashcardStorageHealth());
       const repo = createMockFlashcardRepository();
       repoRef.current = repo;
       const found = repo.getDeckById(deckId);
@@ -114,7 +126,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [deckId]);
+  }, [deckId, reloadTick]);
 
   const studyReadyItems = useMemo(
     () => items.filter((it) => isCardReadyForStudy(it.word)),
@@ -257,11 +269,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
   }, [items, onlyStarred, termSearch, termSort]);
 
   if (!loaded) {
-    return (
-      <div className="min-h-screen bg-white px-4 py-16 text-center text-sm text-[#6E6E73]">
-        Đang mở bộ thẻ...
-      </div>
-    );
+    return <FlashcardLoadingScreen label="Đang mở bộ thẻ..." />;
   }
 
   if (!deck) {
@@ -330,6 +338,15 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
           </div>
         </div>
       </header>
+
+      <StorageErrorBanner
+        health={storageHealth}
+        onRetry={() => setReloadTick((n) => n + 1)}
+        onReset={() => {
+          resetCorruptedFlashcardStorage();
+          setReloadTick((n) => n + 1);
+        }}
+      />
 
       {/* Full-Bleed Alabaster Deck Header */}
       <section className="border-b border-black/10 bg-[#F5F5F7]">

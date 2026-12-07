@@ -17,6 +17,7 @@ import {
 import {
   applyLearnAnswer,
   buildLearnPrompt,
+  computeWordReviewSchedule,
   countMasteredWords,
   createLearnSession,
   gradeTypedAnswer,
@@ -26,11 +27,18 @@ import {
 } from './learn-engine';
 import { DEMO_STUDENT_ID } from './mock-data';
 import {
+  checkFlashcardStorageHealth,
   createMockFlashcardRepository,
   isCardReadyForStudy,
+  resetCorruptedFlashcardStorage,
   type FlashcardRepository,
+  type StorageHealthStatus,
 } from './repository';
-import type { Deck, Word } from './types';
+import {
+  FlashcardLoadingScreen,
+  StorageErrorBanner,
+} from './FlashcardStatusBanner';
+import type { Deck, Review, Word } from './types';
 import {
   SpeechNoticeToast,
   useFlashcardSpeech,
@@ -94,7 +102,12 @@ export default function LearnView({
   const [totalAttempts, setTotalAttempts] = useState(0);
   const [correctAttempts, setCorrectAttempts] = useState(0);
   const [speaking, setSpeaking] = useState(false);
+  const [storageHealth, setStorageHealth] = useState<StorageHealthStatus>({
+    ok: true,
+  });
+  const [reloadTick, setReloadTick] = useState(0);
   const speech = useFlashcardSpeech();
+  const stage3Skipped = speech.voicesLoaded && !speech.hasEnglishVoice;
 
   const wordsById = useMemo(
     () => new Map(readyWords.map((w) => [w.id, w])),
@@ -123,9 +136,19 @@ export default function LearnView({
   }, []);
 
   const startNewSession = useCallback(
-    (words: Word[], useNoTyping: boolean, pool?: Word[]) => {
+    (
+      words: Word[],
+      useNoTyping: boolean,
+      pool?: Word[],
+      allowStage3 = true,
+      reviewsByWordId?: Map<string, Partial<Review>>,
+    ) => {
       const effectivePool = pool && pool.length > 0 ? pool : words;
-      const nextSession = createLearnSession(words);
+      const nextSession = createLearnSession(words, {
+        allowStage3,
+        reviewsByWordId,
+        nowMs: Date.now(),
+      });
       const map = new Map(words.map((w) => [w.id, w]));
       const firstPrompt = buildLearnPrompt(
         nextSession,
@@ -147,12 +170,38 @@ export default function LearnView({
     [],
   );
 
+  // Nếu thiết bị tải xong danh sách giọng và không có giọng tiếng Anh -> bỏ bậc 3 ngay
+  useEffect(() => {
+    if (!stage3Skipped) return;
+    queueMicrotask(() => {
+      setSession((prev) =>
+        prev && prev.maxStage === 3 ? { ...prev, maxStage: 2 } : prev,
+      );
+    });
+  }, [stage3Skipped]);
+
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
+      setStorageHealth(checkFlashcardStorageHealth());
       const repo = createMockFlashcardRepository();
       repoRef.current = repo;
+      const snap = repo.getReviewSnapshotData();
+      const reviewsMap = new Map<string, Partial<Review>>();
+      for (const r of snap.reviews) {
+        if (r.studentId === DEMO_STUDENT_ID) {
+          const existing = reviewsMap.get(r.wordId);
+          if (
+            !existing ||
+            (existing.nextReviewAt &&
+              Date.parse(r.nextReviewAt) < Date.parse(existing.nextReviewAt))
+          ) {
+            reviewsMap.set(r.wordId, r);
+          }
+        }
+      }
+
       if (mistakesSession) {
         const syntheticDeck: Deck = {
           id: 'multi-mistakes',
@@ -176,7 +225,7 @@ export default function LearnView({
         setReadyWords(valid);
         setDistractorPool(pool);
         if (valid.length > 0) {
-          startNewSession(valid, false, pool);
+          startNewSession(valid, false, pool, !stage3Skipped, reviewsMap);
         }
         setLoaded(true);
         return;
@@ -195,14 +244,14 @@ export default function LearnView({
       setReadyWords(valid);
       setDistractorPool(valid);
       if (valid.length > 0) {
-        startNewSession(valid, false, valid);
+        startNewSession(valid, false, valid, !stage3Skipped, reviewsMap);
       }
       setLoaded(true);
     });
     return () => {
       cancelled = true;
     };
-  }, [deckId, mistakesSession, startNewSession]);
+  }, [deckId, mistakesSession, startNewSession, reloadTick, stage3Skipped]);
 
   const handleToggleNoTyping = () => {
     const nextVal = !noTyping;
@@ -307,6 +356,33 @@ export default function LearnView({
       });
 
       const transition = applyLearnAnswer(session, isCorrect);
+
+      // Cập nhật lịch ôn theo từng từ (mốc 1 / 3 / 7 / 14 ngày) cho phiên học theo bộ
+      // Phiên luyện từ hay sai (mistakesSession) giữ nguyên không đổi lịch ôn.
+      if (
+        !mistakesSession &&
+        deck?.id &&
+        repoRef.current &&
+        (transition.masteredNow || !isCorrect)
+      ) {
+        const existingReview = repoRef.current.getReview(
+          DEMO_STUDENT_ID,
+          deck.id,
+          prompt.word.id,
+        );
+        const updatedReview = computeWordReviewSchedule(
+          existingReview,
+          isCorrect,
+          now,
+          {
+            studentId: DEMO_STUDENT_ID,
+            deckId: deck.id,
+            wordId: prompt.word.id,
+          },
+        );
+        repoRef.current.saveReview(updatedReview);
+      }
+
       setTotalAttempts((n) => n + 1);
       if (isCorrect) setCorrectAttempts((n) => n + 1);
       setPendingNextState(transition.nextState);
@@ -321,7 +397,7 @@ export default function LearnView({
       if (isCorrect) {
         if (transition.masteredNow) {
           headline = 'Chính xác! Đã thuộc từ này.';
-          detail = 'Bạn đã vượt qua đủ 3 bậc cho từ này.';
+          detail = `Bạn đã vượt qua đủ ${session.maxStage} bậc cho từ này.`;
         } else if (transition.nextStage === 2) {
           headline = 'Chính xác! Lên Bậc 2.';
           detail = noTyping
@@ -349,7 +425,7 @@ export default function LearnView({
         exampleVi: prompt.word.exampleVi,
       });
     },
-    [session, prompt, feedback, assignmentId, noTyping],
+    [session, prompt, feedback, assignmentId, noTyping, mistakesSession, deck],
   );
 
   // Phím tắt: 1–4 khi đang chọn trắc nghiệm, Enter/Space để Tiếp tục khi đang xem phản hồi
@@ -377,11 +453,7 @@ export default function LearnView({
   }, [feedback, prompt, handleAnswer, handleContinue]);
 
   if (!loaded) {
-    return (
-      <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
-        Đang chuẩn bị phiên Học khó dần...
-      </div>
-    );
+    return <FlashcardLoadingScreen label="Đang chuẩn bị phiên Học khó dần..." />;
   }
 
   if (!deck) {
@@ -496,6 +568,24 @@ export default function LearnView({
           />
         </div>
       </header>
+
+      <StorageErrorBanner
+        health={storageHealth}
+        onRetry={() => setReloadTick((n) => n + 1)}
+        onReset={() => {
+          resetCorruptedFlashcardStorage();
+          setReloadTick((n) => n + 1);
+        }}
+      />
+
+      {stage3Skipped && (
+        <div
+          role="status"
+          className="shrink-0 border-b border-black/10 bg-[#EDF5FF] px-3 py-1.5 text-center text-xs font-medium text-[#005BB5]"
+        >
+          Thiết bị này chưa có giọng đọc tiếng Anh nên bỏ qua bậc 3
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
@@ -653,11 +743,11 @@ export default function LearnView({
                     }`}
                   >
                     {prompt.stage === 1
-                      ? 'Bậc 1/3 · Chọn đáp án'
+                      ? `Bậc 1/${session?.maxStage ?? 3} · Chọn đáp án`
                       : prompt.stage === 2
                         ? prompt.kind === 'typing'
-                          ? 'Bậc 2/3 · Gõ từ'
-                          : 'Bậc 2/3 · Chọn từ'
+                          ? `Bậc 2/${session?.maxStage ?? 3} · Gõ từ`
+                          : `Bậc 2/${session?.maxStage ?? 3} · Chọn từ`
                         : prompt.kind === 'listen_type'
                           ? 'Bậc 3/3 · Nghe rồi gõ lại'
                           : 'Bậc 3/3 · Nghe rồi chọn nghĩa'}
