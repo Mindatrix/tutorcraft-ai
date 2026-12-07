@@ -1,5 +1,13 @@
 import type { EditableCardInput } from '../flashcard/repository';
 import { MOCK_DICTIONARY_ENTRIES } from './mock-entries';
+import {
+  getShardKeyForWord,
+  loadDictionaryIndex,
+  loadDictionaryShard,
+  normalizeVietnameseText,
+  suggestFromIndexAndSamples,
+  type DictionaryIndexTuple,
+} from './static-store';
 import type {
   DictionaryEntry,
   DictionarySuggestion,
@@ -20,11 +28,7 @@ function normalizeQuery(text: string): string {
 }
 
 function normalizeVietnamese(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim();
+  return normalizeVietnameseText(text);
 }
 
 function toSuggestion(entry: DictionaryEntry): DictionarySuggestion {
@@ -149,6 +153,105 @@ export async function lookup(
       status: 'found',
       query: trimmed,
       entry: found,
+    };
+  }
+
+  return {
+    status: 'not_found',
+    query: trimmed,
+    suggestions: findClosestSuggestions(needle, entries, 4),
+  };
+}
+
+/**
+ * Gợi ý từ khi gõ kết hợp 23 từ mẫu và chỉ mục tĩnh A1–A2 (hỗ trợ cả tiếng Anh và tiếng Việt).
+ */
+export function suggestWithStaticIndex(
+  query: string,
+  indexItems: DictionaryIndexTuple[],
+  limit = 7,
+  sampleEntries: DictionaryEntry[] = MOCK_DICTIONARY_ENTRIES,
+): DictionarySuggestion[] {
+  if (indexItems.length === 0) {
+    return suggestWords(query, limit, sampleEntries);
+  }
+  return suggestFromIndexAndSamples(query, indexItems, sampleEntries, limit);
+}
+
+/**
+ * Tra từ kết hợp 23 từ mẫu + dữ liệu tĩnh A1–A2 tải theo nhu cầu (shard theo chữ cái đầu).
+ * Thứ tự ưu tiên:
+ *   1. Bản đã được người duyệt (reviewStatus === 'reviewed') nếu có trong shard.
+ *   2. 23 từ mẫu hiện có (MOCK_DICTIONARY_ENTRIES).
+ *   3. Dữ liệu tĩnh A1–A2 từ Wiktionary + CEFR-J.
+ */
+export async function lookupWithStaticData(
+  word: string,
+  options: LookupOptions & { indexItems?: DictionaryIndexTuple[] } = {},
+): Promise<LookupResult> {
+  const {
+    delayMs = 0,
+    simulateError = false,
+    entries = MOCK_DICTIONARY_ENTRIES,
+  } = options;
+
+  const trimmed = word.trim();
+  const needle = normalizeQuery(word);
+
+  if (delayMs > 0) {
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+
+  if (simulateError) {
+    return {
+      status: 'error',
+      query: trimmed,
+      message:
+        'Không thể tra từ lúc này (mô phỏng lỗi dịch vụ). Vui lòng thử lại sau giây lát.',
+    };
+  }
+
+  if (!needle) {
+    return {
+      status: 'not_found',
+      query: '',
+      suggestions: entries.slice(0, 5).map(toSuggestion),
+    };
+  }
+
+  const sampleHit = entries.find((e) => e.word.toLowerCase() === needle) ?? null;
+
+  // Nếu từ có trong 23 từ mẫu: trả ngay nếu không có bản reviewed ghi đè
+  // (hoặc tải shard theo chữ cái đầu để kiểm tra bản reviewed nếu từ nằm trong phạm vi A1–A2)
+  const shardKey = getShardKeyForWord(needle);
+  const shardMap = await loadDictionaryShard(shardKey);
+  const staticHit = shardMap.get(needle) ?? null;
+
+  if (staticHit && staticHit.source.reviewStatus === 'reviewed') {
+    return { status: 'found', query: trimmed, entry: staticHit };
+  }
+
+  if (sampleHit) {
+    return { status: 'found', query: trimmed, entry: sampleHit };
+  }
+
+  if (staticHit) {
+    return { status: 'found', query: trimmed, entry: staticHit };
+  }
+
+  // Không khớp headword tiếng Anh (vd: người dùng gõ tiếng Việt hoặc gõ thiếu/sai)
+  // -> nạp chỉ mục nhẹ theo nhu cầu để gợi ý tiếng Việt & từ gần đúng
+  const indexItems =
+    options.indexItems && options.indexItems.length > 0
+      ? options.indexItems
+      : await loadDictionaryIndex();
+
+  const suggestions = suggestWithStaticIndex(trimmed, indexItems, 6, entries);
+  if (suggestions.length > 0) {
+    return {
+      status: 'not_found',
+      query: trimmed,
+      suggestions,
     };
   }
 
