@@ -17,6 +17,7 @@ export default function ClassStandingsPanel({
   meId = null,
   ended,
   big = false,
+  teamCards = true,
 }: {
   view: Pick<MatchView, 'roster' | 'scores'>;
   meId?: string | null;
@@ -24,6 +25,8 @@ export default function ClassStandingsPanel({
   ended: boolean;
   /** Projector size. */
   big?: boolean;
+  /** false: the two teams' cards are shown elsewhere (Câu cá's lake): only the leader and the class. */
+  teamCards?: boolean;
 }) {
   const rows = standingRowsOf(view);
   const s = classStandings(rows);
@@ -36,7 +39,7 @@ export default function ClassStandingsPanel({
   return (
     <section aria-label="Kết quả cả lớp" className={`border-l-4 border-sky-400 bg-white/5 text-left ${big ? 'p-6 space-y-4' : 'p-3 space-y-2'}`}>
       {lead && <p className={`text-center font-black ${big ? 'text-4xl' : 'text-base'}`}>{lead}</p>}
-      {s.teams && (
+      {s.teams && teamCards && (
         <div className={`grid grid-cols-2 ${big ? 'gap-4' : 'gap-2'}`}>
           {s.teams.map((t) => (
             <div key={t.team} className={`min-w-0 border-t-4 bg-white/5 ${t.team === 'A' ? 'border-sky-400' : 'border-orange-400'} ${big ? 'p-4' : 'p-2'}`}>

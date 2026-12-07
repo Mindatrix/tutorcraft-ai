@@ -16,6 +16,7 @@ export * from './assetLoader';
 export * from './scoring';
 export * from './race';
 export * from './teams';
+export * from './classFishing';
 export * from './rewards';
 export * from './demo';
 export * from './demoCharacters';

@@ -129,7 +129,8 @@ test('B1.4 play mode follows the class size', () => {
   assert.equal(playPlanFor(GameMode.KAYAK_RUSH_3D, 1).mode, 'solo');
   assert.equal(playPlanFor(GameMode.KAYAK_RUSH_3D, 20).mode, 'teams');
   assert.equal(playPlanFor(GameMode.RIVER_FISHING, 1).mode, 'solo');
-  assert.deepEqual([playPlanFor(GameMode.RIVER_FISHING, 20).mode, playPlanFor(GameMode.RIVER_FISHING, 20).groupSize], ['class', 0]);
+  // Câu cá cả lớp (owner, 07/12/2026): two teams, like Đua thuyền.
+  assert.deepEqual([playPlanFor(GameMode.RIVER_FISHING, 20).mode, playPlanFor(GameMode.RIVER_FISHING, 20).groupSize], ['teams', 0]);
   // No game (Boss battle) or a game deleted on 06/12/2026: the whole class together.
   assert.equal(playPlanFor(null, 30).mode, 'class');
   assert.equal(playPlanFor('river_survival', 30).mode, 'class');

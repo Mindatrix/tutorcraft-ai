@@ -43,6 +43,7 @@ import {
   DEFAULT_MATCH_MINUTES,
   matchLength,
   pickTeamWinner,
+  bigFishByTeam,
   classQuestionTotal,
   cleanName,
   nameProblem,
@@ -139,7 +140,7 @@ const kickedOf = (m: MatchRow): KickRecord[] => {
   return Array.isArray(list) ? (list as KickRecord[]) : [];
 };
 const STATE_RETRIES = 8;
-/** Team names in a two-team match (Đua thuyền): stored in match_players.team. */
+/** Team names in a two-team match (Đua thuyền, Câu cá): stored in match_players.team. */
 const TEAM_NAMES = ['A', 'B'] as const;
 function endsAtOf(t: MatchTime): number | null {
   if (t.startedAt == null || t.status !== 'running') return null;
@@ -276,7 +277,7 @@ export function createMatchService(deps: MatchDeps) {
     return { team, grp: open[0]?.[0] ?? Math.max(0, ...counts.keys()) + 1 };
   }
 
-  function classResult(players: PlayerRow[]): ClassResult {
+  function classResult(players: PlayerRow[], game: string | null): ClassResult {
     const teams: Record<string, number> = {};
     const correct: Record<string, number> = {};
     const members: Record<string, number> = {};
@@ -300,6 +301,8 @@ export function createMatchService(deps: MatchDeps) {
       correct,
       members,
       winner,
+      // Câu cá cả lớp (07/12/2026): the Cá khủng each team landed, from the same totals.
+      ...(game === GameMode.RIVER_FISHING && names.length === 2 ? { bigFish: bigFishByTeam(correct, members) } : {}),
       totalStars: players.reduce((s, p) => s + p.stars, 0),
       top: [...players].sort((a, b) => b.stars - a.stars || b.correct - a.correct).slice(0, 5).map((p) => ({ id: p.id, nickname: p.nickname, stars: p.stars })),
     };
@@ -368,7 +371,7 @@ export function createMatchService(deps: MatchDeps) {
     const ctl = applyControl(timeOf(m), 'end', at);
     if (!ctl.ok) return m;
     const players = await store.players(m.id);
-    const result: MatchResult = classResult(players);
+    const result: MatchResult = classResult(players, m.game);
     const up = await store.update(m.id, { ...timePatch(ctl.time), result }, { status: ['lobby', 'running', 'paused'] });
     if (!up) return (await store.get(m.id)) ?? m;
     await send(up, 'ended', { result, time: timeOf(up) });

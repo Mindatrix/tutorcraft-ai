@@ -86,11 +86,14 @@ export function trackQuestionStart(prev: QuestionStart | null, state: BattleStat
  * English). For a matching question the strength taken is the whole question's: every pair and the
  * last move. Display only: nothing here is scored.
  */
-export function revealLine(before: BattleState, after: BattleState, terms: GameTerms): string | null {
+export function revealLine(before: BattleState, after: BattleState, terms: GameTerms, team: { name: string; landed: boolean } | null = null): string | null {
   const dealt = Math.round(before.bossHp - after.bossHp);
   const lost = Math.round(before.hp - after.hp);
   const parts: string[] = [];
-  if (dealt > 0) parts.push(`${after.event?.kind === 'critical' || after.event?.kind === 'ultimate' ? 'Giật cần cực mạnh! ' : ''}-${dealt} ${terms.bossHp}`);
+  // Câu cá cả lớp (07/12/2026): Cá khủng is the team's, so the fish goes to the team's basket.
+  if (team) {
+    if (team.landed) parts.push(`+1 cá vào giỏ ${team.name}`);
+  } else if (dealt > 0) parts.push(`${after.event?.kind === 'critical' || after.event?.kind === 'ultimate' ? 'Giật cần cực mạnh! ' : ''}-${dealt} ${terms.bossHp}`);
   if (lost > 0) parts.push(`-${lost} ${terms.heroHp}`);
   else if (after.event?.kind === 'blocked') parts.push(`Khiên giữ dây: không mất ${terms.heroHp}`);
   if (dealt > 0 && after.combo >= 2) parts.push(`Combo x${after.combo}`);

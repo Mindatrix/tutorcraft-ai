@@ -28,15 +28,22 @@ export interface BattleCtx {
    * 0 (never out of the match); the boss out of HP = a new boss at full HP. Score is untouched.
    */
   respawn?: boolean;
+  /**
+   * Câu cá in a class match (owner, 07/12/2026): the line out of strength = a new line (full, combo
+   * back to 0), never out of the match. Cá khủng is the team's (classFishing.ts), not the student's.
+   */
+  retie?: boolean;
 }
 
 /** Class Boss: the student's and the boss's "out of HP" messages (owner, 06/12/2026). */
 export const REVIVE_TEXT = '💚 Em hết máu, hồi lại rồi, combo về 0';
 export const NEW_BOSS_TEXT = '👹 Boss mới xuất hiện!';
+/** Câu cá in a class match: the student's own line snapped and was replaced. */
+export const RETIE_TEXT = '🪢 Dây đứt, đã thay dây mới, combo về 0';
 
 /** Story moments layered on top of an event: boss transformation, enrage, quest completion. */
 export interface StoryBeat {
-  kind: 'phase' | 'enrage' | 'quest' | 'revive' | 'respawn';
+  kind: 'phase' | 'enrage' | 'quest' | 'revive' | 'respawn' | 'retie';
   text: string;
 }
 
@@ -339,16 +346,16 @@ function pair(s: BattleState, left: number, right: number, ctx: BattleCtx): Batt
  * Nothing else changes (answers, damage dealt, stars and coins come from the answers).
  */
 function classRules(prev: BattleState, s: BattleState, ctx: BattleCtx): BattleState {
-  if (!ctx.respawn || s === prev || s.phase !== 'playing') return s;
+  if (!(ctx.respawn || ctx.retie) || s === prev || s.phase !== 'playing') return s;
   const beats: StoryBeat[] = [];
   let out = s;
-  if (s.bossHp <= 0) {
+  if (ctx.respawn && s.bossHp <= 0) {
     out = { ...out, bossHp: ctx.scaling.bossHp, bossPhase: 1, enraged: false, bossesDown: (s.bossesDown ?? 0) + 1 };
     beats.push({ kind: 'respawn', text: NEW_BOSS_TEXT });
   }
   if (s.hp <= 0) {
     out = { ...out, hp: ctx.scaling.playerHp, combo: 0, revives: (s.revives ?? 0) + 1 };
-    beats.push({ kind: 'revive', text: REVIVE_TEXT });
+    beats.push(ctx.respawn ? { kind: 'revive', text: REVIVE_TEXT } : { kind: 'retie', text: RETIE_TEXT });
   }
   if (!beats.length) return out;
   const ev: NonNullable<BattleState['event']> = out.event ?? { kind: 'skill', n: 1 };

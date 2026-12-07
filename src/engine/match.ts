@@ -204,12 +204,16 @@ export interface PlayPlan {
   lanes: number;
 }
 
-/** Play mode by class size: one student plays solo; Đua thuyền: two teams; other games: the whole class together. */
+/**
+ * Play mode by class size: one student plays solo; Đua thuyền and Câu cá (owner, 07/12/2026): two
+ * teams; other games (Đấu Boss): the whole class together.
+ */
 export function playPlanFor(game: GameMode | string | null | undefined, players: number): PlayPlan {
   const n = Math.max(0, Math.floor(players));
   const base: PlayPlan = { mode: 'class', groupSize: 0, bots: 0, teamRatio: 0.5, lanes: 1 };
   switch (game) {
     case GameMode.KAYAK_RUSH_3D:
+    case GameMode.RIVER_FISHING:
       return n <= 1 ? { ...base, mode: 'solo' } : { ...base, mode: 'teams' };
     default:
       return n <= 1 ? { ...base, mode: 'solo' } : base;
@@ -302,6 +306,8 @@ export interface ClassResult {
   members?: Record<string, number>;
   /** Mean right answers per member, then mean stars, else 'draw' (teams.ts pickTeamWinner). */
   winner: string | 'draw' | null;
+  /** Câu cá (owner, 07/12/2026): Cá khủng each team landed (classFishing.ts bigFishByTeam). */
+  bigFish?: Record<string, number>;
   totalStars: number;
   top: { id: string; nickname: string; stars: number }[];
 }

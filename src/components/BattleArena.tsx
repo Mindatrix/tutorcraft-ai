@@ -23,6 +23,10 @@ import {
   classStandings,
   classTeamOutcome,
   meanText,
+  bigFishOf,
+  bigFishText,
+  lakeTeams,
+  showRetry,
   type MatchView,
   raceSeed,
   rollGacha,
@@ -730,15 +734,24 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const fishFull = fishGame && !!terms?.steps && phase === 'playing' && !!display;
   const kayakFull = kayakGame && phase === 'playing' && !!display;
   const fullScreen = fishFull || kayakFull;
-  const myTeam: TeamId | null = view?.team === 'A' || view?.team === 'B' ? view.team : null;
+  // The session stores the team for Đua thuyền only; Câu cá cả lớp: the class room's roster says it.
+  const roomTeam = roomView?.roster.find((p) => p.id === roomMeId)?.team ?? null;
+  const myTeam: TeamId | null = view?.team === 'A' || view?.team === 'B' ? view.team : roomTeam === 'A' || roomTeam === 'B' ? roomTeam : null;
   const roomTeams = classSession && roomView ? teamLegs({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
-  // Đua thuyền in a class match (round 1b): the result screen tells the team's result, no bot.
-  const classRace = isRace && classSession && roomView ? (() => {
+  // Câu cá cả lớp (round 2): the two teams' baskets and Cá khủng, from the class room's scores.
+  const roomLake = fishGame && classSession && roomView ? lakeTeams({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
+  // Đua thuyền (round 1b) and Câu cá (round 2) in a class match: the result screen tells the team's
+  // result, no bot and no Cá khủng of one's own.
+  const classRace = (isRace || fishGame) && classSession && roomView ? (() => {
     const standings = classStandings(standingRowsOf(roomView));
     const ended = roomStatus === 'ended';
     const verdict = roomView.result?.kind === 'class' ? roomView.result.winner : null;
     const winner = ended && (verdict === 'A' || verdict === 'B' || verdict === 'draw') ? verdict : standings.leader;
-    return { ...classTeamOutcome(myTeam, standings.teams ? winner : null, ended), team: standings.teams?.find((t) => t.team === myTeam) ?? null };
+    const team = standings.teams?.find((t) => t.team === myTeam) ?? null;
+    // Cá khủng of the student's team: the server's count once the match is over.
+    const serverFish = myTeam && roomView.result?.kind === 'class' ? roomView.result.bigFish?.[myTeam] : undefined;
+    const bigFish = fishGame && team ? (serverFish ?? bigFishOf(team.meanCorrect).caught) : null;
+    return { ...classTeamOutcome(myTeam, standings.teams ? winner : null, ended, fishGame ? '🎣' : '🛶'), team, bigFish };
   })() : null;
   // "Bot Dễ": the level's name only (the CEFR band is on the lobby), short enough for a boat's tag.
   const botName = `Bot ${levelLabel(config.level).split(' · ')[0]}`;
@@ -747,7 +760,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : null;
   const lobbyLook = lobbyGame === 'kayak_rush'
     ? { name: '🛶 Đua thuyền', unit: 'chặng', note: classOpen ? 'Hai đội đua nhau: thuyền mỗi đội đi theo số câu đúng trung bình của các bạn trong đội.' : 'Mỗi câu đúng là một chặng chèo. Về đích trước thuyền Bot là thắng.', cta: '🛶 Xuất phát' }
-    : { name: '🎣 Câu cá', unit: 'câu', note: 'Mỗi câu đúng kéo một con cá vào giỏ. Trả lời tốt để câu được Cá khủng.', cta: '🎣 Ra hồ câu cá' };
+    : { name: '🎣 Câu cá', unit: 'câu', note: classOpen ? 'Hai đội câu chung một hồ: mỗi câu đúng thêm một con cá vào giỏ của đội. Cả đội cùng câu Cá khủng.' : 'Mỗi câu đúng kéo một con cá vào giỏ. Trả lời tốt để câu được Cá khủng.', cta: '🎣 Ra hồ câu cá' };
 
   return (
     <div className={`tc-protected relative isolate min-h-screen ${shell} px-4 py-5 md:p-8 font-sans ${phase !== 'lobby' ? 'select-none [-webkit-touch-callout:none]' : ''}`}>
@@ -1077,7 +1090,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onCharge={setCharge}
             onAdvance={setAdvance}
             before={qStart?.idx === display.idx ? qStart.state : (view?.state ?? display)}
-            beats={beatsShown ? beats.slice(0, 2).map((b) => relabelBeat(b, terms, termCtx)) : []}
+            // Two teams: Cá khủng is the team's, so the student's own Cá khủng beats are not shown.
+            beats={beatsShown ? beats.filter((b) => !roomLake || (b.kind !== 'phase' && b.kind !== 'enrage')).slice(0, 2).map((b) => relabelBeat(b, terms, termCtx)) : []}
+            lake={roomLake ? { teams: roomLake, myTeam } : null}
             subtitles={subtitleLines.length > 0 ? <SubtitleBar key={stage} lines={subtitleLines} level={config.level} title={`Phụ đề chặng ${stage}`} /> : undefined}
             netError={netError}
             onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
@@ -1273,7 +1288,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                     <Ring label="EXP" value={`+${score.exp}`} color="#60a5fa" />
                     <div className="w-full">
                       {classRace
-                        ? classRace.team && <Stat label={`${classRace.team.name} · câu đúng trung bình mỗi bạn`} value={meanText(classRace.team.meanCorrect)} className="text-sky-400" />
+                        ? classRace.team && (
+                            <div className="grid gap-2">
+                              <Stat label={`${fishGame ? `Giỏ ${classRace.team.name}` : classRace.team.name} · ${fishGame ? 'cá' : 'câu đúng'} trung bình mỗi bạn`} value={meanText(classRace.team.meanCorrect)} className="text-sky-400" />
+                              {classRace.bigFish !== null && <Stat label={`Cá khủng ${classRace.team.name} câu được`} value={bigFishText(classRace.bigFish)} className="text-amber-300" />}
+                            </div>
+                          )
                         : isRace && final?.race
                         ? <Stat label="Bạn – Bot (chặng đúng)" value={`${final.race.playerDistance} – ${final.race.botDistance}`} className="text-sky-400" />
                         : <Stat label={terms ? `${capFirst(terms.heroHp)} còn lại` : 'HP còn lại'} value={`${final?.hpRemaining ?? 0} / ${scaling.playerHp}`} className="text-emerald-400" />}
@@ -1338,7 +1358,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                 </ol>
               </div>
             )}
-            {final && (scenario.allowRetry || isDemoBattleId(battle.id)) && (
+            {final && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: classSession }) && (
               <button onClick={start} className="tc-sticker w-full max-w-sm mx-auto !bg-emerald-300">
                 <RotateCcw className="w-5 h-5" /> Chơi lại
               </button>

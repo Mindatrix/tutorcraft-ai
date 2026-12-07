@@ -212,6 +212,20 @@ export function smallStageNew(questions: Question[], plan: SchedulePlan, stage: 
   return questions.slice(from, from + newQuota(plan, stage));
 }
 
+/**
+ * Small tier: the questions no stage introduces (owner, 06/12/2026, round 1c). The quota is at
+ * most 4 per stage, so 25–29 questions over 6 stages (or 13+ over 3) leave some out: they were
+ * never asked. They now fill a stage's free points before an old review, spread over the stages in
+ * material order (the last ones from the last stage), available from their stage on.
+ */
+export function smallStageSpare(questions: Question[], plan: SchedulePlan, stage: number): Question[] {
+  let planned = 0;
+  for (let s = 1; s <= plan.coreStages; s++) planned += newQuota(plan, s);
+  const rest = questions.slice(planned);
+  const stages = plan.coreStages;
+  return rest.filter((_, i) => stages - Math.floor(((rest.length - 1 - i) * stages) / rest.length) <= stage);
+}
+
 /** A wrong answer is due again after at least one other question, until answered right (2 tries back). */
 function dueReviews(history: AskedRecord[]): number[] {
   const out: number[] = [];
@@ -268,8 +282,9 @@ export function pickForSlot(input: PickInput): SlotPick | null {
 
   if (tier === 'small') {
     // Regular points: the stage's 3–4 new questions first, then the wrong ones back; the chốt
-    // prefers reviews (it is the stage's test). Nothing new or wrong left: an earlier question in
-    // another form (the oldest, ones ever missed first), so the ~7 points never run the material dry.
+    // prefers reviews (it is the stage's test). Nothing new or wrong left: a question no stage
+    // introduces (smallStageSpare), else an earlier question in another form (the oldest, ones ever
+    // missed first), so the ~7 points never run the material dry.
     const news = smallStageNew(questions, plan, slot.stage).filter((q) => !asked.has(q.id));
     const goldenPick = input.golden ? closest(questions.filter((q) => !asked.has(q.id) && DIFF.indexOf(q.difficulty) >= target), target, rand) : null;
     if (goldenPick) return fresh(goldenPick);
@@ -277,6 +292,9 @@ export function pickForSlot(input: PickInput): SlotPick | null {
     if (news.length && !input.easier) return fresh(news[0]);
     if (due.length) return review(due[0]);
     if (news.length) return fresh(closest(news, target, rand)!);
+    // Round 1c: a question never asked yet before an old one again (wrong ones still come first).
+    const spare = smallStageSpare(questions, plan, slot.stage).filter((q) => !asked.has(q.id));
+    if (spare.length) return fresh(spare[0]);
     const old = spacedReview(history);
     if (old != null && byId.has(old)) return review(old);
     const unasked = questions.filter((q) => !asked.has(q.id));

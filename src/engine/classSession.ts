@@ -7,7 +7,7 @@ import { isAnswerCorrect, questionTimeLimit, questionType } from './questionType
 import { FEEDBACK_MS, type Rebuilt, type SessionLogEntry } from './session';
 import { FREEZE_SECONDS } from './skills';
 import { resolveGameMode } from './gameModes';
-import type { Question } from './types';
+import { GameMode, type Question } from './types';
 
 // WP7 (03/11/2026): a student's session inside a CLASS match follows the match's question schedule
 // (questionSchedule.ts) instead of walking the material in order.
@@ -101,7 +101,8 @@ export function rebuildClassSession(base: BattleCtx, sched: ClassSchedule, start
   const served: Question[] = [];
   // Out of HP is not the end in a class match: the clock decides (owner, 03/11). Đấu Boss (no game
   // world): the student is healed and a new boss comes when either runs out of HP (06/12/2026).
-  const ctx: BattleCtx = { ...base, questions: served, keepPlaying: true, respawn: isClassBoss(base.config) };
+  // Câu cá (07/12/2026): a snapped line is replaced the same way; Cá khủng is the team's.
+  const ctx: BattleCtx = { ...base, questions: served, keepPlaying: true, respawn: isClassBoss(base.config), retie: isClassFishing(base.config) };
   const reduce = battleReducer(ctx);
   const history: AskedRecord[] = [];
   const results: boolean[] = [];
@@ -332,6 +333,11 @@ export function appendClassEntry(base: BattleCtx, sched: ClassSchedule, startedA
 /** A class match plays Đấu Boss: the Boss mode without a game world (Đua thuyền, Câu cá). */
 export function isClassBoss(config: BattleCtx['config']): boolean {
   return config.mode === 'gamified' && !resolveGameMode(config);
+}
+
+/** A class match plays Câu cá (owner, 07/12/2026): Cá khủng is the team's, the line is re-tied. */
+export function isClassFishing(config: BattleCtx['config']): boolean {
+  return config.mode === 'gamified' && resolveGameMode(config) === GameMode.RIVER_FISHING;
 }
 
 export function classQuestionTotal(sched: ClassSchedule): number {

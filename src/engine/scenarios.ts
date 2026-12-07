@@ -61,3 +61,12 @@ export function speedBonus(timeMs: number, limitSec: number): number {
   const ratio = 1 - Math.min(1, timeMs / (limitSec * 1000));
   return Math.round(50 * ratio);
 }
+
+/**
+ * "Chơi lại" on the result screen: when the scenario allows it, or in a demo; never after a class
+ * match (owner, 06/12/2026, round 1c): the match is over for the whole class, a new game would be
+ * a solo one outside it.
+ */
+export function showRetry(o: { allowRetry: boolean; demo: boolean; classMatch: boolean }): boolean {
+  return !o.classMatch && (o.allowRetry || o.demo);
+}
