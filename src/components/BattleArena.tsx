@@ -26,6 +26,7 @@ import {
   bigFishOf,
   bigFishText,
   lakeTeams,
+  showLootChest,
   showRetry,
   type MatchView,
   raceSeed,
@@ -1306,7 +1307,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                 {final?.pending && (
                   <p role="status" className="text-xs font-semibold text-amber-400">⏳ Chưa ghi được vào sổ điểm của lớp — hệ thống đang tự gửi lại, bạn không cần chơi lại.</p>
                 )}
-                {gamified && score.bossDefeated && (
+                {/* Câu cá cả lớp in two teams: Cá khủng is the team's, so no chest of one's own (round 2b). */}
+                {showLootChest({ gamified, bossDefeated: score.bossDefeated, fishingTeams: fishGame && classSession && roomView?.play?.mode === 'teams' }) && (
                   <div>
                     {!loot ? (
                       <button onClick={openChest} className="tc-sticker"><Gift className="w-5 h-5" /> Mở rương quà</button>

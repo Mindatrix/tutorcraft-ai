@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
-import { DEFAULT_MATCH_MINUTES, GAME_MODES, GameMode, MATCH_MINUTES, TEAM_NAMES, lakeForward, lakeTeams, levelLabel, matchClockAt, matchMinutesOf, paceTier, sameLake, type BossNews, type LakeTeams, type MatchMinutes, type MatchPlayerView, type MatchView } from '../../engine';
+import { DEFAULT_MATCH_MINUTES, GAME_MODES, GameMode, MATCH_MINUTES, TEAM_NAMES, lakeForward, lakeTeams, lakeWithCount, levelLabel, matchClockAt, matchMinutesOf, paceTier, sameLake, type BossNews, type LakeTeams, type MatchMinutes, type MatchPlayerView, type MatchView } from '../../engine';
 import { authFetch } from '../../client/supabaseBrowser';
 import { listenMatch, type ChannelInfo } from '../../client/matchChannel';
 import ClassStandingsPanel from '../classroom/ClassStandingsPanel';
@@ -289,7 +289,8 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
 
   const game = (data?.view.game ?? battle.config.gameMode ?? null) as GameMode | null;
   // Once over, the lake shows the final totals as they are.
-  const lakeShown = data?.view.status === 'ended' ? lakeNow : shownLake;
+  // The final Cá khủng count is the server's (never fewer than the most shown during the match).
+  const lakeShown = data?.view.status === 'ended' ? lakeNow && lakeWithCount(lakeNow, data.view.result?.bigFish) : shownLake;
   const gameName = (game && GAME_MODES[game]?.nameVi) || 'Đấu Boss';
   const live = data && data.view.status !== 'ended' ? data : null;
   const clock = data ? matchClockAt(data.view.time, now ? now + offset : data.view.serverNow) : null;
@@ -445,7 +446,8 @@ function EndedSummary({ view, players, onProject }: { view: MatchView; players: 
   const top = [...players].sort((a, b) => b.correct - a.correct || b.answered - a.answered).slice(0, 5);
   const fishing = view.game === GameMode.RIVER_FISHING;
   const legs = view.play?.mode === 'teams' && !fishing ? teamLegs({ roster: view.roster, correct: view.scores.correct }) : null;
-  const lake = view.play?.mode === 'teams' && fishing ? lakeTeams({ roster: view.roster, correct: view.scores.correct }) : null;
+  const now = view.play?.mode === 'teams' && fishing ? lakeTeams({ roster: view.roster, correct: view.scores.correct }) : null;
+  const lake = now && lakeWithCount(now, view.result?.bigFish);
   // The server's verdict (mean right answers, then mean stars, else a draw).
   const result = view.result?.kind === 'class' ? view.result : null;
   const winner = result?.winner === 'A' || result?.winner === 'B' ? `${TEAM_NAMES[result.winner]} thắng` : result?.winner === 'draw' ? 'Hai đội hoà' : null;

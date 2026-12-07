@@ -44,6 +44,8 @@ import {
   matchLength,
   pickTeamWinner,
   bigFishByTeam,
+  bigFishNow,
+  bigFishPeak,
   classQuestionTotal,
   cleanName,
   nameProblem,
@@ -138,6 +140,14 @@ interface KickRecord {
 const kickedOf = (m: MatchRow): KickRecord[] => {
   const list = (m.state as { kicked?: unknown }).kicked;
   return Array.isArray(list) ? (list as KickRecord[]) : [];
+};
+/**
+ * Câu cá cả lớp (round 2b): each team's highest Cá khủng count before a late join lowered its mean,
+ * in matches.state.bigFishPeak; the final result never shows fewer (classFishing.ts bigFishPeak).
+ */
+const peakOf = (m: MatchRow): Record<string, number> | null => {
+  const v = (m.state as { bigFishPeak?: unknown }).bigFishPeak;
+  return v && typeof v === 'object' ? (v as Record<string, number>) : null;
 };
 const STATE_RETRIES = 8;
 /** Team names in a two-team match (Đua thuyền, Câu cá): stored in match_players.team. */
@@ -277,7 +287,7 @@ export function createMatchService(deps: MatchDeps) {
     return { team, grp: open[0]?.[0] ?? Math.max(0, ...counts.keys()) + 1 };
   }
 
-  function classResult(players: PlayerRow[], game: string | null): ClassResult {
+  function classResult(players: PlayerRow[], game: string | null, peak: Record<string, number> | null = null): ClassResult {
     const teams: Record<string, number> = {};
     const correct: Record<string, number> = {};
     const members: Record<string, number> = {};
@@ -302,7 +312,8 @@ export function createMatchService(deps: MatchDeps) {
       members,
       winner,
       // Câu cá cả lớp (07/12/2026): the Cá khủng each team landed, from the same totals.
-      ...(game === GameMode.RIVER_FISHING && names.length === 2 ? { bigFish: bigFishByTeam(correct, members) } : {}),
+      // Never fewer than the most a team had before a late join lowered its mean (round 2b).
+      ...(game === GameMode.RIVER_FISHING && names.length === 2 ? { bigFish: bigFishPeak(peak, bigFishByTeam(correct, members)) } : {}),
       totalStars: players.reduce((s, p) => s + p.stars, 0),
       top: [...players].sort((a, b) => b.stars - a.stars || b.correct - a.correct).slice(0, 5).map((p) => ({ id: p.id, nickname: p.nickname, stars: p.stars })),
     };
@@ -367,11 +378,34 @@ export function createMatchService(deps: MatchDeps) {
     return m;
   }
 
+  /**
+   * Câu cá cả lớp, just before a student joins late (round 2b): keep each team's Cá khủng count now,
+   * the most it can have shown (right answers only go up until a late join lowers a team's mean).
+   * Optimistic loop on matches.state, like "Mời ra"; nothing is written when no count went up.
+   */
+  async function notePeak(m: MatchRow, players: PlayerRow[]): Promise<MatchRow> {
+    if (m.game !== GameMode.RIVER_FISHING || m.play?.mode !== 'teams') return m;
+    const now = bigFishNow({ roster: players.map((p) => ({ id: p.id, team: p.team })), correct: Object.fromEntries(players.map((p) => [p.id, p.correct])) });
+    if (!now) return m;
+    let cur = m;
+    for (let i = 0; i < STATE_RETRIES; i++) {
+      const before = peakOf(cur);
+      const next = bigFishPeak(before, now);
+      if (before && Object.keys(next).every((t) => next[t] === before[t])) return cur;
+      const up = await store.update(cur.id, { state: { ...cur.state, bigFishPeak: next }, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion, status: ['running', 'paused'] });
+      if (up) return up;
+      const fresh = await store.get(cur.id);
+      if (!fresh || fresh.status === 'ended') return fresh ?? cur;
+      cur = fresh;
+    }
+    return cur;
+  }
+
   async function endMatch(m: MatchRow, at: number): Promise<MatchRow> {
     const ctl = applyControl(timeOf(m), 'end', at);
     if (!ctl.ok) return m;
     const players = await store.players(m.id);
-    const result: MatchResult = classResult(players, m.game);
+    const result: MatchResult = classResult(players, m.game, peakOf(m));
     const up = await store.update(m.id, { ...timePatch(ctl.time), result }, { status: ['lobby', 'running', 'paused'] });
     if (!up) return (await store.get(m.id)) ?? m;
     await send(up, 'ended', { result, time: timeOf(up) });
@@ -641,6 +675,8 @@ export function createMatchService(deps: MatchDeps) {
       if (!existing && active.length >= MAX_MATCH_PLAYERS) throw new MatchError(409, `Trận đã đủ ${MAX_MATCH_PLAYERS} em.`);
       const skill = existing?.skill ?? (await store.skillOf(m.classCode, sess.studentKey).catch(() => null)) ?? 0.6;
       const late = !existing && m.status !== 'lobby' ? assignLate(m, active) : { team: existing?.team ?? null, grp: existing?.grp ?? null };
+      // A late joiner lowers the mean of their team: keep the Cá khủng count it had (round 2b).
+      if (!existing && m.status !== 'lobby') await notePeak(m, players);
       let player: PlayerRow;
       try {
         player = await store.join({ matchId: m.id, sessionId: sess.id, studentKey: sess.studentKey, nickname: name ?? existing?.nickname ?? sess.nickname, avatar: sess.avatar, skill, ...late, species, color }, at);

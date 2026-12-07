@@ -96,3 +96,46 @@ export function bigFishByTeam(correct: Record<string, number>, members: Record<s
 export function bigFishText(n: number): string {
   return n > 0 ? `${n} con` : 'chưa có';
 }
+
+// ---------------------------------------------------------------------------------------------
+// Round 2b (owner, 07/12/2026): the Cá khủng a team ends with is never fewer than the most it showed
+// during the match. A team's mean only goes down when a student joins late into it (right answers
+// only go up; who left still counts), so the server keeps, in matches.state, each team's count just
+// before every late join (`bigFishPeak`) and the final result takes the higher of that and the end
+// count. The winner is still decided on the real means (pickTeamWinner), untouched.
+
+/** Each team's highest count so far: the higher of the two per team. */
+export function bigFishPeak(prev: Readonly<Record<string, number>> | null | undefined, now: Readonly<Record<string, number>>): Record<string, number> {
+  const out: Record<string, number> = { ...(prev ?? {}) };
+  for (const [t, n] of Object.entries(now)) out[t] = Math.max(out[t] ?? 0, Number.isFinite(n) ? n : 0);
+  return out;
+}
+
+/** Cá khủng per team right now, from the class room's roster (null without two teams). */
+export function bigFishNow(room: LakeRoom): Record<string, number> | null {
+  const lake = lakeTeams(room);
+  return lake ? { A: lake.A.bigFish.caught, B: lake.B.bigFish.caught } : null;
+}
+
+/**
+ * The lake as the final result tells it: each team's Cá khủng from the server's count (never fewer
+ * than what the lake shows now); the way to the next one counts from there.
+ */
+export function lakeWithCount(lake: LakeTeams, counts: Readonly<Record<string, number>> | null | undefined): LakeTeams {
+  if (!counts) return lake;
+  const fix = (t: LakeTeam): LakeTeam => {
+    const caught = Math.max(t.bigFish.caught, counts[t.team] ?? 0);
+    if (caught === t.bigFish.caught) return t;
+    const into = Math.min(BIG_FISH_EVERY, Math.max(0, t.mean - caught * BIG_FISH_EVERY));
+    return { ...t, bigFish: { caught, progress: into / BIG_FISH_EVERY, left: BIG_FISH_EVERY - into } };
+  };
+  return { A: fix(lake.A), B: fix(lake.B) };
+}
+
+/**
+ * "Mở rương quà" on the result screen (owner, 07/12/2026, round 2b): for a downed Cá khủng / Boss of
+ * the student's own; not in Câu cá cả lớp played in two teams (there Cá khủng is the team's).
+ */
+export function showLootChest(o: { gamified: boolean; bossDefeated: boolean; fishingTeams: boolean }): boolean {
+  return o.gamified && o.bossDefeated && !o.fishingTeams;
+}
