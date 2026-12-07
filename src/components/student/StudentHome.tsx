@@ -74,6 +74,12 @@ function StudentHomeInner() {
           <h2 id="join-title" className="font-display text-xl font-extrabold">Vào trận của lớp</h2>
           <p className="mb-3 text-sm text-slate-600">Mã gồm 6 ký tự, gia sư gửi cho em.</p>
           <JoinForm light />
+          <p className="mt-3 text-sm text-slate-600">
+            Thầy cô đã cho em mã lớp và PIN?{' '}
+            <Link href="/student/login" className="font-bold text-[#1b1448] underline">
+              Đăng nhập lớp
+            </Link>
+          </p>
         </section>
 
         <section aria-labelledby="study-title" data-study-tools className="space-y-3">
