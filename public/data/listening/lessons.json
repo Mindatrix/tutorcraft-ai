@@ -2,6 +2,481 @@
   "version": 1,
   "lessons": [
     {
+      "id": "beg-01-hello-name",
+      "level": "Beginner",
+      "order": 1,
+      "titleVi": "Chào hỏi và giới thiệu tên",
+      "topicVi": "Chào hỏi",
+      "descriptionVi": "Nghe hai câu chào hỏi đơn giản làm quen tên và tuổi.",
+      "lines": [
+        {
+          "speaker": "My",
+          "en": "Hello! My name is My.",
+          "vi": "Xin chào! Tên mình là My."
+        },
+        {
+          "speaker": "My",
+          "en": "I am eight years old.",
+          "vi": "Mình tám tuổi."
+        },
+        {
+          "speaker": "My",
+          "en": "Nice to meet you!",
+          "vi": "Rất vui được gặp bạn!"
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-01-q1",
+          "promptVi": "Bạn nhỏ trong bài tên là gì?",
+          "options": ["My", "Mai", "Minh", "Nam"],
+          "correctIndex": 0,
+          "explanationVi": "Bạn ấy giới thiệu: \"My name is My\"."
+        },
+        {
+          "id": "beg-01-q2",
+          "promptVi": "My bao nhiêu tuổi?",
+          "options": ["6 tuổi", "7 tuổi", "8 tuổi", "9 tuổi"],
+          "correctIndex": 2,
+          "explanationVi": "Câu hai: \"I am eight years old\" (tám tuổi)."
+        },
+        {
+          "id": "beg-01-q3",
+          "promptVi": "Câu cuối My nói có nghĩa là gì?",
+          "options": ["Tạm biệt bạn", "Rất vui được gặp bạn", "Chúc ngủ ngon", "Cảm ơn bạn"],
+          "correctIndex": 1,
+          "explanationVi": "\"Nice to meet you!\" nghĩa là rất vui được gặp bạn."
+        }
+      ]
+    },
+    {
+      "id": "beg-02-my-cat",
+      "level": "Beginner",
+      "order": 2,
+      "titleVi": "Chú mèo trắng của mình",
+      "topicVi": "Con vật",
+      "descriptionVi": "Nghe ba câu rất ngắn về một chú mèo nhỏ màu trắng.",
+      "lines": [
+        {
+          "speaker": "Bình",
+          "en": "I have a white cat.",
+          "vi": "Mình có một chú mèo trắng."
+        },
+        {
+          "speaker": "Bình",
+          "en": "Her name is Mimi.",
+          "vi": "Tên của bé là Mimi."
+        },
+        {
+          "speaker": "Bình",
+          "en": "She likes warm milk.",
+          "vi": "Bé ấy thích sữa ấm."
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-02-q1",
+          "promptVi": "Bình nuôi con vật gì?",
+          "options": ["Con chó", "Con mèo", "Con chim", "Con cá"],
+          "correctIndex": 1,
+          "explanationVi": "Bình nói: \"I have a white cat\" (một chú mèo trắng)."
+        },
+        {
+          "id": "beg-02-q2",
+          "promptVi": "Chú mèo có màu gì?",
+          "options": ["Đen", "Vàng", "Trắng", "Nâu"],
+          "correctIndex": 2,
+          "explanationVi": "Từ \"white\" nghĩa là màu trắng."
+        },
+        {
+          "id": "beg-02-q3",
+          "promptVi": "Mimi thích uống gì?",
+          "options": ["Nước cam", "Trà nóng", "Sữa ấm", "Nước lạnh"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối: \"She likes warm milk\" (sữa ấm)."
+        }
+      ]
+    },
+    {
+      "id": "beg-03-red-apple",
+      "level": "Beginner",
+      "order": 3,
+      "titleVi": "Quả táo đỏ và quả chuối vàng",
+      "topicVi": "Trái cây & màu sắc",
+      "descriptionVi": "Nghe hai câu ngắn về trái cây và màu sắc quen thuộc.",
+      "lines": [
+        {
+          "speaker": "Vy",
+          "en": "This is a red apple.",
+          "vi": "Đây là một quả táo đỏ."
+        },
+        {
+          "speaker": "Vy",
+          "en": "That is a yellow banana.",
+          "vi": "Kia là một quả chuối vàng."
+        },
+        {
+          "speaker": "Vy",
+          "en": "Both fruits are sweet.",
+          "vi": "Cả hai loại quả đều ngọt."
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-03-q1",
+          "promptVi": "Quả táo trong bài có màu gì?",
+          "options": ["Xanh lá", "Đỏ", "Vàng", "Tím"],
+          "correctIndex": 1,
+          "explanationVi": "Câu một: \"This is a red apple\" (quả táo đỏ)."
+        },
+        {
+          "id": "beg-03-q2",
+          "promptVi": "Loại quả màu vàng được nhắc tới là gì?",
+          "options": ["Quả cam", "Quả lê", "Quả chuối", "Quả nho"],
+          "correctIndex": 2,
+          "explanationVi": "Câu hai: \"a yellow banana\" (một quả chuối vàng)."
+        },
+        {
+          "id": "beg-03-q3",
+          "promptVi": "Cả hai loại quả có vị gì?",
+          "options": ["Chua", "Cay", "Ngọt", "Đắng"],
+          "correctIndex": 2,
+          "explanationVi": "Câu ba: \"Both fruits are sweet\" (đều ngọt)."
+        }
+      ]
+    },
+    {
+      "id": "beg-04-school-bag",
+      "level": "Beginner",
+      "order": 4,
+      "titleVi": "Trong cặp đi học có gì?",
+      "topicVi": "Đồ dùng học tập",
+      "descriptionVi": "Nghe ba câu ngắn kể những đồ dùng cơ bản trong chiếc cặp.",
+      "lines": [
+        {
+          "speaker": "Khoa",
+          "en": "My school bag is blue.",
+          "vi": "Cặp đi học của mình màu xanh dương."
+        },
+        {
+          "speaker": "Khoa",
+          "en": "I have two books and one pen.",
+          "vi": "Mình có hai quyển sách và một cây bút."
+        },
+        {
+          "speaker": "Khoa",
+          "en": "I am ready for school.",
+          "vi": "Mình đã sẵn sàng đi học."
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-04-q1",
+          "promptVi": "Chiếc cặp đi học của Khoa màu gì?",
+          "options": ["Đỏ", "Xanh dương", "Đen", "Vàng"],
+          "correctIndex": 1,
+          "explanationVi": "Câu một: \"My school bag is blue\"."
+        },
+        {
+          "id": "beg-04-q2",
+          "promptVi": "Khoa mang theo mấy quyển sách?",
+          "options": ["1 quyển", "2 quyển", "3 quyển", "4 quyển"],
+          "correctIndex": 1,
+          "explanationVi": "Khoa nói: \"two books\" (hai quyển sách)."
+        },
+        {
+          "id": "beg-04-q3",
+          "promptVi": "Ngoài sách, trong cặp còn có gì?",
+          "options": ["Một cây bút", "Một quả bóng", "Một chiếc ô", "Một chai sữa"],
+          "correctIndex": 0,
+          "explanationVi": "Câu hai: \"two books and one pen\" (một cây bút)."
+        }
+      ]
+    },
+    {
+      "id": "beg-05-sunny-day",
+      "level": "Beginner",
+      "order": 5,
+      "titleVi": "Một ngày nắng đẹp",
+      "topicVi": "Thời tiết",
+      "descriptionVi": "Nghe hai câu rất ngắn tả trời nắng và bầu trời xanh.",
+      "lines": [
+        {
+          "speaker": "An",
+          "en": "Today is a sunny day.",
+          "vi": "Hôm nay là một ngày có nắng."
+        },
+        {
+          "speaker": "An",
+          "en": "The sky is blue and bright.",
+          "vi": "Bầu trời xanh và sáng."
+        },
+        {
+          "speaker": "An",
+          "en": "I feel very happy.",
+          "vi": "Mình cảm thấy rất vui."
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-05-q1",
+          "promptVi": "Thời tiết hôm nay như thế nào?",
+          "options": ["Có mưa", "Có nắng", "Có tuyết", "Rất tối"],
+          "correctIndex": 1,
+          "explanationVi": "Câu một: \"Today is a sunny day\" (ngày có nắng)."
+        },
+        {
+          "id": "beg-05-q2",
+          "promptVi": "Bầu trời có màu gì?",
+          "options": ["Xám", "Đỏ", "Xanh dương", "Đen"],
+          "correctIndex": 2,
+          "explanationVi": "Câu hai: \"The sky is blue and bright\"."
+        },
+        {
+          "id": "beg-05-q3",
+          "promptVi": "An cảm thấy thế nào?",
+          "options": ["Rất vui", "Rất buồn", "Rất lạnh", "Rất đói"],
+          "correctIndex": 0,
+          "explanationVi": "Câu cuối: \"I feel very happy\" (rất vui)."
+        }
+      ]
+    },
+    {
+      "id": "beg-06-my-mom-dad",
+      "level": "Beginner",
+      "order": 6,
+      "titleVi": "Bố và mẹ của mình",
+      "topicVi": "Gia đình",
+      "descriptionVi": "Nghe ba câu ngắn về bố, mẹ và mái nhà nhỏ.",
+      "lines": [
+        {
+          "speaker": "Thư",
+          "en": "My mom is very kind.",
+          "vi": "Mẹ mình rất tốt bụng."
+        },
+        {
+          "speaker": "Thư",
+          "en": "My dad is tall and funny.",
+          "vi": "Bố mình cao và vui tính."
+        },
+        {
+          "speaker": "Thư",
+          "en": "I love my home.",
+          "vi": "Mình yêu ngôi nhà của mình."
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-06-q1",
+          "promptVi": "Mẹ của Thư được tả như thế nào?",
+          "options": ["Rất tốt bụng", "Rất nghiêm khắc", "Rất bận", "Rất cao"],
+          "correctIndex": 0,
+          "explanationVi": "Câu một: \"My mom is very kind\" (rất tốt bụng)."
+        },
+        {
+          "id": "beg-06-q2",
+          "promptVi": "Bố của Thư như thế nào?",
+          "options": ["Nhỏ và trầm tính", "Cao và vui tính", "Già và chậm", "Thích ngủ"],
+          "correctIndex": 1,
+          "explanationVi": "Câu hai: \"tall and funny\" (cao và vui tính)."
+        },
+        {
+          "id": "beg-06-q3",
+          "promptVi": "Câu cuối Thư nói điều gì?",
+          "options": ["Mình yêu trường học", "Mình yêu ngôi nhà của mình", "Mình thích đi biển", "Mình muốn ăn cơm"],
+          "correctIndex": 1,
+          "explanationVi": "Câu ba: \"I love my home\"."
+        }
+      ]
+    },
+    {
+      "id": "beg-07-drink-water",
+      "level": "Beginner",
+      "order": 7,
+      "titleVi": "Uống nước sau giờ chơi",
+      "topicVi": "Đồ uống",
+      "descriptionVi": "Nghe hai câu ngắn sau khi chạy chơi ngoài sân.",
+      "lines": [
+        {
+          "speaker": "Huy",
+          "en": "It is hot today.",
+          "vi": "Hôm nay trời nóng."
+        },
+        {
+          "speaker": "Huy",
+          "en": "I drink cold water.",
+          "vi": "Mình uống nước lạnh."
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-07-q1",
+          "promptVi": "Hôm nay trời như thế nào?",
+          "options": ["Lạnh", "Nóng", "Mưa", "Có gió to"],
+          "correctIndex": 1,
+          "explanationVi": "Câu một: \"It is hot today\" (trời nóng)."
+        },
+        {
+          "id": "beg-07-q2",
+          "promptVi": "Huy uống gì?",
+          "options": ["Sữa nóng", "Nước lạnh", "Trà", "Cà phê"],
+          "correctIndex": 1,
+          "explanationVi": "Câu hai: \"I drink cold water\" (nước lạnh)."
+        },
+        {
+          "id": "beg-07-q3",
+          "promptVi": "Từ \"water\" có nghĩa là gì?",
+          "options": ["Bánh mì", "Nước", "Cơm", "Quả táo"],
+          "correctIndex": 1,
+          "explanationVi": "\"water\" nghĩa là nước."
+        }
+      ]
+    },
+    {
+      "id": "beg-08-three-birds",
+      "level": "Beginner",
+      "order": 8,
+      "titleVi": "Ba chú chim trên cây",
+      "topicVi": "Số đếm & thiên nhiên",
+      "descriptionVi": "Nghe ba câu ngắn đếm chim trên một cái cây xanh.",
+      "lines": [
+        {
+          "speaker": "Ngọc",
+          "en": "Look at that green tree.",
+          "vi": "Nhìn cái cây màu xanh lá kia kìa."
+        },
+        {
+          "speaker": "Ngọc",
+          "en": "I see three small birds.",
+          "vi": "Mình thấy ba chú chim nhỏ."
+        },
+        {
+          "speaker": "Ngọc",
+          "en": "They can sing well.",
+          "vi": "Chúng hót rất hay."
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-08-q1",
+          "promptVi": "Cái cây trong bài có màu gì?",
+          "options": ["Đỏ", "Vàng", "Xanh lá", "Trắng"],
+          "correctIndex": 2,
+          "explanationVi": "Câu một: \"that green tree\" (cái cây màu xanh lá)."
+        },
+        {
+          "id": "beg-08-q2",
+          "promptVi": "Ngọc nhìn thấy mấy chú chim nhỏ?",
+          "options": ["2 chú", "3 chú", "4 chú", "5 chú"],
+          "correctIndex": 1,
+          "explanationVi": "Câu hai: \"three small birds\" (ba chú chim nhỏ)."
+        },
+        {
+          "id": "beg-08-q3",
+          "promptVi": "Những chú chim có thể làm gì?",
+          "options": ["Bơi", "Chạy nhanh", "Hót hay", "Vẽ tranh"],
+          "correctIndex": 2,
+          "explanationVi": "Câu ba: \"They can sing well\" (chúng hót rất hay)."
+        }
+      ]
+    },
+    {
+      "id": "beg-09-my-room",
+      "level": "Beginner",
+      "order": 9,
+      "titleVi": "Chiếc bàn và chiếc ghế",
+      "topicVi": "Đồ vật trong phòng",
+      "descriptionVi": "Nghe ba câu ngắn về chiếc giường, bàn và ghế trong phòng.",
+      "lines": [
+        {
+          "speaker": "Tâm",
+          "en": "This is my room.",
+          "vi": "Đây là phòng của mình."
+        },
+        {
+          "speaker": "Tâm",
+          "en": "I have a bed and a chair.",
+          "vi": "Mình có một chiếc giường và một chiếc ghế."
+        },
+        {
+          "speaker": "Tâm",
+          "en": "My book is on the desk.",
+          "vi": "Quyển sách của mình ở trên bàn."
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-09-q1",
+          "promptVi": "Tâm đang giới thiệu nơi nào?",
+          "options": ["Phòng của Tâm", "Công viên", "Cửa hàng", "Bến xe"],
+          "correctIndex": 0,
+          "explanationVi": "Câu một: \"This is my room\" (phòng của mình)."
+        },
+        {
+          "id": "beg-09-q2",
+          "promptVi": "Trong phòng có hai đồ vật nào được nhắc ở câu hai?",
+          "options": ["Cửa sổ và đồng hồ", "Giường và ghế", "Bóng và xe đạp", "Tivi và tủ lạnh"],
+          "correctIndex": 1,
+          "explanationVi": "Câu hai: \"a bed and a chair\" (một chiếc giường và một chiếc ghế)."
+        },
+        {
+          "id": "beg-09-q3",
+          "promptVi": "Quyển sách của Tâm đặt ở đâu?",
+          "options": ["Dưới ghế", "Trên giường", "Trên bàn", "Trong cặp"],
+          "correctIndex": 2,
+          "explanationVi": "Câu ba: \"on the desk\" (ở trên bàn)."
+        }
+      ]
+    },
+    {
+      "id": "beg-10-good-night",
+      "level": "Beginner",
+      "order": 10,
+      "titleVi": "Giờ đi ngủ buổi tối",
+      "topicVi": "Thói quen buổi tối",
+      "descriptionVi": "Nghe hai câu ngắn trước khi đi ngủ vào chín giờ tối.",
+      "lines": [
+        {
+          "speaker": "Lan",
+          "en": "It is nine o'clock at night.",
+          "vi": "Bây giờ là chín giờ tối."
+        },
+        {
+          "speaker": "Lan",
+          "en": "I go to bed now.",
+          "vi": "Bây giờ mình đi ngủ đây."
+        },
+        {
+          "speaker": "Lan",
+          "en": "Good night, mom and dad!",
+          "vi": "Chúc bố mẹ ngủ ngon!"
+        }
+      ],
+      "questions": [
+        {
+          "id": "beg-10-q1",
+          "promptVi": "Trong bài lúc đó là mấy giờ tối?",
+          "options": ["7 giờ", "8 giờ", "9 giờ", "10 giờ"],
+          "correctIndex": 2,
+          "explanationVi": "Câu một: \"nine o'clock at night\" (chín giờ tối)."
+        },
+        {
+          "id": "beg-10-q2",
+          "promptVi": "Lan chuẩn bị làm gì?",
+          "options": ["Đi học", "Đi ngủ", "Ăn sáng", "Chơi bóng"],
+          "correctIndex": 1,
+          "explanationVi": "Câu hai: \"I go to bed now\" (đi ngủ)."
+        },
+        {
+          "id": "beg-10-q3",
+          "promptVi": "Lan chúc ngủ ngon ai?",
+          "options": ["Ông bà", "Cô giáo", "Bố và mẹ", "Bạn cùng lớp"],
+          "correctIndex": 2,
+          "explanationVi": "Câu cuối: \"Good night, mom and dad!\" (bố và mẹ)."
+        }
+      ]
+    },
+    {
       "id": "a1-01-morning-routine",
       "level": "A1",
       "order": 1,

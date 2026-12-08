@@ -1,8 +1,16 @@
-export type ListeningLevel = 'A1' | 'A2';
+export type ListeningLevel = 'Beginner' | 'A1' | 'A2';
+
+export type ListeningMode = 'quiz' | 'dictation';
 
 export type ListeningRate = 0.7 | 0.85 | 1.0;
 
 export const LISTENING_RATES: readonly ListeningRate[] = [0.7, 0.85, 1.0];
+
+export const LISTENING_LEVELS: readonly ListeningLevel[] = [
+  'Beginner',
+  'A1',
+  'A2',
+];
 
 export interface ListeningLine {
   speaker: string;
@@ -51,6 +59,34 @@ export interface ListeningGradeResult {
   items: GradedQuestionItem[];
 }
 
+export type DictationTokenStatus = 'correct' | 'wrong' | 'missing' | 'extra';
+
+export interface DictationTokenDiff {
+  status: DictationTokenStatus;
+  expected?: string;
+  actual?: string;
+}
+
+export interface DictationLineGrade {
+  lineIndex: number;
+  expectedEn: string;
+  userInput: string;
+  correctWords: number;
+  totalWords: number;
+  percent: number;
+  tokens: DictationTokenDiff[];
+}
+
+export interface DictationLessonGrade {
+  lessonId: string;
+  correctWords: number;
+  totalWords: number;
+  percent: number;
+  replayCount: number;
+  penaltyApplied: false;
+  lines: DictationLineGrade[];
+}
+
 export interface LessonProgressEntry {
   bestScore: number;
   lastScore: number;
@@ -59,8 +95,18 @@ export interface LessonProgressEntry {
   completedAt: string;
 }
 
+export interface DictationProgressEntry {
+  bestPercent: number;
+  lastPercent: number;
+  bestCorrectWords: number;
+  totalWords: number;
+  attempts: number;
+  completedAt: string;
+}
+
 export interface ListeningProgressStore {
   version: 1;
   preferredRate: ListeningRate;
   lessons: Record<string, LessonProgressEntry>;
+  dictation: Record<string, DictationProgressEntry>;
 }

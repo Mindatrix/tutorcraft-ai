@@ -50,6 +50,8 @@ export function gradeListeningAttempt(
 
 /**
  * Kiểm tra dữ liệu bài nghe tĩnh hợp lệ trước khi hiển thị.
+ * - Beginner: 2–3 câu thoại, đúng 3 câu hỏi trắc nghiệm.
+ * - A1 / A2 : 3–6 câu thoại, 4–5 câu hỏi trắc nghiệm.
  */
 export function validateListeningDataset(dataset: unknown): {
   valid: boolean;
@@ -80,20 +82,34 @@ export function validateListeningDataset(dataset: unknown): {
       seenIds.add(lesson.id);
     }
 
-    if (lesson.level !== 'A1' && lesson.level !== 'A2') {
+    const isValidLevel =
+      lesson.level === 'Beginner' || lesson.level === 'A1' || lesson.level === 'A2';
+    if (!isValidLevel) {
       errors.push(`Cấp độ không hợp lệ ở bài ${lesson.id}: ${String(lesson.level)}`);
     }
 
-    if (!Array.isArray(lesson.lines) || lesson.lines.length < 3 || lesson.lines.length > 6) {
-      errors.push(`Bài ${lesson.id} phải có từ 3 đến 6 câu thoại.`);
+    const minLines = lesson.level === 'Beginner' ? 2 : 3;
+    const maxLines = lesson.level === 'Beginner' ? 3 : 6;
+    if (
+      !Array.isArray(lesson.lines) ||
+      lesson.lines.length < minLines ||
+      lesson.lines.length > maxLines
+    ) {
+      errors.push(
+        `Bài ${lesson.id} (${lesson.level}) phải có từ ${minLines} đến ${maxLines} câu thoại.`,
+      );
     }
 
+    const minQ = lesson.level === 'Beginner' ? 3 : 4;
+    const maxQ = lesson.level === 'Beginner' ? 3 : 5;
     if (
       !Array.isArray(lesson.questions) ||
-      lesson.questions.length < 4 ||
-      lesson.questions.length > 5
+      lesson.questions.length < minQ ||
+      lesson.questions.length > maxQ
     ) {
-      errors.push(`Bài ${lesson.id} phải có từ 4 đến 5 câu hỏi trắc nghiệm.`);
+      errors.push(
+        `Bài ${lesson.id} (${lesson.level}) phải có từ ${minQ} đến ${maxQ} câu hỏi trắc nghiệm.`,
+      );
     } else {
       for (const q of lesson.questions) {
         if (!Array.isArray(q.options) || q.options.length < 2) {
