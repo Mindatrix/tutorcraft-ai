@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -74,6 +80,28 @@ function triggerFileDownload(filename: string, content: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
+// Giá trị lấy từ trình duyệt. Máy chủ (và lần hydrate đầu) dùng đúng giá trị mặc định cũ,
+// sau đó React đọc giá trị thật — như effect cũ, nhưng không cần setState trong effect.
+const subscribeNothing = () => () => {};
+const NO_VOICE_PREFS: VoicePreferences = {};
+let voicePrefsCache = { raw: '{}', value: NO_VOICE_PREFS };
+/** Giọng đã chọn (localStorage), giữ nguyên object khi nội dung không đổi. */
+function readVoicePrefs(): VoicePreferences {
+  const value = loadVoicePreferences();
+  const raw = JSON.stringify(value);
+  if (raw !== voicePrefsCache.raw) voicePrefsCache = { raw, value };
+  return voicePrefsCache.value;
+}
+const EMPTY_SESSION: ReviewSessionState = { reviewerName: '', records: {} };
+let reviewSessionCache = { raw: JSON.stringify(EMPTY_SESSION), value: EMPTY_SESSION };
+/** Phiên rà đã lưu (localStorage), giữ nguyên object khi nội dung không đổi. */
+function readReviewSession(): ReviewSessionState {
+  const value = loadReviewSession();
+  const raw = JSON.stringify(value);
+  if (raw !== reviewSessionCache.raw) reviewSessionCache = { raw, value };
+  return reviewSessionCache.value;
+}
+
 export default function ReviewView() {
   const allItems = useMemo(() => collectAllReviewItems(), []);
   const autoIssues = useMemo(() => runReviewAutoChecks(), []);
@@ -88,10 +116,10 @@ export default function ReviewView() {
     return map;
   }, [autoIssues]);
 
-  const [session, setSession] = useState<ReviewSessionState>({
-    reviewerName: '',
-    records: {},
-  });
+  const storedSession = useSyncExternalStore(subscribeNothing, readReviewSession, () => EMPTY_SESSION);
+  // null = chưa sửa gì trong lần mở trang này: hiện đúng phiên đã lưu.
+  const [editedSession, setSession] = useState<ReviewSessionState | null>(null);
+  const session = editedSession ?? storedSession;
   const [categoryFilter, setCategoryFilter] = useState<'all' | ReviewCategory>(
     'all',
   );
@@ -107,17 +135,14 @@ export default function ReviewView() {
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
   const [usVoices, setUsVoices] = useState<VoiceOption[]>([]);
   const [gbVoices, setGbVoices] = useState<VoiceOption[]>([]);
-  const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>({});
-  const [voicesLoaded, setVoicesLoaded] = useState(false);
+  const voicePrefs = useSyncExternalStore(subscribeNothing, readVoicePrefs, () => NO_VOICE_PREFS);
+  const speechAvailable = useSyncExternalStore(subscribeNothing, isSpeechSupported, () => true);
+  const [voicesReady, setVoicesLoaded] = useState(false);
+  // Máy không có giọng đọc: không cần chờ danh sách giọng.
+  const voicesLoaded = !speechAvailable || voicesReady;
 
   useEffect(() => {
-    setSession(loadReviewSession());
-    setVoicePrefs(loadVoicePreferences());
-
-    if (!isSpeechSupported()) {
-      setVoicesLoaded(true);
-      return;
-    }
+    if (!isSpeechSupported()) return;
 
     const unsubscribe = subscribeVoices((rawVoices) => {
       setUsVoices(getVoicesForAccent('en-US', rawVoices));
@@ -154,12 +179,12 @@ export default function ReviewView() {
   const updateSession = useCallback(
     (updater: (prev: ReviewSessionState) => ReviewSessionState) => {
       setSession((prev) => {
-        const next = updater(prev);
+        const next = updater(prev ?? storedSession);
         saveReviewSession(next);
         return next;
       });
     },
-    [],
+    [storedSession],
   );
 
   const handleReviewerNameChange = (name: string) => {

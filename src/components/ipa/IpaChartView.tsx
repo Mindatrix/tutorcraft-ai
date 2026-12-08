@@ -2,7 +2,14 @@
 
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   AlertCircle,
   AudioLines,
@@ -59,26 +66,52 @@ function formatDuration(sec: number): string {
   return `${mm}:${ss}`;
 }
 
+// Giá trị lấy từ trình duyệt. Máy chủ (và lần hydrate đầu) dùng đúng giá trị mặc định cũ,
+// sau đó React đọc giá trị thật — như effect cũ, nhưng không cần setState trong effect.
+const subscribeNothing = () => () => {};
+const NO_VOICE_PREFS: VoicePreferences = {};
+let voicePrefsCache = { raw: '{}', value: NO_VOICE_PREFS };
+/** Giọng đã chọn (localStorage), giữ nguyên object khi nội dung không đổi. */
+function readVoicePrefs(): VoicePreferences {
+  const value = loadVoicePreferences();
+  const raw = JSON.stringify(value);
+  if (raw !== voicePrefsCache.raw) voicePrefsCache = { raw, value };
+  return voicePrefsCache.value;
+}
+/** ?sound=<ipaId> khi chuyển từ màn Luyện nghe về bảng 44 âm. */
+function readLinkedSoundId(): string | null {
+  const soundParam = new URLSearchParams(window.location.search).get('sound');
+  return soundParam && IPA_SOUNDS.some((s) => s.id === soundParam) ? soundParam : null;
+}
+
 export default function IpaChartView() {
   const [categoryFilter, setCategoryFilter] = useState<'all' | IpaCategory>(
     'all',
   );
-  const [selectedId, setSelectedId] = useState<string>(IPA_SOUNDS[0].id);
+  const linkedSoundId = useSyncExternalStore(subscribeNothing, readLinkedSoundId, () => null);
+  const [chosenId, setSelectedId] = useState<string | null>(null);
+  const selectedId = chosenId ?? linkedSoundId ?? IPA_SOUNDS[0].id;
   const [practiceExampleIdx, setPracticeExampleIdx] = useState<number>(0);
 
   // Speech state (reused from dictionary/speech.ts)
   const [slowMode, setSlowMode] = useState(false);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
-  const [speechAvailable, setSpeechAvailable] = useState(true);
-  const [voicesLoaded, setVoicesLoaded] = useState(false);
+  const speechAvailable = useSyncExternalStore(subscribeNothing, isSpeechSupported, () => true);
+  const [voicesReady, setVoicesLoaded] = useState(false);
+  // Máy không có giọng đọc: không cần chờ danh sách giọng.
+  const voicesLoaded = !speechAvailable || voicesReady;
   const [usVoices, setUsVoices] = useState<VoiceOption[]>([]);
   const [gbVoices, setGbVoices] = useState<VoiceOption[]>([]);
-  const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>({});
+  const storedVoicePrefs = useSyncExternalStore(subscribeNothing, readVoicePrefs, () => NO_VOICE_PREFS);
+  const [pickedVoicePrefs, setVoicePrefs] = useState<VoicePreferences | null>(null);
+  const voicePrefs = pickedVoicePrefs ?? storedVoicePrefs;
   const [showVoiceSettings, setShowVoiceSettings] = useState(false);
 
   // In-memory self-recording state (never saved or uploaded)
-  const [recordingSupported, setRecordingSupported] = useState(true);
+  const recordingCapable = useSyncExternalStore(subscribeNothing, isRecordingSupported, () => true);
+  const [recordingRefused, setRecordingRefused] = useState(false);
+  const recordingSupported = recordingCapable && !recordingRefused;
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [micError, setMicError] = useState<string | null>(null);
@@ -151,21 +184,7 @@ export default function IpaChartView() {
   }, [stopSelfPlayback]);
 
   useEffect(() => {
-    // Đọc ?sound=<ipaId> khi chuyển từ màn Luyện nghe về bảng 44 âm
-    if (typeof window !== 'undefined') {
-      const soundParam = new URLSearchParams(window.location.search).get('sound');
-      if (soundParam && IPA_SOUNDS.some((s) => s.id === soundParam)) {
-        setSelectedId(soundParam);
-      }
-    }
-
-    setRecordingSupported(isRecordingSupported());
-    const supported = isSpeechSupported();
-    setSpeechAvailable(supported);
-    setVoicePrefs(loadVoicePreferences());
-
-    if (!supported) {
-      setVoicesLoaded(true);
+    if (!isSpeechSupported()) {
       return () => {
         stopSelfPlayback();
         stopMediaTracks();
@@ -300,7 +319,7 @@ export default function IpaChartView() {
     stopSelfPlayback();
 
     if (!isRecordingSupported()) {
-      setRecordingSupported(false);
+      setRecordingRefused(true);
       setMicError(
         'Trình duyệt hiện tại không hỗ trợ ghi âm trực tiếp (MediaRecorder / getUserMedia).',
       );
