@@ -8,11 +8,17 @@ const BASE = process.argv[2] || 'http://localhost:3000';
 const H = 'x-battle-session';
 let pass = 0;
 let fail = 0;
+let skip = 0;
 
 function check(name, ok, detail = '') {
   if (ok) pass++;
   else fail++;
   console.log(`${ok ? '✔' : '✖'} ${name}${detail ? ` — ${detail}` : ''}`);
+}
+/** A check that cannot run here: counted apart, never as passed, and it does not fail the run. */
+function skipped(name, why) {
+  skip++;
+  console.log(`○ ${name} — BỎ QUA (${why})`);
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const keysOf = (v, out = new Set()) => {
@@ -109,6 +115,9 @@ check('token payload is not readable', !Buffer.from(String(s1.token).slice(3), '
     if (leaksAnswers(q)) check(`${q.type} question leaks its answer key`, false);
     const r = await json(await post('/api/session/answer', { questionId: q.id, ...payloadFor(q) }, hdr));
     q = r.view?.question;
+    // Stay under the server's 5 answers/second burst limit (06/12/2026) so the bot reaches the end;
+    // 250 ms is still far below the shortest plausible reading time, so the run must be flagged.
+    await sleep(250);
   }
   const r = await post('/api/battle-result', { gems: 99999 }, hdr);
   const body = await json(r);
@@ -161,14 +170,22 @@ check('token payload is not readable', !Buffer.from(String(s1.token).slice(3), '
   check('open a class match with a fake tutor token refused', r.status === 401, `status ${r.status}`);
   r = await post('/api/match/00000000-0000-4000-8000-000000000000', { action: 'start' }, ip());
   check('start / pause / end a match without login refused', r.status === 401, `status ${r.status}`);
+  // Class matches live in the database. A server with no Supabase (CI) answers 503 "Chưa cấu hình
+  // Supabase." before it looks at the token: those checks are skipped there, not counted as passed.
+  // Any other answer is checked exactly as before.
+  const dbCheck = async (name, res, expected) => {
+    const body = await json(res.clone());
+    if (res.status === 503 && String(body.error ?? '').startsWith('Chưa cấu hình Supabase')) return skipped(name, 'không có DB');
+    check(name, res.status === expected, `status ${res.status}`);
+  };
   const bad = 'v1.' + Buffer.from('not a sealed token at all, sorry').toString('base64url');
   r = await post('/api/match/join', {}, { [H]: bad, ...ip() });
-  check('join a match with a forged session token refused', r.status === 401, `status ${r.status}`);
+  await dbCheck('join a match with a forged session token refused', r, 401);
   r = await fetch(`${BASE}/api/match/state`, { headers: { [H]: bad, ...ip() } });
-  check('read a match with a forged session token refused', r.status === 401, `status ${r.status}`);
+  await dbCheck('read a match with a forged session token refused', r, 401);
   const fresh = await json(await post('/api/session', { battleId: 'demo', nickname: 'sec' }, ip()));
   r = await post('/api/match/join', {}, { [H]: fresh.token, ...ip() });
-  check('demo session cannot open or join a class match', r.status === 404, `status ${r.status}`);
+  await dbCheck('demo session cannot open or join a class match', r, 404);
 }
 
 // 10. Supabase: anon key must not read answers directly
@@ -204,5 +221,5 @@ try {
   check('scoring-route flood is rate limited', limited >= 15, `${limited}/30 got 429`);
 }
 
-console.log(`\n${pass} passed, ${fail} failed`);
+console.log(`\nĐạt: ${pass} / Bỏ qua: ${skip} / Hỏng: ${fail}`);
 process.exit(fail ? 1 : 0);
