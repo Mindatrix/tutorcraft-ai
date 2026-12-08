@@ -3,12 +3,20 @@
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import {
+  AlertTriangle,
   ArrowUpDown,
   BookOpen,
   Clock,
   Copy,
+  Download,
   FileEdit,
   Folder,
   FolderPlus,
@@ -18,13 +26,18 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import {
   checkFlashcardStorageHealth,
   createMockFlashcardRepository,
   DEFAULT_REFERENCE_TIME_MS,
+  parseAndValidateFlashcardBackup,
   resetCorruptedFlashcardStorage,
+  type FlashcardBackupSummary,
+  type FlashcardExportPayload,
+  type FlashcardImportMode,
   type FlashcardRepository,
   type StorageHealthStatus,
 } from './repository';
@@ -112,6 +125,25 @@ export default function LibraryView() {
   // Thông báo trạng thái / xác nhận xóa bộ thẻ
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<{
+    fileName: string;
+    payload: FlashcardExportPayload;
+    summary: FlashcardBackupSummary;
+  } | null>(null);
+  const [importMode, setImportMode] = useState<FlashcardImportMode>('merge');
+  const importFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!pendingImport) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPendingImport(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pendingImport]);
 
   const folders: DeckFolder[] = useMemo(() => {
     void version;
@@ -247,6 +279,73 @@ export default function LibraryView() {
     setNotice(`Đã xóa bộ thẻ "${title}".`);
   };
 
+  const handleExportAllDecks = () => {
+    setImportError(null);
+    try {
+      const json = repo.exportBackupJson();
+      const stamp = new Date().toISOString().slice(0, 10);
+      const filename = `tutorcraft-flashcard-backup-v1-${stamp}.json`;
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setNotice(`Đã xuất toàn bộ bộ thẻ ra tệp ${filename}.`);
+    } catch {
+      setImportError('Không thể tạo tệp xuất bộ thẻ trên trình duyệt này.');
+    }
+  };
+
+  const handleSelectImportFile = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImportError(null);
+    setNotice(null);
+    try {
+      const text = await file.text();
+      const validated = parseAndValidateFlashcardBackup(text);
+      if (!validated.ok) {
+        setImportError(validated.error);
+        return;
+      }
+      setImportMode('merge');
+      setPendingImport({
+        fileName: file.name,
+        payload: validated.payload,
+        summary: validated.summary,
+      });
+    } catch {
+      setImportError(
+        'Không thể đọc tệp đã chọn. Dữ liệu hiện tại không bị thay đổi.',
+      );
+    }
+  };
+
+  const handleConfirmImport = () => {
+    if (!pendingImport) return;
+    const res = repo.importBackup(pendingImport.payload, importMode);
+    if (!res.ok) {
+      setImportError(res.error ?? 'Không thể nhập dữ liệu từ tệp.');
+      setPendingImport(null);
+      return;
+    }
+    setPendingImport(null);
+    setVersion((v) => v + 1);
+    setStorageSync((n) => n + 1);
+    setNotice(
+      importMode === 'replace'
+        ? `Đã thay thế toàn bộ thư viện bằng tệp sao lưu (${res.addedDecks} bộ thẻ, ${res.addedWords} từ).`
+        : `Đã thêm ${res.addedDecks} bộ thẻ và ${res.addedWords} từ từ tệp vào thư viện hiện có.`,
+    );
+  };
+
   return (
     <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
       {/* Sticky Translucent Apple-Style Header */}
@@ -303,11 +402,160 @@ export default function LibraryView() {
         health={storageHealth}
         onRetry={() => setStorageSync((n) => n + 1)}
         onReset={() => {
-          resetCorruptedFlashcardStorage();
+          const res = resetCorruptedFlashcardStorage();
           setStorageSync((n) => n + 1);
-          setNotice('Đã khôi phục dữ liệu mẫu mặc định.');
+          setNotice(res.message);
+          return res;
         }}
       />
+
+      {/* Input chọn tệp nhập ẩn */}
+      <input
+        ref={importFileInputRef}
+        type="file"
+        accept=".json,application/json"
+        onChange={handleSelectImportFile}
+        className="sr-only"
+        aria-label="Chọn tệp sao lưu bộ thẻ JSON"
+      />
+
+      {/* Hộp thoại xác nhận nhập từ file */}
+      {pendingImport && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="import-backup-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+        >
+          <div className="w-full max-w-md border border-black/15 bg-white p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2
+                  id="import-backup-title"
+                  className="text-base font-bold text-[#1D1D1F]"
+                >
+                  Nhập bộ thẻ từ tệp
+                </h2>
+                <p className="mt-0.5 break-all text-xs text-[#6E6E73]">
+                  {pendingImport.fileName} · Phiên bản{' '}
+                  {pendingImport.summary.version}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingImport(null)}
+                aria-label="Đóng hộp thoại nhập tệp"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-3 border border-black/10 bg-[#F5F5F7] px-3.5 py-2.5 text-xs text-[#1D1D1F]">
+              Tệp chứa <strong>{pendingImport.summary.deckCount} bộ thẻ</strong>,{' '}
+              <strong>{pendingImport.summary.wordCount} từ</strong> và{' '}
+              <strong>{pendingImport.summary.folderCount} thư mục</strong>.
+            </div>
+
+            <fieldset className="mt-4 space-y-2.5">
+              <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-[#515154]">
+                Chọn cách nhập dữ liệu
+              </legend>
+
+              <label
+                className={`flex min-h-[48px] cursor-pointer items-start gap-3 border p-3 text-sm transition-colors ${
+                  importMode === 'merge'
+                    ? 'border-[#0071E3] bg-[#EDF5FF]'
+                    : 'border-black/15 bg-white hover:bg-[#F5F5F7]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="flashcard-import-mode"
+                  value="merge"
+                  checked={importMode === 'merge'}
+                  onChange={() => setImportMode('merge')}
+                  className="mt-1 h-4 w-4 accent-[#0071E3]"
+                />
+                <span>
+                  <span className="block font-bold text-[#1D1D1F]">
+                    Thêm vào (khuyên dùng)
+                  </span>
+                  <span className="mt-0.5 block text-xs text-[#515154]">
+                    Giữ nguyên toàn bộ bộ thẻ đang có và chỉ thêm dữ liệu mới từ
+                    tệp.
+                  </span>
+                </span>
+              </label>
+
+              <label
+                className={`flex min-h-[48px] cursor-pointer items-start gap-3 border p-3 text-sm transition-colors ${
+                  importMode === 'replace'
+                    ? 'border-[#D9531E] bg-[#FDF1EB]'
+                    : 'border-black/15 bg-white hover:bg-[#F5F5F7]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="flashcard-import-mode"
+                  value="replace"
+                  checked={importMode === 'replace'}
+                  onChange={() => setImportMode('replace')}
+                  className="mt-1 h-4 w-4 accent-[#D9531E]"
+                />
+                <span>
+                  <span className="block font-bold text-[#A63608]">
+                    Thay thế toàn bộ
+                  </span>
+                  <span className="mt-0.5 block text-xs text-[#515154]">
+                    Xóa toàn bộ bộ thẻ, thư mục và lịch ôn hiện có trên trình
+                    duyệt này rồi thay bằng nội dung tệp.
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+
+            {importMode === 'replace' && (
+              <div
+                role="alert"
+                className="mt-3 flex items-start gap-2 border border-[#D9531E]/40 bg-[#FDF1EB] px-3 py-2 text-xs font-medium text-[#A63608]"
+              >
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#D9531E]"
+                  aria-hidden="true"
+                />
+                <span>
+                  Cảnh báo: Dữ liệu hiện có sẽ bị ghi đè hoàn toàn. Hãy chắc
+                  chắn bạn đã xuất bản sao lưu trước khi tiếp tục.
+                </span>
+              </div>
+            )}
+
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingImport(null)}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmImport}
+                className={`inline-flex min-h-[44px] items-center rounded-full px-5 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                  importMode === 'replace'
+                    ? 'bg-[#D9531E] hover:bg-[#B84316]'
+                    : 'bg-[#0071E3] hover:bg-[#0076DF]'
+                }`}
+              >
+                {importMode === 'replace'
+                  ? 'Xác nhận thay thế'
+                  : 'Xác nhận thêm vào'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Full-Bleed Alabaster Hero Band (Apple VN Editorial 2D) */}
       <section className="relative overflow-hidden border-b border-black/10 bg-[#F5F5F7]">
@@ -337,6 +585,46 @@ export default function LibraryView() {
                 Biến mỗi bài học thành một cuộc dạo chơi — sắp xếp theo thư mục,
                 tiếp tục bản nháp và ôn đúng nhịp.
               </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleExportAllDecks}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Xuất tất cả bộ thẻ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => importFileInputRef.current?.click()}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Nhập từ file</span>
+                </button>
+              </div>
+              {importError && (
+                <div
+                  role="alert"
+                  className="mt-3 flex items-start justify-between gap-2 border border-[#D9531E]/40 bg-[#FDF1EB] px-3 py-2 text-xs font-medium text-[#A63608]"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#D9531E]"
+                      aria-hidden="true"
+                    />
+                    <span>{importError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setImportError(null)}
+                    aria-label="Đóng thông báo lỗi nhập tệp"
+                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Hairline Editorial KPI Strip — no rounded rectangle boxes */}
