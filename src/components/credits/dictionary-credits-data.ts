@@ -1,0 +1,55 @@
+export interface DictionaryCreditSource {
+  id: string;
+  name: string;
+  sourceUrl: string;
+  sourceLabel: string;
+  licenseName: string;
+  licenseUrl: string;
+  dataUsedVi: string;
+  modificationsVi: string;
+  citationText: string;
+  licenseNoteVi: string;
+}
+
+export const CREDITS_INTRO_SENTENCES =
+  'Trang này ghi nhận đầy đủ nguồn gốc và giấy phép của các bộ dữ liệu từ điển mở đang được sử dụng trong TutorCraft. Mọi đường dẫn bên dưới đều mở tới trang gốc và văn bản giấy phép tương ứng để bạn dễ dàng kiểm chứng.';
+
+export const DICTIONARY_CREDIT_SOURCES: readonly DictionaryCreditSource[] = [
+  {
+    id: 'viwiktionary-kaikki',
+    name: 'Wiktionary tiếng Việt (qua bản trích Kaikki.org / Wiktextract)',
+    sourceUrl: 'https://kaikki.org/viwiktionary/rawdata.html',
+    sourceLabel: 'kaikki.org/viwiktionary/rawdata.html',
+    licenseName: 'Creative Commons Ghi công – Chia sẻ tương tự 4.0 (CC BY-SA 4.0)',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.vi',
+    dataUsedVi:
+      'Nghĩa tiếng Việt, từ loại, phiên âm IPA (nếu có) và câu ví dụ cho các mục từ tiếng Anh cấp A1–A2 (trích từ bản dump viwiktionary ngày 2026-10-02, giải xuất ngày 2026-11-03).',
+    modificationsVi:
+      'TutorCraft đã lọc bỏ nghĩa rác/lỗi tách mẫu, chuẩn hóa định dạng IPA, xếp hạng lại thứ tự nghĩa chính theo cấp độ, chia nhỏ thành file tĩnh theo chữ cái đầu; ngoài ra một số mục do TutorCraft tự biên tập (23 từ mẫu và danh sách 47 từ A1 chuẩn bị ghi đè thủ công khi có người duyệt).',
+    citationText:
+      'Tatu Ylonen: "Wiktextract: Wiktionary as Machine-Readable Structured Data", Proceedings of the 13th LREC, pp. 1317–1325, Marseille, 20–25 June 2022 (https://kaikki.org).',
+    licenseNoteVi:
+      'Giấy phép CC BY-SA 4.0 của Wiktionary yêu cầu ghi công nguồn gốc và giữ điều kiện chia sẻ tương tự (ShareAlike) cho dữ liệu phái sinh từ Wiktionary.',
+  },
+  {
+    id: 'cefrj-olp',
+    name: 'CEFR-J Vocabulary Profile 1.5 (Open Language Profiles)',
+    sourceUrl: 'https://github.com/openlanguageprofiles/olp-en-cefrj',
+    sourceLabel: 'github.com/openlanguageprofiles/olp-en-cefrj',
+    licenseName:
+      'Miễn phí cho nghiên cứu & thương mại có trích dẫn (Bản quyền Tono Laboratory, TUFS)',
+    licenseUrl:
+      'https://github.com/openlanguageprofiles/olp-en-cefrj#terms-of-use',
+    dataUsedVi:
+      'Danh sách phân loại cấp độ từ vựng tiếng Anh theo khung CEFR-J (hiện sử dụng cấp A1 và A2 cùng thông tin từ loại để gắn nhãn cấp độ cho từ điển).',
+    modificationsVi:
+      'TutorCraft lọc lấy tập từ cấp A1–A2, chuẩn hóa chữ thường và tách các biến thể cách nhau bằng dấu gạch chéo (/) để ghép với nghĩa tiếng Việt; giữ nguyên hệ thống cấp độ của CEFR-J 1.5.',
+    citationText:
+      'The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from http://www.cefr-j.org/download.html on 1/20/2020.',
+    licenseNoteVi:
+      'Tập CEFR-J 1.5 (A1–B2) cho phép dùng miễn phí cả mục đích thương mại khi trích dẫn đầy đủ; riêng tập mở rộng C1/C2 của Octanove trong cùng kho (chưa dùng trong từ điển tĩnh A1–A2) áp dụng CC BY-SA 4.0.',
+  },
+] as const;
+
+export const REPORT_CONTENT_ERROR_NOTE =
+  'Nếu bạn phát hiện mục từ sai nghĩa, thiếu phiên âm hoặc chưa phù hợp với học sinh, vui lòng ghi lại từ cần sửa và gửi cho giáo viên hoặc đội ngũ TutorCraft để rà soát và cập nhật trong bản biên tập tiếp theo.';
