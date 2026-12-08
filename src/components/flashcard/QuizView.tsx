@@ -517,8 +517,9 @@ export default function QuizView({
         health={storageHealth}
         onRetry={() => setReloadTick((n) => n + 1)}
         onReset={() => {
-          resetCorruptedFlashcardStorage();
+          const res = resetCorruptedFlashcardStorage();
           setReloadTick((n) => n + 1);
+          return res;
         }}
       />
 

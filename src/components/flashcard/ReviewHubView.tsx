@@ -20,8 +20,11 @@ import { DEMO_STUDENT_ID } from './mock-data';
 import {
   checkFlashcardStorageHealth,
   createMockFlashcardRepository,
+  DAILY_GOAL_OPTIONS,
+  DEFAULT_DAILY_GOAL,
   DEFAULT_REFERENCE_TIME_MS,
   resetCorruptedFlashcardStorage,
+  type DailyGoalOption,
   type ReviewSnapshotData,
   type StorageHealthStatus,
 } from './repository';
@@ -81,6 +84,7 @@ export default function ReviewHubView({
   const [storageHealth, setStorageHealth] = useState<StorageHealthStatus>({
     ok: true,
   });
+  const [dailyGoal, setDailyGoal] = useState<DailyGoalOption>(DEFAULT_DAILY_GOAL);
 
   const speech = useFlashcardSpeech();
 
@@ -90,8 +94,15 @@ export default function ReviewHubView({
     const freshNow = Date.now();
     setNowMs(freshNow);
     setSnapshot(repo.getReviewSnapshotData());
+    setDailyGoal(repo.getDailyGoal());
     setLoaded(true);
   }, []);
+
+  const handleSelectDailyGoal = (goal: DailyGoalOption) => {
+    const repo = createMockFlashcardRepository();
+    const saved = repo.setDailyGoal(goal);
+    setDailyGoal(saved);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -134,6 +145,7 @@ export default function ReviewHubView({
         : {
             learnedWords: 0,
             masteredWords: 0,
+            reviewedTodayWords: 0,
             streakDays: 0,
             studiedToday: false,
             needsStudyTodayToKeepStreak: false,
@@ -312,8 +324,9 @@ export default function ReviewHubView({
         health={storageHealth}
         onRetry={reloadData}
         onReset={() => {
-          resetCorruptedFlashcardStorage();
+          const res = resetCorruptedFlashcardStorage();
           reloadData();
+          return res;
         }}
       />
 
@@ -374,6 +387,77 @@ export default function ReviewHubView({
               )}
             </div>
           </dl>
+
+          {/* Mục tiêu hôm nay (nhẹ nhàng, không nhấn mạnh quá mức) */}
+          <div className="mt-4 flex flex-col gap-3 border-t border-black/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
+                <span className="font-semibold text-[#1D1D1F]">
+                  Mục tiêu hôm nay:
+                </span>
+                <span className="tabular-nums font-bold text-[#1D1D1F]">
+                  {progress.reviewedTodayWords}/{dailyGoal} từ
+                </span>
+                <span className="text-xs text-[#6E6E73]">
+                  {progress.reviewedTodayWords >= dailyGoal
+                    ? '· Đã hoàn thành mục tiêu hôm nay'
+                    : progress.reviewedTodayWords === 0
+                      ? '· Bắt đầu nhẹ nhàng bất cứ lúc nào'
+                      : `· Còn ${dailyGoal - progress.reviewedTodayWords} từ`}
+                </span>
+              </div>
+              <div
+                className="mt-2 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-black/10"
+                role="progressbar"
+                aria-label="Tiến độ mục tiêu ôn hôm nay"
+                aria-valuenow={Math.min(progress.reviewedTodayWords, dailyGoal)}
+                aria-valuemin={0}
+                aria-valuemax={dailyGoal}
+              >
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    progress.reviewedTodayWords >= dailyGoal
+                      ? 'bg-[#168052]'
+                      : 'bg-[#0071E3]'
+                  }`}
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((progress.reviewedTodayWords / dailyGoal) * 100),
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div
+              className="flex items-center gap-1.5"
+              role="group"
+              aria-label="Chọn mục tiêu số từ mỗi ngày"
+            >
+              <span className="mr-1 text-xs font-medium text-[#6E6E73]">
+                Mục tiêu/ngày:
+              </span>
+              {DAILY_GOAL_OPTIONS.map((opt) => {
+                const active = dailyGoal === opt;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleSelectDailyGoal(opt)}
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                      active
+                        ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+                        : 'border-black/15 bg-white text-[#515154] hover:border-black/35 hover:text-[#1D1D1F]'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </section>
 

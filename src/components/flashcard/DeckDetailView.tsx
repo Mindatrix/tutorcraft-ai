@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
   Folder,
+  Keyboard,
   Layers,
   Lock,
   Maximize2,
@@ -343,8 +344,9 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
         health={storageHealth}
         onRetry={() => setReloadTick((n) => n + 1)}
         onReset={() => {
-          resetCorruptedFlashcardStorage();
+          const res = resetCorruptedFlashcardStorage();
           setReloadTick((n) => n + 1);
+          return res;
         }}
       />
 
@@ -383,8 +385,8 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             {deck.description || 'Bộ thẻ học từ vựng TutorCraft.'}
           </p>
 
-          {/* Study Mode Strip: Chỉ "Lật thẻ" bấm được, còn lại "Sắp có" */}
-          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {/* Study Mode Strip */}
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             {studyReadyItems.length > 0 ? (
               <Link
                 href={`/flashcard-demo/deck/${deck.id}/flip`}
@@ -490,6 +492,33 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                 </span>
                 <span className="text-[11px]">Cần từ 3 thẻ đủ 2 mặt</span>
               </Link>
+            )}
+
+            {studyReadyItems.length > 0 ? (
+              <Link
+                href={`/flashcard-demo/deck/${deck.id}/type`}
+                className="flex min-h-[54px] flex-col items-start justify-center border border-[#1D1D1F] bg-white px-4 py-2.5 text-left text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F] hover:text-white active:scale-[0.98]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                  <Keyboard className="h-4 w-4" />
+                  <span>Gõ từ</span>
+                </span>
+                <span className="text-[11px] opacity-80">
+                  Nhìn nghĩa · Gõ tiếng Anh
+                </span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="flex min-h-[54px] cursor-not-allowed flex-col items-start justify-center border border-dashed border-black/20 bg-[#EDEDF2] px-4 py-2.5 text-left text-[#6E6E73]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                  <Keyboard className="h-4 w-4" />
+                  <span>Gõ từ</span>
+                </span>
+                <span className="text-[11px]">0 thẻ đủ 2 mặt</span>
+              </button>
             )}
           </div>
         </div>

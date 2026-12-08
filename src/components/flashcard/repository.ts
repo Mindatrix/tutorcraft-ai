@@ -109,6 +109,56 @@ export interface DeleteFolderResult {
   affectedDecks: number;
 }
 
+export type DailyGoalOption = 5 | 10 | 20;
+export const DAILY_GOAL_OPTIONS: readonly DailyGoalOption[] = [5, 10, 20] as const;
+export const DEFAULT_DAILY_GOAL: DailyGoalOption = 10;
+
+export type FlashcardImportMode = 'merge' | 'replace';
+
+export interface FlashcardExportPayload {
+  format: 'tutorcraft-flashcard-backup';
+  version: 1;
+  exportedAt: string;
+  data: {
+    folders: DeckFolder[];
+    decks: Deck[];
+    words: Word[];
+    deckWords: DeckWord[];
+    reviews: Review[];
+    answerEvents: AnswerEvent[];
+    bestMatchTimesMs?: Record<string, number>;
+    dailyGoal?: DailyGoalOption;
+  };
+}
+
+export interface FlashcardBackupSummary {
+  version: number;
+  exportedAt: string;
+  folderCount: number;
+  deckCount: number;
+  wordCount: number;
+}
+
+export type ValidateBackupResult =
+  | {
+      ok: true;
+      payload: FlashcardExportPayload;
+      summary: FlashcardBackupSummary;
+    }
+  | {
+      ok: false;
+      error: string;
+    };
+
+export interface ImportBackupResult {
+  ok: boolean;
+  mode: FlashcardImportMode;
+  addedFolders: number;
+  addedDecks: number;
+  addedWords: number;
+  error?: string;
+}
+
 export interface FlashcardRepository {
   listFolders(): DeckFolder[];
   createFolder(input: CreateFolderInput): DeckFolder;
@@ -130,9 +180,16 @@ export interface FlashcardRepository {
   getBestMatchTimeMs(deckId: string): number | null;
   saveBestMatchTimeMs(deckId: string, elapsedMs: number): number;
   recordAnswerEvent(event: Omit<AnswerEvent, 'id' | 'createdAt'>): AnswerEvent;
+  getDailyGoal(): DailyGoalOption;
+  setDailyGoal(goal: DailyGoalOption): DailyGoalOption;
+  exportBackupJson(nowIso?: string): string;
+  importBackup(
+    payload: FlashcardExportPayload,
+    mode: FlashcardImportMode,
+  ): ImportBackupResult;
 }
 
-interface StoreSnapshot {
+export interface StoreSnapshot {
   folders: DeckFolder[];
   words: Word[];
   decks: Deck[];
@@ -140,9 +197,45 @@ interface StoreSnapshot {
   reviews: Review[];
   answerEvents: AnswerEvent[];
   bestMatchTimesMs?: Record<string, number>;
+  dailyGoal?: DailyGoalOption;
 }
 
-const STORAGE_KEY = 'tutorcraft_flashcard_demo_v1';
+export const FLASHCARD_STORAGE_KEY = 'tutorcraft_flashcard_demo_v1';
+const STORAGE_KEY = FLASHCARD_STORAGE_KEY;
+export const CORRUPTED_BACKUP_PREFIX = `${STORAGE_KEY}_hong_`;
+export const MAX_CORRUPTED_BACKUPS = 3;
+export const FLASHCARD_BACKUP_FORMAT = 'tutorcraft-flashcard-backup' as const;
+export const FLASHCARD_BACKUP_VERSION = 1 as const;
+
+export interface StorageLike {
+  readonly length: number;
+  key(index: number): string | null;
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function resolveStorage(storage?: StorageLike | null): StorageLike | null {
+  if (storage !== undefined) return storage;
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function isQuotaError(err: unknown): boolean {
+  const name = err instanceof Error ? err.name : '';
+  return (
+    name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED'
+  );
+}
+
+function normalizeDailyGoal(raw: unknown): DailyGoalOption {
+  if (raw === 5 || raw === 10 || raw === 20) return raw;
+  return DEFAULT_DAILY_GOAL;
+}
 
 export type StorageHealthStatus =
   | { ok: true }
@@ -291,6 +384,7 @@ export function parseSnapshotRaw(raw: string | null): {
           parsed.bestMatchTimesMs && typeof parsed.bestMatchTimesMs === 'object'
             ? parsed.bestMatchTimesMs
             : {},
+        dailyGoal: normalizeDailyGoal(parsed.dailyGoal),
       },
       health: { ok: true },
     };
@@ -322,11 +416,433 @@ export function checkFlashcardStorageHealth(): StorageHealthStatus {
   }
 }
 
-export function resetCorruptedFlashcardStorage(): {
+export interface CorruptedBackupResult {
   ok: boolean;
+  backupKey?: string;
   error?: 'quota_exceeded' | 'storage_error';
-} {
-  return saveSnapshot(createInitialSnapshot());
+}
+
+export interface ResetCorruptedStorageResult {
+  ok: boolean;
+  backupSaved: boolean;
+  backupKey?: string;
+  backupError?: 'quota_exceeded' | 'storage_error';
+  error?: 'quota_exceeded' | 'storage_error';
+  message: string;
+}
+
+/**
+ * Liệt kê các khoá sao lưu dữ liệu hỏng (mới nhất trước).
+ */
+export function listCorruptedBackupKeys(
+  storage?: StorageLike | null,
+): string[] {
+  const store = resolveStorage(storage);
+  if (!store) return [];
+  const keys: string[] = [];
+  try {
+    for (let i = 0; i < store.length; i += 1) {
+      const k = store.key(i);
+      if (k && k.startsWith(CORRUPTED_BACKUP_PREFIX)) {
+        keys.push(k);
+      }
+    }
+  } catch {
+    return [];
+  }
+  keys.sort((a, b) => {
+    const numA = Number(a.slice(CORRUPTED_BACKUP_PREFIX.length));
+    const numB = Number(b.slice(CORRUPTED_BACKUP_PREFIX.length));
+    if (Number.isFinite(numA) && Number.isFinite(numB) && numA !== numB) {
+      return numB - numA;
+    }
+    return b.localeCompare(a);
+  });
+  return keys;
+}
+
+/**
+ * Lưu nguyên chuỗi dữ liệu hỏng sang khoá tutorcraft_flashcard_demo_v1_hong_<mốc thời gian>
+ * và giữ tối đa 3 bản gần nhất.
+ */
+export function backupCorruptedRawData(
+  raw: string,
+  nowMs: number = Date.now(),
+  storage?: StorageLike | null,
+): CorruptedBackupResult {
+  const store = resolveStorage(storage);
+  if (!store) return { ok: false, error: 'storage_error' };
+
+  let stamp = Math.floor(nowMs);
+  let backupKey = `${CORRUPTED_BACKUP_PREFIX}${stamp}`;
+  try {
+    while (store.getItem(backupKey) !== null) {
+      stamp += 1;
+      backupKey = `${CORRUPTED_BACKUP_PREFIX}${stamp}`;
+    }
+    store.setItem(backupKey, raw);
+  } catch (err) {
+    return {
+      ok: false,
+      error: isQuotaError(err) ? 'quota_exceeded' : 'storage_error',
+    };
+  }
+
+  // Giữ tối đa MAX_CORRUPTED_BACKUPS (3) bản gần nhất
+  const allKeys = listCorruptedBackupKeys(store);
+  for (const oldKey of allKeys.slice(MAX_CORRUPTED_BACKUPS)) {
+    try {
+      store.removeItem(oldKey);
+    } catch {
+      // Bỏ qua lỗi dọn dẹp khoá cũ
+    }
+  }
+
+  return { ok: true, backupKey };
+}
+
+/**
+ * Tạo nội dung file .json chứa nguyên chuỗi dữ liệu hỏng để học sinh/gia sư tải về.
+ */
+export function buildCorruptedBackupDownload(
+  storage?: StorageLike | null,
+  nowMs: number = Date.now(),
+): { filename: string; content: string } | null {
+  const store = resolveStorage(storage);
+  if (!store) return null;
+
+  let raw: string | null = null;
+  let sourceKey: string = STORAGE_KEY;
+  try {
+    raw = store.getItem(STORAGE_KEY);
+    if (!raw) {
+      const latestBackup = listCorruptedBackupKeys(store)[0];
+      if (latestBackup) {
+        raw = store.getItem(latestBackup);
+        sourceKey = latestBackup;
+      }
+    }
+  } catch {
+    return null;
+  }
+
+  if (raw === null) return null;
+
+  const stamp = Math.floor(nowMs);
+  const payload = {
+    note: 'Bản sao dữ liệu lỗi của TutorCraft Flashcard (nguyên bản trước khi khôi phục)',
+    exportedAt: new Date(stamp).toISOString(),
+    sourceKey,
+    raw,
+  };
+  return {
+    filename: `flashcard-ban-sao-loi-${stamp}.json`,
+    content: JSON.stringify(payload, null, 2),
+  };
+}
+
+export function resetCorruptedFlashcardStorage(
+  nowMs: number = Date.now(),
+  storage?: StorageLike | null,
+): ResetCorruptedStorageResult {
+  const store = resolveStorage(storage);
+  if (!store) {
+    return {
+      ok: true,
+      backupSaved: false,
+      message: 'Đã khôi phục dữ liệu mẫu.',
+    };
+  }
+
+  let raw: string | null = null;
+  try {
+    raw = store.getItem(STORAGE_KEY);
+  } catch {
+    raw = null;
+  }
+
+  let backupSaved = false;
+  let backupKey: string | undefined;
+  let backupError: 'quota_exceeded' | 'storage_error' | undefined;
+
+  if (raw && raw.length > 0) {
+    const backupRes = backupCorruptedRawData(raw, nowMs, store);
+    backupSaved = backupRes.ok;
+    backupKey = backupRes.backupKey;
+    backupError = backupRes.error;
+  }
+
+  const initial = createInitialSnapshot();
+  let saveRes: PersistResult;
+  try {
+    store.setItem(STORAGE_KEY, JSON.stringify(initial));
+    saveRes = { ok: true };
+  } catch (err) {
+    // Nếu bộ nhớ đầy làm setItem thất bại, thử xoá khoá hỏng rồi ghi lại
+    try {
+      store.removeItem(STORAGE_KEY);
+      store.setItem(STORAGE_KEY, JSON.stringify(initial));
+      saveRes = { ok: true };
+    } catch (retryErr) {
+      saveRes = {
+        ok: false,
+        error: isQuotaError(retryErr ?? err)
+          ? 'quota_exceeded'
+          : 'storage_error',
+      };
+    }
+  }
+
+  if (!saveRes.ok) {
+    return {
+      ok: false,
+      backupSaved,
+      backupKey,
+      backupError,
+      error: saveRes.error,
+      message:
+        saveRes.error === 'quota_exceeded'
+          ? 'Không thể khôi phục dữ liệu mẫu vì bộ nhớ trình duyệt đã đầy. Hãy giải phóng bộ nhớ rồi thử lại.'
+          : 'Không thể ghi dữ liệu mẫu vào bộ nhớ trình duyệt.',
+    };
+  }
+
+  if (raw && raw.length > 0 && !backupSaved) {
+    return {
+      ok: true,
+      backupSaved: false,
+      backupError,
+      message:
+        backupError === 'quota_exceeded'
+          ? 'Đã khôi phục dữ liệu mẫu, nhưng không thể lưu bản sao dữ liệu hỏng do bộ nhớ trình duyệt đã đầy.'
+          : 'Đã khôi phục dữ liệu mẫu, nhưng không thể lưu bản sao dữ liệu hỏng.',
+    };
+  }
+
+  return {
+    ok: true,
+    backupSaved,
+    backupKey,
+    message: backupKey
+      ? `Đã lưu bản sao dữ liệu hỏng (${backupKey}) và khôi phục dữ liệu mẫu thành công.`
+      : 'Đã khôi phục dữ liệu mẫu thành công.',
+  };
+}
+
+/**
+ * Xuất toàn bộ bộ thẻ và tiến độ ra chuỗi JSON có số phiên bản.
+ */
+export function exportFlashcardBackupJson(
+  snapshot: StoreSnapshot,
+  nowIso: string = new Date().toISOString(),
+): string {
+  const payload: FlashcardExportPayload = {
+    format: FLASHCARD_BACKUP_FORMAT,
+    version: FLASHCARD_BACKUP_VERSION,
+    exportedAt: nowIso,
+    data: {
+      folders: snapshot.folders.map((f) => ({ ...f })),
+      decks: snapshot.decks.map((d) => ({ ...d })),
+      words: snapshot.words.map((w) => ({
+        ...w,
+        image: w.image ? { ...w.image } : null,
+      })),
+      deckWords: snapshot.deckWords.map((dw) => ({ ...dw })),
+      reviews: snapshot.reviews.map((r) => ({ ...r })),
+      answerEvents: snapshot.answerEvents.map((e) => ({ ...e })),
+      bestMatchTimesMs: snapshot.bestMatchTimesMs
+        ? { ...snapshot.bestMatchTimesMs }
+        : {},
+      dailyGoal: normalizeDailyGoal(snapshot.dailyGoal),
+    },
+  };
+  return JSON.stringify(payload, null, 2);
+}
+
+/**
+ * Kiểm tra cấu trúc file sao lưu trước khi nhập.
+ * Từ chối file lạ / sai phiên bản / hỏng cấu trúc bằng thông báo tiếng Việt rõ ràng.
+ */
+export function parseAndValidateFlashcardBackup(
+  rawText: string,
+): ValidateBackupResult {
+  if (!rawText || !rawText.trim()) {
+    return {
+      ok: false,
+      error: 'Tệp trống. Vui lòng chọn tệp sao lưu Flashcard (.json) hợp lệ.',
+    };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return {
+      ok: false,
+      error:
+        'Tệp không đúng định dạng JSON hoặc đã bị hỏng. Dữ liệu hiện tại được giữ nguyên.',
+    };
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {
+      ok: false,
+      error:
+        'Cấu trúc tệp không hợp lệ. Đây không phải tệp sao lưu bộ thẻ TutorCraft.',
+    };
+  }
+
+  const obj = parsed as Record<string, unknown>;
+  if (obj.format !== FLASHCARD_BACKUP_FORMAT) {
+    return {
+      ok: false,
+      error:
+        'Tệp này không phải tệp xuất bộ thẻ của TutorCraft Flashcard. Dữ liệu hiện tại không bị thay đổi.',
+    };
+  }
+
+  if (obj.version !== FLASHCARD_BACKUP_VERSION) {
+    return {
+      ok: false,
+      error: `Phiên bản tệp sao lưu (${String(obj.version ?? 'không rõ')}) chưa được hỗ trợ. Ứng dụng hỗ trợ phiên bản ${FLASHCARD_BACKUP_VERSION}.`,
+    };
+  }
+
+  const data = obj.data;
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return {
+      ok: false,
+      error: 'Tệp thiếu mục dữ liệu bộ thẻ ("data").',
+    };
+  }
+
+  const d = data as Record<string, unknown>;
+  if (
+    !Array.isArray(d.folders) ||
+    !Array.isArray(d.decks) ||
+    !Array.isArray(d.words) ||
+    !Array.isArray(d.deckWords)
+  ) {
+    return {
+      ok: false,
+      error:
+        'Tệp thiếu danh sách thư mục, bộ thẻ hoặc từ vựng bắt buộc. Dữ liệu hiện tại được giữ nguyên.',
+    };
+  }
+
+  // Kiểm tra tối thiểu các trường bắt buộc của từng phần tử
+  for (const folder of d.folders) {
+    if (
+      !folder ||
+      typeof folder !== 'object' ||
+      typeof (folder as DeckFolder).id !== 'string' ||
+      typeof (folder as DeckFolder).name !== 'string'
+    ) {
+      return {
+        ok: false,
+        error: 'Có mục thư mục bị thiếu mã hoặc tên hợp lệ trong tệp.',
+      };
+    }
+  }
+
+  for (const deck of d.decks) {
+    if (
+      !deck ||
+      typeof deck !== 'object' ||
+      typeof (deck as Deck).id !== 'string' ||
+      typeof (deck as Deck).title !== 'string'
+    ) {
+      return {
+        ok: false,
+        error: 'Có bộ thẻ bị thiếu mã hoặc tiêu đề hợp lệ trong tệp.',
+      };
+    }
+  }
+
+  for (const word of d.words) {
+    if (
+      !word ||
+      typeof word !== 'object' ||
+      typeof (word as Word).id !== 'string' ||
+      typeof (word as Word).english !== 'string' ||
+      typeof (word as Word).vietnamese !== 'string'
+    ) {
+      return {
+        ok: false,
+        error: 'Có thẻ từ vựng bị thiếu nội dung bắt buộc trong tệp.',
+      };
+    }
+  }
+
+  for (const dw of d.deckWords) {
+    if (
+      !dw ||
+      typeof dw !== 'object' ||
+      typeof (dw as DeckWord).id !== 'string' ||
+      typeof (dw as DeckWord).deckId !== 'string' ||
+      typeof (dw as DeckWord).wordId !== 'string'
+    ) {
+      return {
+        ok: false,
+        error: 'Liên kết giữa bộ thẻ và từ vựng trong tệp không hợp lệ.',
+      };
+    }
+  }
+
+  const normalizedReviews = Array.isArray(d.reviews)
+    ? d.reviews
+        .map((r) => normalizeReviewRecord(r as Partial<Review>))
+        .filter((r): r is Review => r !== null)
+    : [];
+
+  const answerEvents = Array.isArray(d.answerEvents)
+    ? (d.answerEvents as AnswerEvent[]).filter(
+        (ev) =>
+          ev &&
+          typeof ev === 'object' &&
+          typeof ev.wordId === 'string' &&
+          typeof ev.createdAt === 'string',
+      )
+    : [];
+
+  const exportedAt =
+    typeof obj.exportedAt === 'string' && obj.exportedAt
+      ? obj.exportedAt
+      : new Date().toISOString();
+
+  const payload: FlashcardExportPayload = {
+    format: FLASHCARD_BACKUP_FORMAT,
+    version: FLASHCARD_BACKUP_VERSION,
+    exportedAt,
+    data: {
+      folders: (d.folders as DeckFolder[]).map((f) => ({ ...f })),
+      decks: (d.decks as Deck[]).map((dk) => ({ ...dk })),
+      words: (d.words as Word[]).map((w) => ({
+        ...w,
+        image: w.image ? { ...w.image } : null,
+      })),
+      deckWords: (d.deckWords as DeckWord[]).map((dw) => ({ ...dw })),
+      reviews: normalizedReviews,
+      answerEvents,
+      bestMatchTimesMs:
+        d.bestMatchTimesMs && typeof d.bestMatchTimesMs === 'object'
+          ? { ...(d.bestMatchTimesMs as Record<string, number>) }
+          : {},
+      dailyGoal: normalizeDailyGoal(d.dailyGoal),
+    },
+  };
+
+  return {
+    ok: true,
+    payload,
+    summary: {
+      version: FLASHCARD_BACKUP_VERSION,
+      exportedAt,
+      folderCount: payload.data.folders.length,
+      deckCount: payload.data.decks.length,
+      wordCount: payload.data.words.length,
+    },
+  };
 }
 
 function loadSnapshot(): StoreSnapshot {
@@ -825,6 +1341,173 @@ export function createMockFlashcardRepository(
         })),
         reviews: state.reviews.map((r) => ({ ...r })),
         answerEvents: state.answerEvents.map((e) => ({ ...e })),
+      };
+    },
+
+    getDailyGoal() {
+      return normalizeDailyGoal(state.dailyGoal);
+    },
+
+    setDailyGoal(goal) {
+      const normalized = normalizeDailyGoal(goal);
+      state = { ...state, dailyGoal: normalized };
+      persist();
+      return normalized;
+    },
+
+    exportBackupJson(nowIso) {
+      return exportFlashcardBackupJson(state, nowIso);
+    },
+
+    importBackup(payload, mode) {
+      const incoming = payload.data;
+      if (mode === 'replace') {
+        const nextState: StoreSnapshot = {
+          folders: incoming.folders.map((f) => ({ ...f })),
+          decks: incoming.decks.map((d) => ({ ...d })),
+          words: incoming.words.map((w) => ({
+            ...w,
+            image: w.image ? { ...w.image } : null,
+          })),
+          deckWords: incoming.deckWords.map((dw) => ({ ...dw })),
+          reviews: incoming.reviews.map((r) => ({ ...r })),
+          answerEvents: incoming.answerEvents.map((e) => ({ ...e })),
+          bestMatchTimesMs: incoming.bestMatchTimesMs
+            ? { ...incoming.bestMatchTimesMs }
+            : {},
+          dailyGoal: normalizeDailyGoal(incoming.dailyGoal ?? state.dailyGoal),
+        };
+        const prev = state;
+        state = nextState;
+        const res = persist();
+        if (!res.ok) {
+          state = prev;
+          return {
+            ok: false,
+            mode,
+            addedFolders: 0,
+            addedDecks: 0,
+            addedWords: 0,
+            error:
+              res.error === 'quota_exceeded'
+                ? 'Không đủ bộ nhớ trình duyệt để thay thế dữ liệu.'
+                : 'Không thể lưu dữ liệu mới vào bộ nhớ trình duyệt.',
+          };
+        }
+        return {
+          ok: true,
+          mode,
+          addedFolders: nextState.folders.length,
+          addedDecks: nextState.decks.length,
+          addedWords: nextState.words.length,
+        };
+      }
+
+      // Chế độ "Thêm vào" (merge): không ghi đè dữ liệu hiện có; nếu trùng mã thì đổi mã an toàn
+      const suffix = `imp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      const existingFolderIds = new Set(state.folders.map((f) => f.id));
+      const existingDeckIds = new Set(state.decks.map((d) => d.id));
+      const existingWordIds = new Set(state.words.map((w) => w.id));
+      const existingDwIds = new Set(state.deckWords.map((dw) => dw.id));
+
+      const folderIdMap = new Map<string, string>();
+      const newFolders: DeckFolder[] = [];
+      for (const f of incoming.folders) {
+        if (existingFolderIds.has(f.id)) {
+          // Dùng lại thư mục sẵn có cùng mã mà không ghi đè
+          folderIdMap.set(f.id, f.id);
+        } else {
+          folderIdMap.set(f.id, f.id);
+          existingFolderIds.add(f.id);
+          newFolders.push({ ...f });
+        }
+      }
+
+      const wordIdMap = new Map<string, string>();
+      const newWords: Word[] = [];
+      for (const w of incoming.words) {
+        const nextId = existingWordIds.has(w.id) ? `${w.id}-${suffix}` : w.id;
+        wordIdMap.set(w.id, nextId);
+        existingWordIds.add(nextId);
+        newWords.push({
+          ...w,
+          id: nextId,
+          image: w.image ? { ...w.image } : null,
+        });
+      }
+
+      const deckIdMap = new Map<string, string>();
+      const newDecks: Deck[] = [];
+      for (const d of incoming.decks) {
+        const nextId = existingDeckIds.has(d.id) ? `${d.id}-${suffix}` : d.id;
+        deckIdMap.set(d.id, nextId);
+        existingDeckIds.add(nextId);
+        newDecks.push({
+          ...d,
+          id: nextId,
+          folderId: d.folderId ? (folderIdMap.get(d.folderId) ?? null) : null,
+        });
+      }
+
+      const newDeckWords: DeckWord[] = [];
+      for (const dw of incoming.deckWords) {
+        const mappedDeckId = deckIdMap.get(dw.deckId);
+        const mappedWordId = wordIdMap.get(dw.wordId);
+        if (!mappedDeckId || !mappedWordId) continue;
+        const nextId = existingDwIds.has(dw.id) ? `${dw.id}-${suffix}` : dw.id;
+        existingDwIds.add(nextId);
+        newDeckWords.push({
+          ...dw,
+          id: nextId,
+          deckId: mappedDeckId,
+          wordId: mappedWordId,
+        });
+      }
+
+      const newReviews: Review[] = [];
+      for (const r of incoming.reviews) {
+        const mappedDeckId = deckIdMap.get(r.deckId);
+        const mappedWordId = wordIdMap.get(r.wordId);
+        if (!mappedDeckId || !mappedWordId) continue;
+        newReviews.push({
+          ...r,
+          id: `rev-${mappedDeckId}-${mappedWordId}`,
+          deckId: mappedDeckId,
+          wordId: mappedWordId,
+        });
+      }
+
+      const prev = state;
+      state = {
+        ...state,
+        folders: [...state.folders, ...newFolders],
+        decks: [...newDecks, ...state.decks],
+        words: [...state.words, ...newWords],
+        deckWords: [...state.deckWords, ...newDeckWords],
+        reviews: [...state.reviews, ...newReviews],
+      };
+      const res = persist();
+      if (!res.ok) {
+        state = prev;
+        return {
+          ok: false,
+          mode,
+          addedFolders: 0,
+          addedDecks: 0,
+          addedWords: 0,
+          error:
+            res.error === 'quota_exceeded'
+              ? 'Không đủ bộ nhớ trình duyệt để thêm dữ liệu từ tệp.'
+              : 'Không thể lưu dữ liệu sau khi nhập.',
+        };
+      }
+
+      return {
+        ok: true,
+        mode,
+        addedFolders: newFolders.length,
+        addedDecks: newDecks.length,
+        addedWords: newWords.length,
       };
     },
   };

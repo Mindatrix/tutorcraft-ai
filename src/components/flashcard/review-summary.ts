@@ -46,6 +46,7 @@ export interface StudyStreakResult {
 export interface StudentProgressSummary extends StudyStreakResult {
   learnedWords: number;
   masteredWords: number;
+  reviewedTodayWords: number;
   nextUpcomingReviewAt: string | null;
 }
 
@@ -352,10 +353,33 @@ export function computeStudyStreak(
 }
 
 /**
+ * Đếm số từ phân biệt đã ôn trong ngày hôm nay (tính theo ngày giờ máy).
+ */
+export function countWordsReviewedToday(
+  answerEvents: readonly AnswerEvent[],
+  studentId: string,
+  nowMs: number,
+  toDayKey: (ms: number) => string = defaultLocalDayKey,
+): number {
+  const todayKey = toDayKey(nowMs);
+  const reviewedTodayIds = new Set<string>();
+  for (const ev of answerEvents) {
+    if (ev.studentId !== studentId) continue;
+    const ts = Date.parse(ev.createdAt);
+    if (!Number.isFinite(ts) || ts > nowMs) continue;
+    if (toDayKey(ts) === todayKey) {
+      reviewedTodayIds.add(ev.wordId);
+    }
+  }
+  return reviewedTodayIds.size;
+}
+
+/**
  * Tổng hợp 3 chỉ số tiến độ đơn giản cho học sinh:
  * - Từ đã học
  * - Từ đã thuộc (box >= 3, đồng bộ với Thư viện)
  * - Chuỗi ngày học
+ * - Số từ đã ôn hôm nay (theo ngày giờ máy)
  * Kèm mốc nextUpcomingReviewAt để hiển thị khi hôm nay chưa có từ đến hạn.
  */
 export function computeStudentProgress(
@@ -398,10 +422,17 @@ export function computeStudentProgress(
   }
 
   const streak = computeStudyStreak(answerEvents, studentId, nowMs, toDayKey);
+  const reviewedTodayWords = countWordsReviewedToday(
+    answerEvents,
+    studentId,
+    nowMs,
+    toDayKey,
+  );
 
   return {
     learnedWords: learnedIds.size,
     masteredWords: masteredIds.size,
+    reviewedTodayWords,
     nextUpcomingReviewAt:
       nextUpcomingMs !== null ? new Date(nextUpcomingMs).toISOString() : null,
     ...streak,
