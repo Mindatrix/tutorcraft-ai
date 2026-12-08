@@ -1,7 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -64,6 +71,19 @@ const MODE_TITLES: Record<ListeningMode, string> = {
   dictation: 'Chép chính tả',
 };
 
+// Giá trị lấy từ trình duyệt. Máy chủ (và lần hydrate đầu) dùng đúng giá trị mặc định cũ,
+// sau đó React đọc giá trị thật — như effect cũ, nhưng không cần setState trong effect.
+const subscribeNothing = () => () => {};
+const NO_VOICE_PREFS: VoicePreferences = {};
+let voicePrefsCache = { raw: '{}', value: NO_VOICE_PREFS };
+/** Giọng đã chọn (localStorage), giữ nguyên object khi nội dung không đổi. */
+function readVoicePrefs(): VoicePreferences {
+  const value = loadVoicePreferences();
+  const raw = JSON.stringify(value);
+  if (raw !== voicePrefsCache.raw) voicePrefsCache = { raw, value };
+  return voicePrefsCache.value;
+}
+
 export default function ListeningView() {
   const [phase, setPhase] = useState<Phase>('setup');
   const [mode, setMode] = useState<ListeningMode>('minimal_pair');
@@ -76,11 +96,13 @@ export default function ListeningView() {
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
 
   // Voice state (strict en-US / en-GB, no fallback)
-  const [speechAvailable, setSpeechAvailable] = useState(true);
-  const [voicesLoaded, setVoicesLoaded] = useState(false);
+  const speechAvailable = useSyncExternalStore(subscribeNothing, isSpeechSupported, () => true);
+  const [voicesReady, setVoicesLoaded] = useState(false);
+  // Máy không có giọng đọc: không cần chờ danh sách giọng.
+  const voicesLoaded = !speechAvailable || voicesReady;
   const [usVoices, setUsVoices] = useState<VoiceOption[]>([]);
   const [gbVoices, setGbVoices] = useState<VoiceOption[]>([]);
-  const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>({});
+  const voicePrefs = useSyncExternalStore(subscribeNothing, readVoicePrefs, () => NO_VOICE_PREFS);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [speechError, setSpeechError] = useState<string | null>(null);
 
@@ -99,14 +121,7 @@ export default function ListeningView() {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const supported = isSpeechSupported();
-    setSpeechAvailable(supported);
-    setVoicePrefs(loadVoicePreferences());
-
-    if (!supported) {
-      setVoicesLoaded(true);
-      return;
-    }
+    if (!isSpeechSupported()) return;
 
     const unsubscribe = subscribeVoices((rawVoices) => {
       setUsVoices(getVoicesForAccent('en-US', rawVoices));
@@ -198,16 +213,28 @@ export default function ListeningView() {
     [accent, activeGbVoice, activeUsVoice, slowMode, voicePrefs],
   );
 
+  // Sang câu hỏi mới: xoá câu trả lời / thông báo của câu trước ngay trong lúc render.
+  const questionKey =
+    phase === 'playing' && currentQuestion
+      ? `${currentIdx}:${currentQuestion.questionId}`
+      : null;
+  const [answeredKey, setAnsweredKey] = useState<string | null>(null);
+  if (questionKey !== answeredKey) {
+    setAnsweredKey(questionKey);
+    if (questionKey !== null) {
+      setSubmittedAnswer(null);
+      setTypedInput('');
+      setTypedGrade(null);
+      setSpeechError(null);
+    }
+  }
+
   // Tự động phát âm khi chuyển sang câu hỏi mới
   useEffect(() => {
     if (phase !== 'playing' || !currentQuestion) return;
     questionStartMsRef.current = Date.now();
     replayCountRef.current = 0;
     answerLockRef.current = false;
-    setSubmittedAnswer(null);
-    setTypedInput('');
-    setTypedGrade(null);
-    setSpeechError(null);
 
     const timer = window.setTimeout(() => {
       void playText(
