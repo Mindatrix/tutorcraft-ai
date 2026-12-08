@@ -10,6 +10,8 @@ import {
   Eye,
   EyeOff,
   Headphones,
+  Keyboard,
+  ListChecks,
   Play,
   RefreshCw,
   RotateCcw,
@@ -17,6 +19,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
+import { gradeDictationLesson } from './dictation';
 import { gradeListeningAttempt, validateListeningDataset } from './grading';
 import {
   isListeningSpeechSupported,
@@ -28,17 +31,27 @@ import {
 import {
   createDefaultListeningProgress,
   loadListeningProgress,
+  recordDictationAttempt,
   recordLessonAttempt,
   saveListeningProgress,
 } from './storage';
 import {
+  LISTENING_LEVELS,
   LISTENING_RATES,
+  type DictationLessonGrade,
   type ListeningGradeResult,
   type ListeningLesson,
   type ListeningLevel,
+  type ListeningMode,
   type ListeningProgressStore,
   type ListeningRate,
 } from './types';
+import {
+  lookupWordFromStaticDictionary,
+  splitEnglishLineToTokens,
+  type WordLookupResult,
+} from './word-lookup';
+import WordLookupPopover from './WordLookupPopover';
 
 type FetchState =
   | { status: 'loading' }
@@ -57,6 +70,11 @@ const LEVEL_META: Record<
   ListeningLevel,
   { label: string; subtitle: string; badgeClass: string }
 > = {
+  Beginner: {
+    label: 'Cấp Beginner · Mới bắt đầu',
+    subtitle: '2–3 câu cực ngắn, từ vựng siêu cơ bản',
+    badgeClass: 'border-[#854D00]/30 bg-[#FBF5EA] text-[#854D00]',
+  },
   A1: {
     label: 'Cấp A1 · Cơ bản',
     subtitle: 'Lời thoại ngắn, quen thuộc hằng ngày',
@@ -73,9 +91,10 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
 export default function ListeningDemoView() {
   const [fetchState, setFetchState] = useState<FetchState>({ status: 'loading' });
-  const [selectedLevel, setSelectedLevel] = useState<ListeningLevel>('A1');
+  const [selectedLevel, setSelectedLevel] = useState<ListeningLevel>('Beginner');
   const [filterMode, setFilterMode] = useState<FilterMode>('all');
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  const [mode, setMode] = useState<ListeningMode>('quiz');
 
   // Tiến độ lưu trong localStorage ("tutorcraft_listening_demo_v1")
   const [progress, setProgress] = useState<ListeningProgressStore>(() =>
@@ -83,12 +102,28 @@ export default function ListeningDemoView() {
   );
   const [rate, setRate] = useState<ListeningRate>(1.0);
 
-  // Trạng thái làm bài hiện tại
+  // Trạng thái làm bài Trắc nghiệm
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [gradeResult, setGradeResult] = useState<ListeningGradeResult | null>(null);
+
+  // Trạng thái làm bài Nghe chép
+  const [dictationInputs, setDictationInputs] = useState<Record<number, string>>({});
+  const [dictationResult, setDictationResult] = useState<DictationLessonGrade | null>(
+    null,
+  );
+
+  // Trạng thái chung của bài
   const [replayCount, setReplayCount] = useState(0);
   const [showTranscript, setShowTranscript] = useState(false);
   const [submitWarning, setSubmitWarning] = useState<string | null>(null);
+
+  // Trạng thái tra nghĩa từ trong lời thoại sau khi chấm bài
+  const [lookupState, setLookupState] = useState<{
+    word: string;
+    loading: boolean;
+    result: WordLookupResult | null;
+  } | null>(null);
+  const lookupReqIdRef = useRef(0);
 
   // Trạng thái giọng đọc trình duyệt
   const [speechSupported, setSpeechSupported] = useState(true);
@@ -96,6 +131,7 @@ export default function ListeningDemoView() {
   const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentLineIndex, setCurrentLineIndex] = useState<number>(-1);
+  const [playingSingleLine, setPlayingSingleLine] = useState(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
 
   const cancelPlaybackRef = useRef<(() => void) | null>(null);
@@ -105,6 +141,7 @@ export default function ListeningDemoView() {
     cancelPlaybackRef.current = null;
     stopListeningSpeech();
     setIsPlaying(false);
+    setPlayingSingleLine(false);
     setCurrentLineIndex(-1);
   }, []);
 
@@ -137,7 +174,6 @@ export default function ListeningDemoView() {
     }
   }, []);
 
-  // Nạp dữ liệu bài nghe khi mở trang
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void loadLessons();
@@ -145,7 +181,6 @@ export default function ListeningDemoView() {
     return () => window.clearTimeout(timer);
   }, [loadLessons]);
 
-  // Nạp tiến độ từ localStorage và kiểm tra giọng đọc tiếng Anh của trình duyệt
   useEffect(() => {
     let active = true;
     const supported = isListeningSpeechSupported();
@@ -204,13 +239,19 @@ export default function ListeningDemoView() {
     [allLessons, selectedLevel],
   );
 
+  const isLessonCompleted = useCallback(
+    (lessonId: string) =>
+      Boolean(progress.lessons[lessonId] || progress.dictation[lessonId]),
+    [progress.lessons, progress.dictation],
+  );
+
   const filteredLessons = useMemo(() => {
     if (filterMode === 'all') return levelLessons;
     if (filterMode === 'done') {
-      return levelLessons.filter((l) => Boolean(progress.lessons[l.id]));
+      return levelLessons.filter((l) => isLessonCompleted(l.id));
     }
-    return levelLessons.filter((l) => !progress.lessons[l.id]);
-  }, [levelLessons, filterMode, progress.lessons]);
+    return levelLessons.filter((l) => !isLessonCompleted(l.id));
+  }, [levelLessons, filterMode, isLessonCompleted]);
 
   const activeLesson = useMemo(
     () => allLessons.find((l) => l.id === activeLessonId) ?? null,
@@ -218,19 +259,23 @@ export default function ListeningDemoView() {
   );
 
   const completedCountInLevel = useMemo(
-    () => levelLessons.filter((l) => Boolean(progress.lessons[l.id])).length,
-    [levelLessons, progress.lessons],
+    () => levelLessons.filter((l) => isLessonCompleted(l.id)).length,
+    [levelLessons, isLessonCompleted],
   );
 
   const openLesson = useCallback(
-    (lesson: ListeningLesson) => {
+    (lesson: ListeningLesson, initialMode: ListeningMode = 'quiz') => {
       stopPlayback();
       setActiveLessonId(lesson.id);
+      setMode(initialMode);
       setAnswers({});
       setGradeResult(null);
+      setDictationInputs({});
+      setDictationResult(null);
       setReplayCount(0);
       setSubmitWarning(null);
       setPlaybackError(null);
+      setLookupState(null);
       setShowTranscript(missingEnglishVoice);
     },
     [stopPlayback, missingEnglishVoice],
@@ -241,7 +286,16 @@ export default function ListeningDemoView() {
     setActiveLessonId(null);
     setSubmitWarning(null);
     setPlaybackError(null);
+    setLookupState(null);
   }, [stopPlayback]);
+
+  const handleSwitchMode = (nextMode: ListeningMode) => {
+    if (nextMode === mode) return;
+    stopPlayback();
+    setMode(nextMode);
+    setSubmitWarning(null);
+    setLookupState(null);
+  };
 
   const startPlaybackFrom = useCallback(
     (lesson: ListeningLesson, startIndex: number, targetRate: ListeningRate) => {
@@ -252,6 +306,7 @@ export default function ListeningDemoView() {
       cancelPlaybackRef.current?.();
       setPlaybackError(null);
       setIsPlaying(true);
+      setPlayingSingleLine(false);
 
       cancelPlaybackRef.current = playListeningSequence({
         lines: lesson.lines,
@@ -264,11 +319,52 @@ export default function ListeningDemoView() {
         onComplete: () => {
           cancelPlaybackRef.current = null;
           setIsPlaying(false);
+          setPlayingSingleLine(false);
           setCurrentLineIndex(-1);
         },
         onError: (msg) => {
           cancelPlaybackRef.current = null;
           setIsPlaying(false);
+          setPlayingSingleLine(false);
+          setCurrentLineIndex(-1);
+          setPlaybackError(msg);
+          setShowTranscript(true);
+        },
+      });
+    },
+    [missingEnglishVoice, selectedVoice],
+  );
+
+  const playSingleLineAtRate = useCallback(
+    (lesson: ListeningLesson, lineIndex: number, targetRate: ListeningRate) => {
+      if (missingEnglishVoice) {
+        setShowTranscript(true);
+        return;
+      }
+      cancelPlaybackRef.current?.();
+      setPlaybackError(null);
+      setIsPlaying(true);
+      setPlayingSingleLine(true);
+      setCurrentLineIndex(lineIndex);
+
+      cancelPlaybackRef.current = playListeningSequence({
+        lines: [lesson.lines[lineIndex]],
+        startIndex: 0,
+        rate: targetRate,
+        voice: selectedVoice,
+        onLineStart: () => {
+          setCurrentLineIndex(lineIndex);
+        },
+        onComplete: () => {
+          cancelPlaybackRef.current = null;
+          setIsPlaying(false);
+          setPlayingSingleLine(false);
+          setCurrentLineIndex(-1);
+        },
+        onError: (msg) => {
+          cancelPlaybackRef.current = null;
+          setIsPlaying(false);
+          setPlayingSingleLine(false);
           setCurrentLineIndex(-1);
           setPlaybackError(msg);
           setShowTranscript(true);
@@ -293,33 +389,12 @@ export default function ListeningDemoView() {
     startPlaybackFrom(activeLesson, 0, rate);
   };
 
-  const handlePlaySingleLine = (lineIndex: number) => {
-    if (!activeLesson || missingEnglishVoice) return;
-    cancelPlaybackRef.current?.();
-    setPlaybackError(null);
-    setIsPlaying(true);
-    setCurrentLineIndex(lineIndex);
-
-    cancelPlaybackRef.current = playListeningSequence({
-      lines: [activeLesson.lines[lineIndex]],
-      startIndex: 0,
-      rate,
-      voice: selectedVoice,
-      onLineStart: () => {
-        setCurrentLineIndex(lineIndex);
-      },
-      onComplete: () => {
-        cancelPlaybackRef.current = null;
-        setIsPlaying(false);
-        setCurrentLineIndex(-1);
-      },
-      onError: (msg) => {
-        cancelPlaybackRef.current = null;
-        setIsPlaying(false);
-        setCurrentLineIndex(-1);
-        setPlaybackError(msg);
-      },
-    });
+  const handlePlaySingleLine = (lineIndex: number, countReplay = false) => {
+    if (!activeLesson) return;
+    if (countReplay) {
+      setReplayCount((prev) => prev + 1);
+    }
+    playSingleLineAtRate(activeLesson, lineIndex, rate);
   };
 
   /** Đổi tốc độ 0.7 / 0.85 / 1.0 ngay giữa bài mà không mất vị trí câu đang nghe. */
@@ -334,7 +409,11 @@ export default function ListeningDemoView() {
 
     if (isPlaying && activeLesson) {
       const resumeIndex = currentLineIndex >= 0 ? currentLineIndex : 0;
-      startPlaybackFrom(activeLesson, resumeIndex, nextRate);
+      if (playingSingleLine) {
+        playSingleLineAtRate(activeLesson, resumeIndex, nextRate);
+      } else {
+        startPlaybackFrom(activeLesson, resumeIndex, nextRate);
+      }
     }
   };
 
@@ -344,7 +423,7 @@ export default function ListeningDemoView() {
     setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
   };
 
-  const handleSubmit = () => {
+  const handleSubmitQuiz = () => {
     if (!activeLesson) return;
     const unanswered = activeLesson.questions.filter(
       (q) => answers[q.id] === undefined,
@@ -373,10 +452,59 @@ export default function ListeningDemoView() {
     saveListeningProgress(updated);
   };
 
-  const handleRetryLesson = () => {
+  const handleSubmitDictation = () => {
     if (!activeLesson) return;
-    openLesson(activeLesson);
+    const hasAnyInput = activeLesson.lines.some(
+      (_, idx) => (dictationInputs[idx] ?? '').trim().length > 0,
+    );
+    if (!hasAnyInput) {
+      setSubmitWarning(
+        'Bạn chưa gõ câu nào. Hãy nghe và gõ lại ít nhất một câu trước khi chấm nhé.',
+      );
+      return;
+    }
+
+    stopPlayback();
+    setSubmitWarning(null);
+    const result = gradeDictationLesson(activeLesson, dictationInputs, replayCount);
+    setDictationResult(result);
+    setShowTranscript(true);
+
+    const updated = recordDictationAttempt(
+      progress,
+      activeLesson.id,
+      result.percent,
+      result.correctWords,
+      result.totalWords,
+      rate,
+    );
+    setProgress(updated);
+    saveListeningProgress(updated);
   };
+
+  const handleRetryCurrentMode = () => {
+    if (!activeLesson) return;
+    stopPlayback();
+    setSubmitWarning(null);
+    setLookupState(null);
+    if (mode === 'quiz') {
+      setAnswers({});
+      setGradeResult(null);
+    } else {
+      setDictationInputs({});
+      setDictationResult(null);
+    }
+    setReplayCount(0);
+    setShowTranscript(missingEnglishVoice);
+  };
+
+  const handleLookupWord = useCallback(async (word: string) => {
+    const reqId = ++lookupReqIdRef.current;
+    setLookupState({ word, loading: true, result: null });
+    const result = await lookupWordFromStaticDictionary(word);
+    if (reqId !== lookupReqIdRef.current) return;
+    setLookupState({ word, loading: false, result });
+  }, []);
 
   const nextLesson = useMemo(() => {
     if (!activeLesson) return null;
@@ -391,6 +519,9 @@ export default function ListeningDemoView() {
   const answeredCount = activeLesson
     ? activeLesson.questions.filter((q) => answers[q.id] !== undefined).length
     : 0;
+
+  const isCurrentModeGraded =
+    mode === 'quiz' ? Boolean(gradeResult) : Boolean(dictationResult);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white text-[#1D1D1F]">
@@ -409,7 +540,7 @@ export default function ListeningDemoView() {
                 Luyện nghe tiếng Anh
               </p>
               <p className="truncate text-xs text-[#6E6E73]">
-                Bản thử nghiệm · Cấp A1 và A2
+                Bản thử nghiệm · Beginner, A1 và A2
               </p>
             </div>
           </div>
@@ -457,7 +588,7 @@ export default function ListeningDemoView() {
             <div className="flex items-center gap-3 text-[#0071E3]">
               <RefreshCw className="h-5 w-5 animate-spin" aria-hidden="true" />
               <p className="text-[15px] font-semibold">
-                Đang tải danh sách bài nghe A1–A2...
+                Đang tải danh sách bài nghe Beginner – A2...
               </p>
             </div>
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-hidden="true">
@@ -506,23 +637,24 @@ export default function ListeningDemoView() {
                 Luyện nghe theo cấp độ
               </h1>
               <p className="mt-1.5 text-sm leading-relaxed text-[#515154] sm:text-[15px]">
-                Chọn cấp độ A1 hoặc A2. Mỗi bài gồm đoạn thoại ngắn 3–6 câu kèm câu
-                hỏi trắc nghiệm. Bạn có thể nghe lại thoải mái và đổi tốc độ đọc
-                bất cứ lúc nào.
+                Chọn cấp độ Beginner, A1 hoặc A2. Mỗi bài hỗ trợ cả{' '}
+                <strong className="text-[#1D1D1F]">Trắc nghiệm</strong> và{' '}
+                <strong className="text-[#1D1D1F]">Nghe chép</strong> từng câu,
+                đổi tốc độ ngay khi đang nghe và bấm từ tra nghĩa sau khi chấm.
               </p>
 
-              {/* Chọn cấp A1 / A2 */}
+              {/* Chọn cấp Beginner / A1 / A2 */}
               <div
                 role="tablist"
                 aria-label="Chọn cấp độ luyện nghe"
-                className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
+                className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3"
               >
-                {(['A1', 'A2'] as const).map((lvl) => {
+                {LISTENING_LEVELS.map((lvl) => {
                   const active = selectedLevel === lvl;
                   const meta = LEVEL_META[lvl];
                   const lvlItems = allLessons.filter((l) => l.level === lvl);
                   const doneInLvl = lvlItems.filter((l) =>
-                    Boolean(progress.lessons[l.id]),
+                    isLessonCompleted(l.id),
                   ).length;
                   return (
                     <button
@@ -538,11 +670,11 @@ export default function ListeningDemoView() {
                       }`}
                     >
                       <div className="flex w-full items-center justify-between gap-2">
-                        <span className="text-[15px] font-bold text-[#1D1D1F]">
+                        <span className="text-[14px] font-bold text-[#1D1D1F]">
                           {meta.label}
                         </span>
-                        <span className="text-xs font-semibold text-[#0071E3]">
-                          {doneInLvl}/{lvlItems.length} bài
+                        <span className="shrink-0 text-xs font-semibold text-[#0071E3]">
+                          {doneInLvl}/{lvlItems.length}
                         </span>
                       </div>
                       <span className="mt-0.5 text-xs text-[#6E6E73]">
@@ -617,14 +749,11 @@ export default function ListeningDemoView() {
             ) : (
               <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {filteredLessons.map((lesson) => {
-                  const saved = progress.lessons[lesson.id];
+                  const savedQuiz = progress.lessons[lesson.id];
+                  const savedDict = progress.dictation[lesson.id];
                   return (
                     <li key={lesson.id}>
-                      <button
-                        type="button"
-                        onClick={() => openLesson(lesson)}
-                        className="group flex h-full w-full flex-col justify-between rounded-2xl border border-black/10 bg-white p-4 text-left transition-colors hover:border-[#0071E3] hover:bg-[#F8FBFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
-                      >
+                      <div className="flex h-full flex-col justify-between rounded-2xl border border-black/10 bg-white p-4 transition-colors hover:border-[#0071E3]/60">
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
@@ -632,34 +761,56 @@ export default function ListeningDemoView() {
                             >
                               {lesson.level} · Bài {lesson.order}
                             </span>
-                            {saved ? (
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#116440]">
-                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                                Cao nhất: {saved.bestScore}/{saved.totalQuestions}
-                              </span>
-                            ) : (
-                              <span className="text-xs text-[#6E6E73]">Chưa làm</span>
-                            )}
+                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                              {savedQuiz && (
+                                <span className="inline-flex items-center gap-1 font-semibold text-[#116440]">
+                                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  TN: {savedQuiz.bestScore}/{savedQuiz.totalQuestions}
+                                </span>
+                              )}
+                              {savedDict && (
+                                <span className="inline-flex items-center gap-1 font-semibold text-[#005BB5]">
+                                  <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Chép: {savedDict.bestPercent}%
+                                </span>
+                              )}
+                              {!savedQuiz && !savedDict && (
+                                <span className="text-[#6E6E73]">Chưa làm</span>
+                              )}
+                            </div>
                           </div>
 
-                          <h2 className="mt-2.5 text-[16px] font-bold text-[#1D1D1F] group-hover:text-[#0071E3]">
+                          <h2 className="mt-2.5 text-[16px] font-bold text-[#1D1D1F]">
                             {lesson.titleVi}
                           </h2>
                           <p className="mt-1 text-xs leading-relaxed text-[#515154]">
                             {lesson.descriptionVi}
                           </p>
+                          <p className="mt-2 text-xs text-[#6E6E73]">
+                            {lesson.topicVi} · {lesson.lines.length} câu thoại ·{' '}
+                            {lesson.questions.length} câu hỏi
+                          </p>
                         </div>
 
-                        <div className="mt-3 flex items-center justify-between border-t border-black/5 pt-2.5 text-xs text-[#6E6E73]">
-                          <span>
-                            {lesson.topicVi} · {lesson.questions.length} câu hỏi
-                          </span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#0071E3]">
-                            Bắt đầu
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </span>
+                        <div className="mt-3 flex flex-wrap gap-2 border-t border-black/5 pt-3">
+                          <button
+                            type="button"
+                            onClick={() => openLesson(lesson, 'quiz')}
+                            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                          >
+                            <ListChecks className="h-4 w-4" aria-hidden="true" />
+                            <span>Trắc nghiệm</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openLesson(lesson, 'dictation')}
+                            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                          >
+                            <Keyboard className="h-4 w-4" aria-hidden="true" />
+                            <span>Nghe chép</span>
+                          </button>
                         </div>
-                      </button>
+                      </div>
                     </li>
                   );
                 })}
@@ -671,7 +822,7 @@ export default function ListeningDemoView() {
         {/* MÀN HÌNH LÀM BÀI & XEM LẠI */}
         {fetchState.status === 'ready' && activeLesson && (
           <article aria-labelledby="lesson-heading" className="space-y-6">
-            {/* Phần tiêu đề bài */}
+            {/* Phần tiêu đề bài & chuyển chế độ Trắc nghiệm / Nghe chép */}
             <div className="border-b border-black/10 pb-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span
@@ -690,6 +841,41 @@ export default function ListeningDemoView() {
                 {activeLesson.titleVi}
               </h1>
               <p className="mt-1 text-sm text-[#515154]">{activeLesson.descriptionVi}</p>
+
+              <div
+                role="tablist"
+                aria-label="Chọn chế độ luyện nghe"
+                className="mt-4 inline-flex w-full max-w-sm rounded-full border border-black/15 bg-[#F5F5F7] p-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'quiz'}
+                  onClick={() => handleSwitchMode('quiz')}
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                    mode === 'quiz'
+                      ? 'bg-white text-[#0071E3] shadow-xs'
+                      : 'text-[#515154] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  <ListChecks className="h-4 w-4" aria-hidden="true" />
+                  <span>Trắc nghiệm</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'dictation'}
+                  onClick={() => handleSwitchMode('dictation')}
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                    mode === 'dictation'
+                      ? 'bg-white text-[#0071E3] shadow-xs'
+                      : 'text-[#515154] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  <Keyboard className="h-4 w-4" aria-hidden="true" />
+                  <span>Nghe chép</span>
+                </button>
+              </div>
             </div>
 
             {/* Thanh điều khiển nghe + đổi tốc độ ngay giữa bài */}
@@ -718,7 +904,7 @@ export default function ListeningDemoView() {
                   ) : (
                     <>
                       <Play className="h-4 w-4" aria-hidden="true" />
-                      <span>Nghe bài</span>
+                      <span>Nghe cả bài</span>
                     </>
                   )}
                 </button>
@@ -785,7 +971,6 @@ export default function ListeningDemoView() {
                 </div>
               </div>
 
-              {/* Trạng thái đang phát / nhắc không trừ điểm */}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#515154]">
                 <span aria-live="polite">
                   {isPlaying && currentLineIndex >= 0
@@ -808,15 +993,25 @@ export default function ListeningDemoView() {
                 </p>
               )}
 
-              {/* Lời thoại (hiện khi bấm Xem lời thoại, khi thiếu giọng tiếng Anh, hoặc sau khi nộp bài) */}
+              {/* Lời thoại bài nghe (sau khi chấm bài, cho phép bấm từng từ để tra nghĩa tĩnh) */}
               {showTranscript && (
                 <div className="mt-4 rounded-xl border border-black/10 bg-white p-4">
-                  <h2 className="text-xs font-bold uppercase tracking-wide text-[#6E6E73]">
-                    Lời thoại bài nghe
-                  </h2>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-xs font-bold uppercase tracking-wide text-[#6E6E73]">
+                      Lời thoại bài nghe
+                    </h2>
+                    {isCurrentModeGraded && (
+                      <span className="text-xs font-medium text-[#0071E3]">
+                        Bấm vào từ tiếng Anh để tra nghĩa
+                      </span>
+                    )}
+                  </div>
                   <ol className="mt-3 space-y-2.5">
                     {activeLesson.lines.map((line, idx) => {
                       const isCurrent = isPlaying && currentLineIndex === idx;
+                      const tokens = isCurrentModeGraded
+                        ? splitEnglishLineToTokens(line.en)
+                        : null;
                       return (
                         <li
                           key={`${activeLesson.id}-line-${idx}`}
@@ -828,12 +1023,35 @@ export default function ListeningDemoView() {
                         >
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold text-[#0071E3]">
-                              {line.speaker}
+                              Câu {idx + 1} · {line.speaker}
                             </p>
-                            <p className="mt-0.5 text-[15px] font-medium leading-relaxed text-[#1D1D1F]">
-                              {line.en}
-                            </p>
-                            {gradeResult && (
+                            {tokens ? (
+                              <p className="mt-1 flex flex-wrap items-baseline text-[15px] font-medium leading-8 text-[#1D1D1F]">
+                                {tokens.map((tok, tIdx) =>
+                                  tok.lookupWord ? (
+                                    <button
+                                      key={`${idx}-tok-${tIdx}`}
+                                      type="button"
+                                      onClick={() =>
+                                        void handleLookupWord(tok.lookupWord!)
+                                      }
+                                      className="inline rounded px-0.5 underline decoration-[#0071E3]/60 decoration-dotted underline-offset-4 transition-colors hover:bg-[#EDF5FF] hover:text-[#005BB5] focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                                    >
+                                      {tok.text}
+                                    </button>
+                                  ) : (
+                                    <span key={`${idx}-tok-${tIdx}`} className="whitespace-pre">
+                                      {tok.text}
+                                    </span>
+                                  ),
+                                )}
+                              </p>
+                            ) : (
+                              <p className="mt-0.5 text-[15px] font-medium leading-relaxed text-[#1D1D1F]">
+                                {line.en}
+                              </p>
+                            )}
+                            {isCurrentModeGraded && (
                               <p className="mt-1 text-xs leading-relaxed text-[#515154]">
                                 {line.vi}
                               </p>
@@ -857,186 +1075,435 @@ export default function ListeningDemoView() {
               )}
             </section>
 
-            {/* Khối kết quả chấm điểm sau khi nộp bài */}
-            {gradeResult && (
-              <section
-                aria-live="polite"
-                className="rounded-2xl border border-[#168052]/30 bg-[#EBF7F1] p-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-[#116440]">
-                      Kết quả bài nghe
-                    </p>
-                    <p className="mt-1 text-2xl font-bold text-[#1D1D1F]">
-                      {gradeResult.correctCount}/{gradeResult.totalQuestions} câu đúng (
-                      {gradeResult.percent}%)
-                    </p>
-                    <p className="mt-1 text-sm text-[#116440]">
-                      {gradeResult.percent === 100
-                        ? 'Xuất sắc! Bạn đã hiểu trọn vẹn bài nghe này.'
-                        : gradeResult.percent >= 75
-                          ? 'Làm tốt lắm! Xem lại lời thoại và các câu dưới đây để chắc chắn hơn nhé.'
-                          : 'Không sao cả, hãy xem lời thoại kèm bản dịch rồi nghe lại một lần nữa nhé.'}
-                    </p>
+            {/* CHẾ ĐỘ 1: TRẮC NGHIỆM */}
+            {mode === 'quiz' && (
+              <>
+                {gradeResult && (
+                  <section
+                    aria-live="polite"
+                    className="rounded-2xl border border-[#168052]/30 bg-[#EBF7F1] p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wide text-[#116440]">
+                          Kết quả trắc nghiệm
+                        </p>
+                        <p className="mt-1 text-2xl font-bold text-[#1D1D1F]">
+                          {gradeResult.correctCount}/{gradeResult.totalQuestions} câu đúng
+                          ({gradeResult.percent}%)
+                        </p>
+                        <p className="mt-1 text-sm text-[#116440]">
+                          {gradeResult.percent === 100
+                            ? 'Xuất sắc! Bạn đã hiểu trọn vẹn bài nghe này.'
+                            : gradeResult.percent >= 75
+                              ? 'Làm tốt lắm! Bạn có thể bấm từng từ trong lời thoại phía trên để tra nghĩa.'
+                              : 'Không sao cả, hãy xem lời thoại kèm bản dịch rồi nghe lại nhé.'}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={handleRetryCurrentMode}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                        >
+                          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                          <span>Làm lại</span>
+                        </button>
+                        {nextLesson && (
+                          <button
+                            type="button"
+                            onClick={() => openLesson(nextLesson, mode)}
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                          >
+                            <span>Bài tiếp theo</span>
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                <section aria-label="Câu hỏi trắc nghiệm" className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-bold text-[#1D1D1F]">
+                      Câu hỏi trắc nghiệm ({activeLesson.questions.length} câu)
+                    </h2>
+                    {!gradeResult && (
+                      <span className="text-xs font-medium text-[#6E6E73]">
+                        Đã chọn {answeredCount}/{activeLesson.questions.length} câu
+                      </span>
+                    )}
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={handleRetryLesson}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                  {activeLesson.questions.map((question, qIdx) => {
+                    const chosen = answers[question.id];
+                    const gradedItem = gradeResult?.items.find(
+                      (i) => i.questionId === question.id,
+                    );
+
+                    return (
+                      <fieldset
+                        key={question.id}
+                        className="rounded-2xl border border-black/10 bg-white p-4 sm:p-5"
+                      >
+                        <legend className="text-[15px] font-bold leading-snug text-[#1D1D1F]">
+                          Câu {qIdx + 1}: {question.promptVi}
+                        </legend>
+
+                        <div
+                          role="radiogroup"
+                          aria-label={`Đáp án cho câu ${qIdx + 1}`}
+                          className="mt-3 space-y-2"
+                        >
+                          {question.options.map((optText, optIdx) => {
+                            const isSelected = chosen === optIdx;
+                            const isCorrectOpt = question.correctIndex === optIdx;
+
+                            let styleClass =
+                              'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#F8FBFF]';
+                            if (gradeResult) {
+                              if (isCorrectOpt) {
+                                styleClass =
+                                  'border-[#168052] bg-[#EBF7F1] text-[#116440] font-semibold';
+                              } else if (isSelected && !isCorrectOpt) {
+                                styleClass =
+                                  'border-[#D9531E] bg-[#FFF5F0] text-[#9A3412]';
+                              } else {
+                                styleClass = 'border-black/10 bg-[#FAFAFC] text-[#6E6E73]';
+                              }
+                            } else if (isSelected) {
+                              styleClass =
+                                'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5] font-semibold';
+                            }
+
+                            return (
+                              <button
+                                key={`${question.id}-opt-${optIdx}`}
+                                type="button"
+                                role="radio"
+                                aria-checked={isSelected}
+                                disabled={Boolean(gradeResult)}
+                                onClick={() => handleSelectOption(question.id, optIdx)}
+                                className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${styleClass}`}
+                              >
+                                <span className="flex items-center gap-2.5">
+                                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-bold">
+                                    {OPTION_LETTERS[optIdx] ?? optIdx + 1}
+                                  </span>
+                                  <span>{optText}</span>
+                                </span>
+
+                                {gradeResult && isCorrectOpt && (
+                                  <CheckCircle2
+                                    className="h-5 w-5 shrink-0 text-[#168052]"
+                                    aria-label="Đáp án đúng"
+                                  />
+                                )}
+                                {gradeResult && isSelected && !isCorrectOpt && (
+                                  <XCircle
+                                    className="h-5 w-5 shrink-0 text-[#D9531E]"
+                                    aria-label="Đáp án bạn chọn chưa đúng"
+                                  />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {gradedItem && (
+                          <p className="mt-3 rounded-lg bg-[#F5F5F7] px-3 py-2 text-xs leading-relaxed text-[#515154]">
+                            <strong className="text-[#1D1D1F]">Giải thích: </strong>
+                            {question.explanationVi}
+                          </p>
+                        )}
+                      </fieldset>
+                    );
+                  })}
+
+                  {submitWarning && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-[#D9531E]/30 bg-[#FFF5F0] px-4 py-3 text-sm font-medium text-[#9A3412]"
                     >
-                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                      <span>Làm lại</span>
-                    </button>
-                    {nextLesson && (
+                      {submitWarning}
+                    </p>
+                  )}
+
+                  {!gradeResult && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                       <button
                         type="button"
-                        onClick={() => openLesson(nextLesson)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                        onClick={backToList}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
                       >
-                        <span>Bài tiếp theo</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        <span>Quay lại</span>
                       </button>
-                    )}
-                  </div>
-                </div>
-              </section>
+
+                      <button
+                        type="button"
+                        onClick={handleSubmitQuiz}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                      >
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        <span>Nộp bài và chấm điểm</span>
+                      </button>
+                    </div>
+                  )}
+                </section>
+              </>
             )}
 
-            {/* Danh sách câu hỏi trắc nghiệm */}
-            <section aria-label="Câu hỏi trắc nghiệm" className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-bold text-[#1D1D1F]">
-                  Câu hỏi trắc nghiệm ({activeLesson.questions.length} câu)
-                </h2>
-                {!gradeResult && (
-                  <span className="text-xs font-medium text-[#6E6E73]">
-                    Đã chọn {answeredCount}/{activeLesson.questions.length} câu
-                  </span>
-                )}
-              </div>
-
-              {activeLesson.questions.map((question, qIdx) => {
-                const chosen = answers[question.id];
-                const gradedItem = gradeResult?.items.find(
-                  (i) => i.questionId === question.id,
-                );
-
-                return (
-                  <fieldset
-                    key={question.id}
-                    className="rounded-2xl border border-black/10 bg-white p-4 sm:p-5"
+            {/* CHẾ ĐỘ 2: NGHE CHÉP */}
+            {mode === 'dictation' && (
+              <>
+                {dictationResult && (
+                  <section
+                    aria-live="polite"
+                    className="rounded-2xl border border-[#168052]/30 bg-[#EBF7F1] p-5"
                   >
-                    <legend className="text-[15px] font-bold leading-snug text-[#1D1D1F]">
-                      Câu {qIdx + 1}: {question.promptVi}
-                    </legend>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wide text-[#116440]">
+                          Kết quả nghe chép
+                        </p>
+                        <p className="mt-1 text-2xl font-bold text-[#1D1D1F]">
+                          {dictationResult.correctWords}/{dictationResult.totalWords} từ
+                          đúng ({dictationResult.percent}%)
+                        </p>
+                        <p className="mt-1 text-xs text-[#116440]">
+                          Chấm không phân biệt hoa thường và dấu câu. Bạn có thể bấm từ
+                          trong lời thoại phía trên để tra nghĩa.
+                        </p>
+                      </div>
 
-                    <div
-                      role="radiogroup"
-                      aria-label={`Đáp án cho câu ${qIdx + 1}`}
-                      className="mt-3 space-y-2"
-                    >
-                      {question.options.map((optText, optIdx) => {
-                        const isSelected = chosen === optIdx;
-                        const isCorrectOpt = question.correctIndex === optIdx;
-
-                        let styleClass =
-                          'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#F8FBFF]';
-                        if (gradeResult) {
-                          if (isCorrectOpt) {
-                            styleClass =
-                              'border-[#168052] bg-[#EBF7F1] text-[#116440] font-semibold';
-                          } else if (isSelected && !isCorrectOpt) {
-                            styleClass =
-                              'border-[#D9531E] bg-[#FFF5F0] text-[#9A3412]';
-                          } else {
-                            styleClass = 'border-black/10 bg-[#FAFAFC] text-[#6E6E73]';
-                          }
-                        } else if (isSelected) {
-                          styleClass =
-                            'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5] font-semibold';
-                        }
-
-                        return (
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={handleRetryCurrentMode}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                        >
+                          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                          <span>Chép lại</span>
+                        </button>
+                        {nextLesson && (
                           <button
-                            key={`${question.id}-opt-${optIdx}`}
                             type="button"
-                            role="radio"
-                            aria-checked={isSelected}
-                            disabled={Boolean(gradeResult)}
-                            onClick={() => handleSelectOption(question.id, optIdx)}
-                            className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${styleClass}`}
+                            onClick={() => openLesson(nextLesson, 'dictation')}
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
                           >
-                            <span className="flex items-center gap-2.5">
-                              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-bold">
-                                {OPTION_LETTERS[optIdx] ?? optIdx + 1}
-                              </span>
-                              <span>{optText}</span>
-                            </span>
-
-                            {gradeResult && isCorrectOpt && (
-                              <CheckCircle2
-                                className="h-5 w-5 shrink-0 text-[#168052]"
-                                aria-label="Đáp án đúng"
-                              />
-                            )}
-                            {gradeResult && isSelected && !isCorrectOpt && (
-                              <XCircle
-                                className="h-5 w-5 shrink-0 text-[#D9531E]"
-                                aria-label="Đáp án bạn chọn chưa đúng"
-                              />
-                            )}
+                            <span>Bài tiếp theo</span>
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
                           </button>
-                        );
-                      })}
+                        )}
+                      </div>
                     </div>
+                  </section>
+                )}
 
-                    {gradedItem && (
-                      <p className="mt-3 rounded-lg bg-[#F5F5F7] px-3 py-2 text-xs leading-relaxed text-[#515154]">
-                        <strong className="text-[#1D1D1F]">Giải thích: </strong>
-                        {question.explanationVi}
-                      </p>
+                <section aria-label="Bài tập nghe chép từng câu" className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-bold text-[#1D1D1F]">
+                      Nghe và gõ lại từng câu ({activeLesson.lines.length} câu)
+                    </h2>
+                    {progress.dictation[activeLesson.id] && (
+                      <span className="text-xs font-semibold text-[#005BB5]">
+                        Điểm tốt nhất: {progress.dictation[activeLesson.id].bestPercent}%
+                      </span>
                     )}
-                  </fieldset>
-                );
-              })}
+                  </div>
 
-              {submitWarning && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-[#D9531E]/30 bg-[#FFF5F0] px-4 py-3 text-sm font-medium text-[#9A3412]"
-                >
-                  {submitWarning}
-                </p>
-              )}
+                  {dictationResult && (
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#F5F5F7] px-3.5 py-2.5 text-xs">
+                      <span className="font-semibold text-[#1D1D1F]">Chú thích:</span>
+                      <span className="rounded bg-[#EBF7F1] px-2 py-0.5 font-medium text-[#116440]">
+                        Đúng
+                      </span>
+                      <span className="rounded bg-[#FFF5F0] px-2 py-0.5 font-medium text-[#9A3412]">
+                        Sai (gạch ngang → từ đúng)
+                      </span>
+                      <span className="rounded border border-dashed border-[#9A5B00] bg-[#FBF5EA] px-2 py-0.5 font-medium text-[#854D00]">
+                        Thiếu từ
+                      </span>
+                      <span className="rounded bg-[#F3E8FF] px-2 py-0.5 font-medium text-[#6B21A8] line-through">
+                        Thừa từ
+                      </span>
+                    </div>
+                  )}
 
-              {!gradeResult && (
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={backToList}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
-                  >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    <span>Quay lại</span>
-                  </button>
+                  {activeLesson.lines.map((line, idx) => {
+                    const lineGrade = dictationResult?.lines[idx] ?? null;
+                    const isCurrent = isPlaying && currentLineIndex === idx;
+                    const inputId = `dictation-input-${activeLesson.id}-${idx}`;
 
-                  <button
-                    type="button"
-                    onClick={handleSubmit}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
-                  >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>Nộp bài và chấm điểm</span>
-                  </button>
-                </div>
-              )}
-            </section>
+                    return (
+                      <div
+                        key={`${activeLesson.id}-dict-${idx}`}
+                        className={`rounded-2xl border p-4 sm:p-5 ${
+                          isCurrent
+                            ? 'border-[#0071E3] bg-[#F8FBFF]'
+                            : 'border-black/10 bg-white'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label
+                            htmlFor={inputId}
+                            className="text-sm font-bold text-[#1D1D1F]"
+                          >
+                            Câu {idx + 1} · {line.speaker}
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => handlePlaySingleLine(idx, true)}
+                            disabled={missingEnglishVoice}
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                              missingEnglishVoice
+                                ? 'cursor-not-allowed border-black/10 bg-black/5 text-[#6E6E73]'
+                                : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                            }`}
+                          >
+                            <Volume2 className="h-4 w-4" aria-hidden="true" />
+                            <span>Nghe câu {idx + 1}</span>
+                          </button>
+                        </div>
+
+                        <input
+                          id={inputId}
+                          type="text"
+                          value={dictationInputs[idx] ?? ''}
+                          disabled={Boolean(dictationResult)}
+                          autoComplete="off"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          onChange={(event) => {
+                            const val = event.target.value;
+                            setSubmitWarning(null);
+                            setDictationInputs((prev) => ({ ...prev, [idx]: val }));
+                          }}
+                          placeholder={`Gõ lại câu ${idx + 1} bạn nghe được...`}
+                          className="mt-3 min-h-[44px] w-full rounded-xl border border-black/20 bg-white px-3.5 text-[15px] text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-2 focus:outline-offset-0 focus:outline-[#0071E3] disabled:bg-[#FAFAFC] disabled:text-[#515154]"
+                        />
+
+                        {lineGrade && (
+                          <div className="mt-3 space-y-2 border-t border-black/10 pt-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                              <span className="font-semibold text-[#1D1D1F]">
+                                So sánh từng từ:
+                              </span>
+                              <span className="font-semibold text-[#005BB5]">
+                                {lineGrade.correctWords}/{lineGrade.totalWords} từ đúng (
+                                {lineGrade.percent}%)
+                              </span>
+                            </div>
+
+                            <div className="flex flex-wrap gap-1.5 text-sm">
+                              {lineGrade.tokens.map((tok, tIdx) => {
+                                if (tok.status === 'correct') {
+                                  return (
+                                    <span
+                                      key={`${idx}-diff-${tIdx}`}
+                                      className="rounded-md bg-[#EBF7F1] px-2 py-0.5 font-medium text-[#116440]"
+                                    >
+                                      {tok.expected}
+                                    </span>
+                                  );
+                                }
+                                if (tok.status === 'wrong') {
+                                  return (
+                                    <span
+                                      key={`${idx}-diff-${tIdx}`}
+                                      className="inline-flex items-center gap-1 rounded-md bg-[#FFF5F0] px-2 py-0.5 text-[#9A3412]"
+                                    >
+                                      <span className="line-through">{tok.actual}</span>
+                                      <span aria-hidden="true">→</span>
+                                      <strong className="font-semibold text-[#116440]">
+                                        {tok.expected}
+                                      </strong>
+                                    </span>
+                                  );
+                                }
+                                if (tok.status === 'missing') {
+                                  return (
+                                    <span
+                                      key={`${idx}-diff-${tIdx}`}
+                                      className="rounded-md border border-dashed border-[#9A5B00] bg-[#FBF5EA] px-2 py-0.5 font-semibold text-[#854D00]"
+                                      title="Từ bị thiếu"
+                                    >
+                                      [thiếu: {tok.expected}]
+                                    </span>
+                                  );
+                                }
+                                return (
+                                  <span
+                                    key={`${idx}-diff-${tIdx}`}
+                                    className="rounded-md bg-[#F3E8FF] px-2 py-0.5 text-[#6B21A8] line-through"
+                                    title="Từ gõ thừa"
+                                  >
+                                    {tok.actual}
+                                  </span>
+                                );
+                              })}
+                            </div>
+
+                            <p className="text-xs text-[#515154]">
+                              <strong className="text-[#1D1D1F]">Đáp án chuẩn: </strong>
+                              {line.en} — <span>{line.vi}</span>
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  {submitWarning && (
+                    <p
+                      role="alert"
+                      className="rounded-xl border border-[#D9531E]/30 bg-[#FFF5F0] px-4 py-3 text-sm font-medium text-[#9A3412]"
+                    >
+                      {submitWarning}
+                    </p>
+                  )}
+
+                  {!dictationResult && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={backToList}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                      >
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        <span>Quay lại</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleSubmitDictation}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                      >
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        <span>Chấm bài nghe chép</span>
+                      </button>
+                    </div>
+                  )}
+                </section>
+              </>
+            )}
           </article>
         )}
       </main>
+
+      {/* Khung nhỏ tra nghĩa từ tĩnh sau khi chấm bài */}
+      {lookupState && (
+        <WordLookupPopover
+          word={lookupState.word}
+          loading={lookupState.loading}
+          result={lookupState.result}
+          onClose={() => setLookupState(null)}
+        />
+      )}
     </div>
   );
 }
