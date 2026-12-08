@@ -156,6 +156,19 @@ export interface ImportBackupResult {
   addedFolders: number;
   addedDecks: number;
   addedWords: number;
+  backupKey?: string;
+  error?: string;
+}
+
+export interface DeletedDeckSnapshot {
+  deck: Deck;
+  deckWords: DeckWord[];
+  reviews: Review[];
+  index: number;
+}
+
+export interface RestoreBackupResult {
+  ok: boolean;
   error?: string;
 }
 
@@ -173,6 +186,8 @@ export interface FlashcardRepository {
   saveDeckWithWords(input: SaveDeckInput): SaveDeckResult;
   duplicateDeck(deckId: string): Deck | null;
   deleteDeck(deckId: string): boolean;
+  deleteDeckWithUndo(deckId: string): DeletedDeckSnapshot | null;
+  restoreDeletedDeck(snapshot: DeletedDeckSnapshot): boolean;
   getDeckWords(deckId: string): Array<{ deckWord: DeckWord; word: Word }>;
   toggleDeckWordStar(deckWordId: string): boolean;
   getReview(studentId: string, deckId: string, wordId: string): Review | null;
@@ -186,7 +201,9 @@ export interface FlashcardRepository {
   importBackup(
     payload: FlashcardExportPayload,
     mode: FlashcardImportMode,
+    nowMs?: number,
   ): ImportBackupResult;
+  restorePreReplaceBackup(backupKey: string): RestoreBackupResult;
 }
 
 export interface StoreSnapshot {
@@ -204,6 +221,8 @@ export const FLASHCARD_STORAGE_KEY = 'tutorcraft_flashcard_demo_v1';
 const STORAGE_KEY = FLASHCARD_STORAGE_KEY;
 export const CORRUPTED_BACKUP_PREFIX = `${STORAGE_KEY}_hong_`;
 export const MAX_CORRUPTED_BACKUPS = 3;
+export const PRE_REPLACE_BACKUP_PREFIX = `${STORAGE_KEY}_truoc_thay_`;
+export const MAX_PRE_REPLACE_BACKUPS = 3;
 export const FLASHCARD_BACKUP_FORMAT = 'tutorcraft-flashcard-backup' as const;
 export const FLASHCARD_BACKUP_VERSION = 1 as const;
 
@@ -499,6 +518,114 @@ export function backupCorruptedRawData(
   }
 
   return { ok: true, backupKey };
+}
+
+/**
+ * Liệt kê các khoá sao lưu tự động trước khi "Thay thế" (mới nhất trước).
+ */
+export function listPreReplaceBackupKeys(
+  storage?: StorageLike | null,
+): string[] {
+  const store = resolveStorage(storage);
+  if (!store) return [];
+  const keys: string[] = [];
+  try {
+    for (let i = 0; i < store.length; i += 1) {
+      const k = store.key(i);
+      if (k && k.startsWith(PRE_REPLACE_BACKUP_PREFIX)) {
+        keys.push(k);
+      }
+    }
+  } catch {
+    return [];
+  }
+  keys.sort((a, b) => {
+    const numA = Number(a.slice(PRE_REPLACE_BACKUP_PREFIX.length));
+    const numB = Number(b.slice(PRE_REPLACE_BACKUP_PREFIX.length));
+    if (Number.isFinite(numA) && Number.isFinite(numB) && numA !== numB) {
+      return numB - numA;
+    }
+    return b.localeCompare(a);
+  });
+  return keys;
+}
+
+/**
+ * Tự động sao lưu bản dữ liệu hiện tại sang khoá tutorcraft_flashcard_demo_v1_truoc_thay_<mốc thời gian>
+ * trước khi thực hiện Thay thế. Giữ tối đa 3 bản gần nhất.
+ */
+export function backupSnapshotBeforeReplace(
+  snapshot: StoreSnapshot,
+  nowMs: number = Date.now(),
+  storage?: StorageLike | null,
+): CorruptedBackupResult {
+  const store = resolveStorage(storage);
+  if (!store) return { ok: false, error: 'storage_error' };
+
+  let stamp = Math.floor(nowMs);
+  let backupKey = `${PRE_REPLACE_BACKUP_PREFIX}${stamp}`;
+  try {
+    while (store.getItem(backupKey) !== null) {
+      stamp += 1;
+      backupKey = `${PRE_REPLACE_BACKUP_PREFIX}${stamp}`;
+    }
+    store.setItem(backupKey, JSON.stringify(snapshot));
+  } catch (err) {
+    return {
+      ok: false,
+      error: isQuotaError(err) ? 'quota_exceeded' : 'storage_error',
+    };
+  }
+
+  const allKeys = listPreReplaceBackupKeys(store);
+  for (const oldKey of allKeys.slice(MAX_PRE_REPLACE_BACKUPS)) {
+    try {
+      store.removeItem(oldKey);
+    } catch {
+      // Bỏ qua lỗi dọn dẹp khoá cũ
+    }
+  }
+
+  return { ok: true, backupKey };
+}
+
+/**
+ * Đọc bản sao trước khi thay thế từ localStorage để hoàn tác.
+ */
+export function loadPreReplaceBackupSnapshot(
+  backupKey: string,
+  storage?: StorageLike | null,
+): { ok: true; snapshot: StoreSnapshot } | { ok: false; error: string } {
+  const store = resolveStorage(storage);
+  if (!store) {
+    return {
+      ok: false,
+      error: 'Không thể truy cập bộ nhớ trình duyệt để hoàn tác.',
+    };
+  }
+  let raw: string | null = null;
+  try {
+    raw = store.getItem(backupKey);
+  } catch {
+    return {
+      ok: false,
+      error: 'Không thể đọc bản sao lưu tạm từ bộ nhớ trình duyệt.',
+    };
+  }
+  if (!raw) {
+    return {
+      ok: false,
+      error: 'Không tìm thấy bản sao lưu tạm để hoàn tác.',
+    };
+  }
+  const parsed = parseSnapshotRaw(raw);
+  if (!parsed.health.ok) {
+    return {
+      ok: false,
+      error: 'Bản sao lưu tạm không còn hợp lệ để hoàn tác.',
+    };
+  }
+  return { ok: true, snapshot: parsed.snapshot };
 }
 
 /**
@@ -906,15 +1033,55 @@ export interface MockRepositoryOptions {
    * so a page's first render in the browser (hydration) must use the same (/flashcard-demo).
    */
   storage?: boolean;
+  /** Tuỳ chọn bộ nhớ giả lập phục vụ kiểm thử đơn vị */
+  storageBackend?: StorageLike;
+}
+
+function loadSnapshotFromStore(store: StorageLike | null): StoreSnapshot {
+  if (!store) return createInitialSnapshot();
+  try {
+    const raw = store.getItem(STORAGE_KEY);
+    return parseSnapshotRaw(raw).snapshot;
+  } catch {
+    return createInitialSnapshot();
+  }
+}
+
+function saveSnapshotToStore(
+  snapshot: StoreSnapshot,
+  store: StorageLike | null,
+): PersistResult {
+  if (!store) return { ok: true };
+  try {
+    store.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: isQuotaError(err) ? 'quota_exceeded' : 'storage_error',
+    };
+  }
 }
 
 export function createMockFlashcardRepository(
   options: MockRepositoryOptions = {},
 ): FlashcardRepository {
   const useStorage = options.storage !== false;
-  let state = useStorage ? loadSnapshot() : createInitialSnapshot();
+  const activeStore = useStorage
+    ? resolveStorage(options.storageBackend)
+    : null;
+  let state = useStorage
+    ? options.storageBackend
+      ? loadSnapshotFromStore(activeStore)
+      : loadSnapshot()
+    : createInitialSnapshot();
 
-  const persist = (): PersistResult => (useStorage ? saveSnapshot(state) : { ok: true });
+  const persist = (): PersistResult =>
+    useStorage
+      ? options.storageBackend
+        ? saveSnapshotToStore(state, activeStore)
+        : saveSnapshot(state)
+      : { ok: true };
 
   const buildSummary = (deck: Deck, nowMs: number): DeckSummary => {
     const folder = state.folders.find((f) => f.id === deck.folderId) ?? null;
@@ -1236,6 +1403,53 @@ export function createMockFlashcardRepository(
       return true;
     },
 
+    deleteDeckWithUndo(deckId) {
+      const idx = state.decks.findIndex((d) => d.id === deckId);
+      if (idx === -1) return null;
+      const deck = { ...state.decks[idx] };
+      const deckWords = state.deckWords
+        .filter((dw) => dw.deckId === deckId)
+        .map((dw) => ({ ...dw }));
+      const reviews = state.reviews
+        .filter((r) => r.deckId === deckId)
+        .map((r) => ({ ...r }));
+
+      state = {
+        ...state,
+        decks: state.decks.filter((d) => d.id !== deckId),
+        deckWords: state.deckWords.filter((dw) => dw.deckId !== deckId),
+        reviews: state.reviews.filter((r) => r.deckId !== deckId),
+      };
+      persist();
+      return { deck, deckWords, reviews, index: idx };
+    },
+
+    restoreDeletedDeck(snapshot) {
+      if (state.decks.some((d) => d.id === snapshot.deck.id)) return false;
+      const nextDecks = [...state.decks];
+      const insertAt = Math.max(0, Math.min(snapshot.index, nextDecks.length));
+      nextDecks.splice(insertAt, 0, { ...snapshot.deck });
+
+      const existingDwIds = new Set(state.deckWords.map((dw) => dw.id));
+      const restoredDeckWords = snapshot.deckWords
+        .filter((dw) => !existingDwIds.has(dw.id))
+        .map((dw) => ({ ...dw }));
+
+      const existingRevIds = new Set(state.reviews.map((r) => r.id));
+      const restoredReviews = snapshot.reviews
+        .filter((r) => !existingRevIds.has(r.id))
+        .map((r) => ({ ...r }));
+
+      state = {
+        ...state,
+        decks: nextDecks,
+        deckWords: [...state.deckWords, ...restoredDeckWords],
+        reviews: [...state.reviews, ...restoredReviews],
+      };
+      persist();
+      return true;
+    },
+
     getDeckWords(deckId) {
       return state.deckWords
         .filter((dw) => dw.deckId === deckId)
@@ -1359,9 +1573,32 @@ export function createMockFlashcardRepository(
       return exportFlashcardBackupJson(state, nowIso);
     },
 
-    importBackup(payload, mode) {
+    importBackup(payload, mode, nowMs = Date.now()) {
       const incoming = payload.data;
       if (mode === 'replace') {
+        let backupKey: string | undefined;
+        if (useStorage) {
+          const backupRes = backupSnapshotBeforeReplace(
+            state,
+            nowMs,
+            activeStore,
+          );
+          if (!backupRes.ok) {
+            return {
+              ok: false,
+              mode,
+              addedFolders: 0,
+              addedDecks: 0,
+              addedWords: 0,
+              error:
+                backupRes.error === 'quota_exceeded'
+                  ? 'Không thể sao lưu dữ liệu hiện tại vì bộ nhớ trình duyệt đã đầy. Chưa thay thế dữ liệu — hãy bấm "Xuất tất cả bộ thẻ" trước để tránh mất dữ liệu.'
+                  : 'Không thể sao lưu dữ liệu hiện tại vào bộ nhớ trình duyệt. Chưa thay thế dữ liệu — hãy bấm "Xuất tất cả bộ thẻ" trước.',
+            };
+          }
+          backupKey = backupRes.backupKey;
+        }
+
         const nextState: StoreSnapshot = {
           folders: incoming.folders.map((f) => ({ ...f })),
           decks: incoming.decks.map((d) => ({ ...d })),
@@ -1390,7 +1627,7 @@ export function createMockFlashcardRepository(
             addedWords: 0,
             error:
               res.error === 'quota_exceeded'
-                ? 'Không đủ bộ nhớ trình duyệt để thay thế dữ liệu.'
+                ? 'Không đủ bộ nhớ trình duyệt để thay thế dữ liệu. Dữ liệu cũ vẫn được giữ nguyên — hãy bấm "Xuất tất cả bộ thẻ" để sao lưu trước.'
                 : 'Không thể lưu dữ liệu mới vào bộ nhớ trình duyệt.',
           };
         }
@@ -1400,6 +1637,7 @@ export function createMockFlashcardRepository(
           addedFolders: nextState.folders.length,
           addedDecks: nextState.decks.length,
           addedWords: nextState.words.length,
+          backupKey,
         };
       }
 
@@ -1509,6 +1747,27 @@ export function createMockFlashcardRepository(
         addedDecks: newDecks.length,
         addedWords: newWords.length,
       };
+    },
+
+    restorePreReplaceBackup(backupKey) {
+      const loaded = loadPreReplaceBackupSnapshot(backupKey, activeStore);
+      if (!loaded.ok) {
+        return { ok: false, error: loaded.error };
+      }
+      const prev = state;
+      state = loaded.snapshot;
+      const res = persist();
+      if (!res.ok) {
+        state = prev;
+        return {
+          ok: false,
+          error:
+            res.error === 'quota_exceeded'
+              ? 'Không đủ bộ nhớ trình duyệt để hoàn tác bản sao cũ.'
+              : 'Không thể ghi lại bản sao cũ vào bộ nhớ trình duyệt.',
+        };
+      }
+      return { ok: true };
     },
   };
 }
