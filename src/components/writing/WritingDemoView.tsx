@@ -650,7 +650,7 @@ export default function WritingDemoView({
                 ))}
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-none">
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 <label htmlFor="writing-topic-filter" className="sr-only">
                   Lọc theo chủ đề
                 </label>
@@ -670,7 +670,7 @@ export default function WritingDemoView({
                     );
                     if (first) setSelectedPromptId(first.id);
                   }}
-                  className="min-h-[44px] max-w-full rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                  className="min-h-[44px] w-full rounded-full border border-black/20 bg-white px-3.5 text-sm font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:w-auto sm:text-xs"
                 >
                   <option value="all">Tất cả chủ đề</option>
                   {WRITING_TOPICS.map((topic) => (
@@ -684,7 +684,7 @@ export default function WritingDemoView({
                   type="button"
                   onClick={handlePickRandomPrompt}
                   disabled={filteredPrompts.length === 0}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#0071E3] bg-white px-3.5 text-xs font-semibold text-[#005BB5] transition-colors hover:bg-[#EDF5FF] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#0071E3] bg-white px-3.5 text-xs font-semibold text-[#005BB5] transition-colors hover:bg-[#EDF5FF] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Đề ngẫu nhiên</span>
@@ -874,7 +874,7 @@ export default function WritingDemoView({
               <p className="mt-2 text-sm leading-relaxed text-[#1D1D1F]">
                 {activePrompt.instructionVi}
               </p>
-              <p className="mt-1 text-xs italic leading-relaxed text-[#515154]">
+              <p className="mt-1 text-sm italic leading-relaxed text-[#515154]">
                 {activePrompt.instructionEn}
               </p>
 
@@ -994,6 +994,12 @@ export default function WritingDemoView({
                 id="writing-editor-textarea"
                 rows={10}
                 value={activeSubmission.content}
+                onFocus={(e) =>
+                  e.currentTarget.scrollIntoView({
+                    block: 'center',
+                    behavior: 'smooth',
+                  })
+                }
                 onChange={(e) =>
                   persistSubmission((prev) => ({
                     ...prev,
