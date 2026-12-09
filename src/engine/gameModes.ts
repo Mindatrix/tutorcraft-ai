@@ -1,6 +1,7 @@
 import { GameMode, type BattleConfig, type MapSetting, type ScenarioId } from './types';
 
-// The game worlds: Đua thuyền (kayak_rush), Câu cá (river_fishing), Leo núi (mountain_climb), Kéo co (tug_of_war).
+// The game worlds: Đua thuyền (kayak_rush), Câu cá (river_fishing), Leo núi (mountain_climb), Kéo co (tug_of_war),
+// Đại chiến Boss (boss_raid).
 // A world is a VISUAL skin only: answers, AI rubric grading, Boss HP and anti-cheat
 // stay 100% on the server, so the same battle state drives every world.
 // Every world draws on the 2D stage (the 3D scenes were removed on 03/12/2026).
@@ -111,6 +112,25 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     promptHint: 'a friendly tug of war on a grassy field at a school sports day: every right answer pulls the rope one step toward your side',
     preview: null,
   },
+  // Đại chiến Boss (owner, 09/12/2026): alone a small Boss; in class one Boss for the whole class,
+  // its HP from the students playing at the start (raid.ts). TutorCraft's own Boss, Bông Sấm.
+  [GameMode.BOSS_RAID]: {
+    id: GameMode.BOSS_RAID,
+    key: 'BOSS_RAID',
+    name: 'Boss Raid',
+    nameVi: 'Đại chiến Boss',
+    genre: 'Đánh Boss một mình & cả lớp',
+    blurb: 'Mỗi câu đúng đánh Bông Sấm, đúng liền đánh mạnh hơn. Sai không bị trừ gì. Cả lớp chung sức đánh một Boss.',
+    icon: '🌩️',
+    status: 'replaced',
+    replaces: 'none',
+    scenarios: BOSS_SCENARIOS,
+    camera: 'side_2_5d',
+    fallbackMap: 'sky_arena',
+    hud: { boss: 'Bông Sấm', hero: 'Sát thương' },
+    promptHint: 'a friendly fluffy storm-cloud creature called Bông Sấm that has gobbled up the lesson; every right answer makes it let go of a little thunder',
+    preview: null,
+  },
 };
 
 export const GAME_MODE_IDS = Object.values(GameMode) as GameMode[];
@@ -137,6 +157,11 @@ export function isClimbGame(game: unknown): boolean {
 /** Kéo co: decided by the rope, never by HP; worked out on the server (tug.ts). */
 export function isTugGame(game: unknown): boolean {
   return game === GameMode.TUG_OF_WAR;
+}
+
+/** Đại chiến Boss: the Boss's HP and the hits are worked out on the server (raid.ts), no HP of one's own. */
+export function isRaidGame(game: unknown): boolean {
+  return game === GameMode.BOSS_RAID;
 }
 
 export function isGameMode(value: unknown): value is GameMode {

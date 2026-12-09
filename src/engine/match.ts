@@ -8,6 +8,7 @@
 import { GameMode } from './types';
 import { CLIMB_GROUP_SIZE, type ClimbBoard, type ClimbClassResult } from './classClimb';
 import type { TugBoard, TugClassResult } from './tug';
+import type { RaidBoard, RaidClassResult } from './raid';
 import type { RunPlan } from './runEvents';
 
 export type MatchStatus = 'lobby' | 'running' | 'paused' | 'ended';
@@ -222,6 +223,9 @@ export function playPlanFor(game: GameMode | string | null | undefined, players:
     // Leo núi cả lớp (09/12/2026): one mountain for the whole class, in rope teams (classClimb.ts).
     case GameMode.MOUNTAIN_CLIMB:
       return n <= 1 ? { ...base, mode: 'solo' } : { ...base, groupSize: CLIMB_GROUP_SIZE };
+    // Đại chiến Boss (09/12/2026): no teams, the whole class against one Boss (raid.ts).
+    case GameMode.BOSS_RAID:
+      return n <= 1 ? { ...base, mode: 'solo' } : base;
     default:
       return n <= 1 ? { ...base, mode: 'solo' } : base;
   }
@@ -312,6 +316,11 @@ export interface MatchScores {
    * and `recent` are left empty: nobody's own count goes to the other devices (tug.ts).
    */
   tug?: TugBoard;
+  /**
+   * Đại chiến Boss: the class Boss (HP, form, the class's hits), aggregate only. In a raid room
+   * `players`, `correct` and `recent` are left empty: nobody's hits go to the other devices (raid.ts).
+   */
+  raid?: RaidBoard;
 }
 
 export interface ClassResult {
@@ -331,6 +340,8 @@ export interface ClassResult {
   climb?: ClimbClassResult;
   /** Kéo co: the rope at the end, whether it crossed a win line, the winning team (or a draw). */
   tug?: TugClassResult;
+  /** Đại chiến Boss: the class Boss at the end, down or got away. `top` is empty in a raid room. */
+  raid?: RaidClassResult;
 }
 
 export type MatchResult = ClassResult;

@@ -16,6 +16,12 @@ import {
   tugOutcome,
   NO_TUG,
   type TugOutcome,
+  isRaidGame,
+  raidBossHp,
+  raidUnits,
+  raidOutcome,
+  NO_RAID,
+  type RaidOutcome,
   raceSeed,
   publicQuestion,
   questGems,
@@ -109,7 +115,7 @@ export interface SessionView {
  * Trại Hè (03/12/2026), Đua thuyền Kayak ("Chạm để chèo", owner 04/12/2026) and Leo núi ("Chạm để
  * leo", owner 07/12/2026) and Kéo co ("Chạm để kéo", 09/12/2026).
  */
-const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush', 'mountain_climb', 'tug_of_war']);
+const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush', 'mountain_climb', 'tug_of_war', 'boss_raid']);
 
 export interface FinalizeResult {
   flagged: boolean;
@@ -125,6 +131,8 @@ export interface FinalizeResult {
   climb?: ClimbOutcome | null;
   /** Kéo co alone only: the rope against the computer, from the server's own log (tug.ts). */
   tug?: TugOutcome | null;
+  /** Đại chiến Boss alone only: the student's Boss, down or got away (raid.ts). */
+  raid?: RaidOutcome | null;
 }
 
 /** 'skipped' = intentionally not stored (demo battle / no database). */
@@ -195,8 +203,8 @@ export type AnswerPrefetch = (a: { battleId: string; sessionId: string; studentK
  * and class rescue, this answer's server timing, the right streak and the server times of the
  * trailing wrong answers (newest last, at most 3). Both null for a skill cast.
  */
-function scoredFor(afterAnswer: BattleState | null, served: BattleCtx, entry: SessionLogEntry, ctx: BattleCtx, at: number, log: SessionLogEntry[], climbHeight: number | null = null) {
-  let scored: { correct: boolean; stars: number; top?: boolean } | null = null;
+function scoredFor(afterAnswer: BattleState | null, served: BattleCtx, entry: SessionLogEntry, ctx: BattleCtx, at: number, log: SessionLogEntry[], climbHeight: number | null = null, raid: RaidCheck | null = null) {
+  let scored: { correct: boolean; stars: number; top?: boolean; cheat?: boolean } | null = null;
   let streak: { qid: number; timeMs: number; rightInRow: number; wrongAt: number[] } | null = null;
   const last = afterAnswer?.answers[afterAnswer.answers.length - 1];
   const lastQ = last ? served.questions.find((x) => x.id === last.questionId) : undefined;
@@ -208,6 +216,11 @@ function scoredFor(afterAnswer: BattleState | null, served: BattleCtx, entry: Se
     if (climbHeight !== null && afterAnswer.climb) {
       scored = { correct, stars: afterAnswer.climb.lastGain, ...(climbHeight > 0 && afterAnswer.climb.steps >= climbHeight ? { top: true } : {}) };
     }
+    // Đại chiến Boss cả lớp (raid.ts): the room counts the hit on the class Boss. An answer faster
+    // than a person can read hits for nothing; a session the anti-cheat flags is kept out (`cheat`).
+    if (raid && afterAnswer.raid) {
+      scored = { correct, stars: raid.tooFast || raid.cheat ? 0 : raidUnits(afterAnswer.raid.lastHit), ...(raid.cheat ? { cheat: true } : {}) };
+    }
     const answeredAt = (qid: number) => [...log].reverse().find((x) => (x.t === 'answer' || x.t === 'pair') && x.qid === qid)?.at ?? at;
     const wrongAt: number[] = [];
     for (const a of [...afterAnswer.answers].reverse()) {
@@ -218,6 +231,18 @@ function scoredFor(afterAnswer: BattleState | null, served: BattleCtx, entry: Se
     streak = { qid: lastQ.id, timeMs: last.timeMs, rightInRow: correct ? afterAnswer.combo : 0, wrongAt };
   }
   return { scored, streak };
+}
+
+/** Đại chiến Boss in a class match: this answer's speed and the session's anti-cheat verdict so far. */
+interface RaidCheck {
+  tooFast: boolean;
+  cheat: boolean;
+}
+
+/** The anti-cheat on the session's server timings up to now (the same check as at the end). */
+function raidCheckOf(timings: AnswerTiming[], qid: number): RaidCheck {
+  const last = [...timings].reverse().find((t) => t.questionId === qid && !t.timedOut);
+  return { tooFast: !!last && last.elapsedMs < last.minPlausibleMs, cheat: assessTimings(timings).flagged };
 }
 
 /** Leo núi in a class match: the class's mountain (the schedule's question total), else null. */
@@ -239,6 +264,8 @@ export function contextFor(battle: LoadedBattle, variant: number | null, session
   const tug = isTugGame(battle.config.gameMode)
     ? { tugBot: botPlan(raceSeed(battle.id, variant, battle.config.level), questions.length, battle.config.level), tugLine: tugLine(questions.length) }
     : {};
+  // Đại chiến Boss alone: a small Boss from the questions and the level (a class match: the room's).
+  const raid = isRaidGame(battle.config.gameMode) ? { raidHp: raidBossHp(questions.length, battle.config.level) } : {};
   return {
     questions,
     config: battle.config,
@@ -246,6 +273,7 @@ export function contextFor(battle: LoadedBattle, variant: number | null, session
     boss: battle.boss,
     seed: hashString(sessionId),
     ...tug,
+    ...raid,
   };
 }
 
@@ -417,7 +445,9 @@ export function createSessionService(deps: SessionDeps) {
     const over = res.rebuilt.state.phase === 'result';
     const updated: SessionRecord = { ...rec, log: [...rec.log, entry], ...(over ? { resultSaved: false } : {}) };
     // The coin step's one read (golden marker) runs in parallel with the write (06/12/2026).
-    const pre = scoredFor(res.afterAnswer, served, entry, ctx, at, updated.log, sched ? classClimbHeight(ctx, sched) : null);
+    const raidRoom = !!classRes && isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && entry.t !== 'cast';
+    const raidCheck = raidRoom && classRes && 'qid' in entry ? raidCheckOf(classRes.rebuilt.timings, entry.qid) : null;
+    const pre = scoredFor(res.afterAnswer, served, entry, ctx, at, updated.log, sched ? classClimbHeight(ctx, sched) : null, raidCheck);
     const golden =
       prefetch && pre.scored?.correct && pre.streak
         ? prefetch({ battleId: rec.battleId, sessionId: rec.id, studentKey: rec.studentKey, qid: pre.streak.qid }).catch(() => undefined)
@@ -708,7 +738,7 @@ export function createSessionService(deps: SessionDeps) {
     if (rec.status === 'finished') {
       // Idempotent: a second submit returns the stored outcome instead of paying out twice —
       // but if the first write failed, this is the retry.
-      const stored = { flagged: false, reasons: [], score: rec.result, hpRemaining: rec.result?.hpRemaining ?? null, race: rec.result?.race ?? null, climb: rec.result?.climb ?? null, tug: rec.result?.tug ?? null };
+      const stored = { flagged: false, reasons: [], score: rec.result, hpRemaining: rec.result?.hpRemaining ?? null, race: rec.result?.race ?? null, climb: rec.result?.climb ?? null, tug: rec.result?.tug ?? null, raid: rec.result?.raid ?? null };
       // resultSaved: true = written · null = never stored (demo battle) · false = retry now.
       if (rec.resultSaved !== false || !rec.result) return { ...stored, saved: rec.resultSaved === true };
       const outcome = await deps.persistResult({ battle, rec, ctx, state, score: rec.result, hpRemaining: rec.result.hpRemaining, timings });
@@ -734,8 +764,10 @@ export function createSessionService(deps: SessionDeps) {
     const climb = isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? climbOutcome(ctx.questions, state.answers, classHeight ?? undefined) : null;
     // Kéo co alone: the rope against the computer. In a class match the rope is the two teams' (the room).
     const tug = isTugGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched ? tugOutcome(state.tug ?? NO_TUG) : null;
+    // Đại chiến Boss alone: the student's Boss. In a class match the Boss is the class's (the room).
+    const raid = isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched ? raidOutcome(state.raid ?? NO_RAID) : null;
     const outcome = await deps.persistResult({ battle, rec, ctx, state, score, hpRemaining, timings });
-    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race, ...(climb ? { climb } : {}), ...(tug ? { tug } : {}) }, resultSaved: outcome === 'skipped' ? null : outcome };
+    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race, ...(climb ? { climb } : {}), ...(tug ? { tug } : {}), ...(raid ? { raid } : {}) }, resultSaved: outcome === 'skipped' ? null : outcome };
     if (!(await store.update(finished, rec.version))) {
       // Raced with another submit (double tap, or the server's retry sweep): report what won.
       const now2 = await store.get(rec.id);
@@ -743,7 +775,7 @@ export function createSessionService(deps: SessionDeps) {
       throw new SessionError(409, 'Kết quả đã được nộp.');
     }
     if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
-    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race, climb, tug };
+    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race, climb, tug, raid };
   }
 }
 
