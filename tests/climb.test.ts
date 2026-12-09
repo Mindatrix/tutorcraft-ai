@@ -148,7 +148,7 @@ describe('Leo núi: a real game, picked in the Studio', () => {
     assert.deepEqual(choiceOf(E.normalizeConfig(settingsFor('climb', 'in_class'))), { choice: 'climb', place: 'in_class' });
     // A saved battle that says in_class keeps the climb now.
     assert.equal(E.normalizeConfig({ scenario: 'in_class', gameMode: 'mountain_climb' }).gameMode, E.GameMode.MOUNTAIN_CLIMB);
-    assert.deepEqual(E.modesForScenario('homework').sort(), [E.GameMode.MOUNTAIN_CLIMB, E.GameMode.RIVER_FISHING].sort());
+    assert.ok(E.modesForScenario('homework').includes(E.GameMode.MOUNTAIN_CLIMB));
     assert.ok(E.modesForScenario('in_class').includes(E.GameMode.MOUNTAIN_CLIMB));
   });
 

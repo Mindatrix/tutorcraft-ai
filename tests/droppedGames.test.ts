@@ -16,10 +16,10 @@ import { MemorySessionStore } from '../src/server/sessionStore';
 // "Làm bài thường" (a class room: a room without a game). Questions and scoring are untouched.
 
 const REMOVED = ['dino_journey', 'multiverse_portal', 'river_survival', 'summer_camp'];
-// Leo núi was added on 07/12/2026 (owner).
-const ON: GameMode[] = [GameMode.KAYAK_RUSH_3D, GameMode.RIVER_FISHING, GameMode.MOUNTAIN_CLIMB];
+// Leo núi was added on 07/12/2026 (owner), Kéo co on 09/12/2026.
+const ON: GameMode[] = [GameMode.KAYAK_RUSH_3D, GameMode.RIVER_FISHING, GameMode.MOUNTAIN_CLIMB, GameMode.TUG_OF_WAR];
 
-test('only Đua thuyền, Câu cá and Leo núi are games now; the 4 deleted names are known, not games', () => {
+test('only Đua thuyền, Câu cá, Leo núi and Kéo co are games now; the 4 deleted names are known, not games', () => {
   assert.deepEqual([...REMOVED_GAMES].sort(), REMOVED);
   assert.deepEqual([...GAME_MODE_IDS].sort(), [...ON].sort());
   assert.deepEqual(Object.keys(GAME_FLAGS).sort(), [...ON].sort());

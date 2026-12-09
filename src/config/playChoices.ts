@@ -7,11 +7,12 @@ import { isGameOn } from './gameFlags';
 //   Đua thuyền       → scenario boat_race, gameMode kayak_rush, gamified
 //   Câu cá           → scenario homework | in_class, gameMode river_fishing, gamified (+ its story)
 //   Leo núi          → scenario homework | in_class, gameMode mountain_climb, gamified (Trên lớp: 09/12/2026)
+//   Kéo co           → scenario homework | in_class, gameMode tug_of_war, gamified (09/12/2026)
 //   Đấu Boss         → scenario homework | in_class, no gameMode (the classic Boss battle), gamified
 //   Làm bài thường   → scenario homework | in_class, no gameMode, standard (no game)
 // "Ở nhà / Trên lớp" (homework / in_class) is asked for the last three.
 
-export type PlayChoiceId = 'kayak' | 'fishing' | 'climb' | 'boss' | 'standard';
+export type PlayChoiceId = 'kayak' | 'fishing' | 'climb' | 'tug' | 'boss' | 'standard';
 export type PlayPlace = 'homework' | 'in_class';
 
 export interface PlayChoice {
@@ -32,6 +33,7 @@ export const PLAY_CHOICES: PlayChoice[] = [
   { id: 'kayak', name: 'Đua thuyền', icon: '🛶', blurb: 'Mỗi câu đúng là một chặng chèo. Đua với thuyền Bot, hoặc cả lớp chia hai đội.', game: GameMode.KAYAK_RUSH_3D, mode: 'gamified', asksPlace: false },
   { id: 'fishing', name: 'Câu cá', icon: '🎣', blurb: 'Mỗi câu đúng kéo một con cá vào giỏ; trả lời tốt để câu được Cá khủng.', game: GameMode.RIVER_FISHING, mode: 'gamified', asksPlace: true },
   { id: 'climb', name: 'Leo núi', icon: '⛰️', blurb: 'Mỗi câu đúng leo một bậc, đúng liền leo hai bậc. Sai chỉ đứng yên, không bị rơi. Ở nhà phá kỷ lục của chính mình; trên lớp cả lớp leo chung một ngọn núi theo đội.', game: GameMode.MOUNTAIN_CLIMB, mode: 'gamified', asksPlace: true },
+  { id: 'tug', name: 'Kéo co', icon: '🪢', blurb: 'Mỗi câu đúng kéo dây về phía em một nấc, sai thì không bị kéo ngược. Ở nhà đấu với máy; trên lớp cả lớp chia hai đội kéo co.', game: GameMode.TUG_OF_WAR, mode: 'gamified', asksPlace: true },
   { id: 'boss', name: 'Đấu Boss', icon: '⚔️', blurb: 'Trả lời đúng để đánh Boss do AI tạo từ chính bài học.', game: null, mode: 'gamified', asksPlace: true },
   { id: 'standard', name: 'Làm bài thường', icon: '📋', blurb: 'Bài kiểm tra gọn, không có game, không gây xao nhãng.', game: null, mode: 'standard', asksPlace: true },
 ];
@@ -60,6 +62,7 @@ export function choiceOf(s: { scenario: string; mode: ExamMode; gameMode?: GameM
   else if (isRemovedGame(s.gameMode)) choice = 'standard';
   else if (s.gameMode === GameMode.RIVER_FISHING) choice = 'fishing';
   else if (s.gameMode === GameMode.MOUNTAIN_CLIMB) choice = 'climb';
+  else if (s.gameMode === GameMode.TUG_OF_WAR) choice = 'tug';
   else choice = 'boss';
   // A game that is switched off is shown as the classic Boss battle (how it plays).
   const c = playChoice(choice);

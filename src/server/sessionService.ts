@@ -10,6 +10,12 @@ import {
   mountainHeight,
   isClimbGame,
   type ClimbOutcome,
+  botPlan,
+  isTugGame,
+  tugLine,
+  tugOutcome,
+  NO_TUG,
+  type TugOutcome,
   raceSeed,
   publicQuestion,
   questGems,
@@ -101,9 +107,9 @@ export interface SessionView {
 /**
  * Games whose solo / demo sessions may use the cast flow (the question is served on cast): Câu Cá
  * Trại Hè (03/12/2026), Đua thuyền Kayak ("Chạm để chèo", owner 04/12/2026) and Leo núi ("Chạm để
- * leo", owner 07/12/2026).
+ * leo", owner 07/12/2026) and Kéo co ("Chạm để kéo", 09/12/2026).
  */
-const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush', 'mountain_climb']);
+const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush', 'mountain_climb', 'tug_of_war']);
 
 export interface FinalizeResult {
   flagged: boolean;
@@ -117,6 +123,8 @@ export interface FinalizeResult {
   race?: RaceOutcome | null;
   /** Leo núi only: steps climbed and the top, from the server's own log (climb.ts). */
   climb?: ClimbOutcome | null;
+  /** Kéo co alone only: the rope against the computer, from the server's own log (tug.ts). */
+  tug?: TugOutcome | null;
 }
 
 /** 'skipped' = intentionally not stored (demo battle / no database). */
@@ -226,12 +234,18 @@ export type RawAction =
 /** `sessionId` seeds the per-student shuffle of matching cards and reorder chips. */
 export function contextFor(battle: LoadedBattle, variant: number | null, sessionId = ''): BattleCtx {
   const questions = buildVariant(battle.questions, battle.id, variant);
+  // Kéo co alone: the computer plays the race bot's plan (by level), one step per question; the
+  // win line from the number of questions. A class match ignores both (keepPlaying, the room's rope).
+  const tug = isTugGame(battle.config.gameMode)
+    ? { tugBot: botPlan(raceSeed(battle.id, variant, battle.config.level), questions.length, battle.config.level), tugLine: tugLine(questions.length) }
+    : {};
   return {
     questions,
     config: battle.config,
     scaling: computeScaling(battle.config, questions.length, questions),
     boss: battle.boss,
     seed: hashString(sessionId),
+    ...tug,
   };
 }
 
@@ -694,7 +708,7 @@ export function createSessionService(deps: SessionDeps) {
     if (rec.status === 'finished') {
       // Idempotent: a second submit returns the stored outcome instead of paying out twice —
       // but if the first write failed, this is the retry.
-      const stored = { flagged: false, reasons: [], score: rec.result, hpRemaining: rec.result?.hpRemaining ?? null, race: rec.result?.race ?? null, climb: rec.result?.climb ?? null };
+      const stored = { flagged: false, reasons: [], score: rec.result, hpRemaining: rec.result?.hpRemaining ?? null, race: rec.result?.race ?? null, climb: rec.result?.climb ?? null, tug: rec.result?.tug ?? null };
       // resultSaved: true = written · null = never stored (demo battle) · false = retry now.
       if (rec.resultSaved !== false || !rec.result) return { ...stored, saved: rec.resultSaved === true };
       const outcome = await deps.persistResult({ battle, rec, ctx, state, score: rec.result, hpRemaining: rec.result.hpRemaining, timings });
@@ -718,8 +732,10 @@ export function createSessionService(deps: SessionDeps) {
       : null;
     const classHeight = sched ? classClimbHeight(ctx, sched) : null;
     const climb = isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? climbOutcome(ctx.questions, state.answers, classHeight ?? undefined) : null;
+    // Kéo co alone: the rope against the computer. In a class match the rope is the two teams' (the room).
+    const tug = isTugGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched ? tugOutcome(state.tug ?? NO_TUG) : null;
     const outcome = await deps.persistResult({ battle, rec, ctx, state, score, hpRemaining, timings });
-    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race, ...(climb ? { climb } : {}) }, resultSaved: outcome === 'skipped' ? null : outcome };
+    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race, ...(climb ? { climb } : {}), ...(tug ? { tug } : {}) }, resultSaved: outcome === 'skipped' ? null : outcome };
     if (!(await store.update(finished, rec.version))) {
       // Raced with another submit (double tap, or the server's retry sweep): report what won.
       const now2 = await store.get(rec.id);
@@ -727,7 +743,7 @@ export function createSessionService(deps: SessionDeps) {
       throw new SessionError(409, 'Kết quả đã được nộp.');
     }
     if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
-    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race, climb };
+    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race, climb, tug };
   }
 }
 

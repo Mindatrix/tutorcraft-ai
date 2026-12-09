@@ -17,6 +17,7 @@ export * from './scoring';
 export * from './race';
 export * from './climb';
 export * from './classClimb';
+export * from './tug';
 export * from './teams';
 export * from './classFishing';
 export * from './rewards';

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { BattleScore, ClimbOutcome, RaceOutcome, SessionLogEntry, TeamId } from '../engine';
+import type { BattleScore, ClimbOutcome, RaceOutcome, SessionLogEntry, TeamId, TugOutcome } from '../engine';
 
 export interface SessionRecord {
   id: string;
@@ -12,7 +12,7 @@ export interface SessionRecord {
   log: SessionLogEntry[];
   status: 'active' | 'finished' | 'flagged';
   flags: string[];
-  result: (BattleScore & { hpRemaining: number; race?: RaceOutcome | null; climb?: ClimbOutcome | null }) | null;
+  result: (BattleScore & { hpRemaining: number; race?: RaceOutcome | null; climb?: ClimbOutcome | null; tug?: TugOutcome | null }) | null;
   version: number;
   /** Boat Race team (A/B), assigned by join order. */
   team?: TeamId | null;
