@@ -29,6 +29,7 @@ const MUSIC: Record<SoundPlace, Partial<Record<MusicMood, string>>> = {
   river_fishing: { calm: 'LofiLoop' },
   mountain_climb: { calm: 'LofiLoop' },
   tug_of_war: { calm: 'LofiLoop', boost: 'happy_adventure' },
+  boss_raid: { calm: 'happy_adventure', boost: 'happy_adventure' },
 };
 
 /** Music id for a place and mood (falls back to the calm track; null = silence). */
@@ -82,6 +83,7 @@ const AMBIENCE: Record<SoundPlace, { files: AmbienceLayer[]; synth: SynthAmbienc
   river_fishing: { files: [{ id: 'waves_soft', gain: 0.4 }, { id: 'birds_wind', gain: 0.45 }], synth: 'river' },
   mountain_climb: { files: [{ id: 'birds_wind', gain: 0.5 }], synth: 'wind' },
   tug_of_war: { files: [{ id: 'birds_wind', gain: 0.4 }], synth: 'wind' },
+  boss_raid: { files: [{ id: 'birds_wind', gain: 0.3 }], synth: 'wind' },
 };
 
 export function ambienceFor(place: SoundPlace): { files: AmbienceLayer[]; synth: SynthAmbience | null } {
@@ -150,6 +152,7 @@ const SURFACE: Partial<Record<SoundPlace, Surface>> = {
   kayak_rush: 'wood',
   mountain_climb: 'stone',
   tug_of_war: 'grass',
+  boss_raid: 'grass',
 };
 export const surfaceFor = (place: SoundPlace): Surface => SURFACE[place] ?? 'stone';
 

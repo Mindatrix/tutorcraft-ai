@@ -1,7 +1,7 @@
 'use client';
 
 import type { ClassSlotView } from '../engine/classSession';
-import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, TugOutcome, RaceOutcome, SkillId } from '../engine';
+import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, TugOutcome, RaidOutcome, RaceOutcome, SkillId } from '../engine';
 
 // Thin client for the server-authoritative battle session API.
 
@@ -39,6 +39,7 @@ export interface FinalizeResponse {
   climb?: ClimbOutcome | null;
   /** Kéo co alone: the rope against the computer, decided by the server. */
   tug?: TugOutcome | null;
+  raid?: RaidOutcome | null;
   error?: string;
 }
 

@@ -12,6 +12,7 @@ import TutorGate from '../auth/TutorGate';
 import TutorShell from './TutorShell';
 import TeamRiver from './TeamRiver';
 import TeamTug from './TeamTug';
+import TeamRaid from './TeamRaid';
 import TeamLake from './TeamLake';
 import TeamMountain from './TeamMountain';
 import { STATUS_TEXT, bossNewsText, clockLine, countText, mmss, questionsFor, thirtyMinuteNote } from './matchPlan';
@@ -257,7 +258,9 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
   const isClimb = data?.view.game === GameMode.MOUNTAIN_CLIMB;
   // Kéo co: one rope for the two teams (TeamTug), not two boats.
   const isTug = data?.view.game === GameMode.TUG_OF_WAR;
-  const legs = data && isTeams && !isLake && !isTug ? teamLegs({ roster: data.view.roster, correct: data.view.scores.correct }) : null;
+  // Đại chiến Boss: one Bông Sấm for the whole class (TeamRaid), no teams, no names.
+  const isRaid = data?.view.game === GameMode.BOSS_RAID;
+  const legs = data && isTeams && !isLake && !isTug && !isRaid ? teamLegs({ roster: data.view.roster, correct: data.view.scores.correct }) : null;
   // Câu cá: the two teams' baskets and Cá khủng, never going back on screen either.
   const lakeNow = data && isLake ? lakeTeams({ roster: data.view.roster, correct: data.view.scores.correct }) : null;
   const [shownLake, setShownLake] = useState<LakeTeams | null>(null);
@@ -391,7 +394,13 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
                 <TeamTug view={live.view} />
               </section>
             )}
-            {!isClimb && !isTug && live.view.status !== 'lobby' && <ClassStandingsPanel view={live.view} ended={false} />}
+            {isRaid && live.view.status !== 'lobby' && (
+              <section aria-label="Cả lớp đánh Bông Sấm" className="border-l-4 border-violet-400 bg-slate-900/80 p-4 sm:p-5 space-y-2">
+                <h2 className="font-bold text-white">Đại chiến Boss · máu Bông Sấm và tổng sát thương của cả lớp</h2>
+                <TeamRaid view={live.view} />
+              </section>
+            )}
+            {!isClimb && !isTug && !isRaid && live.view.status !== 'lobby' && <ClassStandingsPanel view={live.view} ended={false} />}
             <Roster players={players} teams={isTeams} climb={isClimb} online={online} onKick={setKickTarget} />
           </div>
         </div>
@@ -469,7 +478,9 @@ function EndedSummary({ view, players, onProject }: { view: MatchView; players: 
   const top = [...players].sort((a, b) => (climb ? b.stars - a.stars : 0) || b.correct - a.correct || b.answered - a.answered).slice(0, 5);
   const fishing = view.game === GameMode.RIVER_FISHING;
   const tug = view.game === GameMode.TUG_OF_WAR;
-  const legs = view.play?.mode === 'teams' && !fishing && !tug ? teamLegs({ roster: view.roster, correct: view.scores.correct }) : null;
+  // Đại chiến Boss: the class's Boss only; no list of names, even here.
+  const raid = view.game === GameMode.BOSS_RAID;
+  const legs = view.play?.mode === 'teams' && !fishing && !tug && !raid ? teamLegs({ roster: view.roster, correct: view.scores.correct }) : null;
   const now = view.play?.mode === 'teams' && fishing ? lakeTeams({ roster: view.roster, correct: view.scores.correct }) : null;
   const lake = now && lakeWithCount(now, view.result?.bigFish);
   // The server's verdict (mean right answers, then mean stars, else a draw).
@@ -485,7 +496,7 @@ function EndedSummary({ view, players, onProject }: { view: MatchView; players: 
           {TEAM_NAMES.A}: trung bình {legText(legs.A.legs)} câu đúng mỗi người · {TEAM_NAMES.B}: {legText(legs.B.legs)}
         </p>
       )}
-      {top.length > 0 && (
+      {top.length > 0 && !raid && (
         <ol className="text-sm space-y-1">
           {top.map((p, i) => (
             <li key={p.id} className="flex justify-between gap-3 bg-slate-950 px-3 py-1.5">
@@ -495,7 +506,7 @@ function EndedSummary({ view, players, onProject }: { view: MatchView; players: 
           ))}
         </ol>
       )}
-      {players.length > 0 && (climb ? <TeamMountain view={view} /> : tug ? <TeamTug view={view} /> : <ClassStandingsPanel view={view} ended />)}
+      {players.length > 0 && (climb ? <TeamMountain view={view} /> : tug ? <TeamTug view={view} /> : raid ? <TeamRaid view={view} /> : <ClassStandingsPanel view={view} ended />)}
       {players.length > 0 && (
         <button type="button" onClick={onProject} className="w-full min-h-11 rounded-lg border border-slate-600 text-sm font-bold text-slate-200 hover:bg-white/10">Chiếu kết quả lên lớp (toàn màn hình)</button>
       )}
@@ -638,6 +649,7 @@ function Projector({ onClose, code, link, title, clock, view, joined, online, le
   const status = view.status;
   const climb = view.game === GameMode.MOUNTAIN_CLIMB;
   const tug = view.game === GameMode.TUG_OF_WAR;
+  const raid = view.game === GameMode.BOSS_RAID;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
@@ -671,7 +683,7 @@ function Projector({ onClose, code, link, title, clock, view, joined, online, le
           <div className="flex-1 space-y-6">
             {legs && <TeamRiver legs={legs} finish={finish} big />}
             {lake && <TeamLake lake={lake} big />}
-            {climb ? <TeamMountain view={view} big /> : tug ? <TeamTug view={view} big /> : <ClassStandingsPanel view={view} ended big teamCards={!lake} />}
+            {climb ? <TeamMountain view={view} big /> : tug ? <TeamTug view={view} big /> : raid ? <TeamRaid view={view} big /> : <ClassStandingsPanel view={view} ended big teamCards={!lake} />}
           </div>
         ) : (
           <div className="grid flex-1 gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
@@ -692,6 +704,8 @@ function Projector({ onClose, code, link, title, clock, view, joined, online, le
                 <TeamMountain view={view} big />
               ) : tug ? (
                 <TeamTug view={view} big />
+              ) : raid ? (
+                <TeamRaid view={view} big />
               ) : (
                 <ClassStandingsPanel view={view} ended={false} big teamCards={!lake} />
               )}

@@ -155,6 +155,26 @@
     "Trên lớp, câu hỏi đến theo nhịp cả lớp, không cần chạm để kéo. Màn chung chỉ hiện vị trí dây và tiến độ hai đội; số câu em kéo được chỉ em thấy.",
     "Sai không bị trừ, cứ bình tĩnh đọc kỹ câu hỏi."
    ]
+  },
+  "boss_raid": {
+   "goal": "Cùng đánh Bông Sấm, chú mây sấm tròn ú đã nuốt mất bài học. Mỗi câu đúng đánh Bông Sấm một đòn; từ câu đúng thứ 3 liền nhau, mỗi đòn mạnh gấp rưỡi (10 thành 15). Sai hoặc hết giờ thì không đánh được, nhưng em không bị trừ gì. Bông Sấm hết máu trước khi hết câu (hoặc hết giờ trên lớp) là thắng ngay; còn máu thì Bông Sấm bay đi, hẹn đấu lại lần sau.",
+   "controls": [
+    "Chạm vào sân (hoặc nhấn Space / Enter) để đánh: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục.",
+    "Nút trợ giúp nằm dưới đáp án. Esc hoặc nút Thoát để dừng."
+   ],
+   "skills": [
+    "Nghe câu: máy đọc to câu hỏi bằng giọng tiếng Anh, chỗ trống đọc là \"blank\"; chạm lần nữa để dừng. Nút \"Giọng\" đổi giữa Anh-Mỹ (US) và Anh-Anh (UK), máy nhớ lựa chọn.",
+    "Gạch đáp án: bật lên rồi chạm vào đáp án để gạch hoặc bỏ gạch; lúc này chạm không nộp bài. Tắt nút để chọn đáp án.",
+    "Ôn lại sau: đánh dấu câu đang làm, hoặc ngay ở màn đúng/sai. Cuối trận xem lại các câu đã đánh dấu kèm đáp án đúng và giải thích."
+   ],
+   "tips": [
+    "Bông Sấm đổi dáng khi còn 2/3 và còn 1/3 máu. Đúng 3 câu liền là ra đòn mạnh; sai một câu thì chuỗi đếm lại từ đầu.",
+    "Ở nhà em đánh một Bông Sấm nhỏ: máu theo số câu và mức khó của bài.",
+    "Trên lớp cả lớp chung một Bông Sấm lớn, máu theo số bạn đang chơi, nên lớp đông hay ít đều thắng được. Câu hỏi đến theo nhịp cả lớp, không cần chạm.",
+    "Màn chung chỉ hiện máu Bông Sấm và tổng sát thương của cả lớp; sát thương của em chỉ em thấy. Trả lời quá nhanh, chưa kịp đọc thì đòn không tính."
+   ]
   }
  }
 }
