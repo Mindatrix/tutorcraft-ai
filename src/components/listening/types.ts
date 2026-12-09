@@ -33,8 +33,50 @@ export interface ListeningLesson {
   titleVi: string;
   topicVi: string;
   descriptionVi: string;
+  /** Đường dẫn âm thanh tuỳ chọn (tương thích ngược: 30 bài trong lessons.json không có trường này). */
+  audioUrl?: string;
+  /** Đánh dấu bài nghe do gia sư tự soạn trên máy này. */
+  isCustom?: boolean;
   lines: ListeningLine[];
   questions: ListeningQuestion[];
+}
+
+export type TutorAudioSource = 'upload' | 'recording';
+
+export interface TutorAudioRecord {
+  lessonId: string;
+  blob: Blob;
+  mimeType: string;
+  fileName: string;
+  sizeBytes: number;
+  source: TutorAudioSource;
+  updatedAt: string;
+}
+
+export interface TutorAudioMeta {
+  lessonId: string;
+  mimeType: string;
+  fileName: string;
+  sizeBytes: number;
+  source: TutorAudioSource;
+  updatedAt: string;
+}
+
+export interface BackupAudioEntry {
+  lessonId: string;
+  mimeType: string;
+  fileName: string;
+  sizeBytes: number;
+  source: TutorAudioSource;
+  updatedAt: string;
+  dataBase64: string;
+}
+
+export interface TutorBackupFileV1 {
+  version: 1;
+  exportedAt: string;
+  customLessons: ListeningLesson[];
+  audioFiles: BackupAudioEntry[];
 }
 
 export interface ListeningDataset {

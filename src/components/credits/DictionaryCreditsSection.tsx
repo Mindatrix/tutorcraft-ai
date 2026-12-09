@@ -1,6 +1,8 @@
 import { BookOpen, ExternalLink, Flag, Scale } from 'lucide-react';
 import {
   CREDITS_INTRO_SENTENCES,
+  DERIVATIVE_LICENSE_STATEMENT,
+  DERIVATIVE_LICENSE_URL,
   DICTIONARY_CREDIT_SOURCES,
   REPORT_CONTENT_ERROR_NOTE,
   type DictionaryCreditSource,
@@ -102,6 +104,26 @@ export default function DictionaryCreditsSection({
             </div>
           </article>
         ))}
+      </div>
+
+      {/* Phạm vi giấy phép dữ liệu phái sinh vs mã nguồn ứng dụng */}
+      <div
+        role="note"
+        aria-label="Phạm vi giấy phép dữ liệu từ điển"
+        className="rounded-2xl border border-[#168052]/30 bg-[#EBF7F1] p-4 text-sm leading-relaxed text-[#116440] sm:p-5"
+      >
+        <p className="font-medium">
+          {DERIVATIVE_LICENSE_STATEMENT}{' '}
+          <a
+            href={DERIVATIVE_LICENSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-[#005BB5] underline underline-offset-2 hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+          >
+            <span>Xem giấy phép CC BY-SA 4.0</span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </a>
+        </p>
       </div>
 
       {/* Dòng cuối: Báo lỗi nội dung (ghi chú, chưa cần form) */}

@@ -4,6 +4,8 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   CREDITS_INTRO_SENTENCES,
+  DERIVATIVE_LICENSE_STATEMENT,
+  DERIVATIVE_LICENSE_URL,
   DICTIONARY_CREDIT_SOURCES,
   REPORT_CONTENT_ERROR_NOTE,
 } from '../src/components/credits/dictionary-credits-data';
@@ -58,7 +60,11 @@ test('DictionaryCreditsSection renders both sources, licenses, safe external lin
 
   // Mọi thẻ <a> ngoài đều có target="_blank" và rel="noopener noreferrer"
   const anchorTags = html.match(/<a\s[^>]*>/g) ?? [];
-  assert.equal(anchorTags.length, 4, 'Phải có 4 liên kết ngoài (2 trang gốc + 2 văn bản giấy phép)');
+  assert.equal(
+    anchorTags.length,
+    5,
+    'Phải có 5 liên kết ngoài (2 trang gốc + 2 văn bản giấy phép + 1 link phạm vi CC BY-SA 4.0)',
+  );
   for (const tag of anchorTags) {
     assert.ok(tag.includes('href="https://'), `Liên kết phải là https: ${tag}`);
     assert.ok(tag.includes('target="_blank"'), `Thiếu target="_blank": ${tag}`);
@@ -67,6 +73,11 @@ test('DictionaryCreditsSection renders both sources, licenses, safe external lin
       `Thiếu rel="noopener noreferrer": ${tag}`,
     );
   }
+
+  // Câu phân định phạm vi CC BY-SA 4.0 cho dữ liệu phái sinh vs mã nguồn ứng dụng
+  assert.ok(decodedHtml.includes(DERIVATIVE_LICENSE_STATEMENT));
+  assert.ok(html.includes(`href="${DERIVATIVE_LICENSE_URL}"`));
+  assert.ok(decodedHtml.includes('mã nguồn ứng dụng không thuộc phạm vi giấy phép này'));
 
   // Dòng cuối Báo lỗi nội dung
   assert.ok(html.includes('Báo lỗi nội dung'));
