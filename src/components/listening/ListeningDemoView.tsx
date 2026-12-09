@@ -1147,7 +1147,7 @@ export default function ListeningDemoView() {
                           <h2 className="mt-2.5 text-[16px] font-bold text-[#1D1D1F]">
                             {lesson.titleVi}
                           </h2>
-                          <p className="mt-1 text-xs leading-relaxed text-[#515154]">
+                          <p className="mt-1 text-sm leading-relaxed text-[#515154]">
                             {lesson.descriptionVi}
                           </p>
                           <p className="mt-2 text-xs text-[#6E6E73]">
@@ -1835,7 +1835,7 @@ export default function ListeningDemoView() {
                             setDictationInputs((prev) => ({ ...prev, [idx]: val }));
                           }}
                           placeholder={`Gõ lại câu ${idx + 1} bạn nghe được...`}
-                          className="mt-3 min-h-[44px] w-full rounded-xl border border-black/20 bg-white px-3.5 text-[15px] text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-2 focus:outline-offset-0 focus:outline-[#0071E3] disabled:bg-[#FAFAFC] disabled:text-[#515154]"
+                          className="mt-3 min-h-[44px] w-full rounded-xl border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-2 focus:outline-offset-0 focus:outline-[#0071E3] disabled:bg-[#FAFAFC] disabled:text-[#515154] sm:text-[15px]"
                         />
 
                         {lineGrade && (

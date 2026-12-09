@@ -205,7 +205,7 @@ export default function CustomLessonEditor({
               value={titleVi}
               onChange={(e) => setTitleVi(e.target.value)}
               placeholder="Ví dụ: Hội thoại gọi món buổi sáng"
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-black/20 px-3 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-2 focus:outline-[#0071E3]"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-black/20 px-3 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-2 focus:outline-[#0071E3] sm:text-sm"
             />
           </div>
 
@@ -220,7 +220,7 @@ export default function CustomLessonEditor({
               id="custom-lesson-level"
               value={level}
               onChange={(e) => setLevel(e.target.value as ListeningLevel)}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-black/20 bg-white px-3 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-2 focus:outline-[#0071E3]"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-black/20 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-2 focus:outline-[#0071E3] sm:text-sm"
             >
               {LISTENING_LEVELS.map((lv) => (
                 <option key={lv} value={lv}>
@@ -243,7 +243,7 @@ export default function CustomLessonEditor({
               value={topicVi}
               onChange={(e) => setTopicVi(e.target.value)}
               placeholder="Ví dụ: Giao tiếp hằng ngày"
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-black/20 px-3 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-2 focus:outline-[#0071E3]"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-black/20 px-3 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-2 focus:outline-[#0071E3] sm:text-sm"
             />
           </div>
 
@@ -260,7 +260,7 @@ export default function CustomLessonEditor({
               value={descriptionVi}
               onChange={(e) => setDescriptionVi(e.target.value)}
               placeholder="Mô tả nội dung bài nghe..."
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-black/20 px-3 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-2 focus:outline-[#0071E3]"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-black/20 px-3 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-2 focus:outline-[#0071E3] sm:text-sm"
             />
           </div>
         </div>
@@ -343,7 +343,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Nhân vật câu ${idx + 1}`}
                 placeholder="Nhân vật (vd: Gia sư, Lan)"
-                className="min-h-[44px] w-full rounded-lg border border-black/15 bg-white px-3 text-xs text-[#1D1D1F]"
+                className="min-h-[44px] w-full rounded-lg border border-black/15 bg-white px-3 text-base text-[#1D1D1F] sm:text-xs"
               />
               <input
                 type="text"
@@ -358,7 +358,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Câu tiếng Anh số ${idx + 1}`}
                 placeholder="Câu tiếng Anh (dùng cho phát âm và chấm nghe chép) *"
-                className="min-h-[44px] w-full rounded-lg border border-black/20 bg-white px-3 text-sm text-[#1D1D1F]"
+                className="min-h-[44px] w-full rounded-lg border border-black/20 bg-white px-3 text-base text-[#1D1D1F] sm:text-sm"
               />
               <input
                 type="text"
@@ -373,7 +373,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Bản dịch tiếng Việt câu ${idx + 1}`}
                 placeholder="Bản dịch tiếng Việt (hiện khi xem lại)"
-                className="min-h-[44px] w-full rounded-lg border border-black/15 bg-white px-3 text-xs text-[#1D1D1F]"
+                className="min-h-[44px] w-full rounded-lg border border-black/15 bg-white px-3 text-base text-[#1D1D1F] sm:text-xs"
               />
             </div>
           ))}
@@ -429,7 +429,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Nội dung câu hỏi ${qIdx + 1}`}
                 placeholder="Nhập câu hỏi tiếng Việt *"
-                className="min-h-[44px] w-full rounded-lg border border-black/20 bg-white px-3 text-sm text-[#1D1D1F]"
+                className="min-h-[44px] w-full rounded-lg border border-black/20 bg-white px-3 text-base text-[#1D1D1F] sm:text-sm"
               />
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -466,7 +466,7 @@ export default function CustomLessonEditor({
                       }}
                       aria-label={`Phương án ${letter} cho câu hỏi ${qIdx + 1}`}
                       placeholder={`Đáp án ${letter}${oIdx < 2 ? ' *' : ''}`}
-                      className="min-h-[44px] w-full rounded-lg border border-black/15 bg-white px-2.5 text-xs text-[#1D1D1F]"
+                      className="min-h-[44px] w-full rounded-lg border border-black/15 bg-white px-2.5 text-base text-[#1D1D1F] sm:text-xs"
                     />
                   </div>
                 ))}
@@ -485,7 +485,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Giải thích cho câu hỏi ${qIdx + 1}`}
                 placeholder="Giải thích ngắn (tuỳ chọn)"
-                className="min-h-[44px] w-full rounded-lg border border-black/15 bg-white px-3 text-xs text-[#1D1D1F]"
+                className="min-h-[44px] w-full rounded-lg border border-black/15 bg-white px-3 text-base text-[#1D1D1F] sm:text-xs"
               />
             </div>
           ))}
