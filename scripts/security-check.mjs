@@ -155,6 +155,12 @@ check('token payload is not readable', !Buffer.from(String(s1.token).slice(3), '
   check('cross-site POST blocked', r.status === 403, `status ${r.status}`);
 }
 
+// 8b. A class-account key (acct:<id>) is set by the server only, from the tc_student cookie
+{
+  const r = await post('/api/session', { battleId: 'demo', nickname: 'sec', studentKey: 'acct:00000000-0000-4000-8000-000000000000' }, ip());
+  check('forged account key refused', r.status === 400, `status ${r.status}`);
+}
+
 // 9. Security headers
 {
   const r = await fetch(`${BASE}/`);

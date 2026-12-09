@@ -249,7 +249,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // The tutor asked this student to leave the class match (owner, 06/12/2026).
   const [kickedOut, setKickedOut] = useState(false);
   const [switching, setSwitching] = useState(false);
-  const nameHint = classOpen ? nameProblem(nickname) : null;
+  // Signed in with a class account of this tutor: the server plays them under that name.
+  const account = classOpen ? (classInfo?.account ?? null) : null;
+  const nameHint = classOpen && !account ? nameProblem(nickname) : null;
   // http://<LAN address> has no WebCrypto: the class channel cannot run, say so (owner, 05/12/2026).
   const secure = useSyncExternalStore(noSubscribe, secureChannelReady, () => true);
 
@@ -266,7 +268,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const stage = stageForProgress(question?.index ?? display?.idx ?? 0, view?.totalQuestions ?? battle.totalQuestions);
   const subtitleLines = battle.subtitles?.[stage] ?? [];
   // A class match shows every name to the tutor: no anonymous seat there.
-  const playerName = anonymous && !classOpen ? 'Anonymous' : nickname || 'Hero';
+  const playerName = account ? account.nickname : anonymous && !classOpen ? 'Anonymous' : nickname || 'Hero';
   const timeLeft = Math.max(0, Math.ceil((deadline - clock) / 1000));
   const freezeLeft = Math.max(0, Math.ceil((frozenUntil - clock) / 1000));
 
@@ -933,6 +935,17 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               </p>
             )}
 
+            {account ? (
+            <div className="space-y-2" data-account>
+              <div className="text-sm font-semibold">Tên của em</div>
+              <p className="border-l-4 border-emerald-400 bg-emerald-400/10 px-4 py-3 text-sm">
+                Em đang đăng nhập: <span className="font-extrabold">{account.nickname}</span>{account.className ? ` · lớp ${account.className}` : ''}. Kết quả trận này được lưu cho em.
+              </p>
+              <button type="button" onClick={() => { setSwitching(true); void switchStudent(null); }} disabled={switching} className={`min-h-11 text-sm underline ${muted2}`}>
+                Không phải {account.nickname}? Đăng xuất
+              </button>
+            </div>
+            ) : (
             <div className="space-y-2">
               <label className="text-sm font-semibold" htmlFor="nick">{classOpen ? 'Tên của em' : 'Nickname'}</label>
               <input id="nick" value={nickname} onChange={(e) => { setNickname(e.target.value.slice(0, 24)); setNetError(null); }} disabled={anonymous && !classOpen} aria-describedby="nick-hint" aria-invalid={!!nameHint && nickname.trim() !== ''} autoComplete="off" className={`w-full rounded-xl px-4 py-3 border focus:outline-none focus:border-blue-500 ${gamified ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-300'} disabled:opacity-50`} />
@@ -950,6 +963,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                 </label>
               )}
             </div>
+            )}
 
             <div className="space-y-2">
               <div className="text-sm font-semibold">Pet avatar</div>

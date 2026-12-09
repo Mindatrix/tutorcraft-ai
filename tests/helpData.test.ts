@@ -12,6 +12,7 @@ const UI = [
   'src/components/tutor/MyClasses.tsx',
   'src/components/tutor/PrintCards.tsx',
   'src/components/tutor/TutorShell.tsx',
+  'src/components/tutor/TutorMatch.tsx',
   'src/components/auth/TutorGate.tsx',
   'src/components/auth/ResetPassword.tsx',
   'src/components/student/StudentMe.tsx',

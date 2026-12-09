@@ -6,6 +6,7 @@ import TutorGate from '../auth/TutorGate';
 import TutorShell from './TutorShell';
 import PrintCards from './PrintCards';
 import type { NewPin, PublicClass, PublicStudent } from '../../server/studentAccounts';
+import type { StudentResults } from '../../server/studentLink';
 
 // "Lớp của tôi" (step A 07/12, step B 08/12/2026): the tutor's classes and students. A PIN is in the
 // server's answer once and shown here once (cards to print, or one PIN with a copy button): it is
@@ -336,6 +337,8 @@ function ClassPanel({ cls, onClass, onCards }: { cls: PublicClass; onClass: (c: 
         </ul>
       )}
 
+      {students && students.length > 0 && <ClassResults base={base} />}
+
       {!archived && (
         <form onSubmit={add} className="space-y-2" aria-label="Thêm học sinh">
           <label htmlFor={`names-${cls.id}`} className="block text-sm font-bold text-amber-200">Thêm học sinh</label>
@@ -413,5 +416,93 @@ function StudentRowView(props: {
         </div>
       )}
     </li>
+  );
+}
+
+const percent = (r: { correct: number; answered: number }) => (r.answered > 0 ? `${Math.round((100 * r.correct) / r.answered)}%` : '–');
+
+/**
+ * Kết quả trận (feat/student-match-link, 08/12/2026): each student's class-match results kept under
+ * their account. Loaded when the tutor asks (one read), not with the class.
+ */
+function ClassResults({ base }: { base: string }) {
+  const [results, setResults] = useState<StudentResults[] | null>(null);
+  const [shown, setShown] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const b = await call<{ students: StudentResults[] }>(`${base}/results`);
+      setResults(b.students);
+      setShown(true);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section aria-label="Kết quả trận theo học sinh" className="space-y-2 border-t border-white/10 pt-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={loading} aria-expanded={shown} onClick={() => (shown ? setShown(false) : void load())} className={plain}>
+          {loading ? 'Đang tải kết quả…' : shown ? 'Ẩn kết quả trận' : 'Xem kết quả trận'}
+        </button>
+        {shown && (
+          <button type="button" disabled={loading} onClick={() => void load()} className={plain}>
+            Tải lại
+          </button>
+        )}
+      </div>
+      {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+      {shown && results && (
+        <>
+          <p className="text-xs text-slate-400">Chỉ tính trận lớp em chơi khi đã đăng nhập bằng mã lớp, tên gọi và PIN. Trận chơi khi chưa đăng nhập không có ở đây.</p>
+          <ul className="divide-y divide-white/10" aria-label="Kết quả từng học sinh">
+            {results.map((r) => (
+              <li key={r.studentId} className="py-2" data-student-result={r.studentId}>
+                <div className="flex items-start justify-between gap-2">
+                  <span className="min-w-0">
+                    <span className="font-bold text-white break-words">{r.nickname}</span>
+                    <span className="block text-xs text-slate-400">
+                      {r.played === 0
+                        ? 'Chưa có trận nào khi đăng nhập'
+                        : `${r.played} trận · đúng ${r.correct}/${r.answered} (${percent(r)}) · gần nhất ${dateTime(r.lastAt!)}`}
+                    </span>
+                  </span>
+                  {r.played > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setDetail((d) => (d === r.studentId ? null : r.studentId))}
+                      aria-expanded={detail === r.studentId}
+                      aria-label={`Các trận gần đây của ${r.nickname}`}
+                      className="min-h-11 shrink-0 rounded-lg border border-slate-500 px-3 text-sm font-bold text-slate-100 hover:border-amber-300"
+                    >
+                      {detail === r.studentId ? '▲' : '▼'}
+                    </button>
+                  )}
+                </div>
+                {detail === r.studentId && (
+                  <ol className="mt-2 space-y-1 rounded-lg bg-white/[0.04] p-2 text-sm text-slate-200">
+                    {r.recent.map((g, i) => (
+                      <li key={`${g.battleId}-${g.at}-${i}`} className="flex flex-wrap justify-between gap-x-3">
+                        <span className="min-w-0 break-words">{g.topic || 'Đấu trường'}</span>
+                        <span className="text-slate-400">
+                          {g.correct}/{g.answered} ({percent(g)}) · {dateTime(g.at)}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }

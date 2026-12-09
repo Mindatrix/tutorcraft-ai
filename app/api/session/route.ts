@@ -1,7 +1,10 @@
 import { isDemoBattleId, normalizeBattleCode } from '../../../src/engine';
 import { loadBattleByCode } from '../../../src/server/battles';
 import { clientKey, rateLimit, rateLimitFor } from '../../../src/server/rateLimit';
+import { matches } from '../../../src/server/matches';
 import { SESSION_HEADER, sessionErrorResponse, sessions } from '../../../src/server/sessions';
+import { linkedAccount } from '../../../src/server/studentLink';
+import { studentAccounts } from '../../../src/server/studentRoutes';
 
 /** Start a battle session. Returns an AES-256-GCM sealed token and the first question (no answer). */
 export async function POST(req: Request) {
@@ -21,7 +24,9 @@ export async function POST(req: Request) {
     const code = normalizeBattleCode(body.code);
     if (!battleId && code) battleId = (await loadBattleByCode(code))?.id ?? '';
     if (!battleId) return Response.json({ error: 'Không tìm thấy đấu trường.' }, { status: 404 });
-    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow });
+    // Signed in (tc_student) and joining their own tutor's open class match: play as the account.
+    const account = isDemoBattleId(battleId) ? null : await linkedAccount(req, battleId, { accounts: studentAccounts, openMatch: (id) => matches().openWithTutor(id) });
+    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow, account });
     return Response.json(res, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return sessionErrorResponse(e);

@@ -58,6 +58,7 @@ import { SKILL_IDS } from '../engine/skills';
 import { open, seal } from './crypto';
 import type { LoadedBattle } from './battles';
 import type { SessionRecord, SessionStore } from './sessionStore';
+import { accountKey, isAccountKey } from './studentLink';
 
 export class SessionError extends Error {
   constructor(public status: number, message: string) {
@@ -415,7 +416,13 @@ export function createSessionService(deps: SessionDeps) {
   }
 
   return {
-    async start(input: { battleId: string; variant: unknown; nickname: unknown; avatar: unknown; studentKey: unknown; castFlow?: unknown }) {
+    /**
+     * `account`: the signed-in student, set by the route only when they join their own tutor's open
+     * class match (studentLink.linkedAccount). Then the session plays as "acct:<id>" under the
+     * account's name; a browser can never send such a key itself.
+     */
+    async start(input: { battleId: string; variant: unknown; nickname: unknown; avatar: unknown; studentKey: unknown; castFlow?: unknown; account?: { studentId: string; nickname: string } | null }) {
+      if (isAccountKey(input.studentKey)) throw new SessionError(400, 'Mã học sinh không hợp lệ.');
       const battle = await deps.loadBattle(input.battleId);
       if (!battle) throw new SessionError(404, 'Không tìm thấy đấu trường.');
       const variant = Number.isInteger(input.variant) && (input.variant as number) > 0 ? (input.variant as number) : null;
@@ -423,8 +430,8 @@ export function createSessionService(deps: SessionDeps) {
         id: randomUUID(),
         battleId: battle.id,
         variant,
-        studentKey: clean(input.studentKey, 64, 'anon'),
-        nickname: clean(input.nickname, 24, 'Anonymous Hero'),
+        studentKey: input.account ? accountKey(input.account.studentId) : clean(input.studentKey, 64, 'anon'),
+        nickname: input.account ? clean(input.account.nickname, 24, 'Anonymous Hero') : clean(input.nickname, 24, 'Anonymous Hero'),
         avatar: clean(input.avatar, 8, '🐣'),
         startedAt: now(),
         log: [],

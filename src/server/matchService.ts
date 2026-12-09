@@ -59,6 +59,7 @@ import type { LoadedBattle } from './battles';
 import { matchPublicKey, type Broadcaster, type MatchPublicKey } from './matchBroadcast';
 import { MatchStoreError, timeOf, type MatchRow, type MatchStore, type PlayerRow, type ScoreRow } from './matchStore';
 import type { RewardService } from './rewardService';
+import { isAccountKey } from './studentLink';
 
 // Class matches (plan phase B2): the server owns the clock, the teams, the scores and the rules;
 // devices only draw what they are told. No timers run on the server (Vercel functions sleep):
@@ -124,6 +125,8 @@ export interface TutorPlayer extends MatchPlayerView {
   answered: number;
   skill: number;
   lastSeenAt: number;
+  /** Signed in with a class account (acct:<id>): the result is kept under that student. */
+  account: boolean;
 }
 
 const ONLINE_MS = 45_000;
@@ -460,12 +463,21 @@ export function createMatchService(deps: MatchDeps) {
   async function tutorView(m: MatchRow, at: number) {
     const players = await store.players(m.id);
     const kicked = new Set(kickedOf(m).map((k) => k.playerId));
-    const list: TutorPlayer[] = players.map((p) => ({ ...rosterEntry(p, at, kicked.has(p.id)), stars: p.stars, correct: p.correct, answered: p.answered, skill: p.skill, lastSeenAt: p.lastSeenAt }));
+    const list: TutorPlayer[] = players.map((p) => ({ ...rosterEntry(p, at, kicked.has(p.id)), stars: p.stars, correct: p.correct, answered: p.answered, skill: p.skill, lastSeenAt: p.lastSeenAt, account: isAccountKey(p.studentKey) }));
     // Every student of the match has the same schedule, so the same total: the river's finish.
     const time = timeOf(m);
     const questionTotal = classQuestionTotal({ time, plan: schedulePlanFor(time, m.seedKey, await questionsIn(m.battleId)), studentId: '', level: 0 });
     // The projector listens to the class channel for class Boss news (signed like every message).
     return { view: viewOf(m, players, at), players: list, clock: matchClockAt(time, at), questionTotal, channel: channel(m.id) };
+  }
+
+  async function openInfo(battleId: unknown): Promise<{ open: boolean; status?: MatchRow['status']; minutes?: number; tutorId: string | null }> {
+    if (typeof battleId !== 'string' || !battleId || battleId.length > 64) return { open: false, tutorId: null };
+    const m0 = await store.forBattle(battleId);
+    if (!m0) return { open: false, tutorId: null };
+    const m = await advance(m0, now());
+    if (m.status === 'ended') return { open: false, tutorId: null };
+    return { open: true, status: m.status, minutes: matchMinutesOf(timeOf(m)), tutorId: m.tutorId };
   }
 
   async function startMatch(m: MatchRow, at: number): Promise<MatchRow> {
@@ -629,13 +641,15 @@ export function createMatchService(deps: MatchDeps) {
      * and length — no names, no scores. The student page then says "vào phòng chờ" or "luyện tập".
      */
     async openFor(battleId: unknown): Promise<{ open: boolean; status?: MatchRow['status']; minutes?: number }> {
-      if (typeof battleId !== 'string' || !battleId || battleId.length > 64) return { open: false };
-      const m0 = await store.forBattle(battleId);
-      if (!m0) return { open: false };
-      const m = await advance(m0, now());
-      if (m.status === 'ended') return { open: false };
-      return { open: true, status: m.status, minutes: matchMinutesOf(timeOf(m)) };
+      const { open, status, minutes } = await openInfo(battleId);
+      return open ? { open, status, minutes } : { open };
     },
+
+    /**
+     * openFor plus the tutor who runs the open match: the server links a signed-in student of that
+     * tutor's class to it (studentLink.ts). The tutor id never goes to a browser.
+     */
+    openWithTutor: openInfo,
 
     /**
      * C2.1: a look is a template (journey character) + one of the 12 colours, unique in the match;
@@ -661,10 +675,12 @@ export function createMatchService(deps: MatchDeps) {
         species = t.id;
         color = c.hex;
       }
-      const name = cleanName(opts.name) || null;
+      // A signed-in student plays under the name the tutor gave them: no other name here.
+      const account = isAccountKey(sess.studentKey);
+      const name = account ? null : cleanName(opts.name) || null;
       // Names show on the tutor's projector: a short list of rude words is refused (owner, 04/12).
       const shown = name ?? sess.nickname;
-      if (nameProblem(shown)) throw new MatchError(400, nameProblem(shown)!);
+      if (!account && nameProblem(shown)) throw new MatchError(400, nameProblem(shown)!);
       const players = await store.players(m.id);
       const existing = players.find((p) => p.studentKey === sess.studentKey);
       const active = players.filter((p) => p.leftAt == null && p.studentKey !== sess.studentKey);
@@ -683,7 +699,7 @@ export function createMatchService(deps: MatchDeps) {
       if (!existing && m.status !== 'lobby') await notePeak(m, players);
       let player: PlayerRow;
       try {
-        player = await store.join({ matchId: m.id, sessionId: sess.id, studentKey: sess.studentKey, nickname: name ?? existing?.nickname ?? sess.nickname, avatar: sess.avatar, skill, ...late, species, color }, at);
+        player = await store.join({ matchId: m.id, sessionId: sess.id, studentKey: sess.studentKey, nickname: name ?? (account ? sess.nickname : (existing?.nickname ?? sess.nickname)), avatar: sess.avatar, skill, ...late, species, color }, at);
       } catch (e) {
         if (e instanceof MatchStoreError && e.code === 'look_taken') throw lookTaken(); // lost a race with another student
         throw e;

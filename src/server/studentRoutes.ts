@@ -20,6 +20,7 @@ import {
   type StudentAccounts,
 } from './studentAccounts';
 import { SupabaseStudentAccountStore } from './studentAccountsDb';
+import { accountKey, resultsByStudent, type AccountResultRow } from './studentLink';
 
 // The HTTP side of student accounts (app/api/classes/*, app/api/student/*). Handlers take their
 // dependencies, so the tests run them without a database or a browser. A PIN is only ever in the
@@ -32,6 +33,8 @@ export interface RouteDeps {
   limit(key: string, max: number, windowMs: number): Promise<boolean>;
   /** Make sure the tutor has a profiles row (classes.tutor_id references it). */
   ensureProfile?(tutor: Tutor): Promise<void>;
+  /** Stored results (battle_results) under these account keys, from this tutor's battles only. */
+  accountResults?(keys: string[], tutorId: string): Promise<AccountResultRow[]>;
   now?(): number;
 }
 
@@ -56,11 +59,42 @@ export function studentAccounts(): StudentAccounts | null {
   return shared;
 }
 
+/** Most result rows read for one class (60 students: about 30 games each). */
+export const RESULT_ROWS_MAX = 2000;
+
+type Db = NonNullable<ReturnType<typeof serverSupabase>>;
+
+/** battle_results joined to battles, so only the tutor's own battles count (exported for the live check). */
+export async function accountResultsFrom(db: Db | null, keys: string[], tutorId: string): Promise<AccountResultRow[]> {
+  if (!keys.length || !db) return [];
+  const { data, error } = await db
+    .from('battle_results')
+    .select('student_key, battle_id, created_at, correct, answered, accuracy, battles!inner(tutor_id, raw_input)')
+    .in('student_key', keys)
+    .eq('battles.tutor_id', tutorId)
+    .order('created_at', { ascending: false })
+    .limit(RESULT_ROWS_MAX);
+  if (error) throw new Error(`battle_results: ${error.message}`);
+  return (data ?? []).map((r) => {
+    const b = (Array.isArray(r.battles) ? r.battles[0] : r.battles) as { raw_input?: unknown } | null;
+    return {
+      studentKey: String(r.student_key),
+      battleId: String(r.battle_id),
+      topic: typeof b?.raw_input === 'string' ? b.raw_input.slice(0, 80) : '',
+      createdAt: Date.parse(String(r.created_at)),
+      correct: Number(r.correct) || 0,
+      answered: Number(r.answered) || 0,
+      accuracy: Number(r.accuracy) || 0,
+    };
+  });
+}
+
 export const defaultDeps: RouteDeps = {
   accounts: studentAccounts,
   tutor: requireTutor,
   limit: async (key, max, windowMs) => (await rateLimitShared(key, max, windowMs)).ok,
   ensureProfile: ensureTutorProfile,
+  accountResults: (keys, tutorId) => accountResultsFrom(serverSupabase(), keys, tutorId),
 };
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
@@ -145,6 +179,15 @@ export function classRoutes(deps: RouteDeps = defaultDeps) {
       },
       { key: 'class', max: 20 },
     ),
+    /**
+     * GET /api/classes/[id]/results: each student's class-match results, kept under their account
+     * (acct:<id>) from this tutor's battles. Games played before a sign-in stay under the device.
+     */
+    results: tutorRoute(deps, async (tutor, a, _req, p) => {
+      const { students } = await a.listStudents(tutor.id, p.id);
+      const rows = deps.accountResults ? await deps.accountResults(students.map((s) => accountKey(s.id)), tutor.id) : [];
+      return json({ students: resultsByStudent(students, rows) });
+    }),
     /** GET /api/classes/[id]/students: the class and its students (never a PIN). */
     students: tutorRoute(deps, async (tutor, a, _req, p) => json(await a.listStudents(tutor.id, p.id))),
     /** POST /api/classes/[id]/students { names: string | string[] }: new students, each PIN shown once. */

@@ -166,6 +166,18 @@ export const HELP_TOPICS: HelpTopic[] = [
     link: { href: '/tutor/reset-password', label: 'Đi tới trang đặt mật khẩu mới' },
   },
   {
+    id: 'ket-qua',
+    title: 'Xem kết quả trận của từng em',
+    keywords: 'ket qua tran diem cau dung hoc sinh tai khoan lich su',
+    steps: [
+      'Em đăng nhập bằng mã lớp, tên gọi và PIN trước khi vào trận lớp của thầy/cô: kết quả được lưu cho em, dù em dùng máy nào.',
+      'Vào “Lớp của tôi”, mở lớp, bấm “Xem kết quả trận”: mỗi em có số trận, số câu đúng và lần chơi gần nhất. Bấm “▼” để xem các trận gần đây.',
+      'Trong trận, tên em có tài khoản có dấu “✓ TK”. Em chưa đăng nhập vẫn chơi được như cũ, nhưng kết quả không có trong bảng này.',
+      'Trận chơi trước khi đăng nhập không được gộp vào tài khoản.',
+    ],
+    link: CLASSES,
+  },
+  {
     id: 'meo',
     title: 'Mẹo bảo mật ngắn',
     keywords: 'meo bao mat an toan pin nhom chung zalo',
