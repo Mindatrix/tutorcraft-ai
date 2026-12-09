@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   ArrowUpDown,
   BookOpen,
+  ClipboardPaste,
   Clock,
   Copy,
   Download,
@@ -44,6 +45,7 @@ import {
   type StorageHealthStatus,
 } from './repository';
 import { StorageErrorBanner } from './FlashcardStatusBanner';
+import PasteDeckModal from './PasteDeckModal';
 import type { CefrLevel, DeckFolder, DeckSummary, LibrarySortBy } from './types';
 
 const CEFR_LEVELS: CefrLevel[] = ['Beginner', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -112,6 +114,7 @@ export default function LibraryView() {
 
   // Tạo bộ thẻ nháp mới (mặc định riêng tư)
   const [showCreateDeck, setShowCreateDeck] = useState(false);
+  const [showPasteModal, setShowPasteModal] = useState(false);
   const [newDeckTitle, setNewDeckTitle] = useState('');
   const [newDeckDesc, setNewDeckDesc] = useState('');
   const [newDeckFolderId, setNewDeckFolderId] = useState<string>('');
@@ -492,6 +495,22 @@ export default function LibraryView() {
         aria-label="Chọn tệp sao lưu bộ thẻ JSON"
       />
 
+      {/* Hộp dán danh sách tạo bộ thẻ nhanh (đóng bằng Esc) */}
+      {showPasteModal && (
+        <PasteDeckModal
+          repo={repo}
+          existingDecks={allSummaries}
+          onClose={() => setShowPasteModal(false)}
+          onSuccess={(deckId, message) => {
+            setShowPasteModal(false);
+            setVersion((v) => v + 1);
+            setStorageSync((n) => n + 1);
+            setNotice(message);
+            router.push(`/flashcard-demo/deck/${deckId}`);
+          }}
+        />
+      )}
+
       {/* Hộp thoại xác nhận xóa bộ thẻ (đóng bằng Esc) */}
       {confirmDeleteTarget && (
         <div
@@ -730,6 +749,14 @@ export default function LibraryView() {
                 tiếp tục bản nháp và ôn đúng nhịp.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPasteModal(true)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#0071E3] bg-[#EDF5FF] px-3.5 text-xs font-semibold text-[#005BB5] transition-colors hover:bg-[#0071E3] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Dán danh sách</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleExportAllDecks}

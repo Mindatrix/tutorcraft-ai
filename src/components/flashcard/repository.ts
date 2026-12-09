@@ -223,6 +223,68 @@ export const CORRUPTED_BACKUP_PREFIX = `${STORAGE_KEY}_hong_`;
 export const MAX_CORRUPTED_BACKUPS = 3;
 export const PRE_REPLACE_BACKUP_PREFIX = `${STORAGE_KEY}_truoc_thay_`;
 export const MAX_PRE_REPLACE_BACKUPS = 3;
+export const ANSWER_EVENT_FULL_RETENTION_DAYS = 60;
+export const MAX_ANSWER_EVENTS = 20000;
+
+const MS_PER_DAY_REPO = 24 * 60 * 60 * 1000;
+
+function toLocalDayKeyRepo(ms: number): string {
+  const d = new Date(ms);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+/**
+ * Rút gọn nhật ký answerEvents an toàn:
+ * 1) Sự kiện trong 60 ngày gần nhất: giữ đầy đủ.
+ * 2) Sự kiện cũ hơn 60 ngày: giữ 1 sự kiện đại diện cho mỗi (học sinh, ngày, từ)
+ *    để bảo toàn cả chuỗi ngày học (streak) lẫn số từ đã học (learnedWords).
+ * 3) Nếu tổng số vượt trần an toàn (mặc định 20000): chỉ cắt bớt sự kiện cũ nhất
+ *    của phần "đủ" (trong 60 ngày), không xoá phần đại diện theo ngày/từ.
+ */
+export function pruneAnswerEvents(
+  events: readonly AnswerEvent[],
+  nowMs: number = Date.now(),
+  options?: {
+    retentionDays?: number;
+    maxTotal?: number;
+    toDayKey?: (ms: number) => string;
+  },
+): AnswerEvent[] {
+  const retentionDays =
+    options?.retentionDays ?? ANSWER_EVENT_FULL_RETENTION_DAYS;
+  const maxTotal = options?.maxTotal ?? MAX_ANSWER_EVENTS;
+  const toDayKey = options?.toDayKey ?? toLocalDayKeyRepo;
+  const cutoffMs = nowMs - retentionDays * MS_PER_DAY_REPO;
+
+  const recent: AnswerEvent[] = [];
+  const oldRepresentatives: AnswerEvent[] = [];
+  const seenOldDayWord = new Set<string>();
+
+  for (const ev of events) {
+    const ts = Date.parse(ev.createdAt);
+    if (!Number.isFinite(ts) || ts >= cutoffMs) {
+      recent.push(ev);
+      continue;
+    }
+    const key = `${ev.studentId}::${toDayKey(ts)}::${ev.wordId}`;
+    if (!seenOldDayWord.has(key)) {
+      seenOldDayWord.add(key);
+      oldRepresentatives.push(ev);
+    }
+  }
+
+  if (recent.length + oldRepresentatives.length <= maxTotal) {
+    return [...recent, ...oldRepresentatives];
+  }
+
+  // Vượt trần an toàn: chỉ cắt từ cuối phần recent (cũ nhất trong 60 ngày),
+  // giữ nguyên toàn bộ phần đại diện oldRepresentatives.
+  const allowedRecent = Math.max(0, maxTotal - oldRepresentatives.length);
+  return [...recent.slice(0, allowedRecent), ...oldRepresentatives];
+}
 export const FLASHCARD_BACKUP_FORMAT = 'tutorcraft-flashcard-backup' as const;
 export const FLASHCARD_BACKUP_VERSION = 1 as const;
 
@@ -1535,12 +1597,16 @@ export function createMockFlashcardRepository(
     },
 
     recordAnswerEvent(event) {
+      const nowMs = Date.now();
       const full: AnswerEvent = {
         ...event,
-        id: `ae-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        createdAt: new Date().toISOString(),
+        id: `ae-${nowMs}-${Math.random().toString(36).slice(2, 6)}`,
+        createdAt: new Date(nowMs).toISOString(),
       };
-      state = { ...state, answerEvents: [full, ...state.answerEvents] };
+      state = {
+        ...state,
+        answerEvents: pruneAnswerEvents([full, ...state.answerEvents], nowMs),
+      };
       persist();
       return full;
     },

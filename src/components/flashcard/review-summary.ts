@@ -438,3 +438,136 @@ export function computeStudentProgress(
     ...streak,
   };
 }
+
+export interface DeckWeeklyDayBucket {
+  dayKey: string;
+  shortLabel: string;
+  total: number;
+  correct: number;
+}
+
+export interface DeckWeeklyMissedWord {
+  word: Word;
+  wrongCount: number;
+  totalCount: number;
+}
+
+export interface DeckWeeklyStats {
+  hasWeeklyActivity: boolean;
+  dailyCounts: DeckWeeklyDayBucket[];
+  totalAttempts: number;
+  correctAttempts: number;
+  accuracyPercent: number | null;
+  topMissedWords: DeckWeeklyMissedWord[];
+  reached14DayCount: number;
+  totalReadyWords: number;
+}
+
+export interface DeckWeeklyStatsInput {
+  studentId: string;
+  deckId: string;
+  words: readonly Word[];
+  reviews: readonly Review[];
+  answerEvents: readonly AnswerEvent[];
+  nowMs: number;
+}
+
+/**
+ * Thống kê 7 ngày gần nhất cho từng bộ thẻ (Chặng C):
+ * - Số lượt ôn mỗi ngày trong 7 ngày gần nhất (theo ngày giờ máy)
+ * - Tỉ lệ đúng (%)
+ * - Tối đa 5 từ hay sai nhất tuần này
+ * - Số từ đã đạt mốc 14 ngày (intervalDays >= 14)
+ */
+export function computeDeckWeeklyStats(
+  input: DeckWeeklyStatsInput,
+  toDayKey: (ms: number) => string = defaultLocalDayKey,
+): DeckWeeklyStats {
+  const { studentId, deckId, words, reviews, answerEvents, nowMs } = input;
+  const readyWords = words.filter((w) => isCardReadyForStudy(w));
+  const wordsById = new Map<string, Word>(readyWords.map((w) => [w.id, w]));
+
+  // Tạo 7 ngày gần nhất (từ hôm nay - 6 đến hôm nay)
+  const todayKey = toDayKey(nowMs);
+  const dailyMap = new Map<string, DeckWeeklyDayBucket>();
+  const orderedKeys: string[] = [];
+
+  for (let offset = -6; offset <= 0; offset += 1) {
+    const key = shiftDayKey(todayKey, offset);
+    const [, mm, dd] = key.split('-');
+    orderedKeys.push(key);
+    dailyMap.set(key, {
+      dayKey: key,
+      shortLabel: `${dd}/${mm}`,
+      total: 0,
+      correct: 0,
+    });
+  }
+
+  let totalAttempts = 0;
+  let correctAttempts = 0;
+  const wordStats = new Map<string, { wrong: number; total: number }>();
+
+  for (const ev of answerEvents) {
+    if (ev.studentId !== studentId) continue;
+    if (!wordsById.has(ev.wordId)) continue;
+    const ts = Date.parse(ev.createdAt);
+    if (!Number.isFinite(ts) || ts > nowMs) continue;
+    const key = toDayKey(ts);
+    const bucket = dailyMap.get(key);
+    if (!bucket) continue;
+
+    bucket.total += 1;
+    totalAttempts += 1;
+    if (ev.isCorrect) {
+      bucket.correct += 1;
+      correctAttempts += 1;
+    }
+
+    const cur = wordStats.get(ev.wordId) ?? { wrong: 0, total: 0 };
+    cur.total += 1;
+    if (!ev.isCorrect) cur.wrong += 1;
+    wordStats.set(ev.wordId, cur);
+  }
+
+  const topMissedWords: DeckWeeklyMissedWord[] = [];
+  for (const [wordId, st] of wordStats.entries()) {
+    if (st.wrong <= 0) continue;
+    const word = wordsById.get(wordId);
+    if (!word) continue;
+    topMissedWords.push({
+      word,
+      wrongCount: st.wrong,
+      totalCount: st.total,
+    });
+  }
+  topMissedWords.sort((a, b) => {
+    if (b.wrongCount !== a.wrongCount) return b.wrongCount - a.wrongCount;
+    if (b.totalCount !== a.totalCount) return b.totalCount - a.totalCount;
+    return a.word.english.localeCompare(b.word.english, 'en');
+  });
+
+  const reached14Ids = new Set<string>();
+  for (const r of reviews) {
+    if (r.studentId !== studentId) continue;
+    if (r.deckId !== deckId) continue;
+    if (!wordsById.has(r.wordId)) continue;
+    if (r.intervalDays >= 14) {
+      reached14Ids.add(r.wordId);
+    }
+  }
+
+  return {
+    hasWeeklyActivity: totalAttempts > 0,
+    dailyCounts: orderedKeys.map((k) => dailyMap.get(k)!),
+    totalAttempts,
+    correctAttempts,
+    accuracyPercent:
+      totalAttempts > 0
+        ? Math.round((correctAttempts / totalAttempts) * 100)
+        : null,
+    topMissedWords: topMissedWords.slice(0, 5),
+    reached14DayCount: reached14Ids.size,
+    totalReadyWords: readyWords.length,
+  };
+}
