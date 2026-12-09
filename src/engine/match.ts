@@ -7,6 +7,7 @@
 
 import { GameMode } from './types';
 import { CLIMB_GROUP_SIZE, type ClimbBoard, type ClimbClassResult } from './classClimb';
+import type { TugBoard, TugClassResult } from './tug';
 import type { RunPlan } from './runEvents';
 
 export type MatchStatus = 'lobby' | 'running' | 'paused' | 'ended';
@@ -215,6 +216,8 @@ export function playPlanFor(game: GameMode | string | null | undefined, players:
   switch (game) {
     case GameMode.KAYAK_RUSH_3D:
     case GameMode.RIVER_FISHING:
+    // Kéo co (09/12/2026): two teams balanced by skill, the rope at the gap of their means (tug.ts).
+    case GameMode.TUG_OF_WAR:
       return n <= 1 ? { ...base, mode: 'solo' } : { ...base, mode: 'teams' };
     // Leo núi cả lớp (09/12/2026): one mountain for the whole class, in rope teams (classClimb.ts).
     case GameMode.MOUNTAIN_CLIMB:
@@ -304,6 +307,11 @@ export interface MatchScores {
    * `recent` are left empty: nobody's height goes to the other devices (classClimb.ts).
    */
   climb?: ClimbBoard;
+  /**
+   * Kéo co: the rope and the two teams' means, aggregate only. In a tug room `players`, `correct`
+   * and `recent` are left empty: nobody's own count goes to the other devices (tug.ts).
+   */
+  tug?: TugBoard;
 }
 
 export interface ClassResult {
@@ -321,6 +329,8 @@ export interface ClassResult {
   top: { id: string; nickname: string; stars: number }[];
   /** Leo núi cả lớp: the winner, who reached the top, the best rope team, the class's mountain. */
   climb?: ClimbClassResult;
+  /** Kéo co: the rope at the end, whether it crossed a win line, the winning team (or a draw). */
+  tug?: TugClassResult;
 }
 
 export type MatchResult = ClassResult;

@@ -135,6 +135,26 @@
     "Kỷ lục được lưu trên máy này, không cần tài khoản. Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi.",
     "Trên lớp: câu hỏi đến theo nhịp cả lớp, không cần chạm để leo. Màn chung chỉ hiện các đội dẫn đầu và tiến độ cả lớp; vị trí của em chỉ em thấy. Ai lên đỉnh đầu tiên (hoặc leo cao nhất khi hết giờ) là người thắng."
    ]
+  },
+  "tug_of_war": {
+   "goal": "Kéo sợi dây qua vạch bên phía em. Mỗi câu trả lời đúng kéo dây về phía em một nấc; sai hoặc hết giờ thì không kéo, nhưng cũng không bị kéo ngược. Dây qua vạch là thắng ngay; hết câu (hoặc hết giờ trên lớp) thì dây nghiêng về bên nào, bên đó thắng; dây ở giữa là hoà.",
+   "controls": [
+    "Chạm vào sân (hoặc nhấn Space / Enter) để kéo: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục.",
+    "Nút trợ giúp nằm dưới đáp án. Esc hoặc nút Thoát để dừng."
+   ],
+   "skills": [
+    "Nghe câu: máy đọc to câu hỏi bằng giọng tiếng Anh, chỗ trống đọc là \"blank\"; chạm lần nữa để dừng. Nút \"Giọng\" đổi giữa Anh-Mỹ (US) và Anh-Anh (UK), máy nhớ lựa chọn.",
+    "Gạch đáp án: bật lên rồi chạm vào đáp án để gạch hoặc bỏ gạch; lúc này chạm không nộp bài. Tắt nút để chọn đáp án.",
+    "Ôn lại sau: đánh dấu câu đang làm, hoặc ngay ở màn đúng/sai. Cuối trận xem lại các câu đã đánh dấu kèm đáp án đúng và giải thích."
+   ],
+   "tips": [
+    "Ở nhà em đấu với máy: máy trả lời cùng câu với em, mức khó càng cao máy càng hay đúng.",
+    "Trên lớp cả lớp chia hai đội đều sức. Dây đi theo số câu đúng trung bình mỗi bạn của hai đội, nên đội đông người không được lợi.",
+    "Trên lớp, câu hỏi đến theo nhịp cả lớp, không cần chạm để kéo. Màn chung chỉ hiện vị trí dây và tiến độ hai đội; số câu em kéo được chỉ em thấy.",
+    "Sai không bị trừ, cứ bình tĩnh đọc kỹ câu hỏi."
+   ]
   }
  }
 }

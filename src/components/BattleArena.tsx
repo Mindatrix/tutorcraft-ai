@@ -31,6 +31,7 @@ import {
   climbStations,
   isNewClimbBest,
   mountainHeight,
+  tugLine,
   nextClimbBest,
   readClimbBest,
   type ClimbBest,
@@ -85,6 +86,10 @@ import ClimbFullscreen from './games/climb/ClimbFullscreen';
 import MountainScene from './games/climb/MountainScene';
 import { CLIMB_WORDS } from './games/climb/climbWords';
 import ClimbClassPanel, { climbMarks } from './games/climb/ClimbClassBoard';
+import TugFullscreen from './games/tug/TugFullscreen';
+import TugStage from './games/tug/TugStage';
+import TugClassPanel, { classLean, classSides, soloSides } from './games/tug/TugClassBoard';
+import { TUG_WORDS } from './games/tug/tugWords';
 import { flatLookFor } from './games/kit/hero/flatLook';
 import { teamLegs, type TeamId } from './games/kayak/raceView';
 import LakeScene from './games/fishing/LakeScene';
@@ -215,8 +220,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const kayakGame = world === 'kayak_rush' && gamified && isRace;
   // Leo núi (owner, 07/12/2026): played alone, full screen, "Chạm để leo" (cast flow too).
   const climbGame = world === 'mountain_climb' && gamified;
+  // Kéo co (owner, 09/12/2026): alone against the computer ("Chạm để kéo", cast flow), or two teams.
+  const tugGame = world === 'tug_of_war' && gamified;
   /** A game played full screen in steps: "Ôn lại sau" is kept for its result screen. */
-  const stepGame = fishGame || kayakGame || climbGame;
+  const stepGame = fishGame || kayakGame || climbGame || tugGame;
   // Leo núi: the student's best climb of this mountain, on this device only (no account). Read again
   // at each start; written once the server has given the result (the effect below).
   const climbKey = climbBestKey(battle.id, variant);
@@ -761,7 +768,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const fishFull = fishGame && !!terms?.steps && phase === 'playing' && !!display;
   const kayakFull = kayakGame && phase === 'playing' && !!display;
   const climbFull = climbGame && phase === 'playing' && !!display;
-  const fullScreen = fishFull || kayakFull || climbFull;
+  const tugFull = tugGame && phase === 'playing' && !!display;
+  const fullScreen = fishFull || kayakFull || climbFull || tugFull;
   // Leo núi: the server's climb, and whether it beat the best kept on this device.
   const climbDone = climbGame && final && !final.flagged ? (final.climb ?? null) : null;
   const climbRecord = !!climbDone && !classSession && isNewClimbBest(climbBest, climbDone);
@@ -772,6 +780,19 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // The session stores the team for Đua thuyền only; Câu cá cả lớp: the class room's roster says it.
   const roomTeam = roomView?.roster.find((p) => p.id === roomMeId)?.team ?? null;
   const myTeam: TeamId | null = view?.team === 'A' || view?.team === 'B' ? view.team : roomTeam === 'A' || roomTeam === 'B' ? roomTeam : null;
+  // Kéo co: the solo result (the server's), the class's rope (aggregate only) and the verdict.
+  const tugDone = tugGame && final && !final.flagged && !classSession ? (final.tug ?? null) : null;
+  const roomTug = tugGame && classSession ? (roomView?.scores.tug ?? null) : null;
+  const tugResult = tugGame && classSession && roomView?.result?.kind === 'class' ? (roomView.result.tug ?? null) : null;
+  const tugClassEnd = tugGame && classSession && roomStatus === 'ended' && tugResult
+    ? tugResult.winner === 'draw'
+      ? { icon: '🤝', title: 'Hai đội hoà nhau!' }
+      : tugResult.winner === myTeam
+        ? { icon: '🏆', title: `${TEAM_NAMES[tugResult.winner]} của em thắng!` }
+        : { icon: '🪢', title: `${TEAM_NAMES[tugResult.winner]} thắng ván này` }
+    : tugGame && classSession
+      ? { icon: '🪢', title: 'Em đã kéo xong phần của mình!' }
+      : null;
   const roomTeams = classSession && roomView ? teamLegs({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
   // Câu cá cả lớp (round 2): the two teams' baskets and Cá khủng, from the class room's scores.
   const roomLake = fishGame && classSession && roomView ? lakeTeams({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
@@ -792,8 +813,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const botName = `Bot ${levelLabel(config.level).split(' · ')[0]}`;
   // The waiting screen of Đua thuyền / Câu cá (owner, 05/12/2026): the game's own name, scene and
   // button; no Boss, "Battle" or theme name. Other battles keep the Boss lobby.
-  const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : climbGame ? 'mountain_climb' : null;
-  const lobbyLook = lobbyGame === 'mountain_climb'
+  const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : climbGame ? 'mountain_climb' : tugGame ? 'tug_of_war' : null;
+  const lobbyLook = lobbyGame === 'tug_of_war'
+    ? { name: '🪢 Kéo co', unit: 'câu', note: classOpen ? 'Cả lớp chia hai đội kéo co: mỗi câu đúng kéo dây về phía đội em. Sai không bị kéo ngược. Đội kéo bằng số câu đúng trung bình mỗi bạn, nên đội đông không được lợi. Dây qua vạch thì đội đó thắng ngay.' : `Mỗi câu đúng kéo dây về phía em một nấc, máy (${levelLabel(config.level).split(' · ')[0]}) cũng kéo theo câu trả lời của nó. Sai không bị kéo ngược. Kéo dây qua vạch (${tugLine(battle.totalQuestions)} nấc) là thắng ngay.`, cta: '🪢 Bắt đầu kéo' }
+    : lobbyGame === 'mountain_climb'
     ? { name: '⛰️ Leo núi', unit: 'câu', note: classOpen ? 'Cả lớp leo chung một ngọn núi theo đội: mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. Đội có số bậc trung bình mỗi bạn cao nhất thắng.' : `Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. ${climbBest ? `Kỷ lục của em: ${climbBest.steps}/${mountainHeight(battle.totalQuestions)} bậc.` : 'Lên đỉnh để lập kỷ lục đầu tiên!'}`, cta: '⛰️ Bắt đầu leo' }
     : lobbyGame === 'kayak_rush'
     ? { name: '🛶 Đua thuyền', unit: 'chặng', note: classOpen ? 'Hai đội đua nhau: thuyền mỗi đội đi theo số câu đúng trung bình của các bạn trong đội.' : 'Mỗi câu đúng là một chặng chèo. Về đích trước thuyền Bot là thắng.', cta: '🛶 Xuất phát' }
@@ -1035,7 +1058,20 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             </div>
           );
         })()}
-        {!isRace && gamified && phase !== 'lobby' && display && !fishFull && !climbGame && (() => {
+        {/* Kéo co: the field again on the result screen (play itself is full screen) */}
+        {tugGame && phase === 'result' && display && (() => {
+          const me = flatLookFor({ avatar, thumb: autostart?.thumb });
+          const p = display.tug;
+          const board = tugResult?.board ?? roomTug;
+          const sides = classSession ? classSides(myTeam, me) : soloSides(me);
+          const lean = classSession ? classLean(board, myTeam) : tugDone ? tugDone.rope / Math.max(1, tugDone.line) : p ? p.rope / Math.max(1, p.line) : 0;
+          return (
+            <div className="relative h-60 overflow-hidden rounded-2xl ring-1 ring-emerald-500/30 sm:h-72" data-tug-result="">
+              <TugStage left={sides.left} right={sides.right} lean={lean} lineLabel={TUG_WORDS.line} />
+            </div>
+          );
+        })()}
+        {!isRace && gamified && phase !== 'lobby' && display && !fishFull && !climbGame && !tugGame && (() => {
           const canvas2d = (
             <BattleCanvas
               boss={world && world !== 'kayak_rush' ? { ...boss, map_setting: GAME_MODES[world].fallbackMap } : boss}
@@ -1153,6 +1189,42 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             beats={beatsShown ? beats.filter((b) => !roomLake || (b.kind !== 'phase' && b.kind !== 'enrage')).slice(0, 2).map((b) => relabelBeat(b, terms, termCtx)) : []}
             lake={roomLake ? { teams: roomLake, myTeam } : null}
             subtitles={subtitleLines.length > 0 ? <SubtitleBar key={stage} lines={subtitleLines} level={config.level} title={`Phụ đề chặng ${stage}`} /> : undefined}
+            netError={netError}
+            onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
+            halted={halted}
+            muted={muted}
+            onToggleMute={toggleMute}
+            onLeave={leave}
+          />
+        )}
+
+        {tugFull && display && (
+          <TugFullscreen
+            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+            state={display}
+            before={view?.state ?? display}
+            question={question}
+            feedback={feedback}
+            total={view?.totalQuestions ?? battle.totalQuestions}
+            classMatch={classSession}
+            board={roomTug}
+            myTeam={myTeam}
+            tapFlow={!!view?.cast}
+            casting={casting}
+            castError={castError && (castError.offline ? TUG_WORDS.pullError : castError.message)}
+            onCast={() => void castLine()}
+            onContinue={continueAfterReveal}
+            timeLeft={Math.min(timeLeft, display.questionTime + 30)}
+            freezeLeft={freezeLeft}
+            questionTime={ringTotal || display.questionTime}
+            pending={pending}
+            blurred={!focused}
+            onAnswer={(p) => void submit(p)}
+            onPair={(l, r) => void tryPair(l, r)}
+            reviewMarks={reviewMarks}
+            onToggleReview={(i) => setReviewMarks((m) => toggleIn(m, i))}
+            onCharge={setCharge}
+            onAdvance={setAdvance}
             netError={netError}
             onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
             halted={halted}
@@ -1368,9 +1440,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             )}
             {score && (
               <>
-                <div className="text-5xl">{climbDone ? (climbDone.summit ? '🚩' : '⛰️') : classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
+                <div className="text-5xl">{tugDone ? (tugDone.result === 'win' ? '🏆' : tugDone.result === 'draw' ? '🤝' : '🪢') : tugClassEnd ? tugClassEnd.icon : climbDone ? (climbDone.summit ? '🚩' : '⛰️') : classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
                 <h1 className="text-2xl md:text-3xl font-black">
-                  {climbDone ? (climbDone.summit ? CLIMB_WORDS.summit : `Em leo được ${climbDone.steps}/${climbDone.height} bậc`) : classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
+                  {tugDone ? (tugDone.result === 'win' ? (tugDone.crossed ? 'Em kéo dây qua vạch, em thắng!' : 'Em thắng máy!') : tugDone.result === 'draw' ? 'Hoà: dây dừng ở giữa!' : tugDone.crossed ? 'Máy kéo dây qua vạch, thử lại nhé!' : 'Máy nhỉnh hơn một chút, thử lại nhé!') : tugClassEnd ? tugClassEnd.title : climbDone ? (climbDone.summit ? CLIMB_WORDS.summit : `Em leo được ${climbDone.steps}/${climbDone.height} bậc`) : classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
                 </h1>
                 {climbDone && !classSession && (
                   <p data-climb-record={climbRecord ? 'new' : 'kept'} className={`text-sm font-bold ${climbRecord ? 'text-violet-300' : muted2}`}>
@@ -1384,7 +1456,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                 {classRace?.mine && <p data-my-team className="text-sm font-bold text-sky-300">{classRace.mine}</p>}
                 {terms && score.bossDefeated && !classRace && <p className="text-sm font-semibold text-emerald-300">{terms.result.winNote}</p>}
                 <p className={`text-sm ${muted2}`}>
-                  Đúng {score.correct} / {battle.totalQuestions} câu · chính xác {Math.round(score.accuracy * 100)}%
+                  Đúng {score.correct} / {tugDone?.crossed ? `${tugDone.answered} câu đã làm (dây qua vạch trước câu cuối)` : `${battle.totalQuestions} câu`} · chính xác {Math.round(score.accuracy * 100)}%
                   {gamified ? ` · combo cao nhất x${score.maxCombo}` : ''}
                 </p>
                 {gamified && (
@@ -1399,6 +1471,15 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                               {classRace.bigFish !== null && <Stat label={`Cá khủng ${classRace.team.name} câu được`} value={bigFishText(classRace.bigFish)} className="text-amber-300" />}
                             </div>
                           )
+                        : tugDone
+                        ? (
+                            <div className="grid gap-2">
+                              <Stat label="Em – Máy (lần kéo được)" value={`${tugDone.me} – ${tugDone.bot}`} className="text-sky-400" />
+                              <Stat label={tugDone.crossed ? 'Dây qua vạch' : 'Dây lúc hết bài (nấc về phía em)'} value={tugDone.crossed ? (tugDone.result === 'win' ? 'Bên em' : 'Bên máy') : `${tugDone.rope > 0 ? '+' : ''}${tugDone.rope} / ${tugDone.line}`} className="text-amber-300" />
+                            </div>
+                          )
+                        : tugGame && classSession
+                        ? <Stat label="Em đã kéo cho đội" value={`${display?.tug?.me ?? score.correct} lần`} className="text-sky-400" />
                         : climbDone
                         ? (
                             <div className="grid gap-2">
@@ -1433,7 +1514,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
             {stepGame && <ReviewLaterList items={reviewList(reviewMarks, reviewLog)} />}
 
-            {classSession && roomView && (climbGame ? (
+            {classSession && roomView && (tugGame ? (
+              (tugResult?.board ?? roomTug) && <TugClassPanel board={(tugResult?.board ?? roomTug)!} result={tugResult} ended={roomStatus === 'ended'} myTeam={myTeam} myPulls={score?.correct ?? display?.tug?.me ?? null} />
+            ) : climbGame ? (
               roomClimb && <ClimbClassPanel board={roomClimb} result={climbResult} ended={roomStatus === 'ended'} myGroup={roomGroup} mySteps={climbDone?.steps ?? display?.climb?.steps ?? null} />
             ) : (
               <ClassStandingsPanel view={roomView} meId={roomMeId} ended={roomStatus === 'ended'} />

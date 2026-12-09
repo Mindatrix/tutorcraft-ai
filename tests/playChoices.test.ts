@@ -13,15 +13,18 @@ import { MemorySessionStore } from '../src/server/sessionStore';
 //  - Đột kích tổ đội (coop_raid) is gone: a battle saved with it opens as in_class;
 //  - "Bối cảnh game" is gone: one theme is left, and a battle saved with another still opens.
 
-test('play choices: the five choices (Leo núi added 07/12/2026), in order, all on', () => {
-  assert.deepEqual(PLAY_CHOICES.map((c) => c.id), ['kayak', 'fishing', 'climb', 'boss', 'standard']);
-  assert.deepEqual(playChoicesOn().map((c) => c.id), ['kayak', 'fishing', 'climb', 'boss', 'standard']);
+test('play choices: the six choices (Leo núi added 07/12/2026, Kéo co 09/12/2026), in order, all on', () => {
+  assert.deepEqual(PLAY_CHOICES.map((c) => c.id), ['kayak', 'fishing', 'climb', 'tug', 'boss', 'standard']);
+  assert.deepEqual(playChoicesOn().map((c) => c.id), ['kayak', 'fishing', 'climb', 'tug', 'boss', 'standard']);
   assert.deepEqual(PLAY_PLACES.map((p) => p.id), ['homework', 'in_class']);
 });
 
 test('play choices: each choice is saved as scenario + mode + gameMode', () => {
   assert.deepEqual(settingsFor('kayak', 'in_class'), { scenario: 'boat_race', mode: 'gamified', gameMode: GameMode.KAYAK_RUSH_3D }, 'Đua thuyền does not ask the place');
   assert.deepEqual(settingsFor('fishing', 'homework'), { scenario: 'homework', mode: 'gamified', gameMode: GameMode.RIVER_FISHING });
+  assert.deepEqual(settingsFor('tug', 'homework'), { scenario: 'homework', mode: 'gamified', gameMode: GameMode.TUG_OF_WAR });
+  assert.deepEqual(settingsFor('tug', 'in_class'), { scenario: 'in_class', mode: 'gamified', gameMode: GameMode.TUG_OF_WAR });
+  assert.deepEqual(choiceOf({ scenario: 'in_class', mode: 'gamified', gameMode: GameMode.TUG_OF_WAR }), { choice: 'tug', place: 'in_class' });
   assert.deepEqual(settingsFor('fishing', 'in_class'), { scenario: 'in_class', mode: 'gamified', gameMode: GameMode.RIVER_FISHING });
   assert.deepEqual(settingsFor('boss', 'in_class'), { scenario: 'in_class', mode: 'gamified', gameMode: null });
   assert.deepEqual(settingsFor('standard', 'homework'), { scenario: 'homework', mode: 'standard', gameMode: null });

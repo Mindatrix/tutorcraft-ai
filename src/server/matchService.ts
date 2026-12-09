@@ -53,6 +53,10 @@ import {
   climbClassResult,
   mountainHeight,
   type SummitEntry,
+  tugBoard,
+  tugClassResult,
+  tugLine,
+  type TeamId,
   cleanName,
   nameProblem,
   matchMinutesOf,
@@ -179,6 +183,29 @@ const climbHeightOf = (m: MatchRow): number | null => {
   const c = climbStateOf(m);
   return c ? (m.extended ? c.heightExtended : c.height) : null;
 };
+/**
+ * Kéo co cả lớp (tug.ts), in matches.state.tug: the win line, fixed at the start from the core
+ * question total, and the team that crossed it (the match ended then). The rope itself comes from
+ * match_players.correct (each team's mean right answers).
+ */
+interface TugRoomState {
+  line: number;
+  crossed: TeamId | null;
+}
+const tugStateOf = (m: MatchRow): TugRoomState | null => {
+  if (m.game !== GameMode.TUG_OF_WAR) return null;
+  const t = (m.state as { tug?: Partial<TugRoomState> }).tug ?? {};
+  const line = typeof t.line === 'number' && Number.isFinite(t.line) ? Math.max(1, Math.floor(t.line)) : 1;
+  return { line, crossed: t.crossed === 'A' || t.crossed === 'B' ? t.crossed : null };
+};
+/** What a room's scoreboard is: the class mountain, the rope, or the usual counts. */
+type RoomBoard = { climb: number } | { tug: number } | null;
+const roomBoardOf = (m: MatchRow): RoomBoard => {
+  const h = climbHeightOf(m);
+  if (h !== null) return { climb: h };
+  const t = tugStateOf(m);
+  return t ? { tug: t.line } : null;
+};
 const STATE_RETRIES = 8;
 /** Team names in a two-team match (Đua thuyền, Câu cá): stored in match_players.team. */
 const TEAM_NAMES = ['A', 'B'] as const;
@@ -242,11 +269,13 @@ export function createMatchService(deps: MatchDeps) {
   });
 
   /**
-   * The scoreboard every device gets. A climb room (`climbHeight` set) sends the class's mountain
-   * only: no student's height, nobody named (classClimb.ts).
+   * The scoreboard every device gets. A climb room sends the class's mountain only (no student's
+   * height, nobody named: classClimb.ts); a tug room the rope and the two teams' means (tug.ts).
    */
-  function scoresOf(players: (ScoreRow & { grp?: number | null })[], at: number, climbHeight: number | null = null): MatchScores {
-    if (climbHeight !== null) return { players: {}, correct: {}, teams: {}, recent: [], climb: climbBoard(players.map((p) => ({ id: p.id, grp: p.grp ?? null, stars: p.stars })), climbHeight) };
+  function scoresOf(players: (ScoreRow & { grp?: number | null })[], at: number, room: RoomBoard = null): MatchScores {
+    if (room && 'climb' in room) return { players: {}, correct: {}, teams: {}, recent: [], climb: climbBoard(players.map((p) => ({ id: p.id, grp: p.grp ?? null, stars: p.stars })), room.climb) };
+    // Kéo co: the rope and the two teams' means only (tug.ts).
+    if (room && 'tug' in room) return { players: {}, correct: {}, teams: {}, recent: [], tug: tugBoard(players.map((p) => ({ team: p.team, correct: p.correct })), room.tug) };
     const out: MatchScores = { players: {}, correct: {}, teams: {}, recent: [] };
     for (const p of players) {
       out.players[p.id] = p.stars;
@@ -277,7 +306,7 @@ export function createMatchService(deps: MatchDeps) {
       runPlan: m.runPlan,
       play: m.play,
       roster: players.map((p) => rosterEntry(p, at, kicked.has(p.id))),
-      scores: scoresOf(players, at, climbHeightOf(m)),
+      scores: scoresOf(players, at, roomBoardOf(m)),
       seq: m.seq,
       result: (m.result as MatchResult | null) ?? null,
       muted: !!m.muted,
@@ -322,7 +351,7 @@ export function createMatchService(deps: MatchDeps) {
     return { team, grp: open[0]?.[0] ?? Math.max(0, ...counts.keys()) + 1 };
   }
 
-  function classResult(players: PlayerRow[], game: string | null, peak: Record<string, number> | null = null, climb: { height: number; summit: SummitEntry[] } | null = null): ClassResult {
+  function classResult(players: PlayerRow[], game: string | null, peak: Record<string, number> | null = null, climb: { height: number; summit: SummitEntry[] } | null = null, tug: TugRoomState | null = null): ClassResult {
     const teams: Record<string, number> = {};
     const correct: Record<string, number> = {};
     const members: Record<string, number> = {};
@@ -340,6 +369,9 @@ export function createMatchService(deps: MatchDeps) {
       const tally = (n: string) => ({ team: n, members: members[n], correct: correct[n], stars: teams[n] });
       winner = pickTeamWinner(tally(names[0]), tally(names[1]));
     }
+    // Kéo co (09/12/2026): the rope decides (crossed, else the lean; level = draw), not the stars.
+    const tugResult = tug ? tugClassResult(players.map((p) => ({ team: p.team, correct: p.correct })), tug.line, tug.crossed) : null;
+    if (tugResult && names.length === 2) winner = tugResult.winner;
     return {
       kind: 'class',
       teams,
@@ -351,6 +383,7 @@ export function createMatchService(deps: MatchDeps) {
       ...(game === GameMode.RIVER_FISHING && names.length === 2 ? { bigFish: bigFishPeak(peak, bigFishByTeam(correct, members)) } : {}),
       totalStars: players.reduce((s, p) => s + p.stars, 0),
       top: [...players].sort((a, b) => b.stars - a.stars || b.correct - a.correct).slice(0, 5).map((p) => ({ id: p.id, nickname: p.nickname, stars: p.stars })),
+      ...(tugResult ? { tug: tugResult } : {}),
       ...(climb ? { climb: climbClassResult(players.map((p) => ({ id: p.id, nickname: p.nickname, grp: p.grp, stars: p.stars, lastCorrectAt: p.lastCorrectAt })), climb.height, climb.summit) } : {}),
     };
   }
@@ -442,7 +475,7 @@ export function createMatchService(deps: MatchDeps) {
     if (!ctl.ok) return m;
     const players = await store.players(m.id);
     const c = climbStateOf(m);
-    const result: MatchResult = classResult(players, m.game, peakOf(m), c ? { height: climbHeightOf(m) ?? 0, summit: c.summit } : null);
+    const result: MatchResult = classResult(players, m.game, peakOf(m), c ? { height: climbHeightOf(m) ?? 0, summit: c.summit } : null, tugStateOf(m));
     const up = await store.update(m.id, { ...timePatch(ctl.time), result }, { status: ['lobby', 'running', 'paused'] });
     if (!up) return (await store.get(m.id)) ?? m;
     await send(up, 'ended', { result, time: timeOf(up) });
@@ -480,14 +513,14 @@ export function createMatchService(deps: MatchDeps) {
 
   // A room's game never changes: one read per match and server instance.
   const roomGame = new Map<string, string | null>();
-  async function isClimbRoom(matchId: string): Promise<boolean> {
+  async function gameOfRoom(matchId: string): Promise<string | null> {
     if (!roomGame.has(matchId)) {
       const m = await store.get(matchId);
-      if (!m) return false;
+      if (!m) return null;
       if (roomGame.size > 500) roomGame.delete(roomGame.keys().next().value!);
       roomGame.set(matchId, m.game);
     }
-    return roomGame.get(matchId) === GameMode.MOUNTAIN_CLIMB;
+    return roomGame.get(matchId) ?? null;
   }
 
   // Questions in the battle, per battle (a published battle's questions do not change).
@@ -531,6 +564,32 @@ export function createMatchService(deps: MatchDeps) {
     return { height: mountainHeight(total(false)), heightExtended: mountainHeight(total(true)), summit: [] };
   }
 
+  /** Kéo co cả lớp: the win line, from the core question total (tug.ts). */
+  async function tugStart(m: MatchRow, time: MatchTime): Promise<TugRoomState> {
+    const n = await questionsIn(m.battleId);
+    return { line: tugLine(classQuestionTotal({ time: { ...time, extended: false }, plan: schedulePlanFor(time, m.seedKey, n), studentId: '', level: 0 })), crossed: null };
+  }
+
+  /**
+   * Kéo co cả lớp: after a right answer, the rope over a win line ends the match at once (owner,
+   * 09/12/2026). The team is kept in matches.state.tug.crossed first (once), so the result says it.
+   */
+  async function checkTugLine(matchId: string, at: number): Promise<void> {
+    let cur = await store.get(matchId);
+    for (let i = 0; cur && i < STATE_RETRIES; i++) {
+      const t = tugStateOf(cur);
+      if (!t || cur.status !== 'running') return;
+      const board = tugBoard((await store.players(cur.id)).map((p) => ({ team: p.team, correct: p.correct })), t.line);
+      if (!board.winner) return;
+      const up = t.crossed ? cur : await store.update(cur.id, { state: { ...cur.state, tug: { ...t, crossed: board.winner } }, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion, status: ['running'] });
+      if (up) {
+        await endMatch(up, at);
+        return;
+      }
+      cur = await store.get(matchId);
+    }
+  }
+
   /** A climber reached the top: kept once, in arrival order, in matches.state.climb.summit. */
   async function noteSummit(m: MatchRow, playerId: string, at: number): Promise<MatchRow> {
     let cur = m;
@@ -563,7 +622,7 @@ export function createMatchService(deps: MatchDeps) {
     const up = await store.update(
       m.id,
       // A new state at the start, but who was asked to leave in the lobby stays out.
-      { ...timePatch(ctl.time), play, runPlan, state: { ...(kickedOf(m).length ? { kicked: kickedOf(m) } : {}), ...(m.game === GameMode.MOUNTAIN_CLIMB ? { climb: await climbHeights(m, ctl.time) } : {}) }, stateVersion: m.stateVersion + 1, announcedStage: 1 },
+      { ...timePatch(ctl.time), play, runPlan, state: { ...(kickedOf(m).length ? { kicked: kickedOf(m) } : {}), ...(m.game === GameMode.MOUNTAIN_CLIMB ? { climb: await climbHeights(m, ctl.time) } : {}), ...(m.game === GameMode.TUG_OF_WAR ? { tug: await tugStart(m, ctl.time) } : {}) }, stateVersion: m.stateVersion + 1, announcedStage: 1 },
       { status: ['lobby'] },
     );
     if (!up) throw new MatchError(409, 'Trận đã bắt đầu rồi.');
@@ -867,11 +926,16 @@ export function createMatchService(deps: MatchDeps) {
       if (!tick) return null;
       const m0 = ans.top ? await store.get(tick.matchId) : null;
       if (m0 && m0.game === GameMode.MOUNTAIN_CLIMB) await noteSummit(m0, tick.playerId, at);
-      if (tick.broadcast && (await isClimbRoom(tick.matchId))) {
-        // Leo núi: the class's mountain (it needs the rope teams, which the answer's rows lack).
+      const game = await gameOfRoom(tick.matchId);
+      // Kéo co: a right answer may take the rope over a win line, which ends the match (every answer
+      // is checked, not only the ones that broadcast: the end must not wait for the next scoreboard).
+      if (game === GameMode.TUG_OF_WAR && ans.correct) await checkTugLine(tick.matchId, at);
+      if (tick.broadcast && (game === GameMode.MOUNTAIN_CLIMB || game === GameMode.TUG_OF_WAR)) {
+        // Leo núi: the class's mountain (it needs the rope teams, which the answer's rows lack);
+        // Kéo co: the rope. Aggregate only.
         const m = await store.get(tick.matchId);
         if (!m) return tick;
-        await deps.broadcaster.send({ m: tick.matchId, s: tick.seq, t: 'scores', at: now(), d: scoresOf(await store.players(m.id), at, climbHeightOf(m)) });
+        if (m.status !== 'ended') await deps.broadcaster.send({ m: tick.matchId, s: tick.seq, t: 'scores', at: now(), d: scoresOf(await store.players(m.id), at, roomBoardOf(m)) });
         await advance(m, now());
       } else if (tick.broadcast) {
         // Scoreboard first (it came back with the answer), then the slower bookkeeping.

@@ -20,6 +20,8 @@ export const GameMode = {
   RIVER_FISHING: 'river_fishing',
   // Leo núi (owner, 07/12/2026): climb a step per right answer; a wrong answer never drops you.
   MOUNTAIN_CLIMB: 'mountain_climb',
+  // Kéo co (owner, 09/12/2026): a right answer pulls the rope toward your side (tug.ts).
+  TUG_OF_WAR: 'tug_of_war',
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 

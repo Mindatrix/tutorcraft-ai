@@ -7,7 +7,9 @@ import { miracleBuffFor } from './dda';
 import { pick, themeForQuestion } from './themes';
 import { advanceQuests, pickQuests, type QuestState } from './quests';
 import { climbProgress, type ClimbProgress } from './climb';
-import { isClimbGame } from './gameModes';
+import { tugLine, tugProgress, type TugProgress } from './tug';
+import type { BotStep } from './race';
+import { isClimbGame, isTugGame } from './gameModes';
 
 // Pure battle state machine shared by every theme and scenario.
 // The UI only renders state and dispatches actions.
@@ -35,6 +37,13 @@ export interface BattleCtx {
    * back to 0), never out of the match. Cá khủng is the team's (classFishing.ts), not the student's.
    */
   retie?: boolean;
+  /**
+   * Kéo co alone: the computer's plan (race.ts botPlan, by level), its step k on question k. Not
+   * used in a class match (`keepPlaying`): there the team rope is the room's.
+   */
+  tugBot?: BotStep[];
+  /** Kéo co: steps from the middle to a win line (tugLine of the questions, set by the server). */
+  tugLine?: number;
 }
 
 /** Class Boss: the student's and the boss's "out of HP" messages (owner, 06/12/2026). */
@@ -99,6 +108,8 @@ export interface BattleState {
   bossesDown?: number;
   /** Leo núi: the climb so far, from the answers (climb.ts), worked out here with the score. */
   climb?: ClimbProgress;
+  /** Kéo co: the rope so far (tug.ts). In a class match only the student's own pulls (no computer). */
+  tug?: TugProgress;
   revives?: number;
   /** Increments on every event so the UI can fire one SFX / animation per event. */
   event: { kind: BattleEvent; n: number; amount?: number; beats?: StoryBeat[] } | null;
@@ -200,7 +211,9 @@ function answer(s: BattleState, chosen: number, ctx: BattleCtx, grade?: Grade, r
   const q = ctx.questions[s.idx];
   const last = r.answers[r.answers.length - 1];
   const told = applyStory(s, r, q, !!last && isAnswerCorrect(q, last), last?.timeMs ?? 0, ctx);
-  return isClimbGame(ctx.config.gameMode) ? { ...told, climb: climbProgress(ctx.questions, told.answers) } : told;
+  if (isClimbGame(ctx.config.gameMode)) return { ...told, climb: climbProgress(ctx.questions, told.answers) };
+  if (isTugGame(ctx.config.gameMode)) return { ...told, tug: tugProgress(ctx.questions, told.answers, ctx.keepPlaying ? null : (ctx.tugBot ?? null), ctx.tugLine ?? tugLine(ctx.questions.length)) };
+  return told;
 }
 
 function currentMatch(s: BattleState, q: Question): MatchProgress {
@@ -371,8 +384,12 @@ function next(s: BattleState, ctx: BattleCtx): BattleState {
   if (s.phase !== 'playing' || s.selected === null) return s;
   const gamified = ctx.config.mode === 'gamified';
   // A race is decided by distance, not HP; Leo núi never drops the climber (a wrong answer = stand still).
-  if (gamified && s.hp <= 0 && !ctx.keepPlaying && ctx.config.scenario !== 'boat_race' && !isClimbGame(ctx.config.gameMode)) {
+  if (gamified && s.hp <= 0 && !ctx.keepPlaying && ctx.config.scenario !== 'boat_race' && !isClimbGame(ctx.config.gameMode) && !isTugGame(ctx.config.gameMode)) {
     return { ...s, phase: 'result', outcome: 'defeat', event: emit(s, 'defeat') };
+  }
+  // Kéo co alone: the rope over a win line ends the game at once (owner, 09/12/2026).
+  if (gamified && !ctx.keepPlaying && s.tug?.winner) {
+    return { ...s, phase: 'result', outcome: s.tug.winner === 'me' ? 'victory' : 'defeat', event: emit(s, s.tug.winner === 'me' ? 'victory' : 'defeat') };
   }
   if (s.idx + 1 >= ctx.questions.length) {
     return { ...s, phase: 'result', outcome: 'victory', event: emit(s, 'victory') };
