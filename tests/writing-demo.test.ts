@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   basicRuleBasedGrader,
   countWords,
+  MAX_WORDS_PER_SENTENCE,
   summarizeSelfCheck,
 } from '../src/components/writing/grader';
 import {
@@ -16,6 +17,7 @@ import {
   exportWritingBackupJson,
   importWritingBackup,
   listWritingPreReplaceBackupKeys,
+  loadWritingStore,
   MAX_WRITING_PRE_REPLACE_BACKUPS,
   parseAndValidateWritingBackup,
   restoreWritingPreReplaceBackup,
@@ -61,24 +63,134 @@ function createMemoryStorage(options?: {
   };
 }
 
-test('Ngân hàng đề có đủ 4 cấp Beginner–B2, mỗi cấp có đề ngắn và đề dài, cấp thấp có câu mẫu gợi ý', () => {
+test('Ngân hàng 32 đề: id duy nhất, giữ nguyên 8 id cũ, đủ 5 cấp Beginner–C1 với đề ngắn/dài, khung từ tăng dần, đủ yêu cầu Vi/En & câu mẫu', () => {
+  assert.equal(WRITING_PROMPTS.length, 32);
+
+  // 1) ID duy nhất
+  const ids = WRITING_PROMPTS.map((p) => p.id);
+  assert.equal(new Set(ids).size, WRITING_PROMPTS.length);
+
+  // 2) 8 ID cũ còn nguyên
+  const legacyIds = [
+    'beg-short-self-intro',
+    'beg-long-my-weekend',
+    'a2-short-favorite-place',
+    'a2-long-email-friend',
+    'b1-short-online-learning',
+    'b1-long-healthy-habits',
+    'b2-short-ai-in-education',
+    'b2-long-urban-green-spaces',
+  ];
+  for (const oldId of legacyIds) {
+    assert.ok(ids.includes(oldId), `Thiếu ID đề cũ: ${oldId}`);
+  }
+
+  // 3) Phân bố mục tiêu theo cấp và đủ đề ngắn/dài
+  const expectedCounts: Record<string, number> = {
+    Beginner: 6,
+    A2: 6,
+    B1: 7,
+    B2: 7,
+    C1: 6,
+  };
+  let prevShortMin = 0;
+  let prevLongMin = 0;
+
   for (const level of WRITING_LEVELS) {
     const inLevel = WRITING_PROMPTS.filter((p) => p.level === level);
+    assert.equal(inLevel.length, expectedCounts[level], `Sai số đề ở cấp ${level}`);
+
+    const shorts = inLevel.filter((p) => p.lengthKind === 'short');
+    const longs = inLevel.filter((p) => p.lengthKind === 'long');
+    assert.ok(shorts.length > 0, `Thiếu đề ngắn ở cấp ${level}`);
+    assert.ok(longs.length > 0, `Thiếu đề dài ở cấp ${level}`);
+
+    // Khung số từ tăng dần theo cấp
+    const minShort = Math.min(...shorts.map((p) => p.minWords));
+    const minLong = Math.min(...longs.map((p) => p.minWords));
     assert.ok(
-      inLevel.some((p) => p.lengthKind === 'short'),
-      `Thiếu đề ngắn ở cấp ${level}`,
+      minShort > prevShortMin,
+      `minWords đề ngắn cấp ${level} (${minShort}) phải lớn hơn cấp trước (${prevShortMin})`,
     );
     assert.ok(
-      inLevel.some((p) => p.lengthKind === 'long'),
-      `Thiếu đề dài ở cấp ${level}`,
+      minLong > prevLongMin,
+      `minWords đề dài cấp ${level} (${minLong}) phải lớn hơn cấp trước (${prevLongMin})`,
     );
+    prevShortMin = minShort;
+    prevLongMin = minLong;
   }
-  const beginnerPrompts = WRITING_PROMPTS.filter((p) => p.level === 'Beginner');
-  assert.ok(
-    beginnerPrompts.every(
-      (p) => Array.isArray(p.starterSentences) && p.starterSentences.length >= 3,
-    ),
+
+  // 4) Mọi đề đều có yêu cầu tiếng Việt/Anh, chủ đề, từ gợi ý không rỗng, minWords < maxWords
+  for (const p of WRITING_PROMPTS) {
+    assert.ok(p.topic.trim().length > 0, `Thiếu chủ đề ở ${p.id}`);
+    assert.ok(p.instructionVi.trim().length > 0, `Thiếu yêu cầu Vi ở ${p.id}`);
+    assert.ok(p.instructionEn.trim().length > 0, `Thiếu yêu cầu En ở ${p.id}`);
+    assert.ok(p.suggestedKeywords.length > 0, `Thiếu từ gợi ý ở ${p.id}`);
+    assert.ok(p.minWords > 0 && p.minWords < p.maxWords, `Khung số từ sai ở ${p.id}`);
+    if (p.level === 'Beginner' || p.level === 'A2') {
+      assert.ok(
+        Array.isArray(p.starterSentences) && p.starterSentences.length >= 3,
+        `Đề cấp thấp ${p.id} phải có câu mẫu gợi ý`,
+      );
+    }
+  }
+});
+
+test('Ngưỡng câu quá dài của cấp C1 (36 từ) và khả năng đọc bản lưu cũ tại tutorcraft_writing_demo_v1', () => {
+  assert.equal(MAX_WORDS_PER_SENTENCE.C1, 36);
+  const c1Prompt = WRITING_PROMPTS.find((p) => p.level === 'C1');
+  assert.ok(c1Prompt);
+
+  // Câu 36 từ (đúng ngưỡng C1) -> KHÔNG bị cảnh báo long-sentences ở C1
+  const sentence36 = `${Array.from({ length: 36 }, (_, i) => (i === 0 ? 'Modern' : `word${i}`)).join(' ')}.`;
+  assert.equal(countWords(sentence36), 36);
+  const res36 = basicRuleBasedGrader.grade({
+    content: sentence36,
+    prompt: c1Prompt,
+    checkedItemIds: [],
+  });
+  assert.equal(
+    res36.suggestions.some((s) => s.id === 'long-sentences'),
+    false,
   );
+
+  // Câu 37 từ (vượt ngưỡng 36 từ của C1) -> BỊ cảnh báo long-sentences ở C1
+  const sentence37 = `${Array.from({ length: 37 }, (_, i) => (i === 0 ? 'Modern' : `word${i}`)).join(' ')}.`;
+  assert.equal(countWords(sentence37), 37);
+  const res37 = basicRuleBasedGrader.grade({
+    content: sentence37,
+    prompt: c1Prompt,
+    checkedItemIds: [],
+  });
+  assert.equal(
+    res37.suggestions.some((s) => s.id === 'long-sentences'),
+    true,
+  );
+
+  // Bản lưu cũ (từ 8 đề cũ) vẫn đọc được bình thường qua loadWritingStore
+  const legacyStoreMem = createMemoryStorage();
+  legacyStoreMem.setItem(
+    WRITING_STORAGE_KEY,
+    JSON.stringify({
+      submissions: [
+        {
+          id: 'ws-legacy',
+          promptId: 'beg-short-self-intro',
+          content: 'Hello, my name is An.',
+          checkedItemIds: ['task-1'],
+          tutorReview: { score: 8, maxScore: 10, comment: 'Tốt', tutorName: 'Cô Hoa', reviewedAt: null },
+          status: 'draft',
+          createdAt: '2026-12-09T00:00:00.000Z',
+          updatedAt: '2026-12-09T00:00:00.000Z',
+        },
+      ],
+    }),
+  );
+  const loaded = loadWritingStore(legacyStoreMem);
+  assert.equal(loaded.corrupted, false);
+  assert.equal(loaded.store.submissions.length, 1);
+  assert.equal(loaded.store.submissions[0].promptId, 'beg-short-self-intro');
+  assert.equal(loaded.store.submissions[0].tutorReview.score, 8);
 });
 
 test('countWords đếm từ chính xác với khoảng trắng thừa, xuống dòng, từ ghép và viết tắt', () => {

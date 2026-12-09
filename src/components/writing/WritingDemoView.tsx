@@ -14,6 +14,7 @@ import {
   PenLine,
   Plus,
   RotateCcw,
+  Shuffle,
   Upload,
   X,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ import {
   WRITING_LEVEL_LABELS_VI,
   WRITING_LEVELS,
   WRITING_PROMPTS,
+  WRITING_TOPICS,
 } from './prompts';
 import {
   createEmptyTutorReview,
@@ -45,6 +47,7 @@ import type {
   WritingLevel,
   WritingStoreSnapshot,
   WritingSubmission,
+  WritingTopic,
 } from './types';
 
 interface WritingDemoViewProps {
@@ -61,11 +64,14 @@ export default function WritingDemoView({
   );
   const [storageWarning, setStorageWarning] = useState<string | null>(null);
 
-  // Bộ lọc ngân hàng đề
-  const [selectedLevel, setSelectedLevel] = useState<WritingLevel>('Beginner');
+  // Bộ lọc ngân hàng đề (cấp độ, độ dài, chủ đề)
+  const [selectedLevel, setSelectedLevel] = useState<'all' | WritingLevel>(
+    'Beginner',
+  );
   const [lengthFilter, setLengthFilter] = useState<'all' | WritingLengthKind>(
     'all',
   );
+  const [topicFilter, setTopicFilter] = useState<'all' | WritingTopic>('all');
   const [selectedPromptId, setSelectedPromptId] = useState<string>(
     WRITING_PROMPTS[0].id,
   );
@@ -125,11 +131,12 @@ export default function WritingDemoView({
 
   const filteredPrompts = useMemo(() => {
     return WRITING_PROMPTS.filter((p) => {
-      if (p.level !== selectedLevel) return false;
+      if (selectedLevel !== 'all' && p.level !== selectedLevel) return false;
       if (lengthFilter !== 'all' && p.lengthKind !== lengthFilter) return false;
+      if (topicFilter !== 'all' && p.topic !== topicFilter) return false;
       return true;
     });
-  }, [selectedLevel, lengthFilter]);
+  }, [selectedLevel, lengthFilter, topicFilter]);
 
   const activePrompt = useMemo(() => {
     return getPromptById(selectedPromptId) ?? WRITING_PROMPTS[0];
@@ -194,16 +201,35 @@ export default function WritingDemoView({
     }
   };
 
-  const handleSelectLevel = (level: WritingLevel) => {
+  const handleSelectLevel = (level: 'all' | WritingLevel) => {
     setSelectedLevel(level);
-    const firstInLevel = WRITING_PROMPTS.find(
+    const firstMatch = WRITING_PROMPTS.find(
       (p) =>
-        p.level === level &&
-        (lengthFilter === 'all' || p.lengthKind === lengthFilter),
+        (level === 'all' || p.level === level) &&
+        (lengthFilter === 'all' || p.lengthKind === lengthFilter) &&
+        (topicFilter === 'all' || p.topic === topicFilter),
     );
-    if (firstInLevel) {
-      setSelectedPromptId(firstInLevel.id);
+    if (firstMatch) {
+      setSelectedPromptId(firstMatch.id);
     }
+  };
+
+  const handlePickRandomPrompt = () => {
+    if (filteredPrompts.length === 0) return;
+    const candidates =
+      filteredPrompts.length > 1
+        ? filteredPrompts.filter((p) => p.id !== activePrompt.id)
+        : filteredPrompts;
+    const picked = candidates[Math.floor(Math.random() * candidates.length)];
+    if (picked) {
+      setSelectedPromptId(picked.id);
+    }
+  };
+
+  const handleResetFilters = () => {
+    setSelectedLevel('all');
+    setLengthFilter('all');
+    setTopicFilter('all');
   };
 
   const handleInsertStarter = (sentence: string) => {
@@ -541,18 +567,30 @@ export default function WritingDemoView({
             Ngân hàng đề &amp; Góc viết bài
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-[#515154]">
-            Chọn đề theo cấp độ Beginner – B2, viết bài kèm đếm từ thời gian
-            thực, tự kiểm 4 tiêu chí, nhận gợi ý cơ bản trên máy và lưu nhận xét
-            của gia sư.
+            Chọn trong {WRITING_PROMPTS.length} đề viết theo cấp độ Beginner –
+            C1, viết bài kèm đếm từ thời gian thực, tự kiểm 4 tiêu chí, nhận gợi
+            ý cơ bản trên máy và lưu nhận xét của gia sư.
           </p>
 
-          {/* Chọn cấp độ & độ dài */}
-          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          {/* Bộ lọc theo cấp độ, loại (ngắn/dài), chủ đề và nút Đề ngẫu nhiên */}
+          <div className="mt-4 space-y-2.5">
             <div
               className="flex flex-wrap gap-1.5"
               role="group"
               aria-label="Chọn cấp độ đề viết"
             >
+              <button
+                type="button"
+                aria-pressed={selectedLevel === 'all'}
+                onClick={() => handleSelectLevel('all')}
+                className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                  selectedLevel === 'all'
+                    ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+                    : 'border-black/15 bg-white text-[#515154] hover:border-black/35 hover:text-[#1D1D1F]'
+                }`}
+              >
+                Tất cả cấp ({WRITING_PROMPTS.length})
+              </button>
               {WRITING_LEVELS.map((lv) => {
                 const active = selectedLevel === lv;
                 return (
@@ -561,7 +599,7 @@ export default function WritingDemoView({
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleSelectLevel(lv)}
-                    className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                       active
                         ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
                         : 'border-black/15 bg-white text-[#515154] hover:border-black/35 hover:text-[#1D1D1F]'
@@ -573,40 +611,85 @@ export default function WritingDemoView({
               })}
             </div>
 
-            <div
-              className="flex flex-wrap gap-1.5"
-              role="group"
-              aria-label="Lọc theo độ dài đề"
-            >
-              {(
-                [
-                  { id: 'all', label: 'Tất cả' },
-                  { id: 'short', label: 'Đề ngắn (1 đoạn)' },
-                  { id: 'long', label: 'Đề dài (bài đầy đủ)' },
-                ] as const
-              ).map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-pressed={lengthFilter === opt.id}
-                  onClick={() => {
-                    setLengthFilter(opt.id);
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="group"
+                aria-label="Lọc theo độ dài đề"
+              >
+                {(
+                  [
+                    { id: 'all', label: 'Tất cả' },
+                    { id: 'short', label: 'Đề ngắn (1 đoạn)' },
+                    { id: 'long', label: 'Đề dài (bài đầy đủ)' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={lengthFilter === opt.id}
+                    onClick={() => {
+                      setLengthFilter(opt.id);
+                      const first = WRITING_PROMPTS.find(
+                        (p) =>
+                          (selectedLevel === 'all' ||
+                            p.level === selectedLevel) &&
+                          (opt.id === 'all' || p.lengthKind === opt.id) &&
+                          (topicFilter === 'all' || p.topic === topicFilter),
+                      );
+                      if (first) setSelectedPromptId(first.id);
+                    }}
+                    className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                      lengthFilter === opt.id
+                        ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
+                        : 'border-black/15 bg-white text-[#515154]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-none">
+                <label htmlFor="writing-topic-filter" className="sr-only">
+                  Lọc theo chủ đề
+                </label>
+                <select
+                  id="writing-topic-filter"
+                  value={topicFilter}
+                  onChange={(e) => {
+                    const nextTopic = e.target.value as 'all' | WritingTopic;
+                    setTopicFilter(nextTopic);
                     const first = WRITING_PROMPTS.find(
                       (p) =>
-                        p.level === selectedLevel &&
-                        (opt.id === 'all' || p.lengthKind === opt.id),
+                        (selectedLevel === 'all' ||
+                          p.level === selectedLevel) &&
+                        (lengthFilter === 'all' ||
+                          p.lengthKind === lengthFilter) &&
+                        (nextTopic === 'all' || p.topic === nextTopic),
                     );
                     if (first) setSelectedPromptId(first.id);
                   }}
-                  className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-semibold transition-colors ${
-                    lengthFilter === opt.id
-                      ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
-                      : 'border-black/15 bg-white text-[#515154]'
-                  }`}
+                  className="min-h-[44px] max-w-full rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                 >
-                  {opt.label}
+                  <option value="all">Tất cả chủ đề</option>
+                  {WRITING_TOPICS.map((topic) => (
+                    <option key={topic} value={topic}>
+                      Chủ đề: {topic}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  onClick={handlePickRandomPrompt}
+                  disabled={filteredPrompts.length === 0}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#0071E3] bg-white px-3.5 text-xs font-semibold text-[#005BB5] transition-colors hover:bg-[#EDF5FF] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Đề ngẫu nhiên</span>
                 </button>
-              ))}
+              </div>
             </div>
           </div>
         </div>
@@ -674,67 +757,86 @@ export default function WritingDemoView({
           </div>
         )}
 
-        {/* Danh sách đề trong cấp đang chọn */}
+        {/* Danh sách đề trong bộ lọc đang chọn */}
         <section aria-label="Danh sách đề viết">
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#6E6E73]">
-              {WRITING_LEVEL_LABELS_VI[selectedLevel]} · {filteredPrompts.length}{' '}
-              đề
+              {selectedLevel === 'all'
+                ? 'Tất cả cấp độ'
+                : WRITING_LEVEL_LABELS_VI[selectedLevel]}{' '}
+              · {filteredPrompts.length} đề
+              {topicFilter !== 'all' ? ` · ${topicFilter}` : ''}
             </h2>
             <span className="text-xs text-[#6E6E73]">
               {loaded ? saveStatus : 'Đang đồng bộ...'}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {filteredPrompts.map((p) => {
-              const isSelected = p.id === activePrompt.id;
-              const sub = submissionsByPromptId.get(p.id);
-              const draftWords = sub ? countWords(sub.content) : 0;
-              const score = sub?.tutorReview.score ?? null;
+          {filteredPrompts.length === 0 ? (
+            <div className="border border-dashed border-black/20 bg-[#FBFBFD] p-5 text-center text-sm text-[#515154]">
+              <p>Không có đề nào khớp với bộ lọc hiện tại.</p>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-black"
+              >
+                Xem tất cả đề
+              </button>
+            </div>
+          ) : (
+            <div className="grid max-h-[340px] grid-cols-1 gap-2.5 overflow-y-auto pr-0.5 md:max-h-none md:grid-cols-2 lg:grid-cols-3">
+              {filteredPrompts.map((p) => {
+                const isSelected = p.id === activePrompt.id;
+                const sub = submissionsByPromptId.get(p.id);
+                const draftWords = sub ? countWords(sub.content) : 0;
+                const score = sub?.tutorReview.score ?? null;
 
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setSelectedPromptId(p.id)}
-                  aria-pressed={isSelected}
-                  className={`flex min-h-[84px] w-full flex-col items-start justify-between border p-4 text-left transition-colors ${
-                    isSelected
-                      ? 'border-[#0071E3] bg-[#EDF5FF]/60'
-                      : 'border-black/15 bg-white hover:border-black/35'
-                  }`}
-                >
-                  <div className="flex w-full flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-[#0071E3]">
-                      {p.level} ·{' '}
-                      {p.lengthKind === 'short' ? 'Đề ngắn (1 đoạn)' : 'Đề dài'}
-                    </span>
-                    <span className="text-[#6E6E73]">
-                      Mục tiêu {p.minWords}–{p.maxWords} từ
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-sm font-bold text-[#1D1D1F] sm:text-base">
-                    {p.titleVi}
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-                    {draftWords > 0 ? (
-                      <span className="rounded-full bg-[#EAF6EE] px-2.5 py-0.5 font-semibold text-[#1B7A43]">
-                        Đã viết {draftWords} từ
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setSelectedPromptId(p.id)}
+                    aria-pressed={isSelected}
+                    className={`flex min-h-[84px] w-full flex-col items-start justify-between border p-3.5 text-left transition-colors ${
+                      isSelected
+                        ? 'border-[#0071E3] bg-[#EDF5FF]/60'
+                        : 'border-black/15 bg-white hover:border-black/35'
+                    }`}
+                  >
+                    <div className="flex w-full flex-wrap items-center justify-between gap-1.5 text-[11px]">
+                      <span className="font-bold text-[#0071E3]">
+                        {p.level} ·{' '}
+                        {p.lengthKind === 'short' ? 'Đề ngắn' : 'Đề dài'}
                       </span>
-                    ) : (
-                      <span className="text-[#6E6E73]">Chưa viết</span>
-                    )}
-                    {score !== null && (
-                      <span className="rounded-full bg-[#1D1D1F] px-2.5 py-0.5 font-semibold text-white">
-                        Điểm gia sư: {score}/{sub?.tutorReview.maxScore ?? 10}
+                      <span className="rounded-full border border-black/10 bg-[#F5F5F7] px-2 py-0.5 font-medium text-[#515154]">
+                        {p.topic}
                       </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                    </div>
+                    <p className="mt-1.5 text-sm font-bold leading-snug text-[#1D1D1F]">
+                      {p.titleVi}
+                    </p>
+                    <div className="mt-2 flex w-full flex-wrap items-center justify-between gap-1.5 text-xs">
+                      <span className="text-[#6E6E73]">
+                        {p.minWords}–{p.maxWords} từ
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {draftWords > 0 && (
+                          <span className="rounded-full bg-[#EAF6EE] px-2 py-0.5 text-[11px] font-semibold text-[#1B7A43]">
+                            {draftWords} từ
+                          </span>
+                        )}
+                        {score !== null && (
+                          <span className="rounded-full bg-[#1D1D1F] px-2 py-0.5 text-[11px] font-semibold text-white">
+                            {score}/{sub?.tutorReview.maxScore ?? 10}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         {/* Không gian viết bài + Tự kiểm + Kiểm tra cơ bản + Gia sư chấm */}
@@ -744,15 +846,20 @@ export default function WritingDemoView({
             {/* Thẻ mô tả đề bài */}
             <div className="border border-black/12 bg-[#F5F5F7] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#0071E3]">
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {activePrompt.level} ·{' '}
-                    {activePrompt.lengthKind === 'short'
-                      ? '1 đoạn ngắn'
-                      : 'Bài đầy đủ'}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#0071E3]">
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {activePrompt.level} ·{' '}
+                      {activePrompt.lengthKind === 'short'
+                        ? '1 đoạn ngắn'
+                        : 'Bài đầy đủ'}
+                    </span>
                   </span>
-                </span>
+                  <span className="rounded-full border border-black/15 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#515154]">
+                    {activePrompt.topic}
+                  </span>
+                </div>
                 <span className="text-xs font-semibold text-[#1D1D1F]">
                   Mục tiêu: {activePrompt.minWords}–{activePrompt.maxWords} từ
                 </span>
@@ -766,6 +873,9 @@ export default function WritingDemoView({
               </p>
               <p className="mt-2 text-sm leading-relaxed text-[#1D1D1F]">
                 {activePrompt.instructionVi}
+              </p>
+              <p className="mt-1 text-xs italic leading-relaxed text-[#515154]">
+                {activePrompt.instructionEn}
               </p>
 
               {/* Dàn ý gợi ý */}
