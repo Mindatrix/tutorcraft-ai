@@ -51,5 +51,11 @@ export const DICTIONARY_CREDIT_SOURCES: readonly DictionaryCreditSource[] = [
   },
 ] as const;
 
+export const DERIVATIVE_LICENSE_URL =
+  'https://creativecommons.org/licenses/by-sa/4.0/deed.vi';
+
+export const DERIVATIVE_LICENSE_STATEMENT =
+  'Dữ liệu từ điển của TutorCraft (phái sinh từ Wiktionary) được phát hành theo giấy phép CC BY-SA 4.0; phần mã nguồn ứng dụng không thuộc phạm vi giấy phép này.';
+
 export const REPORT_CONTENT_ERROR_NOTE =
   'Nếu bạn phát hiện mục từ sai nghĩa, thiếu phiên âm hoặc chưa phù hợp với học sinh, vui lòng ghi lại từ cần sửa và gửi cho giáo viên hoặc đội ngũ TutorCraft để rà soát và cập nhật trong bản biên tập tiếp theo.';

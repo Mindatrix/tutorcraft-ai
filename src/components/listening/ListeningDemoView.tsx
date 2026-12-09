@@ -7,18 +7,38 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Download,
   Eye,
   EyeOff,
   Headphones,
   Keyboard,
   ListChecks,
+  Mic,
+  Pencil,
   Play,
+  Plus,
   RefreshCw,
   RotateCcw,
   Square,
+  Trash2,
   Volume2,
   XCircle,
 } from 'lucide-react';
+import {
+  deleteTutorAudio,
+  estimateTutorStorageUsage,
+  getTutorAudio,
+  listTutorAudioMeta,
+  putTutorAudio,
+  type StorageEstimateSummary,
+} from './audio-db';
+import {
+  loadCustomLessons,
+  removeCustomLesson,
+  saveCustomLessons,
+  upsertCustomLesson,
+} from './custom-lessons';
+import CustomLessonEditor from './CustomLessonEditor';
 import { gradeDictationLesson } from './dictation';
 import { gradeListeningAttempt, validateListeningDataset } from './grading';
 import {
@@ -35,6 +55,8 @@ import {
   recordLessonAttempt,
   saveListeningProgress,
 } from './storage';
+import TutorAudioPanel from './TutorAudioPanel';
+import TutorBackupPanel from './TutorBackupPanel';
 import {
   LISTENING_LEVELS,
   LISTENING_RATES,
@@ -45,6 +67,8 @@ import {
   type ListeningMode,
   type ListeningProgressStore,
   type ListeningRate,
+  type TutorAudioMeta,
+  type TutorAudioRecord,
 } from './types';
 import {
   lookupWordFromStaticDictionary,
@@ -134,11 +158,51 @@ export default function ListeningDemoView() {
   const [playingSingleLine, setPlayingSingleLine] = useState(false);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
 
+  // Bài nghe do gia sư tự soạn + âm thanh gia sư (IndexedDB) + sao lưu
+  const [customLessons, setCustomLessons] = useState<ListeningLesson[]>([]);
+  const [tutorAudioMap, setTutorAudioMap] = useState<Record<string, TutorAudioMeta>>(
+    {},
+  );
+  const [storageSummary, setStorageSummary] = useState<StorageEstimateSummary | null>(
+    null,
+  );
+  const [activeAudioUrl, setActiveAudioUrl] = useState<string | null>(null);
+  const [showTutorAudioPanel, setShowTutorAudioPanel] = useState(false);
+  const [showBackupPanel, setShowBackupPanel] = useState(false);
+  const [editingLesson, setEditingLesson] = useState<
+    { mode: 'create' } | { mode: 'edit'; lesson: ListeningLesson } | null
+  >(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [undoDeleted, setUndoDeleted] = useState<{
+    lesson: ListeningLesson;
+    audioRecord: TutorAudioRecord | null;
+  } | null>(null);
+
   const cancelPlaybackRef = useRef<(() => void) | null>(null);
+  const htmlAudioRef = useRef<HTMLAudioElement | null>(null);
+  const objectUrlRef = useRef<string | null>(null);
+
+  const refreshTutorStorageState = useCallback(async () => {
+    const loadedCustom = loadCustomLessons();
+    setCustomLessons(loadedCustom);
+    const metaMap = await listTutorAudioMeta();
+    setTutorAudioMap(metaMap);
+    const est = await estimateTutorStorageUsage(metaMap);
+    setStorageSummary(est);
+  }, []);
 
   const stopPlayback = useCallback(() => {
     cancelPlaybackRef.current?.();
     cancelPlaybackRef.current = null;
+    if (htmlAudioRef.current) {
+      try {
+        htmlAudioRef.current.pause();
+        htmlAudioRef.current.currentTime = 0;
+      } catch {
+        // Bỏ qua lỗi dừng HTMLAudioElement
+      }
+      htmlAudioRef.current = null;
+    }
     stopListeningSpeech();
     setIsPlaying(false);
     setPlayingSingleLine(false);
@@ -194,6 +258,7 @@ export default function ListeningDemoView() {
       if (!supported) {
         setVoicesLoaded(true);
       }
+      void refreshTutorStorageState();
     });
 
     if (!supported) {
@@ -220,16 +285,24 @@ export default function ListeningDemoView() {
       window.clearTimeout(fallbackTimer);
       unsubscribe();
       cancelPlaybackRef.current?.();
+      if (htmlAudioRef.current) {
+        htmlAudioRef.current.pause();
+        htmlAudioRef.current = null;
+      }
+      if (objectUrlRef.current) {
+        URL.revokeObjectURL(objectUrlRef.current);
+        objectUrlRef.current = null;
+      }
       stopListeningSpeech();
     };
-  }, []);
+  }, [refreshTutorStorageState]);
 
   const missingEnglishVoice = !speechSupported || (voicesLoaded && !selectedVoice);
 
-  const allLessons = useMemo(
-    () => (fetchState.status === 'ready' ? fetchState.lessons : []),
-    [fetchState],
-  );
+  const allLessons = useMemo(() => {
+    const builtin = fetchState.status === 'ready' ? fetchState.lessons : [];
+    return [...builtin, ...customLessons];
+  }, [fetchState, customLessons]);
 
   const levelLessons = useMemo(
     () =>
@@ -258,6 +331,45 @@ export default function ListeningDemoView() {
     [allLessons, activeLessonId],
   );
 
+  // Nạp âm thanh gia sư từ IndexedDB cho bài đang mở (rơi về null nếu IndexedDB lỗi)
+  useEffect(() => {
+    let cancelled = false;
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+
+    if (!activeLesson) {
+      queueMicrotask(() => {
+        if (!cancelled) setActiveAudioUrl(null);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    void getTutorAudio(activeLesson.id).then((rec) => {
+      if (cancelled) return;
+      if (rec && rec.blob) {
+        const url = URL.createObjectURL(rec.blob);
+        objectUrlRef.current = url;
+        setActiveAudioUrl(url);
+      } else if (activeLesson.audioUrl) {
+        setActiveAudioUrl(activeLesson.audioUrl);
+      } else {
+        setActiveAudioUrl(null);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeLesson]);
+
+  const effectiveAudioUrl = activeAudioUrl || activeLesson?.audioUrl || null;
+  const hasTutorAudioForActive = Boolean(effectiveAudioUrl);
+  const canPlayActiveLesson = hasTutorAudioForActive || !missingEnglishVoice;
+
   const completedCountInLevel = useMemo(
     () => levelLessons.filter((l) => isLessonCompleted(l.id)).length,
     [levelLessons, isLessonCompleted],
@@ -266,6 +378,9 @@ export default function ListeningDemoView() {
   const openLesson = useCallback(
     (lesson: ListeningLesson, initialMode: ListeningMode = 'quiz') => {
       stopPlayback();
+      setEditingLesson(null);
+      setShowBackupPanel(false);
+      setConfirmDeleteId(null);
       setActiveLessonId(lesson.id);
       setMode(initialMode);
       setAnswers({});
@@ -276,18 +391,89 @@ export default function ListeningDemoView() {
       setSubmitWarning(null);
       setPlaybackError(null);
       setLookupState(null);
-      setShowTranscript(missingEnglishVoice);
+      setShowTutorAudioPanel(false);
+      setShowTranscript(
+        missingEnglishVoice && !tutorAudioMap[lesson.id] && !lesson.audioUrl,
+      );
     },
-    [stopPlayback, missingEnglishVoice],
+    [stopPlayback, missingEnglishVoice, tutorAudioMap],
   );
 
   const backToList = useCallback(() => {
     stopPlayback();
     setActiveLessonId(null);
+    setShowTutorAudioPanel(false);
     setSubmitWarning(null);
     setPlaybackError(null);
     setLookupState(null);
   }, [stopPlayback]);
+
+  const handleSaveCustomLesson = async (
+    lesson: ListeningLesson,
+    attachedFile: File | null,
+  ) => {
+    const nextList = upsertCustomLesson(customLessons, lesson);
+    setCustomLessons(nextList);
+    saveCustomLessons(nextList);
+    setSelectedLevel(lesson.level);
+
+    if (attachedFile) {
+      await putTutorAudio({
+        lessonId: lesson.id,
+        blob: attachedFile,
+        mimeType: attachedFile.type || 'audio/mpeg',
+        fileName: attachedFile.name,
+        sizeBytes: attachedFile.size,
+        source: 'upload',
+        updatedAt: new Date().toISOString(),
+      });
+    }
+
+    await refreshTutorStorageState();
+    setEditingLesson(null);
+    setUndoDeleted(null);
+  };
+
+  const handleConfirmDeleteCustomLesson = async (lesson: ListeningLesson) => {
+    const existingAudio = await getTutorAudio(lesson.id);
+    const nextList = removeCustomLesson(customLessons, lesson.id);
+    setCustomLessons(nextList);
+    saveCustomLessons(nextList);
+    if (existingAudio) {
+      await deleteTutorAudio(lesson.id);
+    }
+    setConfirmDeleteId(null);
+    setUndoDeleted({ lesson, audioRecord: existingAudio });
+    await refreshTutorStorageState();
+  };
+
+  const handleUndoDelete = async () => {
+    if (!undoDeleted) return;
+    const restored = upsertCustomLesson(customLessons, undoDeleted.lesson);
+    setCustomLessons(restored);
+    saveCustomLessons(restored);
+    if (undoDeleted.audioRecord) {
+      await putTutorAudio(undoDeleted.audioRecord);
+    }
+    setUndoDeleted(null);
+    await refreshTutorStorageState();
+  };
+
+  const handleTutorAudioChanged = async (record: TutorAudioRecord | null) => {
+    stopPlayback();
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+    if (record && record.blob) {
+      const url = URL.createObjectURL(record.blob);
+      objectUrlRef.current = url;
+      setActiveAudioUrl(url);
+    } else {
+      setActiveAudioUrl(activeLesson?.audioUrl ?? null);
+    }
+    await refreshTutorStorageState();
+  };
 
   const handleSwitchMode = (nextMode: ListeningMode) => {
     if (nextMode === mode) return;
@@ -299,6 +485,61 @@ export default function ListeningDemoView() {
 
   const startPlaybackFrom = useCallback(
     (lesson: ListeningLesson, startIndex: number, targetRate: ListeningRate) => {
+      // Ưu tiên phát âm thanh gia sư (từ IndexedDB hoặc audioUrl) nếu có
+      const audioSrc =
+        activeLessonId === lesson.id ? effectiveAudioUrl : lesson.audioUrl ?? null;
+
+      if (audioSrc && startIndex === 0) {
+        cancelPlaybackRef.current?.();
+        stopListeningSpeech();
+        if (htmlAudioRef.current) {
+          htmlAudioRef.current.pause();
+          htmlAudioRef.current = null;
+        }
+        setPlaybackError(null);
+        setIsPlaying(true);
+        setPlayingSingleLine(false);
+        setCurrentLineIndex(-1);
+
+        try {
+          const audio = new Audio(audioSrc);
+          audio.playbackRate = targetRate;
+          htmlAudioRef.current = audio;
+
+          audio.onended = () => {
+            if (htmlAudioRef.current === audio) {
+              htmlAudioRef.current = null;
+              setIsPlaying(false);
+            }
+          };
+
+          audio.onerror = () => {
+            if (htmlAudioRef.current === audio) {
+              htmlAudioRef.current = null;
+              setIsPlaying(false);
+              setPlaybackError(
+                'Không phát được file âm thanh gia sư. Hệ thống chuyển sang giọng máy hoặc bạn có thể xem lời thoại.',
+              );
+              setShowTranscript(true);
+            }
+          };
+
+          void audio.play().catch(() => {
+            if (htmlAudioRef.current === audio) {
+              htmlAudioRef.current = null;
+              setIsPlaying(false);
+              setPlaybackError(
+                'Trình duyệt chưa phát được file âm thanh này. Hãy thử bấm Nghe lại hoặc xem lời thoại.',
+              );
+              setShowTranscript(true);
+            }
+          });
+          return;
+        } catch {
+          // Rơi về speechSynthesis nếu khởi tạo Audio lỗi
+        }
+      }
+
       if (missingEnglishVoice) {
         setShowTranscript(true);
         return;
@@ -332,7 +573,7 @@ export default function ListeningDemoView() {
         },
       });
     },
-    [missingEnglishVoice, selectedVoice],
+    [activeLessonId, effectiveAudioUrl, missingEnglishVoice, selectedVoice],
   );
 
   const playSingleLineAtRate = useCallback(
@@ -397,7 +638,7 @@ export default function ListeningDemoView() {
     playSingleLineAtRate(activeLesson, lineIndex, rate);
   };
 
-  /** Đổi tốc độ 0.7 / 0.85 / 1.0 ngay giữa bài mà không mất vị trí câu đang nghe. */
+  /** Đổi tốc độ 0.7 / 0.85 / 1.0 ngay giữa bài mà không mất vị trí đang nghe. */
   const handleRateChange = (nextRate: ListeningRate) => {
     setRate(nextRate);
     const updatedStore: ListeningProgressStore = {
@@ -406,6 +647,11 @@ export default function ListeningDemoView() {
     };
     setProgress(updatedStore);
     saveListeningProgress(updatedStore);
+
+    if (isPlaying && htmlAudioRef.current) {
+      htmlAudioRef.current.playbackRate = nextRate;
+      return;
+    }
 
     if (isPlaying && activeLesson) {
       const resumeIndex = currentLineIndex >= 0 ? currentLineIndex : 0;
@@ -629,19 +875,58 @@ export default function ListeningDemoView() {
           </section>
         )}
 
+        {/* MÀN HÌNH TẠO / SỬA BÀI NGHE GIA SƯ */}
+        {fetchState.status === 'ready' && !activeLesson && editingLesson && (
+          <CustomLessonEditor
+            initialLesson={
+              editingLesson.mode === 'edit' ? editingLesson.lesson : null
+            }
+            defaultLevel={selectedLevel}
+            onSave={(lesson, file) => void handleSaveCustomLesson(lesson, file)}
+            onCancel={() => setEditingLesson(null)}
+          />
+        )}
+
         {/* MÀN HÌNH DANH SÁCH BÀI NGHE */}
-        {fetchState.status === 'ready' && !activeLesson && (
+        {fetchState.status === 'ready' && !activeLesson && !editingLesson && (
           <div>
             <section className="rounded-2xl border border-black/10 bg-[#F5F5F7] p-5 sm:p-6">
-              <h1 className="text-[24px] font-bold leading-tight tracking-tight text-[#1D1D1F] sm:text-[30px]">
-                Luyện nghe theo cấp độ
-              </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#515154] sm:text-[15px]">
-                Chọn cấp độ Beginner, A1 hoặc A2. Mỗi bài hỗ trợ cả{' '}
-                <strong className="text-[#1D1D1F]">Trắc nghiệm</strong> và{' '}
-                <strong className="text-[#1D1D1F]">Nghe chép</strong> từng câu,
-                đổi tốc độ ngay khi đang nghe và bấm từ tra nghĩa sau khi chấm.
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h1 className="text-[24px] font-bold leading-tight tracking-tight text-[#1D1D1F] sm:text-[30px]">
+                    Luyện nghe theo cấp độ
+                  </h1>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#515154] sm:text-[15px]">
+                    Chọn cấp độ Beginner, A1 hoặc A2. Mỗi bài hỗ trợ cả{' '}
+                    <strong className="text-[#1D1D1F]">Trắc nghiệm</strong> và{' '}
+                    <strong className="text-[#1D1D1F]">Nghe chép</strong> từng câu,
+                    đổi tốc độ ngay khi đang nghe và bấm từ tra nghĩa sau khi chấm.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowBackupPanel(false);
+                      setEditingLesson({ mode: 'create' });
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>Tạo bài nghe mới</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowBackupPanel((prev) => !prev)}
+                    aria-expanded={showBackupPanel}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    <span>Sao lưu / Khôi phục</span>
+                  </button>
+                </div>
+              </div>
 
               {/* Chọn cấp Beginner / A1 / A2 */}
               <div
@@ -685,6 +970,48 @@ export default function ListeningDemoView() {
                 })}
               </div>
             </section>
+
+            {/* Khung Sao lưu / Khôi phục dữ liệu gia sư */}
+            {showBackupPanel && (
+              <div className="mt-4">
+                <TutorBackupPanel
+                  customLessonCount={customLessons.length}
+                  storageSummary={storageSummary}
+                  onImportCompleted={() => void refreshTutorStorageState()}
+                  onClose={() => setShowBackupPanel(false)}
+                />
+              </div>
+            )}
+
+            {/* Banner Hoàn tác sau khi xoá bài tự soạn */}
+            {undoDeleted && (
+              <div
+                role="status"
+                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#168052]/30 bg-[#EBF7F1] px-4 py-3 text-xs text-[#116440]"
+              >
+                <span>
+                  Đã xoá bài tự soạn{' '}
+                  <strong>“{undoDeleted.lesson.titleVi}”</strong>.
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleUndoDelete()}
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-[#168052] px-4 text-xs font-semibold text-white hover:bg-[#116440]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Hoàn tác</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUndoDeleted(null)}
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-black/15 bg-white px-3 text-xs font-medium text-[#1D1D1F]"
+                  >
+                    Đóng
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Thanh lọc trạng thái + thống kê nhanh */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
@@ -756,11 +1083,21 @@ export default function ListeningDemoView() {
                       <div className="flex h-full flex-col justify-between rounded-2xl border border-black/10 bg-white p-4 transition-colors hover:border-[#0071E3]/60">
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span
-                              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${LEVEL_META[lesson.level].badgeClass}`}
-                            >
-                              {lesson.level} · Bài {lesson.order}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${LEVEL_META[lesson.level].badgeClass}`}
+                              >
+                                {lesson.isCustom
+                                  ? `${lesson.level} · Bài gia sư`
+                                  : `${lesson.level} · Bài ${lesson.order}`}
+                              </span>
+                              {(tutorAudioMap[lesson.id] || lesson.audioUrl) && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-[#168052]/30 bg-[#EBF7F1] px-2 py-0.5 text-[11px] font-semibold text-[#116440]">
+                                  <Mic className="h-3 w-3" aria-hidden="true" />
+                                  Âm thanh gia sư
+                                </span>
+                              )}
+                            </div>
                             <div className="flex flex-wrap items-center gap-2 text-xs">
                               {savedQuiz && (
                                 <span className="inline-flex items-center gap-1 font-semibold text-[#116440]">
@@ -792,23 +1129,80 @@ export default function ListeningDemoView() {
                           </p>
                         </div>
 
-                        <div className="mt-3 flex flex-wrap gap-2 border-t border-black/5 pt-3">
-                          <button
-                            type="button"
-                            onClick={() => openLesson(lesson, 'quiz')}
-                            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
-                          >
-                            <ListChecks className="h-4 w-4" aria-hidden="true" />
-                            <span>Trắc nghiệm</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openLesson(lesson, 'dictation')}
-                            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
-                          >
-                            <Keyboard className="h-4 w-4" aria-hidden="true" />
-                            <span>Nghe chép</span>
-                          </button>
+                        <div className="mt-3 space-y-2 border-t border-black/5 pt-3">
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openLesson(lesson, 'quiz')}
+                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                            >
+                              <ListChecks className="h-4 w-4" aria-hidden="true" />
+                              <span>Trắc nghiệm</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => openLesson(lesson, 'dictation')}
+                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                            >
+                              <Keyboard className="h-4 w-4" aria-hidden="true" />
+                              <span>Nghe chép</span>
+                            </button>
+                          </div>
+
+                          {lesson.isCustom && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setEditingLesson({ mode: 'edit', lesson })
+                                }
+                                aria-label={`Sửa bài ${lesson.titleVi}`}
+                                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border border-black/15 bg-[#FAFAFC] px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                              >
+                                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Sửa</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(lesson.id)}
+                                aria-label={`Xoá bài ${lesson.titleVi}`}
+                                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border border-[#D9531E]/35 bg-[#FFF5F0] px-3 text-xs font-semibold text-[#9A3412] hover:bg-[#FFE8DC]"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Xoá</span>
+                              </button>
+                            </div>
+                          )}
+
+                          {lesson.isCustom && confirmDeleteId === lesson.id && (
+                            <div
+                              role="alertdialog"
+                              aria-label={`Xác nhận xoá bài ${lesson.titleVi}`}
+                              className="rounded-xl border border-[#D9531E]/35 bg-[#FFF5F0] p-3 text-xs text-[#9A3412]"
+                            >
+                              <p className="font-semibold">
+                                Xác nhận xoá bài “{lesson.titleVi}”?
+                              </p>
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    void handleConfirmDeleteCustomLesson(lesson)
+                                  }
+                                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#D9531E] px-4 text-xs font-semibold text-white"
+                                >
+                                  Xoá bài
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="inline-flex min-h-[44px] items-center rounded-full border border-black/15 bg-white px-4 text-xs font-semibold text-[#1D1D1F]"
+                                >
+                                  Huỷ
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </li>
@@ -887,9 +1281,9 @@ export default function ListeningDemoView() {
                 <button
                   type="button"
                   onClick={handleTogglePlay}
-                  disabled={missingEnglishVoice}
+                  disabled={!canPlayActiveLesson}
                   className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
-                    missingEnglishVoice
+                    !canPlayActiveLesson
                       ? 'cursor-not-allowed bg-black/10 text-[#6E6E73]'
                       : isPlaying
                         ? 'bg-[#1D1D1F] text-white hover:bg-black/85'
@@ -904,7 +1298,11 @@ export default function ListeningDemoView() {
                   ) : (
                     <>
                       <Play className="h-4 w-4" aria-hidden="true" />
-                      <span>Nghe cả bài</span>
+                      <span>
+                        {hasTutorAudioForActive
+                          ? 'Nghe âm thanh gia sư'
+                          : 'Nghe cả bài'}
+                      </span>
                     </>
                   )}
                 </button>
@@ -912,9 +1310,9 @@ export default function ListeningDemoView() {
                 <button
                   type="button"
                   onClick={handleReplay}
-                  disabled={missingEnglishVoice}
+                  disabled={!canPlayActiveLesson}
                   className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
-                    missingEnglishVoice
+                    !canPlayActiveLesson
                       ? 'cursor-not-allowed border-black/10 bg-white/60 text-[#6E6E73]'
                       : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
                   }`}
@@ -940,6 +1338,20 @@ export default function ListeningDemoView() {
                       <span>Xem lời thoại</span>
                     </>
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowTutorAudioPanel((prev) => !prev)}
+                  aria-expanded={showTutorAudioPanel}
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                    hasTutorAudioForActive
+                      ? 'border-[#168052]/40 bg-[#EBF7F1] text-[#116440]'
+                      : 'border-black/15 bg-white text-[#1D1D1F] hover:bg-black/5'
+                  }`}
+                >
+                  <Mic className="h-4 w-4" aria-hidden="true" />
+                  <span>Âm thanh gia sư</span>
                 </button>
               </div>
 
@@ -973,9 +1385,11 @@ export default function ListeningDemoView() {
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#515154]">
                 <span aria-live="polite">
-                  {isPlaying && currentLineIndex >= 0
-                    ? `Đang đọc câu ${currentLineIndex + 1}/${activeLesson.lines.length} ở tốc độ ${rate}x...`
-                    : 'Nghe lại thoải mái — không trừ điểm khi nghe nhiều lần.'}
+                  {isPlaying && currentLineIndex === -1 && hasTutorAudioForActive
+                    ? `Đang phát âm thanh gia sư ở tốc độ ${rate}x...`
+                    : isPlaying && currentLineIndex >= 0
+                      ? `Đang đọc câu ${currentLineIndex + 1}/${activeLesson.lines.length} ở tốc độ ${rate}x...`
+                      : 'Nghe lại thoải mái — không trừ điểm khi nghe nhiều lần.'}
                 </span>
                 {replayCount > 0 && (
                   <span className="font-medium text-[#1D1D1F]">
@@ -983,6 +1397,16 @@ export default function ListeningDemoView() {
                   </span>
                 )}
               </div>
+
+              {showTutorAudioPanel && (
+                <TutorAudioPanel
+                  lessonId={activeLesson.id}
+                  currentAudio={tutorAudioMap[activeLesson.id] ?? null}
+                  previewObjectUrl={activeAudioUrl}
+                  storageSummary={storageSummary}
+                  onAudioChanged={(rec) => void handleTutorAudioChanged(rec)}
+                />
+              )}
 
               {playbackError && (
                 <p
