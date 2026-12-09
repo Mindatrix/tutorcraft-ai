@@ -17,7 +17,9 @@ function getBrowserStorage(): StorageLike | null {
 }
 
 function isValidLevel(v: unknown): v is ListeningLevel {
-  return v === 'Beginner' || v === 'A1' || v === 'A2';
+  return (
+    v === 'Beginner' || v === 'A1' || v === 'A2' || v === 'B1' || v === 'B2'
+  );
 }
 
 export function sanitizeCustomLesson(raw: unknown): ListeningLesson | null {

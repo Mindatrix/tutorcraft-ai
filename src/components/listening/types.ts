@@ -1,4 +1,4 @@
-export type ListeningLevel = 'Beginner' | 'A1' | 'A2';
+export type ListeningLevel = 'Beginner' | 'A1' | 'A2' | 'B1' | 'B2';
 
 export type ListeningMode = 'quiz' | 'dictation';
 
@@ -10,6 +10,8 @@ export const LISTENING_LEVELS: readonly ListeningLevel[] = [
   'Beginner',
   'A1',
   'A2',
+  'B1',
+  'B2',
 ];
 
 export interface ListeningLine {
