@@ -72,19 +72,20 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
       'a clear turquoise mountain river; students fish from a small aluminium boat. The "boss" is a legendary giant fish (e.g. "Old King Salmon") that only bites for anglers who answer well. Calm, nature-loving, fish are released unharmed',
     preview: null,
   },
-  // Leo núi (owner, 07/12/2026): solo first, against the student's own best on this device. A
-  // wrong answer never ends the climb (no defeat at 0 HP, battleState). "Trên lớp" comes later.
+  // Leo núi (owner, 07/12/2026): alone, against the student's own best on this device; in class
+  // (09/12/2026) the whole class climbs one mountain in rope teams (classClimb.ts). A wrong answer
+  // never ends the climb (no defeat at 0 HP, battleState).
   [GameMode.MOUNTAIN_CLIMB]: {
     id: GameMode.MOUNTAIN_CLIMB,
     key: 'MOUNTAIN_CLIMB',
     name: 'Mountain Climb',
     nameVi: 'Leo núi',
-    genre: 'Leo núi một mình',
+    genre: 'Leo núi một mình & cả lớp',
     blurb: 'Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai thì đứng yên nghỉ, không bị rơi.',
     icon: '⛰️',
     status: 'replaced',
     replaces: 'none',
-    scenarios: ['homework'],
+    scenarios: BOSS_SCENARIOS,
     camera: 'side_2_5d',
     fallbackMap: 'sky_arena',
     hud: { boss: 'Đỉnh núi', hero: 'Sức leo' },

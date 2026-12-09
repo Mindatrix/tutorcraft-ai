@@ -7,6 +7,7 @@ import {
   computeScaling,
   raceOutcome,
   climbOutcome,
+  mountainHeight,
   isClimbGame,
   type ClimbOutcome,
   raceSeed,
@@ -186,14 +187,19 @@ export type AnswerPrefetch = (a: { battleId: string; sessionId: string; studentK
  * and class rescue, this answer's server timing, the right streak and the server times of the
  * trailing wrong answers (newest last, at most 3). Both null for a skill cast.
  */
-function scoredFor(afterAnswer: BattleState | null, served: BattleCtx, entry: SessionLogEntry, ctx: BattleCtx, at: number, log: SessionLogEntry[]) {
-  let scored: { correct: boolean; stars: number } | null = null;
+function scoredFor(afterAnswer: BattleState | null, served: BattleCtx, entry: SessionLogEntry, ctx: BattleCtx, at: number, log: SessionLogEntry[], climbHeight: number | null = null) {
+  let scored: { correct: boolean; stars: number; top?: boolean } | null = null;
   let streak: { qid: number; timeMs: number; rightInRow: number; wrongAt: number[] } | null = null;
   const last = afterAnswer?.answers[afterAnswer.answers.length - 1];
   const lastQ = last ? served.questions.find((x) => x.id === last.questionId) : undefined;
   if (last && lastQ && entry.t !== 'cast' && afterAnswer) {
     const correct = isAnswerCorrect(lastQ, last);
     scored = { correct, stars: answerStars({ correct, score: last.score, timeMs: last.timeMs, limitMs: questionTimeLimit(lastQ, ctx.config.level) * 1000 }) };
+    // Leo núi cả lớp (classClimb.ts): the room counts steps, not stars: the steps this answer climbed
+    // (0, 1 or 2, from the server's own log), and whether the climber is now at the top.
+    if (climbHeight !== null && afterAnswer.climb) {
+      scored = { correct, stars: afterAnswer.climb.lastGain, ...(climbHeight > 0 && afterAnswer.climb.steps >= climbHeight ? { top: true } : {}) };
+    }
     const answeredAt = (qid: number) => [...log].reverse().find((x) => (x.t === 'answer' || x.t === 'pair') && x.qid === qid)?.at ?? at;
     const wrongAt: number[] = [];
     for (const a of [...afterAnswer.answers].reverse()) {
@@ -204,6 +210,11 @@ function scoredFor(afterAnswer: BattleState | null, served: BattleCtx, entry: Se
     streak = { qid: lastQ.id, timeMs: last.timeMs, rightInRow: correct ? afterAnswer.combo : 0, wrongAt };
   }
   return { scored, streak };
+}
+
+/** Leo núi in a class match: the class's mountain (the schedule's question total), else null. */
+function classClimbHeight(ctx: BattleCtx, sched: ClassSchedule): number | null {
+  return isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? mountainHeight(classQuestionTotal(sched)) : null;
 }
 
 /** Raw answer payload from the client, before validation. */
@@ -392,7 +403,7 @@ export function createSessionService(deps: SessionDeps) {
     const over = res.rebuilt.state.phase === 'result';
     const updated: SessionRecord = { ...rec, log: [...rec.log, entry], ...(over ? { resultSaved: false } : {}) };
     // The coin step's one read (golden marker) runs in parallel with the write (06/12/2026).
-    const pre = scoredFor(res.afterAnswer, served, entry, ctx, at, updated.log);
+    const pre = scoredFor(res.afterAnswer, served, entry, ctx, at, updated.log, sched ? classClimbHeight(ctx, sched) : null);
     const golden =
       prefetch && pre.scored?.correct && pre.streak
         ? prefetch({ battleId: rec.battleId, sessionId: rec.id, studentKey: rec.studentKey, qid: pre.streak.qid }).catch(() => undefined)
@@ -705,7 +716,8 @@ export function createSessionService(deps: SessionDeps) {
     const race = ctx.config.scenario === 'boat_race'
       ? raceOutcome(ctx.questions, state.answers, raceSeed(battle.id, rec.variant, ctx.config.level), ctx.config.level)
       : null;
-    const climb = isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? climbOutcome(ctx.questions, state.answers) : null;
+    const classHeight = sched ? classClimbHeight(ctx, sched) : null;
+    const climb = isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? climbOutcome(ctx.questions, state.answers, classHeight ?? undefined) : null;
     const outcome = await deps.persistResult({ battle, rec, ctx, state, score, hpRemaining, timings });
     const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race, ...(climb ? { climb } : {}) }, resultSaved: outcome === 'skipped' ? null : outcome };
     if (!(await store.update(finished, rec.version))) {

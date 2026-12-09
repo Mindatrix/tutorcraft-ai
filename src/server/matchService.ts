@@ -12,7 +12,6 @@ import {
   applyControl,
   balanceTeams,
   isGameMode,
-  isClimbGame,
   STORY_GAMES,
   matchClockAt,
   matchTopic,
@@ -49,6 +48,11 @@ import {
   bigFishNow,
   bigFishPeak,
   classQuestionTotal,
+  addSummit,
+  climbBoard,
+  climbClassResult,
+  mountainHeight,
+  type SummitEntry,
   cleanName,
   nameProblem,
   matchMinutesOf,
@@ -154,6 +158,27 @@ const peakOf = (m: MatchRow): Record<string, number> | null => {
   const v = (m.state as { bigFishPeak?: unknown }).bigFishPeak;
   return v && typeof v === 'object' ? (v as Record<string, number>) : null;
 };
+/**
+ * Leo núi cả lớp (classClimb.ts), in matches.state.climb: the class mountain's height, fixed at the
+ * start for the core time and for "Thêm giờ" (the schedule's question total either way), and who
+ * reached the top, in order. Steps themselves are match_players.stars in a climb room.
+ */
+interface ClimbRoomState {
+  height: number;
+  heightExtended: number;
+  summit: SummitEntry[];
+}
+const climbStateOf = (m: MatchRow): ClimbRoomState | null => {
+  if (m.game !== GameMode.MOUNTAIN_CLIMB) return null;
+  const c = (m.state as { climb?: Partial<ClimbRoomState> }).climb ?? {};
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
+  return { height: num(c.height), heightExtended: num(c.heightExtended), summit: Array.isArray(c.summit) ? (c.summit as SummitEntry[]) : [] };
+};
+/** The class mountain now (taller after "Thêm giờ"), null outside a climb room. */
+const climbHeightOf = (m: MatchRow): number | null => {
+  const c = climbStateOf(m);
+  return c ? (m.extended ? c.heightExtended : c.height) : null;
+};
 const STATE_RETRIES = 8;
 /** Team names in a two-team match (Đua thuyền, Câu cá): stored in match_players.team. */
 const TEAM_NAMES = ['A', 'B'] as const;
@@ -216,7 +241,12 @@ export function createMatchService(deps: MatchDeps) {
     ...(kicked ? { kicked: true } : {}),
   });
 
-  function scoresOf(players: ScoreRow[], at: number): MatchScores {
+  /**
+   * The scoreboard every device gets. A climb room (`climbHeight` set) sends the class's mountain
+   * only: no student's height, nobody named (classClimb.ts).
+   */
+  function scoresOf(players: (ScoreRow & { grp?: number | null })[], at: number, climbHeight: number | null = null): MatchScores {
+    if (climbHeight !== null) return { players: {}, correct: {}, teams: {}, recent: [], climb: climbBoard(players.map((p) => ({ id: p.id, grp: p.grp ?? null, stars: p.stars })), climbHeight) };
     const out: MatchScores = { players: {}, correct: {}, teams: {}, recent: [] };
     for (const p of players) {
       out.players[p.id] = p.stars;
@@ -247,7 +277,7 @@ export function createMatchService(deps: MatchDeps) {
       runPlan: m.runPlan,
       play: m.play,
       roster: players.map((p) => rosterEntry(p, at, kicked.has(p.id))),
-      scores: scoresOf(players, at),
+      scores: scoresOf(players, at, climbHeightOf(m)),
       seq: m.seq,
       result: (m.result as MatchResult | null) ?? null,
       muted: !!m.muted,
@@ -292,7 +322,7 @@ export function createMatchService(deps: MatchDeps) {
     return { team, grp: open[0]?.[0] ?? Math.max(0, ...counts.keys()) + 1 };
   }
 
-  function classResult(players: PlayerRow[], game: string | null, peak: Record<string, number> | null = null): ClassResult {
+  function classResult(players: PlayerRow[], game: string | null, peak: Record<string, number> | null = null, climb: { height: number; summit: SummitEntry[] } | null = null): ClassResult {
     const teams: Record<string, number> = {};
     const correct: Record<string, number> = {};
     const members: Record<string, number> = {};
@@ -321,6 +351,7 @@ export function createMatchService(deps: MatchDeps) {
       ...(game === GameMode.RIVER_FISHING && names.length === 2 ? { bigFish: bigFishPeak(peak, bigFishByTeam(correct, members)) } : {}),
       totalStars: players.reduce((s, p) => s + p.stars, 0),
       top: [...players].sort((a, b) => b.stars - a.stars || b.correct - a.correct).slice(0, 5).map((p) => ({ id: p.id, nickname: p.nickname, stars: p.stars })),
+      ...(climb ? { climb: climbClassResult(players.map((p) => ({ id: p.id, nickname: p.nickname, grp: p.grp, stars: p.stars, lastCorrectAt: p.lastCorrectAt })), climb.height, climb.summit) } : {}),
     };
   }
 
@@ -410,7 +441,8 @@ export function createMatchService(deps: MatchDeps) {
     const ctl = applyControl(timeOf(m), 'end', at);
     if (!ctl.ok) return m;
     const players = await store.players(m.id);
-    const result: MatchResult = classResult(players, m.game, peakOf(m));
+    const c = climbStateOf(m);
+    const result: MatchResult = classResult(players, m.game, peakOf(m), c ? { height: climbHeightOf(m) ?? 0, summit: c.summit } : null);
     const up = await store.update(m.id, { ...timePatch(ctl.time), result }, { status: ['lobby', 'running', 'paused'] });
     if (!up) return (await store.get(m.id)) ?? m;
     await send(up, 'ended', { result, time: timeOf(up) });
@@ -444,6 +476,18 @@ export function createMatchService(deps: MatchDeps) {
     const m = typeof matchId === 'string' && /^[0-9a-f-]{36}$/i.test(matchId) ? await store.get(matchId) : null;
     if (!m || !m.tutorId || m.tutorId !== tutorId) throw new MatchError(404, 'Không tìm thấy trận của bạn.');
     return m;
+  }
+
+  // A room's game never changes: one read per match and server instance.
+  const roomGame = new Map<string, string | null>();
+  async function isClimbRoom(matchId: string): Promise<boolean> {
+    if (!roomGame.has(matchId)) {
+      const m = await store.get(matchId);
+      if (!m) return false;
+      if (roomGame.size > 500) roomGame.delete(roomGame.keys().next().value!);
+      roomGame.set(matchId, m.game);
+    }
+    return roomGame.get(matchId) === GameMode.MOUNTAIN_CLIMB;
   }
 
   // Questions in the battle, per battle (a published battle's questions do not change).
@@ -480,6 +524,30 @@ export function createMatchService(deps: MatchDeps) {
     return { open: true, status: m.status, minutes: matchMinutesOf(timeOf(m)), tutorId: m.tutorId };
   }
 
+  /** Leo núi cả lớp: the class mountain for the core time and after "Thêm giờ" (classClimb.ts). */
+  async function climbHeights(m: MatchRow, time: MatchTime): Promise<ClimbRoomState> {
+    const n = await questionsIn(m.battleId);
+    const total = (extended: boolean) => classQuestionTotal({ time: { ...time, extended }, plan: schedulePlanFor(time, m.seedKey, n), studentId: '', level: 0 });
+    return { height: mountainHeight(total(false)), heightExtended: mountainHeight(total(true)), summit: [] };
+  }
+
+  /** A climber reached the top: kept once, in arrival order, in matches.state.climb.summit. */
+  async function noteSummit(m: MatchRow, playerId: string, at: number): Promise<MatchRow> {
+    let cur = m;
+    for (let i = 0; i < STATE_RETRIES; i++) {
+      const c = climbStateOf(cur);
+      if (!c || cur.status === 'ended') return cur;
+      const summit = addSummit(c.summit, playerId, at);
+      if (summit === c.summit) return cur;
+      const up = await store.update(cur.id, { state: { ...cur.state, climb: { ...c, summit } }, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion, status: ['running', 'paused'] });
+      if (up) return up;
+      const fresh = await store.get(cur.id);
+      if (!fresh) return cur;
+      cur = fresh;
+    }
+    return cur;
+  }
+
   async function startMatch(m: MatchRow, at: number): Promise<MatchRow> {
     const players = (await store.players(m.id)).filter((p) => p.leftAt == null);
     if (!players.length) throw new MatchError(409, 'Chưa có học sinh nào vào phòng.');
@@ -495,7 +563,7 @@ export function createMatchService(deps: MatchDeps) {
     const up = await store.update(
       m.id,
       // A new state at the start, but who was asked to leave in the lobby stays out.
-      { ...timePatch(ctl.time), play, runPlan, state: kickedOf(m).length ? { kicked: kickedOf(m) } : {}, stateVersion: m.stateVersion + 1, announcedStage: 1 },
+      { ...timePatch(ctl.time), play, runPlan, state: { ...(kickedOf(m).length ? { kicked: kickedOf(m) } : {}), ...(m.game === GameMode.MOUNTAIN_CLIMB ? { climb: await climbHeights(m, ctl.time) } : {}) }, stateVersion: m.stateVersion + 1, announcedStage: 1 },
       { status: ['lobby'] },
     );
     if (!up) throw new MatchError(409, 'Trận đã bắt đầu rồi.');
@@ -519,8 +587,6 @@ export function createMatchService(deps: MatchDeps) {
       if (!length) throw new MatchError(400, 'Độ dài trận chỉ được là 10, 20 hoặc 30 phút.');
       const battle = await deps.loadBattle(battleId);
       if (!battle || !battle.tutorId || battle.tutorId !== tutorId) throw new MatchError(404, 'Không tìm thấy đấu trường của bạn.');
-      // Leo núi is played alone for now (owner, 07/12/2026): "Trên lớp" comes in a later round.
-      if (isClimbGame(playableMatchGame(resolveGameMode(battle.config)))) throw new MatchError(409, 'Leo núi trên lớp sắp có. Bài này để học sinh tự chơi ở nhà.');
       const at = now();
       const open = await store.forBattle(battle.id);
       if (open) return tutorView(await advance(open, at), at);
@@ -795,11 +861,19 @@ export function createMatchService(deps: MatchDeps) {
      * After a graded answer of a session that is in a match: counters, the scoreboard (throttled),
      * the clock (stage / time up), and a class rescue after 3 wrong answers in a row.
      */
-    async onAnswer(sessionId: string, ans: { correct: boolean; stars: number; wrongAt?: number[]; boss?: BossNews['events'] }) {
+    async onAnswer(sessionId: string, ans: { correct: boolean; stars: number; top?: boolean; wrongAt?: number[]; boss?: BossNews['events'] }) {
       const at = now();
       const tick = await store.answer(sessionId, ans.correct, ans.stars, throttleMs, at);
       if (!tick) return null;
-      if (tick.broadcast) {
+      const m0 = ans.top ? await store.get(tick.matchId) : null;
+      if (m0 && m0.game === GameMode.MOUNTAIN_CLIMB) await noteSummit(m0, tick.playerId, at);
+      if (tick.broadcast && (await isClimbRoom(tick.matchId))) {
+        // Leo núi: the class's mountain (it needs the rope teams, which the answer's rows lack).
+        const m = await store.get(tick.matchId);
+        if (!m) return tick;
+        await deps.broadcaster.send({ m: tick.matchId, s: tick.seq, t: 'scores', at: now(), d: scoresOf(await store.players(m.id), at, climbHeightOf(m)) });
+        await advance(m, now());
+      } else if (tick.broadcast) {
         // Scoreboard first (it came back with the answer), then the slower bookkeeping.
         const rows = tick.players ?? (await store.players(tick.matchId));
         await deps.broadcaster.send({ m: tick.matchId, s: tick.seq, t: 'scores', at: now(), d: scoresOf(rows, at) });

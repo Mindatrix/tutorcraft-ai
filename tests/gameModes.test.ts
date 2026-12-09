@@ -24,10 +24,10 @@ test('GameMode enum: Đua thuyền, Câu cá and Leo núi (07/12/2026); old and 
   for (const id of GAME_MODE_IDS) assert.equal(GameMode[GAME_MODES[id].key], id);
 });
 
-test('Kayak Rush is the Boat Race world; Câu cá runs at home and in class; Leo núi at home only (for now)', () => {
+test('Kayak Rush is the Boat Race world; Câu cá and Leo núi run at home and in class', () => {
   assert.deepEqual(modesForScenario('boat_race'), [GameMode.KAYAK_RUSH_3D]);
   assert.deepEqual(modesForScenario('homework'), [GameMode.RIVER_FISHING, GameMode.MOUNTAIN_CLIMB]);
-  assert.deepEqual(modesForScenario('in_class'), [GameMode.RIVER_FISHING]);
+  assert.deepEqual(modesForScenario('in_class'), [GameMode.RIVER_FISHING, GameMode.MOUNTAIN_CLIMB]);
   assert.equal(normalizeGameMode('river_fishing', 'boat_race'), GameMode.KAYAK_RUSH_3D);
   assert.equal(normalizeGameMode('kayak_rush', 'homework'), undefined, 'kayak needs the race engine');
   assert.equal(normalizeGameMode('river_fishing', 'in_class'), GameMode.RIVER_FISHING);

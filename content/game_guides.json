@@ -116,7 +116,7 @@
    ]
   },
   "mountain_climb": {
-   "goal": "Leo lên đỉnh núi. Mỗi câu trả lời đúng leo một bậc; từ câu đúng liên tiếp thứ ba, mỗi câu đúng leo hai bậc. Trả lời đúng hết là vừa tới cờ đỉnh. Em leo một mình và thử phá kỷ lục của chính mình.",
+   "goal": "Leo lên đỉnh núi. Mỗi câu trả lời đúng leo một bậc; từ câu đúng liên tiếp thứ ba, mỗi câu đúng leo hai bậc. Trả lời đúng hết là vừa tới cờ đỉnh. Ở nhà em leo một mình và thử phá kỷ lục của chính mình; trên lớp cả lớp leo chung một ngọn núi theo đội, đội có số bậc trung bình mỗi bạn cao nhất thắng.",
    "controls": [
     "Chạm vào sườn núi (hoặc nhấn Space / Enter) để leo: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này.",
     "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
@@ -132,7 +132,8 @@
     "Sai hoặc hết giờ thì em chỉ đứng yên nghỉ, không bị rơi xuống. Chuỗi câu đúng liên tiếp về 0.",
     "Đúng liền nhiều câu để leo hai bậc một lần, đó là cách nhanh nhất lên đỉnh.",
     "Dọc đường có trạm nghỉ để em biết mình đã leo được bao xa.",
-    "Kỷ lục được lưu trên máy này, không cần tài khoản. Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi."
+    "Kỷ lục được lưu trên máy này, không cần tài khoản. Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi.",
+    "Trên lớp: câu hỏi đến theo nhịp cả lớp, không cần chạm để leo. Màn chung chỉ hiện các đội dẫn đầu và tiến độ cả lớp; vị trí của em chỉ em thấy. Ai lên đỉnh đầu tiên (hoặc leo cao nhất khi hết giờ) là người thắng."
    ]
   }
  }
