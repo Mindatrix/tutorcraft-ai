@@ -284,26 +284,28 @@ export default function LearnView({
 
   const speakEnglish = useCallback(
     (text: string, slow = false) => {
-      if (!text.trim()) return;
+      if (!text.trim() || !speech.speechAvailable) return;
+      if (speaking) {
+        speech.stop();
+        setSpeaking(false);
+        return;
+      }
       void speech.speak(text, {
         slow,
         onStart: () => setSpeaking(true),
         onEnd: () => setSpeaking(false),
       });
     },
-    [speech],
+    [speech, speaking],
   );
 
-  // Tự động đọc tiếng Anh khi vào Bậc 3 (Nghe rồi gõ lại / Nghe rồi chọn nghĩa)
+  // Không tự phát khi mở thẻ; dừng đọc ngay khi chuyển sang thẻ khác
+  const activePromptKey = prompt?.turnKey ?? null;
+  const stopSpeech = speech.stop;
   useEffect(() => {
-    if (!prompt || feedback) return;
-    if (
-      prompt.direction === 'listen_to_en' ||
-      prompt.direction === 'listen_to_vi'
-    ) {
-      speakEnglish(prompt.word.english, false);
-    }
-  }, [prompt, feedback, speakEnglish]);
+    stopSpeech();
+    queueMicrotask(() => setSpeaking(false));
+  }, [activePromptKey, stopSpeech]);
 
   const handleContinue = useCallback(() => {
     if (!pendingNextState) return;
@@ -760,19 +762,26 @@ export default function LearnView({
                   )}
                 </div>
 
-                {/* Góc trên phải: Nghe phát âm */}
-                <button
-                  type="button"
-                  onClick={() => speakEnglish(prompt.word.english)}
-                  aria-label={`Nghe phát âm ${prompt.word.english}`}
-                  className={`absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full border md:right-5 md:top-4 ${
-                    speaking
-                      ? 'border-[#2997FF] bg-[#0071E3] text-white'
-                      : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
-                  }`}
-                >
-                  <Volume2 className="h-5 w-5" />
-                </button>
+                {/* Góc trên phải: Nghe phát âm (ẩn nếu trình duyệt không hỗ trợ speechSynthesis) */}
+                {speech.speechAvailable && (
+                  <button
+                    type="button"
+                    onClick={() => speakEnglish(prompt.word.english)}
+                    aria-pressed={speaking}
+                    aria-label={
+                      speaking
+                        ? `Dừng đọc ${prompt.word.english}`
+                        : `Nghe phát âm ${prompt.word.english}`
+                    }
+                    className={`absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full border md:right-5 md:top-4 ${
+                      speaking
+                        ? 'border-[#2997FF] bg-[#0071E3] text-white'
+                        : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                    }`}
+                  >
+                    <Volume2 className="h-5 w-5" aria-hidden="true" />
+                  </button>
+                )}
 
                 {/* Nội dung câu hỏi (kèm ảnh co tỉ lệ nếu có) */}
                 <div

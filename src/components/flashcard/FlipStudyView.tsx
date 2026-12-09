@@ -273,14 +273,27 @@ function FlipStudySession({
 
   const speakEnglish = useCallback(
     (wordId: string, text: string) => {
-      if (!text.trim()) return;
+      if (!text.trim() || !speech.speechAvailable) return;
+      if (speakingWordId === wordId && speech.isSpeaking) {
+        speech.stop();
+        setSpeakingWordId(null);
+        return;
+      }
       void speech.speak(text, {
         onStart: () => setSpeakingWordId(wordId),
         onEnd: () => setSpeakingWordId(null),
       });
     },
-    [speech],
+    [speech, speakingWordId],
   );
+
+  // Dừng đọc ngay khi chuyển sang thẻ khác hoặc kết thúc lượt
+  const activeTurnKey = currentEntry?.turnKey ?? null;
+  const stopSpeech = speech.stop;
+  useEffect(() => {
+    stopSpeech();
+    queueMicrotask(() => setSpeakingWordId(null));
+  }, [activeTurnKey, stopSpeech]);
 
   const handleScopeChange = (nextScope: StudyScope) => {
     setScope(nextScope);
@@ -861,23 +874,30 @@ function FlipStudySession({
                   className="absolute right-3 top-3 flex items-center gap-2 md:right-5 md:top-4"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      speakEnglish(
-                        currentEntry.item.word.id,
-                        currentEntry.item.word.english,
-                      )
-                    }
-                    aria-label={`Nghe phát âm ${currentEntry.item.word.english}`}
-                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
-                      speakingWordId === currentEntry.item.word.id
-                        ? 'border-[#2997FF] bg-[#0071E3] text-white'
-                        : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
-                    }`}
-                  >
-                    <Volume2 className="h-5 w-5" />
-                  </button>
+                  {speech.speechAvailable && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        speakEnglish(
+                          currentEntry.item.word.id,
+                          currentEntry.item.word.english,
+                        )
+                      }
+                      aria-pressed={speakingWordId === currentEntry.item.word.id}
+                      aria-label={
+                        speakingWordId === currentEntry.item.word.id
+                          ? `Dừng đọc ${currentEntry.item.word.english}`
+                          : `Nghe phát âm ${currentEntry.item.word.english}`
+                      }
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
+                        speakingWordId === currentEntry.item.word.id
+                          ? 'border-[#2997FF] bg-[#0071E3] text-white'
+                          : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                      }`}
+                    >
+                      <Volume2 className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  )}
 
                   <button
                     type="button"
