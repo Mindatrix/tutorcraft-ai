@@ -1242,16 +1242,16 @@ export default function LibraryView() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Tìm tên bộ thẻ, thư mục hoặc từ tiếng Anh..."
-                  className="min-h-[46px] w-full rounded-full border border-black/15 bg-[#F5F5F7] pl-10 pr-9 text-sm text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                  className="min-h-[46px] w-full rounded-full border border-black/15 bg-[#F5F5F7] pl-10 pr-11 text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:bg-white focus:outline-none sm:text-sm"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label="Xóa từ khóa tìm kiếm"
-                    className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/10"
+                    className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/10"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
               </div>

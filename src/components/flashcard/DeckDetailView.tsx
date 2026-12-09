@@ -1004,7 +1004,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                     value={termSearch}
                     onChange={(e) => setTermSearch(e.target.value)}
                     placeholder="Tìm từ hoặc nghĩa..."
-                    className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-9 text-xs font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+                    className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-11 text-base font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none sm:text-sm"
                   />
                   {termSearch && (
                     <button

@@ -526,7 +526,7 @@ export default function ReviewView() {
                 value={session.reviewerName}
                 onChange={(e) => handleReviewerNameChange(e.target.value)}
                 placeholder="Ví dụ: Cô Minh Anh"
-                className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-3 text-sm text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+                className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -721,7 +721,7 @@ export default function ReviewView() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm từ, câu, nghĩa, ID..."
                   aria-label="Tìm mục cần rà"
-                  className="w-full bg-transparent text-xs text-[#1D1D1F] placeholder:text-[#6E6E73] focus:outline-none"
+                  className="w-full bg-transparent text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:outline-none sm:text-xs"
                 />
               </div>
 
@@ -949,7 +949,7 @@ export default function ReviewView() {
                         }
                         aria-label={`Ghi chú cho ${item.id}`}
                         placeholder="Ghi chú cần sửa (tùy chọn)..."
-                        className="min-h-[44px] w-full border border-black/15 bg-white px-2.5 text-xs text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+                        className="min-h-[44px] w-full border border-black/15 bg-white px-2.5 text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none sm:text-xs"
                       />
                     </div>
                   </div>
