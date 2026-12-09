@@ -6,7 +6,7 @@ import { isGameOn } from './gameFlags';
 // server and every game read it unchanged:
 //   Đua thuyền       → scenario boat_race, gameMode kayak_rush, gamified
 //   Câu cá           → scenario homework | in_class, gameMode river_fishing, gamified (+ its story)
-//   Leo núi          → scenario homework, gameMode mountain_climb, gamified ("Trên lớp" sắp có, 07/12/2026)
+//   Leo núi          → scenario homework | in_class, gameMode mountain_climb, gamified (Trên lớp: 09/12/2026)
 //   Đấu Boss         → scenario homework | in_class, no gameMode (the classic Boss battle), gamified
 //   Làm bài thường   → scenario homework | in_class, no gameMode, standard (no game)
 // "Ở nhà / Trên lớp" (homework / in_class) is asked for the last three.
@@ -24,14 +24,14 @@ export interface PlayChoice {
   mode: ExamMode;
   /** Ask "Ở nhà / Trên lớp". */
   asksPlace: boolean;
-  /** Places shown as "sắp có" and not pickable yet (Leo núi: Trên lớp). */
+  /** Places shown as "sắp có" and not pickable yet (none now; Leo núi's Trên lớp opened 09/12/2026). */
   soon?: PlayPlace[];
 }
 
 export const PLAY_CHOICES: PlayChoice[] = [
   { id: 'kayak', name: 'Đua thuyền', icon: '🛶', blurb: 'Mỗi câu đúng là một chặng chèo. Đua với thuyền Bot, hoặc cả lớp chia hai đội.', game: GameMode.KAYAK_RUSH_3D, mode: 'gamified', asksPlace: false },
   { id: 'fishing', name: 'Câu cá', icon: '🎣', blurb: 'Mỗi câu đúng kéo một con cá vào giỏ; trả lời tốt để câu được Cá khủng.', game: GameMode.RIVER_FISHING, mode: 'gamified', asksPlace: true },
-  { id: 'climb', name: 'Leo núi', icon: '⛰️', blurb: 'Mỗi câu đúng leo một bậc, đúng liền leo hai bậc. Sai chỉ đứng yên, không bị rơi. Lên đỉnh và phá kỷ lục của chính mình.', game: GameMode.MOUNTAIN_CLIMB, mode: 'gamified', asksPlace: true, soon: ['in_class'] },
+  { id: 'climb', name: 'Leo núi', icon: '⛰️', blurb: 'Mỗi câu đúng leo một bậc, đúng liền leo hai bậc. Sai chỉ đứng yên, không bị rơi. Ở nhà phá kỷ lục của chính mình; trên lớp cả lớp leo chung một ngọn núi theo đội.', game: GameMode.MOUNTAIN_CLIMB, mode: 'gamified', asksPlace: true },
   { id: 'boss', name: 'Đấu Boss', icon: '⚔️', blurb: 'Trả lời đúng để đánh Boss do AI tạo từ chính bài học.', game: null, mode: 'gamified', asksPlace: true },
   { id: 'standard', name: 'Làm bài thường', icon: '📋', blurb: 'Bài kiểm tra gọn, không có game, không gây xao nhãng.', game: null, mode: 'standard', asksPlace: true },
 ];
@@ -59,8 +59,7 @@ export function choiceOf(s: { scenario: string; mode: ExamMode; gameMode?: GameM
   // A game deleted on 06/12/2026 (an old draft or battle): it plays as "Làm bài thường" (normalizeConfig).
   else if (isRemovedGame(s.gameMode)) choice = 'standard';
   else if (s.gameMode === GameMode.RIVER_FISHING) choice = 'fishing';
-  // Leo núi runs at home only for now; an in_class battle never keeps it (normalizeGameMode).
-  else if (s.gameMode === GameMode.MOUNTAIN_CLIMB && place === 'homework') choice = 'climb';
+  else if (s.gameMode === GameMode.MOUNTAIN_CLIMB) choice = 'climb';
   else choice = 'boss';
   // A game that is switched off is shown as the classic Boss battle (how it plays).
   const c = playChoice(choice);

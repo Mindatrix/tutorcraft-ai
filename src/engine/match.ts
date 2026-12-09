@@ -6,6 +6,7 @@
 //  - stars per answer, and which play mode a class size gets (solo / class / teams).
 
 import { GameMode } from './types';
+import { CLIMB_GROUP_SIZE, type ClimbBoard, type ClimbClassResult } from './classClimb';
 import type { RunPlan } from './runEvents';
 
 export type MatchStatus = 'lobby' | 'running' | 'paused' | 'ended';
@@ -215,6 +216,9 @@ export function playPlanFor(game: GameMode | string | null | undefined, players:
     case GameMode.KAYAK_RUSH_3D:
     case GameMode.RIVER_FISHING:
       return n <= 1 ? { ...base, mode: 'solo' } : { ...base, mode: 'teams' };
+    // Leo núi cả lớp (09/12/2026): one mountain for the whole class, in rope teams (classClimb.ts).
+    case GameMode.MOUNTAIN_CLIMB:
+      return n <= 1 ? { ...base, mode: 'solo' } : { ...base, groupSize: CLIMB_GROUP_SIZE };
     default:
       return n <= 1 ? { ...base, mode: 'solo' } : base;
   }
@@ -295,6 +299,11 @@ export interface MatchScores {
   teams: Record<string, number>;
   /** Who just answered right (newest first, at most 5). */
   recent: string[];
+  /**
+   * Leo núi cả lớp: the class's mountain, aggregate only. In a climb room `players`, `correct` and
+   * `recent` are left empty: nobody's height goes to the other devices (classClimb.ts).
+   */
+  climb?: ClimbBoard;
 }
 
 export interface ClassResult {
@@ -310,6 +319,8 @@ export interface ClassResult {
   bigFish?: Record<string, number>;
   totalStars: number;
   top: { id: string; nickname: string; stars: number }[];
+  /** Leo núi cả lớp: the winner, who reached the top, the best rope team, the class's mountain. */
+  climb?: ClimbClassResult;
 }
 
 export type MatchResult = ClassResult;

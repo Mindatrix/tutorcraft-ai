@@ -84,6 +84,7 @@ import { KAYAK_WORDS } from './games/kayak/kayakWords';
 import ClimbFullscreen from './games/climb/ClimbFullscreen';
 import MountainScene from './games/climb/MountainScene';
 import { CLIMB_WORDS } from './games/climb/climbWords';
+import ClimbClassPanel, { climbMarks } from './games/climb/ClimbClassBoard';
 import { flatLookFor } from './games/kit/hero/flatLook';
 import { teamLegs, type TeamId } from './games/kayak/raceView';
 import LakeScene from './games/fishing/LakeScene';
@@ -220,10 +221,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // at each start; written once the server has given the result (the effect below).
   const climbKey = climbBestKey(battle.id, variant);
   const [climbBest, setClimbBest] = useState<ClimbBest | null>(() => (climbGame ? readClimbBest(load<unknown>(climbKey, null)) : null));
+  // Leo núi cả lớp: the class mountain is not this device's mountain, so a class match keeps no best.
+  const climbInClass = view?.slot !== undefined;
   useEffect(() => {
-    if (!climbGame || !final || final.flagged || !final.climb) return;
+    if (!climbGame || climbInClass || !final || final.flagged || !final.climb) return;
     save(climbKey, nextClimbBest(climbBest, final.climb));
-  }, [climbGame, final, climbBest, climbKey]);
+  }, [climbGame, climbInClass, final, climbBest, climbKey]);
   // "Ôn lại sau" (04/12/2026): the questions marked in this game, and what each answer's reveal showed,
   // for the list on the result screen. This game only: memory, not saved, not sent.
   const [reviewMarks, setReviewMarks] = useState<number[]>([]);
@@ -761,7 +764,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const fullScreen = fishFull || kayakFull || climbFull;
   // Leo núi: the server's climb, and whether it beat the best kept on this device.
   const climbDone = climbGame && final && !final.flagged ? (final.climb ?? null) : null;
-  const climbRecord = !!climbDone && isNewClimbBest(climbBest, climbDone);
+  const climbRecord = !!climbDone && !classSession && isNewClimbBest(climbBest, climbDone);
+  // Leo núi cả lớp: the class's mountain (aggregate only) and the student's rope team.
+  const roomClimb = climbGame && classSession ? (roomView?.scores.climb ?? null) : null;
+  const roomGroup = roomView?.roster.find((p) => p.id === roomMeId)?.grp ?? classLive?.snap?.me?.grp ?? null;
+  const climbResult = climbGame && classSession && roomView?.result?.kind === 'class' ? (roomView.result.climb ?? null) : null;
   // The session stores the team for Đua thuyền only; Câu cá cả lớp: the class room's roster says it.
   const roomTeam = roomView?.roster.find((p) => p.id === roomMeId)?.team ?? null;
   const myTeam: TeamId | null = view?.team === 'A' || view?.team === 'B' ? view.team : roomTeam === 'A' || roomTeam === 'B' ? roomTeam : null;
@@ -787,7 +794,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // button; no Boss, "Battle" or theme name. Other battles keep the Boss lobby.
   const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : climbGame ? 'mountain_climb' : null;
   const lobbyLook = lobbyGame === 'mountain_climb'
-    ? { name: '⛰️ Leo núi', unit: 'câu', note: `Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. ${climbBest ? `Kỷ lục của em: ${climbBest.steps}/${mountainHeight(battle.totalQuestions)} bậc.` : 'Lên đỉnh để lập kỷ lục đầu tiên!'}`, cta: '⛰️ Bắt đầu leo' }
+    ? { name: '⛰️ Leo núi', unit: 'câu', note: classOpen ? 'Cả lớp leo chung một ngọn núi theo đội: mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. Đội có số bậc trung bình mỗi bạn cao nhất thắng.' : `Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. ${climbBest ? `Kỷ lục của em: ${climbBest.steps}/${mountainHeight(battle.totalQuestions)} bậc.` : 'Lên đỉnh để lập kỷ lục đầu tiên!'}`, cta: '⛰️ Bắt đầu leo' }
     : lobbyGame === 'kayak_rush'
     ? { name: '🛶 Đua thuyền', unit: 'chặng', note: classOpen ? 'Hai đội đua nhau: thuyền mỗi đội đi theo số câu đúng trung bình của các bạn trong đội.' : 'Mỗi câu đúng là một chặng chèo. Về đích trước thuyền Bot là thắng.', cta: '🛶 Xuất phát' }
     : { name: '🎣 Câu cá', unit: 'câu', note: classOpen ? 'Hai đội câu chung một hồ: mỗi câu đúng thêm một con cá vào giỏ của đội. Cả đội cùng câu Cá khủng.' : 'Mỗi câu đúng kéo một con cá vào giỏ. Trả lời tốt để câu được Cá khủng.', cta: '🎣 Ra hồ câu cá' };
@@ -1024,7 +1031,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           const steps = Math.min(h, climbDone?.steps ?? display.climb?.steps ?? 0);
           return (
             <div className="relative h-72 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-80" data-climb-result="">
-              <MountainScene hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }} steps={steps} height={h} stations={climbStations(h)} best={climbBest?.steps ?? null} pose={h > 0 && steps >= h ? 'summit' : 'rest'} />
+              <MountainScene hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }} steps={steps} height={h} stations={climbStations(h)} best={classSession ? null : (climbBest?.steps ?? null)} marks={roomClimb ? climbMarks(climbResult?.board ?? roomClimb, roomGroup) : undefined} pose={h > 0 && steps >= h ? 'summit' : 'rest'} />
             </div>
           );
         })()}
@@ -1164,6 +1171,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             feedback={feedback}
             total={view?.totalQuestions ?? battle.totalQuestions}
             best={climbBest}
+            classMatch={classSession}
+            board={roomClimb}
+            myGroup={roomGroup}
             tapFlow={!!view?.cast}
             casting={casting}
             castError={castError && (castError.offline ? CLIMB_WORDS.climbError : castError.message)}
@@ -1362,7 +1372,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                 <h1 className="text-2xl md:text-3xl font-black">
                   {climbDone ? (climbDone.summit ? CLIMB_WORDS.summit : `Em leo được ${climbDone.steps}/${climbDone.height} bậc`) : classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
                 </h1>
-                {climbDone && (
+                {climbDone && !classSession && (
                   <p data-climb-record={climbRecord ? 'new' : 'kept'} className={`text-sm font-bold ${climbRecord ? 'text-violet-300' : muted2}`}>
                     {climbRecord
                       ? `🏅 Kỷ lục mới của em: ${climbDone.steps} bậc${climbBest ? ` (lần trước ${climbBest.steps})` : ''}!`
@@ -1423,7 +1433,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
             {stepGame && <ReviewLaterList items={reviewList(reviewMarks, reviewLog)} />}
 
-            {classSession && roomView && <ClassStandingsPanel view={roomView} meId={roomMeId} ended={roomStatus === 'ended'} />}
+            {classSession && roomView && (climbGame ? (
+              roomClimb && <ClimbClassPanel board={roomClimb} result={climbResult} ended={roomStatus === 'ended'} myGroup={roomGroup} mySteps={climbDone?.steps ?? display?.climb?.steps ?? null} />
+            ) : (
+              <ClassStandingsPanel view={roomView} meId={roomMeId} ended={roomStatus === 'ended'} />
+            ))}
 
             {/* A class match shows its own results above: no list of names with scores there. */}
             {!classSession && isRace && board?.teams && board.teams.teams[0].members.length > 0 && board.teams.teams[1].members.length > 0 && (

@@ -186,7 +186,7 @@ export default function FishingFullscreen(p: FishingFullscreenProps) {
       {/* Top bar, on every step */}
       <TopBar number={questionNumber(step !== 'scene', p.question?.index ?? null, p.state.answers.length, p.total)} total={p.total} onLeave={() => dialogs.setLeaving(true)} onGuide={() => dialogs.setGuideOpen(true)} muted={p.muted} onToggleMute={p.onToggleMute}>
         {/* The basket: fish landed so far, by the card's rank (small → Thường, medium → Hiếm, big → Quý) */}
-        <div className="ml-auto flex h-10 items-stretch gap-1 rounded-xl bg-slate-950/70 px-1.5 ring-1 ring-white/15 sm:gap-1.5 sm:px-2" role="group" aria-label={`${lake ? 'Cá của em' : 'Giỏ cá'}: ${bag.small} cá Thường, ${bag.medium} cá Hiếm, ${bag.big} cá Quý`} title={lake ? 'Số cá em đã câu được theo hạng' : 'Số cá đã câu được theo hạng'}>
+        <div className="ml-auto flex h-11 items-stretch gap-1 rounded-xl bg-slate-950/70 px-1.5 ring-1 ring-white/15 sm:gap-1.5 sm:px-2" role="group" aria-label={`${lake ? 'Cá của em' : 'Giỏ cá'}: ${bag.small} cá Thường, ${bag.medium} cá Hiếm, ${bag.big} cá Quý`} title={lake ? 'Số cá em đã câu được theo hạng' : 'Số cá đã câu được theo hạng'}>
           {(
             [
               ['Thường', bag.small, 'text-slate-200'],
