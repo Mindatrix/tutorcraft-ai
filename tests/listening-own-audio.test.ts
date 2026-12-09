@@ -320,32 +320,51 @@ test('Sao lưu JSON xuất/nhập hoạt động ở cả chế độ Thêm (mer
 test('Dữ liệu cũ không có audioUrl vẫn chạy, khóa localStorage cũ không đổi, bài gia sư chấm được cả trắc nghiệm và nghe chép', () => {
   assert.notEqual(CUSTOM_LESSONS_STORAGE_KEY, LISTENING_STORAGE_KEY);
 
-  // 50 bài gốc (Beginner-B2) trong lessons.json không có audioUrl vẫn hợp lệ 100%
+  // 70 bài gốc (Beginner-C2) trong lessons.json không có audioUrl vẫn hợp lệ 100%
   const lessonsPath = path.resolve(process.cwd(), 'public/data/listening/lessons.json');
   const raw = JSON.parse(fs.readFileSync(lessonsPath, 'utf8')) as ListeningDataset;
   const check = validateListeningDataset(raw);
   assert.equal(check.valid, true);
-  assert.equal(check.lessons.length, 50);
+  assert.equal(check.lessons.length, 70);
   assert.equal(check.lessons[0]?.audioUrl, undefined);
 
-  // Bài gia sư tự soạn: thêm, sửa, xoá, chấm trắc nghiệm & nghe chép
+  // Bài gia sư tự soạn (gồm cả cấp C1 và C2): thêm, sửa, xoá, chấm trắc nghiệm & nghe chép
   const storage = createMemoryStorage();
+  const customC1: ListeningLesson = {
+    ...SAMPLE_CUSTOM_LESSON,
+    id: 'custom-c1-test',
+    level: 'C1',
+    titleVi: 'Bài gia sư C1 thử nghiệm',
+  };
+  const customC2: ListeningLesson = {
+    ...SAMPLE_CUSTOM_LESSON,
+    id: 'custom-c2-test',
+    level: 'C2',
+    titleVi: 'Bài gia sư C2 thử nghiệm',
+  };
   let list = upsertCustomLesson([], SAMPLE_CUSTOM_LESSON);
+  list = upsertCustomLesson(list, customC1);
+  list = upsertCustomLesson(list, customC2);
   saveCustomLessons(list, storage);
-  assert.equal(loadCustomLessons(storage).length, 1);
+  const reloaded = loadCustomLessons(storage);
+  assert.equal(reloaded.length, 3);
+  assert.equal(reloaded.find((l) => l.id === 'custom-c1-test')?.level, 'C1');
+  assert.equal(reloaded.find((l) => l.id === 'custom-c2-test')?.level, 'C2');
 
-  const quizGrade = gradeListeningAttempt(SAMPLE_CUSTOM_LESSON, {
+  const quizGradeC1 = gradeListeningAttempt(customC1, {
     'custom-test-01-q1': 1,
   });
-  assert.equal(quizGrade.percent, 100);
+  assert.equal(quizGradeC1.percent, 100);
 
-  const dictGrade = gradeDictationLesson(SAMPLE_CUSTOM_LESSON, {
+  const dictGradeC2 = gradeDictationLesson(customC2, {
     0: 'open your book please',
     1: 'read page five',
   });
-  assert.equal(dictGrade.percent, 100);
+  assert.equal(dictGradeC2.percent, 100);
 
   list = removeCustomLesson(list, SAMPLE_CUSTOM_LESSON.id);
+  list = removeCustomLesson(list, customC1.id);
+  list = removeCustomLesson(list, customC2.id);
   saveCustomLessons(list, storage);
   assert.equal(loadCustomLessons(storage).length, 0);
 });

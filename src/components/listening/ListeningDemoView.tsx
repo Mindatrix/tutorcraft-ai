@@ -124,6 +124,18 @@ const LEVEL_META: Record<
     subtitle: '7–10 câu, chủ đề rộng & thảo luận',
     badgeClass: 'border-[#B82560]/30 bg-[#FFF0F6] text-[#9B1C4F]',
   },
+  C1: {
+    label: 'Cấp C1 · Cao cấp',
+    shortLabel: 'C1 · Cao cấp',
+    subtitle: '8–12 câu, hàm ý, kinh tế & học thuật',
+    badgeClass: 'border-[#0F766E]/30 bg-[#F0FDFA] text-[#115E59]',
+  },
+  C2: {
+    label: 'Cấp C2 · Thành thạo',
+    shortLabel: 'C2 · Thành thạo',
+    subtitle: '10–14 câu, sắc thái tinh tế & phản biện',
+    badgeClass: 'border-[#9A3412]/30 bg-[#FFF7ED] text-[#9A3412]',
+  },
 };
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -801,7 +813,7 @@ export default function ListeningDemoView() {
                 Luyện nghe tiếng Anh
               </p>
               <p className="truncate text-xs text-[#6E6E73]">
-                Bản thử nghiệm · Beginner đến B2
+                Bản thử nghiệm · Beginner đến C2
               </p>
             </div>
           </div>
@@ -849,7 +861,7 @@ export default function ListeningDemoView() {
             <div className="flex items-center gap-3 text-[#0071E3]">
               <RefreshCw className="h-5 w-5 animate-spin" aria-hidden="true" />
               <p className="text-[15px] font-semibold">
-                Đang tải danh sách bài nghe Beginner – B2...
+                Đang tải danh sách bài nghe Beginner – C2...
               </p>
             </div>
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-hidden="true">
@@ -912,7 +924,7 @@ export default function ListeningDemoView() {
                     Luyện nghe theo cấp độ
                   </h1>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#515154] sm:text-[15px]">
-                    Chọn cấp độ từ Beginner đến B2. Mỗi bài hỗ trợ cả{' '}
+                    Chọn cấp độ từ Beginner đến C2. Mỗi bài hỗ trợ cả{' '}
                     <strong className="text-[#1D1D1F]">Trắc nghiệm</strong> và{' '}
                     <strong className="text-[#1D1D1F]">Nghe chép</strong> từng câu,
                     đổi tốc độ ngay khi đang nghe và bấm từ tra nghĩa sau khi chấm.
@@ -943,11 +955,11 @@ export default function ListeningDemoView() {
                 </div>
               </div>
 
-              {/* Chọn cấp Beginner / A1 / A2 / B1 / B2 (lưới 2 cột gọn gàng trên 375px) */}
+              {/* Chọn cấp Beginner / A1 / A2 / B1 / B2 / C1 / C2 (lưới 2 cột gọn gàng trên 375px) */}
               <div
                 role="tablist"
                 aria-label="Chọn cấp độ luyện nghe"
-                className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5"
+                className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4"
               >
                 {LISTENING_LEVELS.map((lvl) => {
                   const active = selectedLevel === lvl;
@@ -1053,7 +1065,7 @@ export default function ListeningDemoView() {
                     type="button"
                     aria-pressed={filterMode === tab.id}
                     onClick={() => setFilterMode(tab.id)}
-                    className={`min-h-[44px] rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                    className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
                       filterMode === tab.id
                         ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
                         : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -1386,7 +1398,7 @@ export default function ListeningDemoView() {
                       type="button"
                       aria-pressed={rate === r}
                       onClick={() => handleRateChange(r)}
-                      className={`min-h-[44px] rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                      className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
                         rate === r
                           ? 'border-[#0071E3] bg-[#0071E3] text-white'
                           : 'border-black/15 bg-white text-[#1D1D1F] hover:bg-black/5'

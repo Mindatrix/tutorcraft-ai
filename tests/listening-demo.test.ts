@@ -46,13 +46,13 @@ function createMemoryStorage(initial: Record<string, string> = {}): StorageLike 
   };
 }
 
-test('VIỆC 1: lessons.json has 10 lessons per level (Beginner, A1, A2, B1, B2 = 50) with valid structure and word counts', () => {
+test('VIỆC 1: lessons.json has 10 lessons per level (Beginner..C2 = 70) with valid structure and word counts', () => {
   assert.ok(fs.existsSync(LESSONS_PATH), 'Thiếu public/data/listening/lessons.json');
   const raw = JSON.parse(fs.readFileSync(LESSONS_PATH, 'utf8')) as ListeningDataset;
 
   const check = validateListeningDataset(raw);
   assert.equal(check.valid, true, `Dữ liệu lỗi: ${check.errors.join('; ')}`);
-  assert.equal(check.lessons.length, 50);
+  assert.equal(check.lessons.length, 70);
 
   const byLevel = {
     Beginner: check.lessons.filter((l) => l.level === 'Beginner'),
@@ -60,6 +60,8 @@ test('VIỆC 1: lessons.json has 10 lessons per level (Beginner, A1, A2, B1, B2 
     A2: check.lessons.filter((l) => l.level === 'A2'),
     B1: check.lessons.filter((l) => l.level === 'B1'),
     B2: check.lessons.filter((l) => l.level === 'B2'),
+    C1: check.lessons.filter((l) => l.level === 'C1'),
+    C2: check.lessons.filter((l) => l.level === 'C2'),
   };
 
   assert.equal(byLevel.Beginner.length, 10, 'Cấp Beginner phải có đúng 10 bài');
@@ -67,6 +69,8 @@ test('VIỆC 1: lessons.json has 10 lessons per level (Beginner, A1, A2, B1, B2 
   assert.equal(byLevel.A2.length, 10, 'Cấp A2 phải có đúng 10 bài');
   assert.equal(byLevel.B1.length, 10, 'Cấp B1 phải có đúng 10 bài');
   assert.equal(byLevel.B2.length, 10, 'Cấp B2 phải có đúng 10 bài');
+  assert.equal(byLevel.C1.length, 10, 'Cấp C1 phải có đúng 10 bài');
+  assert.equal(byLevel.C2.length, 10, 'Cấp C2 phải có đúng 10 bài');
 
   const avgWordsPerLine = (lessons: typeof check.lessons) => {
     let words = 0;
@@ -85,29 +89,46 @@ test('VIỆC 1: lessons.json has 10 lessons per level (Beginner, A1, A2, B1, B2 
   const avgA2 = avgWordsPerLine(byLevel.A2);
   const avgB1 = avgWordsPerLine(byLevel.B1);
   const avgB2 = avgWordsPerLine(byLevel.B2);
+  const avgC1 = avgWordsPerLine(byLevel.C1);
+  const avgC2 = avgWordsPerLine(byLevel.C2);
 
   assert.ok(avgBeg >= 3 && avgBeg <= 8, `Số từ TB Beginner bất hợp lý: ${avgBeg}`);
   assert.ok(avgA1 >= 6 && avgA1 <= 14, `Số từ TB A1 bất hợp lý: ${avgA1}`);
   assert.ok(avgA2 >= 8 && avgA2 <= 18, `Số từ TB A2 bất hợp lý: ${avgA2}`);
   assert.ok(avgB1 >= 10 && avgB1 <= 22, `Số từ TB B1 bất hợp lý: ${avgB1}`);
   assert.ok(avgB2 >= 14 && avgB2 <= 28, `Số từ TB B2 bất hợp lý: ${avgB2}`);
-  assert.ok(avgB1 > avgBeg && avgB2 > avgB1, 'Độ dài câu trung bình phải tăng dần theo cấp độ');
+  assert.ok(avgC1 >= 16 && avgC1 <= 30, `Số từ TB C1 bất hợp lý: ${avgC1}`);
+  assert.ok(avgC2 >= 18 && avgC2 <= 32, `Số từ TB C2 bất hợp lý: ${avgC2}`);
+  assert.ok(
+    avgB1 > avgBeg && avgB2 > avgB1 && avgC1 > avgB2 && avgC2 > avgC1,
+    'Độ dài câu trung bình phải tăng dần theo cấp độ',
+  );
 
-  // Chủ đề của 20 bài mới B1 & B2 không trùng nhau
-  const b1b2Topics = new Set<string>();
-  for (const l of [...byLevel.B1, ...byLevel.B2]) {
+  // Chủ đề của 20 bài mới C1 & C2 không trùng nhau và không trùng 50 bài trước đó
+  const existingTopics = new Set<string>(
+    [...byLevel.Beginner, ...byLevel.A1, ...byLevel.A2, ...byLevel.B1, ...byLevel.B2].map((l) =>
+      l.topicVi.trim().toLowerCase(),
+    ),
+  );
+  const c1c2Topics = new Set<string>();
+  for (const l of [...byLevel.C1, ...byLevel.C2]) {
     const key = l.topicVi.trim().toLowerCase();
-    assert.ok(!b1b2Topics.has(key), `Trùng chủ đề ở B1/B2: ${l.topicVi}`);
-    b1b2Topics.add(key);
+    assert.ok(!c1c2Topics.has(key), `Trùng chủ đề ở C1/C2: ${l.topicVi}`);
+    assert.ok(!existingTopics.has(key), `Chủ đề C1/C2 trùng với 50 bài cũ: ${l.topicVi}`);
+    c1c2Topics.add(key);
   }
 
-  // Phân bố đáp án đúng ở B1 và B2 có đủ cả 4 vị trí 0, 1, 2, 3
-  for (const lvl of ['B1', 'B2'] as const) {
-    const dist = new Set<number>();
+  // Phân bố đáp án đúng ở B1, B2, C1 và C2 đều nhau (10 câu cho mỗi vị trí 0, 1, 2, 3)
+  for (const lvl of ['B1', 'B2', 'C1', 'C2'] as const) {
+    const counts = [0, 0, 0, 0];
     for (const l of byLevel[lvl]) {
-      for (const q of l.questions) dist.add(q.correctIndex);
+      for (const q of l.questions) counts[q.correctIndex]++;
     }
-    assert.deepEqual([...dist].sort(), [0, 1, 2, 3], `Đáp án đúng cấp ${lvl} chưa phân bố đủ A/B/C/D`);
+    assert.deepEqual(
+      counts,
+      [10, 10, 10, 10],
+      `Đáp án đúng cấp ${lvl} chưa phân bố đều A/B/C/D: ${JSON.stringify(counts)}`,
+    );
   }
 
   const seenIds = new Set<string>();
@@ -319,32 +340,35 @@ test('VIỆC 3: word lookup uses static dictionary shards and reports missing wo
     if (!b2Word.found) {
       assert.equal(b2Word.message, 'Từ này chưa có trong từ điển bản thử');
     }
+
+    const c2Word = await lookupWordFromStaticDictionary('domestication');
+    assert.equal(c2Word.found, false);
+    if (!c2Word.found) {
+      assert.equal(c2Word.message, 'Từ này chưa có trong từ điển bản thử');
+    }
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
 
-test('VIỆC 4: docs/listening-review.md contains the initial 30 Beginner-A2 lessons with checkboxes', async () => {
+test('VIỆC 4: docs/listening-review.md contains all 70 Beginner-C2 lessons with checkboxes', async () => {
   assert.ok(fs.existsSync(REVIEW_DOC_PATH), 'Thiếu docs/listening-review.md');
   const md = fs.readFileSync(REVIEW_DOC_PATH, 'utf8');
   const raw = JSON.parse(fs.readFileSync(LESSONS_PATH, 'utf8')) as ListeningDataset;
-  const base30 = raw.lessons.filter(
-    (l) => l.level === 'Beginner' || l.level === 'A1' || l.level === 'A2',
-  );
 
   assert.ok(md.includes('Cách dùng ngắn'), 'Phải có mục hướng dẫn cách dùng ngắn ở đầu file');
 
-  for (const lesson of base30) {
+  for (const lesson of raw.lessons) {
     assert.ok(md.includes(lesson.id), `Thiếu bài ${lesson.id} trong docs/listening-review.md`);
   }
 
   const checkboxes = md.match(/- \[ \] \*\*Đã duyệt\*\*/g) ?? [];
-  assert.equal(checkboxes.length, 30, 'Phải có đủ 30 ô tick Đã duyệt');
+  assert.equal(checkboxes.length, 70, 'Phải có đủ 70 ô tick Đã duyệt');
 
   const scriptPath = path.resolve(process.cwd(), 'scripts/listening/export-review-sheet.mjs');
   const dynamicImport = new Function('p', 'return import(p)') as (
     p: string,
   ) => Promise<{ buildListeningReviewMarkdown: (d: ListeningDataset) => string }>;
   const mod = await dynamicImport(pathToFileURL(scriptPath).href);
-  assert.equal(mod.buildListeningReviewMarkdown({ version: raw.version, lessons: base30 }), md);
+  assert.equal(mod.buildListeningReviewMarkdown(raw), md);
 });
