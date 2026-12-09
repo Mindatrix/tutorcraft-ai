@@ -12,11 +12,12 @@ import type {
 /**
  * Ngưỡng tối đa số từ trong một câu trước khi gợi ý tách câu (theo cấp độ).
  */
-const MAX_WORDS_PER_SENTENCE: Record<WritingLevel, number> = {
+export const MAX_WORDS_PER_SENTENCE: Record<WritingLevel, number> = {
   Beginner: 18,
   A2: 22,
   B1: 28,
   B2: 32,
+  C1: 36,
 };
 
 /**

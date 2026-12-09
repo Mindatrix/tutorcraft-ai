@@ -1,6 +1,18 @@
-export type WritingLevel = 'Beginner' | 'A2' | 'B1' | 'B2';
+export type WritingLevel = 'Beginner' | 'A2' | 'B1' | 'B2' | 'C1';
 
 export type WritingLengthKind = 'short' | 'long';
+
+export type WritingTopic =
+  | 'Đời sống'
+  | 'Trường học'
+  | 'Du lịch'
+  | 'Công việc'
+  | 'Công nghệ'
+  | 'Sức khỏe'
+  | 'Môi trường'
+  | 'Ý kiến & Tranh luận'
+  | 'Kể chuyện'
+  | 'Thư & Email';
 
 export type ChecklistCriterionId =
   | 'task'
@@ -12,9 +24,11 @@ export interface WritingPrompt {
   id: string;
   level: WritingLevel;
   lengthKind: WritingLengthKind;
+  topic: WritingTopic;
   titleVi: string;
   titleEn: string;
   instructionVi: string;
+  instructionEn: string;
   outlineVi: string[];
   minWords: number;
   maxWords: number;
