@@ -161,9 +161,34 @@ Chủ dự án cần thêm địa chỉ của trang này vào Supabase: Authenti
 - `/student/login`: điền sẵn mã lớp (từ `?code=` hoặc mã đã nhớ), hiện lý do bị đăng xuất, thông báo khoá, và dòng "Quên PIN? Nhờ thầy/cô cấp lại."
 - `/student/me`: chào em, nút Đăng xuất, mục đổi PIN.
 
-## Nối với trận lớp và đấu trường (chưa làm)
+## Nối với trận lớp (nhánh `feat/student-match-link`, 08/12/2026)
 
-Không đổi so với bước A. Học sinh đã đăng nhập sẽ có `student_key = acct:<id>`, do máy chủ đặt. Học sinh chưa đăng nhập vẫn chơi như cũ.
+Không cần migration: `acct:` + UUID dài 41 ký tự, vừa giới hạn 64 của `student_key`.
+
+- **Khi nào gắn.** Ở `POST /api/session`, máy chủ đọc cookie `tc_student` (`src/server/studentLink.ts`). Phiên chơi bằng `student_key = acct:<id>` và tên gọi gia sư đặt **chỉ khi**:
+  - cookie còn hiệu lực (chưa bị xoá, chưa đổi PIN, chưa đăng xuất mọi máy, lớp chưa lưu trữ);
+  - đấu trường đang có trận lớp mở;
+  - trận đó do **chính gia sư của lớp em** mở.
+- **Không gắn:** chưa đăng nhập, luyện tập một mình, trận của gia sư khác (tài khoản không lộ sang người khác), demo. Khi đó vẫn dùng khoá thiết bị như cũ. Đọc DB lỗi thì cũng chơi không gắn, không chặn cả lớp.
+- **Chống giả mạo.** Trình duyệt gửi `studentKey` bắt đầu bằng `acct:` (hoa hay thường) thì bị từ chối 400. Có kiểm tra trong `npm run test:security`.
+- Từ `battle_sessions.student_key`, khoá đi tiếp sang `match_players`, `battle_results`, `weak_knowledge_matrix`, xu và điểm mùa. Vì vậy:
+  - em đổi máy vẫn là **một chỗ** trong trận, điểm giữ nguyên;
+  - "Mời ra" chặn em ở mọi máy.
+- **Phòng chờ.** `/api/match/open` trả thêm `account: { nickname, className }` cho đúng máy đó.
+  - Phòng chờ hiện "Em đang đăng nhập: … Kết quả trận này được lưu cho em." và **không có ô tự gõ tên**. Máy chủ cũng bỏ qua tên gửi kèm khi vào trận.
+  - "Không phải …? Đăng xuất" (và cả "Đổi người") đăng xuất tài khoản trên máy đó.
+- **Gia sư.**
+  - Màn trận: tên em có tài khoản mang dấu "✓ TK" (`TutorPlayer.account`). Danh sách gửi cho học sinh không có cờ này.
+  - "Lớp của tôi" → "Xem kết quả trận": mỗi em có số trận, số câu đúng/đã trả lời, lần gần nhất và 5 trận gần đây. Dữ liệu từ `GET /api/classes/:id/results`, chỉ lấy `battle_results` trên **đấu trường của gia sư đó** (nối `battles`, lọc `tutor_id`), tối đa 2000 dòng một lớp.
+
+Rủi ro còn lại:
+
+- Trận chơi trước khi đăng nhập (khoá thiết bị) **không gộp** vào tài khoản, vì máy dùng chung sẽ gộp nhầm.
+- Gia sư xoá rồi thêm lại một em thì em có id mới: lịch sử tách làm hai. Hiện chưa có thao tác "chuyển lớp".
+- Trong trận, một em chưa đăng nhập vẫn có thể đặt tên trùng em có tài khoản. Gia sư phân biệt bằng dấu "✓ TK".
+- `battle_results` chưa có chỉ mục theo `student_key`. Khi bảng lớn nên thêm, bằng một migration mới.
+
+Thử trên DB thật: `tests/live/studentMatchLinkLive.ts` (lệnh ở đầu file). Script tạo gia sư `zz_test_link_a/_b@example.com` và dữ liệu `ZZ_TEST_…`, rồi tự dọn.
 
 ## Thử trên DB thật
 

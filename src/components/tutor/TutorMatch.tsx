@@ -34,6 +34,8 @@ interface TutorPlayer extends MatchPlayerView {
   correct: number;
   answered: number;
   lastSeenAt: number;
+  /** Signed in with a class account: the result is kept under that student (older servers: absent). */
+  account?: boolean;
 }
 interface TutorData {
   view: MatchView;
@@ -528,7 +530,8 @@ function Roster({ players, teams, online, onKick }: { players: TutorPlayer[]; te
                 <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${p.left ? 'bg-slate-600' : p.online ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                 <span className="min-w-0 flex-1 truncate">
                   <span className="text-white">{p.nickname}</span>
-                  <span className="sr-only">, {state}</span>
+                  {p.account && <span className="ml-1 text-xs font-bold text-emerald-300" title="Đăng nhập bằng tài khoản lớp: kết quả lưu cho em" data-account>✓ TK</span>}
+                  <span className="sr-only">, {p.account ? 'có tài khoản, ' : ''}{state}</span>
                 </span>
                 {teams && (p.team === 'A' || p.team === 'B') && (
                   <span className={`shrink-0 rounded px-1.5 text-xs font-bold ${p.team === 'A' ? 'bg-sky-400/20 text-sky-200' : 'bg-orange-400/20 text-orange-200'}`}>{TEAM_NAMES[p.team]}</span>
