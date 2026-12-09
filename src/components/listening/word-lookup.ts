@@ -102,9 +102,12 @@ function formatEntryResult(
   };
 }
 
+export const WORD_NOT_IN_TRIAL_DICT_MESSAGE =
+  'Từ này chưa có trong từ điển bản thử';
+
 /**
  * Tra nghĩa một từ tiếng Anh từ dữ liệu từ điển tĩnh (23 từ mẫu + shard tĩnh A1–A2).
- * Không gọi API ngoài. Nếu không có trong từ điển trả rõ "chưa có trong từ điển".
+ * Không gọi API ngoài. Nếu không có trong từ điển trả rõ "Từ này chưa có trong từ điển bản thử".
  */
 export async function lookupWordFromStaticDictionary(
   rawWord: string,
@@ -117,7 +120,7 @@ export async function lookupWordFromStaticDictionary(
     return {
       found: false,
       queriedWord,
-      message: 'chưa có trong từ điển',
+      message: WORD_NOT_IN_TRIAL_DICT_MESSAGE,
     };
   }
 
@@ -153,6 +156,6 @@ export async function lookupWordFromStaticDictionary(
   return {
     found: false,
     queriedWord,
-    message: 'chưa có trong từ điển',
+    message: WORD_NOT_IN_TRIAL_DICT_MESSAGE,
   };
 }

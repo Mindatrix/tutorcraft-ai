@@ -92,22 +92,37 @@ const RATE_LABELS: Record<ListeningRate, string> = {
 
 const LEVEL_META: Record<
   ListeningLevel,
-  { label: string; subtitle: string; badgeClass: string }
+  { label: string; shortLabel: string; subtitle: string; badgeClass: string }
 > = {
   Beginner: {
     label: 'Cấp Beginner · Mới bắt đầu',
-    subtitle: '2–3 câu cực ngắn, từ vựng siêu cơ bản',
+    shortLabel: 'Beginner',
+    subtitle: '2–3 câu cực ngắn, từ siêu cơ bản',
     badgeClass: 'border-[#854D00]/30 bg-[#FBF5EA] text-[#854D00]',
   },
   A1: {
     label: 'Cấp A1 · Cơ bản',
+    shortLabel: 'A1 · Cơ bản',
     subtitle: 'Lời thoại ngắn, quen thuộc hằng ngày',
     badgeClass: 'border-[#168052]/30 bg-[#EBF7F1] text-[#116440]',
   },
   A2: {
     label: 'Cấp A2 · Sơ cấp',
-    subtitle: 'Tình huống giao tiếp thực tế dài hơn một chút',
+    shortLabel: 'A2 · Sơ cấp',
+    subtitle: 'Tình huống giao tiếp thực tế',
     badgeClass: 'border-[#0071E3]/30 bg-[#EDF5FF] text-[#005BB5]',
+  },
+  B1: {
+    label: 'Cấp B1 · Trung cấp',
+    shortLabel: 'B1 · Trung cấp',
+    subtitle: '5–7 câu, công việc, du lịch, kế hoạch',
+    badgeClass: 'border-[#6D28D9]/30 bg-[#F5F3FF] text-[#5B21B6]',
+  },
+  B2: {
+    label: 'Cấp B2 · Trung cao cấp',
+    shortLabel: 'B2 · Trung cao',
+    subtitle: '7–10 câu, chủ đề rộng & thảo luận',
+    badgeClass: 'border-[#B82560]/30 bg-[#FFF0F6] text-[#9B1C4F]',
   },
 };
 
@@ -786,7 +801,7 @@ export default function ListeningDemoView() {
                 Luyện nghe tiếng Anh
               </p>
               <p className="truncate text-xs text-[#6E6E73]">
-                Bản thử nghiệm · Beginner, A1 và A2
+                Bản thử nghiệm · Beginner đến B2
               </p>
             </div>
           </div>
@@ -834,7 +849,7 @@ export default function ListeningDemoView() {
             <div className="flex items-center gap-3 text-[#0071E3]">
               <RefreshCw className="h-5 w-5 animate-spin" aria-hidden="true" />
               <p className="text-[15px] font-semibold">
-                Đang tải danh sách bài nghe Beginner – A2...
+                Đang tải danh sách bài nghe Beginner – B2...
               </p>
             </div>
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-hidden="true">
@@ -897,7 +912,7 @@ export default function ListeningDemoView() {
                     Luyện nghe theo cấp độ
                   </h1>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#515154] sm:text-[15px]">
-                    Chọn cấp độ Beginner, A1 hoặc A2. Mỗi bài hỗ trợ cả{' '}
+                    Chọn cấp độ từ Beginner đến B2. Mỗi bài hỗ trợ cả{' '}
                     <strong className="text-[#1D1D1F]">Trắc nghiệm</strong> và{' '}
                     <strong className="text-[#1D1D1F]">Nghe chép</strong> từng câu,
                     đổi tốc độ ngay khi đang nghe và bấm từ tra nghĩa sau khi chấm.
@@ -928,11 +943,11 @@ export default function ListeningDemoView() {
                 </div>
               </div>
 
-              {/* Chọn cấp Beginner / A1 / A2 */}
+              {/* Chọn cấp Beginner / A1 / A2 / B1 / B2 (lưới 2 cột gọn gàng trên 375px) */}
               <div
                 role="tablist"
                 aria-label="Chọn cấp độ luyện nghe"
-                className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+                className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5"
               >
                 {LISTENING_LEVELS.map((lvl) => {
                   const active = selectedLevel === lvl;
@@ -948,21 +963,21 @@ export default function ListeningDemoView() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedLevel(lvl)}
-                      className={`flex min-h-[56px] flex-col items-start justify-center rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                      className={`flex min-h-[60px] flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
                         active
                           ? 'border-[#0071E3] bg-white shadow-xs'
                           : 'border-black/10 bg-white/70 hover:bg-white'
                       }`}
                     >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span className="text-[14px] font-bold text-[#1D1D1F]">
-                          {meta.label}
+                      <div className="flex w-full items-center justify-between gap-1.5">
+                        <span className="truncate text-[13px] font-bold text-[#1D1D1F]">
+                          {meta.shortLabel}
                         </span>
                         <span className="shrink-0 text-xs font-semibold text-[#0071E3]">
                           {doneInLvl}/{lvlItems.length}
                         </span>
                       </div>
-                      <span className="mt-0.5 text-xs text-[#6E6E73]">
+                      <span className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#6E6E73]">
                         {meta.subtitle}
                       </span>
                     </button>

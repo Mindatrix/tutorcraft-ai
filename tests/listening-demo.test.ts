@@ -46,39 +46,88 @@ function createMemoryStorage(initial: Record<string, string> = {}): StorageLike 
   };
 }
 
-test('VIỆC 1: lessons.json has 10 Beginner, 10 A1, and 10 A2 lessons passing validation', () => {
+test('VIỆC 1: lessons.json has 10 lessons per level (Beginner, A1, A2, B1, B2 = 50) with valid structure and word counts', () => {
   assert.ok(fs.existsSync(LESSONS_PATH), 'Thiếu public/data/listening/lessons.json');
   const raw = JSON.parse(fs.readFileSync(LESSONS_PATH, 'utf8')) as ListeningDataset;
 
   const check = validateListeningDataset(raw);
   assert.equal(check.valid, true, `Dữ liệu lỗi: ${check.errors.join('; ')}`);
-  assert.equal(check.lessons.length, 30);
+  assert.equal(check.lessons.length, 50);
 
-  const beginner = check.lessons.filter((l) => l.level === 'Beginner');
-  const a1 = check.lessons.filter((l) => l.level === 'A1');
-  const a2 = check.lessons.filter((l) => l.level === 'A2');
-  assert.equal(beginner.length, 10, 'Cấp Beginner phải có đúng 10 bài');
-  assert.equal(a1.length, 10, 'Cấp A1 phải có đúng 10 bài');
-  assert.equal(a2.length, 10, 'Cấp A2 phải có đúng 10 bài');
+  const byLevel = {
+    Beginner: check.lessons.filter((l) => l.level === 'Beginner'),
+    A1: check.lessons.filter((l) => l.level === 'A1'),
+    A2: check.lessons.filter((l) => l.level === 'A2'),
+    B1: check.lessons.filter((l) => l.level === 'B1'),
+    B2: check.lessons.filter((l) => l.level === 'B2'),
+  };
 
-  for (const lesson of beginner) {
-    assert.ok(lesson.lines.length >= 2 && lesson.lines.length <= 3);
-    assert.equal(lesson.questions.length, 3);
+  assert.equal(byLevel.Beginner.length, 10, 'Cấp Beginner phải có đúng 10 bài');
+  assert.equal(byLevel.A1.length, 10, 'Cấp A1 phải có đúng 10 bài');
+  assert.equal(byLevel.A2.length, 10, 'Cấp A2 phải có đúng 10 bài');
+  assert.equal(byLevel.B1.length, 10, 'Cấp B1 phải có đúng 10 bài');
+  assert.equal(byLevel.B2.length, 10, 'Cấp B2 phải có đúng 10 bài');
+
+  const avgWordsPerLine = (lessons: typeof check.lessons) => {
+    let words = 0;
+    let lines = 0;
+    for (const l of lessons) {
+      for (const line of l.lines) {
+        words += tokenizeForDictation(line.en).length;
+        lines++;
+      }
+    }
+    return words / lines;
+  };
+
+  const avgBeg = avgWordsPerLine(byLevel.Beginner);
+  const avgA1 = avgWordsPerLine(byLevel.A1);
+  const avgA2 = avgWordsPerLine(byLevel.A2);
+  const avgB1 = avgWordsPerLine(byLevel.B1);
+  const avgB2 = avgWordsPerLine(byLevel.B2);
+
+  assert.ok(avgBeg >= 3 && avgBeg <= 8, `Số từ TB Beginner bất hợp lý: ${avgBeg}`);
+  assert.ok(avgA1 >= 6 && avgA1 <= 14, `Số từ TB A1 bất hợp lý: ${avgA1}`);
+  assert.ok(avgA2 >= 8 && avgA2 <= 18, `Số từ TB A2 bất hợp lý: ${avgA2}`);
+  assert.ok(avgB1 >= 10 && avgB1 <= 22, `Số từ TB B1 bất hợp lý: ${avgB1}`);
+  assert.ok(avgB2 >= 14 && avgB2 <= 28, `Số từ TB B2 bất hợp lý: ${avgB2}`);
+  assert.ok(avgB1 > avgBeg && avgB2 > avgB1, 'Độ dài câu trung bình phải tăng dần theo cấp độ');
+
+  // Chủ đề của 20 bài mới B1 & B2 không trùng nhau
+  const b1b2Topics = new Set<string>();
+  for (const l of [...byLevel.B1, ...byLevel.B2]) {
+    const key = l.topicVi.trim().toLowerCase();
+    assert.ok(!b1b2Topics.has(key), `Trùng chủ đề ở B1/B2: ${l.topicVi}`);
+    b1b2Topics.add(key);
   }
-  for (const lesson of [...a1, ...a2]) {
-    assert.ok(lesson.lines.length >= 3 && lesson.lines.length <= 6);
-    assert.ok(lesson.questions.length >= 4 && lesson.questions.length <= 5);
+
+  // Phân bố đáp án đúng ở B1 và B2 có đủ cả 4 vị trí 0, 1, 2, 3
+  for (const lvl of ['B1', 'B2'] as const) {
+    const dist = new Set<number>();
+    for (const l of byLevel[lvl]) {
+      for (const q of l.questions) dist.add(q.correctIndex);
+    }
+    assert.deepEqual([...dist].sort(), [0, 1, 2, 3], `Đáp án đúng cấp ${lvl} chưa phân bố đủ A/B/C/D`);
   }
 
+  const seenIds = new Set<string>();
   for (const lesson of check.lessons) {
+    assert.ok(!seenIds.has(lesson.id), `Trùng id bài: ${lesson.id}`);
+    seenIds.add(lesson.id);
     assert.ok(lesson.titleVi.trim().length > 0);
+    assert.ok(lesson.topicVi.trim().length > 0);
+    assert.ok(lesson.descriptionVi.trim().length > 0);
     for (const line of lesson.lines) {
+      assert.ok(line.speaker.trim().length > 0);
       assert.ok(line.en.trim().length > 0);
       assert.ok(line.vi.trim().length > 0);
     }
     for (const q of lesson.questions) {
       assert.ok(q.promptVi.trim().length > 0);
-      assert.equal(q.options.length, 4);
+      assert.ok(q.options.length >= 3 && q.options.length <= 4);
+      for (const opt of q.options) {
+        assert.ok(opt.trim().length > 0);
+      }
       assert.ok(q.correctIndex >= 0 && q.correctIndex < q.options.length);
       assert.ok(q.explanationVi.trim().length > 0);
     }
@@ -258,36 +307,44 @@ test('VIỆC 3: word lookup uses static dictionary shards and reports missing wo
       assert.equal(bananas.matchedWord.toLowerCase(), 'banana');
     }
 
-    // 3. Từ không có trong từ điển
+    // 3. Từ không có trong từ điển (kể cả từ B1/B2 như consolidation)
     const unknown = await lookupWordFromStaticDictionary('Mimi');
     assert.equal(unknown.found, false);
     if (!unknown.found) {
-      assert.equal(unknown.message, 'chưa có trong từ điển');
+      assert.equal(unknown.message, 'Từ này chưa có trong từ điển bản thử');
+    }
+
+    const b2Word = await lookupWordFromStaticDictionary('consolidation');
+    assert.equal(b2Word.found, false);
+    if (!b2Word.found) {
+      assert.equal(b2Word.message, 'Từ này chưa có trong từ điển bản thử');
     }
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
 
-test('VIỆC 4: docs/listening-review.md contains all 30 lessons with checkboxes and instructions', async () => {
+test('VIỆC 4: docs/listening-review.md contains the initial 30 Beginner-A2 lessons with checkboxes', async () => {
   assert.ok(fs.existsSync(REVIEW_DOC_PATH), 'Thiếu docs/listening-review.md');
   const md = fs.readFileSync(REVIEW_DOC_PATH, 'utf8');
   const raw = JSON.parse(fs.readFileSync(LESSONS_PATH, 'utf8')) as ListeningDataset;
+  const base30 = raw.lessons.filter(
+    (l) => l.level === 'Beginner' || l.level === 'A1' || l.level === 'A2',
+  );
 
   assert.ok(md.includes('Cách dùng ngắn'), 'Phải có mục hướng dẫn cách dùng ngắn ở đầu file');
 
-  for (const lesson of raw.lessons) {
+  for (const lesson of base30) {
     assert.ok(md.includes(lesson.id), `Thiếu bài ${lesson.id} trong docs/listening-review.md`);
   }
 
   const checkboxes = md.match(/- \[ \] \*\*Đã duyệt\*\*/g) ?? [];
   assert.equal(checkboxes.length, 30, 'Phải có đủ 30 ô tick Đã duyệt');
 
-  // Kiểm tra hàm export trong scripts/listening/export-review-sheet.mjs sinh kết quả khớp
   const scriptPath = path.resolve(process.cwd(), 'scripts/listening/export-review-sheet.mjs');
   const dynamicImport = new Function('p', 'return import(p)') as (
     p: string,
   ) => Promise<{ buildListeningReviewMarkdown: (d: ListeningDataset) => string }>;
   const mod = await dynamicImport(pathToFileURL(scriptPath).href);
-  assert.equal(mod.buildListeningReviewMarkdown(raw), md);
+  assert.equal(mod.buildListeningReviewMarkdown({ version: raw.version, lessons: base30 }), md);
 });

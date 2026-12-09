@@ -108,8 +108,11 @@ export default function WordLookupPopover({
           </div>
         ) : (
           <p className="text-sm text-[#515154]">
-            Từ <strong className="text-[#1D1D1F]">“{word}”</strong>{' '}
-            <span className="font-semibold text-[#854D00]">chưa có trong từ điển</span>.
+            <strong className="text-[#1D1D1F]">“{word}”</strong>:{' '}
+            <span className="font-semibold text-[#854D00]">
+              {result?.message ?? 'Từ này chưa có trong từ điển bản thử'}
+            </span>
+            .
           </p>
         )}
       </div>

@@ -1727,6 +1727,1856 @@
           "explanationVi": "Câu cuối: \"take photos of the sunrise together tomorrow morning\"."
         }
       ]
+    },
+    {
+      "id": "b1-01-remote-work",
+      "level": "B1",
+      "order": 1,
+      "titleVi": "Làm việc từ xa ở không gian yên tĩnh",
+      "topicVi": "Công việc từ xa",
+      "descriptionVi": "Nghe hai đồng nghiệp so sánh làm việc tại nhà với làm việc ở thư viện gần nhà.",
+      "lines": [
+        {
+          "speaker": "Khôi",
+          "en": "I tried working from the neighborhood library yesterday because my apartment was noisy.",
+          "vi": "Hôm qua mình đã thử làm việc ở thư viện khu phố vì căn hộ của mình hơi ồn."
+        },
+        {
+          "speaker": "Yến",
+          "en": "Was it easier to focus there than at home?",
+          "vi": "Ở đó có dễ tập trung hơn ở nhà không?"
+        },
+        {
+          "speaker": "Khôi",
+          "en": "Much easier! I finished my weekly report two hours faster than usual.",
+          "vi": "Dễ hơn nhiều! Mình hoàn thành báo cáo tuần nhanh hơn thường lệ hai tiếng."
+        },
+        {
+          "speaker": "Yến",
+          "en": "What about online meetings? You cannot speak loudly in a reading room.",
+          "vi": "Thế còn các buổi họp trực tuyến thì sao? Cậu đâu thể nói to trong phòng đọc."
+        },
+        {
+          "speaker": "Khôi",
+          "en": "True, so if I have a team call tomorrow, I will book one of their small study booths.",
+          "vi": "Đúng vậy, nên nếu ngày mai có cuộc gọi nhóm, mình sẽ đặt trước một phòng học nhỏ ở đó."
+        },
+        {
+          "speaker": "Yến",
+          "en": "That sounds practical. I might join you on Thursday morning.",
+          "vi": "Nghe thực tế đấy. Có thể sáng thứ Năm mình sẽ đi cùng cậu."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-01-q1",
+          "promptVi": "Lý do chính khiến Khôi ra thư viện làm việc hôm qua là gì?",
+          "options": [
+            "Căn hộ của cậu ấy bị ồn",
+            "Mạng ở nhà bị hỏng cả ngày",
+            "Cậu ấy cần mượn tài liệu giấy",
+            "Văn phòng đang sửa điều hòa"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Khôi nói: \"because my apartment was noisy\"."
+        },
+        {
+          "id": "b1-01-q2",
+          "promptVi": "Kết quả công việc của Khôi ở thư viện ra sao?",
+          "options": [
+            "Làm chậm hơn vì thiếu màn hình phụ",
+            "Xong báo cáo tuần sớm hơn bình thường hai giờ",
+            "Phải bỏ dở vì thư viện đóng cửa sớm",
+            "Không kịp gửi báo cáo cho nhóm"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Khôi cho biết cậu xong báo cáo \"two hours faster than usual\"."
+        },
+        {
+          "id": "b1-01-q3",
+          "promptVi": "Khôi dự định xử lý các buổi họp trực tuyến bằng cách nào?",
+          "options": [
+            "Chuyển sang nhắn tin thay vì gọi",
+            "Quay về căn hộ mỗi khi có họp",
+            "Đặt trước một phòng học nhỏ tại thư viện",
+            "Ngồi ngoài hành lang gần cửa ra vào"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu năm nêu điều kiện: \"if I have a team call tomorrow, I will book one of their small study booths\"."
+        },
+        {
+          "id": "b1-01-q4",
+          "promptVi": "Yến dự định làm gì vào sáng thứ Năm?",
+          "options": [
+            "Họp trực tiếp ở công ty",
+            "Nghỉ phép một buổi sáng",
+            "Gọi điện nhờ Khôi sửa báo cáo",
+            "Có thể sẽ đi làm việc cùng Khôi"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"I might join you on Thursday morning\"."
+        }
+      ]
+    },
+    {
+      "id": "b1-02-flight-delay",
+      "level": "B1",
+      "order": 2,
+      "titleVi": "Chuyến bay bị hoãn ở sân bay",
+      "topicVi": "Du lịch hàng không",
+      "descriptionVi": "Nghe thông báo và trao đổi ngắn giữa hành khách với nhân viên khi chuyến bay bị dời giờ.",
+      "lines": [
+        {
+          "speaker": "Hành khách",
+          "en": "Excuse me, the board says flight two-zero-four is delayed. Do you know how long we will wait?",
+          "vi": "Xin lỗi, bảng thông báo ghi chuyến bay 204 bị hoãn. Chị có biết chúng tôi sẽ phải chờ bao lâu không?"
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "Heavy rain slowed down the incoming plane, so boarding will start ninety minutes later than scheduled.",
+          "vi": "Mưa lớn làm chuyến bay đến bị chậm, nên giờ lên máy bay sẽ lùi chín mươi phút so với lịch."
+        },
+        {
+          "speaker": "Hành khách",
+          "en": "I have a shuttle bus waiting for me at the other airport. If we land after six, I will miss it.",
+          "vi": "Tôi có xe trung chuyển đón ở sân bay kia. Nếu hạ cánh sau sáu giờ, tôi sẽ lỡ chuyến xe đó."
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "You can message the bus company now, and we will also provide a meal voucher at gate twelve.",
+          "vi": "Anh có thể nhắn cho nhà xe ngay bây giờ, và chúng tôi cũng sẽ phát phiếu ăn tại cửa số mười hai."
+        },
+        {
+          "speaker": "Hành khách",
+          "en": "Thanks for letting me know. Has the gate number changed at all?",
+          "vi": "Cảm ơn chị đã báo. Số cửa ra máy bay có thay đổi gì không?"
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "No, it is still gate twelve, and we will announce any update over the speakers.",
+          "vi": "Không ạ, vẫn là cửa số mười hai, và chúng tôi sẽ thông báo mọi cập nhật qua loa."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-02-q1",
+          "promptVi": "Nguyên nhân khiến chuyến bay bị hoãn là gì?",
+          "options": [
+            "Lỗi kỹ thuật ở băng chuyền hành lý",
+            "Mưa lớn làm máy bay đến bị chậm",
+            "Sân bay thay đổi đường băng",
+            "Thiếu nhân viên kiểm soát an ninh"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Nhân viên giải thích: \"Heavy rain slowed down the incoming plane\"."
+        },
+        {
+          "id": "b1-02-q2",
+          "promptVi": "Giờ lên máy bay bị lùi lại bao lâu so với kế hoạch?",
+          "options": [
+            "30 phút",
+            "45 phút",
+            "90 phút",
+            "120 phút"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu hai nêu: \"ninety minutes later than scheduled\" (90 phút)."
+        },
+        {
+          "id": "b1-02-q3",
+          "promptVi": "Hành khách lo lắng điều gì nếu máy bay hạ cánh sau sáu giờ?",
+          "options": [
+            "Hành lý ký gửi sẽ bị thất lạc",
+            "Khách sạn sẽ hủy phòng đã đặt",
+            "Quầy đổi tiền sẽ đóng cửa",
+            "Anh ấy sẽ bị lỡ chuyến xe trung chuyển"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Hành khách nói: \"If we land after six, I will miss it\" (chỉ chiếc shuttle bus)."
+        },
+        {
+          "id": "b1-02-q4",
+          "promptVi": "Hãng bay hỗ trợ gì cho hành khách tại cửa số 12?",
+          "options": [
+            "Phát phiếu ăn cho hành khách",
+            "Đổi miễn phí sang hạng thương gia",
+            "Bố trí taxi riêng đưa về trung tâm",
+            "Tặng vé giảm giá cho lần bay sau"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Nhân viên thông báo: \"we will also provide a meal voucher at gate twelve\"."
+        }
+      ]
+    },
+    {
+      "id": "b1-03-new-apartment",
+      "level": "B1",
+      "order": 3,
+      "titleVi": "Xem căn hộ cho thuê mới",
+      "topicVi": "Thuê nhà & chỗ ở",
+      "descriptionVi": "Nghe cuộc trao đổi giữa người đi thuê nhà và chủ căn hộ về giá thuê và tiện ích.",
+      "lines": [
+        {
+          "speaker": "Chủ nhà",
+          "en": "This apartment was painted last month, and the kitchen is much brighter than the one downstairs.",
+          "vi": "Căn hộ này vừa được sơn lại tháng trước, còn gian bếp thì sáng hơn căn tầng dưới nhiều."
+        },
+        {
+          "speaker": "Thảo",
+          "en": "I really like the balcony. Does the monthly rent include internet and water?",
+          "vi": "Em rất thích ban công. Tiền thuê hằng tháng đã bao gồm mạng và nước chưa ạ?"
+        },
+        {
+          "speaker": "Chủ nhà",
+          "en": "Water is included, while electricity and internet are billed separately each month.",
+          "vi": "Tiền nước đã bao gồm, còn điện và mạng sẽ tính riêng từng tháng em nhé."
+        },
+        {
+          "speaker": "Thảo",
+          "en": "How far is the nearest bus stop? I do not own a motorbike yet.",
+          "vi": "Trạm xe buýt gần nhất cách đây bao xa ạ? Em chưa có xe máy."
+        },
+        {
+          "speaker": "Chủ nhà",
+          "en": "It takes about four minutes on foot, right past the corner bakery.",
+          "vi": "Đi bộ khoảng bốn phút thôi, ngay qua tiệm bánh ở góc đường."
+        },
+        {
+          "speaker": "Thảo",
+          "en": "If I decide to move in next week, how much deposit will I need to pay?",
+          "vi": "Nếu tuần sau em quyết định chuyển vào, em cần đặt cọc bao nhiêu ạ?"
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-03-q1",
+          "promptVi": "Điểm nào của căn hộ mới được làm lại vào tháng trước?",
+          "options": [
+            "Lắp cửa kính cách âm",
+            "Thay toàn bộ tủ bếp",
+            "Sơn lại căn hộ",
+            "Đổi sàn gỗ mới"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Chủ nhà nói: \"This apartment was painted last month\"."
+        },
+        {
+          "id": "b1-03-q2",
+          "promptVi": "Khoản chi phí nào ĐÃ bao gồm trong tiền thuê hằng tháng?",
+          "options": [
+            "Tiền nước",
+            "Tiền điện",
+            "Tiền mạng internet",
+            "Tiền gửi xe máy"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Chủ nhà trả lời: \"Water is included, while electricity and internet are billed separately\"."
+        },
+        {
+          "id": "b1-03-q3",
+          "promptVi": "Vì sao Thảo quan tâm đến khoảng cách tới trạm xe buýt?",
+          "options": [
+            "Vì cô ấy làm việc ở bến xe",
+            "Vì cô ấy chưa có xe máy riêng",
+            "Vì bãi gửi xe của tòa nhà đã kín",
+            "Vì mẹ cô ấy sắp ghé thăm bằng xe buýt"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Thảo giải thích: \"I do not own a motorbike yet\"."
+        },
+        {
+          "id": "b1-03-q4",
+          "promptVi": "Đi bộ từ căn hộ ra trạm xe buýt mất khoảng bao lâu?",
+          "options": [
+            "10 phút",
+            "15 phút",
+            "20 phút",
+            "4 phút"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Chủ nhà cho biết: \"It takes about four minutes on foot\"."
+        }
+      ]
+    },
+    {
+      "id": "b1-04-budget-laptop",
+      "level": "B1",
+      "order": 4,
+      "titleVi": "So sánh hai chiếc máy tính xách tay",
+      "topicVi": "Mua sắm công nghệ",
+      "descriptionVi": "Nghe hai người bạn bàn nên chọn máy nhẹ pin lâu hay máy màn hình lớn hơn.",
+      "lines": [
+        {
+          "speaker": "Đạt",
+          "en": "I visited two electronics stores yesterday, and now I am choosing between two laptops.",
+          "vi": "Hôm qua mình đi xem hai cửa hàng điện tử, giờ đang phân vân giữa hai chiếc máy tính xách tay."
+        },
+        {
+          "speaker": "Trang",
+          "en": "How are they different?",
+          "vi": "Hai chiếc đó khác nhau ở điểm nào?"
+        },
+        {
+          "speaker": "Đạt",
+          "en": "The silver one is lighter and its battery lasts longer, which is better for carrying to class.",
+          "vi": "Chiếc màu bạc nhẹ hơn và pin bền hơn, rất tiện để mang lên lớp."
+        },
+        {
+          "speaker": "Trang",
+          "en": "And the gray one?",
+          "vi": "Còn chiếc màu xám thì sao?"
+        },
+        {
+          "speaker": "Đạt",
+          "en": "It has a wider screen and more storage, though it costs slightly more.",
+          "vi": "Nó có màn hình rộng hơn và bộ nhớ nhiều hơn, dù giá nhỉnh hơn một chút."
+        },
+        {
+          "speaker": "Trang",
+          "en": "If you walk to campus every day, your shoulders will definitely thank you for picking the lighter model.",
+          "vi": "Nếu ngày nào cậu cũng đi bộ tới trường, vai cậu chắc chắn sẽ cảm ơn vì đã chọn mẫu nhẹ hơn đấy."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-04-q1",
+          "promptVi": "Ưu điểm nổi bật của chiếc máy màu bạc là gì?",
+          "options": [
+            "Màn hình rộng và nhiều cổng kết nối",
+            "Bộ nhớ trong lớn gấp đôi",
+            "Nhẹ hơn và thời lượng pin dài hơn",
+            "Được tặng kèm túi chống sốc"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Đạt nói: \"The silver one is lighter and its battery lasts longer\"."
+        },
+        {
+          "id": "b1-04-q2",
+          "promptVi": "Nhược điểm nhỏ của chiếc máy màu xám so với chiếc màu bạc là gì?",
+          "options": [
+            "Giá cao hơn một chút",
+            "Không có bảo hành chính hãng",
+            "Bàn phím khó gõ tiếng Việt",
+            "Hết hàng ở cả hai cửa hàng"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu năm: \"though it costs slightly more\"."
+        },
+        {
+          "id": "b1-04-q3",
+          "promptVi": "Trang khuyên Đạt nên nghiêng về lựa chọn nào?",
+          "options": [
+            "Chờ tháng sau giảm giá rồi mua",
+            "Chọn mẫu nhẹ hơn nếu hay đi bộ tới trường",
+            "Mua chiếc màn hình lớn để xem phim",
+            "Mua máy tính bảng thay cho máy tính xách tay"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Trang khuyên: \"your shoulders will definitely thank you for picking the lighter model\"."
+        },
+        {
+          "id": "b1-04-q4",
+          "promptVi": "Đạt đã làm gì vào ngày hôm qua?",
+          "options": [
+            "Đặt mua máy qua mạng",
+            "Mượn máy của Trang dùng thử",
+            "Mang máy cũ đi sửa pin",
+            "Đi xem hàng ở hai cửa hàng điện tử"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu đầu: \"I visited two electronics stores yesterday\"."
+        }
+      ]
+    },
+    {
+      "id": "b1-05-volunteer-day",
+      "level": "B1",
+      "order": 5,
+      "titleVi": "Ngày tình nguyện dọn bờ sông",
+      "topicVi": "Hoạt động cộng đồng",
+      "descriptionVi": "Nghe trưởng nhóm dặn dò lịch trình và đồ dùng cho buổi dọn rác cuối tuần.",
+      "lines": [
+        {
+          "speaker": "Trưởng nhóm",
+          "en": "Thank you all for signing up for our river cleanup this Sunday morning.",
+          "vi": "Cảm ơn mọi người đã đăng ký tham gia buổi dọn bờ sông vào sáng Chủ nhật này."
+        },
+        {
+          "speaker": "Trưởng nhóm",
+          "en": "Last month, twenty volunteers collected over forty bags of plastic waste along the west bank.",
+          "vi": "Tháng trước, hai mươi tình nguyện viên đã thu gom hơn bốn mươi túi rác nhựa dọc bờ tây."
+        },
+        {
+          "speaker": "Trưởng nhóm",
+          "en": "This time we expect a bigger group, so we will cover both the walking path and the picnic lawn.",
+          "vi": "Lần này chúng ta dự kiến đông người hơn, nên sẽ dọn cả lối đi bộ lẫn bãi cỏ dã ngoại."
+        },
+        {
+          "speaker": "Trưởng nhóm",
+          "en": "Please wear old sneakers and a sun hat; gloves and trash bags will be provided at the bridge.",
+          "vi": "Mọi người nhớ đi giày thể thao cũ và đội mũ nắng; găng tay và túi rác sẽ được phát ở chân cầu."
+        },
+        {
+          "speaker": "Trưởng nhóm",
+          "en": "If it rains heavily at seven, we will post a new date in our group chat right away.",
+          "vi": "Nếu bảy giờ trời mưa to, bọn mình sẽ báo ngay ngày dời lịch trong nhóm trò chuyện."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-05-q1",
+          "promptVi": "Tháng trước nhóm tình nguyện đã đạt kết quả gì?",
+          "options": [
+            "Trồng thêm bốn mươi cây xanh dọc đường",
+            "Thu gom hơn bốn mươi túi rác nhựa ở bờ tây",
+            "Sơn lại toàn bộ lan can cây cầu",
+            "Tổ chức buổi dã ngoại cho hai mươi bạn"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu hai: \"collected over forty bags of plastic waste along the west bank\"."
+        },
+        {
+          "id": "b1-05-q2",
+          "promptVi": "Người tham gia cần tự chuẩn bị những gì?",
+          "options": [
+            "Găng tay cao su và kẹp gắp rác",
+            "Túi rác cỡ lớn và bình xịt côn trùng",
+            "Giày thể thao cũ và mũ chống nắng",
+            "Áo đồng phục và biển chỉ dẫn"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu bốn: \"Please wear old sneakers and a sun hat\"."
+        },
+        {
+          "id": "b1-05-q3",
+          "promptVi": "Găng tay và túi rác sẽ được phát ở đâu?",
+          "options": [
+            "Tại khu vực chân cầu",
+            "Tại cổng công viên trung tâm",
+            "Tại văn phòng phường",
+            "Trên xe buýt đưa đón"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu bốn: \"gloves and trash bags will be provided at the bridge\"."
+        },
+        {
+          "id": "b1-05-q4",
+          "promptVi": "Nhóm sẽ xử lý thế nào nếu 7 giờ sáng trời mưa to?",
+          "options": [
+            "Vẫn dọn rác nhưng rút ngắn còn 30 phút",
+            "Chuyển sang dọn bên trong nhà văn hóa",
+            "Hủy hẳn hoạt động trong cả tháng",
+            "Thông báo ngày tổ chức mới ngay trong nhóm trò chuyện"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"we will post a new date in our group chat right away\"."
+        }
+      ]
+    },
+    {
+      "id": "b1-06-language-exchange",
+      "level": "B1",
+      "order": 6,
+      "titleVi": "Buổi trao đổi ngôn ngữ đầu tiên",
+      "topicVi": "Học ngoại ngữ",
+      "descriptionVi": "Nghe Hằng kể lại buổi luyện nói tiếng Anh theo nhóm nhỏ và cảm nhận sau đó.",
+      "lines": [
+        {
+          "speaker": "Hằng",
+          "en": "I went to my first language exchange meetup at a bookshop cafe last Friday.",
+          "vi": "Thứ Sáu tuần trước mình đã tham gia buổi trao đổi ngôn ngữ đầu tiên tại một quán cà phê sách."
+        },
+        {
+          "speaker": "Hằng",
+          "en": "Before entering, I felt quite nervous because I thought everyone else would speak much faster than me.",
+          "vi": "Trước khi bước vào, mình khá lo lắng vì nghĩ mọi người đều sẽ nói nhanh hơn mình nhiều."
+        },
+        {
+          "speaker": "Hằng",
+          "en": "Fortunately, the host divided us into small tables of four and gave each group simple topic cards.",
+          "vi": "May mắn là người điều phối chia bọn mình thành các bàn nhỏ bốn người và phát thẻ chủ đề đơn giản."
+        },
+        {
+          "speaker": "Hằng",
+          "en": "We spent thirty minutes talking in English about travel, then switched to Vietnamese for the second half.",
+          "vi": "Bọn mình dành ba mươi phút nói tiếng Anh về chủ đề du lịch, rồi chuyển sang tiếng Việt ở nửa sau."
+        },
+        {
+          "speaker": "Hằng",
+          "en": "By the end of the evening, I had learned six useful phrases and made two friendly study partners.",
+          "vi": "Đến cuối buổi tối, mình đã học thêm sáu cụm từ hữu ích và quen hai bạn học rất thân thiện."
+        },
+        {
+          "speaker": "Hằng",
+          "en": "If I keep attending twice a month, I am sure my speaking confidence will grow quickly.",
+          "vi": "Nếu duy trì tham gia hai lần mỗi tháng, mình chắc chắn sự tự tin khi nói sẽ tăng lên nhanh."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-06-q1",
+          "promptVi": "Vì sao Hằng cảm thấy lo lắng trước khi vào buổi gặp mặt?",
+          "options": [
+            "Vì cô ấy đến muộn hơn giờ hẹn",
+            "Vì cô ấy nghĩ mọi người nói nhanh hơn mình nhiều",
+            "Vì cô ấy quên mang theo sổ ghi chép",
+            "Vì quán cà phê sách quá đông người"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu hai: \"because I thought everyone else would speak much faster than me\"."
+        },
+        {
+          "id": "b1-06-q2",
+          "promptVi": "Người điều phối tổ chức buổi trò chuyện như thế nào?",
+          "options": [
+            "Mỗi người đứng lên thuyết trình năm phút",
+            "Cho cả nhóm xem phim rồi viết tóm tắt",
+            "Chia thành các bàn nhỏ bốn người kèm thẻ chủ đề đơn giản",
+            "Ghép ngẫu nhiên từng đôi đi dạo quanh phố"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu ba: \"divided us into small tables of four and gave each group simple topic cards\"."
+        },
+        {
+          "id": "b1-06-q3",
+          "promptVi": "Nửa sau của buổi gặp mặt diễn ra bằng ngôn ngữ nào?",
+          "options": [
+            "Tiếng Việt",
+            "Tiếng Anh",
+            "Tiếng Pháp",
+            "Chỉ chơi trò đoán chữ không nói"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu bốn: \"then switched to Vietnamese for the second half\"."
+        },
+        {
+          "id": "b1-06-q4",
+          "promptVi": "Hằng dự định tham gia buổi trao đổi này với tần suất bao nhiêu?",
+          "options": [
+            "Mỗi ngày một lần",
+            "Mỗi tuần ba lần",
+            "Mỗi quý một lần",
+            "Hai lần mỗi tháng"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"If I keep attending twice a month\"."
+        }
+      ]
+    },
+    {
+      "id": "b1-07-cooking-class",
+      "level": "B1",
+      "order": 7,
+      "titleVi": "Đăng ký lớp học nấu ăn cuối tuần",
+      "topicVi": "Kỹ năng sống",
+      "descriptionVi": "Nghe cuộc gọi hỏi thông tin về lớp nấu ăn cơ bản cho người mới bắt đầu.",
+      "lines": [
+        {
+          "speaker": "Nhân viên",
+          "en": "Hello, Sunny Kitchen Studio speaking. How can I assist you?",
+          "vi": "Xin chào, xưởng bếp Sunny Kitchen xin nghe. Tôi có thể hỗ trợ gì cho bạn?"
+        },
+        {
+          "speaker": "Sơn",
+          "en": "Hi, I saw your weekend cooking class online. Is it suitable for complete beginners?",
+          "vi": "Chào chị, tôi thấy lớp nấu ăn cuối tuần trên mạng. Lớp này có phù hợp với người mới hoàn toàn không?"
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "Yes, our Saturday morning course starts with basic knife skills and three simple home dishes.",
+          "vi": "Có chứ, khóa sáng thứ Bảy bắt đầu từ kỹ năng dùng dao cơ bản và ba món ăn gia đình đơn giản."
+        },
+        {
+          "speaker": "Sơn",
+          "en": "Do students need to buy ingredients in advance?",
+          "vi": "Học viên có cần tự mua nguyên liệu trước không ạ?"
+        },
+        {
+          "speaker": "Nhân viên",
+          "en": "Everything is prepared for you, including aprons and printed recipes to take home.",
+          "vi": "Mọi thứ đều được chuẩn bị sẵn, gồm cả tạp dề và công thức in sẵn để mang về."
+        },
+        {
+          "speaker": "Sơn",
+          "en": "Great! If there are still two seats left for next Saturday, I will register for myself and my sister.",
+          "vi": "Tuyệt quá! Nếu thứ Bảy tuần sau vẫn còn hai chỗ, tôi sẽ đăng ký cho tôi và em gái."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-07-q1",
+          "promptVi": "Khóa học sáng thứ Bảy dạy nội dung gì trước tiên?",
+          "options": [
+            "Làm bánh ngọt cầu kỳ",
+            "Kỹ năng dùng dao cơ bản và ba món gia đình đơn giản",
+            "Trang trí bàn tiệc cho nhà hàng",
+            "Pha chế đồ uống lạnh"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Nhân viên nói: \"starts with basic knife skills and three simple home dishes\"."
+        },
+        {
+          "id": "b1-07-q2",
+          "promptVi": "Học viên có cần tự mua nguyên liệu mang theo không?",
+          "options": [
+            "Không, xưởng bếp chuẩn bị sẵn mọi thứ",
+            "Có, phải mua rau và thịt trước một ngày",
+            "Chỉ cần tự mang gia vị",
+            "Chỉ học viên mới mới phải tự mua"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu năm: \"Everything is prepared for you\"."
+        },
+        {
+          "id": "b1-07-q3",
+          "promptVi": "Học viên được mang gì về nhà sau buổi học?",
+          "options": [
+            "Một bộ dao mới",
+            "Phiếu giảm giá siêu thị",
+            "Bản công thức nấu ăn in sẵn",
+            "Tạp dề thêu tên riêng"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Nhân viên nêu: \"printed recipes to take home\"."
+        },
+        {
+          "id": "b1-07-q4",
+          "promptVi": "Sơn dự định đăng ký cho bao nhiêu người?",
+          "options": [
+            "Chỉ mình anh ấy",
+            "Ba người bạn cùng phòng",
+            "Cả gia đình bốn người",
+            "Hai người (anh ấy và em gái)"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"two seats left... register for myself and my sister\"."
+        }
+      ]
+    },
+    {
+      "id": "b1-08-team-deadline",
+      "level": "B1",
+      "order": 8,
+      "titleVi": "Chia việc trước hạn nộp dự án",
+      "topicVi": "Làm việc nhóm",
+      "descriptionVi": "Nghe hai sinh viên phân chia phần thuyết trình và kiểm tra tiến độ trước thứ Sáu.",
+      "lines": [
+        {
+          "speaker": "Dũng",
+          "en": "Our group presentation is due this Friday, and we still need to finish the final slides.",
+          "vi": "Bài thuyết trình nhóm mình phải nộp thứ Sáu này, mà chúng ta vẫn cần làm xong mấy trang trình chiếu cuối."
+        },
+        {
+          "speaker": "Phương",
+          "en": "I already checked the survey numbers last night, so the chart section is almost ready.",
+          "vi": "Tối qua mình đã kiểm tra số liệu khảo sát rồi, nên phần biểu đồ gần như xong."
+        },
+        {
+          "speaker": "Dũng",
+          "en": "Nice! That part was much harder than writing the introduction.",
+          "vi": "Tốt quá! Phần đó khó hơn viết phần mở đầu nhiều."
+        },
+        {
+          "speaker": "Phương",
+          "en": "Could you proofread the English text and practice the conclusion while I design the charts?",
+          "vi": "Cậu rà lỗi chính tả tiếng Anh và tập phần kết trong lúc mình thiết kế biểu đồ nhé?"
+        },
+        {
+          "speaker": "Dũng",
+          "en": "Sure. If we finish everything by Wednesday evening, we will have Thursday to rehearse together.",
+          "vi": "Được chứ. Nếu tối thứ Tư làm xong hết, chúng ta sẽ có ngày thứ Năm để tập duyệt cùng nhau."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-08-q1",
+          "promptVi": "Hạn nộp bài thuyết trình của nhóm là khi nào?",
+          "options": [
+            "Thứ Tư",
+            "Thứ Năm",
+            "Thứ Sáu tuần này",
+            "Thứ Hai tuần sau"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu đầu: \"due this Friday\"."
+        },
+        {
+          "id": "b1-08-q2",
+          "promptVi": "Phương đã hoàn thành việc gì vào tối hôm qua?",
+          "options": [
+            "Kiểm tra số liệu khảo sát cho phần biểu đồ",
+            "Viết toàn bộ phần mở đầu và kết luận",
+            "In tài liệu phát cho cả lớp",
+            "Gửi bản nháp cho giảng viên"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Phương nói: \"I already checked the survey numbers last night\"."
+        },
+        {
+          "id": "b1-08-q3",
+          "promptVi": "Dũng nhận làm hai phần việc nào?",
+          "options": [
+            "Vẽ biểu đồ và chọn màu nền",
+            "Rà lỗi tiếng Anh và tập phần kết luận",
+            "Phỏng vấn thêm sinh viên và ghi âm",
+            "Thuê máy chiếu và đặt phòng tập"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Phương nhờ Dũng: \"proofread the English text and practice the conclusion\"."
+        },
+        {
+          "id": "b1-08-q4",
+          "promptVi": "Nếu xong hết vào tối thứ Tư, nhóm dự định làm gì ngày thứ Năm?",
+          "options": [
+            "Nộp bài sớm một ngày",
+            "Thêm thêm hai phần nội dung mới",
+            "Nghỉ ngơi cả ngày không họp",
+            "Tập duyệt thuyết trình cùng nhau"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"we will have Thursday to rehearse together\"."
+        }
+      ]
+    },
+    {
+      "id": "b1-09-cycling-route",
+      "level": "B1",
+      "order": 9,
+      "titleVi": "Lên kế hoạch đạp xe qua vùng đồi",
+      "topicVi": "Thể thao ngoài trời",
+      "descriptionVi": "Nghe hai người bạn chọn tuyến đường đạp xe phù hợp thể lực cho sáng thứ Bảy.",
+      "lines": [
+        {
+          "speaker": "Tùng",
+          "en": "Shall we try the eighteen-kilometer hill trail this Saturday morning?",
+          "vi": "Sáng thứ Bảy này tụi mình thử cung đường đồi dài mười tám cây số nhé?"
+        },
+        {
+          "speaker": "Vân",
+          "en": "I rode part of that trail last month, and the last climb was steeper than I expected.",
+          "vi": "Tháng trước mình đã đạp một đoạn đường đó rồi, con dốc cuối dốc hơn mình tưởng đấy."
+        },
+        {
+          "speaker": "Tùng",
+          "en": "Then maybe we should take the lakeside loop instead. It is flatter and has more shade.",
+          "vi": "Thế có lẽ mình đi vòng quanh hồ thay thế nhé. Đường bằng phẳng hơn và có nhiều bóng râm hơn."
+        },
+        {
+          "speaker": "Vân",
+          "en": "That is a smarter choice for a warm morning. Let us start at six before the traffic gets busy.",
+          "vi": "Lựa chọn hợp lý hơn cho buổi sáng ấm áp đấy. Tụi mình xuất phát lúc sáu giờ trước khi đường đông nhé."
+        },
+        {
+          "speaker": "Tùng",
+          "en": "Agreed. If we bring a small pump and spare tube, we will not worry about a flat tire.",
+          "vi": "Nhất trí. Nếu mang theo bơm mini và săm dự phòng, bọn mình sẽ không phải lo chuyện thủng lốp."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-09-q1",
+          "promptVi": "Vì sao Vân còn ngại cung đường đồi dài 18 km?",
+          "options": [
+            "Đoạn dốc cuối dốc hơn cô ấy tưởng",
+            "Đường đang sửa chữa không đi được",
+            "Không có quán nước dọc đường",
+            "Quãng đường quá ngắn không đủ tập"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Vân nói: \"the last climb was steeper than I expected\"."
+        },
+        {
+          "id": "b1-09-q2",
+          "promptVi": "Cung đường vòng quanh hồ có ưu điểm gì?",
+          "options": [
+            "Có nhiều trạm sửa xe miễn phí",
+            "Bằng phẳng hơn và nhiều bóng râm hơn",
+            "Ít ngã tư đèn đỏ hơn",
+            "Đi thẳng về gần nhà Tùng"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Tùng mô tả: \"It is flatter and has more shade\"."
+        },
+        {
+          "id": "b1-09-q3",
+          "promptVi": "Hai bạn chọn xuất phát lúc 6 giờ sáng để làm gì?",
+          "options": [
+            "Kịp về đi làm lúc 8 giờ",
+            "Đón bình minh trên đỉnh đồi",
+            "Tránh lúc đường sá bắt đầu đông xe",
+            "Gặp nhóm đạp xe khác ở bờ hồ"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Vân đề xuất: \"start at six before the traffic gets busy\"."
+        },
+        {
+          "id": "b1-09-q4",
+          "promptVi": "Tùng đề nghị mang thêm dụng cụ gì để phòng sự cố?",
+          "options": [
+            "Đèn pin và áo mưa",
+            "Bản đồ giấy và la bàn",
+            "Khóa xe và bộ sơ cứu",
+            "Bơm mini và săm dự phòng"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"bring a small pump and spare tube\"."
+        }
+      ]
+    },
+    {
+      "id": "b1-10-dentist-appointment",
+      "level": "B1",
+      "order": 10,
+      "titleVi": "Đổi lịch hẹn khám răng",
+      "topicVi": "Chăm sóc sức khỏe",
+      "descriptionVi": "Nghe cuộc gọi của khách hàng xin dời lịch khám răng sang buổi chiều khác.",
+      "lines": [
+        {
+          "speaker": "Lễ tân",
+          "en": "Bright Smile Dental Clinic, how may I help you today?",
+          "vi": "Phòng khám Nha khoa Bright Smile xin nghe, tôi có thể giúp gì cho anh chị?"
+        },
+        {
+          "speaker": "Ngân",
+          "en": "Hello, I booked a routine checkup for Tuesday at ten, but an urgent work meeting came up.",
+          "vi": "Chào bạn, tôi có đặt lịch khám định kỳ lúc mười giờ thứ Ba, nhưng lại có cuộc họp công việc đột xuất."
+        },
+        {
+          "speaker": "Lễ tân",
+          "en": "No problem. Let me check our schedule. Would Wednesday afternoon at three thirty work for you?",
+          "vi": "Không sao ạ. Để tôi xem lịch. Ba giờ rưỡi chiều thứ Tư có tiện cho chị không?"
+        },
+        {
+          "speaker": "Ngân",
+          "en": "That is slightly earlier than I finish work. Do you have anything after five?",
+          "vi": "Giờ đó hơi sớm hơn lúc tôi tan làm một chút. Phòng khám có khung nào sau năm giờ không?"
+        },
+        {
+          "speaker": "Lễ tân",
+          "en": "We have an opening on Thursday at five fifteen with the same dentist.",
+          "vi": "Chúng tôi có lịch trống lúc năm giờ mười lăm thứ Năm với đúng bác sĩ đó ạ."
+        },
+        {
+          "speaker": "Ngân",
+          "en": "Perfect, please move my appointment there. If I arrive early, I will fill out the form at the desk.",
+          "vi": "Tuyệt quá, nhờ bạn chuyển lịch giúp tôi sang giờ đó. Nếu đến sớm tôi sẽ điền phiếu ở quầy."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b1-10-q1",
+          "promptVi": "Vì sao Ngân muốn đổi lịch khám răng ban đầu?",
+          "options": [
+            "Cô ấy bị cảm lạnh",
+            "Có một cuộc họp công việc đột xuất",
+            "Cô ấy quên đường đến phòng khám",
+            "Bác sĩ quen của cô ấy nghỉ phép"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Ngân giải thích: \"an urgent work meeting came up\"."
+        },
+        {
+          "id": "b1-10-q2",
+          "promptVi": "Vì sao Ngân không chọn khung 3 giờ 30 chiều thứ Tư?",
+          "options": [
+            "Vì phòng khám lúc đó quá đông",
+            "Vì cô ấy phải đón con tan học",
+            "Vì giờ đó sớm hơn giờ cô ấy tan làm",
+            "Vì bác sĩ khác phụ trách ca đó"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu bốn: \"That is slightly earlier than I finish work\"."
+        },
+        {
+          "id": "b1-10-q3",
+          "promptVi": "Lịch khám mới của Ngân được chốt vào lúc nào?",
+          "options": [
+            "5 giờ 15 chiều thứ Năm",
+            "10 giờ sáng thứ Ba",
+            "3 giờ 30 chiều thứ Tư",
+            "5 giờ chiều thứ Sáu"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Lễ tân đề xuất và Ngân đồng ý: \"Thursday at five fifteen\"."
+        },
+        {
+          "id": "b1-10-q4",
+          "promptVi": "Ngân nói sẽ làm gì nếu cô ấy đến sớm?",
+          "options": [
+            "Gọi điện báo lại cho lễ tân",
+            "Chờ ở quán cà phê bên cạnh",
+            "Đổi sang khám bác sĩ khác",
+            "Điền phiếu thông tin tại quầy lễ tân"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"If I arrive early, I will fill out the form at the desk\"."
+        }
+      ]
+    },
+    {
+      "id": "b2-01-digital-detox",
+      "level": "B2",
+      "order": 1,
+      "titleVi": "Nghỉ dùng mạng xã hội một tuần",
+      "topicVi": "Công nghệ & thói quen số",
+      "descriptionVi": "Nghe hai người bạn trao đổi về trải nghiệm tạm tắt thông báo mạng xã hội trong bảy ngày.",
+      "lines": [
+        {
+          "speaker": "Kiên",
+          "en": "I decided to cut down on screen time last week by logging out of every social app for seven days.",
+          "vi": "Tuần trước mình quyết định giảm thời gian nhìn màn hình bằng cách đăng xuất khỏi mọi ứng dụng mạng xã hội trong bảy ngày."
+        },
+        {
+          "speaker": "My",
+          "en": "How did that turn out? Most people give up after the second evening.",
+          "vi": "Kết quả ra sao? Hầu hết mọi người đều bỏ cuộc sau buổi tối thứ hai."
+        },
+        {
+          "speaker": "Kiên",
+          "en": "Honestly, the first two days felt strange because my attention had been shaped by constant notifications.",
+          "vi": "Thật lòng thì hai ngày đầu khá lạ lẫm vì sự tập trung của mình vốn bị dẫn dắt bởi thông báo liên tục."
+        },
+        {
+          "speaker": "My",
+          "en": "Did you feel left out when friends shared updates online?",
+          "vi": "Cậu có thấy bị bỏ lỡ khi bạn bè chia sẻ tin mới trên mạng không?"
+        },
+        {
+          "speaker": "Kiên",
+          "en": "At first, yes, yet anyone who truly needed me still called or sent a direct text.",
+          "vi": "Ban đầu thì có, nhưng bất kỳ ai thật sự cần mình vẫn gọi điện hoặc nhắn tin trực tiếp."
+        },
+        {
+          "speaker": "Kiên",
+          "en": "By Friday, two entire novels had been finished, and I was falling asleep half an hour earlier.",
+          "vi": "Đến thứ Sáu, hai cuốn tiểu thuyết đã được đọc xong và mình ngủ sớm hơn nửa tiếng."
+        },
+        {
+          "speaker": "My",
+          "en": "If I tried a break like that, I would probably keep my phone outside the bedroom at night.",
+          "vi": "Nếu mình thử nghỉ như vậy, có lẽ mình sẽ để điện thoại ngoài phòng ngủ vào ban đêm."
+        },
+        {
+          "speaker": "Kiên",
+          "en": "That single habit makes a bigger difference than deleting apps permanently.",
+          "vi": "Chỉ riêng thói quen đó đã tạo khác biệt lớn hơn việc xóa hẳn ứng dụng rồi."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-01-q1",
+          "promptVi": "Vì sao Kiên thấy lạ lẫm trong hai ngày đầu thử nghiệm?",
+          "options": [
+            "Vì sự chú ý của cậu vốn quen với các thông báo liên tục",
+            "Vì điện thoại của cậu không nhận được cuộc gọi công việc",
+            "Vì bạn bè không biết cách liên hệ trực tiếp với cậu",
+            "Vì cậu phải cài lại toàn bộ ứng dụng từ đầu"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Kiên nói: \"my attention had been shaped by constant notifications\"."
+        },
+        {
+          "id": "b2-01-q2",
+          "promptVi": "Kiên nhận thấy kết quả tích cực nào vào cuối tuần?",
+          "options": [
+            "Cậu tăng gấp đôi số người theo dõi",
+            "Cậu đọc xong hai cuốn sách và ngủ sớm hơn",
+            "Cậu tiết kiệm được một nửa tiền cước mạng",
+            "Cậu làm việc thêm được ba giờ mỗi tối"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu sáu: \"two entire novels had been finished, and I was falling asleep half an hour earlier\"."
+        },
+        {
+          "id": "b2-01-q3",
+          "promptVi": "My nói mình sẽ làm gì nếu thử trải nghiệm tương tự?",
+          "options": [
+            "Đổi sang dùng điện thoại bàn cố định",
+            "Tắt nguồn điện thoại cả ngày thứ Bảy",
+            "Để điện thoại ở ngoài phòng ngủ vào ban đêm",
+            "Xóa vĩnh viễn mọi tài khoản trực tuyến"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "My dùng câu điều kiện loại 2: \"I would probably keep my phone outside the bedroom at night\"."
+        },
+        {
+          "id": "b2-01-q4",
+          "promptVi": "Thông điệp chính ở câu kết của Kiên là gì?",
+          "options": [
+            "Nên bỏ hoàn toàn điện thoại thông minh",
+            "Chỉ nên đọc sách giấy thay vì sách điện tử",
+            "Mạng xã hội không còn hữu ích cho việc kết bạn",
+            "Thay đổi một thói quen nhỏ hiệu quả hơn xóa ứng dụng cực đoan"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Kiên nhấn mạnh thói quen để điện thoại ngoài phòng ngủ tạo khác biệt lớn hơn việc xóa vĩnh viễn ứng dụng."
+        }
+      ]
+    },
+    {
+      "id": "b2-02-urban-cycling",
+      "level": "B2",
+      "order": 2,
+      "titleVi": "Thảo luận mở rộng làn xe đạp đô thị",
+      "topicVi": "Giao thông bền vững",
+      "descriptionVi": "Nghe cuộc tranh luận nhẹ về lợi ích và thách thức khi mở thêm làn riêng cho xe đạp.",
+      "lines": [
+        {
+          "speaker": "Quang",
+          "en": "Did you hear that three central streets are being redesigned to include protected bike lanes?",
+          "vi": "Cậu có nghe tin ba tuyến phố trung tâm đang được thiết kế lại để thêm làn xe đạp có rào chắn không?"
+        },
+        {
+          "speaker": "Thu",
+          "en": "I did, and I think it is long overdue. If commuters felt safer on bicycles, far more people would leave their cars at home.",
+          "vi": "Mình có nghe, và mình thấy việc đó đáng làm từ lâu rồi. Nếu người đi làm thấy an toàn hơn khi đạp xe, nhiều người sẽ để ô tô ở nhà hơn."
+        },
+        {
+          "speaker": "Quang",
+          "en": "I agree about air quality, yet some shop owners worry that removing street parking could slow down business.",
+          "vi": "Mình đồng ý về chất lượng không khí, nhưng vài chủ cửa hàng lo rằng bỏ chỗ đỗ xe ven đường sẽ làm chậm việc kinh doanh."
+        },
+        {
+          "speaker": "Thu",
+          "en": "That concern is often brought up, although studies in similar districts show cyclists stop at local shops more frequently.",
+          "vi": "Nỗi lo đó thường được nhắc tới, dù các nghiên cứu ở những khu tương tự cho thấy người đạp xe ghé cửa hàng địa phương thường xuyên hơn."
+        },
+        {
+          "speaker": "Quang",
+          "en": "Still, delivery vans need dedicated loading bays so traffic is not held up during morning rush hour.",
+          "vi": "Dù vậy, xe tải giao hàng vẫn cần khu dừng bốc dỡ riêng để giao thông không bị ùn tắc giờ cao điểm sáng."
+        },
+        {
+          "speaker": "Thu",
+          "en": "Fair point. If planners set aside short loading zones on side streets, both deliveries and cyclists would move smoothly.",
+          "vi": "Có lý đấy. Nếu nhà quy hoạch dành các điểm bốc dỡ ngắn ở đường nhánh, cả giao hàng lẫn người đạp xe đều di chuyển thông suốt."
+        },
+        {
+          "speaker": "Quang",
+          "en": "And shaded bike racks should be installed near bus stations so people can combine both options.",
+          "vi": "Và giá để xe đạp có mái che nên được lắp gần trạm xe buýt để mọi người kết hợp cả hai phương tiện."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-02-q1",
+          "promptVi": "Quan điểm của Thu về làn xe đạp có rào chắn là gì?",
+          "options": [
+            "Chỉ nên áp dụng ở ngoại ô thay vì trung tâm",
+            "Cảm giác an toàn hơn sẽ khuyến khích nhiều người bỏ ô tô để đạp xe",
+            "Làn xe đạp làm giảm tốc độ của xe buýt công cộng",
+            "Người đi làm vẫn sẽ ưu tiên ô tô bất kể hạ tầng"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Thu nói: \"If commuters felt safer on bicycles, far more people would leave their cars at home\"."
+        },
+        {
+          "id": "b2-02-q2",
+          "promptVi": "Một số chủ cửa hàng lo ngại điều gì khi cải tạo đường phố?",
+          "options": [
+            "Thuế mặt bằng tăng cao ngay lập tức",
+            "Khách không thể đi bộ qua vỉa hè",
+            "Mất chỗ đỗ xe ven đường có thể ảnh hưởng doanh thu",
+            "Tiếng ồn thi công kéo dài nhiều năm"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Quang nêu: \"some shop owners worry that removing street parking could slow down business\"."
+        },
+        {
+          "id": "b2-02-q3",
+          "promptVi": "Thu đề xuất giải pháp nào cho xe tải giao hàng?",
+          "options": [
+            "Bố trí điểm bốc dỡ ngắn trên các tuyến đường nhánh",
+            "Cấm hoàn toàn xe giao hàng vào ban ngày",
+            "Thu phí đỗ xe gấp đôi vào buổi sáng",
+            "Chuyển toàn bộ hàng hóa bằng xe đạp"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Thu gợi ý: \"set aside short loading zones on side streets\"."
+        },
+        {
+          "id": "b2-02-q4",
+          "promptVi": "Quang đề nghị lắp giá để xe đạp có mái che ở gần đâu?",
+          "options": [
+            "Bên trong trung tâm thương mại",
+            "Trước cổng các trường đại học",
+            "Dọc theo bãi đỗ xe ngầm",
+            "Gần các trạm xe buýt để dễ kết hợp phương tiện"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"near bus stations so people can combine both options\"."
+        }
+      ]
+    },
+    {
+      "id": "b2-03-sleep-habits",
+      "level": "B2",
+      "order": 3,
+      "titleVi": "Giấc ngủ và hiệu suất học tập",
+      "topicVi": "Sức khỏe tinh thần",
+      "descriptionVi": "Nghe chia sẻ ngắn về mối liên hệ giữa giấc ngủ đều đặn và khả năng ghi nhớ kiến thức.",
+      "lines": [
+        {
+          "speaker": "Diễn giả",
+          "en": "Many students assume that staying up late before an exam helps them cover more material.",
+          "vi": "Nhiều học sinh cho rằng thức khuya trước kỳ thi giúp mình ôn được nhiều kiến thức hơn."
+        },
+        {
+          "speaker": "Diễn giả",
+          "en": "However, memory consolidation is largely carried out during deep sleep rather than while we stare at notes.",
+          "vi": "Tuy nhiên, quá trình củng cố trí nhớ phần lớn được thực hiện trong giấc ngủ sâu chứ không phải lúc ta nhìn chằm chằm vào vở ghi."
+        },
+        {
+          "speaker": "Diễn giả",
+          "en": "When sleep is regularly cut short, reaction speed drops and simple mistakes become harder to catch.",
+          "vi": "Khi giấc ngủ thường xuyên bị cắt ngắn, tốc độ phản xạ giảm và các lỗi đơn giản trở nên khó phát hiện hơn."
+        },
+        {
+          "speaker": "Diễn giả",
+          "en": "Interestingly, waking up at the same hour every day matters almost as much as total sleep length.",
+          "vi": "Điều thú vị là thức dậy cùng một giờ mỗi ngày quan trọng gần ngang với tổng thời lượng ngủ."
+        },
+        {
+          "speaker": "Diễn giả",
+          "en": "If learners treated bedtime as a fixed appointment, they would retain complex ideas with far less stress.",
+          "vi": "Nếu người học coi giờ đi ngủ như một lịch hẹn cố định, họ sẽ ghi nhớ kiến thức phức tạp với ít căng thẳng hơn nhiều."
+        },
+        {
+          "speaker": "Diễn giả",
+          "en": "Simple adjustments, such as dimming ceiling lights and avoiding caffeine after three, can ease the transition to rest.",
+          "vi": "Những điều chỉnh đơn giản như giảm ánh sáng đèn trần và tránh cà phê sau ba giờ chiều có thể giúp dễ đi vào giấc ngủ."
+        },
+        {
+          "speaker": "Diễn giả",
+          "en": "In the long run, consistent rest turns out to be one of the most reliable study strategies available.",
+          "vi": "Về lâu dài, nghỉ ngơi đều đặn hóa ra lại là một trong những chiến lược học tập đáng tin cậy nhất."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-03-q1",
+          "promptVi": "Theo diễn giả, quá trình củng cố trí nhớ chủ yếu diễn ra khi nào?",
+          "options": [
+            "Trong lúc đọc lại ghi chú vào nửa đêm",
+            "Ngay sau khi uống một tách cà phê",
+            "Trong giai đoạn ngủ sâu",
+            "Trong mười phút trước khi vào phòng thi"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu hai: \"memory consolidation is largely carried out during deep sleep\"."
+        },
+        {
+          "id": "b2-03-q2",
+          "promptVi": "Hậu quả nào được nhắc đến khi giấc ngủ bị cắt ngắn thường xuyên?",
+          "options": [
+            "Phản xạ chậm đi và khó phát hiện các lỗi đơn giản",
+            "Tăng cảm giác thèm đọc sách vào ban đêm",
+            "Khả năng ghi nhớ từ vựng tăng tạm thời",
+            "Ngủ sâu hơn vào cuối tuần để bù lại hoàn toàn"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu ba: \"reaction speed drops and simple mistakes become harder to catch\"."
+        },
+        {
+          "id": "b2-03-q3",
+          "promptVi": "Ngoài tổng số giờ ngủ, yếu tố nào được nhấn mạnh là gần như quan trọng ngang nhau?",
+          "options": [
+            "Nhiệt độ nước uống trước khi ngủ",
+            "Thức dậy vào cùng một khung giờ mỗi ngày",
+            "Ngủ trưa kéo dài hai tiếng",
+            "Nghe nhạc sôi động trước khi đi ngủ"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu bốn: \"waking up at the same hour every day matters almost as much as total sleep length\"."
+        },
+        {
+          "id": "b2-03-q4",
+          "promptVi": "Gợi ý nào KHÔNG được nhắc đến trong bài?",
+          "options": [
+            "Giảm độ sáng đèn trần buổi tối",
+            "Tránh dùng caffeine sau ba giờ chiều",
+            "Coi giờ đi ngủ như một lịch hẹn cố định",
+            "Tập thể dục cường độ cao ngay trước khi ngủ"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Bài chỉ gợi ý giảm đèn trần, tránh caffeine sau 3 giờ chiều và giữ giờ ngủ cố định."
+        }
+      ]
+    },
+    {
+      "id": "b2-04-plastic-packaging",
+      "level": "B2",
+      "order": 4,
+      "titleVi": "Giảm bao bì nhựa tại siêu thị",
+      "topicVi": "Bảo vệ môi trường",
+      "descriptionVi": "Nghe cuộc trò chuyện về những cách siêu thị và người mua hàng có thể giảm rác thải bao bì.",
+      "lines": [
+        {
+          "speaker": "Hòa",
+          "en": "Have you noticed how many single-use trays are still used for fruit that already has natural peel?",
+          "vi": "Cậu có để ý vẫn còn rất nhiều khay nhựa dùng một lần được bọc cho trái cây vốn đã có vỏ tự nhiên không?"
+        },
+        {
+          "speaker": "Lâm",
+          "en": "Yes, it feels unnecessary. Last year, a local supermarket chain replaced foam trays with paper sleeves and cut plastic waste by nearly a third.",
+          "vi": "Có chứ, thật sự không cần thiết. Năm ngoái, một chuỗi siêu thị địa phương đã thay khay xốp bằng bọc giấy và giảm gần một phần ba rác nhựa."
+        },
+        {
+          "speaker": "Hòa",
+          "en": "Why have other stores been slow to keep up with that change?",
+          "vi": "Sao nhiều cửa hàng khác vẫn chậm bắt kịp thay đổi đó vậy?"
+        },
+        {
+          "speaker": "Lâm",
+          "en": "Mostly cost and shelf life. Fresh produce can bruise easily if it is handled roughly during transport.",
+          "vi": "Chủ yếu do chi phí và hạn bảo quản. Nông sản tươi dễ bị dập nếu bị va đập mạnh lúc vận chuyển."
+        },
+        {
+          "speaker": "Hòa",
+          "en": "That makes sense, though if reusable crates were used between farms and stores, much less wrapping would be needed on the shelves.",
+          "vi": "Cũng có lý, nhưng nếu thùng tái sử dụng được dùng giữa nông trại và cửa hàng, lượng màng bọc trên kệ sẽ giảm đi nhiều."
+        },
+        {
+          "speaker": "Lâm",
+          "en": "Shoppers play a role too. Bringing mesh produce bags and choosing refill stations for dry goods helps send a clear signal.",
+          "vi": "Người mua cũng góp phần quan trọng. Mang túi lưới đựng rau quả và chọn quầy tự chiết đồ khô giúp gửi đi tín hiệu rõ ràng."
+        },
+        {
+          "speaker": "Hòa",
+          "en": "When enough customers ask for refill options, managers usually come up with practical ways to expand them.",
+          "vi": "Khi đủ nhiều khách hàng yêu cầu quầy chiết rót, người quản lý thường sẽ nghĩ ra cách thực tế để mở rộng chúng."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-04-q1",
+          "promptVi": "Chuỗi siêu thị địa phương năm ngoái đã đạt kết quả gì khi đổi khay xốp sang bọc giấy?",
+          "options": [
+            "Tăng gấp đôi lượng trái cây bán ra",
+            "Giảm gần một phần ba lượng rác thải nhựa",
+            "Xóa bỏ hoàn toàn mọi loại bao bì",
+            "Giảm một nửa chi phí vận chuyển"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Lâm cho biết: \"cut plastic waste by nearly a third\"."
+        },
+        {
+          "id": "b2-04-q2",
+          "promptVi": "Hai rào cản chính khiến nhiều cửa hàng khác chưa thay đổi nhanh là gì?",
+          "options": [
+            "Thiếu nguồn cung giấy và nhân viên đóng gói",
+            "Quy định kiểm dịch và diện tích kho nhỏ",
+            "Chi phí và thời gian bảo quản nông sản",
+            "Khách hàng từ chối mua trái cây không bọc màng"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Lâm nêu rõ: \"Mostly cost and shelf life\"."
+        },
+        {
+          "id": "b2-04-q3",
+          "promptVi": "Hòa đề xuất giải pháp vận chuyển nào để giảm màng bọc trên kệ?",
+          "options": [
+            "Dùng thùng tái sử dụng giữa nông trại và cửa hàng",
+            "Chỉ bán trái cây sấy khô quanh năm",
+            "Thu thêm phí mỗi khi khách lấy khay nhựa",
+            "Giao hàng trực tiếp từ nông trại không qua siêu thị"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu năm: \"if reusable crates were used between farms and stores, much less wrapping would be needed\"."
+        },
+        {
+          "id": "b2-04-q4",
+          "promptVi": "Theo Lâm và Hòa, người tiêu dùng có thể tác động tới siêu thị bằng cách nào?",
+          "options": [
+            "Ngừng mua mọi sản phẩm đóng gói sẵn",
+            "Viết đơn kiến nghị gửi báo địa phương",
+            "Tự trồng toàn bộ rau củ tại nhà",
+            "Mang túi lưới và ủng hộ các quầy chiết rót đồ khô"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Lâm nhắc \"Bringing mesh produce bags and choosing refill stations\" để tạo tín hiệu nhu cầu."
+        }
+      ]
+    },
+    {
+      "id": "b2-05-ai-study-tools",
+      "level": "B2",
+      "order": 5,
+      "titleVi": "Dùng công cụ thông minh hỗ trợ học tập",
+      "topicVi": "Giáo dục số",
+      "descriptionVi": "Nghe hai người thảo luận ranh giới giữa việc dùng công cụ hỗ trợ học và lệ thuộc vào nó.",
+      "lines": [
+        {
+          "speaker": "Minh Anh",
+          "en": "Our writing workshop turned into a lively debate today about using automated tools to check essays.",
+          "vi": "Buổi thực hành viết hôm nay biến thành cuộc thảo luận sôi nổi về việc dùng công cụ tự động kiểm tra bài luận."
+        },
+        {
+          "speaker": "Bảo",
+          "en": "Where did you stand on it? Some teachers worry students might hand in work they barely understand.",
+          "vi": "Cậu nghiêng về quan điểm nào? Một số giáo viên lo học sinh sẽ nộp bài mà chính các bạn hầu như không hiểu."
+        },
+        {
+          "speaker": "Minh Anh",
+          "en": "That is a real risk if someone simply asks a tool to write an entire draft from scratch.",
+          "vi": "Đó là rủi ro có thật nếu ai đó chỉ yêu cầu công cụ viết trọn một bản nháp từ đầu."
+        },
+        {
+          "speaker": "Minh Anh",
+          "en": "On the other hand, when a draft is written by the student first, instant feedback on grammar and clarity can speed up revision.",
+          "vi": "Ngược lại, khi bản nháp do chính học sinh tự viết trước, phản hồi tức thì về ngữ pháp và độ mạch lạc giúp chỉnh sửa nhanh hơn."
+        },
+        {
+          "speaker": "Bảo",
+          "en": "True. If I were designing class rules, I would ask learners to keep their outline and explain why each change was made.",
+          "vi": "Đúng vậy. Nếu mình thiết kế quy định lớp học, mình sẽ yêu cầu người học giữ dàn ý và giải thích vì sao thực hiện từng chỉnh sửa."
+        },
+        {
+          "speaker": "Minh Anh",
+          "en": "That approach encourages ownership instead of banning technology outright.",
+          "vi": "Cách tiếp cận đó khuyến khích tinh thần làm chủ thay vì cấm hẳn công nghệ."
+        },
+        {
+          "speaker": "Bảo",
+          "en": "Exactly. Tools should back up human thinking, never replace the struggle that builds real skill.",
+          "vi": "Chính xác. Công cụ nên hỗ trợ tư duy con người, chứ không bao giờ thay thế quá trình rèn luyện tạo nên kỹ năng thật."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-05-q1",
+          "promptVi": "Minh Anh cho rằng công cụ kiểm tra bài viết phát huy hiệu quả tốt nhất khi nào?",
+          "options": [
+            "Khi công cụ viết thay toàn bộ bản nháp đầu tiên",
+            "Khi học sinh tự viết bản nháp trước rồi dùng công cụ để rà sửa",
+            "Khi giáo viên dùng công cụ để chấm điểm thay mình",
+            "Khi chỉ áp dụng cho các bài kiểm tra trắc nghiệm"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu bốn: \"when a draft is written by the student first, instant feedback... can speed up revision\"."
+        },
+        {
+          "id": "b2-05-q2",
+          "promptVi": "Nếu thiết kế quy định lớp học, Bảo sẽ yêu cầu học sinh làm gì?",
+          "options": [
+            "Nộp bài viết tay hoàn toàn không dùng máy tính",
+            "Chỉ dùng công cụ cho bài tập nhóm",
+            "Giữ lại dàn ý và giải thích lý do cho từng lần chỉnh sửa",
+            "Ghi âm toàn bộ quá trình gõ bài luận"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Bảo nói: \"ask learners to keep their outline and explain why each change was made\"."
+        },
+        {
+          "id": "b2-05-q3",
+          "promptVi": "Nỗi lo của một số giáo viên được Bảo nhắc tới là gì?",
+          "options": [
+            "Học sinh có thể nộp bài viết mà bản thân không thật sự hiểu",
+            "Công cụ tự động tốn quá nhiều chi phí bản quyền",
+            "Tốc độ mạng ở trường không đủ mạnh",
+            "Học sinh dành quá nhiều thời gian sửa lỗi chính tả"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu hai: \"students might hand in work they barely understand\"."
+        },
+        {
+          "id": "b2-05-q4",
+          "promptVi": "Quan điểm chung mà cả hai người đều đồng thuận ở cuối bài là gì?",
+          "options": [
+            "Nên cấm hoàn toàn công nghệ trong môn viết",
+            "Kỹ năng viết không còn quan trọng như trước",
+            "Chỉ sinh viên năm cuối mới nên dùng công cụ hỗ trợ",
+            "Công cụ nên hỗ trợ tư duy thay vì thay thế quá trình tự rèn luyện"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"Tools should back up human thinking, never replace the struggle that builds real skill\"."
+        }
+      ]
+    },
+    {
+      "id": "b2-06-local-markets",
+      "level": "B2",
+      "order": 6,
+      "titleVi": "Giữ gìn chợ truyền thống trong phố hiện đại",
+      "topicVi": "Văn hóa đô thị",
+      "descriptionVi": "Nghe phóng sự ngắn bàn về giá trị cộng đồng và cách nâng cấp các khu chợ truyền thống.",
+      "lines": [
+        {
+          "speaker": "Phóng viên",
+          "en": "Across many fast-growing cities, traditional morning markets are gradually being overshadowed by air-conditioned malls.",
+          "vi": "Tại nhiều thành phố phát triển nhanh, các khu chợ sáng truyền thống đang dần bị lấn át bởi trung tâm thương mại có điều hòa."
+        },
+        {
+          "speaker": "Phóng viên",
+          "en": "Yet for long-time residents, a neighborhood market offers far more than fresh herbs and seasonal fruit.",
+          "vi": "Tuy vậy, với cư dân lâu năm, chợ khu phố mang lại nhiều hơn là rau thơm tươi và trái cây theo mùa."
+        },
+        {
+          "speaker": "Phóng viên",
+          "en": "Recipes are swapped across stalls, older neighbors check in on one another, and small farmers sell directly without middlemen.",
+          "vi": "Công thức nấu ăn được chia sẻ giữa các sạp hàng, hàng xóm lớn tuổi hỏi thăm nhau, còn nông dân nhỏ bán trực tiếp không qua trung gian."
+        },
+        {
+          "speaker": "Phóng viên",
+          "en": "Of course, younger shoppers often put off visiting traditional markets because of narrow aisles and inconsistent pricing.",
+          "vi": "Tất nhiên, người mua trẻ thường ngại đi chợ truyền thống vì lối đi hẹp và giá cả chưa niêm yết đồng đều."
+        },
+        {
+          "speaker": "Phóng viên",
+          "en": "If local councils invested in cleaner drainage, clear price boards, and digital payments, these markets would attract a wider generation.",
+          "vi": "Nếu chính quyền địa phương đầu tư hệ thống thoát nước sạch hơn, bảng giá rõ ràng và thanh toán số, những khu chợ này sẽ thu hút thế hệ rộng lớn hơn."
+        },
+        {
+          "speaker": "Phóng viên",
+          "en": "In fact, two renovated markets in the river district have already seen weekend foot traffic climb steadily.",
+          "vi": "Thực tế, hai khu chợ được cải tạo ở quận ven sông đã chứng kiến lượng khách cuối tuần tăng đều."
+        },
+        {
+          "speaker": "Phóng viên",
+          "en": "Modernizing practical facilities allows heritage spaces to survive without losing their human warmth.",
+          "vi": "Hiện đại hóa tiện ích thiết thực giúp những không gian di sản tồn tại mà không đánh mất sự ấm áp tình người."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-06-q1",
+          "promptVi": "Vì sao nhiều người mua trẻ thường ngại ghé chợ truyền thống?",
+          "options": [
+            "Vì lối đi chật hẹp và giá cả chưa niêm yết thống nhất",
+            "Vì chợ chỉ bán đồ khô vào buổi tối",
+            "Vì chợ nằm quá xa khu dân cư",
+            "Vì chất lượng nông sản kém hơn siêu thị"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu bốn: \"because of narrow aisles and inconsistent pricing\"."
+        },
+        {
+          "id": "b2-06-q2",
+          "promptVi": "Bài nói nhắc đến giá trị cộng đồng nào của chợ truyền thống?",
+          "options": [
+            "Tổ chức các buổi hòa nhạc cuối tuần",
+            "Chia sẻ công thức nấu ăn, hàng xóm hỏi thăm nhau và nông dân bán trực tiếp",
+            "Miễn phí gửi xe cho toàn bộ cư dân",
+            "Mở cửa suốt hai mươi bốn giờ mỗi ngày"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu ba liệt kê đầy đủ ba yếu tố cộng đồng và kinh tế này."
+        },
+        {
+          "id": "b2-06-q3",
+          "promptVi": "Kết quả tại hai khu chợ đã cải tạo ở quận ven sông là gì?",
+          "options": [
+            "Chi phí thuê sạp tăng gấp ba lần",
+            "Toàn bộ tiểu thương chuyển sang bán trực tuyến",
+            "Lượng khách ghé chợ cuối tuần tăng đều",
+            "Chỉ còn khách du lịch đến tham quan"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu sáu: \"have already seen weekend foot traffic climb steadily\"."
+        },
+        {
+          "id": "b2-06-q4",
+          "promptVi": "Thông điệp chính ở câu kết của phóng viên là gì?",
+          "options": [
+            "Nên thay thế toàn bộ chợ cũ bằng siêu thị hiện đại",
+            "Không nên thay đổi bất kỳ chi tiết nào của chợ truyền thống",
+            "Chỉ người lớn tuổi mới cần đến chợ khu phố",
+            "Nâng cấp tiện ích giúp giữ gìn không gian văn hóa mà vẫn giữ nét gần gũi"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"Modernizing practical facilities allows heritage spaces to survive without losing their human warmth\"."
+        }
+      ]
+    },
+    {
+      "id": "b2-07-four-day-week",
+      "level": "B2",
+      "order": 7,
+      "titleVi": "Tranh luận nhẹ về tuần làm việc bốn ngày",
+      "topicVi": "Xu hướng công việc",
+      "descriptionVi": "Nghe hai người phân tích mặt được và mặt khó của mô hình làm việc bốn ngày mỗi tuần.",
+      "lines": [
+        {
+          "speaker": "Tâm",
+          "en": "I just read a report about several companies testing a four-day workweek without reducing pay.",
+          "vi": "Mình vừa đọc một báo cáo về vài công ty thử nghiệm tuần làm việc bốn ngày mà không giảm lương."
+        },
+        {
+          "speaker": "Hải",
+          "en": "Did productivity fall, or were teams able to keep up with their targets?",
+          "vi": "Năng suất có bị giảm không, hay các nhóm vẫn theo kịp mục tiêu?"
+        },
+        {
+          "speaker": "Tâm",
+          "en": "Surprisingly, output stayed steady because unnecessary meetings were cut back and work hours were planned more tightly.",
+          "vi": "Đáng ngạc nhiên là sản lượng vẫn ổn định vì các cuộc họp không cần thiết bị cắt giảm và giờ làm được sắp xếp chặt hơn."
+        },
+        {
+          "speaker": "Hải",
+          "en": "That could work well in offices, yet hospitals, transit services, and schools still have to operate every day.",
+          "vi": "Cách đó có thể hợp với khối văn phòng, nhưng bệnh viện, giao thông công cộng và trường học vẫn phải vận hành hằng ngày."
+        },
+        {
+          "speaker": "Tâm",
+          "en": "Right. In those sectors, rotating shifts would need to be arranged rather than closing the whole building on Fridays.",
+          "vi": "Đúng thế. Ở các lĩnh vực đó, lịch xoay ca sẽ cần được bố trí thay vì đóng cửa cả tòa nhà vào thứ Sáu."
+        },
+        {
+          "speaker": "Hải",
+          "en": "If I had an extra day off each week, I would probably spend half of it resting and the rest learning a new skill.",
+          "vi": "Nếu có thêm một ngày nghỉ mỗi tuần, có lẽ mình sẽ dành nửa ngày nghỉ ngơi và phần còn lại học kỹ năng mới."
+        },
+        {
+          "speaker": "Tâm",
+          "en": "Still, if four days simply meant cramming ten exhausting hours into each shift, burnout might actually get worse.",
+          "vi": "Dù vậy, nếu bốn ngày chỉ đồng nghĩa với việc nhồi mười tiếng mệt nhoài mỗi ca, tình trạng kiệt sức thậm chí có thể nặng hơn."
+        },
+        {
+          "speaker": "Hải",
+          "en": "Good point—the real goal is working smarter, not just squeezing the same fatigue into fewer days.",
+          "vi": "Nói rất đúng—mục tiêu thật sự là làm việc thông minh hơn, chứ không chỉ dồn sự mệt mỏi vào ít ngày hơn."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-07-q1",
+          "promptVi": "Vì sao sản lượng của các công ty thử nghiệm vẫn giữ ổn định?",
+          "options": [
+            "Vì họ tuyển thêm gấp đôi nhân sự",
+            "Vì họ cắt giảm họp hành không cần thiết và sắp xếp giờ làm chặt hơn",
+            "Vì họ giảm một nửa khối lượng dự án nhận vào",
+            "Vì nhân viên mang việc về làm cuối tuần"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Tâm nói: \"because unnecessary meetings were cut back and work hours were planned more tightly\"."
+        },
+        {
+          "id": "b2-07-q2",
+          "promptVi": "Hải chỉ ra hạn chế gì của mô hình đóng cửa vào thứ Sáu?",
+          "options": [
+            "Nhân viên văn phòng dễ quên mật khẩu máy tính",
+            "Chi phí điện văn phòng không giảm đáng kể",
+            "Các dịch vụ thiết yếu như bệnh viện, giao thông, trường học vẫn phải hoạt động hằng ngày",
+            "Khách hàng quốc tế không muốn họp vào thứ Hai"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu bốn: \"hospitals, transit services, and schools still have to operate every day\"."
+        },
+        {
+          "id": "b2-07-q3",
+          "promptVi": "Tâm cảnh báo rủi ro nào nếu áp dụng tuần bốn ngày theo cách dồn giờ làm?",
+          "options": [
+            "Tình trạng kiệt sức có thể trở nên tệ hơn",
+            "Nhân viên sẽ mất quyền lợi bảo hiểm",
+            "Các nhóm không còn cơ hội giao tiếp với nhau",
+            "Tiền lương chắc chắn bị cắt giảm sau ba tháng"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu bảy: \"burnout might actually get worse\"."
+        },
+        {
+          "id": "b2-07-q4",
+          "promptVi": "Hải dự định dùng ngày nghỉ thêm để làm gì nếu có?",
+          "options": [
+            "Đi du lịch nước ngoài mỗi tuần",
+            "Nhận thêm một công việc toàn thời gian khác",
+            "Ngủ bù suốt cả ngày không ra khỏi nhà",
+            "Nghỉ ngơi nửa ngày và dành phần còn lại học kỹ năng mới"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu sáu: \"spend half of it resting and the rest learning a new skill\"."
+        }
+      ]
+    },
+    {
+      "id": "b2-08-food-waste",
+      "level": "B2",
+      "order": 8,
+      "titleVi": "Giảm lãng phí thực phẩm tại căng-tin",
+      "topicVi": "Tiêu dùng xanh",
+      "descriptionVi": "Nghe báo cáo về một chương trình nhỏ giúp giảm thức ăn thừa tại căng-tin trường học.",
+      "lines": [
+        {
+          "speaker": "Đại diện trường",
+          "en": "At the start of this semester, our school cafeteria noticed that nearly twenty percent of cooked lunch trays were being thrown away.",
+          "vi": "Đầu học kỳ này, căng-tin trường chúng ta nhận thấy gần hai mươi phần trăm khẩu phần bữa trưa nấu sẵn bị bỏ đi."
+        },
+        {
+          "speaker": "Đại diện trường",
+          "en": "Rather than lecturing students, a small student committee carried out a two-week observation to find the root causes.",
+          "vi": "Thay vì thuyết giảng học sinh, một nhóm học sinh nhỏ đã tiến hành quan sát hai tuần để tìm nguyên nhân gốc rễ."
+        },
+        {
+          "speaker": "Đại diện trường",
+          "en": "It turned out that oversized default portions and rushed lunch breaks were responsible for most of the leftovers.",
+          "vi": "Hóa ra suất ăn mặc định quá lớn và giờ nghỉ trưa quá gấp gáp là nguyên nhân của phần lớn thức ăn thừa."
+        },
+        {
+          "speaker": "Đại diện trường",
+          "en": "In response, two serving sizes were introduced, and students who still felt hungry were welcomed to come back for free seconds.",
+          "vi": "Để giải quyết, hai cỡ khẩu phần đã được áp dụng, và học sinh nào vẫn đói được thoải mái quay lại lấy thêm miễn phí."
+        },
+        {
+          "speaker": "Đại diện trường",
+          "en": "In addition, weekly menus are now shared online every Friday so meals can be estimated more accurately.",
+          "vi": "Ngoài ra, thực đơn tuần nay được chia sẻ trực tuyến mỗi thứ Sáu để ước lượng suất ăn chính xác hơn."
+        },
+        {
+          "speaker": "Đại diện trường",
+          "en": "Within one month, daily food waste dropped by almost half, saving both money and kitchen effort.",
+          "vi": "Chỉ trong một tháng, lượng thức ăn thừa hằng ngày giảm gần một nửa, tiết kiệm cả chi phí lẫn công sức nhà bếp."
+        },
+        {
+          "speaker": "Đại diện trường",
+          "en": "If other schools adopted similar portion choices, tons of edible food would be saved every single term.",
+          "vi": "Nếu các trường khác cũng áp dụng lựa chọn cỡ suất ăn tương tự, hàng tấn thực phẩm ăn được sẽ được cứu mỗi học kỳ."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-08-q1",
+          "promptVi": "Hai nguyên nhân chính gây ra thức ăn thừa mà nhóm học sinh phát hiện là gì?",
+          "options": [
+            "Món ăn quá mặn và thiếu nước uống",
+            "Suất ăn mặc định quá lớn và giờ ăn trưa quá vội",
+            "Giá bữa trưa cao và thực đơn ít thay đổi",
+            "Bàn ăn chật và điều hòa không mát"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu ba: \"oversized default portions and rushed lunch breaks\"."
+        },
+        {
+          "id": "b2-08-q2",
+          "promptVi": "Nhà trường áp dụng biện pháp gì cho học sinh vẫn còn đói sau suất nhỏ?",
+          "options": [
+            "Bán thêm đồ ăn nhẹ giảm giá",
+            "Phát thêm sữa hộp cuối buổi chiều",
+            "Cho phép quay lại lấy thêm miễn phí",
+            "Yêu cầu đăng ký suất lớn từ đầu tháng"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu bốn: \"welcomed to come back for free seconds\"."
+        },
+        {
+          "id": "b2-08-q3",
+          "promptVi": "Thực đơn tuần được đăng trực tuyến vào thứ Sáu nhằm mục đích gì?",
+          "options": [
+            "Giúp nhà bếp ước lượng số suất ăn chính xác hơn",
+            "Giúp phụ huynh tự nấu giống thực đơn ở nhà",
+            "Quảng bá căng-tin trên mạng xã hội",
+            "Thay thế bảng thông báo giấy ở sân trường"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu năm: \"so meals can be estimated more accurately\"."
+        },
+        {
+          "id": "b2-08-q4",
+          "promptVi": "Sau một tháng triển khai, lượng thức ăn thừa hằng ngày thay đổi ra sao?",
+          "options": [
+            "Giảm nhẹ khoảng năm phần trăm",
+            "Giữ nguyên như đầu học kỳ",
+            "Tăng thêm vào các ngày có món mới",
+            "Giảm gần một nửa"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu sáu: \"daily food waste dropped by almost half\"."
+        }
+      ]
+    },
+    {
+      "id": "b2-09-public-libraries",
+      "level": "B2",
+      "order": 9,
+      "titleVi": "Vai trò mới của thư viện công cộng",
+      "topicVi": "Tri thức cộng đồng",
+      "descriptionVi": "Nghe cuộc trò chuyện về cách thư viện hiện đại mở rộng dịch vụ ngoài việc cho mượn sách giấy.",
+      "lines": [
+        {
+          "speaker": "Châu",
+          "en": "Some people assume public libraries are fading away now that e-books can be downloaded in seconds.",
+          "vi": "Một số người cho rằng thư viện công cộng đang dần mai một khi sách điện tử có thể tải về trong vài giây."
+        },
+        {
+          "speaker": "Đức",
+          "en": "I used to think that too, until I visited our city branch last weekend and saw every table full.",
+          "vi": "Mình cũng từng nghĩ vậy, cho tới khi ghé chi nhánh thành phố cuối tuần trước và thấy bàn nào cũng kín chỗ."
+        },
+        {
+          "speaker": "Châu",
+          "en": "What were people mostly doing there?",
+          "vi": "Mọi người chủ yếu làm gì ở đó thế?"
+        },
+        {
+          "speaker": "Đức",
+          "en": "Older adults were taking a free digital safety workshop, teenagers were recording podcasts in a soundproof room, and families were borrowing board games.",
+          "vi": "Người lớn tuổi đang học lớp an toàn số miễn phí, các bạn trẻ thu âm podcast trong phòng cách âm, còn các gia đình thì mượn trò chơi bàn cờ."
+        },
+        {
+          "speaker": "Châu",
+          "en": "That is impressive. It shows libraries are being reimagined as welcoming community hubs rather than silent warehouses for paper.",
+          "vi": "Ấn tượng thật. Điều đó cho thấy thư viện đang được định hình lại thành trung tâm cộng đồng thân thiện chứ không chỉ là kho chứa giấy im ắng."
+        },
+        {
+          "speaker": "Đức",
+          "en": "Exactly. Even a basic tool library was set up on the ground floor so neighbors can borrow drills instead of buying ones they rarely use.",
+          "vi": "Chính xác. Ngay tầng trệt còn mở một góc cho mượn dụng cụ cơ bản để hàng xóm mượn máy khoan thay vì mua về ít dùng."
+        },
+        {
+          "speaker": "Châu",
+          "en": "If every district had a space where nobody is expected to buy coffee just to sit and learn, neighborhoods would feel far more connected.",
+          "vi": "Nếu quận nào cũng có không gian mà chẳng ai buộc phải mua cà phê mới được ngồi học, khu phố sẽ gắn kết hơn nhiều."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-09-q1",
+          "promptVi": "Điều gì khiến Đức thay đổi suy nghĩ cũ về thư viện công cộng?",
+          "options": [
+            "Cậu thấy mọi bàn đều kín người với nhiều hoạt động đa dạng",
+            "Thư viện vừa giảm một nửa phí làm thẻ hội viên",
+            "Cậu không tìm được sách điện tử mình cần trên mạng",
+            "Thư viện mới mở thêm quán cà phê ở tầng thượng"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đức kể khi ghé chi nhánh thành phố, cậu thấy mọi bàn đều kín với nhiều hoạt động khác nhau."
+        },
+        {
+          "id": "b2-09-q2",
+          "promptVi": "Hoạt động nào dành cho người lớn tuổi được Đức nhắc đến?",
+          "options": [
+            "Câu lạc bộ cờ vua buổi sáng",
+            "Lớp học miễn phí về an toàn số",
+            "Khóa học vẽ tranh sơn dầu",
+            "Buổi đọc thơ cuối tuần"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Câu bốn: \"Older adults were taking a free digital safety workshop\"."
+        },
+        {
+          "id": "b2-09-q3",
+          "promptVi": "Góc cho mượn dụng cụ ở tầng trệt mang lại lợi ích thiết thực nào?",
+          "options": [
+            "Giúp trẻ em tự lắp ráp đồ chơi gỗ",
+            "Tạo nguồn thu lớn cho thư viện",
+            "Giúp cư dân mượn dụng cụ ít dùng thay vì phải mua mới",
+            "Dạy nghề sửa chữa điện gia dụng có chứng chỉ"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu sáu: \"borrow drills instead of buying ones they rarely use\"."
+        },
+        {
+          "id": "b2-09-q4",
+          "promptVi": "Theo Châu, điểm đặc biệt quý giá của không gian thư viện là gì?",
+          "options": [
+            "Có tốc độ mạng nhanh nhất thành phố",
+            "Mở cửa riêng cho học sinh và sinh viên",
+            "Chỉ lưu trữ những đầu sách hiếm khó tìm",
+            "Mọi người được ngồi học và kết nối mà không bị buộc phải chi tiền mua đồ uống"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"nobody is expected to buy coffee just to sit and learn\"."
+        }
+      ]
+    },
+    {
+      "id": "b2-10-vertical-gardens",
+      "level": "B2",
+      "order": 10,
+      "titleVi": "Vườn cây thẳng đứng trên ban công chung cư",
+      "topicVi": "Kiến trúc xanh",
+      "descriptionVi": "Nghe hai người trao đổi về cách tận dụng tường ban công để trồng cây làm mát căn hộ.",
+      "lines": [
+        {
+          "speaker": "Phúc",
+          "en": "Your balcony looks completely different from last summer. When were those wall planters put up?",
+          "vi": "Ban công nhà cậu trông khác hẳn mùa hè năm ngoái. Những giàn chậu treo tường kia được lắp từ khi nào thế?"
+        },
+        {
+          "speaker": "Oanh",
+          "en": "We built the vertical frame in April because our west-facing wall used to trap intense heat all afternoon.",
+          "vi": "Nhà mình làm khung thẳng đứng hồi tháng Tư vì bức tường hướng tây trước đây giữ nhiệt rất gắt suốt buổi chiều."
+        },
+        {
+          "speaker": "Phúc",
+          "en": "Does a thin layer of plants really cool the room down noticeably?",
+          "vi": "Một lớp cây mỏng vậy có thật sự làm mát phòng rõ rệt không?"
+        },
+        {
+          "speaker": "Oanh",
+          "en": "More than I expected! Shade from the leaves keeps the concrete cooler, so our air conditioner is run for fewer hours each evening.",
+          "vi": "Nhiều hơn mình tưởng đấy! Bóng mát từ lá giữ tường bê tông dịu hơn, nên điều hòa nhà mình chạy ít giờ hơn mỗi tối."
+        },
+        {
+          "speaker": "Phúc",
+          "en": "Is it hard to keep up with watering when you travel for work?",
+          "vi": "Khi cậu đi công tác thì việc tưới nước có khó xoay xở không?"
+        },
+        {
+          "speaker": "Oanh",
+          "en": "Not really—a simple gravity drip tube was hooked up to a five-liter jug, and hardy herbs like rosemary survive easily.",
+          "vi": "Không hẳn—một ống tưới nhỏ giọt đơn giản được nối với bình năm lít, còn các loại cây thảo mộc khỏe như hương thảo rất dễ sống."
+        },
+        {
+          "speaker": "Phúc",
+          "en": "If more apartment buildings encouraged green balconies, whole blocks would feel noticeably cooler during heat waves.",
+          "vi": "Nếu nhiều tòa chung cư khuyến khích ban công xanh hơn, cả khu phố sẽ mát hơn rõ rệt trong những đợt nắng nóng."
+        },
+        {
+          "speaker": "Oanh",
+          "en": "Definitely, as long as lightweight soil and proper drainage trays are chosen so the balcony stays safe and clean.",
+          "vi": "Chắc chắn rồi, miễn là chọn giá thể nhẹ và khay hứng nước chuẩn để ban công luôn an toàn và sạch sẽ."
+        }
+      ],
+      "questions": [
+        {
+          "id": "b2-10-q1",
+          "promptVi": "Lý do chính khiến nhà Oanh lắp khung trồng cây thẳng đứng là gì?",
+          "options": [
+            "Để che tiếng ồn từ đường lớn",
+            "Để giảm nắng nóng tích tụ trên bức tường hướng tây",
+            "Để trồng rau bán cho hàng xóm",
+            "Để che phần sơn tường bị bong tróc"
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Oanh giải thích: \"our west-facing wall used to trap intense heat all afternoon\"."
+        },
+        {
+          "id": "b2-10-q2",
+          "promptVi": "Hiệu quả rõ rệt nhất mà Oanh nhận thấy trong căn hộ là gì?",
+          "options": [
+            "Hóa đơn tiền nước giảm một nửa",
+            "Không còn cần mở cửa sổ vào ban đêm",
+            "Điều hòa được bật ít giờ hơn mỗi buổi tối",
+            "Căn hộ có thêm ánh sáng tự nhiên hơn"
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Câu bốn: \"our air conditioner is run for fewer hours each evening\"."
+        },
+        {
+          "id": "b2-10-q3",
+          "promptVi": "Oanh xử lý việc tưới cây khi đi công tác bằng cách nào?",
+          "options": [
+            "Nối ống tưới nhỏ giọt đơn giản với bình năm lít và trồng cây chịu hạn tốt",
+            "Nhờ bảo vệ tòa nhà lên tưới hai lần mỗi ngày",
+            "Mang toàn bộ chậu cây vào phòng tắm",
+            "Lắp hệ thống phun sương điều khiển từ xa đắt tiền"
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Câu sáu: \"a simple gravity drip tube was hooked up to a five-liter jug, and hardy herbs...\"."
+        },
+        {
+          "id": "b2-10-q4",
+          "promptVi": "Oanh lưu ý hai điều kiện kỹ thuật nào để ban công xanh an toàn và sạch sẽ?",
+          "options": [
+            "Dùng chậu sứ nặng và tưới nhiều nước",
+            "Chỉ trồng cây giả chịu nắng",
+            "Sơn chống thấm lại sàn mỗi tháng",
+            "Chọn giá thể nhẹ và khay hứng thoát nước phù hợp"
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Câu cuối: \"lightweight soil and proper drainage trays are chosen so the balcony stays safe and clean\"."
+        }
+      ]
     }
   ]
 }

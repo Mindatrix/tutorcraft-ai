@@ -320,12 +320,12 @@ test('Sao lưu JSON xuất/nhập hoạt động ở cả chế độ Thêm (mer
 test('Dữ liệu cũ không có audioUrl vẫn chạy, khóa localStorage cũ không đổi, bài gia sư chấm được cả trắc nghiệm và nghe chép', () => {
   assert.notEqual(CUSTOM_LESSONS_STORAGE_KEY, LISTENING_STORAGE_KEY);
 
-  // 30 bài gốc trong lessons.json không có audioUrl vẫn hợp lệ 100%
+  // 50 bài gốc (Beginner-B2) trong lessons.json không có audioUrl vẫn hợp lệ 100%
   const lessonsPath = path.resolve(process.cwd(), 'public/data/listening/lessons.json');
   const raw = JSON.parse(fs.readFileSync(lessonsPath, 'utf8')) as ListeningDataset;
   const check = validateListeningDataset(raw);
   assert.equal(check.valid, true);
-  assert.equal(check.lessons.length, 30);
+  assert.equal(check.lessons.length, 50);
   assert.equal(check.lessons[0]?.audioUrl, undefined);
 
   // Bài gia sư tự soạn: thêm, sửa, xoá, chấm trắc nghiệm & nghe chép
