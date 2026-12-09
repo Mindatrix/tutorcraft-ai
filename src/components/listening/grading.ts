@@ -54,6 +54,8 @@ export function gradeListeningAttempt(
  * - A1 / A2 : 3–6 câu thoại, 4–5 câu hỏi trắc nghiệm.
  * - B1      : 5–7 câu thoại, 3–5 câu hỏi trắc nghiệm.
  * - B2      : 7–10 câu thoại, 3–5 câu hỏi trắc nghiệm.
+ * - C1      : 8–12 câu thoại, 4–5 câu hỏi trắc nghiệm.
+ * - C2      : 10–14 câu thoại, 4–5 câu hỏi trắc nghiệm.
  */
 const LEVEL_BOUNDS = {
   Beginner: { minLines: 2, maxLines: 3, minQ: 3, maxQ: 3 },
@@ -61,6 +63,8 @@ const LEVEL_BOUNDS = {
   A2: { minLines: 3, maxLines: 6, minQ: 4, maxQ: 5 },
   B1: { minLines: 5, maxLines: 7, minQ: 3, maxQ: 5 },
   B2: { minLines: 7, maxLines: 10, minQ: 3, maxQ: 5 },
+  C1: { minLines: 8, maxLines: 12, minQ: 4, maxQ: 5 },
+  C2: { minLines: 10, maxLines: 14, minQ: 4, maxQ: 5 },
 } as const;
 
 export function validateListeningDataset(dataset: unknown): {

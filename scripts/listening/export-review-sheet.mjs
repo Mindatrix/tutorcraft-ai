@@ -13,7 +13,7 @@ const ROOT = process.cwd();
 const LESSONS_PATH = path.join(ROOT, "public/data/listening/lessons.json");
 const OUT_PATH = path.join(ROOT, "docs/listening-review.md");
 
-const LEVEL_ORDER = ["Beginner", "A1", "A2"];
+const LEVEL_ORDER = ["Beginner", "A1", "A2", "B1", "B2", "C1", "C2"];
 const OPTION_LETTERS = ["A", "B", "C", "D", "E"];
 
 export function buildListeningReviewMarkdown(dataset) {
@@ -23,7 +23,7 @@ export function buildListeningReviewMarkdown(dataset) {
   );
 
   const lines = [];
-  lines.push("# Bản duyệt nội dung Luyện nghe (Beginner – A1 – A2)");
+  lines.push("# Bản duyệt nội dung Luyện nghe (Beginner – C2)");
   lines.push("");
   lines.push("## Cách dùng ngắn cho giáo viên duyệt");
   lines.push("1. Đọc lần lượt từng bài nghe: kiểm tra **lời thoại tiếng Anh**, **bản dịch tiếng Việt**, **câu hỏi trắc nghiệm**, **đáp án đúng** và **giải thích**.");
@@ -31,9 +31,8 @@ export function buildListeningReviewMarkdown(dataset) {
   lines.push("3. Nếu cần chỉnh sửa, giữ nguyên `[ ]` và ghi rõ nội dung cần sửa ngay ở dòng **Ghi chú sửa** của bài, rồi gửi lại file này cho đội phát triển cập nhật vào `public/data/listening/lessons.json`.");
   lines.push("4. Muốn xuất lại bản duyệt mới sau khi sửa JSON, chạy lệnh: `node scripts/listening/export-review-sheet.mjs`.");
   lines.push("");
-  lines.push(
-    `**Tổng số bài:** ${lessons.length} bài (Beginner: ${counts.Beginner}, A1: ${counts.A1}, A2: ${counts.A2})`
-  );
+  const countSummary = LEVEL_ORDER.map((lvl) => `${lvl}: ${counts[lvl]}`).join(", ");
+  lines.push(`**Tổng số bài:** ${lessons.length} bài (${countSummary})`);
   lines.push("");
 
   for (const level of LEVEL_ORDER) {

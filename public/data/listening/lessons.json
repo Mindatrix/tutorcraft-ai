@@ -29,21 +29,36 @@
         {
           "id": "beg-01-q1",
           "promptVi": "Bạn nhỏ trong bài tên là gì?",
-          "options": ["My", "Mai", "Minh", "Nam"],
+          "options": [
+            "My",
+            "Mai",
+            "Minh",
+            "Nam"
+          ],
           "correctIndex": 0,
           "explanationVi": "Bạn ấy giới thiệu: \"My name is My\"."
         },
         {
           "id": "beg-01-q2",
           "promptVi": "My bao nhiêu tuổi?",
-          "options": ["6 tuổi", "7 tuổi", "8 tuổi", "9 tuổi"],
+          "options": [
+            "6 tuổi",
+            "7 tuổi",
+            "8 tuổi",
+            "9 tuổi"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu hai: \"I am eight years old\" (tám tuổi)."
         },
         {
           "id": "beg-01-q3",
           "promptVi": "Câu cuối My nói có nghĩa là gì?",
-          "options": ["Tạm biệt bạn", "Rất vui được gặp bạn", "Chúc ngủ ngon", "Cảm ơn bạn"],
+          "options": [
+            "Tạm biệt bạn",
+            "Rất vui được gặp bạn",
+            "Chúc ngủ ngon",
+            "Cảm ơn bạn"
+          ],
           "correctIndex": 1,
           "explanationVi": "\"Nice to meet you!\" nghĩa là rất vui được gặp bạn."
         }
@@ -77,21 +92,36 @@
         {
           "id": "beg-02-q1",
           "promptVi": "Bình nuôi con vật gì?",
-          "options": ["Con chó", "Con mèo", "Con chim", "Con cá"],
+          "options": [
+            "Con chó",
+            "Con mèo",
+            "Con chim",
+            "Con cá"
+          ],
           "correctIndex": 1,
           "explanationVi": "Bình nói: \"I have a white cat\" (một chú mèo trắng)."
         },
         {
           "id": "beg-02-q2",
           "promptVi": "Chú mèo có màu gì?",
-          "options": ["Đen", "Vàng", "Trắng", "Nâu"],
+          "options": [
+            "Đen",
+            "Vàng",
+            "Trắng",
+            "Nâu"
+          ],
           "correctIndex": 2,
           "explanationVi": "Từ \"white\" nghĩa là màu trắng."
         },
         {
           "id": "beg-02-q3",
           "promptVi": "Mimi thích uống gì?",
-          "options": ["Nước cam", "Trà nóng", "Sữa ấm", "Nước lạnh"],
+          "options": [
+            "Nước cam",
+            "Trà nóng",
+            "Sữa ấm",
+            "Nước lạnh"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối: \"She likes warm milk\" (sữa ấm)."
         }
@@ -125,21 +155,36 @@
         {
           "id": "beg-03-q1",
           "promptVi": "Quả táo trong bài có màu gì?",
-          "options": ["Xanh lá", "Đỏ", "Vàng", "Tím"],
+          "options": [
+            "Xanh lá",
+            "Đỏ",
+            "Vàng",
+            "Tím"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu một: \"This is a red apple\" (quả táo đỏ)."
         },
         {
           "id": "beg-03-q2",
           "promptVi": "Loại quả màu vàng được nhắc tới là gì?",
-          "options": ["Quả cam", "Quả lê", "Quả chuối", "Quả nho"],
+          "options": [
+            "Quả cam",
+            "Quả lê",
+            "Quả chuối",
+            "Quả nho"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu hai: \"a yellow banana\" (một quả chuối vàng)."
         },
         {
           "id": "beg-03-q3",
           "promptVi": "Cả hai loại quả có vị gì?",
-          "options": ["Chua", "Cay", "Ngọt", "Đắng"],
+          "options": [
+            "Chua",
+            "Cay",
+            "Ngọt",
+            "Đắng"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu ba: \"Both fruits are sweet\" (đều ngọt)."
         }
@@ -173,21 +218,36 @@
         {
           "id": "beg-04-q1",
           "promptVi": "Chiếc cặp đi học của Khoa màu gì?",
-          "options": ["Đỏ", "Xanh dương", "Đen", "Vàng"],
+          "options": [
+            "Đỏ",
+            "Xanh dương",
+            "Đen",
+            "Vàng"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu một: \"My school bag is blue\"."
         },
         {
           "id": "beg-04-q2",
           "promptVi": "Khoa mang theo mấy quyển sách?",
-          "options": ["1 quyển", "2 quyển", "3 quyển", "4 quyển"],
+          "options": [
+            "1 quyển",
+            "2 quyển",
+            "3 quyển",
+            "4 quyển"
+          ],
           "correctIndex": 1,
           "explanationVi": "Khoa nói: \"two books\" (hai quyển sách)."
         },
         {
           "id": "beg-04-q3",
           "promptVi": "Ngoài sách, trong cặp còn có gì?",
-          "options": ["Một cây bút", "Một quả bóng", "Một chiếc ô", "Một chai sữa"],
+          "options": [
+            "Một cây bút",
+            "Một quả bóng",
+            "Một chiếc ô",
+            "Một chai sữa"
+          ],
           "correctIndex": 0,
           "explanationVi": "Câu hai: \"two books and one pen\" (một cây bút)."
         }
@@ -221,21 +281,36 @@
         {
           "id": "beg-05-q1",
           "promptVi": "Thời tiết hôm nay như thế nào?",
-          "options": ["Có mưa", "Có nắng", "Có tuyết", "Rất tối"],
+          "options": [
+            "Có mưa",
+            "Có nắng",
+            "Có tuyết",
+            "Rất tối"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu một: \"Today is a sunny day\" (ngày có nắng)."
         },
         {
           "id": "beg-05-q2",
           "promptVi": "Bầu trời có màu gì?",
-          "options": ["Xám", "Đỏ", "Xanh dương", "Đen"],
+          "options": [
+            "Xám",
+            "Đỏ",
+            "Xanh dương",
+            "Đen"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu hai: \"The sky is blue and bright\"."
         },
         {
           "id": "beg-05-q3",
           "promptVi": "An cảm thấy thế nào?",
-          "options": ["Rất vui", "Rất buồn", "Rất lạnh", "Rất đói"],
+          "options": [
+            "Rất vui",
+            "Rất buồn",
+            "Rất lạnh",
+            "Rất đói"
+          ],
           "correctIndex": 0,
           "explanationVi": "Câu cuối: \"I feel very happy\" (rất vui)."
         }
@@ -269,21 +344,36 @@
         {
           "id": "beg-06-q1",
           "promptVi": "Mẹ của Thư được tả như thế nào?",
-          "options": ["Rất tốt bụng", "Rất nghiêm khắc", "Rất bận", "Rất cao"],
+          "options": [
+            "Rất tốt bụng",
+            "Rất nghiêm khắc",
+            "Rất bận",
+            "Rất cao"
+          ],
           "correctIndex": 0,
           "explanationVi": "Câu một: \"My mom is very kind\" (rất tốt bụng)."
         },
         {
           "id": "beg-06-q2",
           "promptVi": "Bố của Thư như thế nào?",
-          "options": ["Nhỏ và trầm tính", "Cao và vui tính", "Già và chậm", "Thích ngủ"],
+          "options": [
+            "Nhỏ và trầm tính",
+            "Cao và vui tính",
+            "Già và chậm",
+            "Thích ngủ"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu hai: \"tall and funny\" (cao và vui tính)."
         },
         {
           "id": "beg-06-q3",
           "promptVi": "Câu cuối Thư nói điều gì?",
-          "options": ["Mình yêu trường học", "Mình yêu ngôi nhà của mình", "Mình thích đi biển", "Mình muốn ăn cơm"],
+          "options": [
+            "Mình yêu trường học",
+            "Mình yêu ngôi nhà của mình",
+            "Mình thích đi biển",
+            "Mình muốn ăn cơm"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu ba: \"I love my home\"."
         }
@@ -312,21 +402,36 @@
         {
           "id": "beg-07-q1",
           "promptVi": "Hôm nay trời như thế nào?",
-          "options": ["Lạnh", "Nóng", "Mưa", "Có gió to"],
+          "options": [
+            "Lạnh",
+            "Nóng",
+            "Mưa",
+            "Có gió to"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu một: \"It is hot today\" (trời nóng)."
         },
         {
           "id": "beg-07-q2",
           "promptVi": "Huy uống gì?",
-          "options": ["Sữa nóng", "Nước lạnh", "Trà", "Cà phê"],
+          "options": [
+            "Sữa nóng",
+            "Nước lạnh",
+            "Trà",
+            "Cà phê"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu hai: \"I drink cold water\" (nước lạnh)."
         },
         {
           "id": "beg-07-q3",
           "promptVi": "Từ \"water\" có nghĩa là gì?",
-          "options": ["Bánh mì", "Nước", "Cơm", "Quả táo"],
+          "options": [
+            "Bánh mì",
+            "Nước",
+            "Cơm",
+            "Quả táo"
+          ],
           "correctIndex": 1,
           "explanationVi": "\"water\" nghĩa là nước."
         }
@@ -360,21 +465,36 @@
         {
           "id": "beg-08-q1",
           "promptVi": "Cái cây trong bài có màu gì?",
-          "options": ["Đỏ", "Vàng", "Xanh lá", "Trắng"],
+          "options": [
+            "Đỏ",
+            "Vàng",
+            "Xanh lá",
+            "Trắng"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu một: \"that green tree\" (cái cây màu xanh lá)."
         },
         {
           "id": "beg-08-q2",
           "promptVi": "Ngọc nhìn thấy mấy chú chim nhỏ?",
-          "options": ["2 chú", "3 chú", "4 chú", "5 chú"],
+          "options": [
+            "2 chú",
+            "3 chú",
+            "4 chú",
+            "5 chú"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu hai: \"three small birds\" (ba chú chim nhỏ)."
         },
         {
           "id": "beg-08-q3",
           "promptVi": "Những chú chim có thể làm gì?",
-          "options": ["Bơi", "Chạy nhanh", "Hót hay", "Vẽ tranh"],
+          "options": [
+            "Bơi",
+            "Chạy nhanh",
+            "Hót hay",
+            "Vẽ tranh"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu ba: \"They can sing well\" (chúng hót rất hay)."
         }
@@ -408,21 +528,36 @@
         {
           "id": "beg-09-q1",
           "promptVi": "Tâm đang giới thiệu nơi nào?",
-          "options": ["Phòng của Tâm", "Công viên", "Cửa hàng", "Bến xe"],
+          "options": [
+            "Phòng của Tâm",
+            "Công viên",
+            "Cửa hàng",
+            "Bến xe"
+          ],
           "correctIndex": 0,
           "explanationVi": "Câu một: \"This is my room\" (phòng của mình)."
         },
         {
           "id": "beg-09-q2",
           "promptVi": "Trong phòng có hai đồ vật nào được nhắc ở câu hai?",
-          "options": ["Cửa sổ và đồng hồ", "Giường và ghế", "Bóng và xe đạp", "Tivi và tủ lạnh"],
+          "options": [
+            "Cửa sổ và đồng hồ",
+            "Giường và ghế",
+            "Bóng và xe đạp",
+            "Tivi và tủ lạnh"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu hai: \"a bed and a chair\" (một chiếc giường và một chiếc ghế)."
         },
         {
           "id": "beg-09-q3",
           "promptVi": "Quyển sách của Tâm đặt ở đâu?",
-          "options": ["Dưới ghế", "Trên giường", "Trên bàn", "Trong cặp"],
+          "options": [
+            "Dưới ghế",
+            "Trên giường",
+            "Trên bàn",
+            "Trong cặp"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu ba: \"on the desk\" (ở trên bàn)."
         }
@@ -456,21 +591,36 @@
         {
           "id": "beg-10-q1",
           "promptVi": "Trong bài lúc đó là mấy giờ tối?",
-          "options": ["7 giờ", "8 giờ", "9 giờ", "10 giờ"],
+          "options": [
+            "7 giờ",
+            "8 giờ",
+            "9 giờ",
+            "10 giờ"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu một: \"nine o'clock at night\" (chín giờ tối)."
         },
         {
           "id": "beg-10-q2",
           "promptVi": "Lan chuẩn bị làm gì?",
-          "options": ["Đi học", "Đi ngủ", "Ăn sáng", "Chơi bóng"],
+          "options": [
+            "Đi học",
+            "Đi ngủ",
+            "Ăn sáng",
+            "Chơi bóng"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu hai: \"I go to bed now\" (đi ngủ)."
         },
         {
           "id": "beg-10-q3",
           "promptVi": "Lan chúc ngủ ngon ai?",
-          "options": ["Ông bà", "Cô giáo", "Bố và mẹ", "Bạn cùng lớp"],
+          "options": [
+            "Ông bà",
+            "Cô giáo",
+            "Bố và mẹ",
+            "Bạn cùng lớp"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối: \"Good night, mom and dad!\" (bố và mẹ)."
         }
@@ -509,28 +659,48 @@
         {
           "id": "a1-01-q1",
           "promptVi": "Minh thức dậy lúc mấy giờ mỗi sáng?",
-          "options": ["6:00", "6:30", "7:15", "8:00"],
+          "options": [
+            "6:00",
+            "6:30",
+            "7:15",
+            "8:00"
+          ],
           "correctIndex": 1,
           "explanationVi": "Minh nói: \"I wake up at six thirty\" (6 giờ 30)."
         },
         {
           "id": "a1-01-q2",
           "promptVi": "Minh ăn gì vào bữa sáng?",
-          "options": ["Cơm và trứng", "Phở và nước cam", "Bánh mì và sữa", "Táo và chuối"],
+          "options": [
+            "Cơm và trứng",
+            "Phở và nước cam",
+            "Bánh mì và sữa",
+            "Táo và chuối"
+          ],
           "correctIndex": 2,
           "explanationVi": "Trong câu thứ hai, Minh ăn \"bread with milk\" (bánh mì với sữa)."
         },
         {
           "id": "a1-01-q3",
           "promptVi": "Minh đến trường bằng phương tiện nào?",
-          "options": ["Đi bộ", "Xe đạp", "Xe buýt màu xanh lá", "Ô tô của bố"],
+          "options": [
+            "Đi bộ",
+            "Xe đạp",
+            "Xe buýt màu xanh lá",
+            "Ô tô của bố"
+          ],
           "correctIndex": 2,
           "explanationVi": "Minh nói: \"I take the green bus to school\"."
         },
         {
           "id": "a1-01-q4",
           "promptVi": "Tiết học đầu tiên bắt đầu lúc mấy giờ?",
-          "options": ["7:15", "7:30", "8:00", "8:30"],
+          "options": [
+            "7:15",
+            "7:30",
+            "8:00",
+            "8:30"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối nêu rõ: \"My first class starts at eight o'clock\"."
         }
@@ -574,28 +744,48 @@
         {
           "id": "a1-02-q1",
           "promptVi": "Lan mua mấy quả táo đỏ?",
-          "options": ["2 quả", "4 quả", "5 quả", "6 quả"],
+          "options": [
+            "2 quả",
+            "4 quả",
+            "5 quả",
+            "6 quả"
+          ],
           "correctIndex": 1,
           "explanationVi": "Lan nói: \"four red apples\" (4 quả táo đỏ)."
         },
         {
           "id": "a1-02-q2",
           "promptVi": "Ngoài táo, Lan còn mua loại quả nào?",
-          "options": ["Cam", "Nho", "Chuối", "Dưa hấu"],
+          "options": [
+            "Cam",
+            "Nho",
+            "Chuối",
+            "Dưa hấu"
+          ],
           "correctIndex": 2,
           "explanationVi": "Lan mua thêm \"six bananas\" (6 quả chuối)."
         },
         {
           "id": "a1-02-q3",
           "promptVi": "Vì sao Lan không lấy túi của cửa hàng?",
-          "options": ["Túi quá nhỏ", "Lan đã mang túi riêng", "Túi tính thêm tiền", "Lan quên không nghe"],
+          "options": [
+            "Túi quá nhỏ",
+            "Lan đã mang túi riêng",
+            "Túi tính thêm tiền",
+            "Lan quên không nghe"
+          ],
           "correctIndex": 1,
           "explanationVi": "Lan trả lời: \"I have my own bag\" (cháu có mang túi riêng)."
         },
         {
           "id": "a1-02-q4",
           "promptVi": "Tổng số tiền Lan phải trả là bao nhiêu?",
-          "options": ["3 đô la", "4 đô la", "5 đô la", "6 đô la"],
+          "options": [
+            "3 đô la",
+            "4 đô la",
+            "5 đô la",
+            "6 đô la"
+          ],
           "correctIndex": 2,
           "explanationVi": "Cô bán hàng báo giá: \"It is five dollars in total\"."
         }
@@ -634,28 +824,48 @@
         {
           "id": "a1-03-q1",
           "promptVi": "Gia đình An có bao nhiêu người?",
-          "options": ["3 người", "4 người", "5 người", "6 người"],
+          "options": [
+            "3 người",
+            "4 người",
+            "5 người",
+            "6 người"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu đầu tiên: \"There are four people in my family\"."
         },
         {
           "id": "a1-03-q2",
           "promptVi": "Bố của An làm nghề gì?",
-          "options": ["Giáo viên", "Tài xế", "Bác sĩ", "Kỹ sư"],
+          "options": [
+            "Giáo viên",
+            "Tài xế",
+            "Bác sĩ",
+            "Kỹ sư"
+          ],
           "correctIndex": 2,
           "explanationVi": "An nói: \"My father is a doctor\"."
         },
         {
           "id": "a1-03-q3",
           "promptVi": "Mẹ của An làm việc ở đâu?",
-          "options": ["Bệnh viện lớn", "Trường tiểu học", "Thư viện", "Văn phòng"],
+          "options": [
+            "Bệnh viện lớn",
+            "Trường tiểu học",
+            "Thư viện",
+            "Văn phòng"
+          ],
           "correctIndex": 1,
           "explanationVi": "An giới thiệu mẹ là giáo viên ở \"a primary school\" (trường tiểu học)."
         },
         {
           "id": "a1-03-q4",
           "promptVi": "Em gái của An thích làm gì?",
-          "options": ["Đọc sách", "Hát", "Vẽ mèo", "Chơi bóng đá"],
+          "options": [
+            "Đọc sách",
+            "Hát",
+            "Vẽ mèo",
+            "Chơi bóng đá"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối: \"she loves drawing cats\" (em ấy rất thích vẽ mèo)."
         }
@@ -694,28 +904,48 @@
         {
           "id": "a1-04-q1",
           "promptVi": "Nam đang tìm loại sách nào?",
-          "options": ["Sách toán", "Sách truyện tiếng Anh", "Từ điển", "Sách lịch sử"],
+          "options": [
+            "Sách toán",
+            "Sách truyện tiếng Anh",
+            "Từ điển",
+            "Sách lịch sử"
+          ],
           "correctIndex": 1,
           "explanationVi": "Nam hỏi về \"English story books\" (sách truyện tiếng Anh)."
         },
         {
           "id": "a1-04-q2",
           "promptVi": "Giá sách đó nằm ở vị trí nào?",
-          "options": ["Gần cửa ra vào", "Gần bàn cô thủ thư", "Trên giá màu xanh dương gần cửa sổ", "Ở tầng hai"],
+          "options": [
+            "Gần cửa ra vào",
+            "Gần bàn cô thủ thư",
+            "Trên giá màu xanh dương gần cửa sổ",
+            "Ở tầng hai"
+          ],
           "correctIndex": 2,
           "explanationVi": "Cô thủ thư chỉ: \"on the blue shelf near the window\"."
         },
         {
           "id": "a1-04-q3",
           "promptVi": "Nam muốn mượn bao nhiêu quyển sách?",
-          "options": ["1 quyển", "2 quyển", "3 quyển", "4 quyển"],
+          "options": [
+            "1 quyển",
+            "2 quyển",
+            "3 quyển",
+            "4 quyển"
+          ],
           "correctIndex": 1,
           "explanationVi": "Nam hỏi: \"Can I borrow two books today?\""
         },
         {
           "id": "a1-04-q4",
           "promptVi": "Khi nào Nam cần trả sách?",
-          "options": ["Ngày mai", "Thứ Sáu này", "Thứ Hai tuần tới", "Cuối tháng"],
+          "options": [
+            "Ngày mai",
+            "Thứ Sáu này",
+            "Thứ Hai tuần tới",
+            "Cuối tháng"
+          ],
           "correctIndex": 2,
           "explanationVi": "Cô thủ thư dặn: \"bring them back next Monday\"."
         }
@@ -754,28 +984,48 @@
         {
           "id": "a1-05-q1",
           "promptVi": "Thời tiết hôm nay như thế nào?",
-          "options": ["Mưa to và lạnh", "Nắng gắt và rất nóng", "Có nắng, mát mẻ và có gió", "Nhiều mây và sương mù"],
+          "options": [
+            "Mưa to và lạnh",
+            "Nắng gắt và rất nóng",
+            "Có nắng, mát mẻ và có gió",
+            "Nhiều mây và sương mù"
+          ],
           "correctIndex": 2,
           "explanationVi": "Mai tả: \"The sun is shining\", \"cool and windy\"."
         },
         {
           "id": "a1-05-q2",
           "promptVi": "Hai bạn định đi công viên vào lúc nào?",
-          "options": ["Buổi sáng sớm", "Sau bữa trưa", "Buổi tối", "Sáng mai"],
+          "options": [
+            "Buổi sáng sớm",
+            "Sau bữa trưa",
+            "Buổi tối",
+            "Sáng mai"
+          ],
           "correctIndex": 1,
           "explanationVi": "Mai rủ: \"go to the park after lunch\" (sau bữa trưa)."
         },
         {
           "id": "a1-05-q3",
           "promptVi": "Huy sẽ mang theo món đồ gì?",
-          "options": ["Xe đạp và mũ", "Quả bóng và hai chai nước", "Sách và bánh mì", "Áo mưa và ô"],
+          "options": [
+            "Xe đạp và mũ",
+            "Quả bóng và hai chai nước",
+            "Sách và bánh mì",
+            "Áo mưa và ô"
+          ],
           "correctIndex": 1,
           "explanationVi": "Huy nói: \"I will bring my ball and two bottles of water\"."
         },
         {
           "id": "a1-05-q4",
           "promptVi": "Thái độ của Huy với lời rủ của Mai là gì?",
-          "options": ["Rất hào hứng đồng ý", "Từ chối vì bận", "Muốn ở nhà ngủ", "Sợ trời mưa"],
+          "options": [
+            "Rất hào hứng đồng ý",
+            "Từ chối vì bận",
+            "Muốn ở nhà ngủ",
+            "Sợ trời mưa"
+          ],
           "correctIndex": 0,
           "explanationVi": "Huy đáp ngay: \"Great idea!\" (Ý hay đấy!)."
         }
@@ -814,28 +1064,48 @@
         {
           "id": "a1-06-q1",
           "promptVi": "Chú chó Lucky có màu lông gì?",
-          "options": ["Trắng", "Đen", "Nâu", "Vàng"],
+          "options": [
+            "Trắng",
+            "Đen",
+            "Nâu",
+            "Vàng"
+          ],
           "correctIndex": 2,
           "explanationVi": "Linh nói: \"a small brown dog\" (chú chó nhỏ màu nâu)."
         },
         {
           "id": "a1-06-q2",
           "promptVi": "Đặc điểm ngoại hình của Lucky là gì?",
-          "options": ["Tai ngắn, đuôi dài", "Tai dài, đuôi ngắn", "Chân rất dài", "Mắt màu xanh"],
+          "options": [
+            "Tai ngắn, đuôi dài",
+            "Tai dài, đuôi ngắn",
+            "Chân rất dài",
+            "Mắt màu xanh"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu hai: \"long ears and a short tail\"."
         },
         {
           "id": "a1-06-q3",
           "promptVi": "Mỗi buổi chiều Lucky thích làm gì?",
-          "options": ["Ngủ trên giường", "Chạy trong vườn", "Bơi dưới hồ", "Ăn kem"],
+          "options": [
+            "Ngủ trên giường",
+            "Chạy trong vườn",
+            "Bơi dưới hồ",
+            "Ăn kem"
+          ],
           "correctIndex": 1,
           "explanationVi": "Linh kể: \"likes running in our garden\"."
         },
         {
           "id": "a1-06-q4",
           "promptVi": "Ban đêm Lucky ngủ ở đâu?",
-          "options": ["Ngoài sân", "Trong bếp", "Trên tấm thảm mềm gần giường Linh", "Trên ghế sofa"],
+          "options": [
+            "Ngoài sân",
+            "Trong bếp",
+            "Trên tấm thảm mềm gần giường Linh",
+            "Trên ghế sofa"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối: \"on a soft mat near my bed\"."
         }
@@ -874,28 +1144,48 @@
         {
           "id": "a1-07-q1",
           "promptVi": "Trang gọi đồ uống gì?",
-          "options": ["Sữa nóng", "Nước cam lạnh", "Trà đá", "Cà phê sữa"],
+          "options": [
+            "Sữa nóng",
+            "Nước cam lạnh",
+            "Trà đá",
+            "Cà phê sữa"
+          ],
           "correctIndex": 1,
           "explanationVi": "Trang gọi \"a glass of cold orange juice\"."
         },
         {
           "id": "a1-07-q2",
           "promptVi": "Khoa yêu cầu trà của mình như thế nào?",
-          "options": ["Nhiều đá", "Thêm sữa", "Nóng và không đường", "Thêm chanh và đường"],
+          "options": [
+            "Nhiều đá",
+            "Thêm sữa",
+            "Nóng và không đường",
+            "Thêm chanh và đường"
+          ],
           "correctIndex": 2,
           "explanationVi": "Khoa nói: \"hot tea with no sugar\" (trà nóng không đường)."
         },
         {
           "id": "a1-07-q3",
           "promptVi": "Nhân viên mời hai bạn ngồi ở bàn số mấy?",
-          "options": ["Bàn số 1", "Bàn số 2", "Bàn số 3", "Bàn số 5"],
+          "options": [
+            "Bàn số 1",
+            "Bàn số 2",
+            "Bàn số 3",
+            "Bàn số 5"
+          ],
           "correctIndex": 2,
           "explanationVi": "Nhân viên mời: \"Please sit at table three\"."
         },
         {
           "id": "a1-07-q4",
           "promptVi": "Cuộc trò chuyện này diễn ra ở đâu?",
-          "options": ["Ở quán nước", "Ở thư viện", "Ở bệnh viện", "Ở bến xe buýt"],
+          "options": [
+            "Ở quán nước",
+            "Ở thư viện",
+            "Ở bệnh viện",
+            "Ở bến xe buýt"
+          ],
           "correctIndex": 0,
           "explanationVi": "Nhân viên hỏi gọi đồ uống và chỉ số bàn cho khách."
         }
@@ -934,28 +1224,48 @@
         {
           "id": "a1-08-q1",
           "promptVi": "Phòng ngủ của Hà được miêu tả như thế nào?",
-          "options": ["Lớn và tối", "Nhỏ, sạch sẽ và sáng sủa", "Rất cũ", "Ồn ào"],
+          "options": [
+            "Lớn và tối",
+            "Nhỏ, sạch sẽ và sáng sủa",
+            "Rất cũ",
+            "Ồn ào"
+          ],
           "correctIndex": 1,
           "explanationVi": "Hà nói: \"small, but it is clean and bright\"."
         },
         {
           "id": "a1-08-q2",
           "promptVi": "Chiếc bàn học màu trắng đặt ở đâu?",
-          "options": ["Giữa phòng", "Cạnh cửa ra vào", "Cạnh cửa sổ", "Trong góc tối"],
+          "options": [
+            "Giữa phòng",
+            "Cạnh cửa ra vào",
+            "Cạnh cửa sổ",
+            "Trong góc tối"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu hai: \"next to the window\" (cạnh cửa sổ)."
         },
         {
           "id": "a1-08-q3",
           "promptVi": "Trên bàn học có bao nhiêu cây bút?",
-          "options": ["1 cây", "2 cây", "3 cây", "5 cây"],
+          "options": [
+            "1 cây",
+            "2 cây",
+            "3 cây",
+            "5 cây"
+          ],
           "correctIndex": 2,
           "explanationVi": "Hà kể: \"my computer, a lamp, and three pens\"."
         },
         {
           "id": "a1-08-q4",
           "promptVi": "Hà thường làm bài tập vào lúc nào?",
-          "options": ["Sáng sớm", "Buổi trưa", "Mỗi buổi tối", "Chỉ ngày Chủ nhật"],
+          "options": [
+            "Sáng sớm",
+            "Buổi trưa",
+            "Mỗi buổi tối",
+            "Chỉ ngày Chủ nhật"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối: \"every evening\" (mỗi buổi tối)."
         }
@@ -994,28 +1304,48 @@
         {
           "id": "a1-09-q1",
           "promptVi": "Người khách đang tìm địa điểm nào?",
-          "options": ["Ngân hàng", "Bưu điện", "Bệnh viện", "Nhà ga"],
+          "options": [
+            "Ngân hàng",
+            "Bưu điện",
+            "Bệnh viện",
+            "Nhà ga"
+          ],
           "correctIndex": 1,
           "explanationVi": "Người khách hỏi: \"is there a post office near here?\""
         },
         {
           "id": "a1-09-q2",
           "promptVi": "Đầu tiên, người khách cần đi thẳng khoảng bao lâu?",
-          "options": ["2 phút", "5 phút", "10 phút", "15 phút"],
+          "options": [
+            "2 phút",
+            "5 phút",
+            "10 phút",
+            "15 phút"
+          ],
           "correctIndex": 0,
           "explanationVi": "Hướng dẫn: \"Go straight along this street for two minutes\"."
         },
         {
           "id": "a1-09-q3",
           "promptVi": "Tới góc đường, người khách cần rẽ hướng nào?",
-          "options": ["Rẽ phải", "Rẽ trái", "Quay lại", "Đi tiếp qua cầu"],
+          "options": [
+            "Rẽ phải",
+            "Rẽ trái",
+            "Quay lại",
+            "Đi tiếp qua cầu"
+          ],
           "correctIndex": 1,
           "explanationVi": "Hướng dẫn: \"turn left at the corner\" (rẽ trái ở góc đường)."
         },
         {
           "id": "a1-09-q4",
           "promptVi": "Bưu điện nằm đối diện địa điểm nào?",
-          "options": ["Công viên", "Trường học", "Ngân hàng", "Chợ"],
+          "options": [
+            "Công viên",
+            "Trường học",
+            "Ngân hàng",
+            "Chợ"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu ba: \"It is opposite the bank\" (đối diện ngân hàng)."
         }
@@ -1054,28 +1384,48 @@
         {
           "id": "a1-10-q1",
           "promptVi": "Sáng Chủ nhật, Nga sẽ đi đâu?",
-          "options": ["Đi biển", "Đi thăm ông bà", "Đi siêu thị", "Đi học thêm"],
+          "options": [
+            "Đi biển",
+            "Đi thăm ông bà",
+            "Đi siêu thị",
+            "Đi học thêm"
+          ],
           "correctIndex": 1,
           "explanationVi": "Nga nói: \"I will visit my grandparents\" (đi thăm ông bà)."
         },
         {
           "id": "a1-10-q2",
           "promptVi": "Nga đi thăm ông bà cùng ai?",
-          "options": ["Một mình", "Với Đức", "Với bố mẹ", "Với bạn cùng lớp"],
+          "options": [
+            "Một mình",
+            "Với Đức",
+            "Với bố mẹ",
+            "Với bạn cùng lớp"
+          ],
           "correctIndex": 2,
           "explanationVi": "Nga đi \"with my parents\" (cùng bố mẹ)."
         },
         {
           "id": "a1-10-q3",
           "promptVi": "Buổi chiều gia đình Nga sẽ xem thể loại phim gì?",
-          "options": ["Phim hành động", "Phim hài", "Phim kinh dị", "Phim tài liệu"],
+          "options": [
+            "Phim hành động",
+            "Phim hài",
+            "Phim kinh dị",
+            "Phim tài liệu"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu cuối: \"watch a funny movie\" (xem một bộ phim hài)."
         },
         {
           "id": "a1-10-q4",
           "promptVi": "Gia đình Nga dự định ăn món gì khi xem phim?",
-          "options": ["Mì ý", "Bánh ngọt", "Pizza", "Cơm gà"],
+          "options": [
+            "Mì ý",
+            "Bánh ngọt",
+            "Pizza",
+            "Cơm gà"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối nêu: \"and eat pizza\"."
         }
@@ -1119,28 +1469,48 @@
         {
           "id": "a2-01-q1",
           "promptVi": "Hành khách muốn mua loại vé nào?",
-          "options": ["Vé một chiều", "Vé khứ hồi", "Vé tháng", "Vé trẻ em"],
+          "options": [
+            "Vé một chiều",
+            "Vé khứ hồi",
+            "Vé tháng",
+            "Vé trẻ em"
+          ],
           "correctIndex": 1,
           "explanationVi": "Hành khách hỏi mua \"a return ticket\" (vé khứ hồi)."
         },
         {
           "id": "a2-01-q2",
           "promptVi": "Chuyến tàu sớm khởi hành lúc mấy giờ?",
-          "options": ["8:00", "8:20", "9:20", "10:00"],
+          "options": [
+            "8:00",
+            "8:20",
+            "9:20",
+            "10:00"
+          ],
           "correctIndex": 1,
           "explanationVi": "Nhân viên nói: \"leaves at eight twenty\" (8:20)."
         },
         {
           "id": "a2-01-q3",
           "promptVi": "Tàu rời ga từ sân ga số mấy?",
-          "options": ["Sân ga 2", "Sân ga 3", "Sân ga 4", "Sân ga 5"],
+          "options": [
+            "Sân ga 2",
+            "Sân ga 3",
+            "Sân ga 4",
+            "Sân ga 5"
+          ],
           "correctIndex": 2,
           "explanationVi": "Nhân viên báo: \"Platform four\" (sân ga số 4)."
         },
         {
           "id": "a2-01-q4",
           "promptVi": "Hành khách được khuyên đến sớm bao nhiêu phút?",
-          "options": ["5 phút", "10 phút", "15 phút", "30 phút"],
+          "options": [
+            "5 phút",
+            "10 phút",
+            "15 phút",
+            "30 phút"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu bốn: \"Please arrive fifteen minutes early\"."
         }
@@ -1189,35 +1559,60 @@
         {
           "id": "a2-02-q1",
           "promptVi": "Tuấn bắt đầu thấy khó chịu từ khi nào?",
-          "options": ["Sáng nay", "Tối hôm qua", "Ba ngày trước", "Tuần trước"],
+          "options": [
+            "Sáng nay",
+            "Tối hôm qua",
+            "Ba ngày trước",
+            "Tuần trước"
+          ],
           "correctIndex": 1,
           "explanationVi": "Tuấn nói: \"since yesterday evening\" (từ tối hôm qua)."
         },
         {
           "id": "a2-02-q2",
           "promptVi": "Bác sĩ chẩn đoán Tuấn bị gì?",
-          "options": ["Sốt cao", "Đau dạ dày", "Cảm lạnh thông thường", "Dị ứng"],
+          "options": [
+            "Sốt cao",
+            "Đau dạ dày",
+            "Cảm lạnh thông thường",
+            "Dị ứng"
+          ],
           "correctIndex": 2,
           "explanationVi": "Bác sĩ kết luận: \"it is just a common cold\"."
         },
         {
           "id": "a2-02-q3",
           "promptVi": "Tuấn cần uống thuốc như thế nào?",
-          "options": ["Một lần trước bữa sáng", "Hai lần một ngày sau bữa ăn", "Ba lần trước khi ngủ", "Không cần uống thuốc"],
+          "options": [
+            "Một lần trước bữa sáng",
+            "Hai lần một ngày sau bữa ăn",
+            "Ba lần trước khi ngủ",
+            "Không cần uống thuốc"
+          ],
           "correctIndex": 1,
           "explanationVi": "Bác sĩ dặn: \"twice a day after meals\"."
         },
         {
           "id": "a2-02-q4",
           "promptVi": "Bác sĩ khuyên Tuấn nghỉ ngơi trong bao lâu?",
-          "options": ["1 ngày", "2 ngày", "5 ngày", "1 tuần"],
+          "options": [
+            "1 ngày",
+            "2 ngày",
+            "5 ngày",
+            "1 tuần"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu cuối: \"get enough rest for two days\"."
         },
         {
           "id": "a2-02-q5",
           "promptVi": "Bác sĩ khuyên Tuấn nên uống gì?",
-          "options": ["Nước đá lạnh", "Nước ngọt", "Nhiều nước ấm", "Cà phê"],
+          "options": [
+            "Nước đá lạnh",
+            "Nước ngọt",
+            "Nhiều nước ấm",
+            "Cà phê"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu bốn: \"drink plenty of warm water\"."
         }
@@ -1261,28 +1656,48 @@
         {
           "id": "a2-03-q1",
           "promptVi": "Ai sắp sang nhà Chi ăn tối?",
-          "options": ["Ông bà", "Cô của Chi", "Bạn cùng lớp", "Bác hàng xóm"],
+          "options": [
+            "Ông bà",
+            "Cô của Chi",
+            "Bạn cùng lớp",
+            "Bác hàng xóm"
+          ],
           "correctIndex": 1,
           "explanationVi": "Mẹ nói: \"Your aunt is coming over\" (cô của con sắp sang)."
         },
         {
           "id": "a2-03-q2",
           "promptVi": "Mẹ giao cho Chi làm việc gì?",
-          "options": ["Rán cá", "Nấu cơm", "Rửa rau nấu canh", "Đi chợ mua thịt"],
+          "options": [
+            "Rán cá",
+            "Nấu cơm",
+            "Rửa rau nấu canh",
+            "Đi chợ mua thịt"
+          ],
           "correctIndex": 2,
           "explanationVi": "Mẹ phân công: \"you can wash the vegetables for the soup\"."
         },
         {
           "id": "a2-03-q3",
           "promptVi": "Trong tủ lạnh còn lại mấy quả cà chua?",
-          "options": ["Không còn quả nào", "1 quả", "3 quả", "5 quả"],
+          "options": [
+            "Không còn quả nào",
+            "1 quả",
+            "3 quả",
+            "5 quả"
+          ],
           "correctIndex": 1,
           "explanationVi": "Mẹ kiểm tra: \"we only have one left\"."
         },
         {
           "id": "a2-03-q4",
           "promptVi": "Hai mẹ con quyết định dùng nguyên liệu nào thay thế?",
-          "options": ["Khoai tây", "Cà rốt", "Hành tây", "Nấm"],
+          "options": [
+            "Khoai tây",
+            "Cà rốt",
+            "Hành tây",
+            "Nấm"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu cuối: \"let us use carrots instead\"."
         }
@@ -1321,28 +1736,48 @@
         {
           "id": "a2-04-q1",
           "promptVi": "Lớp học sẽ đi tham quan vào thứ mấy?",
-          "options": ["Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"],
+          "options": [
+            "Thứ Năm",
+            "Thứ Sáu",
+            "Thứ Bảy",
+            "Chủ nhật"
+          ],
           "correctIndex": 2,
           "explanationVi": "Cô giáo thông báo: \"This Saturday\"."
         },
         {
           "id": "a2-04-q2",
           "promptVi": "Học sinh cần tập trung ở cổng trường lúc mấy giờ?",
-          "options": ["7:15", "7:30", "7:45", "8:00"],
+          "options": [
+            "7:15",
+            "7:30",
+            "7:45",
+            "8:00"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu hai: \"at seven forty-five\" (7:45)."
         },
         {
           "id": "a2-04-q3",
           "promptVi": "Học sinh mang thẻ học sinh để làm gì?",
-          "options": ["Để mượn sách", "Để được miễn phí vé vào cửa", "Để giảm giá bữa trưa", "Để lên xe buýt"],
+          "options": [
+            "Để mượn sách",
+            "Để được miễn phí vé vào cửa",
+            "Để giảm giá bữa trưa",
+            "Để lên xe buýt"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu ba: \"your student card for free entry\"."
         },
         {
           "id": "a2-04-q4",
           "promptVi": "Cả lớp sẽ quay về trường lúc mấy giờ?",
-          "options": ["2:30", "3:00", "3:30", "4:30"],
+          "options": [
+            "2:30",
+            "3:00",
+            "3:30",
+            "4:30"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối: \"return to school at three thirty\" (3:30)."
         }
@@ -1386,28 +1821,48 @@
         {
           "id": "a2-05-q1",
           "promptVi": "Khánh nghi mình bỏ quên ô ở khu vực nào?",
-          "options": ["Sân bóng rổ", "Phòng tập nhảy", "Gần bể bơi", "Bãi gửi xe"],
+          "options": [
+            "Sân bóng rổ",
+            "Phòng tập nhảy",
+            "Gần bể bơi",
+            "Bãi gửi xe"
+          ],
           "correctIndex": 2,
           "explanationVi": "Khánh nói: \"near the swimming pool\" (gần bể bơi)."
         },
         {
           "id": "a2-05-q2",
           "promptVi": "Hôm nay câu lạc bộ nhặt được mấy chiếc ô?",
-          "options": ["1 chiếc", "2 chiếc", "3 chiếc", "4 chiếc"],
+          "options": [
+            "1 chiếc",
+            "2 chiếc",
+            "3 chiếc",
+            "4 chiếc"
+          ],
           "correctIndex": 1,
           "explanationVi": "Nhân viên cho biết: \"We found two umbrellas today\"."
         },
         {
           "id": "a2-05-q3",
           "promptVi": "Đặc điểm chiếc ô của Khánh là gì?",
-          "options": ["Màu đỏ, tay cầm nhựa", "Màu xanh đậm, tay cầm gỗ", "Màu đen, gấp gọn", "Màu vàng có hoa"],
+          "options": [
+            "Màu đỏ, tay cầm nhựa",
+            "Màu xanh đậm, tay cầm gỗ",
+            "Màu đen, gấp gọn",
+            "Màu vàng có hoa"
+          ],
           "correctIndex": 1,
           "explanationVi": "Khánh tả: \"dark blue with a wooden handle\"."
         },
         {
           "id": "a2-05-q4",
           "promptVi": "Khánh có thể đến nhận lại ô ở đâu và trước mấy giờ?",
-          "options": ["Ở bể bơi trước 6 giờ", "Ở quầy lễ tân trước 8 giờ tối", "Ở cổng chính vào sáng mai", "Ở phòng bảo vệ trước 9 giờ"],
+          "options": [
+            "Ở bể bơi trước 6 giờ",
+            "Ở quầy lễ tân trước 8 giờ tối",
+            "Ở cổng chính vào sáng mai",
+            "Ở phòng bảo vệ trước 9 giờ"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu cuối: \"at the front desk. You can pick it up before eight tonight\"."
         }
@@ -1446,28 +1901,48 @@
         {
           "id": "a2-06-q1",
           "promptVi": "Phong bắt đầu học đàn ghi-ta từ bao lâu trước?",
-          "options": ["1 tháng trước", "3 tháng trước", "6 tháng trước", "1 năm trước"],
+          "options": [
+            "1 tháng trước",
+            "3 tháng trước",
+            "6 tháng trước",
+            "1 năm trước"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu một: \"three months ago\" (ba tháng trước)."
         },
         {
           "id": "a2-06-q2",
           "promptVi": "Khó khăn ban đầu của Phong là gì?",
-          "options": ["Không có đàn", "Đau ngón tay và khó chuyển hợp âm", "Không thích thầy giáo", "Không có thời gian"],
+          "options": [
+            "Không có đàn",
+            "Đau ngón tay và khó chuyển hợp âm",
+            "Không thích thầy giáo",
+            "Không có thời gian"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu hai: \"my fingers hurt a little, and changing chords was quite hard\"."
         },
         {
           "id": "a2-06-q3",
           "promptVi": "Hiện tại Phong luyện tập bao lâu mỗi ngày?",
-          "options": ["10 phút", "20 phút", "45 phút", "1 tiếng"],
+          "options": [
+            "10 phút",
+            "20 phút",
+            "45 phút",
+            "1 tiếng"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu ba: \"practice for twenty minutes every afternoon\"."
         },
         {
           "id": "a2-06-q4",
           "promptVi": "Tuần trước Phong đã làm được điều gì?",
-          "options": ["Mua đàn mới", "Biểu diễn ở trường", "Chơi trọn một bài hát cho gia đình nghe", "Viết một bài hát mới"],
+          "options": [
+            "Mua đàn mới",
+            "Biểu diễn ở trường",
+            "Chơi trọn một bài hát cho gia đình nghe",
+            "Viết một bài hát mới"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối: \"played a whole song for my family\"."
         }
@@ -1511,28 +1986,48 @@
         {
           "id": "a2-07-q1",
           "promptVi": "Khi nào là sinh nhật của Bình?",
-          "options": ["Hôm nay", "Ngày mai", "Cuối tuần sau", "Tháng sau"],
+          "options": [
+            "Hôm nay",
+            "Ngày mai",
+            "Cuối tuần sau",
+            "Tháng sau"
+          ],
           "correctIndex": 1,
           "explanationVi": "Vy nói: \"Tomorrow is Binh's birthday\"."
         },
         {
           "id": "a2-07-q2",
           "promptVi": "Sở thích của Bình là gì?",
-          "options": ["Đọc truyện vũ trụ và vẽ rô-bốt", "Nấu ăn và làm vườn", "Bơi lội và đá bóng", "Chơi cờ vua"],
+          "options": [
+            "Đọc truyện vũ trụ và vẽ rô-bốt",
+            "Nấu ăn và làm vườn",
+            "Bơi lội và đá bóng",
+            "Chơi cờ vua"
+          ],
           "correctIndex": 0,
           "explanationVi": "Quân nhắc: \"likes space stories and drawing robots\"."
         },
         {
           "id": "a2-07-q3",
           "promptVi": "Vy chọn mua món quà gì?",
-          "options": ["Một quyển truyện tranh", "Bộ 12 bút chì màu đang giảm giá", "Một chiếc ba lô", "Một mô hình rô-bốt"],
+          "options": [
+            "Một quyển truyện tranh",
+            "Bộ 12 bút chì màu đang giảm giá",
+            "Một chiếc ba lô",
+            "Một mô hình rô-bốt"
+          ],
           "correctIndex": 1,
           "explanationVi": "Vy chọn \"this set of twelve colored pencils. It is on sale today\"."
         },
         {
           "id": "a2-07-q4",
           "promptVi": "Quân định mua thêm món gì đi kèm?",
-          "options": ["Bút máy", "Sổ vẽ", "Hộp bút", "Thước kẻ"],
+          "options": [
+            "Bút máy",
+            "Sổ vẽ",
+            "Hộp bút",
+            "Thước kẻ"
+          ],
           "correctIndex": 1,
           "explanationVi": "Quân nói: \"buy him a sketchbook\" (quyển sổ vẽ)."
         }
@@ -1571,28 +2066,48 @@
         {
           "id": "a2-08-q1",
           "promptVi": "Nhiệt độ sáng thứ Bảy khoảng bao nhiêu độ?",
-          "options": ["20 độ", "24 độ", "28 độ", "35 độ"],
+          "options": [
+            "20 độ",
+            "24 độ",
+            "28 độ",
+            "35 độ"
+          ],
           "correctIndex": 2,
           "explanationVi": "Bản tin nêu: \"around twenty-eight degrees\" (khoảng 28 độ)."
         },
         {
           "id": "a2-08-q2",
           "promptVi": "Cuối chiều thứ Bảy có thể xảy ra hiện tượng gì?",
-          "options": ["Nắng gắt hơn", "Có mây đen và mưa nhỏ", "Gió bão lớn", "Có tuyết rơi"],
+          "options": [
+            "Nắng gắt hơn",
+            "Có mây đen và mưa nhỏ",
+            "Gió bão lớn",
+            "Có tuyết rơi"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu ba: \"dark clouds will arrive... bringing light rain\"."
         },
         {
           "id": "a2-08-q3",
           "promptVi": "Thời tiết ngày Chủ nhật như thế nào?",
-          "options": ["Mưa cả ngày", "Nóng bức", "Mát hơn và khô ráo", "Nhiều sương mù"],
+          "options": [
+            "Mưa cả ngày",
+            "Nóng bức",
+            "Mát hơn và khô ráo",
+            "Nhiều sương mù"
+          ],
           "correctIndex": 2,
           "explanationVi": "Câu cuối: \"Sunday will be cooler and dry\"."
         },
         {
           "id": "a2-08-q4",
           "promptVi": "Ngày Chủ nhật rất thích hợp cho hoạt động nào?",
-          "options": ["Các môn thể thao ngoài trời", "Ở trong nhà tránh bão", "Mặc áo khoác dày", "Đốt lửa sưởi ấm"],
+          "options": [
+            "Các môn thể thao ngoài trời",
+            "Ở trong nhà tránh bão",
+            "Mặc áo khoác dày",
+            "Đốt lửa sưởi ấm"
+          ],
           "correctIndex": 0,
           "explanationVi": "Bản tin gợi ý: \"great for outdoor sports\"."
         }
@@ -1636,28 +2151,48 @@
         {
           "id": "a2-09-q1",
           "promptVi": "Câu lạc bộ tiếng Anh sinh hoạt vào chiều thứ mấy?",
-          "options": ["Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu"],
+          "options": [
+            "Thứ Ba",
+            "Thứ Tư",
+            "Thứ Năm",
+            "Thứ Sáu"
+          ],
           "correctIndex": 2,
           "explanationVi": "Chủ nhiệm CLB nói: \"every Thursday afternoon\" (mỗi chiều thứ Năm)."
         },
         {
           "id": "a2-09-q2",
           "promptVi": "Buổi sinh hoạt diễn ra tại phòng nào?",
-          "options": ["Phòng 104", "Phòng 204", "Phòng 304", "Thư viện"],
+          "options": [
+            "Phòng 104",
+            "Phòng 204",
+            "Phòng 304",
+            "Thư viện"
+          ],
           "correctIndex": 1,
           "explanationVi": "Địa điểm là \"room two-oh-four\" (phòng 204)."
         },
         {
           "id": "a2-09-q3",
           "promptVi": "Hoạt động nào KHÔNG được nhắc đến trong bài?",
-          "options": ["Chơi trò chơi từ vựng", "Luyện nói theo cặp", "Xem video ngắn", "Làm bài kiểm tra ngữ pháp dài"],
+          "options": [
+            "Chơi trò chơi từ vựng",
+            "Luyện nói theo cặp",
+            "Xem video ngắn",
+            "Làm bài kiểm tra ngữ pháp dài"
+          ],
           "correctIndex": 3,
           "explanationVi": "CLB chỉ nhắc tới word games, speaking in pairs và short videos."
         },
         {
           "id": "a2-09-q4",
           "promptVi": "Chi phí tham gia câu lạc bộ là bao nhiêu?",
-          "options": ["Miễn phí", "20 nghìn đồng", "50 nghìn đồng", "Chỉ miễn phí tháng đầu"],
+          "options": [
+            "Miễn phí",
+            "20 nghìn đồng",
+            "50 nghìn đồng",
+            "Chỉ miễn phí tháng đầu"
+          ],
           "correctIndex": 0,
           "explanationVi": "Câu cuối khẳng định: \"It is completely free\"."
         }
@@ -1701,28 +2236,48 @@
         {
           "id": "a2-10-q1",
           "promptVi": "Chuyến đi biển kéo dài mấy ngày?",
-          "options": ["1 ngày", "2 ngày", "3 ngày", "5 ngày"],
+          "options": [
+            "1 ngày",
+            "2 ngày",
+            "3 ngày",
+            "5 ngày"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu đầu: \"our two-day beach trip\" (chuyến đi biển hai ngày)."
         },
         {
           "id": "a2-10-q2",
           "promptVi": "Long ĐÃ xếp những món đồ nào vào ba lô?",
-          "options": ["Đồ bơi, khăn tắm, kính mát và hai áo phông", "Áo mưa, ủng và ô", "Sách vở và bút", "Giày thể thao và bóng"],
+          "options": [
+            "Đồ bơi, khăn tắm, kính mát và hai áo phông",
+            "Áo mưa, ủng và ô",
+            "Sách vở và bút",
+            "Giày thể thao và bóng"
+          ],
           "correctIndex": 0,
           "explanationVi": "Long liệt kê: \"swimsuit, a towel, sunglasses, and two T-shirts\"."
         },
         {
           "id": "a2-10-q3",
           "promptVi": "Người chị nhắc Long đừng quên hai món đồ gì?",
-          "options": ["Tiền và vé tàu", "Kem chống nắng và mũ", "Đồ ăn nhẹ và nước", "Dép và tất"],
+          "options": [
+            "Tiền và vé tàu",
+            "Kem chống nắng và mũ",
+            "Đồ ăn nhẹ và nước",
+            "Dép và tất"
+          ],
           "correctIndex": 1,
           "explanationVi": "Chị dặn: \"Do not forget sunscreen and a hat\"."
         },
         {
           "id": "a2-10-q4",
           "promptVi": "Hai chị em định dùng máy ảnh để chụp cảnh gì vào sáng mai?",
-          "options": ["Hoàng hôn", "Bình minh", "Chợ cá", "Ngọn hải đăng"],
+          "options": [
+            "Hoàng hôn",
+            "Bình minh",
+            "Chợ cá",
+            "Ngọn hải đăng"
+          ],
           "correctIndex": 1,
           "explanationVi": "Câu cuối: \"take photos of the sunrise together tomorrow morning\"."
         }
@@ -3575,6 +4130,2111 @@
           ],
           "correctIndex": 3,
           "explanationVi": "Câu cuối: \"lightweight soil and proper drainage trays are chosen so the balcony stays safe and clean\"."
+        }
+      ]
+    },
+    {
+      "id": "c1-01-sunk-cost-project",
+      "level": "C1",
+      "order": 1,
+      "titleVi": "Cạm bẫy chi phí chìm trong dự án",
+      "topicVi": "Tâm lý ra quyết định",
+      "descriptionVi": "Hai đồng nghiệp trao đổi về việc nên dừng hay tiếp tục một tính năng đã tốn nhiều tháng phát triển.",
+      "lines": [
+        {
+          "speaker": "Minh",
+          "en": "Well, to be completely honest, I am starting to wonder whether pouring another quarter into this analytics dashboard really makes sense.",
+          "vi": "Thật lòng mà nói, tôi bắt đầu tự hỏi liệu đổ thêm một quý nữa vào bảng phân tích này có thực sự hợp lý không."
+        },
+        {
+          "speaker": "Lan",
+          "en": "I get why you are hesitant, though if we had pulled the plug back in March, we would not be sitting on a nearly finished prototype now.",
+          "vi": "Tôi hiểu vì sao bạn do dự, nhưng nếu chúng ta dừng lại từ tháng Ba thì giờ đã không có bản mẫu gần hoàn thiện như thế này."
+        },
+        {
+          "speaker": "Minh",
+          "en": "Right, yet that is precisely the sunk-cost fallacy creeping in; past effort cannot turn lukewarm customer feedback into genuine demand.",
+          "vi": "Đúng, nhưng đó chính xác là ngụy biện chi phí chìm đang len lỏi; công sức quá khứ không thể biến phản hồi hờ hững của khách hàng thành nhu cầu thật."
+        },
+        {
+          "speaker": "Lan",
+          "en": "Hold on, are we sure the feedback is lukewarm, or did we simply pitch the tool to teams that already had rival software?",
+          "vi": "Khoan đã, chúng ta có chắc phản hồi là hờ hững không, hay chỉ là ta chào hàng nhầm cho những đội đã có phần mềm đối thủ?"
+        },
+        {
+          "speaker": "Minh",
+          "en": "Not only did we interview twelve prospective clients across three sectors, but even our warmest leads admitted they would barely open it weekly.",
+          "vi": "Không chỉ phỏng vấn mười hai khách hàng tiềm năng ở ba lĩnh vực, mà ngay cả những đầu mối thiện chí nhất cũng thừa nhận họ hầu như chẳng mở nó hằng tuần."
+        },
+        {
+          "speaker": "Lan",
+          "en": "Ouch, that stings a bit, especially after all the late evenings the design team put in to polish those charts.",
+          "vi": "Nghe hơi chạnh lòng thật, nhất là sau bao buổi tối muộn mà nhóm thiết kế đã dồn sức trau chuốt các biểu đồ đó."
+        },
+        {
+          "speaker": "Minh",
+          "en": "What really matters is what our engineers could build next month if we reallocated them instead of defending a pride project.",
+          "vi": "Điều thực sự quan trọng là đội kỹ sư có thể làm ra gì trong tháng tới nếu ta phân bổ lại họ thay vì cố bảo vệ một dự án vì sĩ diện."
+        },
+        {
+          "speaker": "Lan",
+          "en": "Fair enough, let us salvage the reusable reporting module and present a clean sunset proposal before Monday.",
+          "vi": "Hợp lý đấy, hãy giữ lại mô-đun báo cáo có thể tái sử dụng và trình một đề xuất dừng gọn gàng trước thứ Hai."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-01-q1",
+          "promptVi": "Lập luận cốt lõi khiến Minh muốn dừng dự án là gì?",
+          "options": [
+            "Công sức đã bỏ ra không thể tạo ra nhu cầu thực tế từ khách hàng.",
+            "Nhóm thiết kế không còn đủ thời gian chỉnh sửa biểu đồ.",
+            "Phần mềm đối thủ vừa giảm giá mạnh trong tháng Ba.",
+            "Bản mẫu hiện tại gặp quá nhiều lỗi kỹ thuật nghiêm trọng."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Minh chỉ ra ngụy biện chi phí chìm: công sức quá khứ không thể biến phản hồi hờ hững thành nhu cầu thực sự."
+        },
+        {
+          "id": "c1-01-q2",
+          "promptVi": "Thái độ của Lan thay đổi như thế nào trong suốt cuộc trò chuyện?",
+          "options": [
+            "Từ ủng hộ dừng ngay sang kiên quyết bảo vệ dự án.",
+            "Từ tiếc công sức ban đầu sang chấp nhận dừng và giữ lại phần hữu ích.",
+            "Từ thờ ơ hoàn toàn sang tức giận với nhóm phỏng vấn khách hàng.",
+            "Từ tự tin tuyệt đối sang nghi ngờ năng lực của đội kỹ sư."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Ban đầu Lan tiếc bản mẫu gần xong, nhưng sau khi nghe số liệu phỏng vấn, cô đồng ý đề xuất dừng và giữ mô-đun tái sử dụng."
+        },
+        {
+          "id": "c1-01-q3",
+          "promptVi": "Minh đưa ra bằng chứng nào để phản bác nghi ngờ của Lan về đối tượng phỏng vấn?",
+          "options": [
+            "Họ đã thử nghiệm bảng phân tích trong nội bộ suốt sáu tháng.",
+            "Ban giám đốc đã yêu cầu cắt giảm ngân sách quý tới.",
+            "Khảo sát gồm mười hai khách hàng tiềm năng ở ba lĩnh vực khác nhau.",
+            "Các công ty đối thủ đều ngừng cung cấp tính năng tương tự."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Minh nói rõ nhóm đã phỏng vấn 12 khách hàng tiềm năng ở 3 lĩnh vực và ngay cả nhóm thiện chí nhất cũng ít dùng."
+        },
+        {
+          "id": "c1-01-q4",
+          "promptVi": "Bước tiếp theo hai người thống nhất thực hiện là gì?",
+          "options": [
+            "Phỏng vấn thêm một nhóm khách hàng mới vào thứ Hai.",
+            "Chuyển toàn bộ nhóm thiết kế sang bộ phận chăm sóc khách hàng.",
+            "Tiếp tục dự án thêm một quý với quy mô nhỏ hơn.",
+            "Tận dụng lại mô-đun báo cáo và chuẩn bị đề xuất đóng dự án."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Lan chốt lại việc giữ mô-đun báo cáo có thể tái sử dụng và trình đề xuất dừng dự án trước thứ Hai."
+        }
+      ]
+    },
+    {
+      "id": "c1-02-headline-framing",
+      "level": "C1",
+      "order": 2,
+      "titleVi": "Cách giật tít định hướng người đọc",
+      "topicVi": "Truyền thông & báo chí",
+      "descriptionVi": "Hai sinh viên báo chí phân tích cách hai tờ báo viết tiêu đề khác nhau cho cùng một bản báo cáo giao thông.",
+      "lines": [
+        {
+          "speaker": "Huy",
+          "en": "Have you noticed how two outlets covered the exact same commuter survey this morning and walked away with opposite headlines?",
+          "vi": "Bạn có để ý sáng nay hai tờ báo đưa tin về cùng một khảo sát đi làm nhưng lại rút ra hai tiêu đề trái ngược nhau không?"
+        },
+        {
+          "speaker": "Trang",
+          "en": "Oh, definitely; one screamed that rail satisfaction had plunged, while the other quietly noted a slight dip during winter storms.",
+          "vi": "Ồ, chắc chắn rồi; một bên giật tít rằng mức độ hài lòng về tàu hỏa lao dốc, còn bên kia chỉ nhẹ nhàng ghi nhận mức giảm nhẹ trong bão đông."
+        },
+        {
+          "speaker": "Huy",
+          "en": "Exactly, and rarely have I seen a four-percent shift dressed up to sound like a total collapse of public infrastructure.",
+          "vi": "Chính xác, hiếm khi tôi thấy mức biến động bốn phần trăm lại được tô vẽ nghe như sự sụp đổ hoàn toàn của hạ tầng công cộng."
+        },
+        {
+          "speaker": "Trang",
+          "en": "Well, to be fair to the editors, punchy verbs drive clicks, and if subscriptions were not shrinking, newsrooms might resist that temptation.",
+          "vi": "Nói công bằng cho biên tập viên, động từ giật gân kéo lượt nhấp, và nếu lượng đăng ký không sụt giảm thì các tòa soạn có lẽ đã cưỡng lại được cám dỗ đó."
+        },
+        {
+          "speaker": "Huy",
+          "en": "Still, once readers skim only the banner on their phone, the nuance buried in paragraph seven might as well not exist.",
+          "vi": "Dù vậy, một khi độc giả chỉ lướt tiêu đề trên điện thoại thì sắc thái chôn tận đoạn bảy coi như chẳng tồn tại."
+        },
+        {
+          "speaker": "Trang",
+          "en": "What frustrates me most is when charts crop the vertical axis so a tiny gap looks like an alarming cliff.",
+          "vi": "Điều khiến tôi bực nhất là khi biểu đồ cắt trục tung để một khoảng cách nhỏ trông như vực thẳm đáng báo động."
+        },
+        {
+          "speaker": "Huy",
+          "en": "Right, which is why our media seminar keeps stressing that we should check the raw sample size before sharing anything.",
+          "vi": "Đúng, đó là lý do buổi hội thảo truyền thông của tụi mình luôn nhấn mạnh phải xem cỡ mẫu gốc trước khi chia sẻ bất cứ thứ gì."
+        },
+        {
+          "speaker": "Trang",
+          "en": "I guess the real takeaway is not to distrust every report, just to pause whenever a headline triggers instant outrage.",
+          "vi": "Tôi đoán bài học thực sự không phải là nghi ngờ mọi bản tin, mà chỉ là dừng lại một nhịp mỗi khi tiêu đề kích hoạt sự phẫn nộ tức thì."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-02-q1",
+          "promptVi": "Điều gì khiến Huy thấy bất hợp lý ở một trong hai tiêu đề báo?",
+          "options": [
+            "Tờ báo đã tự bịa ra một cuộc khảo sát không có thật.",
+            "Bản tin không đề cập đến thời tiết mùa đông.",
+            "Mức giảm nhỏ bốn phần trăm bị phóng đại như sự sụp đổ.",
+            "Bài viết quá dài nên không thể đọc trên điện thoại."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Huy nhấn mạnh mức thay đổi 4% bị tô vẽ nghe như sự sụp đổ hoàn toàn của hạ tầng công cộng."
+        },
+        {
+          "id": "c1-02-q2",
+          "promptVi": "Theo Trang, nguyên nhân kinh tế nào thúc đẩy tòa soạn dùng động từ giật gân?",
+          "options": [
+            "Lượng người đăng ký trả phí đang có xu hướng thu hẹp.",
+            "Chi phí in báo giấy tăng cao vào mùa đông.",
+            "Các nhà quảng cáo yêu cầu bài viết phải ngắn gọn hơn.",
+            "Sinh viên báo chí thiếu kỹ năng phân tích số liệu."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Trang dùng câu điều kiện hỗn hợp để chỉ ra áp lực từ việc lượng đăng ký sụt giảm khiến tòa soạn khó cưỡng lại câu kéo lượt nhấp."
+        },
+        {
+          "id": "c1-02-q3",
+          "promptVi": "Huy ngụ ý điều gì khi nhắc tới \"đoạn bảy\" của bài báo?",
+          "options": [
+            "Phần kết luận của bài báo thường chứa lỗi chính tả.",
+            "Biên tập viên cố tình xóa số liệu ở cuối bài.",
+            "Đoạn bảy luôn trái ngược với tiêu đề chính.",
+            "Độc giả lướt nhanh trên điện thoại hiếm khi đọc đến phần giải thích kỹ."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Huy hàm ý người đọc chỉ lướt tiêu đề trên điện thoại nên thông tin cân bằng nằm sâu trong bài gần như bị bỏ qua."
+        },
+        {
+          "id": "c1-02-q4",
+          "promptVi": "Kết luận cuối cùng của Trang về cách tiếp nhận tin tức là gì?",
+          "options": [
+            "Ngừng đọc tin tức trên điện thoại và chỉ xem báo cáo gốc.",
+            "Tạm dừng kiểm chứng khi thấy tiêu đề khiến mình bức xúc ngay lập tức.",
+            "Nên giữ thái độ hoài nghi tuyệt đối với mọi tờ báo.",
+            "Chỉ chia sẻ những bài báo có kèm biểu đồ so sánh."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Trang khuyên không nên mất niềm tin vào mọi bản tin, mà hãy chững lại kiểm tra khi tiêu đề kích động cảm xúc mạnh ngay lập tức."
+        }
+      ]
+    },
+    {
+      "id": "c1-03-subscription-economy",
+      "level": "C1",
+      "order": 3,
+      "titleVi": "Kinh tế đăng ký và chi tiêu âm thầm",
+      "topicVi": "Kinh tế tiêu dùng",
+      "descriptionVi": "Hai người bạn bàn về việc các gói thuê bao nhỏ hằng tháng âm thầm đội tổng chi phí sinh hoạt.",
+      "lines": [
+        {
+          "speaker": "Khanh",
+          "en": "I finally audited my bank statement last night, and I was genuinely startled by how many recurring charges had quietly piled up.",
+          "vi": "Tối qua tôi mới rà lại sao kê ngân hàng và thực sự giật mình trước số khoản phí định kỳ đã âm thầm chồng chất."
+        },
+        {
+          "speaker": "Mai",
+          "en": "Let me guess: a cloud drive you forgot about, two streaming services, and a fitness app you have not opened since April.",
+          "vi": "Để tôi đoán nhé: một gói lưu trữ đám mây bạn quên khuấy, hai dịch vụ xem phim và một ứng dụng tập luyện chưa mở từ tháng Tư."
+        },
+        {
+          "speaker": "Khanh",
+          "en": "Close enough, plus a note-taking tool that switched from a one-time license to a monthly plan while I was barely paying attention.",
+          "vi": "Gần đúng đấy, cộng thêm một ứng dụng ghi chú đã chuyển từ mua đứt sang thu phí hằng tháng lúc tôi chẳng để tâm."
+        },
+        {
+          "speaker": "Mai",
+          "en": "That is the clever psychology behind micro-subscriptions: nine dollars feels painless on its own, yet twelve of them quietly rival a utility bill.",
+          "vi": "Đó là tâm lý khéo léo đằng sau các gói thuê bao nhỏ: chín đô nghe chẳng đáng là bao, nhưng mười hai gói cộng lại lặng lẽ ngang một hóa đơn điện nước."
+        },
+        {
+          "speaker": "Khanh",
+          "en": "What really gets under my skin is how signing up takes two taps, whereas canceling requires hunting through three hidden menus.",
+          "vi": "Điều thực sự làm tôi khó chịu là đăng ký chỉ mất hai cú chạm, trong khi hủy gói lại phải mò mẫm qua ba lớp thực đơn ẩn."
+        },
+        {
+          "speaker": "Mai",
+          "en": "True, though from a business standpoint, predictable revenue lets small studios fund steady updates instead of chasing one-off launches.",
+          "vi": "Đúng, nhưng đứng ở góc độ doanh nghiệp, doanh thu ổn định giúp các nhóm nhỏ duy trì cập nhật đều đặn thay vì chạy theo từng đợt ra mắt đơn lẻ."
+        },
+        {
+          "speaker": "Khanh",
+          "en": "Had they sent a simple reminder three days before annual renewal, I would have respected the model a whole lot more.",
+          "vi": "Giá mà họ gửi một thông báo nhắc nhẹ ba ngày trước khi gia hạn năm, tôi đã tôn trọng mô hình này hơn nhiều."
+        },
+        {
+          "speaker": "Mai",
+          "en": "Same here; my rule now is to rotate entertainment apps one month at a time so nothing runs on autopilot.",
+          "vi": "Tôi cũng vậy; nguyên tắc của tôi bây giờ là xoay vòng ứng dụng giải trí mỗi tháng một gói để không thứ gì tự trừ tiền trong im lặng."
+        },
+        {
+          "speaker": "Khanh",
+          "en": "Smart approach—I think I will set a calendar alert every quarter before these tiny leaks drain my travel fund.",
+          "vi": "Cách hay đấy—tôi nghĩ mình sẽ đặt lịch nhắc mỗi quý trước khi những khoản rò rỉ nhỏ này rút cạn quỹ du lịch."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-03-q1",
+          "promptVi": "Khanh cảm thấy bất mãn nhất ở điểm nào trong cách vận hành gói thuê bao?",
+          "options": [
+            "Giá gói lưu trữ đám mây tăng gấp đôi mỗi năm.",
+            "Quy trình đăng ký rất nhanh nhưng hủy gói lại bị làm phức tạp.",
+            "Ứng dụng ghi chú xóa dữ liệu ngay khi hết hạn.",
+            "Ngân hàng thu thêm phí khi kiểm tra sao kê."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Khanh nói điều làm anh khó chịu nhất là đăng ký chỉ tốn 2 lần chạm nhưng hủy lại phải tìm qua 3 lớp menu ẩn."
+        },
+        {
+          "id": "c1-03-q2",
+          "promptVi": "Mai nêu lên lợi ích nào của mô hình thu phí định kỳ đối với nhà cung cấp?",
+          "options": [
+            "Giảm hoàn toàn chi phí quảng cáo sản phẩm mới.",
+            "Giúp khách hàng trung thành mãi mãi mà không cần cập nhật.",
+            "Cho phép công ty loại bỏ đội ngũ hỗ trợ người dùng.",
+            "Tạo nguồn thu ổn định để duy trì cải tiến sản phẩm thường xuyên."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Mai chỉ ra doanh thu dự đoán được giúp các nhóm phát triển nhỏ có kinh phí cập nhật đều đặn."
+        },
+        {
+          "id": "c1-03-q3",
+          "promptVi": "Điều gì sẽ khiến Khanh thiện cảm hơn với mô hình thuê bao?",
+          "options": [
+            "Gửi lời nhắc trước vài ngày khi sắp tự động gia hạn.",
+            "Giảm giá một nửa cho toàn bộ khách hàng cũ.",
+            "Tặng thêm dung lượng miễn phí vào cuối năm.",
+            "Gộp tất cả dịch vụ giải trí vào cùng một hóa đơn."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Khanh dùng câu đảo ngữ điều kiện: nếu họ gửi lời nhắc 3 ngày trước kỳ gia hạn năm thì anh sẽ tôn trọng mô hình này hơn."
+        },
+        {
+          "id": "c1-03-q4",
+          "promptVi": "Mai kiểm soát chi tiêu thuê bao giải trí của mình bằng cách nào?",
+          "options": [
+            "Hủy vĩnh viễn mọi dịch vụ trả phí hằng tháng.",
+            "Chỉ đăng ký các gói dùng thử miễn phí trong một tuần.",
+            "Dùng luân phiên từng ứng dụng theo từng tháng thay vì mở đồng thời.",
+            "Chia sẻ tài khoản với nhiều nhóm bạn khác nhau."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Mai đặt nguyên tắc xoay vòng mỗi tháng một ứng dụng giải trí để tránh bị trừ tiền tự động."
+        }
+      ]
+    },
+    {
+      "id": "c1-04-impostor-syndrome",
+      "level": "C1",
+      "order": 4,
+      "titleVi": "Hội chứng kẻ mạo danh ở người mới thăng chức",
+      "topicVi": "Tâm lý nghề nghiệp",
+      "descriptionVi": "Một trưởng nhóm mới tâm sự với người cố vấn về cảm giác tự ti dù vừa được thăng chức.",
+      "lines": [
+        {
+          "speaker": "Thao",
+          "en": "Honestly, ever since I stepped into the team lead role, I have had this nagging fear that someone will realize they promoted the wrong person.",
+          "vi": "Thật lòng mà nói, từ lúc nhận vai trò trưởng nhóm, tôi cứ có nỗi lo dai dẳng rằng ai đó sẽ nhận ra họ đã đề bạt nhầm người."
+        },
+        {
+          "speaker": "Dung",
+          "en": "You know, rarely do I mentor a newly promoted manager who does not confess some version of that exact worry within the first month.",
+          "vi": "Bạn biết không, hiếm khi tôi hướng dẫn một quản lý mới thăng chức nào mà lại không thú nhận nỗi lo y hệt vậy trong tháng đầu."
+        },
+        {
+          "speaker": "Thao",
+          "en": "Wait, even people with years of experience? Because in yesterday's budget review, everyone tossed around acronyms I had to scribble down secretly.",
+          "vi": "Khoan đã, ngay cả những người có nhiều năm kinh nghiệm sao? Vì trong buổi rà soát ngân sách hôm qua, ai cũng dùng hàng loạt từ viết tắt khiến tôi phải lén ghi lại."
+        },
+        {
+          "speaker": "Dung",
+          "en": "Not knowing the jargon yet does not mean you lack judgment; if you had been incompetent, you would not have delivered three complex releases on schedule.",
+          "vi": "Chưa thuộc hết thuật ngữ không có nghĩa là bạn thiếu khả năng đánh giá; nếu bạn yếu kém thì đã không hoàn thành ba đợt phát hành phức tạp đúng hạn."
+        },
+        {
+          "speaker": "Thao",
+          "en": "I keep telling myself those wins were mostly luck and a remarkably patient engineering squad.",
+          "vi": "Tôi cứ tự nhủ mấy thành công đó phần lớn nhờ may mắn và một đội kỹ sư cực kỳ kiên nhẫn."
+        },
+        {
+          "speaker": "Dung",
+          "en": "That is classic self-discounting—you credit external luck for successes while blaming personal flaws for every minor stumble.",
+          "vi": "Đó là kiểu tự hạ thấp kinh điển—bạn quy thành công cho may mắn bên ngoài nhưng lại đổ mọi vấp váp nhỏ cho khuyết điểm bản thân."
+        },
+        {
+          "speaker": "Thao",
+          "en": "So when I do not recognize a term in a meeting, should I actually speak up instead of nodding along?",
+          "vi": "Vậy khi tôi không hiểu một thuật ngữ trong cuộc họp, tôi nên hỏi thẳng thay vì gật gù cho qua sao?"
+        },
+        {
+          "speaker": "Dung",
+          "en": "Absolutely; asking a crisp clarifying question signals confidence, and half the room is usually silently relieved someone asked.",
+          "vi": "Chắc chắn rồi; đặt một câu hỏi làm rõ ngắn gọn cho thấy sự tự tin, và nửa phòng họp thường thầm thở phào vì có người chịu hỏi."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-04-q1",
+          "promptVi": "Sự việc nào gần đây làm Thảo thêm lo lắng về năng lực của mình?",
+          "options": [
+            "Đội kỹ sư phàn nàn về cách phân công công việc mới.",
+            "Một dự án lớn của cô bị trễ tiến độ ngay trong tháng đầu.",
+            "Người cố vấn phê bình cô vì nói quá ít trong cuộc họp.",
+            "Cô không hiểu nhiều từ viết tắt trong cuộc họp rà soát ngân sách."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Thảo kể trong buổi họp ngân sách hôm qua mọi người dùng nhiều từ viết tắt khiến cô phải lén ghi chép."
+        },
+        {
+          "id": "c1-04-q2",
+          "promptVi": "Dũng mô tả thói quen tâm lý của Thảo như thế nào?",
+          "options": [
+            "Quá tự tin vào thành tích cũ nên ngại học thuật ngữ mới.",
+            "Thích so sánh lương thưởng với các quản lý ở bộ phận khác.",
+            "Quy thành công cho yếu tố bên ngoài nhưng tự trách mình khi gặp lỗi nhỏ.",
+            "Ngại giao tiếp với đội kỹ sư vì sợ bị đánh giá."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Dũng gọi đó là kiểu tự hạ thấp kinh điển: quy thành công cho may mắn, còn vấp váp nhỏ thì đổ cho bản thân."
+        },
+        {
+          "id": "c1-04-q3",
+          "promptVi": "Theo Dũng, việc hỏi thẳng khi chưa rõ thuật ngữ trong cuộc họp đem lại tác dụng gì?",
+          "options": [
+            "Giúp rút ngắn thời lượng cuộc họp ngân sách xuống một nửa.",
+            "Thể hiện sự tự tin và thường giúp nhiều người khác cũng được giải đáp.",
+            "Chứng minh rằng cuộc họp đang dùng quá nhiều từ ngữ không cần thiết.",
+            "Giúp quản lý mới tránh phải ghi chép biên bản."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Dũng khẳng định câu hỏi làm rõ ngắn gọn cho thấy sự tự tin và nửa phòng họp thường thầm nhẹ nhõm."
+        },
+        {
+          "id": "c1-04-q4",
+          "promptVi": "Giọng điệu chung của Dũng trong cuộc trò chuyện là gì?",
+          "options": [
+            "Bình tĩnh, thấu hiểu và khích lệ một cách thực tế.",
+            "Nghiêm khắc và cảnh cáo về rủi ro mất chức.",
+            "Hài hước châm biếm sự lo xa của cấp dưới.",
+            "Thờ ơ vì cho rằng ai rồi cũng tự vượt qua."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Dũng chuẩn hóa cảm giác của Thảo, dẫn chứng thành tích thật và đưa lời khuyên cụ thể đầy khích lệ."
+        }
+      ]
+    },
+    {
+      "id": "c1-05-academic-peer-review",
+      "level": "C1",
+      "order": 5,
+      "titleVi": "Góp ý phản biện cho bài nghiên cứu",
+      "topicVi": "Nghiên cứu học thuật",
+      "descriptionVi": "Hai nghiên cứu sinh trao đổi cách xử lý nhận xét phản biện khá gay gắt cho bản thảo khoa học.",
+      "lines": [
+        {
+          "speaker": "Nga",
+          "en": "I just read the second reviewer's comments on our manuscript, and to put it mildly, they did not pull any punches.",
+          "vi": "Tôi vừa đọc nhận xét của phản biện viên thứ hai cho bản thảo của tụi mình, nói giảm nói tránh thì họ chẳng nương tay chút nào."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "Take a breath before drafting a reply; whenever a critique stings, I leave the file closed for twenty-four hours so pride does not steer my edits.",
+          "vi": "Hít thở sâu trước khi viết thư phản hồi nhé; mỗi lần lời phê bình làm chạnh lòng, tôi đóng tệp lại hai mươi bốn giờ để cái tôi không dẫn dắt việc sửa bài."
+        },
+        {
+          "speaker": "Nga",
+          "en": "Fair point, yet claiming our methodology overlooks urban noise feels unfair when we devoted a whole appendix to calibration.",
+          "vi": "Có lý, nhưng bảo phương pháp của ta bỏ qua tiếng ồn đô thị thì hơi bất công khi ta đã dành cả một phụ lục cho việc hiệu chuẩn."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "Ah, see, that actually tells us something useful: had we summarized that calibration in section two, a busy reader would not have missed it.",
+          "vi": "À, thấy không, điều đó lại cho ta gợi ý hữu ích: giá mà ta tóm tắt phần hiệu chuẩn ngay ở mục hai thì người đọc bận rộn đã chẳng bỏ sót."
+        },
+        {
+          "speaker": "Nga",
+          "en": "Hmm, I suppose burying key controls at the back of the paper did invite skepticism.",
+          "vi": "Ừm, tôi đoán việc giấu các bước kiểm soát quan trọng ở cuối bài đúng là dễ mời gọi sự hoài nghi."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "What about their suggestion to run an additional control group? Is that feasible before the revision deadline?",
+          "vi": "Còn đề nghị chạy thêm một nhóm đối chứng thì sao? Liệu có khả thi trước hạn nộp bản sửa không?"
+        },
+        {
+          "speaker": "Nga",
+          "en": "Not in three weeks, no, so we should acknowledge that limitation openly and explain why our existing baseline still holds up.",
+          "vi": "Trong ba tuần thì không kịp đâu, nên ta cần thẳng thắn thừa nhận giới hạn đó và giải thích vì sao dữ liệu nền hiện có vẫn đứng vững."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "Agreed; editors respect a measured, evidence-backed response far more than either blind compliance or defensive pushback.",
+          "vi": "Đồng ý; ban biên tập tôn trọng một phản hồi điềm tĩnh có bằng chứng hơn hẳn việc làm theo mù quáng hay phản pháo phòng thủ."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-05-q1",
+          "promptVi": "Vì sao Tuấn khuyên Nga chưa nên viết thư trả lời phản biện ngay lập tức?",
+          "options": [
+            "Để cảm xúc tự ái lắng xuống, tránh ảnh hưởng đến cách sửa bài.",
+            "Vì họ cần chờ phản biện viên thứ nhất gửi thêm tài liệu.",
+            "Vì hạn chót nộp bản sửa vẫn còn tới vài tháng nữa.",
+            "Để ban biên tập tự rút lại nhận xét quá gay gắt."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Tuấn thường đóng tệp lại 24 giờ để lòng tự ái không chi phối các chỉnh sửa và thư phản hồi."
+        },
+        {
+          "id": "c1-05-q2",
+          "promptVi": "Tuấn rút ra bài học trình bày nào từ việc phản biện viên bỏ sót phần hiệu chuẩn?",
+          "options": [
+            "Nên bỏ hẳn phần phụ lục để bài nghiên cứu gọn hơn.",
+            "Nên gửi riêng bảng số liệu hiệu chuẩn qua email cho từng phản biện.",
+            "Nên tóm tắt nội dung kiểm soát quan trọng ngay ở phần thân bài.",
+            "Nên đổi tên tiêu đề bài nghiên cứu để nhấn mạnh yếu tố tiếng ồn."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Tuấn nhận ra nếu tóm tắt phần hiệu chuẩn ngay ở mục hai thì người đọc bận rộn đã không bỏ sót."
+        },
+        {
+          "id": "c1-05-q3",
+          "promptVi": "Hai người dự định xử lý đề nghị bổ sung nhóm đối chứng ra sao?",
+          "options": [
+            "Xin gia hạn thêm hai tháng để thu thập dữ liệu mới.",
+            "Lờ đi đề nghị này vì nó nằm ngoài phạm vi bài báo.",
+            "Thuê một phòng thí nghiệm bên ngoài chạy hộ trong ba tuần.",
+            "Thừa nhận giới hạn thời gian một cách minh bạch và chứng minh dữ liệu nền vẫn vững."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Nga đề xuất thẳng thắn nêu giới hạn thời gian 3 tuần và giải thích vì sao dữ liệu nền hiện tại vẫn đủ thuyết phục."
+        },
+        {
+          "id": "c1-05-q4",
+          "promptVi": "Cụm \"did not pull any punches\" của Nga ở câu đầu mang nghĩa gần nhất với điều nào?",
+          "options": [
+            "Viết nhận xét rất ngắn gọn và chung chung.",
+            "Phê bình thẳng thắn và khá gay gắt, không né tránh.",
+            "Từ chối đánh giá vì không đúng chuyên ngành.",
+            "Khen ngợi bố cục nhưng chê ngôn ngữ viết."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Thành ngữ \"not pull any punches\" nghĩa là phê bình thẳng thừng, không giảm nhẹ hay nương tay."
+        }
+      ]
+    },
+    {
+      "id": "c1-06-attention-design",
+      "level": "C1",
+      "order": 6,
+      "titleVi": "Thiết kế giữ chân người dùng trên ứng dụng",
+      "topicVi": "Kinh tế chú ý",
+      "descriptionVi": "Một nhà thiết kế giao diện giải thích vì sao các tính năng cuộn vô tận lại khó bỏ đến vậy.",
+      "lines": [
+        {
+          "speaker": "Vy",
+          "en": "People often blame weak willpower for late-night scrolling, yet rarely do they realize how deliberately an interface removes natural stopping cues.",
+          "vi": "Mọi người hay đổ lỗi cho ý chí yếu khi lướt điện thoại khuya, nhưng hiếm ai nhận ra giao diện cố tình xóa bỏ các điểm dừng tự nhiên đến mức nào."
+        },
+        {
+          "speaker": "Nam",
+          "en": "Stopping cues? Like turning the last page of a newspaper or watching the credits roll at the end of a film?",
+          "vi": "Điểm dừng tự nhiên à? Giống như lật trang cuối của tờ báo hay thấy phần chữ chạy cuối phim ấy hả?"
+        },
+        {
+          "speaker": "Vy",
+          "en": "Precisely; when a feed loads endlessly and videos start automatically, your brain never receives a quiet signal to ask whether you have had enough.",
+          "vi": "Chính xác; khi bảng tin tải vô tận và video tự chạy tiếp, não bạn chẳng bao giờ nhận được tín hiệu nhẹ để tự hỏi mình đã xem đủ chưa."
+        },
+        {
+          "speaker": "Nam",
+          "en": "And I imagine those unpredictable red badges work on the same principle as pulling a lever hoping for a surprise.",
+          "vi": "Và tôi đoán mấy chấm đỏ thông báo khó đoán kia cũng vận hành theo nguyên lý kéo cần gạt chờ điều bất ngờ."
+        },
+        {
+          "speaker": "Vy",
+          "en": "Spot on—variable rewards keep us checking far more frequently than a steady, predictable schedule ever would.",
+          "vi": "Chuẩn luôn—phần thưởng biến thiên khiến ta kiểm tra liên tục hơn nhiều so với một lịch trình đều đặn dễ đoán."
+        },
+        {
+          "speaker": "Nam",
+          "en": "So if designers built calmer apps with clear chapter breaks, would users actually stay, or would they drift back to flashier rivals?",
+          "vi": "Vậy nếu nhà thiết kế làm ứng dụng điềm tĩnh hơn có điểm ngắt rõ ràng, người dùng có thực sự ở lại không, hay lại trôi về các đối thủ hào nhoáng hơn?"
+        },
+        {
+          "speaker": "Vy",
+          "en": "That is the dilemma: short-term engagement metrics might dip at first, even though long-term trust and retention often climb.",
+          "vi": "Đó chính là thế tiến thoái lưỡng nan: chỉ số tương tác ngắn hạn có thể giảm lúc đầu, dù niềm tin và mức độ gắn bó dài hạn thường tăng lên."
+        },
+        {
+          "speaker": "Nam",
+          "en": "Until platforms change their incentives, I suppose turning off non-essential alerts and switching my screen to grayscale is my best defense.",
+          "vi": "Cho tới khi các nền tảng đổi động cơ đo lường, tôi đoán tắt thông báo không thiết yếu và chuyển màn hình sang đen trắng là cách tự vệ tốt nhất."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-06-q1",
+          "promptVi": "Theo Vy, tính năng cuộn vô tận và tự phát video ảnh hưởng tới người dùng như thế nào?",
+          "options": [
+            "Làm pin điện thoại nhanh cạn nên người dùng phải dừng sớm.",
+            "Loại bỏ các dấu hiệu kết thúc tự nhiên giúp não cân nhắc dừng lại.",
+            "Giúp người dùng tiếp nhận thông tin nhanh hơn gấp đôi.",
+            "Khiến nội dung cũ bị lặp lại liên tục gây nhàm chán."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Vy giải thích cuộn vô tận và tự phát video xóa bỏ điểm dừng tự nhiên khiến não không nhận tín hiệu tự hỏi đã xem đủ chưa."
+        },
+        {
+          "id": "c1-06-q2",
+          "promptVi": "Vì sao các thông báo chấm đỏ không đều đặn lại khiến người dùng kiểm tra nhiều hơn?",
+          "options": [
+            "Vì cơ chế phần thưởng khó đoán kích thích sự tò mò lặp đi lặp lại.",
+            "Vì màu đỏ dễ nhìn thấy hơn trong phòng tối.",
+            "Vì người dùng sợ bỏ lỡ các bản cập nhật bảo mật quan trọng.",
+            "Vì ứng dụng sẽ tự khóa nếu không mở thông báo trong ngày."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Vy xác nhận cơ chế phần thưởng biến thiên (variable rewards) khiến người dùng kiểm tra thường xuyên hơn lịch cố định."
+        },
+        {
+          "id": "c1-06-q3",
+          "promptVi": "Thế khó mà các nhóm thiết kế ứng dụng \"điềm tĩnh\" gặp phải là gì?",
+          "options": [
+            "Chi phí lập trình giao diện tối giản cao gấp nhiều lần.",
+            "Người dùng lớn tuổi không quen với nút chuyển trang.",
+            "Chỉ số tương tác ngắn hạn dễ sụt giảm dù niềm tin dài hạn có thể tăng.",
+            "Các kho ứng dụng không cho phép tắt chế độ tự phát video."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Vy nêu rõ chỉ số tương tác ngắn hạn có thể giảm ban đầu, dù niềm tin và sự gắn bó lâu dài thường tăng."
+        },
+        {
+          "id": "c1-06-q4",
+          "promptVi": "Nam dự định áp dụng biện pháp cá nhân nào để hạn chế bị cuốn theo ứng dụng?",
+          "options": [
+            "Xóa toàn bộ ứng dụng mạng xã hội khỏi điện thoại.",
+            "Chỉ dùng điện thoại vào các ngày cuối tuần.",
+            "Cài đặt ứng dụng đếm giờ cho từng video ngắn.",
+            "Tắt thông báo không cần thiết và bật chế độ màn hình đen trắng."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Nam nói sẽ tắt thông báo không thiết yếu và chuyển màn hình sang chế độ thang xám (grayscale)."
+        }
+      ]
+    },
+    {
+      "id": "c1-07-career-pivot",
+      "level": "C1",
+      "order": 7,
+      "titleVi": "Chuyển hướng nghề nghiệp ở tuổi ba mươi",
+      "topicVi": "Phát triển sự nghiệp",
+      "descriptionVi": "Hai người bạn bàn về nỗi lo và chiến lược thực tế khi chuyển từ ngành tài chính sang thiết kế học liệu.",
+      "lines": [
+        {
+          "speaker": "Phong",
+          "en": "People keep telling me I am throwing away eight years of accounting experience by moving into instructional design, and honestly, it rattles me sometimes.",
+          "vi": "Mọi người cứ bảo tôi đang vứt bỏ tám năm kinh nghiệm kế toán khi chuyển sang thiết kế học liệu, và thật lòng đôi lúc tôi cũng dao động."
+        },
+        {
+          "speaker": "Linh",
+          "en": "Wait, why assume those eight years vanish? Translating messy financial rules into clear steps for clients is half of what good educators do.",
+          "vi": "Khoan đã, sao lại cho rằng tám năm đó tan biến? Diễn giải các quy định tài chính rối rắm thành từng bước rõ ràng cho khách hàng đã là một nửa công việc của người làm giáo dục giỏi rồi."
+        },
+        {
+          "speaker": "Phong",
+          "en": "I never framed it that way, though starting near the bottom of a new pay scale is still a bitter pill to swallow.",
+          "vi": "Tôi chưa từng nhìn theo hướng đó, nhưng bắt đầu lại gần đáy thang lương mới vẫn là viên thuốc đắng khó nuốt."
+        },
+        {
+          "speaker": "Linh",
+          "en": "No doubt, which is why building a six-month cushion and testing the water with weekend freelance modules makes the leap far less reckless.",
+          "vi": "Chắc chắn rồi, nên việc tích lũy quỹ dự phòng sáu tháng và thử nước bằng các bài giảng tự do cuối tuần sẽ khiến bước nhảy đỡ liều lĩnh hơn hẳn."
+        },
+        {
+          "speaker": "Phong",
+          "en": "True; had I quit on impulse last winter, I would be panicking over rent right now instead of curating a proper portfolio.",
+          "vi": "Đúng vậy; giá mà mùa đông trước tôi nghỉ việc theo cảm tính thì giờ đã cuống cuồng lo tiền nhà thay vì chăm chút bộ hồ sơ năng lực tử tế."
+        },
+        {
+          "speaker": "Linh",
+          "en": "And notice what you are moving toward, not just running away from—burnout alone is a shaky compass, whereas genuine curiosity lasts.",
+          "vi": "Và hãy để ý điều bạn đang hướng tới, chứ không chỉ điều bạn muốn chạy trốn—kiệt sức đơn thuần là chiếc la bàn chênh vênh, còn sự tò mò thật sự mới bền."
+        },
+        {
+          "speaker": "Phong",
+          "en": "What really convinced me was realizing I looked forward to drafting training guides far more than closing quarterly spreadsheets.",
+          "vi": "Điều thực sự thuyết phục tôi là nhận ra mình mong chờ việc soạn tài liệu hướng dẫn hơn hẳn chuyện chốt bảng tính cuối quý."
+        },
+        {
+          "speaker": "Linh",
+          "en": "Then lean into that overlap: financial literacy courses desperately need people who understand both the numbers and how beginners stumble.",
+          "vi": "Vậy hãy tận dụng đúng điểm giao đó: các khóa kiến thức tài chính đang rất cần người hiểu cả con số lẫn chỗ người mới hay vấp."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-07-q1",
+          "promptVi": "Linh nhìn nhận tám năm kinh nghiệm kế toán của Phong như thế nào?",
+          "options": [
+            "Đó là rào cản khiến nhà tuyển dụng giáo dục nghi ngờ anh.",
+            "Anh nên giấu bớt kinh nghiệm cũ để dễ xin vị trí thực tập.",
+            "Nó chỉ hữu ích nếu anh muốn mở công ty đào tạo riêng.",
+            "Kỹ năng giải thích quy định phức tạp cho khách hàng có thể chuyển hóa rất tốt."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Linh chỉ ra khả năng diễn giải quy định tài chính phức tạp thành từng bước dễ hiểu là nền tảng tốt cho thiết kế học liệu."
+        },
+        {
+          "id": "c1-07-q2",
+          "promptVi": "Phong cảm thấy may mắn vì mùa đông năm ngoái anh đã không làm điều gì?",
+          "options": [
+            "Không nhận thêm công việc tự do vào cuối tuần.",
+            "Không nghỉ việc bốc đồng khi chưa chuẩn bị tài chính và hồ sơ.",
+            "Không từ chối lời mời thăng chức ở công ty kế toán.",
+            "Không đăng ký khóa học thiết kế trực tuyến đắt tiền."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Phong dùng câu điều kiện hỗn hợp: nếu mùa đông trước anh nghỉ theo cảm tính thì giờ đã lo tiền nhà thay vì xây dựng portfolio."
+        },
+        {
+          "id": "c1-07-q3",
+          "promptVi": "Khi nói \"burnout alone is a shaky compass\", Linh muốn khuyên điều gì?",
+          "options": [
+            "Đổi nghề chỉ để trốn tránh mệt mỏi mà thiếu hứng thú rõ ràng sẽ khó bền vững.",
+            "Người đang kiệt sức nên đi du lịch trước khi viết đơn xin việc.",
+            "Ngành tài chính luôn gây áp lực nặng hơn ngành giáo dục.",
+            "Cần tìm cố vấn nghề nghiệp chuyên nghiệp để vẽ lộ trình."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Linh phân biệt giữa việc chạy trốn kiệt sức và việc có sự tò mò thật sự hướng về công việc mới."
+        },
+        {
+          "id": "c1-07-q4",
+          "promptVi": "Linh gợi ý Phong chọn phân khúc ngách nào để phát huy lợi thế kép?",
+          "options": [
+            "Thiết kế phần mềm kế toán cho doanh nghiệp nhỏ.",
+            "Dạy kỹ năng thuyết trình cho kiểm toán viên lâu năm.",
+            "Xây dựng khóa học kiến thức tài chính cho người mới bắt đầu.",
+            "Biên soạn sách giáo khoa toán học bậc trung học."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Linh khuyên anh tận dụng điểm giao bằng cách làm các khóa học kiến thức tài chính cho người mới."
+        }
+      ]
+    },
+    {
+      "id": "c1-08-confirmation-bias",
+      "level": "C1",
+      "order": 8,
+      "titleVi": "Thiên kiến xác nhận khi tranh luận",
+      "topicVi": "Tâm lý nhận thức",
+      "descriptionVi": "Hai thành viên câu lạc bộ tranh biện phân tích lý do con người dễ bám lấy bằng chứng ủng hộ quan điểm sẵn có.",
+      "lines": [
+        {
+          "speaker": "Son",
+          "en": "Did you notice in yesterday's debate club how both sides quoted the same energy report yet only remembered the figures backing their own hunch?",
+          "vi": "Bạn có để ý trong buổi sinh hoạt tranh biện hôm qua cả hai phe đều trích cùng một báo cáo năng lượng nhưng chỉ nhớ số liệu ủng hộ suy đoán của mình không?"
+        },
+        {
+          "speaker": "Ha",
+          "en": "Classic confirmation bias—once we form an initial stance, our brain quietly shifts from being a scientist to acting like a defense lawyer.",
+          "vi": "Thiên kiến xác nhận kinh điển—một khi đã hình thành lập trường ban đầu, não ta lặng lẽ chuyển từ nhà khoa học sang vai luật sư bào chữa."
+        },
+        {
+          "speaker": "Son",
+          "en": "What struck me most was that the sharpest speakers were not immune; if anything, they were simply better at inventing plausible excuses for inconvenient data.",
+          "vi": "Điều làm tôi ấn tượng nhất là những diễn giả sắc bén nhất cũng chẳng miễn nhiễm; thậm chí họ chỉ giỏi nghĩ ra lý do nghe có lý cho dữ liệu bất lợi hơn thôi."
+        },
+        {
+          "speaker": "Ha",
+          "en": "That is uncomfortably accurate, and rarely does telling someone to \"be objective\" make the slightest dent in how they filter evidence.",
+          "vi": "Nghe hơi nhột nhưng chính xác đấy, và hiếm khi bảo ai đó \"hãy khách quan đi\" lại tạo ra chút thay đổi nào trong cách họ lọc bằng chứng."
+        },
+        {
+          "speaker": "Son",
+          "en": "So what actually helps? In our workshop, assigning people to argue the opposite position first seemed to loosen everyone up.",
+          "vi": "Vậy điều gì thực sự có ích? Trong buổi thực hành của tụi mình, giao cho mọi người bảo vệ quan điểm ngược lại trước có vẻ làm ai cũng cởi mở hơn."
+        },
+        {
+          "speaker": "Ha",
+          "en": "Yes, and asking a single pre-mortem question works wonders too: \"What specific evidence would make me change my mind?\"",
+          "vi": "Đúng, và tự hỏi một câu duy nhất trước khi kết luận cũng rất hiệu quả: \"Bằng chứng cụ thể nào sẽ khiến tôi đổi ý?\""
+        },
+        {
+          "speaker": "Son",
+          "en": "If someone cannot name a single thing that could sway them, then they are probably defending an identity rather than testing an idea.",
+          "vi": "Nếu ai đó không nêu nổi một điều gì có thể làm họ đổi ý thì có lẽ họ đang bảo vệ bản sắc cá nhân hơn là kiểm chứng một ý tưởng."
+        },
+        {
+          "speaker": "Ha",
+          "en": "Exactly—treating opinions like rough drafts instead of permanent badges makes admitting a mistake far less bruising.",
+          "vi": "Chính xác—coi ý kiến như bản nháp thay vì tấm huy hiệu cố định giúp việc thừa nhận sai sót đỡ đau hơn nhiều."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-08-q1",
+          "promptVi": "Phép ẩn dụ \"nhà khoa học\" và \"luật sư bào chữa\" của Hà nhằm diễn đạt ý gì?",
+          "options": [
+            "Người học luật thường tranh biện giỏi hơn người học khoa học.",
+            "Báo cáo năng lượng cần có cả nhà khoa học lẫn luật sư cùng soạn.",
+            "Sau khi đã có định kiến, ta có xu hướng tìm cớ bảo vệ thay vì kiểm chứng trung lập.",
+            "Tranh biện trong câu lạc bộ nên tuân theo quy trình tòa án."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Hà dùng hình ảnh này để mô tả việc não bộ chuyển từ tìm sự thật khách quan sang cố bảo vệ lập trường có sẵn."
+        },
+        {
+          "id": "c1-08-q2",
+          "promptVi": "Sơn rút ra nhận xét gì về những diễn giả sắc bén nhất trong câu lạc bộ?",
+          "options": [
+            "Họ hoàn toàn tránh được thiên kiến xác nhận nhờ kinh nghiệm.",
+            "Họ thường từ chối dùng số liệu thống kê khi tranh biện.",
+            "Họ luôn đổi lập trường ngay khi thấy một số liệu mới.",
+            "Họ vẫn bị thiên kiến và còn khéo biện minh cho dữ liệu trái chiều hơn."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Sơn nhận thấy họ không hề miễn nhiễm mà chỉ giỏi tạo ra lý do nghe thuyết phục cho những dữ liệu bất lợi."
+        },
+        {
+          "id": "c1-08-q3",
+          "promptVi": "Theo hai người, cách nào giúp giảm thiên kiến hiệu quả hơn việc chỉ nhắc \"hãy khách quan\"?",
+          "options": [
+            "Cấm trích dẫn cùng một bản báo cáo trong buổi tranh biện.",
+            "Thử bảo vệ quan điểm đối lập và tự xác định bằng chứng đủ để mình đổi ý.",
+            "Rút ngắn thời gian phát biểu của mỗi phe xuống còn hai phút.",
+            "Chỉ tranh luận về các chủ đề không có số liệu thống kê."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Sơn nêu việc tập bảo vệ phía đối lập, còn Hà bổ sung câu hỏi về bằng chứng cụ thể khiến bản thân đổi ý."
+        },
+        {
+          "id": "c1-08-q4",
+          "promptVi": "Hà khuyên nên xem ý kiến cá nhân như \"bản nháp\" vì lý do gì?",
+          "options": [
+            "Để việc thừa nhận sai và điều chỉnh quan điểm trở nên nhẹ nhàng hơn.",
+            "Để dễ dàng sao chép lại quan điểm của người thắng cuộc.",
+            "Để không cần phải chuẩn bị tài liệu kỹ trước buổi họp.",
+            "Để người nghe không nhớ rõ lập trường ban đầu của mình."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Hà cho rằng coi ý kiến như bản nháp thay vì huy hiệu cố định giúp thừa nhận sai sót ít gây tổn thương tự ái hơn."
+        }
+      ]
+    },
+    {
+      "id": "c1-09-freelance-pricing",
+      "level": "C1",
+      "order": 9,
+      "titleVi": "Định giá dịch vụ của người làm tự do",
+      "topicVi": "Kinh tế việc làm tự do",
+      "descriptionVi": "Hai người làm nghề tự do trao đổi về sai lầm khi tính giá theo giờ và cách định giá theo giá trị.",
+      "lines": [
+        {
+          "speaker": "Quan",
+          "en": "I just finished a brand guide in six hours that used to take me three days, and now I feel strangely guilty sending the invoice.",
+          "vi": "Tôi vừa làm xong một bộ nhận diện thương hiệu trong sáu tiếng—việc từng tốn của tôi ba ngày—và giờ lại thấy áy náy kỳ lạ khi gửi hóa đơn."
+        },
+        {
+          "speaker": "Chau",
+          "en": "Hold on—you are punishing yourself for getting fast? That is the classic trap of hourly billing: the sharper you become, the less you earn.",
+          "vi": "Khoan đã—bạn đang tự phạt mình vì làm nhanh hơn sao? Đó là cái bẫy kinh điển của việc tính tiền theo giờ: bạn càng giỏi, bạn lại càng kiếm được ít đi."
+        },
+        {
+          "speaker": "Quan",
+          "en": "Well, when a client asks for an hourly breakdown, it is awkward to explain that they are paying for five years of trial and error, not just Tuesday afternoon.",
+          "vi": "Ừ thì khi khách hàng đòi bảng kê theo giờ, thật khó giải thích rằng họ đang trả cho năm năm thử sai chứ không chỉ buổi chiều thứ Ba."
+        },
+        {
+          "speaker": "Chau",
+          "en": "Not only does project-based pricing sidestep that awkwardness, but it also gives clients cost certainty before work even begins.",
+          "vi": "Báo giá trọn gói theo dự án không chỉ tránh được sự gượng gạo đó mà còn giúp khách hàng biết chắc chi phí ngay trước khi bắt đầu."
+        },
+        {
+          "speaker": "Quan",
+          "en": "What if the scope creeps, though? Last autumn I quoted a flat fee and ended up doing four unpaid rounds of revisions.",
+          "vi": "Nhưng lỡ phạm vi công việc phình to ra thì sao? Mùa thu năm ngoái tôi báo giá trọn gói và cuối cùng phải sửa không công tận bốn vòng."
+        },
+        {
+          "speaker": "Chau",
+          "en": "Had your contract capped revisions at two rounds and priced extra tweaks upfront, that nightmare would not be haunting you now.",
+          "vi": "Giá mà hợp đồng của bạn giới hạn sẵn hai vòng chỉnh sửa và ghi rõ phí cho các lần sửa thêm từ đầu, cơn ác mộng đó đã chẳng ám ảnh bạn tới giờ."
+        },
+        {
+          "speaker": "Quan",
+          "en": "Point taken; I guess undercharging never actually buys gratitude—it just leaves you resentful when a request runs late.",
+          "vi": "Ghi nhận; tôi đoán lấy giá quá rẻ chẳng bao giờ mua được sự trân trọng—nó chỉ khiến mình ấm ức mỗi khi yêu cầu kéo dài."
+        },
+        {
+          "speaker": "Chau",
+          "en": "Exactly, so send that invoice with your head held high, and tighten your scope template before the next kickoff call.",
+          "vi": "Chính xác, cứ ngẩng cao đầu gửi hóa đơn đó đi, và siết lại mẫu phạm vi công việc trước cuộc gọi khởi động dự án tới."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-09-q1",
+          "promptVi": "Châu chỉ ra nghịch lý nào của cách tính phí theo giờ?",
+          "options": [
+            "Người làm tự do càng thành thạo và làm nhanh thì thu nhập trên mỗi việc càng giảm.",
+            "Khách hàng luôn muốn kéo dài cuộc họp để giảm đơn giá.",
+            "Hóa đơn theo giờ thường bị thanh toán chậm hơn dự án trọn gói.",
+            "Thuế thu nhập cho lao động tính giờ cao hơn mức thông thường."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Châu nói rõ cái bẫy tính phí theo giờ: càng giỏi và làm nhanh thì số giờ tính tiền càng ít đi."
+        },
+        {
+          "id": "c1-09-q2",
+          "promptVi": "Theo Châu, báo giá trọn gói mang lại lợi ích gì cho chính phía khách hàng?",
+          "options": [
+            "Được quyền yêu cầu chỉnh sửa không giới hạn số lần.",
+            "Luôn rẻ hơn ít nhất ba mươi phần trăm so với tính theo giờ.",
+            "Không cần ký hợp đồng phạm vi công việc chi tiết.",
+            "Biết rõ tổng chi phí ngay từ đầu trước khi triển khai."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Châu nhấn mạnh báo giá theo dự án giúp khách hàng nắm chắc mức chi phí trước khi công việc bắt đầu."
+        },
+        {
+          "id": "c1-09-q3",
+          "promptVi": "Quân từng gặp rắc rối gì khi áp dụng giá trọn gói vào mùa thu năm ngoái?",
+          "options": [
+            "Khách hàng hủy hợp đồng giữa chừng mà không đặt cọc.",
+            "Anh hoàn thành quá nhanh nên khách nghi ngờ chất lượng.",
+            "Anh phải làm thêm bốn vòng chỉnh sửa không được trả thêm phí.",
+            "Anh tính nhầm chi phí phần mềm thiết kế vào hóa đơn."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Quân kể anh đã phải làm bốn vòng chỉnh sửa không công do phạm vi bị phình to."
+        },
+        {
+          "id": "c1-09-q4",
+          "promptVi": "Quân rút ra bài học tâm lý nào về việc tự hạ giá quá thấp?",
+          "options": [
+            "Nó giúp tạo dựng uy tín nhanh trong năm đầu làm tự do.",
+            "Nó không đổi lại được sự biết ơn mà chỉ khiến bản thân dễ ấm ức.",
+            "Nó buộc khách hàng phải chuẩn bị yêu cầu ngắn gọn hơn.",
+            "Nó chỉ phù hợp với các dự án dưới sáu giờ làm việc."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Quân nhận ra lấy giá thấp không mua được lòng biết ơn mà chỉ khiến người làm bực bội khi công việc kéo dài."
+        }
+      ]
+    },
+    {
+      "id": "c1-10-podcast-credibility",
+      "level": "C1",
+      "order": 10,
+      "titleVi": "Đánh giá độ tin cậy của nội dung âm thanh",
+      "topicVi": "Kỹ năng tiếp nhận thông tin",
+      "descriptionVi": "Hai người bạn bàn về lý do giọng nói ấm áp trên podcast dễ khiến người nghe cả tin hơn văn bản.",
+      "lines": [
+        {
+          "speaker": "An",
+          "en": "I caught myself repeating a nutrition claim I heard on a podcast this morning, and then I realized I had no idea who actually funded the study.",
+          "vi": "Sáng nay tôi bất chợt lặp lại một nhận định dinh dưỡng nghe được trên podcast, rồi mới nhận ra mình chẳng biết ai thực sự tài trợ cho nghiên cứu đó."
+        },
+        {
+          "speaker": "Binh",
+          "en": "Audio has a funny way of lowering our guard; when a host speaks warmly right into your earbuds, it feels like catching up with a trusted friend.",
+          "vi": "Âm thanh có cách rất lạ làm ta hạ cảnh giác; khi người dẫn chuyện nói ấm áp ngay bên tai, ta có cảm giác như đang trò chuyện với một người bạn tin cậy."
+        },
+        {
+          "speaker": "An",
+          "en": "Exactly—whereas in an article I can scan footnotes in seconds, on a commute I just nod along while stirring my coffee.",
+          "vi": "Chính xác—trong khi đọc bài viết tôi có thể lướt chú thích trong vài giây, còn lúc đi làm tôi chỉ gật gù vừa nghe vừa khuấy cà phê."
+        },
+        {
+          "speaker": "Binh",
+          "en": "Not only does conversational charm blur the line between expertise and opinion, but long episodes also rarely get fact-checked line by line.",
+          "vi": "Sự duyên dáng khi trò chuyện không chỉ làm mờ ranh giới giữa chuyên môn và ý kiến cá nhân, mà các tập dài cũng hiếm khi được kiểm chứng từng câu."
+        },
+        {
+          "speaker": "An",
+          "en": "Wait, so should I ditch science podcasts altogether? Some of them have introduced me to genuinely thoughtful researchers.",
+          "vi": "Khoan đã, vậy tôi có nên bỏ hẳn podcast khoa học không? Một số kênh từng giới thiệu cho tôi những nhà nghiên cứu thực sự sâu sắc."
+        },
+        {
+          "speaker": "Binh",
+          "en": "Not at all—just treat an episode as a trailhead rather than a verdict, especially when a guest promises a miracle shortcut.",
+          "vi": "Không hề—chỉ cần coi mỗi tập là điểm khởi đầu tìm hiểu chứ không phải phán quyết cuối cùng, nhất là khi khách mời hứa hẹn lối tắt thần kỳ."
+        },
+        {
+          "speaker": "An",
+          "en": "Good rule of thumb: check the show notes for primary links, and notice whether the host ever invites guests who disagree.",
+          "vi": "Nguyên tắc hay đấy: xem phần ghi chú chương trình có dẫn nguồn gốc không, và để ý xem người dẫn có bao giờ mời khách mang quan điểm trái chiều không."
+        },
+        {
+          "speaker": "Binh",
+          "en": "Right, because if every guest echoes the exact same tagline, you are listening to an echo chamber with great microphones.",
+          "vi": "Đúng, vì nếu vị khách nào cũng lặp lại đúng một khẩu hiệu thì bạn đang nghe một phòng vang được trang bị micro xịn thôi."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c1-10-q1",
+          "promptVi": "Theo Bình, vì sao người nghe dễ tin vào thông tin trên podcast hơn là bài viết?",
+          "options": [
+            "Vì podcast luôn mời các giáo sư có bằng cấp cao hơn.",
+            "Giọng nói thân mật qua tai nghe tạo cảm giác gần gũi làm giảm sự cảnh giác.",
+            "Các tập podcast thường ngắn gọn nên dễ nhớ chính xác số liệu.",
+            "Bài viết trên mạng thường không có phần ghi chú nguồn."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Bình giải thích giọng nói ấm áp qua tai nghe tạo cảm giác như nói chuyện với bạn thân, khiến người nghe hạ cảnh giác."
+        },
+        {
+          "id": "c1-10-q2",
+          "promptVi": "Bình khuyên An nên xem mỗi tập podcast như thế nào?",
+          "options": [
+            "Là tài liệu tham khảo chính thức thay thế sách chuyên khảo.",
+            "Là nguồn giải trí thuần túy không nên ghi nhớ bất kỳ kiến thức nào.",
+            "Là điểm gợi mở ban đầu để tự tìm hiểu thêm, không phải kết luận cuối cùng.",
+            "Là kênh đáng tin cậy miễn là thời lượng trên một giờ."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Bình dùng hình ảnh \"trailhead rather than a verdict\"—điểm khởi đầu hành trình tìm hiểu chứ không phải phán quyết."
+        },
+        {
+          "id": "c1-10-q3",
+          "promptVi": "Dấu hiệu nào do An và Bình nêu ra giúp đánh giá một podcast đáng tin hơn?",
+          "options": [
+            "Có dẫn nguồn gốc trong phần ghi chú và mời cả góc nhìn trái chiều.",
+            "Có chất lượng âm thanh phòng thu và nhạc nền chuyên nghiệp.",
+            "Có nhiều nhà tài trợ lớn xuất hiện ở đầu chương trình.",
+            "Người dẫn chuyện luôn đồng tình hoàn toàn với mọi khách mời."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "An khuyên kiểm tra link nguồn gốc trong show notes và xem chương trình có mời khách mang quan điểm khác nhau không."
+        },
+        {
+          "id": "c1-10-q4",
+          "promptVi": "Cụm \"an echo chamber with great microphones\" mang sắc thái gì?",
+          "options": [
+            "Khen ngợi kỹ thuật thu âm hiện đại của các kênh podcast.",
+            "Phàn nàn về tiếng vang khi thu âm trong phòng trống.",
+            "Gợi ý rằng podcast nên thu trực tiếp trước khán giả.",
+            "Châm biếm nhẹ những kênh chỉ lặp lại một chiều ý kiến dù hình thức chuyên nghiệp."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Bình mỉa mai nhẹ những kênh đầu tư thiết bị xịn nhưng chỉ lặp đi lặp lại cùng một quan điểm một chiều."
+        }
+      ]
+    },
+    {
+      "id": "c2-01-algorithmic-taste",
+      "level": "C2",
+      "order": 1,
+      "titleVi": "Thuật toán gợi ý và sự đồng nhất gu thẩm mỹ",
+      "topicVi": "Văn hoá số & thẩm mỹ",
+      "descriptionVi": "Hai nhà phê bình văn hoá bàn về việc hệ thống gợi ý âm nhạc và phim ảnh có đang làm phẳng thị hiếu cá nhân hay không.",
+      "lines": [
+        {
+          "speaker": "Hien",
+          "en": "Have you noticed how effortlessly streaming platforms curate playlists that fit our mood, yet somehow leave every café in three cities sounding eerily identical?",
+          "vi": "Bạn có để ý các nền tảng phát trực tuyến chọn danh sách nhạc hợp tâm trạng dễ dàng đến thế nào, nhưng rốt cuộc lại khiến mọi quán cà phê ở ba thành phố vang lên thứ âm thanh giống nhau đến kỳ lạ không?"
+        },
+        {
+          "speaker": "Khoa",
+          "en": "I would not go so far as to claim algorithms have killed originality, though they certainly reward the frictionless middle ground over anything prickly or unfamiliar.",
+          "vi": "Tôi không đi xa tới mức bảo thuật toán đã giết chết tính nguyên bản, nhưng chúng chắc chắn ưu ái vùng an toàn trơn tru hơn bất cứ thứ gì gai góc hay lạ lẫm."
+        },
+        {
+          "speaker": "Hien",
+          "en": "Right—it is less overt censorship than gentle domestication; if a track takes forty seconds to unfold, the skip rate quietly buries it before a listener ever warms up.",
+          "vi": "Đúng—đó ít phải là kiểm duyệt lộ liễu mà giống sự thuần hóa êm ái hơn; nếu một bản nhạc cần bốn mươi giây mới mở ra cao trào, tỷ lệ bấm bỏ qua sẽ âm thầm chôn vùi nó trước khi người nghe kịp nhập tâm."
+        },
+        {
+          "speaker": "Khoa",
+          "en": "With respect, though, that nostalgia slightly glosses over the old radio era, when a handful of gatekeepers decided what millions heard with far less variety.",
+          "vi": "Xin nói thẳng một chút, nỗi hoài niệm đó hơi bỏ qua thời đài phát thanh cũ, khi chỉ vài người gác cổng quyết định hàng triệu người nghe gì với sự đa dạng ít hơn nhiều."
+        },
+        {
+          "speaker": "Hien",
+          "en": "Fair pushback; niche folk records from tiny labels are undeniably easier to stumble upon today—provided, of course, one actually steps off the default home screen.",
+          "vi": "Phản biện xác đáng đấy; đĩa nhạc dân gian kén người nghe từ các hãng nhỏ ngày nay rõ ràng dễ tìm hơn—tất nhiên với điều kiện người ta chịu rời khỏi màn hình gợi ý mặc định."
+        },
+        {
+          "speaker": "Khoa",
+          "en": "And therein lies the subtle irony: abundance was supposed to make us adventurous, yet convenience nudges us toward polished echoes of what we already liked yesterday.",
+          "vi": "Và sự trớ trêu tinh tế nằm ở chỗ đó: sự dồi dào lẽ ra khiến ta ưa khám phá, nhưng sự tiện lợi lại đẩy ta về phía những bản sao bóng bẩy của thứ ta đã thích hôm qua."
+        },
+        {
+          "speaker": "Hien",
+          "en": "I suppose genuine taste requires occasional irritation—sitting through a film or album that resists you before it reveals why it matters.",
+          "vi": "Tôi cho rằng gu thẩm mỹ thực thụ đòi hỏi đôi chút khó chịu—kiên nhẫn đi qua một bộ phim hay album lúc đầu hơi khó nuốt trước khi nó hé lộ giá trị."
+        },
+        {
+          "speaker": "Khoa",
+          "en": "Arguably, yes, because if every recommendation aims merely to soothe, art slowly shrinks into pleasant wallpaper.",
+          "vi": "Có thể nói là vậy, bởi nếu mọi gợi ý chỉ nhằm xoa dịu thì nghệ thuật sẽ dần co lại thành giấy dán tường dễ chịu."
+        },
+        {
+          "speaker": "Hien",
+          "en": "Which is why I have started trading handwritten lists with friends again—nothing beats a slightly eccentric human recommendation you would never have searched for.",
+          "vi": "Đó là lý do tôi bắt đầu trao đổi lại danh sách viết tay với bạn bè—không gì sánh bằng một gợi ý hơi lập dị từ con người mà bạn chẳng bao giờ tự gõ tìm."
+        },
+        {
+          "speaker": "Khoa",
+          "en": "Count me in, provided you promise not to smuggle three-hour avant-garde documentaries into my Friday evening.",
+          "vi": "Cho tôi tham gia với, miễn là bạn hứa không lén nhét mấy phim tài liệu thể nghiệm dài ba tiếng vào tối thứ Sáu của tôi."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-01-q1",
+          "promptVi": "Hiền ngụ ý điều gì khi gọi tác động của thuật toán là \"gentle domestication\" (sự thuần hóa êm ái)?",
+          "options": [
+            "Cơ chế gợi ý âm thầm loại bỏ tác phẩm cần thời gian cảm thụ bằng số liệu bỏ qua.",
+            "Các nền tảng công khai cấm phát hành những bản nhạc có giai điệu mới lạ.",
+            "Người nghe nhạc ngày nay thích tự tạo danh sách phát hơn là nghe đài.",
+            "Các quán cà phê bị buộc phải mua cùng một gói bản quyền âm nhạc."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Hiền giải thích thuật toán không cấm đoán lộ liễu mà dùng tỷ lệ bấm bỏ qua để âm thầm đẩy lùi những tác phẩm chậm rãi, khó tiếp cận lúc đầu."
+        },
+        {
+          "id": "c2-01-q2",
+          "promptVi": "Khoa phản biện nỗi hoài niệm thời trước thuật toán bằng lập luận nào?",
+          "options": [
+            "Nhạc xưa có chất lượng thu âm kém hơn nhiều so với hiện nay.",
+            "Thời phát thanh cũ cũng do số ít người gác cổng chi phối và ít đa dạng hơn.",
+            "Thuật toán ngày nay luôn ưu tiên các nghệ sĩ độc lập mới nổi.",
+            "Khán giả trẻ hiện tại dành nhiều thời gian nghe nhạc hơn thế hệ trước."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Khoa nhắc lại thời đài phát thanh truyền thống cũng chỉ có vài người gác cổng kiểm soát với ít lựa chọn hơn."
+        },
+        {
+          "id": "c2-01-q3",
+          "promptVi": "Nghịch lý mà Khoa chỉ ra về sự dồi dào nội dung số là gì?",
+          "options": [
+            "Càng nhiều nhạc thì chi phí thuê bao hằng tháng càng tăng.",
+            "Người dùng tải nhiều bài hát về máy nhưng không bao giờ mở nghe.",
+            "Kho nội dung phong phú lẽ ra thúc đẩy khám phá nhưng sự tiện lợi lại giữ ta trong vùng quen thuộc.",
+            "Các nghệ sĩ sản xuất nhanh hơn nhưng chất lượng ca từ giảm sút."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Khoa chỉ ra sự trớ trêu: sự dồi dào lẽ ra khiến ta phiêu lưu hơn, nhưng tiện lợi lại đẩy ta về bản sao của gu cũ."
+        },
+        {
+          "id": "c2-01-q4",
+          "promptVi": "Câu nói cuối cùng của Khoa thể hiện sắc thái nào?",
+          "options": [
+            "Từ chối thẳng thừng ý tưởng trao đổi danh sách của Hiền.",
+            "Phê bình nghiêm khắc sở thích xem phim tài liệu của Hiền.",
+            "Hoài nghi rằng bạn bè cũng bị thuật toán chi phối y hệt.",
+            "Đồng tình một cách dí dỏm kèm điều kiện bông đùa nhẹ nhàng."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Khoa hào hứng tham gia (\"Count me in\") và đùa nhẹ về phim tài liệu thể nghiệm dài 3 tiếng tối thứ Sáu."
+        }
+      ]
+    },
+    {
+      "id": "c2-02-paradox-of-choice",
+      "level": "C2",
+      "order": 2,
+      "titleVi": "Nghịch lý của quá nhiều lựa chọn trong đời sống",
+      "topicVi": "Triết lý đời sống",
+      "descriptionVi": "Hai người bạn suy ngẫm về cảm giác mệt mỏi khi đứng trước vô số phương án tối ưu trong đời sống hiện đại.",
+      "lines": [
+        {
+          "speaker": "Duc",
+          "en": "I spent forty minutes comparing nineteen electric kettles online last night, and by the time I clicked buy, I somehow felt worse than before I started.",
+          "vi": "Tối qua tôi mất bốn mươi phút so sánh mười chín chiếc ấm siêu tốc trên mạng, đến lúc bấm mua lại thấy mệt mỏi hơn cả trước khi bắt đầu."
+        },
+        {
+          "speaker": "Yen",
+          "en": "Ah, the quiet exhaustion of modern abundance—one might assume wider choice guarantees greater freedom, yet beyond a threshold it mostly breeds second-guessing.",
+          "vi": "À, nỗi mệt mỏi âm thầm của sự dư dả hiện đại—người ta dễ cho rằng nhiều lựa chọn hơn đồng nghĩa tự do hơn, nhưng qua một ngưỡng nào đó nó chủ yếu sinh ra sự đắn đo."
+        },
+        {
+          "speaker": "Duc",
+          "en": "Precisely; when there were only two models on a shop shelf, any minor flaw felt like mild bad luck, whereas now it feels like a personal research failure.",
+          "vi": "Chính xác; khi trên kệ chỉ có hai mẫu, một khuyết điểm nhỏ chỉ như chút kém may, còn bây giờ nó lại mang cảm giác mình đã tìm hiểu thất bại."
+        },
+        {
+          "speaker": "Yen",
+          "en": "That is a sharp distinction—we do not merely compare objects anymore; we quietly audit our own competence as decision-makers.",
+          "vi": "Sự phân biệt rất sắc sảo—ta không chỉ so sánh đồ vật nữa; ta âm thầm chấm điểm chính năng lực ra quyết định của mình."
+        },
+        {
+          "speaker": "Duc",
+          "en": "Still, I would hesitate to romanticize scarcity; having only one bus route or one textbook was hardly liberating.",
+          "vi": "Dù vậy, tôi cũng ngại lãng mạn hóa sự khan hiếm; chỉ có một tuyến xe buýt hay một cuốn giáo trình đâu có gì là giải phóng."
+        },
+        {
+          "speaker": "Yen",
+          "en": "Oh, entirely agreed—the issue is rarely choice itself, but the illusion that a single mathematically optimal option exists for every mundane purchase.",
+          "vi": "Ồ, hoàn toàn đồng ý—vấn đề hiếm khi nằm ở bản thân sự lựa chọn, mà ở ảo tưởng rằng luôn tồn tại một phương án tối ưu toán học duy nhất cho mọi món đồ thường nhật."
+        },
+        {
+          "speaker": "Duc",
+          "en": "So the trick is probably deciding what qualifies as \"good enough\" before opening ten comparison tabs.",
+          "vi": "Vậy bí quyết có lẽ là tự đặt tiêu chuẩn \"đủ tốt\" trước khi mở mười thẻ so sánh."
+        },
+        {
+          "speaker": "Yen",
+          "en": "Yes, satisficing rather than maximizing—saving your deepest scrutiny for decisions that actually alter the trajectory of a year, not a morning cup of tea.",
+          "vi": "Đúng, chọn mức thỏa mãn hợp lý thay vì tối đa hóa mọi thứ—để dành sự cân nhắc sâu nhất cho quyết định làm đổi hướng cả năm, chứ không phải tách trà sáng."
+        },
+        {
+          "speaker": "Duc",
+          "en": "Easier said than done when every review section warns you that a slightly cheaper kettle once leaked in someone's cousin's kitchen.",
+          "vi": "Nói dễ hơn làm khi mục đánh giá nào cũng cảnh báo rằng chiếc ấm rẻ hơn một chút từng bị rò nước trong bếp nhà anh họ ai đó."
+        },
+        {
+          "speaker": "Yen",
+          "en": "True, though closing the laptop once a product clears three sensible criteria is a surprisingly underrated life skill.",
+          "vi": "Đúng, nhưng gập máy tính lại ngay khi sản phẩm đạt ba tiêu chí hợp lý là một kỹ năng sống đáng ngạc nhiên mà ít người coi trọng."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-02-q1",
+          "promptVi": "Đức phân biệt cảm giác hối tiếc giữa thời ít lựa chọn và thời nhiều lựa chọn như thế nào?",
+          "options": [
+            "Thời xưa đồ dùng bền hơn nên ít khi xuất hiện lỗi kỹ thuật.",
+            "Mua hàng trực tuyến luôn tốn nhiều tiền vận chuyển hơn mua tại cửa hàng.",
+            "Khi có quá nhiều lựa chọn, lỗi nhỏ khiến ta tự trách mình chọn kém thay vì coi là kém may.",
+            "Thời nay người bán không cho đổi trả hàng khi có lỗi nhẹ."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Đức chỉ ra trước đây lỗi nhỏ chỉ là kém may, còn nay với quá nhiều lựa chọn nó mang cảm giác thất bại trong khâu tìm hiểu."
+        },
+        {
+          "id": "c2-02-q2",
+          "promptVi": "Yến làm rõ vấn đề cốt lõi của nghịch lý lựa chọn nằm ở đâu?",
+          "options": [
+            "Ở ảo tưởng rằng mọi quyết định nhỏ đều có một phương án tối ưu duy nhất.",
+            "Ở việc các sàn thương mại điện tử có quá ít đánh giá thật.",
+            "Ở việc người tiêu dùng không đủ kiến thức kỹ thuật khi so sánh.",
+            "Ở sự thiếu vắng hoàn toàn các quy định về chất lượng hàng hóa."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Yến nhấn mạnh vấn đề không phải bản thân lựa chọn, mà là ảo tưởng luôn tồn tại một đáp án tối ưu tuyệt đối cho mọi mua sắm thường nhật."
+        },
+        {
+          "id": "c2-02-q3",
+          "promptVi": "Chi tiết \"someone’s cousin’s kitchen\" của Đức mang giọng điệu gì?",
+          "options": [
+            "Lo ngại nghiêm túc về an toàn điện gia dụng.",
+            "Phàn nàn về việc họ hàng hay cho lời khuyên mua sắm sai.",
+            "Khẳng định đánh giá truyền miệng đáng tin hơn đánh giá trực tuyến.",
+            "Mỉa mai nhẹ thói quen đọc quá sâu những bình luận cá biệt trên mạng."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đức nói đùa nhẹ về cách những bình luận xa xôi, cá biệt trên mạng khiến người mua chần chừ quá mức."
+        },
+        {
+          "id": "c2-02-q4",
+          "promptVi": "Cả hai đồng thuận với chiến lược thực tế nào khi mua sắm đồ dùng hằng ngày?",
+          "options": [
+            "Luôn chọn sản phẩm có giá đắt nhất để tiết kiệm thời gian.",
+            "Đặt trước vài tiêu chí \"đủ tốt\" rồi dừng tìm kiếm ngay khi đạt.",
+            "Chỉ mua đồ tại cửa hàng gần nhà có tối đa hai mẫu.",
+            "Nhờ bạn bè quyết định thay để tránh cảm giác tự trách."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đức và Yến thống nhất cách đặt trước tiêu chí \"đủ tốt\" (satisficing) và dừng so sánh ngay khi sản phẩm đáp ứng."
+        }
+      ]
+    },
+    {
+      "id": "c2-03-science-simplification",
+      "level": "C2",
+      "order": 3,
+      "titleVi": "Ranh giới giữa khoa học đại chúng và đơn giản hoá quá mức",
+      "topicVi": "Khoa học đại chúng",
+      "descriptionVi": "Một biên tập viên khoa học và một nhà sinh học trao đổi về cái giá của phép ẩn dụ khi truyền thông khoa học.",
+      "lines": [
+        {
+          "speaker": "Thinh",
+          "en": "I read your draft article on the microbiome, and while it flows wonderfully, calling gut bacteria \"tiny factory workers\" made me wince a little.",
+          "vi": "Tôi đã đọc bản thảo bài viết về hệ vi sinh của bạn; lời văn rất mượt, nhưng gọi vi khuẩn đường ruột là \"những công nhân nhà máy tí hon\" khiến tôi hơi nhăn mặt."
+        },
+        {
+          "speaker": "Oanh",
+          "en": "Aha, I suspected a biologist might bristle at that—yet without an accessible metaphor, most general readers drop off before paragraph three.",
+          "vi": "À há, tôi đã đoán nhà sinh học sẽ hơi khó chịu với hình ảnh đó—nhưng không có phép ẩn dụ dễ tiếp cận thì phần lớn độc giả phổ thông bỏ cuộc trước đoạn ba."
+        },
+        {
+          "speaker": "Thinh",
+          "en": "I do not dispute the need for clarity; my worry is that once a metaphor implies conscious teamwork, readers start expecting bacteria to obey simple dietary commands.",
+          "vi": "Tôi không phản đối nhu cầu dễ hiểu; nỗi lo của tôi là một khi ẩn dụ hàm ý sự phối hợp có ý thức, người đọc dễ tưởng vi khuẩn sẽ ngoan ngoãn nghe theo vài mệnh lệnh ăn uống đơn giản."
+        },
+        {
+          "speaker": "Oanh",
+          "en": "That is a fair caution, though insisting on dense Latin taxonomy in a Sunday magazine might achieve pure precision at the cost of reaching nobody.",
+          "vi": "Cảnh báo rất xác đáng, nhưng khăng khăng giữ hệ phân loại tiếng Latinh dày đặc trên tạp chí cuối tuần có thể đạt độ chuẩn xác tuyệt đối mà chẳng chạm tới ai."
+        },
+        {
+          "speaker": "Thinh",
+          "en": "True enough—nobody wins if accurate science stays locked behind paywalls while glossy myths go viral.",
+          "vi": "Đúng thế—chẳng ai có lợi nếu khoa học chuẩn xác bị khóa sau tường thu phí trong khi những giai thoại bóng bẩy lại lan truyền rầm rộ."
+        },
+        {
+          "speaker": "Oanh",
+          "en": "So where do we draw the line? Could we keep an everyday comparison—say, a shifting garden ecosystem—and explicitly note where the analogy breaks down?",
+          "vi": "Vậy ta vẽ ranh giới ở đâu? Liệu có thể dùng một phép so sánh gần gũi hơn—như hệ sinh thái khu vườn biến đổi—rồi nói rõ chỗ phép so sánh đó không còn đúng không?"
+        },
+        {
+          "speaker": "Thinh",
+          "en": "Now that I can enthusiastically get behind; naming the limits of a metaphor actually teaches readers how scientific models work.",
+          "vi": "Cách đó thì tôi nhiệt liệt ủng hộ; chỉ rõ giới hạn của một phép ẩn dụ thực ra còn dạy độc giả cách các mô hình khoa học vận hành."
+        },
+        {
+          "speaker": "Oanh",
+          "en": "And it avoids talking down to the audience, as though curiosity and nuance cannot coexist in the same column.",
+          "vi": "Và nó tránh giọng điệu hạ thấp người đọc, cứ như thể sự tò mò và sắc thái tinh tế không thể cùng tồn tại trong một bài báo."
+        },
+        {
+          "speaker": "Thinh",
+          "en": "Also, if you could soften \"proves\" to \"strongly suggests\" in the closing line, my lab colleagues will stop sending me pointed emails.",
+          "vi": "Ngoài ra, nếu bạn đổi từ \"chứng minh\" thành \"gợi ý mạnh mẽ\" ở câu kết thì đồng nghiệp phòng thí nghiệm sẽ thôi gửi email nhắc khéo tôi."
+        },
+        {
+          "speaker": "Oanh",
+          "en": "Deal—consider \"proves\" retired, at least until the follow-up trials are replicated twice.",
+          "vi": "Chốt nhé—coi như từ \"chứng minh\" nghỉ hưu, ít nhất cho tới khi các thử nghiệm tiếp theo được tái lập hai lần."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-03-q1",
+          "promptVi": "Vì sao Thịnh không hài lòng với phép ẩn dụ \"những công nhân nhà máy tí hon\"?",
+          "options": [
+            "Vì hình ảnh đó đã quá cũ và bị nhiều tạp chí khác dùng lại.",
+            "Vì nó dễ gây hiểu nhầm rằng vi khuẩn hành động có chủ đích và dễ điều khiển đơn giản.",
+            "Vì độc giả phổ thông không thích các hình ảnh liên quan đến công nghiệp.",
+            "Vì thuật ngữ tiếng Latinh vốn đã đủ ngắn gọn và dễ nhớ."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Thịnh lo ngại phép ẩn dụ gợi ý sự phối hợp có ý thức, khiến người đọc hiểu sai về cách cơ thể phản ứng với chế độ ăn."
+        },
+        {
+          "id": "c2-03-q2",
+          "promptVi": "Giải pháp dung hòa nào khiến cả Oanh và Thịnh đều hài lòng?",
+          "options": [
+            "Bỏ toàn bộ phép so sánh và thêm bảng thuật ngữ ở cuối bài.",
+            "Giữ nguyên hình ảnh công nhân nhưng ghi chú miễn trừ trách nhiệm.",
+            "Tách thành hai bài riêng: một bài cho công chúng và một bài cho giới chuyên môn.",
+            "Dùng ẩn dụ \"hệ sinh thái khu vườn\" và chỉ rõ giới hạn của phép so sánh."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Oanh đề xuất ẩn dụ khu vườn kèm lời chỉ rõ chỗ phép so sánh không còn đúng, và Thịnh rất đồng tình."
+        },
+        {
+          "id": "c2-03-q3",
+          "promptVi": "Theo Thịnh, việc chỉ rõ giới hạn của phép ẩn dụ còn mang lại giá trị phụ nào?",
+          "options": [
+            "Giúp người đọc hiểu bản chất hoạt động của các mô hình khoa học.",
+            "Giúp tăng độ dài bài viết cho số tạp chí cuối tuần.",
+            "Giúp biên tập viên tránh phải phỏng vấn thêm nhà nghiên cứu.",
+            "Giúp bài viết dễ được chia sẻ hơn trên mạng xã hội."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Thịnh nhận xét rằng nêu giới hạn của ẩn dụ thực chất dạy người đọc cách mô hình khoa học vận hành."
+        },
+        {
+          "id": "c2-03-q4",
+          "promptVi": "Yêu cầu chỉnh sửa cuối cùng của Thịnh về từ \"proves\" cho thấy đặc trưng nào của ngôn ngữ khoa học?",
+          "options": [
+            "Luôn dùng từ ngữ khẳng định chắc chắn để tăng uy tín.",
+            "Tránh hoàn toàn các động từ mang sắc thái mạnh ở câu kết.",
+            "Thận trọng, rào đón mức độ chắc chắn khi chưa có đủ tái lập độc lập.",
+            "Ưu tiên phong cách viết trang trọng để làm hài lòng tổng biên tập."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Thịnh đề nghị đổi \"proves\" sang \"strongly suggests\" và Oanh đùa rằng từ \"chứng minh\" nghỉ hưu tới khi thử nghiệm được tái lập."
+        }
+      ]
+    },
+    {
+      "id": "c2-04-data-ethics-audit",
+      "level": "C2",
+      "order": 4,
+      "titleVi": "Tranh luận đạo đức khi dùng dữ liệu khách hàng",
+      "topicVi": "Đạo đức nghề nghiệp",
+      "descriptionVi": "Hai thành viên hội đồng sản phẩm tranh luận lịch sự về việc tận dụng lịch sử đọc của người dùng để cá nhân hóa ưu đãi.",
+      "lines": [
+        {
+          "speaker": "Hieu",
+          "en": "Technically, our current terms of service do permit using reading-speed telemetry to tailor renewal discounts, so legal has already signed off.",
+          "vi": "Về mặt kỹ thuật, điều khoản sử dụng hiện tại cho phép dùng dữ liệu tốc độ đọc để thiết kế mức giảm giá gia hạn, nên bộ phận pháp chế đã duyệt rồi."
+        },
+        {
+          "speaker": "Nhu",
+          "en": "I appreciate that legal cleared the baseline, yet I am uneasy whenever \"strictly legal\" becomes our sole yardstick for whether something is wise.",
+          "vi": "Tôi ghi nhận việc pháp chế đã thông qua mức tối thiểu, nhưng tôi luôn thấy bất an mỗi khi \"đúng luật\" trở thành thước đo duy nhất cho việc một thứ có khôn ngoan hay không."
+        },
+        {
+          "speaker": "Hieu",
+          "en": "Hold on—wouldn't offering lower renewal prices to hesitant readers actually help them stay subscribed rather than hurting anyone?",
+          "vi": "Khoan đã—việc giảm giá gia hạn cho những độc giả đang chần chừ thực ra giúp họ tiếp tục dùng chứ có hại ai đâu?"
+        },
+        {
+          "speaker": "Nhu",
+          "en": "On paper it sounds benevolent, until a loyal reader discovers they paid thirty percent more precisely because they read every evening.",
+          "vi": "Trên giấy nghe có vẻ thiện chí, cho tới khi một độc giả trung thành phát hiện họ phải trả cao hơn ba mươi phần trăm chỉ vì tối nào cũng chăm chỉ đọc."
+        },
+        {
+          "speaker": "Hieu",
+          "en": "Hmm, framed that way, it does risk looking like a loyalty penalty rather than a helpful nudge.",
+          "vi": "Ừm, đặt vấn đề theo hướng đó thì đúng là dễ trông giống hình phạt cho sự trung thành hơn là một cú hích hữu ích."
+        },
+        {
+          "speaker": "Nhu",
+          "en": "Moreover, almost nobody reading a four-thousand-word privacy notice genuinely expects their page-turn rhythm to influence pricing.",
+          "vi": "Hơn nữa, hầu như chẳng ai đọc bản thông báo quyền riêng tư dài bốn nghìn chữ mà thực sự ngờ rằng nhịp lật trang của mình sẽ ảnh hưởng đến giá cả."
+        },
+        {
+          "speaker": "Hieu",
+          "en": "Fair enough; if we would feel embarrassed explaining a mechanic plainly on our homepage, that is probably a decent red flag.",
+          "vi": "Hợp lý đấy; nếu ta cảm thấy ngại khi phải giải thích thẳng thắn một cơ chế ngay trên trang chủ thì đó có lẽ là tín hiệu cảnh báo đáng tin."
+        },
+        {
+          "speaker": "Nhu",
+          "en": "Precisely—what if we reserve telemetry strictly for improving reading recommendations and keep renewal pricing transparent and uniform?",
+          "vi": "Chính xác—hay là ta chỉ dùng dữ liệu hành vi để cải thiện gợi ý sách, còn giá gia hạn thì giữ minh bạch và đồng nhất?"
+        },
+        {
+          "speaker": "Hieu",
+          "en": "We might leave a bit of short-term retention on the table, though avoiding a public trust meltdown is hardly a bad trade.",
+          "vi": "Ta có thể bỏ lỡ chút tỷ lệ giữ chân ngắn hạn, nhưng tránh được một cuộc khủng hoảng niềm tin công chúng chẳng phải sự đánh đổi tồi."
+        },
+        {
+          "speaker": "Nhu",
+          "en": "Let us write up that principle for the product charter so future teams do not have to re-litigate this every quarter.",
+          "vi": "Hãy viết nguyên tắc đó vào hiến chương sản phẩm để các nhóm sau không phải tranh cãi lại chuyện này mỗi quý."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-04-q1",
+          "promptVi": "Như đưa ra lập luận phản biện cốt lõi nào trước việc pháp chế đã phê duyệt?",
+          "options": [
+            "Điều khoản sử dụng hiện tại có lỗ hổng có thể bị kiện.",
+            "Dữ liệu tốc độ đọc thường bị sai lệch trên thiết bị cũ.",
+            "Bộ phận kỹ thuật không đủ nhân lực triển khai giá động.",
+            "Tính hợp pháp tối thiểu không đồng nghĩa với việc cơ chế đó hợp lý về đạo đức và niềm tin."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Như bày tỏ lo ngại khi \"đúng luật\" trở thành thước đo duy nhất, bỏ qua kỳ vọng thực tế và sự công bằng với người dùng."
+        },
+        {
+          "id": "c2-04-q2",
+          "promptVi": "Rủi ro nào có thể xảy ra với những độc giả trung thành nếu áp dụng cơ chế giảm giá theo tốc độ đọc?",
+          "options": [
+            "Tài khoản của họ bị giới hạn số trang đọc mỗi tối.",
+            "Lịch sử sách yêu thích của họ bị chia sẻ công khai.",
+            "Họ có cảm giác bị phạt vì dùng nhiều khi phải trả giá cao hơn người ít đọc.",
+            "Họ không còn nhận được gợi ý sách phù hợp nữa."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Như chỉ ra độc giả trung thành sẽ thấy bất công khi trả cao hơn 30% chỉ vì họ đọc đều mỗi tối."
+        },
+        {
+          "id": "c2-04-q3",
+          "promptVi": "Hiếu nêu ra phép thử thực tế nào để nhận diện một cơ chế thiếu minh bạch?",
+          "options": [
+            "Hỏi ý kiến ít nhất ba công ty luật độc lập.",
+            "Thử xem đội ngũ có thấy ngại khi giải thích thẳng cơ chế đó trên trang chủ không.",
+            "So sánh xem các đối thủ lớn có đang làm tương tự không.",
+            "Kiểm tra xem người dùng có bấm đồng ý điều khoản trong vòng năm giây không."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Hiếu nhận ra nếu đội ngũ ngại giải thích công khai một cơ chế ngay trên trang chủ thì đó là dấu hiệu cảnh báo rõ ràng."
+        },
+        {
+          "id": "c2-04-q4",
+          "promptVi": "Hành động cuối cùng hai người thống nhất để tránh lặp lại tranh luận này là gì?",
+          "options": [
+            "Đưa nguyên tắc minh bạch vào hiến chương sản phẩm làm chuẩn mực lâu dài.",
+            "Xóa toàn bộ dữ liệu tốc độ đọc khỏi máy chủ ngay lập tức.",
+            "Gửi khảo sát hỏi khách hàng xem họ muốn giảm giá bao nhiêu phần trăm.",
+            "Giao quyền quyết định giá gia hạn cho bộ phận pháp chế."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Như đề xuất ghi nguyên tắc tách bạch dữ liệu gợi ý và giá minh bạch vào hiến chương sản phẩm."
+        }
+      ]
+    },
+    {
+      "id": "c2-05-architectural-memory",
+      "level": "C2",
+      "order": 5,
+      "titleVi": "Bảo tồn ký ức đô thị hay xây mới hoàn toàn",
+      "topicVi": "Di sản & không gian xã hội",
+      "descriptionVi": "Hai kiến trúc sư trao đổi về phương án cải tạo một nhà máy dệt cũ giữa trung tâm thành phố.",
+      "lines": [
+        {
+          "speaker": "Tuan",
+          "en": "I know the old textile mill looks atmospheric in twilight photographs, yet keeping a crumbling brick shell just for sentiment seems awfully expensive.",
+          "vi": "Tôi biết nhà máy dệt cũ lên ảnh hoàng hôn trông rất có hồn, nhưng giữ lại một vỏ gạch xuống cấp chỉ vì hoài niệm có vẻ quá tốn kém."
+        },
+        {
+          "speaker": "Chi",
+          "en": "You make it sound as though preservation is merely decorative nostalgia, whereas demolishing it erases the only physical anchor to why this district exists.",
+          "vi": "Bạn nói nghe cứ như bảo tồn chỉ là thứ hoài niệm trang trí, trong khi phá bỏ nó sẽ xóa sạch mỏ neo vật chất duy nhất giải thích vì sao khu phố này hình thành."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "Fair, though cities are living organisms, not museums under glass; residents still need insulated housing and accessible clinics more than romantic ruins.",
+          "vi": "Công nhận, nhưng thành phố là cơ thể sống chứ không phải bảo tàng trong tủ kính; cư dân vẫn cần nhà ở cách nhiệt tốt và phòng khám dễ tiếp cận hơn là phế tích lãng mạn."
+        },
+        {
+          "speaker": "Chi",
+          "en": "Why treat those goals as mutually exclusive? Adaptive reuse lets us reinforce the timber trusses and turn the cavernous halls into mixed-use studios and community rooms.",
+          "vi": "Sao lại coi hai mục tiêu đó loại trừ nhau? Tái sử dụng thích ứng cho phép ta gia cố hệ vì kèo gỗ và biến những gian xưởng rộng thành xưởng sáng tạo lẫn phòng sinh hoạt cộng đồng."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "One might be tempted to assume retrofitting is automatically greener, yet bringing a century-old structure up to modern seismic codes can burn through a staggering budget.",
+          "vi": "Người ta dễ tưởng cải tạo đương nhiên xanh hơn, nhưng nâng cấp một công trình trăm năm tuổi đạt chuẩn chống động đất hiện đại có thể ngốn ngân sách khổng lồ."
+        },
+        {
+          "speaker": "Chi",
+          "en": "True, though tearing down sound masonry also wastes decades of embodied carbon—and let us be honest, the glass tower proposed in its place could sit anonymously in any continent.",
+          "vi": "Đúng, nhưng phá bỏ khối gạch còn chắc cũng lãng phí hàng chục năm phát thải carbon đã tích tụ—và nói thật nhé, tòa tháp kính đề xuất thay thế trông vô danh tới mức đặt ở châu lục nào cũng giống nhau."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "Ha, I cannot defend generic glass boxes; half of them age worse in ten years than brick does in a hundred.",
+          "vi": "Ha, tôi chẳng bênh nổi mấy khối kính na ná nhau đâu; một nửa trong số đó xuống sắc sau mười năm còn tệ hơn gạch sau cả trăm năm."
+        },
+        {
+          "speaker": "Chi",
+          "en": "What if we compromise: preserve the street-facing facade and central courtyard as public space, while building a modest, energy-efficient residential wing behind it?",
+          "vi": "Hay ta dung hòa thế này: giữ mặt tiền giáp phố và sân trong làm không gian công cộng, còn phía sau xây một khối nhà ở tiết kiệm năng lượng vừa phải?"
+        },
+        {
+          "speaker": "Tuan",
+          "en": "That actually threads the needle—honoring the neighborhood's visual memory without turning maintenance into an endless financial sinkhole.",
+          "vi": "Phương án đó thực sự khéo léo—vừa tôn trọng ký ức thị giác của khu phố vừa không biến việc bảo trì thành hố đen tài chính vô tận."
+        },
+        {
+          "speaker": "Chi",
+          "en": "Good, then let us bring both the structural engineer and longtime neighbors to the table before anyone draws the final blueprint.",
+          "vi": "Tốt rồi, vậy hãy mời cả kỹ sư kết cấu lẫn cư dân lâu năm ngồi cùng bàn trước khi ai đó vẽ bản thiết kế cuối."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-05-q1",
+          "promptVi": "Mối bận tâm chính của Tuấn khi phản đối việc giữ nguyên nhà máy cũ là gì?",
+          "options": [
+            "Chi phí cải tạo đạt chuẩn an toàn cao trong khi cư dân cần tiện ích sống thiết thực.",
+            "Khu vực đó không có đủ chỗ đậu xe cho du khách tham quan.",
+            "Cư dân địa phương muốn thay thế nhà máy bằng trung tâm thương mại lớn.",
+            "Vật liệu gạch cũ không phù hợp với khí hậu nóng ẩm."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Tuấn nhấn mạnh nhu cầu nhà ở, phòng khám và chi phí nâng cấp tiêu chuẩn kết cấu hiện đại rất tốn kém."
+        },
+        {
+          "id": "c2-05-q2",
+          "promptVi": "Chi đưa ra hai lý do nào để phản đối phương án phá bỏ và xây tháp kính mới?",
+          "options": [
+            "Tháp kính gây chói mắt và khó xin giấy phép xây dựng.",
+            "Chi phí thuê kiến trúc sư thiết kế tháp kính quá đắt đỏ.",
+            "Lãng phí lượng carbon tích tụ trong kết cấu cũ và kiến trúc tháp kính thiếu bản sắc.",
+            "Nhà máy cũ hiện vẫn đang sản xuất vải cho khu vực."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Chi nêu vấn đề lãng phí embodied carbon và chê tòa tháp kính vô danh, đặt ở đâu cũng giống nhau."
+        },
+        {
+          "id": "c2-05-q3",
+          "promptVi": "Cụm \"threads the needle\" của Tuấn ở gần cuối bài có nghĩa là gì?",
+          "options": [
+            "Gợi nhắc lại nghề dệt vải truyền thống của khu phố.",
+            "Trì hoãn dự án để chờ thêm nguồn tài trợ từ thành phố.",
+            "Cắt giảm quy mô công trình xuống mức tối thiểu.",
+            "Tìm ra giải pháp khéo léo cân bằng được hai yêu cầu khó dung hòa."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Thành ngữ \"thread the needle\" chỉ việc xử lý khéo léo để dung hòa đồng thời ký ức đô thị và bài toán tài chính."
+        },
+        {
+          "id": "c2-05-q4",
+          "promptVi": "Phương án thỏa hiệp mà hai kiến trúc sư thống nhất là gì?",
+          "options": [
+            "Chuyển toàn bộ nhà máy thành viện bảo tàng dệt may miễn phí.",
+            "Giữ mặt tiền và sân trong làm không gian chung, xây khối nhà ở tiết kiệm năng lượng phía sau.",
+            "Phá bỏ hoàn toàn nhưng dùng gạch cũ lát đường đi bộ xung quanh.",
+            "Bán khu đất cho tư nhân với điều kiện giữ lại bảng tên cũ."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Chi đề xuất giữ mặt tiền giáp phố và sân trong, đồng thời xây khu nhà ở hiệu quả năng lượng ở phía sau."
+        }
+      ]
+    },
+    {
+      "id": "c2-06-reproducibility-gap",
+      "level": "C2",
+      "order": 6,
+      "titleVi": "Khoảng trống tái lập trong nghiên cứu thực nghiệm",
+      "topicVi": "Phương pháp khoa học",
+      "descriptionVi": "Hai giảng viên đại học thảo luận về lý do nhiều thí nghiệm tâm lý nổi tiếng khó tái lập và cách cải thiện.",
+      "lines": [
+        {
+          "speaker": "Kien",
+          "en": "A student asked me after lecture today whether the replication crisis means we should throw out half of modern psychology, and I had to tread carefully.",
+          "vi": "Sau buổi giảng hôm nay một sinh viên hỏi tôi liệu khủng hoảng tái lập có nghĩa là ta nên vứt bỏ một nửa tâm lý học hiện đại không, và tôi đã phải trả lời rất thận trọng."
+        },
+        {
+          "speaker": "Dao",
+          "en": "Understandably so—calling it a \"crisis\" makes for dramatic headlines, even though self-correction is arguably science doing its job rather than failing.",
+          "vi": "Dễ hiểu thôi—gọi nó là \"khủng hoảng\" thì giật tít rất kịch tính, dù khả năng tự điều chỉnh có lẽ chính là dấu hiệu khoa học đang vận hành đúng chứ không phải sụp đổ."
+        },
+        {
+          "speaker": "Kien",
+          "en": "Still, we cannot pretend the incentives were blameless; when journals overwhelmingly publish eye-catching novelties and ignore null results, quiet bias creeps in.",
+          "vi": "Dù vậy, ta không thể giả vờ hệ thống khuyến khích vô can; khi các tạp chí gần như chỉ đăng phát hiện mới lạ bắt mắt và bỏ qua kết quả âm tính, thiên lệch âm thầm len vào."
+        },
+        {
+          "speaker": "Dao",
+          "en": "Indeed, and a subtle point students often miss is that failing to replicate a finding does not automatically prove fraud—tiny sample sizes and shifting cultural contexts play a huge role.",
+          "vi": "Đúng vậy, và một điểm tinh tế sinh viên hay bỏ sót là không tái lập được kết quả không tự động chứng minh gian lận—cỡ mẫu nhỏ và bối cảnh văn hóa đổi thay đóng vai trò rất lớn."
+        },
+        {
+          "speaker": "Kien",
+          "en": "Right; an experiment run on forty undergraduates in one town might capture a local quirk rather than a universal human law.",
+          "vi": "Đúng; một thí nghiệm chạy trên bốn mươi sinh viên ở một thị trấn có thể chỉ ghi nhận đặc thù địa phương chứ không phải quy luật phổ quát của loài người."
+        },
+        {
+          "speaker": "Dao",
+          "en": "What encourages me lately is pre-registration—committing to your hypothesis and analysis plan publicly before collecting a single data point.",
+          "vi": "Điều khiến tôi phấn chấn gần đây là đăng ký trước nghiên cứu—công khai giả thuyết và kế hoạch phân tích trước khi thu thập bất kỳ dữ liệu nào."
+        },
+        {
+          "speaker": "Kien",
+          "en": "Yes, though critics worry it might stifle genuine exploratory serendipity if researchers feel boxed in by rigid checklists.",
+          "vi": "Đúng, nhưng một số người phê bình lo rằng nó có thể bóp nghẹt những phát hiện tình cờ giàu giá trị nếu nhà nghiên cứu bị gò bó bởi danh mục cứng nhắc."
+        },
+        {
+          "speaker": "Dao",
+          "en": "Only if we confuse exploration with confirmation; there is nothing wrong with wandering off the map as long as you label the detour honestly.",
+          "vi": "Chỉ khi ta đánh đồng khám phá với kiểm chứng thôi; chẳng có gì sai khi rẽ khỏi bản đồ miễn là bạn gắn nhãn trung thực cho lối rẽ đó."
+        },
+        {
+          "speaker": "Kien",
+          "en": "Well put—perhaps the healthiest lesson for our freshmen is that durable knowledge grows through patient verification, not single blockbuster papers.",
+          "vi": "Nói hay lắm—có lẽ bài học lành mạnh nhất cho sinh viên năm nhất là tri thức bền vững lớn lên nhờ kiểm chứng kiên nhẫn, chứ không phải từng bài báo đình đám đơn lẻ."
+        },
+        {
+          "speaker": "Dao",
+          "en": "And maybe next semester we can have them replicate a modest classic study themselves so they feel how messy real data actually is.",
+          "vi": "Và học kỳ tới có khi ta cho các em tự tái lập một nghiên cứu kinh điển nhỏ để trực tiếp cảm nhận dữ liệu thực tế phức tạp tới mức nào."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-06-q1",
+          "promptVi": "Đào nhìn nhận hiện tượng gọi là \"khủng hoảng tái lập\" theo góc độ tích cực nào?",
+          "options": [
+            "Nó giúp sinh viên có nhiều đề tài dễ làm khóa luận hơn.",
+            "Nó cho thấy khoa học đang thực hiện cơ chế tự kiểm tra và tự điều chỉnh.",
+            "Nó chứng minh tâm lý học nên chuyển hoàn toàn sang mô phỏng máy tính.",
+            "Nó giúp các tạp chí giảm bớt số lượng bài gửi về."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Đào nhận định khả năng tự điều chỉnh chính là bằng chứng khoa học đang làm đúng chức năng của nó."
+        },
+        {
+          "id": "c2-06-q2",
+          "promptVi": "Theo Đào, vì sao không nên vội kết luận một thí nghiệm không tái lập được là gian lận?",
+          "options": [
+            "Vì cỡ mẫu nhỏ và sự khác biệt về bối cảnh văn hóa cũng dễ gây sai khác.",
+            "Vì phần mềm thống kê cũ thường tính sai chữ số thập phân.",
+            "Vì các tạp chí luôn kiểm duyệt dữ liệu gốc rất nghiêm ngặt.",
+            "Vì người tham gia thí nghiệm thường cố tình trả lời ngẫu nhiên."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Đào giải thích cỡ mẫu nhỏ và bối cảnh văn hóa thay đổi có thể khiến kết quả không lặp lại mà không hề có gian lận."
+        },
+        {
+          "id": "c2-06-q3",
+          "promptVi": "Đào trả lời nỗi lo rằng \"đăng ký trước nghiên cứu\" sẽ hạn chế sự khám phá tình cờ ra sao?",
+          "options": [
+            "Khám phá tình cờ không còn quan trọng trong khoa học hiện đại.",
+            "Chỉ nên áp dụng đăng ký trước cho các nghiên cứu có ngân sách lớn.",
+            "Chỉ cần phân biệt và ghi nhãn minh bạch giữa phần khám phá thêm và phần kiểm chứng.",
+            "Nhà nghiên cứu có thể sửa lại kế hoạch sau khi đã có số liệu đẹp."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Đào nói không có gì sai khi rẽ khỏi bản đồ để khám phá thêm, miễn là ghi nhãn trung thực đó là lối rẽ khám phá."
+        },
+        {
+          "id": "c2-06-q4",
+          "promptVi": "Ý tưởng giảng dạy nào được Đào đề xuất cho học kỳ tới?",
+          "options": [
+            "Mời tổng biên tập tạp chí khoa học đến nói chuyện với sinh viên.",
+            "Yêu cầu sinh viên chỉ đọc các bài báo có trên một nghìn lượt trích dẫn.",
+            "Loại bỏ toàn bộ các bài nghiên cứu cũ khỏi giáo trình năm nhất.",
+            "Cho sinh viên trực tiếp tái lập một nghiên cứu kinh điển quy mô nhỏ."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Đào đề nghị cho sinh viên tự tái lập một nghiên cứu nhỏ để hiểu độ phức tạp của dữ liệu thực tế."
+        }
+      ]
+    },
+    {
+      "id": "c2-07-performative-productivity",
+      "level": "C2",
+      "order": 7,
+      "titleVi": "Văn hoá bận rộn và hiệu suất thực chất",
+      "topicVi": "Xã hội học công việc",
+      "descriptionVi": "Hai đồng nghiệp cấp cao bàn về ranh giới giữa việc tỏ ra bận rộn và tạo ra giá trị thực sự nơi công sở.",
+      "lines": [
+        {
+          "speaker": "Cuong",
+          "en": "It is mildly amusing how \"crazy busy\" has quietly replaced \"well\" as the socially acceptable answer to \"how are you?\" around this office.",
+          "vi": "Cũng hơi buồn cười khi câu \"bận điên lên được\" đã âm thầm thay thế \"tôi khỏe\" để trở thành câu trả lời được xã hội công nhận cho lời hỏi thăm \"dạo này sao rồi?\" quanh văn phòng này."
+        },
+        {
+          "speaker": "Phuong",
+          "en": "Almost as if admitting you have an unscheduled afternoon might invite suspicion that you are not pulling your weight.",
+          "vi": "Cứ như thể thừa nhận mình có một buổi chiều trống lịch sẽ mời gọi nghi ngờ rằng bạn không gánh vác đủ phần việc."
+        },
+        {
+          "speaker": "Cuong",
+          "en": "Precisely—and when visibility becomes a proxy for contribution, people naturally optimize for instant chat replies and packed calendars rather than deep thinking.",
+          "vi": "Chính xác—và khi sự hiện diện bề nổi trở thành thước đo thay thế cho đóng góp, người ta tự nhiên tối ưu hóa việc trả lời tin nhắn tức thì và lịch họp dày đặc thay vì tư duy sâu."
+        },
+        {
+          "speaker": "Phuong",
+          "en": "I would caveat that slightly: in client-facing roles, responsiveness genuinely matters, so not every quick ping is mere theater.",
+          "vi": "Tôi xin rào đón một chút: ở các vị trí làm việc trực tiếp với khách hàng, tốc độ phản hồi thực sự quan trọng, nên không phải mọi tin nhắn nhanh đều là diễn."
+        },
+        {
+          "speaker": "Cuong",
+          "en": "Point taken; I am thinking more of those sprawling status meetings where eight people spend an hour reciting bullet points that could have lived in a shared note.",
+          "vi": "Ghi nhận; tôi đang nghĩ nhiều hơn đến mấy cuộc họp cập nhật lê thê nơi tám người mất cả tiếng đọc lại vài gạch đầu dòng vốn có thể viết gọn trong ghi chú chung."
+        },
+        {
+          "speaker": "Phuong",
+          "en": "Oh, those are brutal—and ironically, leadership often preaches focus on Friday while firing off non-urgent messages at nine on Sunday evening.",
+          "vi": "Ồ, mấy buổi đó mệt thật—và trớ trêu thay, cấp lãnh đạo thường thuyết giảng về sự tập trung vào thứ Sáu nhưng lại gửi tin nhắn chẳng gấp gáp gì lúc chín giờ tối Chủ nhật."
+        },
+        {
+          "speaker": "Cuong",
+          "en": "Which proves culture follows modeled behavior, not posters in the break room; if managers protect quiet blocks openly, teams stop apologizing for going offline.",
+          "vi": "Điều đó chứng minh văn hóa đi theo hành vi làm gương chứ không phải áp phích trong phòng nghỉ; nếu quản lý công khai bảo vệ khung giờ yên tĩnh, nhóm sẽ thôi xin lỗi mỗi khi tạm ẩn mạng."
+        },
+        {
+          "speaker": "Phuong",
+          "en": "I started scheduling my evening emails to deliver at eight-thirty the next morning, and the shift in team tone was noticeable within two weeks.",
+          "vi": "Tôi bắt đầu hẹn giờ các email viết buổi tối gửi vào tám giờ rưỡi sáng hôm sau, và sự thay đổi không khí trong nhóm thấy rõ chỉ sau hai tuần."
+        },
+        {
+          "speaker": "Cuong",
+          "en": "Simple, respectful, and nobody loses a single hour of actual output—only the exhausting performance of constant urgency.",
+          "vi": "Đơn giản, tôn trọng, và chẳng ai mất một giờ sản lượng thực nào—chỉ bớt đi màn trình diễn mệt mỏi của sự khẩn cấp triền miên."
+        },
+        {
+          "speaker": "Phuong",
+          "en": "Next step: convincing ourselves that finishing a hard task calmly before five is a triumph, not a sign we forgot something.",
+          "vi": "Bước tiếp theo: tự thuyết phục bản thân rằng hoàn thành một việc khó một cách điềm tĩnh trước năm giờ chiều là thắng lợi, chứ không phải dấu hiệu mình bỏ sót gì."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-07-q1",
+          "promptVi": "Cường hàm ý điều gì khi nhận xét câu \"crazy busy\" đã thay thế \"well\" ở văn phòng?",
+          "options": [
+            "Khối lượng công việc của công ty tăng gấp đôi so với năm trước.",
+            "Nhân viên muốn than phiền khéo để được tuyển thêm trợ lý.",
+            "Mọi người không còn đủ thời gian chào hỏi nhau vào buổi sáng.",
+            "Sự bận rộn đang được ngầm coi là thước đo địa vị và mức độ cống hiến."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Cả Cường và Phương đều chỉ ra văn hóa công sở ngầm coi sự bận rộn bề nổi là bằng chứng của việc làm tròn trách nhiệm."
+        },
+        {
+          "id": "c2-07-q2",
+          "promptVi": "Phương đưa ra ngoại lệ nào để lập luận cân bằng hơn?",
+          "options": [
+            "Họp trực tiếp luôn hiệu quả hơn ghi chú chung ở mọi bộ phận.",
+            "Ở những vai trò tiếp xúc khách hàng, phản hồi nhanh là yêu cầu thực chất chứ không phải hình thức.",
+            "Gửi email vào tối Chủ nhật giúp chuẩn bị tốt hơn cho sáng thứ Hai.",
+            "Những người có lịch họp kín thường hoàn thành nhiều báo cáo hơn."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Phương rào đón rằng với vai trò làm việc trực tiếp cùng khách hàng, tốc độ phản hồi thực sự cần thiết."
+        },
+        {
+          "id": "c2-07-q3",
+          "promptVi": "Sự mâu thuẫn nào ở cấp quản lý được Phương chỉ ra?",
+          "options": [
+            "Kêu gọi làm việc tập trung vào thứ Sáu nhưng lại nhắn việc không gấp vào tối Chủ nhật.",
+            "Khuyến khích làm việc từ xa nhưng lại yêu cầu điểm danh tại văn phòng.",
+            "Cắt giảm cuộc họp của nhân viên nhưng tự tăng số cuộc họp lãnh đạo.",
+            "Treo áp phích nghỉ ngơi nhưng không cho phép nghỉ phép năm."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Phương nêu sự trớ trêu khi lãnh đạo khuyên tập trung vào thứ Sáu nhưng tối Chủ nhật vẫn gửi tin nhắn không khẩn cấp."
+        },
+        {
+          "id": "c2-07-q4",
+          "promptVi": "Thay đổi nhỏ nào của Phương đã cải thiện rõ rệt bầu không khí trong nhóm?",
+          "options": [
+            "Hủy toàn bộ các buổi họp cập nhật tiến độ vào đầu tuần.",
+            "Cấm nhân viên mở ứng dụng nhắn tin sau bốn giờ chiều.",
+            "Hẹn giờ gửi các email viết buổi tối sang tám giờ rưỡi sáng hôm sau.",
+            "Đánh giá nhân viên theo số giờ tập trung thay vì số đầu việc."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Phương đặt lịch gửi email buổi tối sang 8:30 sáng hôm sau và thấy bầu không khí nhóm dịu hẳn sau hai tuần."
+        }
+      ]
+    },
+    {
+      "id": "c2-08-translation-nuance",
+      "level": "C2",
+      "order": 8,
+      "titleVi": "Cái mất đi và cái còn lại khi dịch văn chương",
+      "topicVi": "Ngôn ngữ & dịch thuật",
+      "descriptionVi": "Hai dịch giả văn học trao đổi về sự cân bằng giữa trung thành với câu chữ và giữ nhịp điệu cảm xúc của nguyên tác.",
+      "lines": [
+        {
+          "speaker": "Quynh",
+          "en": "People often recite that old maxim about poetry being what gets lost in translation, yet I have always found that a touch overly fatalistic.",
+          "vi": "Người ta hay đọc lại câu châm ngôn cũ rằng thơ ca là thứ bị mất đi khi dịch, nhưng tôi luôn thấy cách nói đó hơi bi quan định mệnh quá."
+        },
+        {
+          "speaker": "Thanh",
+          "en": "Oh, I sympathize with the frustration behind it—last week I spent an entire afternoon trying to carry a quiet regional pun into English without turning it into a clumsy footnote.",
+          "vi": "Ồ, tôi thông cảm với nỗi trăn trở đằng sau câu đó—tuần trước tôi mất cả buổi chiều tìm cách chuyển một lối chơi chữ địa phương tinh tế sang tiếng Anh mà không biến nó thành chú thích cồng kềnh."
+        },
+        {
+          "speaker": "Quynh",
+          "en": "And how did you settle it? Literal accuracy that kills the rhythm, or a freer rendering that preserves the wink?",
+          "vi": "Và bạn giải quyết thế nào? Trung thành từng chữ nhưng làm chết nhịp điệu, hay chuyển dịch thoáng hơn để giữ lại cái nháy mắt hóm hỉnh?"
+        },
+        {
+          "speaker": "Thanh",
+          "en": "I opted for a slightly different English idiom that echoed the speaker's dry irony; faithful to the spirit, if not strictly to the dictionary entry.",
+          "vi": "Tôi chọn một thành ngữ tiếng Anh hơi khác nhưng vọng lại được nét mỉa mai khô khan của nhân vật; trung thành với tinh thần, dù không bám sát từng mục từ điển."
+        },
+        {
+          "speaker": "Quynh",
+          "en": "I would argue that is the truer fidelity—a stiff word-for-word copy can actually betray an author who wrote with effortless grace.",
+          "vi": "Tôi cho rằng đó mới là sự trung thành thực sự—một bản chép từng chữ cứng nhắc thực ra có thể phản bội một tác giả vốn viết rất thanh thoát tự nhiên."
+        },
+        {
+          "speaker": "Thanh",
+          "en": "True, though one has to watch the opposite extreme as well: smoothing out every unfamiliar cultural reference until a novel set in Hue reads like a suburban London diary.",
+          "vi": "Đúng, nhưng cũng phải dè chừng thái cực ngược lại: mài phẳng mọi chi tiết văn hóa lạ lẫm cho tới khi tiểu thuyết bối cảnh Huế đọc lên như nhật ký ngoại ô Luân Đôn."
+        },
+        {
+          "speaker": "Quynh",
+          "en": "That gentle friction of foreignness is half the pleasure of reading translated fiction—letting the reader lean in slightly rather than spoon-feeding everything.",
+          "vi": "Chút gợn lạ lẫm dịu nhẹ ấy là một nửa niềm vui khi đọc văn học dịch—để độc giả hơi nghiêng người tìm hiểu thay vì đút sẵn mọi thứ."
+        },
+        {
+          "speaker": "Thanh",
+          "en": "And perhaps what gets gained in translation is rarely celebrated enough: a story acquires a second life and unexpected resonance in a tongue its author never spoke.",
+          "vi": "Và có lẽ thứ được thêm vào khi dịch hiếm khi được tôn vinh đủ: một câu chuyện có thêm đời sống thứ hai và sự cộng hưởng bất ngờ trong thứ tiếng tác giả chưa từng nói."
+        },
+        {
+          "speaker": "Quynh",
+          "en": "Which also explains why classics invite fresh translations every generation—the source text stays still, while our living language keeps shifting.",
+          "vi": "Điều đó cũng giải thích vì sao tác phẩm kinh điển luôn cần bản dịch mới qua mỗi thế hệ—văn bản gốc đứng yên, còn ngôn ngữ sống của ta không ngừng dịch chuyển."
+        },
+        {
+          "speaker": "Thanh",
+          "en": "A reassuring thought whenever I stare at a stubborn sentence at midnight wondering if there is ever a single \"correct\" version.",
+          "vi": "Một suy nghĩ thật an ủi mỗi khi tôi nhìn chằm chằm vào một câu văn bướng bỉnh lúc nửa đêm và tự hỏi liệu có tồn tại duy nhất một bản dịch \"đúng\" hay không."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-08-q1",
+          "promptVi": "Thành đã xử lý lối chơi chữ địa phương trong bản dịch tuần trước như thế nào?",
+          "options": [
+            "Giữ nguyên nghĩa đen và thêm đoạn chú thích dài ở cuối trang.",
+            "Lược bỏ câu chơi chữ để đoạn văn gọn gàng hơn.",
+            "Dùng một thành ngữ tiếng Anh tương đương về sắc thái mỉa mai.",
+            "Để nguyên cụm từ gốc không dịch sang tiếng Anh."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Thành chọn một thành ngữ tiếng Anh khác mặt chữ nhưng giữ được nét mỉa mai khô khan của nhân vật."
+        },
+        {
+          "id": "c2-08-q2",
+          "promptVi": "Cả Quỳnh và Thành cảnh báo thái cực nào khi dịch quá thoáng?",
+          "options": [
+            "Khiến độ dài bản dịch vượt quá quy định của nhà xuất bản.",
+            "Làm người đọc bản ngữ khó hiểu cấu trúc ngữ pháp.",
+            "Tốn quá nhiều thời gian tra cứu từ điển lịch sử.",
+            "Làm mất dấu ấn văn hóa bản địa khiến tác phẩm trở nên nhạt nhòa, đồng hóa."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Thành cảnh báo việc mài phẳng mọi chi tiết văn hóa làm tiểu thuyết mất bản sắc địa phương, còn Quỳnh đồng tình nên giữ chút gợn lạ lẫm thú vị."
+        },
+        {
+          "id": "c2-08-q3",
+          "promptVi": "Theo Quỳnh, vì sao các tác phẩm kinh điển thường được dịch lại qua từng thế hệ?",
+          "options": [
+            "Vì các bản dịch cũ thường có nhiều lỗi in ấn.",
+            "Vì ngôn ngữ đương đại liên tục biến đổi dù nguyên tác không đổi.",
+            "Vì bản quyền bản dịch cũ hết hạn sau hai mươi năm.",
+            "Vì độc giả trẻ thích phiên bản rút gọn ngắn hơn nguyên tác."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Quỳnh giải thích nguyên tác đứng yên nhưng ngôn ngữ sống luôn dịch chuyển theo thời đại."
+        },
+        {
+          "id": "c2-08-q4",
+          "promptVi": "Quan điểm chung của hai dịch giả đối với câu châm ngôn \"thơ ca mất đi khi dịch\" là gì?",
+          "options": [
+            "Cho rằng câu đó quá bi quan vì dịch thuật còn mở ra đời sống mới cho tác phẩm.",
+            "Hoàn toàn đồng ý rằng dịch thuật không thể truyền tải nghệ thuật.",
+            "Khẳng định câu châm ngôn chỉ đúng với thơ cổ chứ không đúng với tiểu thuyết.",
+            "Cho rằng công cụ dịch tự động sẽ sớm giải quyết trọn vẹn vấn đề này."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Quỳnh thấy câu đó hơi bi quan định mệnh, còn Thành bổ sung rằng dịch thuật còn mang lại đời sống và sự cộng hưởng mới cho tác phẩm."
+        }
+      ]
+    },
+    {
+      "id": "c2-09-medical-uncertainty",
+      "level": "C2",
+      "order": 9,
+      "titleVi": "Truyền đạt sự bất định trong tư vấn chuyên môn",
+      "topicVi": "Chuẩn mực tư vấn nghề nghiệp",
+      "descriptionVi": "Hai chuyên viên tư vấn trao đổi về cách nói thẳng những điều chưa chắc chắn mà vẫn giữ được niềm tin của khách hàng.",
+      "lines": [
+        {
+          "speaker": "Long",
+          "en": "I used to think admitting \"we do not have enough data yet\" in a client briefing would instantly erode my credibility.",
+          "vi": "Trước đây tôi từng nghĩ thừa nhận \"chúng tôi chưa có đủ dữ liệu\" trong buổi báo cáo khách hàng sẽ lập tức làm xói mòn uy tín của mình."
+        },
+        {
+          "speaker": "Thuy",
+          "en": "Most juniors feel that pressure—there is a quiet expectation that experts should speak in neat certainties, even when the underlying system is messy.",
+          "vi": "Phần lớn người mới vào nghề đều cảm thấy áp lực đó—có một kỳ vọng ngầm rằng chuyên gia phải nói những điều chắc nịch gọn gàng, ngay cả khi hệ thống thực tế rất phức tạp."
+        },
+        {
+          "speaker": "Long",
+          "en": "Yet the one time I overpromised a neat timeline to sound decisive, the inevitable delay damaged the relationship far worse than an honest range ever would have.",
+          "vi": "Vậy mà lần duy nhất tôi hứa chắc một mốc thời gian đẹp để nghe cho quyết đoán, sự chậm trễ tất yếu sau đó đã làm hỏng mối quan hệ tệ hơn nhiều so với việc đưa ra một khoảng dự báo trung thực."
+        },
+        {
+          "speaker": "Thuy",
+          "en": "Precisely; false precision is brittle, whereas calibrated uncertainty—saying what we know, what remains unclear, and how we will test it—actually signals mastery.",
+          "vi": "Chính xác; sự chính xác giả tạo rất giòn dễ vỡ, trong khi bất định có định lượng—nói rõ ta biết gì, điều gì còn mờ và cách ta kiểm chứng—thực chất lại cho thấy sự làm chủ."
+        },
+        {
+          "speaker": "Long",
+          "en": "Still, phrasing matters enormously; saying \"I have no clue\" lands very differently from \"current evidence narrows this down to two plausible scenarios.\"",
+          "vi": "Dù vậy, cách diễn đạt quan trọng vô cùng; nói \"tôi chịu chẳng biết\" tạo cảm giác khác hẳn với \"bằng chứng hiện tại thu hẹp vấn đề về hai kịch bản khả dĩ.\""
+        },
+        {
+          "speaker": "Thuy",
+          "en": "Absolutely—and pairing an honest caveat with a concrete next step reassures clients that uncertainty is being managed rather than ignored.",
+          "vi": "Chắc chắn rồi—và ghép một lời rào đón trung thực với bước hành động cụ thể sẽ giúp khách hàng yên tâm rằng sự bất định đang được kiểm soát chứ không bị bỏ mặc."
+        },
+        {
+          "speaker": "Long",
+          "en": "What if a stakeholder keeps pressing for a single guaranteed number anyway? That happens at least once a quarter.",
+          "vi": "Nhưng nếu một bên liên quan vẫn cứ ép phải đưa ra một con số đảm bảo duy nhất thì sao? Chuyện đó xảy ra ít nhất mỗi quý một lần."
+        },
+        {
+          "speaker": "Thuy",
+          "en": "Then I lay out the best, likely, and cautious cases side by side and ask which risk tolerance fits their budget—putting the trade-off transparently back in their hands.",
+          "vi": "Khi đó tôi đặt kịch bản tốt nhất, khả dĩ nhất và thận trọng nhất cạnh nhau rồi hỏi mức chịu rủi ro nào hợp ngân sách của họ—đặt sự đánh đổi một cách minh bạch về lại tay họ."
+        },
+        {
+          "speaker": "Long",
+          "en": "Clever; it shifts the conversation from \"predict the future for me\" to \"let us decide together under realistic odds.\"",
+          "vi": "Khéo thật; nó chuyển cuộc trò chuyện từ \"hãy tiên tri tương lai giúp tôi\" sang \"hãy cùng quyết định dựa trên xác suất thực tế.\""
+        },
+        {
+          "speaker": "Thuy",
+          "en": "Exactly—real professionalism is never pretending the fog is not there; it is bringing a reliable compass into it.",
+          "vi": "Chính xác—sự chuyên nghiệp thật sự không bao giờ là giả vờ rằng màn sương không tồn tại; mà là mang theo một chiếc la bàn đáng tin khi bước vào đó."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-09-q1",
+          "promptVi": "Trải nghiệm nào khiến Long thay đổi quan điểm về việc đưa ra cam kết chắc nịch?",
+          "options": [
+            "Lần anh hứa mốc thời gian quá chắc chắn đã gây hại lớn hơn khi tiến độ bị trễ.",
+            "Khách hàng từ chối hợp đồng vì anh nói quá chung chung.",
+            "Cấp trên nhắc nhở anh không được dùng từ ngữ chuyên môn khó hiểu.",
+            "Một đồng nghiệp mất uy tín vì không dám trả lời câu hỏi tại chỗ."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Long kể lần duy nhất anh hứa mốc thời gian đẹp cho có vẻ quyết đoán đã làm tổn hại quan hệ nặng hơn khi bị trễ."
+        },
+        {
+          "id": "c2-09-q2",
+          "promptVi": "Theo Thủy, cách trình bày \"bất định có định lượng\" (calibrated uncertainty) gồm những yếu tố nào?",
+          "options": [
+            "Chỉ nêu kịch bản tốt nhất rồi bổ sung điều khoản miễn trừ ở phụ lục.",
+            "Chờ đến khi có đủ trăm phần trăm dữ liệu mới gặp khách hàng.",
+            "So sánh kết quả dự đoán với trung bình ngành trong năm năm qua.",
+            "Nêu rõ điều đã biết, điều còn chưa rõ và cách sẽ kiểm chứng tiếp theo."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "Thủy định nghĩa rõ: nói điều ta biết, điều còn chưa rõ và cách thức kiểm chứng, kèm bước đi cụ thể."
+        },
+        {
+          "id": "c2-09-q3",
+          "promptVi": "Thủy xử lý thế nào khi khách hàng vẫn khăng khăng đòi một con số đảm bảo duy nhất?",
+          "options": [
+            "Chọn con số ở mức thận trọng nhất để tránh bị trách về sau.",
+            "Đề nghị tạm dừng dự án cho tới khi có thêm khảo sát thị trường.",
+            "Trình bày ba kịch bản song song để khách hàng chọn theo mức chịu rủi ro.",
+            "Đưa ra một con số ước lượng nhưng không ghi vào biên bản cuộc họp."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "Thủy đặt ba kịch bản (tốt nhất, khả dĩ, thận trọng) cạnh nhau để khách hàng tự cân nhắc sự đánh đổi theo ngân sách."
+        },
+        {
+          "id": "c2-09-q4",
+          "promptVi": "Hình ảnh \"mang theo một chiếc la bàn đáng tin vào màn sương\" ở câu kết thể hiện điều gì?",
+          "options": [
+            "Chuyên gia giỏi phải loại bỏ hoàn toàn mọi yếu tố rủi ro.",
+            "Sự chuyên nghiệp nằm ở phương pháp định hướng tin cậy giữa bối cảnh chưa chắc chắn.",
+            "Khách hàng không nên tin vào các dự báo khi thị trường biến động.",
+            "Tư vấn viên cần dựa vào trực giác cá nhân hơn là số liệu."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "Thủy nhấn mạnh sự chuyên nghiệp không phải giả vờ không có bất định (màn sương), mà là có công cụ và phương pháp định hướng đáng tin."
+        }
+      ]
+    },
+    {
+      "id": "c2-10-slow-progress",
+      "level": "C2",
+      "order": 10,
+      "titleVi": "Kiên nhẫn với tiến bộ chậm trong thời đại tức thời",
+      "topicVi": "Nhịp sống & giá trị bền vững",
+      "descriptionVi": "Hai người bạn trò chuyện về cảm giác nản chí khi theo đuổi kỹ năng dài hạn giữa một môi trường quen với kết quả tức thì.",
+      "lines": [
+        {
+          "speaker": "Tuan",
+          "en": "Six months into learning woodworking, I still cannot cut a completely flush joint, and part of me keeps whispering that I should have mastered it by now.",
+          "vi": "Học mộc được sáu tháng rồi mà tôi vẫn chưa cắt được mối ghép phẳng khít hoàn toàn, và một phần trong tôi cứ thì thầm rằng lẽ ra giờ này mình phải thành thạo rồi."
+        },
+        {
+          "speaker": "My",
+          "en": "It is hardly surprising we feel impatient—almost everything else around us arrives overnight, from groceries to software updates, so slow crafts feel almost defiant.",
+          "vi": "Chẳng lạ gì khi ta thấy sốt ruột—hầu như mọi thứ khác quanh ta đều đến qua đêm, từ thực phẩm đến bản cập nhật phần mềm, nên những nghề thủ công chậm rãi nghe gần như ngược dòng."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "Worse still, online highlight reels compress three years of crooked prototypes into a forty-second time-lapse, making mastery look suspiciously effortless.",
+          "vi": "Tệ hơn nữa, mấy đoạn video nổi bật trên mạng nén ba năm làm ra những bản mẫu lệch lạc vào bốn mươi giây tua nhanh, khiến sự thành thạo trông nhẹ tênh một cách đáng ngờ."
+        },
+        {
+          "speaker": "My",
+          "en": "Right, you see the gleaming finished chair and never the pile of splintered offcuts swept under the bench.",
+          "vi": "Đúng, bạn chỉ thấy chiếc ghế bóng loáng hoàn chỉnh chứ chẳng bao giờ thấy đống gỗ vụn nứt toác bị quét dưới gầm bàn."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "I suppose the uncomfortable truth is that plateau periods are where muscle memory quietly consolidates, even when nothing dramatic shows on the surface.",
+          "vi": "Tôi đoán sự thật hơi khó chịu là những giai đoạn chững lại chính là lúc trí nhớ cơ bắp âm thầm củng cố, ngay cả khi bề mặt chẳng thấy thay đổi gì kịch tính."
+        },
+        {
+          "speaker": "My",
+          "en": "I would add one gentle caveat, though: patience is not the same as repeating the exact same flaw blindly—slow practice still needs honest feedback.",
+          "vi": "Tôi xin thêm một lưu ý nhỏ nhé: kiên nhẫn không đồng nghĩa lặp lại mù quáng đúng một lỗi sai—luyện tập chậm rãi vẫn cần phản hồi trung thực."
+        },
+        {
+          "speaker": "Tuan",
+          "en": "True enough; asking the workshop instructor to watch my grip last Saturday fixed a wobble I had been reinforcing since spring.",
+          "vi": "Chuẩn luôn; thứ Bảy trước tôi nhờ người hướng dẫn xưởng nhìn cách cầm cưa mà sửa được độ rung tay mình đã vô tình lặp lại từ mùa xuân."
+        },
+        {
+          "speaker": "My",
+          "en": "And honestly, is there not a quiet relief in doing something that refuses to be hurried or automated?",
+          "vi": "Và thật lòng mà nói, chẳng phải có một sự nhẹ nhõm êm ái khi làm một việc không chịu bị hối thúc hay tự động hóa sao?"
+        },
+        {
+          "speaker": "Tuan",
+          "en": "More than I expected—for two hours on Sunday morning, the grain of the timber sets the pace, not a notification bell.",
+          "vi": "Nhiều hơn tôi tưởng đấy—trong hai tiếng sáng Chủ nhật, thớ gỗ mới là thứ định nhịp, chứ không phải tiếng chuông thông báo."
+        },
+        {
+          "speaker": "My",
+          "en": "Then keep that slightly lopsided first stool on display; five years from now it will be your favorite proof of how far you traveled.",
+          "vi": "Vậy hãy cứ bày chiếc ghế đẩu đầu tiên hơi nghiêng đó ra nhé; năm năm nữa nó sẽ là bằng chứng yêu thích nhất cho thấy bạn đã đi xa tới nhường nào."
+        }
+      ],
+      "questions": [
+        {
+          "id": "c2-10-q1",
+          "promptVi": "Theo My và Tuấn, hai yếu tố hiện đại nào dễ khiến người học kỹ năng dài hạn nản chí?",
+          "options": [
+            "Học phí các lớp thủ công cao và thiếu dụng cụ chất lượng.",
+            "Thói quen nhận mọi thứ tức thì và các video tua nhanh che giấu quá trình thất bại.",
+            "Thiếu người hướng dẫn giàu kinh nghiệm vào dịp cuối tuần.",
+            "Áp lực phải bán được sản phẩm đầu tay trên mạng."
+          ],
+          "correctIndex": 1,
+          "explanationVi": "My nhắc tới nhịp sống mọi thứ đến qua đêm, còn Tuấn chỉ ra video tua nhanh 40 giây nén cả 3 năm luyện tập thất bại."
+        },
+        {
+          "id": "c2-10-q2",
+          "promptVi": "My đưa ra lời rào đón (caveat) nào về sự kiên nhẫn?",
+          "options": [
+            "Chỉ nên kiên nhẫn tối đa một năm trước khi đổi sở thích.",
+            "Luyện tập chậm chỉ hiệu quả với nghề mộc chứ không hợp học ngoại ngữ.",
+            "Kiên nhẫn phải đi kèm phản hồi đúng cách, không phải lặp lại lỗi cũ một cách mù quáng.",
+            "Nên tự học qua sách trước khi đến xưởng thực hành."
+          ],
+          "correctIndex": 2,
+          "explanationVi": "My nhấn mạnh kiên nhẫn không phải lặp lại cùng một lỗi sai mà cần có phản hồi trung thực để điều chỉnh."
+        },
+        {
+          "id": "c2-10-q3",
+          "promptVi": "Tuấn cảm nhận giá trị tinh thần nào khi làm mộc vào sáng Chủ nhật?",
+          "options": [
+            "Sự thư thái khi nhịp độ do vật liệu tự nhiên dẫn dắt thay vì thông báo điện thoại.",
+            "Cảm giác tự hào vì tiết kiệm được tiền mua nội thất.",
+            "Cơ hội kết nối với nhiều khách hàng tiềm năng tại xưởng.",
+            "Niềm vui khi hoàn thành sản phẩm nhanh hơn các học viên khác."
+          ],
+          "correctIndex": 0,
+          "explanationVi": "Tuấn nói trong hai tiếng sáng Chủ nhật, thớ gỗ định nhịp chứ không phải tiếng chuông thông báo."
+        },
+        {
+          "id": "c2-10-q4",
+          "promptVi": "Vì sao My khuyên Tuấn nên giữ và bày chiếc ghế đẩu đầu tiên hơi nghiêng?",
+          "options": [
+            "Để nhắc bản thân luôn phải đo đạc kỹ trước khi cưa.",
+            "Vì đồ thủ công hơi lệch đang là xu hướng trang trí mới.",
+            "Vì sửa lại chiếc ghế đó sẽ tốn nhiều gỗ hơn làm chiếc mới.",
+            "Để sau này nhìn lại làm minh chứng sống động cho chặng đường tiến bộ."
+          ],
+          "correctIndex": 3,
+          "explanationVi": "My khuyên giữ chiếc ghế đầu tiên như bằng chứng đáng quý sau năm năm nhìn lại hành trình rèn luyện."
         }
       ]
     }
