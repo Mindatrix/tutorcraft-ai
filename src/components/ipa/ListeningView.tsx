@@ -26,7 +26,6 @@ import {
   getVoicesForAccent,
   isSpeechSupported,
   loadVoicePreferences,
-  speakEnglish,
   stopSpeaking,
   subscribeVoices,
   type SpeechAccent,
@@ -37,6 +36,13 @@ import {
   gradeTypedAnswer,
   type TypedGradeResult,
 } from './dictation-grade';
+import {
+  getCachedIpaAudioManifest,
+  loadIpaAudioManifest,
+  playIpaSampleWithFallback,
+  stopIpaSampleAudio,
+  type IpaAudioManifest,
+} from './ipa-audio';
 import { IPA_SOUNDS } from './ipa-data';
 import {
   buildListeningSession,
@@ -95,7 +101,10 @@ export default function ListeningView() {
   // Dynamic viewport height for mobile virtual keyboard safety
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
 
-  // Voice state (strict en-US / en-GB, no fallback)
+  // Voice & sample audio state (file first, fallback to strict en-US / en-GB speechSynthesis)
+  const [audioManifest, setAudioManifest] = useState<IpaAudioManifest | null>(
+    () => getCachedIpaAudioManifest(),
+  );
   const speechAvailable = useSyncExternalStore(subscribeNothing, isSpeechSupported, () => true);
   const [voicesReady, setVoicesLoaded] = useState(false);
   // Máy không có giọng đọc: không cần chờ danh sách giọng.
@@ -119,6 +128,17 @@ export default function ListeningView() {
   const answerLockRef = useRef<boolean>(false);
   const promptTopRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadIpaAudioManifest().then((m) => {
+      if (active) setAudioManifest(m);
+    });
+    return () => {
+      active = false;
+      stopIpaSampleAudio();
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSpeechSupported()) return;
@@ -193,7 +213,12 @@ export default function ListeningView() {
           ? (activeUsVoice?.id ?? voicePrefs['en-US'])
           : (activeGbVoice?.id ?? voicePrefs['en-GB']);
 
-      const res = await speakEnglish(text, {
+      const isSingleWord = !text.trim().includes(' ');
+      const res = await playIpaSampleWithFallback({
+        manifest: isSingleWord ? audioManifest : null,
+        kind: 'word',
+        key: text,
+        text,
         accent: useAccent,
         voiceId: targetVoiceId,
         slow: slowMode,
@@ -210,7 +235,7 @@ export default function ListeningView() {
         if (res.message) setSpeechError(res.message);
       }
     },
-    [accent, activeGbVoice, activeUsVoice, slowMode, voicePrefs],
+    [accent, activeGbVoice, activeUsVoice, audioManifest, slowMode, voicePrefs],
   );
 
   // Sang câu hỏi mới: xoá câu trả lời / thông báo của câu trước ngay trong lúc render.
@@ -247,7 +272,7 @@ export default function ListeningView() {
 
     return () => {
       window.clearTimeout(timer);
-      stopSpeaking();
+      stopIpaSampleAudio();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, currentIdx, currentQuestion?.questionId]);
