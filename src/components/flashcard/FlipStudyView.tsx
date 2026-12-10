@@ -34,7 +34,9 @@ import {
   type ReviewBox,
 } from './spaced-repetition';
 import type { Deck, DeckWord, Review, Word } from './types';
+import { shouldAutoReadOnCardChange } from './pronunciation';
 import {
+  AutoReadToggleButton,
   SpeechNoticeToast,
   useFlashcardSpeech,
   VoiceControl,
@@ -287,13 +289,54 @@ function FlipStudySession({
     [speech, speakingWordId],
   );
 
-  // Dừng đọc ngay khi chuyển sang thẻ khác hoặc kết thúc lượt
+  // Dừng đọc ngay khi chuyển sang thẻ khác hoặc kết thúc lượt;
+  // nếu bật "Tự đọc" và có thẻ mới hiện ra (mặt trước), tự đọc to từ tiếng Anh 1 lần.
   const activeTurnKey = currentEntry?.turnKey ?? null;
+  const activeWordId = currentEntry?.item.word.id ?? null;
+  const activeWordEnglish = currentEntry?.item.word.english ?? '';
+  const lastAutoReadKeyRef = useRef<string | null>(null);
   const stopSpeech = speech.stop;
+  const speakFn = speech.speak;
+  const isFlippedRef = useRef(isFlipped);
+  useEffect(() => {
+    isFlippedRef.current = isFlipped;
+  }, [isFlipped]);
+
+  // Dừng đọc ngay khi chuyển sang thẻ khác hoặc kết thúc lượt
   useEffect(() => {
     stopSpeech();
     queueMicrotask(() => setSpeakingWordId(null));
   }, [activeTurnKey, stopSpeech]);
+
+  // Nếu bật "Tự đọc" và có thẻ mới hiện ra (mặt trước), tự đọc to từ tiếng Anh 1 lần.
+  useEffect(() => {
+    if (!speech.speechAvailable) return;
+    if (
+      shouldAutoReadOnCardChange({
+        enabled: speech.autoRead,
+        previousCardKey: lastAutoReadKeyRef.current,
+        nextCardKey: activeTurnKey,
+        text: activeWordEnglish,
+        isBackSide: isFlippedRef.current,
+      })
+    ) {
+      lastAutoReadKeyRef.current = activeTurnKey;
+      void speakFn(activeWordEnglish, {
+        isAutoRead: true,
+        onStart: () => setSpeakingWordId(activeWordId),
+        onEnd: () => setSpeakingWordId(null),
+      });
+    } else if (!speech.autoRead) {
+      lastAutoReadKeyRef.current = null;
+    }
+  }, [
+    activeTurnKey,
+    activeWordId,
+    activeWordEnglish,
+    speech.autoRead,
+    speech.speechAvailable,
+    speakFn,
+  ]);
 
   const handleScopeChange = (nextScope: StudyScope) => {
     setScope(nextScope);
@@ -869,11 +912,29 @@ function FlipStudySession({
                   )}
                 </div>
 
-                {/* Góc trên phải: Nghe + Gắn sao */}
+                {/* Góc trên phải: Tự đọc + Nghe + Gắn sao */}
                 <div
-                  className="absolute right-3 top-3 flex items-center gap-2 md:right-5 md:top-4"
+                  className="absolute right-3 top-3 flex items-center gap-1.5 md:right-5 md:top-4 md:gap-2"
                   onClick={(e) => e.stopPropagation()}
                 >
+                  <AutoReadToggleButton
+                    speech={speech}
+                    variant="dark"
+                    onAfterToggle={(nextEnabled) => {
+                      if (nextEnabled && !isFlipped && activeTurnKey) {
+                        lastAutoReadKeyRef.current = activeTurnKey;
+                        void speech.speak(currentEntry.item.word.english, {
+                          isAutoRead: true,
+                          onStart: () =>
+                            setSpeakingWordId(currentEntry.item.word.id),
+                          onEnd: () => setSpeakingWordId(null),
+                        });
+                      } else if (!nextEnabled) {
+                        lastAutoReadKeyRef.current = null;
+                        setSpeakingWordId(null);
+                      }
+                    }}
+                  />
                   {speech.speechAvailable && (
                     <button
                       type="button"
