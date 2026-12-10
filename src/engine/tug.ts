@@ -118,6 +118,8 @@ export interface TugBoard {
 }
 
 export interface TugPlayer {
+  /** match_players.id: a player the anti-cheat flagged (`out`) is left out of the rope. */
+  id?: string;
   team: string | null;
   /** Right answers (match_players.correct). */
   correct: number;
@@ -125,11 +127,15 @@ export interface TugPlayer {
 
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
-/** Everyone who played counts, who left too: a team's mean does not change by leaving. */
-export function tugBoard(players: TugPlayer[], line: number): TugBoard {
+/**
+ * Everyone who played counts, who left too: a team's mean does not change by leaving. A session the
+ * anti-cheat flagged (`out`, by player id) does not pull at all: neither its right answers nor its
+ * place in the team's mean (owner, 10/12/2026).
+ */
+export function tugBoard(players: TugPlayer[], line: number, out: readonly string[] = []): TugBoard {
   const l = Math.max(1, Math.floor(line) || 1);
   const team = (t: TeamId): TugTeamView => {
-    const list = players.filter((p) => p.team === t);
+    const list = players.filter((p) => p.team === t && !(p.id && out.includes(p.id)));
     const sum = list.reduce((s, p) => s + Math.max(0, Math.floor(Number(p.correct) || 0)), 0);
     return { team: t, name: TEAM_NAMES[t], members: list.length, mean: list.length ? round2(sum / list.length) : 0 };
   };
@@ -152,8 +158,8 @@ export interface TugClassResult {
  * The class result. `crossedBy`: the team the server saw crossing the line (kept in the room's
  * state: the match ended then), so a late answer cannot change it.
  */
-export function tugClassResult(players: TugPlayer[], line: number, crossedBy: TeamId | null = null): TugClassResult {
-  const board = tugBoard(players, line);
+export function tugClassResult(players: TugPlayer[], line: number, crossedBy: TeamId | null = null, out: readonly string[] = []): TugClassResult {
+  const board = tugBoard(players, line, out);
   const crossed = crossedBy ?? board.winner;
   const winner: TeamId | 'draw' = crossed ?? (board.rope > 0 ? 'A' : board.rope < 0 ? 'B' : 'draw');
   return { line: board.line, board, winner, crossed: !!crossed };

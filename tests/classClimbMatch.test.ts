@@ -90,6 +90,28 @@ describe('Leo núi cả lớp: the session', () => {
     assert.equal(climb.steps, gains.reduce((a, g) => a + g, 0));
     assert.equal(climb.summit, false);
   });
+
+  it('the session keeps the core mountain after "Thêm giờ": view, steps sent and the stored climb (10/12/2026)', async () => {
+    const b = climbBattle(30);
+    let clock = T0;
+    let t = time();
+    const store = new MemorySessionStore();
+    const svc = createSessionService({ loadBattle: async () => b, storeFor: () => store, persistResult: async () => true, classSchedule: async () => ({ time: t, seedKey: 'climb-seed' }), now: () => clock });
+    const { token } = await svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an' });
+    const sid = (await svc.student(token)).id;
+    const rec = (await store.get(sid))!;
+    await store.update({ ...rec, matchId: 'm1' }, rec.version);
+    const core = E.mountainHeight(E.classQuestionTotal({ time: time(), plan: E.schedulePlanFor(time(), 'climb-seed', 30), studentId: sid, level: 3 }));
+    assert.equal((await svc.current(token)).climbHeight, core);
+    t = time({ extended: true });
+    const v = await svc.current(token);
+    assert.ok(v.totalQuestions > E.classQuestionTotal({ time: time(), plan: E.schedulePlanFor(time(), 'climb-seed', 30), studentId: sid, level: 3 }), 'more questions to climb with');
+    assert.equal(v.climbHeight, core, 'the same mountain');
+    const ended = time({ status: 'ended', endedAt: T0 + 5 * 200_000, extended: true });
+    clock = T0 + 5 * 200_000 + 5_000;
+    await svc.finalizeMatch({ matchId: 'm1', time: ended, seedKey: 'climb-seed', players: [{ sessionId: sid, skill: 0.6 }] });
+    assert.equal((await store.get(sid))!.result?.climb?.height, core);
+  });
 });
 
 function roomSetup(questions = 20) {
@@ -133,11 +155,25 @@ describe('Leo núi cả lớp: the class room', () => {
     assert.equal(new Set((await store.players(m.id)).map((p) => p.grp)).size, 3, '9 students → 3 rope teams');
     const t = timeOf(m);
     const total = (extended: boolean) => E.classQuestionTotal({ time: { ...t, extended }, plan: E.schedulePlanFor(t, m.seedKey, 20), studentId: '', level: 0 });
-    const climb = (m.state as { climb: { height: number; heightExtended: number; summit: unknown[] } }).climb;
-    assert.equal(climb.height, E.mountainHeight(total(false)));
-    assert.equal(climb.heightExtended, E.mountainHeight(total(true)));
-    assert.ok(climb.heightExtended > climb.height, '"Thêm giờ" makes the mountain taller');
-    assert.deepEqual(climb.summit, []);
+    const climb = (m.state as { climb: { height: number; summit: unknown[] } }).climb;
+    assert.deepEqual(climb, { height: E.mountainHeight(total(false)), summit: [] });
+    assert.ok(total(true) > total(false), 'the extra time does bring more questions');
+  });
+
+  it('"Thêm giờ" keeps the same mountain (owner, 10/12/2026)', async () => {
+    const { svc, store, student } = roomSetup(20);
+    const { view } = await svc.create(TUTOR, 'climb-1');
+    for (const i of [1, 2, 3]) await svc.join(student(i));
+    await svc.control(TUTOR, view.id, 'start');
+    const before = (await svc.tutorMatch(TUTOR, { matchId: view.id }))!.view.scores;
+    const h0 = ((await store.get(view.id))!.state as { climb: { height: number } }).climb.height;
+    await svc.control(TUTOR, view.id, 'extend');
+    const m = (await store.get(view.id))!;
+    assert.equal(m.extended, true);
+    assert.equal((m.state as { climb: { height: number } }).climb.height, h0);
+    const after = (await svc.tutorMatch(TUTOR, { matchId: view.id }))!.view.scores;
+    assert.equal(after.climb?.height ?? h0, before.climb?.height ?? h0);
+    assert.equal(after.climb?.height ?? h0, h0);
   });
 
   it('every device gets only the class mountain; the first at the top wins', async () => {

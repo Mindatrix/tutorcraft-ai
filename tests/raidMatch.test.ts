@@ -73,6 +73,32 @@ describe('Đại chiến Boss alone: the session', () => {
     assert.equal(fin.raid?.hp, 0);
     assert.equal(fin.raid?.maxHp, 80);
     assert.equal(fin.raid?.bestStreak, 6);
+    assert.equal(fin.score?.bossDefeated, true, 'boss_defeated follows Bông Sấm (10/12/2026)');
+  });
+
+  it('boss_defeated follows Bông Sấm, not the classic Boss: it got away = not defeated (10/12/2026)', async () => {
+    // 20 questions at level 5: a 160 HP Bông Sấm. Right, then wrong, in turn: 10 a hit, 100 in all.
+    const b = raidBattle(20, 'homework', 5);
+    let clock = 1_000_000;
+    const store = new MemorySessionStore();
+    const saved: E.BattleScore[] = [];
+    const svc = createSessionService({ loadBattle: async () => b, storeFor: () => store, persistResult: async ({ score }) => (saved.push(score), true), now: () => clock });
+    const { token } = await svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an', castFlow: true });
+    for (let i = 0; i < 20; i++) {
+      const v0 = await svc.current(token);
+      if (v0.state.phase === 'result') break;
+      await svc.ready(token, v0.state.idx);
+      clock += 7000;
+      const v = await svc.current(token);
+      if (!v.question) break;
+      const choose = i % 2 ? (rightOf(b, v.question) + 1) % v.question.options!.length : rightOf(b, v.question);
+      await svc.act(token, { kind: 'answer', questionId: v.question.id, chosenIdx: choose });
+      clock += 2000;
+    }
+    const fin = await svc.finalize(token);
+    assert.equal(fin.raid?.result, 'escaped');
+    assert.equal(fin.score?.bossDefeated, false);
+    assert.equal(saved[0].bossDefeated, false, 'what battle_results.boss_defeated stores');
   });
 });
 
@@ -111,6 +137,32 @@ describe('Đại chiến Boss cả lớp: the session', () => {
       }
     }
     assert.deepEqual(hits, [2, 2, 3, 3, 0, 2]);
+  });
+
+  it('boss_defeated of a class session follows the class Boss (matches.result), 10/12/2026', async () => {
+    for (const won of [true, false, null]) {
+      const b = raidBattle(30);
+      const clock = { t: T0 };
+      const store = new MemorySessionStore();
+      const saved: E.BattleScore[] = [];
+      const asked: string[] = [];
+      const svc = createSessionService({
+        loadBattle: async () => b,
+        storeFor: () => store,
+        persistResult: async ({ score }) => (saved.push(score), true),
+        classSchedule: async () => ({ time: time(), seedKey: 'raid-seed' }),
+        classRaidWon: async (id) => (asked.push(id), won),
+        now: () => clock.t,
+      });
+      const { token } = await svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an' });
+      const sid = (await svc.student(token)).id;
+      const rec = (await store.get(sid))!;
+      await store.update({ ...rec, matchId: 'm1' }, rec.version);
+      clock.t = T0 + 3 * 200_000 + 5_000;
+      await svc.finalizeMatch({ matchId: 'm1', time: time({ status: 'ended', endedAt: T0 + 3 * 200_000 }), seedKey: 'raid-seed', players: [{ sessionId: sid, skill: 0.6 }] });
+      assert.deepEqual(asked, ['m1']);
+      assert.equal(saved[0]?.bossDefeated, won === true, `class ${won}`);
+    }
   });
 
   it('an answer faster than a person can read hits for nothing; once flagged, the room is told', async () => {

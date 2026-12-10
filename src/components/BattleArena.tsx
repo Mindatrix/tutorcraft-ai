@@ -33,6 +33,7 @@ import {
   mountainHeight,
   tugLine,
   raidBossHp,
+  correctLine,
   nextClimbBest,
   readClimbBest,
   type ClimbBest,
@@ -1071,7 +1072,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         )}
         {/* Leo núi: the mountain again on the result screen (play itself is full screen) */}
         {climbGame && phase === 'result' && display && (() => {
-          const h = mountainHeight(view?.totalQuestions ?? battle.totalQuestions);
+          // The server's mountain: the stored climb, else the class mountain ("Thêm giờ" keeps it).
+          const h = climbDone?.height ?? view?.climbHeight ?? mountainHeight(view?.totalQuestions ?? battle.totalQuestions);
           const steps = Math.min(h, climbDone?.steps ?? display.climb?.steps ?? 0);
           return (
             <div className="relative h-72 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-80" data-climb-result="">
@@ -1313,6 +1315,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             question={question}
             feedback={feedback}
             total={view?.totalQuestions ?? battle.totalQuestions}
+            height={view?.climbHeight}
             best={climbBest}
             classMatch={classSession}
             board={roomClimb}
@@ -1527,7 +1530,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                 {classRace?.mine && <p data-my-team className="text-sm font-bold text-sky-300">{classRace.mine}</p>}
                 {terms && score.bossDefeated && !classRace && !raidGame && <p className="text-sm font-semibold text-emerald-300">{terms.result.winNote}</p>}
                 <p className={`text-sm ${muted2}`}>
-                  Đúng {score.correct} / {tugDone?.crossed ? `${tugDone.answered} câu đã làm (dây qua vạch trước câu cuối)` : raidDone?.result === 'win' && raidDone.answered < battle.totalQuestions ? `${raidDone.answered} câu đã làm (Bông Sấm hết máu trước câu cuối)` : `${battle.totalQuestions} câu`} · chính xác {Math.round(score.accuracy * 100)}%
+                  <span data-correct-line="">{correctLine({ correct: score.correct, answered: score.answered, total: view?.totalQuestions ?? battle.totalQuestions, early: tugDone?.crossed ? 'tug' : raidDone?.result === 'win' || (raidGame && raidResult?.result === 'win') ? 'raid' : null })}</span> · chính xác {Math.round(score.accuracy * 100)}%
                   {gamified ? ` · combo cao nhất x${score.maxCombo}` : ''}
                 </p>
                 {gamified && (

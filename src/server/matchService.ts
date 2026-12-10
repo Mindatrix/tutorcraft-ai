@@ -167,25 +167,22 @@ const peakOf = (m: MatchRow): Record<string, number> | null => {
 };
 /**
  * Leo núi cả lớp (classClimb.ts), in matches.state.climb: the class mountain's height, fixed at the
- * start for the core time and for "Thêm giờ" (the schedule's question total either way), and who
- * reached the top, in order. Steps themselves are match_players.stars in a climb room.
+ * start from the core time's questions ("Thêm giờ" keeps the same mountain, owner 10/12/2026), and
+ * who reached the top, in order. Steps themselves are match_players.stars in a climb room. Rooms
+ * started before 10/12 also stored `heightExtended`; it is not read any more.
  */
 interface ClimbRoomState {
   height: number;
-  heightExtended: number;
   summit: SummitEntry[];
 }
 const climbStateOf = (m: MatchRow): ClimbRoomState | null => {
   if (m.game !== GameMode.MOUNTAIN_CLIMB) return null;
   const c = (m.state as { climb?: Partial<ClimbRoomState> }).climb ?? {};
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : 0);
-  return { height: num(c.height), heightExtended: num(c.heightExtended), summit: Array.isArray(c.summit) ? (c.summit as SummitEntry[]) : [] };
+  return { height: num(c.height), summit: Array.isArray(c.summit) ? (c.summit as SummitEntry[]) : [] };
 };
-/** The class mountain now (taller after "Thêm giờ"), null outside a climb room. */
-const climbHeightOf = (m: MatchRow): number | null => {
-  const c = climbStateOf(m);
-  return c ? (m.extended ? c.heightExtended : c.height) : null;
-};
+/** The class mountain (the same after "Thêm giờ"), null outside a climb room. */
+const climbHeightOf = (m: MatchRow): number | null => climbStateOf(m)?.height ?? null;
 /**
  * Kéo co cả lớp (tug.ts), in matches.state.tug: the win line, fixed at the start from the core
  * question total, and the team that crossed it (the match ended then). The rope itself comes from
@@ -194,12 +191,14 @@ const climbHeightOf = (m: MatchRow): number | null => {
 interface TugRoomState {
   line: number;
   crossed: TeamId | null;
+  /** Players whose session the anti-cheat flagged: they never pull the rope (10/12/2026). */
+  out: string[];
 }
 const tugStateOf = (m: MatchRow): TugRoomState | null => {
   if (m.game !== GameMode.TUG_OF_WAR) return null;
   const t = (m.state as { tug?: Partial<TugRoomState> }).tug ?? {};
   const line = typeof t.line === 'number' && Number.isFinite(t.line) ? Math.max(1, Math.floor(t.line)) : 1;
-  return { line, crossed: t.crossed === 'A' || t.crossed === 'B' ? t.crossed : null };
+  return { line, crossed: t.crossed === 'A' || t.crossed === 'B' ? t.crossed : null, out: Array.isArray(t.out) ? t.out.filter((x): x is string => typeof x === 'string') : [] };
 };
 /**
  * Đại chiến Boss cả lớp (raid.ts), in matches.state.raid: the class Boss's HP, fixed at the start
@@ -220,12 +219,12 @@ const raidStateOf = (m: MatchRow): RaidRoomState | null => {
   return { maxHp: num(r.maxHp, 1), players: num(r.players, 0), out: Array.isArray(r.out) ? r.out.filter((x): x is string => typeof x === 'string') : [], downAt: typeof r.downAt === 'number' ? r.downAt : null };
 };
 /** What a room's scoreboard is: the class mountain, the rope, the class Boss, or the usual counts. */
-type RoomBoard = { climb: number } | { tug: number } | { raid: RaidRoomState } | null;
+type RoomBoard = { climb: number } | { tug: TugRoomState } | { raid: RaidRoomState } | null;
 const roomBoardOf = (m: MatchRow): RoomBoard => {
   const h = climbHeightOf(m);
   if (h !== null) return { climb: h };
   const t = tugStateOf(m);
-  if (t) return { tug: t.line };
+  if (t) return { tug: t };
   const r = raidStateOf(m);
   return r ? { raid: r } : null;
 };
@@ -298,7 +297,7 @@ export function createMatchService(deps: MatchDeps) {
   function scoresOf(players: (ScoreRow & { grp?: number | null })[], at: number, room: RoomBoard = null): MatchScores {
     if (room && 'climb' in room) return { players: {}, correct: {}, teams: {}, recent: [], climb: climbBoard(players.map((p) => ({ id: p.id, grp: p.grp ?? null, stars: p.stars })), room.climb) };
     // Kéo co: the rope and the two teams' means only (tug.ts).
-    if (room && 'tug' in room) return { players: {}, correct: {}, teams: {}, recent: [], tug: tugBoard(players.map((p) => ({ team: p.team, correct: p.correct })), room.tug) };
+    if (room && 'tug' in room) return { players: {}, correct: {}, teams: {}, recent: [], tug: tugBoard(players.map((p) => ({ id: p.id, team: p.team, correct: p.correct })), room.tug.line, room.tug.out) };
     // Đại chiến Boss: the class Boss only (raid.ts): nobody's hits, nobody named.
     if (room && 'raid' in room) return { players: {}, correct: {}, teams: {}, recent: [], raid: raidBoard(players.map((p) => ({ id: p.id, stars: p.stars })), room.raid.maxHp, room.raid.out) };
     const out: MatchScores = { players: {}, correct: {}, teams: {}, recent: [] };
@@ -395,7 +394,7 @@ export function createMatchService(deps: MatchDeps) {
       winner = pickTeamWinner(tally(names[0]), tally(names[1]));
     }
     // Kéo co (09/12/2026): the rope decides (crossed, else the lean; level = draw), not the stars.
-    const tugResult = tug ? tugClassResult(players.map((p) => ({ team: p.team, correct: p.correct })), tug.line, tug.crossed) : null;
+    const tugResult = tug ? tugClassResult(players.map((p) => ({ id: p.id, team: p.team, correct: p.correct })), tug.line, tug.crossed, tug.out) : null;
     if (tugResult && names.length === 2) winner = tugResult.winner;
     // Đại chiến Boss (09/12/2026): the class against one Boss; no list of names, even at the end.
     const raidResult = raid ? raidClassResult(players.map((p) => ({ id: p.id, stars: p.stars })), raid.maxHp, raid.out, raid.downAt) : null;
@@ -585,17 +584,16 @@ export function createMatchService(deps: MatchDeps) {
     return { open: true, status: m.status, minutes: matchMinutesOf(timeOf(m)), tutorId: m.tutorId };
   }
 
-  /** Leo núi cả lớp: the class mountain for the core time and after "Thêm giờ" (classClimb.ts). */
+  /** Leo núi cả lớp: the class mountain, from the core time's questions (classClimb.ts). */
   async function climbHeights(m: MatchRow, time: MatchTime): Promise<ClimbRoomState> {
     const n = await questionsIn(m.battleId);
-    const total = (extended: boolean) => classQuestionTotal({ time: { ...time, extended }, plan: schedulePlanFor(time, m.seedKey, n), studentId: '', level: 0 });
-    return { height: mountainHeight(total(false)), heightExtended: mountainHeight(total(true)), summit: [] };
+    return { height: mountainHeight(classQuestionTotal({ time: { ...time, extended: false }, plan: schedulePlanFor(time, m.seedKey, n), studentId: '', level: 0 })), summit: [] };
   }
 
   /** Kéo co cả lớp: the win line, from the core question total (tug.ts). */
   async function tugStart(m: MatchRow, time: MatchTime): Promise<TugRoomState> {
     const n = await questionsIn(m.battleId);
-    return { line: tugLine(classQuestionTotal({ time: { ...time, extended: false }, plan: schedulePlanFor(time, m.seedKey, n), studentId: '', level: 0 })), crossed: null };
+    return { line: tugLine(classQuestionTotal({ time: { ...time, extended: false }, plan: schedulePlanFor(time, m.seedKey, n), studentId: '', level: 0 })), crossed: null, out: [] };
   }
 
   /**
@@ -607,7 +605,7 @@ export function createMatchService(deps: MatchDeps) {
     for (let i = 0; cur && i < STATE_RETRIES; i++) {
       const t = tugStateOf(cur);
       if (!t || cur.status !== 'running') return;
-      const board = tugBoard((await store.players(cur.id)).map((p) => ({ team: p.team, correct: p.correct })), t.line);
+      const board = tugBoard((await store.players(cur.id)).map((p) => ({ id: p.id, team: p.team, correct: p.correct })), t.line, t.out);
       if (!board.winner) return;
       const up = t.crossed ? cur : await store.update(cur.id, { state: { ...cur.state, tug: { ...t, crossed: board.winner } }, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion, status: ['running'] });
       if (up) {
@@ -625,13 +623,18 @@ export function createMatchService(deps: MatchDeps) {
     return { maxHp: raidClassHp(players, total, m.level), players, out: [], downAt: null };
   }
 
-  /** Đại chiến Boss cả lớp: a session the anti-cheat flagged, kept out of the class Boss (once). */
-  async function raidCheat(matchId: string, playerId: string): Promise<void> {
+  /**
+   * Kéo co / Đại chiến Boss cả lớp: a session the anti-cheat flagged, kept out of the rope or the
+   * class Boss (once; it stays out).
+   */
+  async function markCheat(matchId: string, playerId: string): Promise<void> {
     let cur = await store.get(matchId);
     for (let i = 0; cur && i < STATE_RETRIES; i++) {
+      const t = tugStateOf(cur);
       const r = raidStateOf(cur);
-      if (!r || cur.status === 'ended' || r.out.includes(playerId)) return;
-      const up = await store.update(cur.id, { state: { ...cur.state, raid: { ...r, out: [...r.out, playerId] } }, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion, status: ['running', 'paused'] });
+      const room = t ? { key: 'tug', s: t } : r ? { key: 'raid', s: r } : null;
+      if (!room || cur.status === 'ended' || room.s.out.includes(playerId)) return;
+      const up = await store.update(cur.id, { state: { ...cur.state, [room.key]: { ...room.s, out: [...room.s.out, playerId] } }, stateVersion: cur.stateVersion + 1 }, { stateVersion: cur.stateVersion, status: ['running', 'paused'] });
       if (up) return;
       cur = await store.get(matchId);
     }
@@ -996,10 +999,10 @@ export function createMatchService(deps: MatchDeps) {
       const game = await gameOfRoom(tick.matchId);
       // Kéo co: a right answer may take the rope over a win line, which ends the match (every answer
       // is checked, not only the ones that broadcast: the end must not wait for the next scoreboard).
+      // A flagged session (Kéo co, Đại chiến Boss) is kept out before anything is counted.
+      if ((game === GameMode.TUG_OF_WAR || game === GameMode.BOSS_RAID) && ans.cheat) await markCheat(tick.matchId, tick.playerId);
       if (game === GameMode.TUG_OF_WAR && ans.correct) await checkTugLine(tick.matchId, at);
-      // Đại chiến Boss: a flagged session is kept out of the class Boss before anything is counted;
-      // a hit may take the Boss's last HP, which ends the match (every hit is checked).
-      if (game === GameMode.BOSS_RAID && ans.cheat) await raidCheat(tick.matchId, tick.playerId);
+      // Đại chiến Boss: a hit may take the Boss's last HP, which ends the match (every hit is checked).
       if (game === GameMode.BOSS_RAID && ans.stars > 0) await checkRaidDown(tick.matchId, at);
       if (tick.broadcast && (game === GameMode.MOUNTAIN_CLIMB || game === GameMode.TUG_OF_WAR || game === GameMode.BOSS_RAID)) {
         // Leo núi: the class's mountain (it needs the rope teams, which the answer's rows lack);

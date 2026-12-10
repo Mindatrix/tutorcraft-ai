@@ -8,6 +8,7 @@ import JoinForm from '../JoinForm';
 import Scenery from '../scenery/Scenery';
 import LakeScene from '../games/fishing/LakeScene';
 import MountainScene from '../games/climb/MountainScene';
+import TugCardArt from '../games/tug/TugCardArt';
 import { playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import { SLOGAN_LEAD } from '../../config/brand';
 import { isGameOn } from '../../config/gameFlags';
@@ -109,10 +110,11 @@ export function Formats() {
   );
 }
 
-/** The art of each choice (Câu cá: the game's own lake; Leo núi: its mountain). */
+/** The art of each choice (Câu cá: the game's own lake; Leo núi: its mountain; Kéo co: its field). */
 function ChoiceArt({ id }: { id: PlayChoiceId }) {
   const cls = 'absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-110';
   if (id === 'fishing') return <div className={cls}><LakeScene hero={{ avatar: '🧒' }} line="in" bossPhase={1} shield={false} /></div>;
+  if (id === 'tug') return <div className={cls}><TugCardArt safeTop={110} safeBottom={130} /></div>;
   if (id === 'climb') return <div className={cls}><MountainScene hero={{ avatar: '🧒' }} steps={6} height={10} stations={[]} best={null} pose="climb" safeTop={60} safeBottom={120} /></div>;
   return <Scenery id={id === 'kayak' ? 'boat_race' : id === 'boss' ? 'in_class' : 'homework'} className={cls} />;
 }
@@ -150,10 +152,10 @@ export function Games() {
   );
 }
 
-const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing', 'mountain_climb'];
+const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing', 'mountain_climb', 'tug_of_war'];
 /** Games switched on in config/gameFlags. */
 const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
-const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74'];
+const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd'];
 
 /** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {
@@ -178,8 +180,8 @@ export function Worlds() {
             const m = GAME_MODES[id];
             // Each game keeps its own colour whichever games are switched on.
             const i = WORLD_ORDER.indexOf(id) % WORLD_TONES.length;
-            // Three games fill one row; otherwise the first two are wide.
-            const wide = WORLDS_ON.length !== 3 && n < 2;
+            // Three games fill one row; four make two rows of two; otherwise the first two are wide.
+            const wide = WORLDS_ON.length === 4 || (WORLDS_ON.length !== 3 && n < 2);
             return (
               <article key={id} className={`group ${wide ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
                 <div style={{ filter: 'drop-shadow(6px 6px 0 #000)' }}>

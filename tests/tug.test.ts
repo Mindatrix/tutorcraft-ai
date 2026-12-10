@@ -131,6 +131,13 @@ describe('Kéo co in class: two teams by the mean', () => {
     assert.deepEqual([kept.winner, kept.crossed], ['A', true]);
   });
 
+  it('leaves a flagged player out of the rope and of the team mean', () => {
+    const b = E.tugBoard([{ id: 'x', team: 'A', correct: 9 }, { id: 'y', team: 'A', correct: 1 }, { id: 'z', team: 'B', correct: 1 }], 3, ['x']);
+    assert.deepEqual(b.teams.map((t) => [t.members, t.mean]), [[1, 1], [1, 1]]);
+    assert.equal(b.rope, 0);
+    assert.equal(E.tugClassResult([{ id: 'x', team: 'A', correct: 9 }, { id: 'z', team: 'B', correct: 1 }], 3, null, ['x']).winner, 'B');
+  });
+
   it('the board is aggregate only: no ids, names or a student count', () => {
     const b = E.tugBoard([p('A', 3), p('B', 1), p('B', 0)], 3);
     assert.deepEqual(Object.keys(b).sort(), ['line', 'rope', 'teams', 'winner']);

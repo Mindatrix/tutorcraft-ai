@@ -37,6 +37,8 @@ export interface ClimbFullscreenProps {
   question: PublicQuestion | null;
   feedback: { state: BattleState; reveal: AnswerReveal | null; question: PublicQuestion } | null;
   total: number;
+  /** Leo núi cả lớp: the class mountain from the server ("Thêm giờ" keeps it). Else as tall as `total`. */
+  height?: number;
   /** The best climb of this mountain on this device, before this run. */
   best: ClimbBest | null;
   /** Tap flow (the server waits for the tap). false: an older session, steps move on by themselves. */
@@ -102,7 +104,7 @@ export default function ClimbFullscreen(p: ClimbFullscreenProps) {
   const step: KitStep = p.feedback ? 'reveal' : p.question ? 'question' : 'scene';
   const strike = useStrike(p.question?.index ?? -1);
 
-  const height = mountainHeight(p.total);
+  const height = p.height ?? mountainHeight(p.total);
   const stations = climbStations(height);
   const climb = p.state.climb ?? NO_CLIMB;
   const before = p.before.climb ?? NO_CLIMB;
