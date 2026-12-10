@@ -1,3 +1,5 @@
+import type { WritingErrorTagId } from './error-tags';
+
 export type WritingLevel = 'Beginner' | 'A2' | 'B1' | 'B2' | 'C1';
 
 export type WritingLengthKind = 'short' | 'long';
@@ -51,9 +53,28 @@ export interface SelfCheckCriterionGroup {
   items: SelfCheckItem[];
 }
 
+export type CriterionScoreMap = Partial<
+  Record<ChecklistCriterionId, number | null>
+>;
+
+export interface WritingErrorAnnotation {
+  id: string;
+  /** Câu hoặc đoạn trích gia sư đang gắn nhãn lỗi */
+  excerpt: string;
+  /** Một câu/đoạn có thể gắn nhiều nhãn lỗi */
+  tags: WritingErrorTagId[];
+  /** Ghi chú ngắn của gia sư */
+  note: string;
+  createdAt: string;
+}
+
 export interface TutorReview {
   score: number | null;
   maxScore: number;
+  /** Điểm từng tiêu chí trong 4 tiêu chí (0–10), tuỳ chọn để tương thích dữ liệu cũ */
+  criteriaScores?: CriterionScoreMap;
+  /** Danh sách câu/đoạn đã gắn nhãn lỗi bởi gia sư */
+  errorAnnotations?: WritingErrorAnnotation[];
   comment: string;
   tutorName: string;
   reviewedAt: string | null;
@@ -62,9 +83,15 @@ export interface TutorReview {
 export interface WritingSubmission {
   id: string;
   promptId: string;
+  /** Tên học sinh (tuỳ chọn, chỉ hiển thị ở góc nhìn gia sư & báo cáo xuất) */
+  studentName?: string;
+  /** Tên lớp (tuỳ chọn, dùng cho bộ lọc lớp của gia sư) */
+  className?: string;
   content: string;
   checkedItemIds: string[];
   tutorReview: TutorReview;
+  /** Số lần học sinh chỉnh sửa sau khi tạo/nộp */
+  revisionCount?: number;
   status: 'draft' | 'submitted';
   createdAt: string;
   updatedAt: string;
