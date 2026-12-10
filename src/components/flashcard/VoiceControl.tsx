@@ -1,12 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react';
 import {
   getAllEnglishPronunciationVoices,
   getVoicesForPronunciationAccent,
   isPronunciationSupported,
+  loadAutoReadPreference,
   loadPronunciationPreference,
+  saveAutoReadPreference,
   savePronunciationAccent,
   savePronunciationVoice,
   speakPronunciation,
@@ -21,6 +23,9 @@ import {
 export interface FlashcardSpeechController {
   accent: PronunciationAccent;
   setAccent: (next: PronunciationAccent) => void;
+  autoRead: boolean;
+  setAutoRead: (next: boolean) => void;
+  toggleAutoRead: () => boolean;
   speechAvailable: boolean;
   voicesLoaded: boolean;
   /** true khi trình duyệt có ít nhất 1 giọng đọc tiếng Anh (lang bắt đầu bằng "en") */
@@ -41,6 +46,7 @@ export interface FlashcardSpeechController {
       accent?: PronunciationAccent;
       voiceId?: string;
       slow?: boolean;
+      isAutoRead?: boolean;
       onStart?: () => void;
       onEnd?: () => void;
     },
@@ -49,6 +55,7 @@ export interface FlashcardSpeechController {
 
 export function useFlashcardSpeech(): FlashcardSpeechController {
   const [accent, setAccentState] = useState<PronunciationAccent>('en-US');
+  const [autoRead, setAutoReadState] = useState<boolean>(false);
   const [speechAvailable, setSpeechAvailable] = useState(true);
   const [voicesLoaded, setVoicesLoaded] = useState(false);
   const [usVoices, setUsVoices] = useState<PronunciationVoiceOption[]>([]);
@@ -76,6 +83,7 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
       const savedPref = loadPronunciationPreference();
       setAccentState(savedPref.accent);
       setVoicePrefs(savedPref.voices);
+      setAutoReadState(loadAutoReadPreference());
 
       if (!supported) {
         setHasEnglishVoice(false);
@@ -137,6 +145,28 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
     setSpeechNotice(null);
   }, []);
 
+  const setAutoRead = useCallback((next: boolean) => {
+    const saved = saveAutoReadPreference(next);
+    setAutoReadState(saved);
+    if (!saved) {
+      stopPronunciation();
+      setIsSpeaking(false);
+    }
+    setSpeechNotice(null);
+  }, []);
+
+  const toggleAutoRead = useCallback(() => {
+    const next = !autoRead;
+    const saved = saveAutoReadPreference(next);
+    setAutoReadState(saved);
+    if (!saved) {
+      stopPronunciation();
+      setIsSpeaking(false);
+    }
+    setSpeechNotice(null);
+    return saved;
+  }, [autoRead]);
+
   const selectVoice = useCallback(
     (targetAccent: PronunciationAccent, voiceId: string) => {
       const saved = savePronunciationVoice(targetAccent, voiceId);
@@ -162,6 +192,7 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
         accent?: PronunciationAccent;
         voiceId?: string;
         slow?: boolean;
+        isAutoRead?: boolean;
         onStart?: () => void;
         onEnd?: () => void;
       } = {},
@@ -173,6 +204,7 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
         accent: targetAccent,
         voiceId: targetVoiceId,
         slow: opts.slow,
+        isAutoRead: opts.isAutoRead,
         onStart: () => {
           setIsSpeaking(true);
           opts.onStart?.();
@@ -192,6 +224,9 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
   return {
     accent,
     setAccent,
+    autoRead,
+    setAutoRead,
+    toggleAutoRead,
     speechAvailable,
     voicesLoaded,
     hasEnglishVoice,
@@ -420,6 +455,49 @@ export function VoiceControl({
         </div>
       )}
     </div>
+  );
+}
+
+export function AutoReadToggleButton({
+  speech,
+  onAfterToggle,
+  variant = 'dark',
+}: {
+  speech: FlashcardSpeechController;
+  onAfterToggle?: (nextEnabled: boolean) => void;
+  variant?: 'dark' | 'light';
+}) {
+  if (!speech.speechAvailable) return null;
+
+  const active = speech.autoRead;
+  const baseClass =
+    variant === 'dark'
+      ? active
+        ? 'border-[#2997FF] bg-[#0071E3] text-white'
+        : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+      : active
+        ? 'border-[#0071E3] bg-[#0071E3] text-white'
+        : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3]';
+
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={active ? 'Tắt chế độ Tự đọc' : 'Bật chế độ Tự đọc'}
+      onClick={(e) => {
+        e.stopPropagation();
+        const next = speech.toggleAutoRead();
+        onAfterToggle?.(next);
+      }}
+      className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${baseClass}`}
+    >
+      {active ? (
+        <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+      ) : (
+        <VolumeX className="h-4 w-4 shrink-0" aria-hidden="true" />
+      )}
+      <span>Tự đọc</span>
+    </button>
   );
 }
 

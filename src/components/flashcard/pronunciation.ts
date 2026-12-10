@@ -13,6 +13,8 @@
 export type PronunciationAccent = 'en-US' | 'en-GB';
 
 export const PRONUNCIATION_PREF_STORAGE_KEY = 'tutorcraft_pronunciation_pref_v1';
+export const AUTO_READ_PREF_STORAGE_KEY = 'tutorcraft_flashcard_auto_read_v1';
+export const AUTOPLAY_BLOCKED_NOTICE = 'Bấm một lần để bật tiếng';
 export const DEFAULT_PRONUNCIATION_ACCENT: PronunciationAccent = 'en-US';
 
 export interface PronunciationVoiceLike {
@@ -80,9 +82,12 @@ export interface SpeakPronunciationOptions {
   accent?: PronunciationAccent;
   voiceId?: string;
   slow?: boolean;
+  /** true khi gọi từ chế độ "Tự đọc" để xử lý chặn autoplay nhẹ nhàng */
+  isAutoRead?: boolean;
   onStart?: () => void;
   onEnd?: () => void;
   onNotice?: (message: string) => void;
+  onAutoplayBlocked?: () => void;
   /** Tiêm mock cho unit test */
   synth?: SpeechSynthesisLike | null;
   UtteranceCtor?: new (text: string) => UtteranceLike;
@@ -497,6 +502,59 @@ export function savePronunciationVoice(
 }
 
 /**
+ * Đọc trạng thái chế độ "Tự đọc" từ localStorage (mặc định TẮT = false).
+ */
+export function loadAutoReadPreference(
+  storage?: StorageLike | null,
+): boolean {
+  const store = resolveBrowserStorage(storage);
+  if (!store) return false;
+  try {
+    const raw = store.getItem(AUTO_READ_PREF_STORAGE_KEY);
+    return raw === '1' || raw === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Lưu trạng thái bật/tắt chế độ "Tự đọc" vào localStorage.
+ */
+export function saveAutoReadPreference(
+  enabled: boolean,
+  storage?: StorageLike | null,
+): boolean {
+  const normalized = Boolean(enabled);
+  const store = resolveBrowserStorage(storage);
+  if (store) {
+    try {
+      store.setItem(AUTO_READ_PREF_STORAGE_KEY, normalized ? '1' : '0');
+    } catch {
+      // Bỏ qua lỗi quota / private mode
+    }
+  }
+  return normalized;
+}
+
+/**
+ * Quyết định có tự đọc từ tiếng Anh khi thẻ hiện ra hay không:
+ * - Chỉ đọc khi bật "Tự đọc", có nội dung tiếng Anh, không ở mặt nghĩa (isBackSide),
+ *   và mã thẻ (nextCardKey) thực sự thay đổi so với lần đọc trước.
+ */
+export function shouldAutoReadOnCardChange(input: {
+  enabled: boolean;
+  previousCardKey: string | null;
+  nextCardKey: string | null;
+  text: string;
+  isBackSide?: boolean;
+}): boolean {
+  if (!input.enabled) return false;
+  if (input.isBackSide) return false;
+  if (!input.nextCardKey || !input.text.trim()) return false;
+  return input.nextCardKey !== input.previousCardKey;
+}
+
+/**
  * Chờ danh sách giọng của trình duyệt nạp xong qua sự kiện `voiceschanged`.
  */
 export function waitForPronunciationVoices(
@@ -619,6 +677,22 @@ export async function speakPronunciation(
         options.onEnd?.();
         return;
       }
+      if (
+        ev?.error === 'not-allowed' ||
+        ev?.error === 'service-not-allowed' ||
+        (options.isAutoRead && ev?.error === 'audio-busy')
+      ) {
+        options.onAutoplayBlocked?.();
+        options.onNotice?.(AUTOPLAY_BLOCKED_NOTICE);
+        options.onEnd?.();
+        return;
+      }
+      if (options.isAutoRead) {
+        options.onAutoplayBlocked?.();
+        options.onNotice?.(AUTOPLAY_BLOCKED_NOTICE);
+        options.onEnd?.();
+        return;
+      }
       options.onNotice?.('Không thể phát âm trên trình duyệt lúc này.');
       options.onEnd?.();
     };
@@ -629,7 +703,20 @@ export async function speakPronunciation(
       usedFallback: resolved.usedFallback,
       notice: resolved.notice ?? undefined,
     };
-  } catch {
+  } catch (err) {
+    const isBlocked =
+      options.isAutoRead ||
+      (err instanceof Error && err.name === 'NotAllowedError');
+    if (isBlocked) {
+      options.onAutoplayBlocked?.();
+      options.onNotice?.(AUTOPLAY_BLOCKED_NOTICE);
+      options.onEnd?.();
+      return {
+        ok: false,
+        reason: 'speech_error',
+        notice: AUTOPLAY_BLOCKED_NOTICE,
+      };
+    }
     options.onNotice?.('Không thể phát âm trên trình duyệt lúc này.');
     options.onEnd?.();
     return {

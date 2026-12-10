@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  AUTO_READ_PREF_STORAGE_KEY,
+  AUTOPLAY_BLOCKED_NOTICE,
   DEFAULT_PRONUNCIATION_ACCENT,
   isPronunciationSupported,
+  loadAutoReadPreference,
   loadPronunciationPreference,
   PRONUNCIATION_PREF_STORAGE_KEY,
   resolvePronunciationVoice,
+  saveAutoReadPreference,
   savePronunciationAccent,
   savePronunciationVoice,
+  shouldAutoReadOnCardChange,
   speakPronunciation,
   stopPronunciation,
   subscribePronunciationVoices,
@@ -197,4 +202,100 @@ test('Chờ voiceschanged khi danh sách giọng nạp trễ, dự phòng giọn
   assert.equal(fallbackMatch.usedFallback, true);
   assert.equal(fallbackMatch.voice?.name, 'Daniel');
   assert.ok(fallbackMatch.notice);
+});
+
+test('Chế độ Tự đọc: lưu trạng thái trong localStorage (mặc định TẮT), chỉ đọc khi thẻ đổi và nhắc khi bị chặn autoplay', async () => {
+  const store = createMemoryStorage();
+  // Mặc định TẮT khi chưa từng lưu
+  assert.equal(loadAutoReadPreference(store), false);
+
+  saveAutoReadPreference(true, store);
+  assert.equal(store.rawMap.has(AUTO_READ_PREF_STORAGE_KEY), true);
+  assert.equal(loadAutoReadPreference(store), true);
+
+  saveAutoReadPreference(false, store);
+  assert.equal(loadAutoReadPreference(store), false);
+
+  // Logic đọc khi thẻ đổi
+  assert.equal(
+    shouldAutoReadOnCardChange({
+      enabled: false,
+      previousCardKey: null,
+      nextCardKey: 'turn-1',
+      text: 'ecosystem',
+      isBackSide: false,
+    }),
+    false,
+  );
+  // Bật Tự đọc + thẻ mới hiện ra -> đọc
+  assert.equal(
+    shouldAutoReadOnCardChange({
+      enabled: true,
+      previousCardKey: null,
+      nextCardKey: 'turn-1',
+      text: 'ecosystem',
+      isBackSide: false,
+    }),
+    true,
+  );
+  // Lật sang mặt nghĩa của cùng thẻ -> KHÔNG đọc lại
+  assert.equal(
+    shouldAutoReadOnCardChange({
+      enabled: true,
+      previousCardKey: 'turn-1',
+      nextCardKey: 'turn-1',
+      text: 'ecosystem',
+      isBackSide: true,
+    }),
+    false,
+  );
+  // Thẻ mới hiện ra khi đang mở sẵn mặt nghĩa -> KHÔNG đọc
+  assert.equal(
+    shouldAutoReadOnCardChange({
+      enabled: true,
+      previousCardKey: 'turn-1',
+      nextCardKey: 'turn-2',
+      text: 'habitat',
+      isBackSide: true,
+    }),
+    false,
+  );
+  // Chuyển sang thẻ mới (mặt trước) -> đọc
+  assert.equal(
+    shouldAutoReadOnCardChange({
+      enabled: true,
+      previousCardKey: 'turn-1',
+      nextCardKey: 'turn-2',
+      text: 'habitat',
+      isBackSide: false,
+    }),
+    true,
+  );
+
+  // Giả lập trình duyệt chặn tự phát âm thanh (not-allowed) -> hiện nhắc "Bấm một lần để bật tiếng", không báo lỗi
+  const blockedSynth: SpeechSynthesisLike = {
+    getVoices: () => SAMPLE_VOICES,
+    speak(u: UtteranceLike) {
+      u.onerror?.({ error: 'not-allowed' });
+    },
+    cancel() {},
+  };
+  let noticeText = '';
+  let blockedCallbackFired = false;
+  await speakPronunciation('habitat', {
+    accent: 'en-US',
+    isAutoRead: true,
+    synth: blockedSynth,
+    UtteranceCtor: MockUtterance,
+    onNotice: (m) => {
+      noticeText = m;
+    },
+    onAutoplayBlocked: () => {
+      blockedCallbackFired = true;
+    },
+  });
+
+  assert.equal(blockedCallbackFired, true);
+  assert.equal(noticeText, AUTOPLAY_BLOCKED_NOTICE);
+  assert.equal(noticeText, 'Bấm một lần để bật tiếng');
 });

@@ -39,7 +39,9 @@ import {
   StorageErrorBanner,
 } from './FlashcardStatusBanner';
 import type { Deck, Review, Word } from './types';
+import { shouldAutoReadOnCardChange } from './pronunciation';
 import {
+  AutoReadToggleButton,
   SpeechNoticeToast,
   useFlashcardSpeech,
   VoiceControl,
@@ -299,13 +301,51 @@ export default function LearnView({
     [speech, speaking],
   );
 
-  // Không tự phát khi mở thẻ; dừng đọc ngay khi chuyển sang thẻ khác
+  // Dừng đọc khi chuyển thẻ; nếu bật "Tự đọc" và có thẻ mới hiện ra, tự đọc to từ tiếng Anh 1 lần.
   const activePromptKey = prompt?.turnKey ?? null;
+  const activePromptEnglish = prompt?.word.english ?? '';
+  const lastAutoReadKeyRef = useRef<string | null>(null);
   const stopSpeech = speech.stop;
+  const speakFn = speech.speak;
+  const hasFeedbackRef = useRef(Boolean(feedback));
+  useEffect(() => {
+    hasFeedbackRef.current = Boolean(feedback);
+  }, [feedback]);
+
+  // Dừng đọc ngay khi chuyển sang thẻ khác
   useEffect(() => {
     stopSpeech();
     queueMicrotask(() => setSpeaking(false));
   }, [activePromptKey, stopSpeech]);
+
+  // Nếu bật "Tự đọc" và có thẻ mới hiện ra, tự đọc to từ tiếng Anh 1 lần.
+  useEffect(() => {
+    if (!speech.speechAvailable) return;
+    if (
+      shouldAutoReadOnCardChange({
+        enabled: speech.autoRead,
+        previousCardKey: lastAutoReadKeyRef.current,
+        nextCardKey: activePromptKey,
+        text: activePromptEnglish,
+        isBackSide: hasFeedbackRef.current,
+      })
+    ) {
+      lastAutoReadKeyRef.current = activePromptKey;
+      void speakFn(activePromptEnglish, {
+        isAutoRead: true,
+        onStart: () => setSpeaking(true),
+        onEnd: () => setSpeaking(false),
+      });
+    } else if (!speech.autoRead) {
+      lastAutoReadKeyRef.current = null;
+    }
+  }, [
+    activePromptKey,
+    activePromptEnglish,
+    speech.autoRead,
+    speech.speechAvailable,
+    speakFn,
+  ]);
 
   const handleContinue = useCallback(() => {
     if (!pendingNextState) return;
@@ -762,26 +802,45 @@ export default function LearnView({
                   )}
                 </div>
 
-                {/* Góc trên phải: Nghe phát âm (ẩn nếu trình duyệt không hỗ trợ speechSynthesis) */}
-                {speech.speechAvailable && (
-                  <button
-                    type="button"
-                    onClick={() => speakEnglish(prompt.word.english)}
-                    aria-pressed={speaking}
-                    aria-label={
-                      speaking
-                        ? `Dừng đọc ${prompt.word.english}`
-                        : `Nghe phát âm ${prompt.word.english}`
-                    }
-                    className={`absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-full border md:right-5 md:top-4 ${
-                      speaking
-                        ? 'border-[#2997FF] bg-[#0071E3] text-white'
-                        : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
-                    }`}
-                  >
-                    <Volume2 className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                )}
+                {/* Góc trên phải: Tự đọc + Nghe phát âm (ẩn nếu trình duyệt không hỗ trợ speechSynthesis) */}
+                <div className="absolute right-3 top-3 flex items-center gap-1.5 md:right-5 md:top-4 md:gap-2">
+                  <AutoReadToggleButton
+                    speech={speech}
+                    variant="dark"
+                    onAfterToggle={(nextEnabled) => {
+                      if (nextEnabled && !feedback && activePromptKey) {
+                        lastAutoReadKeyRef.current = activePromptKey;
+                        void speech.speak(prompt.word.english, {
+                          isAutoRead: true,
+                          onStart: () => setSpeaking(true),
+                          onEnd: () => setSpeaking(false),
+                        });
+                      } else if (!nextEnabled) {
+                        lastAutoReadKeyRef.current = null;
+                        setSpeaking(false);
+                      }
+                    }}
+                  />
+                  {speech.speechAvailable && (
+                    <button
+                      type="button"
+                      onClick={() => speakEnglish(prompt.word.english)}
+                      aria-pressed={speaking}
+                      aria-label={
+                        speaking
+                          ? `Dừng đọc ${prompt.word.english}`
+                          : `Nghe phát âm ${prompt.word.english}`
+                      }
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
+                        speaking
+                          ? 'border-[#2997FF] bg-[#0071E3] text-white'
+                          : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                      }`}
+                    >
+                      <Volume2 className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
 
                 {/* Nội dung câu hỏi (kèm ảnh co tỉ lệ nếu có) */}
                 <div
