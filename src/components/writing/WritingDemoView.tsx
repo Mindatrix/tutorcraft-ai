@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  Award,
+  BarChart3,
   BookOpen,
   Check,
   CheckCircle2,
@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Shuffle,
   Upload,
+  User,
   X,
 } from 'lucide-react';
 import StudyBackLink from '../learn/StudyBackLink';
@@ -31,6 +32,7 @@ import {
 import {
   createEmptyTutorReview,
   createEmptyWritingStore,
+  createSampleClassSubmissions,
   exportWritingBackupJson,
   importWritingBackup,
   loadWritingStore,
@@ -41,6 +43,8 @@ import {
   type WritingBackupPayload,
   type WritingImportMode,
 } from './storage';
+import TutorErrorSummaryPanel from './TutorErrorSummaryPanel';
+import TutorGradingSection from './TutorGradingSection';
 import type {
   WritingGrader,
   WritingLengthKind,
@@ -76,8 +80,14 @@ export default function WritingDemoView({
     WRITING_PROMPTS[0].id,
   );
 
-  // Vai trò xem: học viên viết & xem nhận xét vs gia sư chấm & ghi nhận xét
-  const [viewRole, setViewRole] = useState<'student' | 'tutor'>('student');
+  // Vai trò xem: học sinh viết & xem kết quả của mình | gia sư chấm & gắn nhãn lỗi | gia sư xem tổng hợp lỗi
+  const [viewRole, setViewRole] = useState<'student' | 'tutor' | 'summary'>(
+    'student',
+  );
+  // Khi gia sư chấm và có nhiều bài cùng 1 đề (nhiều học sinh), cho phép chọn bài cần chấm
+  const [selectedTutorSubmissionId, setSelectedTutorSubmissionId] = useState<
+    string | null
+  >(null);
   const [saveStatus, setSaveStatus] = useState<string>('Tự động lưu trên máy');
 
   // Xuất / Nhập JSON + Hoàn tác sau khi thay thế
@@ -142,17 +152,34 @@ export default function WritingDemoView({
     return getPromptById(selectedPromptId) ?? WRITING_PROMPTS[0];
   }, [selectedPromptId]);
 
-  const submissionsByPromptId = useMemo(() => {
+  // Chỉ lấy bài của chính học sinh (id = ws-<promptId>) cho chế độ Học sinh để không lộ bài học sinh khác
+  const ownSubmissionsByPromptId = useMemo(() => {
     const map = new Map<string, WritingSubmission>();
     for (const s of store.submissions) {
-      map.set(s.promptId, s);
+      if (s.id === `ws-${s.promptId}`) {
+        map.set(s.promptId, s);
+      }
     }
     return map;
   }, [store.submissions]);
 
+  // Danh sách bài cho đề hiện tại (chỉ dùng trong chế độ Gia sư chấm)
+  const promptSubmissionsForTutor = useMemo(() => {
+    return store.submissions.filter((s) => s.promptId === activePrompt.id);
+  }, [store.submissions, activePrompt.id]);
+
   const activeSubmission: WritingSubmission = useMemo(() => {
-    const existing = submissionsByPromptId.get(activePrompt.id);
-    if (existing) return existing;
+    if (viewRole === 'tutor' && selectedTutorSubmissionId) {
+      const picked = promptSubmissionsForTutor.find(
+        (s) => s.id === selectedTutorSubmissionId,
+      );
+      if (picked) return picked;
+    }
+    const existingOwn = ownSubmissionsByPromptId.get(activePrompt.id);
+    if (existingOwn) return existingOwn;
+    if (viewRole === 'tutor' && promptSubmissionsForTutor.length > 0) {
+      return promptSubmissionsForTutor[0];
+    }
     return {
       id: `ws-${activePrompt.id}`,
       promptId: activePrompt.id,
@@ -160,10 +187,17 @@ export default function WritingDemoView({
       checkedItemIds: [],
       tutorReview: createEmptyTutorReview(),
       status: 'draft',
+      revisionCount: 0,
       createdAt: '',
       updatedAt: '',
     };
-  }, [submissionsByPromptId, activePrompt.id]);
+  }, [
+    viewRole,
+    selectedTutorSubmissionId,
+    promptSubmissionsForTutor,
+    ownSubmissionsByPromptId,
+    activePrompt.id,
+  ]);
 
   // Chấm tự kiểm + kiểm tra cơ bản qua interface WritingGrader
   const gradeResult = useMemo(() => {
@@ -254,31 +288,38 @@ export default function WritingDemoView({
   };
 
   const handleToggleSubmitStatus = () => {
+    const isReopening = activeSubmission.status === 'submitted';
     persistSubmission(
       (prev) => ({
         ...prev,
-        status: prev.status === 'submitted' ? 'draft' : 'submitted',
+        status: isReopening ? 'draft' : 'submitted',
+        revisionCount: isReopening
+          ? (prev.revisionCount ?? 0) + 1
+          : (prev.revisionCount ?? 0),
       }),
-      activeSubmission.status === 'submitted'
-        ? 'Đã chuyển về bản nháp'
+      isReopening
+        ? 'Đã mở sửa lại bài (tăng số lần sửa)'
         : 'Đã đánh dấu nộp bài',
     );
   };
 
-  const handleUpdateTutorField = (
-    patch: Partial<WritingSubmission['tutorReview']>,
-  ) => {
-    const nowIso = new Date().toISOString();
-    persistSubmission(
-      (prev) => ({
-        ...prev,
-        tutorReview: {
-          ...prev.tutorReview,
-          ...patch,
-          reviewedAt: nowIso,
-        },
-      }),
-      'Đã lưu nhận xét gia sư',
+  const handleLoadSampleClassData = () => {
+    const samples = createSampleClassSubmissions();
+    let nextStore = store;
+    for (const sample of samples) {
+      nextStore = upsertWritingSubmission(nextStore, sample);
+    }
+    setStore(nextStore);
+    const saved = saveWritingStore(nextStore);
+    if (!saved.ok) {
+      setStorageWarning(
+        'Không đủ bộ nhớ trình duyệt để lưu dữ liệu mẫu lớp học.',
+      );
+      return;
+    }
+    setStorageWarning(null);
+    setNotice(
+      `Đã nạp ${samples.length} bài viết mẫu của 2 lớp (Lớp 6A, Lớp 7B) để xem thống kê tổng hợp lỗi.`,
     );
   };
 
@@ -366,9 +407,6 @@ export default function WritingDemoView({
     100,
     Math.round((gradeResult.wordCount / Math.max(1, activePrompt.minWords)) * 100),
   );
-  const hasTutorReview =
-    activeSubmission.tutorReview.score !== null ||
-    activeSubmission.tutorReview.comment.trim().length > 0;
 
   return (
     <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
@@ -560,7 +598,7 @@ export default function WritingDemoView({
       {/* Hero Band */}
       <section className="border-b border-black/10 bg-[#F5F5F7]">
         <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#005BB5]">
             Luyện viết tiếng Anh · Lưu cục bộ · Không dùng AI
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-[-0.025em] text-[#1D1D1F] md:text-3xl">
@@ -569,10 +607,61 @@ export default function WritingDemoView({
           <p className="mt-1.5 max-w-2xl text-sm text-[#515154]">
             Chọn trong {WRITING_PROMPTS.length} đề viết theo cấp độ Beginner –
             C1, viết bài kèm đếm từ thời gian thực, tự kiểm 4 tiêu chí, nhận gợi
-            ý cơ bản trên máy và lưu nhận xét của gia sư.
+            ý cơ bản trên máy và xem kết quả / tổng hợp lỗi từ gia sư.
           </p>
 
-          {/* Bộ lọc theo cấp độ, loại (ngắn/dài), chủ đề và nút Đề ngẫu nhiên */}
+          {/* Thanh chuyển vai trò: Học sinh | Gia sư chấm | Tổng hợp lỗi (Gia sư) */}
+          <div
+            className="mt-4 flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Chọn chế độ làm việc luyện viết"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewRole === 'student'}
+              onClick={() => setViewRole('student')}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
+                viewRole === 'student'
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-ink/25 bg-white text-ink hover:border-ink/50 hover:bg-paper'
+              }`}
+            >
+              <User className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Học sinh</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewRole === 'tutor'}
+              onClick={() => setViewRole('tutor')}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
+                viewRole === 'tutor'
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-ink/25 bg-white text-ink hover:border-ink/50 hover:bg-paper'
+              }`}
+            >
+              <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Gia sư chấm</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewRole === 'summary'}
+              onClick={() => setViewRole('summary')}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
+                viewRole === 'summary'
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-ink/25 bg-white text-ink hover:border-ink/50 hover:bg-paper'
+              }`}
+            >
+              <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Tổng hợp lỗi (Gia sư)</span>
+            </button>
+          </div>
+
+          {/* Bộ lọc theo cấp độ, loại (ngắn/dài), chủ đề và nút Đề ngẫu nhiên (chỉ hiện khi chọn đề / chấm bài) */}
+          {viewRole !== 'summary' && (
           <div className="mt-4 space-y-2.5">
             <div
               className="flex flex-wrap gap-1.5"
@@ -670,7 +759,7 @@ export default function WritingDemoView({
                     );
                     if (first) setSelectedPromptId(first.id);
                   }}
-                  className="min-h-[44px] w-full rounded-full border border-black/20 bg-white px-3.5 text-sm font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:w-auto sm:text-xs"
+                  className="min-h-[44px] w-full rounded-full border border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:w-auto sm:text-xs"
                 >
                   <option value="all">Tất cả chủ đề</option>
                   {WRITING_TOPICS.map((topic) => (
@@ -692,6 +781,7 @@ export default function WritingDemoView({
               </div>
             </div>
           </div>
+          )}
         </div>
       </section>
 
@@ -757,6 +847,14 @@ export default function WritingDemoView({
           </div>
         )}
 
+        {viewRole === 'summary' ? (
+          <TutorErrorSummaryPanel
+            submissions={store.submissions}
+            onLoadSampleClassData={handleLoadSampleClassData}
+            onExportNotice={(msg) => setNotice(msg)}
+          />
+        ) : (
+        <>
         {/* Danh sách đề trong bộ lọc đang chọn */}
         <section aria-label="Danh sách đề viết">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -787,7 +885,7 @@ export default function WritingDemoView({
             <div className="grid max-h-[340px] grid-cols-1 gap-2.5 overflow-y-auto pr-0.5 md:max-h-none md:grid-cols-2 lg:grid-cols-3">
               {filteredPrompts.map((p) => {
                 const isSelected = p.id === activePrompt.id;
-                const sub = submissionsByPromptId.get(p.id);
+                const sub = ownSubmissionsByPromptId.get(p.id);
                 const draftWords = sub ? countWords(sub.content) : 0;
                 const score = sub?.tutorReview.score ?? null;
 
@@ -795,7 +893,10 @@ export default function WritingDemoView({
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => setSelectedPromptId(p.id)}
+                    onClick={() => {
+                      setSelectedPromptId(p.id);
+                      setSelectedTutorSubmissionId(null);
+                    }}
                     aria-pressed={isSelected}
                     className={`flex min-h-[84px] w-full flex-col items-start justify-between border p-3.5 text-left transition-colors ${
                       isSelected
@@ -847,7 +948,7 @@ export default function WritingDemoView({
             <div className="border border-black/12 bg-[#F5F5F7] p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#0071E3]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#005BB5]">
                     <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
                       {activePrompt.level} ·{' '}
@@ -1007,12 +1108,13 @@ export default function WritingDemoView({
                   }))
                 }
                 placeholder="Bắt đầu viết bài tiếng Anh tại đây... Bản nháp tự động lưu vào trình duyệt."
-                className="w-full border border-black/20 bg-white p-3.5 text-base leading-relaxed text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20"
+                className="w-full border border-black/20 bg-white p-3.5 text-base leading-relaxed text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20"
               />
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs text-[#6E6E73]">
-                  {gradeResult.sentenceCount} câu · {saveStatus}
+                  {gradeResult.sentenceCount} câu · Số lần sửa:{' '}
+                  {activeSubmission.revisionCount ?? 0} · {saveStatus}
                 </span>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -1020,7 +1122,7 @@ export default function WritingDemoView({
                     type="button"
                     onClick={handleToggleSubmitStatus}
                     disabled={gradeResult.wordCount === 0}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-[#D2D2D7] disabled:text-[#6E6E73] ${
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A] ${
                       activeSubmission.status === 'submitted'
                         ? 'border border-[#1B7A43] bg-[#EAF6EE] text-[#1B7A43]'
                         : 'bg-[#0071E3] text-white hover:bg-[#0076DF]'
@@ -1037,165 +1139,41 @@ export default function WritingDemoView({
               </div>
             </div>
 
-            {/* Khu nhận xét & điểm của gia sư (Học viên xem lại / Gia sư chấm tay) */}
-            <div className="border border-black/15 bg-[#FBFBFD] p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-3">
-                <div className="flex items-center gap-2">
-                  <GraduationCap
-                    className="h-5 w-5 text-[#0071E3]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <h3 className="text-sm font-bold text-[#1D1D1F]">
-                      Điểm &amp; nhận xét của gia sư (chấm tay)
-                    </h3>
-                    <p className="text-xs text-[#6E6E73]">
-                      Lưu cục bộ trên máy và đi kèm khi xuất/nhập tệp JSON.
-                    </p>
-                  </div>
-                </div>
-
-                <div
-                  className="inline-flex rounded-full border border-black/15 bg-white p-0.5"
-                  role="group"
-                  aria-label="Chuyển góc nhìn học viên hoặc gia sư"
+            {/* Bộ chọn bài học sinh khi gia sư chấm và có nhiều bài cùng đề */}
+            {viewRole === 'tutor' && promptSubmissionsForTutor.length > 1 && (
+              <div className="border border-ink/15 bg-paper p-3.5">
+                <label
+                  htmlFor="tutor-submission-picker"
+                  className="mb-1.5 block text-xs font-bold text-ink"
                 >
-                  <button
-                    type="button"
-                    aria-pressed={viewRole === 'student'}
-                    onClick={() => setViewRole('student')}
-                    className={`min-h-[44px] rounded-full px-3 text-xs font-semibold ${
-                      viewRole === 'student'
-                        ? 'bg-[#1D1D1F] text-white'
-                        : 'text-[#515154]'
-                    }`}
-                  >
-                    Học viên xem
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={viewRole === 'tutor'}
-                    onClick={() => setViewRole('tutor')}
-                    className={`min-h-[44px] rounded-full px-3 text-xs font-semibold ${
-                      viewRole === 'tutor'
-                        ? 'bg-[#1D1D1F] text-white'
-                        : 'text-[#515154]'
-                    }`}
-                  >
-                    Gia sư chấm
-                  </button>
-                </div>
+                  Chọn bài học sinh cần chấm cho đề này (
+                  {promptSubmissionsForTutor.length} bài)
+                </label>
+                <select
+                  id="tutor-submission-picker"
+                  value={activeSubmission.id}
+                  onChange={(e) => setSelectedTutorSubmissionId(e.target.value)}
+                  className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] sm:text-sm"
+                >
+                  {promptSubmissionsForTutor.map((sub) => (
+                    <option key={sub.id} value={sub.id}>
+                      {(sub.studentName ?? '').trim() || 'Bài của học sinh hiện tại'}
+                      {sub.className ? ` · ${sub.className}` : ''}
+                      {sub.tutorReview.score !== null
+                        ? ` (${sub.tutorReview.score}/${sub.tutorReview.maxScore})`
+                        : ' (Chưa chấm)'}
+                    </option>
+                  ))}
+                </select>
               </div>
+            )}
 
-              {viewRole === 'student' ? (
-                <div className="mt-3">
-                  {hasTutorReview ? (
-                    <div className="space-y-2 border border-[#1B7A43]/30 bg-[#EAF6EE]/60 p-3.5 text-sm">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-bold text-[#1B7A43]">
-                          <Award className="h-4 w-4" aria-hidden="true" />
-                          <span>
-                            Điểm gia sư:{' '}
-                            {activeSubmission.tutorReview.score !== null
-                              ? `${activeSubmission.tutorReview.score}/${activeSubmission.tutorReview.maxScore}`
-                              : 'Chưa chấm điểm số'}
-                          </span>
-                        </span>
-                        {activeSubmission.tutorReview.tutorName && (
-                          <span className="text-xs text-[#515154]">
-                            Gia sư: {activeSubmission.tutorReview.tutorName}
-                          </span>
-                        )}
-                      </div>
-                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#1D1D1F]">
-                        {activeSubmission.tutorReview.comment ||
-                          'Gia sư chưa để lại ghi chú bằng chữ.'}
-                      </p>
-                    </div>
-                  ) : (
-                    <p className="text-xs leading-relaxed text-[#515154]">
-                      Chưa có điểm hoặc nhận xét của gia sư cho bài này. Sau khi
-                      viết xong, em có thể bấm <strong>Xuất JSON</strong> gửi
-                      gia sư, hoặc chuyển sang tab <strong>Gia sư chấm</strong>{' '}
-                      để nhập nhận xét trực tiếp.
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <div className="mt-3 space-y-3">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="tutor-name-input"
-                        className="mb-1 block text-xs font-semibold text-[#1D1D1F]"
-                      >
-                        Tên gia sư
-                      </label>
-                      <input
-                        id="tutor-name-input"
-                        type="text"
-                        value={activeSubmission.tutorReview.tutorName}
-                        onChange={(e) =>
-                          handleUpdateTutorField({ tutorName: e.target.value })
-                        }
-                        placeholder="Ví dụ: Cô Minh Anh"
-                        className="min-h-[44px] w-full border border-black/20 bg-white px-3 text-base text-[#1D1D1F] sm:text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label
-                        htmlFor="tutor-score-input"
-                        className="mb-1 block text-xs font-semibold text-[#1D1D1F]"
-                      >
-                        Điểm số (thang 0 – 10)
-                      </label>
-                      <input
-                        id="tutor-score-input"
-                        type="number"
-                        min={0}
-                        max={10}
-                        step={0.5}
-                        value={activeSubmission.tutorReview.score ?? ''}
-                        onChange={(e) => {
-                          const raw = e.target.value.trim();
-                          if (!raw) {
-                            handleUpdateTutorField({ score: null });
-                            return;
-                          }
-                          const num = Number(raw);
-                          if (Number.isFinite(num)) {
-                            handleUpdateTutorField({
-                              score: Math.max(0, Math.min(10, num)),
-                            });
-                          }
-                        }}
-                        placeholder="Ví dụ: 8.5"
-                        className="min-h-[44px] w-full border border-black/20 bg-white px-3 text-base text-[#1D1D1F] sm:text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="tutor-comment-input"
-                      className="mb-1 block text-xs font-semibold text-[#1D1D1F]"
-                    >
-                      Nhận xét chi tiết của gia sư
-                    </label>
-                    <textarea
-                      id="tutor-comment-input"
-                      rows={4}
-                      value={activeSubmission.tutorReview.comment}
-                      onChange={(e) =>
-                        handleUpdateTutorField({ comment: e.target.value })
-                      }
-                      placeholder="Ghi nhận điểm mạnh, lỗi ngữ pháp/từ vựng cần sửa và gợi ý nâng cấp câu..."
-                      className="w-full border border-black/20 bg-white p-3 text-base text-[#1D1D1F] sm:text-sm"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
+            {/* Khu kết quả học sinh / Gia sư chấm 4 tiêu chí & gắn nhãn lỗi */}
+            <TutorGradingSection
+              mode={viewRole}
+              submission={activeSubmission}
+              onUpdateSubmission={persistSubmission}
+            />
           </section>
 
           {/* Cột phải: Kiểm tra cơ bản tự động + Bảng tự kiểm 4 tiêu chí */}
@@ -1359,6 +1337,8 @@ export default function WritingDemoView({
             </section>
           </aside>
         </div>
+        </>
+        )}
       </main>
     </div>
   );

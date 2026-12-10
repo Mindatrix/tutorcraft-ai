@@ -1,5 +1,9 @@
+import { isValidErrorTagId, type WritingErrorTagId } from './error-tags';
 import type {
+  ChecklistCriterionId,
+  CriterionScoreMap,
   TutorReview,
+  WritingErrorAnnotation,
   WritingStoreSnapshot,
   WritingSubmission,
 } from './types';
@@ -72,14 +76,67 @@ function isQuotaError(err: unknown): boolean {
   );
 }
 
+const VALID_CRITERIA_IDS: readonly ChecklistCriterionId[] = [
+  'task',
+  'organization',
+  'vocabulary',
+  'grammar',
+] as const;
+
 export function createEmptyTutorReview(): TutorReview {
   return {
     score: null,
     maxScore: 10,
+    criteriaScores: {},
+    errorAnnotations: [],
     comment: '',
     tutorName: '',
     reviewedAt: null,
   };
+}
+
+function normalizeCriteriaScores(
+  raw: unknown,
+  maxScore: number,
+): CriterionScoreMap {
+  if (!raw || typeof raw !== 'object') return {};
+  const obj = raw as Record<string, unknown>;
+  const out: CriterionScoreMap = {};
+  for (const id of VALID_CRITERIA_IDS) {
+    const val = obj[id];
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      out[id] = Math.max(0, Math.min(maxScore, val));
+    }
+  }
+  return out;
+}
+
+function normalizeErrorAnnotations(raw: unknown): WritingErrorAnnotation[] {
+  if (!Array.isArray(raw)) return [];
+  const out: WritingErrorAnnotation[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const item = raw[i];
+    if (!item || typeof item !== 'object') continue;
+    const obj = item as Partial<WritingErrorAnnotation>;
+    const tags: WritingErrorTagId[] = Array.isArray(obj.tags)
+      ? Array.from(new Set(obj.tags.filter(isValidErrorTagId)))
+      : [];
+    if (tags.length === 0) continue;
+    out.push({
+      id:
+        typeof obj.id === 'string' && obj.id.trim()
+          ? obj.id
+          : `err-ann-${i}`,
+      excerpt: typeof obj.excerpt === 'string' ? obj.excerpt : '',
+      tags,
+      note: typeof obj.note === 'string' ? obj.note : '',
+      createdAt:
+        typeof obj.createdAt === 'string'
+          ? obj.createdAt
+          : new Date().toISOString(),
+    });
+  }
+  return out;
 }
 
 export function normalizeTutorReview(
@@ -99,6 +156,8 @@ export function normalizeTutorReview(
   return {
     score,
     maxScore,
+    criteriaScores: normalizeCriteriaScores(raw.criteriaScores, maxScore),
+    errorAnnotations: normalizeErrorAnnotations(raw.errorAnnotations),
     comment: typeof raw.comment === 'string' ? raw.comment : '',
     tutorName: typeof raw.tutorName === 'string' ? raw.tutorName : '',
     reviewedAt: typeof raw.reviewedAt === 'string' ? raw.reviewedAt : null,
@@ -111,17 +170,26 @@ function normalizeSubmission(
   if (!raw || typeof raw !== 'object') return null;
   if (typeof raw.promptId !== 'string' || !raw.promptId.trim()) return null;
   const nowIso = new Date().toISOString();
+  const revisionCount =
+    typeof raw.revisionCount === 'number' &&
+    Number.isFinite(raw.revisionCount) &&
+    raw.revisionCount >= 0
+      ? Math.floor(raw.revisionCount)
+      : 0;
   return {
     id:
       typeof raw.id === 'string' && raw.id.trim()
         ? raw.id
         : `ws-${raw.promptId}`,
     promptId: raw.promptId,
+    studentName: typeof raw.studentName === 'string' ? raw.studentName : '',
+    className: typeof raw.className === 'string' ? raw.className : '',
     content: typeof raw.content === 'string' ? raw.content : '',
     checkedItemIds: Array.isArray(raw.checkedItemIds)
       ? raw.checkedItemIds.filter((x): x is string => typeof x === 'string')
       : [],
     tutorReview: normalizeTutorReview(raw.tutorReview),
+    revisionCount,
     status: raw.status === 'submitted' ? 'submitted' : 'draft',
     createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : nowIso,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : nowIso,
@@ -174,16 +242,180 @@ export function upsertWritingSubmission(
   current: WritingStoreSnapshot,
   nextSubmission: WritingSubmission,
 ): WritingStoreSnapshot {
-  const exists = current.submissions.some(
-    (s) => s.promptId === nextSubmission.promptId,
+  const matchIdx = current.submissions.findIndex(
+    (s) => s.id === nextSubmission.id,
   );
+  if (matchIdx !== -1) {
+    return {
+      submissions: current.submissions.map((s, idx) =>
+        idx === matchIdx ? nextSubmission : s,
+      ),
+    };
+  }
   return {
-    submissions: exists
-      ? current.submissions.map((s) =>
-          s.promptId === nextSubmission.promptId ? nextSubmission : s,
-        )
-      : [nextSubmission, ...current.submissions],
+    submissions: [nextSubmission, ...current.submissions],
   };
+}
+
+/**
+ * Tạo vài bài mẫu đã gắn nhãn lỗi để gia sư thử nhanh màn Tổng hợp lỗi khi chưa có dữ liệu.
+ */
+export function createSampleClassSubmissions(
+  nowMs: number = Date.now(),
+): WritingSubmission[] {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const iso = (daysAgo: number) => new Date(nowMs - daysAgo * dayMs).toISOString();
+
+  return [
+    {
+      id: 'ws-sample-an-1',
+      promptId: 'beg-short-self-intro',
+      studentName: 'Minh An',
+      className: 'Lớp 6A',
+      content:
+        'Hello, my name is An. I am 12 years old and live in Ha Noi. Yesterday I go to park with my friend.',
+      checkedItemIds: ['task-1', 'task-2', 'org-1'],
+      revisionCount: 2,
+      status: 'submitted',
+      createdAt: iso(3),
+      updatedAt: iso(2),
+      tutorReview: {
+        score: 7.5,
+        maxScore: 10,
+        criteriaScores: { task: 8, organization: 8, vocabulary: 7, grammar: 7 },
+        errorAnnotations: [
+          {
+            id: 'ann-s1',
+            excerpt: 'Yesterday I go to park with my friend.',
+            tags: ['tense', 'article'],
+            note: 'Có "Yesterday" nên dùng quá khứ "went", và thêm "the" trước "park".',
+            createdAt: iso(2),
+          },
+          {
+            id: 'ann-s2',
+            excerpt: 'live in Ha Noi',
+            tags: ['grammar'],
+            note: 'Nhắc rõ chủ ngữ "I live in Ha Noi" để câu mạch lạc hơn.',
+            createdAt: iso(2),
+          },
+        ],
+        comment: 'Ý giới thiệu rõ ràng, chú ý chia thì quá khứ và mạo từ a/an/the.',
+        tutorName: 'Cô Minh Anh',
+        reviewedAt: iso(2),
+      },
+    },
+    {
+      id: 'ws-sample-an-2',
+      promptId: 'a2-short-favorite-place',
+      studentName: 'Minh An',
+      className: 'Lớp 6A',
+      content:
+        'My favorite place is library near my house. Last week I readed a interesting book there.',
+      checkedItemIds: ['task-1', 'voc-1'],
+      revisionCount: 1,
+      status: 'submitted',
+      createdAt: iso(5),
+      updatedAt: iso(4),
+      tutorReview: {
+        score: 7,
+        maxScore: 10,
+        criteriaScores: { task: 8, organization: 7, vocabulary: 7, grammar: 6 },
+        errorAnnotations: [
+          {
+            id: 'ann-s3',
+            excerpt: 'is library near my house',
+            tags: ['article'],
+            note: 'Thiếu mạo từ "the" trước "library".',
+            createdAt: iso(4),
+          },
+          {
+            id: 'ann-s4',
+            excerpt: 'I readed a interesting book',
+            tags: ['tense', 'article', 'spelling'],
+            note: 'Quá khứ của "read" vẫn viết là "read", dùng "an interesting book".',
+            createdAt: iso(4),
+          },
+        ],
+        comment: 'Cần ôn lại mạo từ và động từ bất quy tắc.',
+        tutorName: 'Cô Minh Anh',
+        reviewedAt: iso(4),
+      },
+    },
+    {
+      id: 'ws-sample-khoa-1',
+      promptId: 'a2-short-favorite-place',
+      studentName: 'Gia Khoa',
+      className: 'Lớp 6A',
+      content:
+        'I like the big park in my town because it is peacefull and green. I go there every weekend',
+      checkedItemIds: ['task-1', 'task-2', 'org-1', 'voc-1'],
+      revisionCount: 1,
+      status: 'submitted',
+      createdAt: iso(2),
+      updatedAt: iso(1),
+      tutorReview: {
+        score: 8.5,
+        maxScore: 10,
+        criteriaScores: { task: 9, organization: 8.5, vocabulary: 8, grammar: 8.5 },
+        errorAnnotations: [
+          {
+            id: 'ann-s5',
+            excerpt: 'it is peacefull',
+            tags: ['spelling'],
+            note: 'Chính tả đúng là "peaceful" (1 chữ l).',
+            createdAt: iso(1),
+          },
+          {
+            id: 'ann-s6',
+            excerpt: 'I go there every weekend',
+            tags: ['punctuation'],
+            note: 'Thiếu dấu chấm cuối câu.',
+            createdAt: iso(1),
+          },
+        ],
+        comment: 'Bài viết tự nhiên, chỉ sửa nhẹ chính tả và dấu chấm cuối câu.',
+        tutorName: 'Cô Minh Anh',
+        reviewedAt: iso(1),
+      },
+    },
+    {
+      id: 'ws-sample-linh-1',
+      promptId: 'b1-short-online-learning',
+      studentName: 'Thảo Linh',
+      className: 'Lớp 8B',
+      content:
+        'Online learning is very convenient. However some students lose focus easily when they study at home.',
+      checkedItemIds: ['task-1', 'org-1', 'org-2'],
+      revisionCount: 3,
+      status: 'submitted',
+      createdAt: iso(18),
+      updatedAt: iso(16),
+      tutorReview: {
+        score: 8,
+        maxScore: 10,
+        criteriaScores: { task: 8, organization: 8, vocabulary: 8.5, grammar: 7.5 },
+        errorAnnotations: [
+          {
+            id: 'ann-s7',
+            excerpt: 'However some students',
+            tags: ['punctuation', 'organization'],
+            note: 'Cần dấu phẩy sau "However," và thêm ví dụ minh họa.',
+            createdAt: iso(16),
+          },
+          {
+            id: 'ann-s8',
+            excerpt: 'Online learning is very convenient.',
+            tags: ['ideas'],
+            note: 'Nên mở rộng thêm 1 ví dụ cụ thể về sự tiện lợi.',
+            createdAt: iso(16),
+          },
+        ],
+        comment: 'Từ vựng tốt, bổ sung ví dụ cụ thể sẽ thuyết phục hơn.',
+        tutorName: 'Cô Minh Anh',
+        reviewedAt: iso(16),
+      },
+    },
+  ];
 }
 
 export function listWritingPreReplaceBackupKeys(
@@ -279,6 +511,32 @@ export function restoreWritingPreReplaceBackup(
   }
 }
 
+function cloneTutorReview(review: TutorReview): TutorReview {
+  return {
+    ...review,
+    criteriaScores: review.criteriaScores ? { ...review.criteriaScores } : undefined,
+    errorAnnotations: review.errorAnnotations
+      ? review.errorAnnotations.map((ann) => ({
+          ...ann,
+          tags: [...ann.tags],
+        }))
+      : undefined,
+  };
+}
+
+function hasAnyTutorReview(review: TutorReview): boolean {
+  if (review.score !== null) return true;
+  if (review.comment.trim().length > 0) return true;
+  if (
+    review.criteriaScores &&
+    Object.values(review.criteriaScores).some((v) => v !== null)
+  ) {
+    return true;
+  }
+  if (review.errorAnnotations && review.errorAnnotations.length > 0) return true;
+  return false;
+}
+
 export function exportWritingBackupJson(
   snapshot: WritingStoreSnapshot,
   nowIso: string = new Date().toISOString(),
@@ -291,7 +549,7 @@ export function exportWritingBackupJson(
       submissions: snapshot.submissions.map((s) => ({
         ...s,
         checkedItemIds: [...s.checkedItemIds],
-        tutorReview: { ...s.tutorReview },
+        tutorReview: cloneTutorReview(s.tutorReview),
       })),
     },
   };
@@ -351,8 +609,8 @@ export function parseAndValidateWritingBackup(
       ? obj.exportedAt
       : new Date().toISOString();
 
-  const reviewedCount = normalized.filter(
-    (s) => s.tutorReview.score !== null || s.tutorReview.comment.trim().length > 0,
+  const reviewedCount = normalized.filter((s) =>
+    hasAnyTutorReview(s.tutorReview),
   ).length;
 
   return {
@@ -412,7 +670,7 @@ export function importWritingBackup(
       submissions: payload.data.submissions.map((s) => ({
         ...s,
         checkedItemIds: [...s.checkedItemIds],
-        tutorReview: { ...s.tutorReview },
+        tutorReview: cloneTutorReview(s.tutorReview),
       })),
     };
     const saveRes = saveWritingStore(nextStore, store);
@@ -437,51 +695,48 @@ export function importWritingBackup(
     };
   }
 
-  // Chế độ "Thêm" (merge)
-  const byPromptId = new Map<string, WritingSubmission>(
-    current.submissions.map((s) => [s.promptId, s]),
+  // Chế độ "Thêm" (merge) — khớp theo id bài viết để giữ nguyên nhiều bài của nhiều học sinh cùng 1 đề
+  const byId = new Map<string, WritingSubmission>(
+    current.submissions.map((s) => [s.id, s]),
   );
   let addedCount = 0;
   let updatedCount = 0;
 
   for (const inc of payload.data.submissions) {
-    const existing = byPromptId.get(inc.promptId);
+    const existing = byId.get(inc.id);
     if (!existing) {
-      byPromptId.set(inc.promptId, {
+      byId.set(inc.id, {
         ...inc,
         checkedItemIds: [...inc.checkedItemIds],
-        tutorReview: { ...inc.tutorReview },
+        tutorReview: cloneTutorReview(inc.tutorReview),
       });
       addedCount += 1;
       continue;
     }
 
-    // Nếu đề đã có bản nháp: giữ nguyên bài viết hiện có nếu có chữ,
-    // nhưng nhận thêm nhận xét/điểm gia sư từ tệp nếu trên máy chưa có.
-    const incomingHasReview =
-      inc.tutorReview.score !== null || inc.tutorReview.comment.trim().length > 0;
-    const existingHasReview =
-      existing.tutorReview.score !== null ||
-      existing.tutorReview.comment.trim().length > 0;
+    // Nếu bài đã có bản nháp: giữ nguyên bài viết hiện có nếu có chữ,
+    // nhưng nhận thêm nhận xét/điểm/nhãn lỗi gia sư từ tệp nếu trên máy chưa có.
+    const incomingHasReview = hasAnyTutorReview(inc.tutorReview);
+    const existingHasReview = hasAnyTutorReview(existing.tutorReview);
 
     if (!existing.content.trim() && inc.content.trim()) {
-      byPromptId.set(inc.promptId, {
+      byId.set(inc.id, {
         ...inc,
         checkedItemIds: [...inc.checkedItemIds],
-        tutorReview: { ...inc.tutorReview },
+        tutorReview: cloneTutorReview(inc.tutorReview),
       });
       updatedCount += 1;
     } else if (incomingHasReview && !existingHasReview) {
-      byPromptId.set(inc.promptId, {
+      byId.set(inc.id, {
         ...existing,
-        tutorReview: { ...inc.tutorReview },
+        tutorReview: cloneTutorReview(inc.tutorReview),
       });
       updatedCount += 1;
     }
   }
 
   const nextStore: WritingStoreSnapshot = {
-    submissions: Array.from(byPromptId.values()),
+    submissions: Array.from(byId.values()),
   };
   const saveRes = saveWritingStore(nextStore, store);
   if (!saveRes.ok) {

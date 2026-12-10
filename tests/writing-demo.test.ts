@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildErrorReportJson,
+  buildErrorReportMarkdown,
+  computeWritingErrorSummary,
+  PRIVACY_EXPORT_WARNING_VI,
+} from '../src/components/writing/error-analytics';
+import {
+  getErrorTagLabelVi,
+  WRITING_ERROR_TAGS,
+} from '../src/components/writing/error-tags';
+import {
   basicRuleBasedGrader,
   countWords,
   MAX_WORDS_PER_SENTENCE,
@@ -14,6 +24,7 @@ import {
 import {
   createEmptyTutorReview,
   createEmptyWritingStore,
+  createSampleClassSubmissions,
   exportWritingBackupJson,
   importWritingBackup,
   listWritingPreReplaceBackupKeys,
@@ -28,6 +39,7 @@ import {
   WRITING_STORAGE_KEY,
   type WritingStorageLike,
 } from '../src/components/writing/storage';
+import type { WritingSubmission } from '../src/components/writing/types';
 
 function createMemoryStorage(options?: {
   failPreReplaceWithQuota?: boolean;
@@ -348,4 +360,243 @@ test('Xuất/nhập JSON hỗ trợ chế độ Thêm, Thay thế có tự sao l
   assert.equal(blocked.ok, false);
   assert.equal(blocked.store.submissions.length, 1);
   assert.equal(blocked.store.submissions[0].promptId, WRITING_PROMPTS[2].id);
+});
+
+test('Bộ nhãn lỗi viết tiếng Việt đầy đủ, id duy nhất và tra nhãn đúng', () => {
+  assert.ok(WRITING_ERROR_TAGS.length >= 8);
+  const ids = WRITING_ERROR_TAGS.map((t) => t.id);
+  assert.equal(new Set(ids).size, WRITING_ERROR_TAGS.length);
+  assert.equal(getErrorTagLabelVi('grammar'), 'Ngữ pháp');
+  assert.equal(getErrorTagLabelVi('tense'), 'Dùng thì');
+  assert.equal(getErrorTagLabelVi('article'), 'Mạo từ');
+});
+
+test('computeWritingErrorSummary: đếm và xếp hạng lỗi giảm dần, tính tỷ lệ %, học sinh cần chú ý và đề khó nhất', () => {
+  const nowMs = Date.parse('2026-12-10T10:00:00.000Z');
+  const day = 24 * 60 * 60 * 1000;
+
+  const subs: WritingSubmission[] = [
+    {
+      id: 'sub-1',
+      promptId: 'beg-short-self-intro',
+      studentName: 'Minh An',
+      className: 'Lớp 6A',
+      revisionCount: 2,
+      content: 'My name is An. Yesterday I go to school.',
+      checkedItemIds: ['task-1'],
+      status: 'submitted',
+      createdAt: new Date(nowMs - 3 * day).toISOString(),
+      updatedAt: new Date(nowMs - 2 * day).toISOString(),
+      tutorReview: {
+        score: 7.5,
+        maxScore: 10,
+        criteriaScores: { task: 8, organization: 8, vocabulary: 7, grammar: 7 },
+        comment: 'Cần chú ý thì quá khứ.',
+        tutorName: 'Cô Lan',
+        reviewedAt: new Date(nowMs - 2 * day).toISOString(),
+        errorAnnotations: [
+          {
+            id: 'a1',
+            excerpt: 'Yesterday I go to school.',
+            tags: ['tense', 'grammar'],
+            note: 'Dùng went.',
+            createdAt: new Date(nowMs - 2 * day).toISOString(),
+          },
+          {
+            id: 'a2',
+            excerpt: 'I like play football.',
+            tags: ['tense', 'article'],
+            note: 'Chú ý dạng động từ.',
+            createdAt: new Date(nowMs - 2 * day).toISOString(),
+          },
+        ],
+      },
+    },
+    {
+      id: 'sub-2',
+      promptId: 'a2-long-email-friend',
+      studentName: 'Gia Huy',
+      className: 'Lớp 6A',
+      revisionCount: 1,
+      content: 'Last week I visit a big park.',
+      checkedItemIds: [],
+      status: 'submitted',
+      createdAt: new Date(nowMs - 20 * day).toISOString(),
+      updatedAt: new Date(nowMs - 18 * day).toISOString(),
+      tutorReview: {
+        score: 6.5,
+        maxScore: 10,
+        criteriaScores: { task: 7, organization: 6, vocabulary: 7, grammar: 6 },
+        comment: 'Chú ý thì quá khứ và chính tả.',
+        tutorName: 'Cô Lan',
+        reviewedAt: new Date(nowMs - 18 * day).toISOString(),
+        errorAnnotations: [
+          {
+            id: 'a3',
+            excerpt: 'Last week I visit a big park.',
+            tags: ['tense', 'spelling', 'tense'], // cố tình trùng để kiểm tra
+            note: 'Dùng visited.',
+            createdAt: new Date(nowMs - 18 * day).toISOString(),
+          },
+        ],
+      },
+    },
+    {
+      id: 'sub-3',
+      promptId: 'a2-long-email-friend',
+      studentName: 'Khánh Linh',
+      className: 'Lớp 7B',
+      revisionCount: 0,
+      content: 'The trip was great and peaceful.',
+      checkedItemIds: [],
+      status: 'submitted',
+      createdAt: new Date(nowMs - 45 * day).toISOString(),
+      updatedAt: new Date(nowMs - 45 * day).toISOString(),
+      tutorReview: {
+        score: 8.5,
+        maxScore: 10,
+        criteriaScores: { task: 9, organization: 8, vocabulary: 9, grammar: 8 },
+        comment: 'Bài tốt, chỉ sửa 1 lỗi mạo từ.',
+        tutorName: 'Cô Lan',
+        reviewedAt: new Date(nowMs - 45 * day).toISOString(),
+        errorAnnotations: [
+          {
+            id: 'a4',
+            excerpt: 'We stayed in hotel.',
+            tags: ['article'],
+            note: 'Thiếu a.',
+            createdAt: new Date(nowMs - 45 * day).toISOString(),
+          },
+        ],
+      },
+    },
+  ];
+
+  // Tổng hợp tất cả (không lọc)
+  // Tổng số lượt gắn nhãn: sub-1 có 4 (tense x2, grammar x1, article x1), sub-2 có 3 (tense x2, spelling x1), sub-3 có 1 (article x1) => tổng 8
+  const allFilter = {
+    className: 'all' as const,
+    promptId: 'all' as const,
+    rangeDays: 'all' as const,
+    nowMs,
+  };
+  const allSummary = computeWritingErrorSummary(subs, WRITING_PROMPTS, allFilter);
+  assert.equal(allSummary.totalSubmissions, 3);
+  assert.equal(allSummary.gradedSubmissions, 3);
+  assert.equal(allSummary.totalErrorTags, 8);
+  assert.equal(allSummary.topErrors[0].tagId, 'tense');
+  assert.equal(allSummary.topErrors[0].count, 4);
+  assert.equal(allSummary.topErrors[0].percent, 50);
+  assert.equal(allSummary.topErrors[1].tagId, 'article');
+  assert.equal(allSummary.topErrors[1].count, 2);
+  assert.equal(allSummary.topErrors[1].percent, 25);
+
+  // Học sinh cần chú ý (có lỗi lặp >= 2 lần): Minh An (tense x2) và Gia Huy (tense x2), KHÔNG có Khánh Linh
+  assert.equal(allSummary.studentsNeedingAttention.length, 2);
+  assert.ok(
+    allSummary.studentsNeedingAttention.some((s) => s.studentName === 'Minh An'),
+  );
+  assert.ok(
+    allSummary.studentsNeedingAttention.some((s) => s.studentName === 'Gia Huy'),
+  );
+  assert.equal(
+    allSummary.studentsNeedingAttention.some((s) => s.studentName === 'Khánh Linh'),
+    false,
+  );
+
+  // Đề khó nhất: beg-short-self-intro có 4 lỗi / 1 bài = 4.0 > a2-long-email-friend (4 lỗi / 2 bài = 2.0)
+  assert.equal(allSummary.hardestPrompts[0].promptId, 'beg-short-self-intro');
+  assert.equal(allSummary.hardestPrompts[0].avgErrorsPerSubmission, 4);
+
+  // Lọc theo lớp: chỉ Lớp 7B
+  const class7B = computeWritingErrorSummary(subs, WRITING_PROMPTS, {
+    className: 'Lớp 7B',
+    promptId: 'all',
+    rangeDays: 'all',
+    nowMs,
+  });
+  assert.equal(class7B.totalSubmissions, 1);
+  assert.equal(class7B.totalErrorTags, 1);
+  assert.equal(class7B.topErrors[0].tagId, 'article');
+  assert.equal(class7B.topErrors[0].percent, 100);
+
+  // Lọc theo đề: a2-long-email-friend
+  const byPrompt = computeWritingErrorSummary(subs, WRITING_PROMPTS, {
+    className: 'all',
+    promptId: 'a2-long-email-friend',
+    rangeDays: 'all',
+    nowMs,
+  });
+  assert.equal(byPrompt.totalSubmissions, 2);
+  assert.equal(byPrompt.totalErrorTags, 4);
+
+  // Lọc theo thời gian: 7 ngày gần nhất -> chỉ còn sub-1 (2 ngày trước)
+  const last7 = computeWritingErrorSummary(subs, WRITING_PROMPTS, {
+    className: 'all',
+    promptId: 'all',
+    rangeDays: 7,
+    nowMs,
+  });
+  assert.equal(last7.totalSubmissions, 1);
+  assert.equal(last7.byStudent[0].studentName, 'Minh An');
+
+  // Lọc theo thời gian: 30 ngày gần nhất -> còn sub-1 (2 ngày) và sub-2 (18 ngày)
+  const last30 = computeWritingErrorSummary(subs, WRITING_PROMPTS, {
+    className: 'all',
+    promptId: 'all',
+    rangeDays: 30,
+    nowMs,
+  });
+  assert.equal(last30.totalSubmissions, 2);
+
+  // Xuất báo cáo JSON và Markdown ghi rõ có tên học sinh
+  const jsonReport = buildErrorReportJson(
+    allSummary,
+    allFilter,
+    '2026-12-10T10:00:00.000Z',
+  );
+  const parsedReport = JSON.parse(jsonReport);
+  assert.equal(parsedReport.containsStudentNames, true);
+  assert.equal(parsedReport.privacyNote, PRIVACY_EXPORT_WARNING_VI);
+  assert.equal(parsedReport.summary.totalErrorTags, 8);
+
+  const mdReport = buildErrorReportMarkdown(
+    allSummary,
+    allFilter,
+    '2026-12-10T10:00:00.000Z',
+  );
+  assert.match(mdReport, /tên học sinh/i);
+  assert.match(mdReport, /Minh An/);
+  assert.match(mdReport, /Dùng thì/);
+});
+
+test('computeWritingErrorSummary: trường hợp không có dữ liệu hoặc bộ lọc rỗng trả về an toàn, không NaN', () => {
+  const empty = computeWritingErrorSummary([], WRITING_PROMPTS, {
+    className: 'all',
+    promptId: 'all',
+    rangeDays: 7,
+  });
+  assert.equal(empty.totalSubmissions, 0);
+  assert.equal(empty.gradedSubmissions, 0);
+  assert.equal(empty.totalErrorTags, 0);
+  assert.deepEqual(empty.topErrors, []);
+  assert.deepEqual(empty.byStudent, []);
+  assert.deepEqual(empty.studentsNeedingAttention, []);
+  assert.deepEqual(empty.hardestPrompts, []);
+
+  // Dữ liệu mẫu lớp học hợp lệ và bảo toàn khi xuất/nhập JSON
+  const samples = createSampleClassSubmissions(Date.parse('2026-12-10T10:00:00.000Z'));
+  assert.equal(samples.length, 4);
+  const exported = exportWritingBackupJson({ submissions: samples });
+  const validated = parseAndValidateWritingBackup(exported);
+  assert.equal(validated.ok, true);
+  if (!validated.ok) return;
+  assert.equal(validated.payload.data.submissions.length, 4);
+  assert.ok(
+    (validated.payload.data.submissions[0].tutorReview.errorAnnotations?.length ?? 0) > 0,
+  );
+  assert.equal(
+    typeof validated.payload.data.submissions[0].tutorReview.criteriaScores?.grammar,
+    'number',
+  );
 });
