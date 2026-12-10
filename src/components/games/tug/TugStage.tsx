@@ -4,6 +4,7 @@ import { useSize, useSvgId } from '../stageKit';
 import FlatHero, { type HeroArms } from '../kit/hero/FlatHero';
 import type { FlatLook } from '../kit/hero/flatLook';
 import { elbow, heroFrame, heroShoulders } from '../kit/hero/heroRig';
+import { tugRows } from './tugLayout';
 
 // Kéo co (owner, 09/12/2026): the field, drawn in flat SVG (our own art). A grass field on a school
 // sports day; a white middle line and a win line ("vạch") on each side; one rope with a red ribbon in
@@ -36,14 +37,14 @@ export interface TugStageProps {
 }
 
 const CSS = `
-.tg-rope{transition:transform .7s cubic-bezier(.3,.7,.4,1)}
+.tg-rope,.tg-pos{transition:transform .7s cubic-bezier(.3,.7,.4,1)}
 .tg-tug-l{animation:tg-tug-l .55s ease-out both}
 .tg-tug-r{animation:tg-tug-r .55s ease-out both}
 .tg-flag{transform-box:fill-box;transform-origin:50% 0;animation:tg-flag 2.2s ease-in-out infinite}
 @keyframes tg-tug-l{0%{transform:translateX(0)}35%{transform:translateX(-7px)}100%{transform:translateX(0)}}
 @keyframes tg-tug-r{0%{transform:translateX(0)}35%{transform:translateX(7px)}100%{transform:translateX(0)}}
 @keyframes tg-flag{0%,100%{transform:skewX(0)}50%{transform:skewX(6deg)}}
-@media (prefers-reduced-motion:reduce){.tg-rope{transition:none}.tg-tug-l,.tg-tug-r,.tg-flag{animation:none}}
+@media (prefers-reduced-motion:reduce){.tg-rope,.tg-pos{transition:none}.tg-tug-l,.tg-tug-r,.tg-flag{animation:none}}
 `;
 
 /** A puller facing right, both hands on the rope at `handY` figure units (feet at 0). */
@@ -58,8 +59,13 @@ function pullerArms(look: FlatLook, handY: number): HeroArms {
 
 function Puller({ look, x, y, height, facing, handY }: { look: FlatLook; x: number; y: number; height: number; facing: 1 | -1; handY: number }) {
   const hero = <FlatHero look={look} frame={heroFrame(look.build)} arms={pullerArms(look, handY)} x={0} y={0} height={height} data={{ 'data-puller': facing === 1 ? 'left' : 'right' }} />;
-  // Leaning back a little: the feet stay planted, the body tips away from the rope.
-  return <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})${facing === -1 ? ' scale(-1 1)' : ''} rotate(-9)`}>{hero}</g>;
+  // Leaning back a little: the feet stay planted, the body tips away from the rope. The place is a
+  // CSS transform so a row closing up (tugLayout) moves with the rope.
+  return (
+    <g className="tg-pos" style={{ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)${facing === -1 ? ' scale(-1, 1)' : ''} rotate(-9deg)` }}>
+      {hero}
+    </g>
+  );
 }
 
 /** The field at a given size (px). */
@@ -81,8 +87,11 @@ export function TugField({ W: Wd, H, left, right, lean, pullKey = 0, pulled = 'n
   const ropeY = groundY + (handY * Math.cos(tilt) - 26 * Math.sin(tilt)) * k;
   const l = Math.max(-1, Math.min(1, Number(lean) || 0));
   const shift = -l * span;
-  const gap = Math.max(26, FH * 0.55);
-  const step = Math.max(24, FH * 0.5);
+  // Every puller on screen at any lean (a 375 px phone too): the rows close up near an edge. The
+  // group below moves by `shift`, so the places are given in its own (unshifted) units.
+  const rows = tugRows({ W: Wd, FH, ribbonX: mid + shift, left: left.looks.length, right: right.looks.length });
+  const leftX = rows.left.map((x) => x - shift);
+  const rightX = rows.right.map((x) => x - shift);
   const stripes = Array.from({ length: 8 }, (_, i) => i);
   return (
     <svg width={Wd} height={H} viewBox={`0 0 ${Wd} ${H}`} aria-hidden className="block" data-tug-field={l.toFixed(2)}>
@@ -156,17 +165,17 @@ export function TugField({ W: Wd, H, left, right, lean, pullKey = 0, pulled = 'n
       {/* The rope, the ribbon and both sides, moving together */}
       <g className="tg-rope" style={{ transform: `translateX(${shift.toFixed(1)}px)` }}>
         {/* shadows on the grass */}
-        {[...left.looks.map((_, i) => mid - gap - i * step), ...right.looks.map((_, i) => mid + gap + i * step)].map((x, i) => (
+        {[...leftX, ...rightX].map((x, i) => (
           <ellipse key={i} cx={x} cy={groundY + 2} rx={FH * 0.2} ry={3} fill="#14532d" opacity={0.25} />
         ))}
         <g key={`l${pullKey}`} className={pullKey && (pulled === 'left' || pulled === 'both') ? 'tg-tug-l' : undefined}>
           {left.looks.map((look, i) => (
-            <Puller key={i} look={look} x={mid - gap - i * step} y={groundY} height={FH} facing={1} handY={handY} />
+            <Puller key={i} look={look} x={leftX[i]} y={groundY} height={FH} facing={1} handY={handY} />
           ))}
         </g>
         <g key={`r${pullKey}`} className={pullKey && (pulled === 'right' || pulled === 'both') ? 'tg-tug-r' : undefined}>
           {right.looks.map((look, i) => (
-            <Puller key={i} look={look} x={mid + gap + i * step} y={groundY} height={FH} facing={-1} handY={handY} />
+            <Puller key={i} look={look} x={rightX[i]} y={groundY} height={FH} facing={-1} handY={handY} />
           ))}
         </g>
         <line x1={-span - 40} y1={ropeY} x2={Wd + span + 40} y2={ropeY} stroke="#a16207" strokeWidth={Math.max(3, FH * 0.05)} strokeLinecap="round" />

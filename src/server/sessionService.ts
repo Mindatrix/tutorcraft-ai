@@ -57,6 +57,7 @@ import {
   questionTimeLimit,
   appendClassEntry,
   classQuestionTotal,
+  coreQuestionTotal,
   personalLevel,
   rebuildClassSession,
   schedulePlanFor,
@@ -108,6 +109,8 @@ export interface SessionView {
    * served it, so a reloaded page shows the time actually left.
    */
   cast?: { awaitingCast: boolean; elapsedMs: number };
+  /** Leo núi cả lớp: the class mountain (the core time's questions; "Thêm giờ" keeps it). */
+  climbHeight?: number;
 }
 
 /**
@@ -149,6 +152,11 @@ export interface SessionDeps {
    * question schedule (classSession.ts); without it (or null) the session runs in order.
    */
   classSchedule?: (matchId: string, sessionId: string) => Promise<ClassClock | null>;
+  /**
+   * Đại chiến Boss cả lớp (10/12/2026): whether the class took its Boss down (matches.result), read
+   * when a session is scored, so battle_results.boss_defeated follows the class Boss. null: no result yet.
+   */
+  classRaidWon?: (matchId: string) => Promise<boolean | null>;
   now?: () => number;
 }
 
@@ -245,9 +253,12 @@ function raidCheckOf(timings: AnswerTiming[], qid: number): RaidCheck {
   return { tooFast: !!last && last.elapsedMs < last.minPlausibleMs, cheat: assessTimings(timings).flagged };
 }
 
-/** Leo núi in a class match: the class's mountain (the schedule's question total), else null. */
+/**
+ * Leo núi in a class match: the class's mountain, else null. Fixed by the core time's questions:
+ * "Thêm giờ" gives more questions to climb with, never a taller mountain (owner, 10/12/2026).
+ */
 function classClimbHeight(ctx: BattleCtx, sched: ClassSchedule): number | null {
-  return isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? mountainHeight(classQuestionTotal(sched)) : null;
+  return isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? mountainHeight(coreQuestionTotal(sched)) : null;
 }
 
 /** Raw answer payload from the client, before validation. */
@@ -314,6 +325,7 @@ export function createSessionService(deps: SessionDeps) {
       team: rec.team ?? null,
       ...(sched ? { slot } : {}),
       ...(cast ? { cast } : {}),
+      ...(sched && classClimbHeight(ctx, sched) !== null ? { climbHeight: classClimbHeight(ctx, sched)! } : {}),
     };
   };
 
@@ -445,9 +457,13 @@ export function createSessionService(deps: SessionDeps) {
     const over = res.rebuilt.state.phase === 'result';
     const updated: SessionRecord = { ...rec, log: [...rec.log, entry], ...(over ? { resultSaved: false } : {}) };
     // The coin step's one read (golden marker) runs in parallel with the write (06/12/2026).
-    const raidRoom = !!classRes && isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && entry.t !== 'cast';
+    const gamified = ctx.config.mode === 'gamified' && entry.t !== 'cast';
+    const raidRoom = !!classRes && isRaidGame(ctx.config.gameMode) && gamified;
     const raidCheck = raidRoom && classRes && 'qid' in entry ? raidCheckOf(classRes.rebuilt.timings, entry.qid) : null;
     const pre = scoredFor(res.afterAnswer, served, entry, ctx, at, updated.log, sched ? classClimbHeight(ctx, sched) : null, raidCheck);
+    // Kéo co cả lớp (10/12/2026): a session the anti-cheat flags so far never pulls the rope; the
+    // room keeps it out from now on (its answers still count for the student's own result screen).
+    if (pre.scored && classRes && isTugGame(ctx.config.gameMode) && gamified && assessTimings(classRes.rebuilt.timings).flagged) pre.scored = { ...pre.scored, cheat: true };
     const golden =
       prefetch && pre.scored?.correct && pre.streak
         ? prefetch({ battleId: rec.battleId, sessionId: rec.id, studentKey: rec.studentKey, qid: pre.streak.qid }).catch(() => undefined)
@@ -754,8 +770,13 @@ export function createSessionService(deps: SessionDeps) {
       return { flagged: true, reasons: verdict.reasons, score: null, hpRemaining: null, saved: false };
     }
 
+    // Đại chiến Boss alone: the student's Boss. In a class match the Boss is the class's (the room).
+    const raidGame = isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified';
+    const raid = raidGame && !sched ? raidOutcome(state.raid ?? NO_RAID) : null;
+    // Its Boss, not the classic formula, says whether the Boss was defeated (battle_results.boss_defeated).
+    const raidDefeated = !raidGame ? undefined : raid ? raid.result === 'win' : rec.matchId && deps.classRaidWon ? ((await deps.classRaidWon(rec.matchId)) ?? false) : false;
     // Everything below is computed from the server's own log — client numbers are never read.
-    const score = scoreBattle(ctx.questions, state.answers, ctx.config, DEFAULT_EXPECTED_ACCURACY, questGems(state.quests));
+    const score = scoreBattle(ctx.questions, state.answers, ctx.config, DEFAULT_EXPECTED_ACCURACY, questGems(state.quests), raidDefeated);
     const hpRemaining = ctx.config.mode === 'gamified' ? state.hp : ctx.scaling.playerHp;
     const race = ctx.config.scenario === 'boat_race'
       ? raceOutcome(ctx.questions, state.answers, raceSeed(battle.id, rec.variant, ctx.config.level), ctx.config.level)
@@ -764,8 +785,6 @@ export function createSessionService(deps: SessionDeps) {
     const climb = isClimbGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? climbOutcome(ctx.questions, state.answers, classHeight ?? undefined) : null;
     // Kéo co alone: the rope against the computer. In a class match the rope is the two teams' (the room).
     const tug = isTugGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched ? tugOutcome(state.tug ?? NO_TUG) : null;
-    // Đại chiến Boss alone: the student's Boss. In a class match the Boss is the class's (the room).
-    const raid = isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched ? raidOutcome(state.raid ?? NO_RAID) : null;
     const outcome = await deps.persistResult({ battle, rec, ctx, state, score, hpRemaining, timings });
     const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race, ...(climb ? { climb } : {}), ...(tug ? { tug } : {}), ...(raid ? { raid } : {}) }, resultSaved: outcome === 'skipped' ? null : outcome };
     if (!(await store.update(finished, rec.version))) {

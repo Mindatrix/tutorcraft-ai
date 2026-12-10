@@ -54,3 +54,4 @@ export * from './kayakCourse';
 export * from './kayakRage';
 export * from './names';
 export * from './classTiming';
+export * from './resultLine';

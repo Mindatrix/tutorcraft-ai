@@ -16,6 +16,9 @@ export const RAID_WORDS = {
   waitNext: 'Chờ cả lớp tới câu tiếp theo…',
   /** Step 3: right, wrong, time-out. */
   hit: 'Đúng rồi, trúng Bông Sấm!',
+  /** Right, but faster than a person can read: no hit (10/12/2026). */
+  tooFast: 'Đúng rồi, nhưng nhanh quá',
+  tooFastLine: 'Em chọn nhanh hơn thời gian đọc câu nên đòn này không tính. Đọc kỹ rồi hãy chọn nhé.',
   miss: 'Chưa đúng, lần này chưa trúng',
   timeout: 'Hết giờ, lần này chưa trúng',
   continueCta: 'Chạm để tiếp tục',
@@ -53,9 +56,10 @@ export function nextHitText(streak: number): string {
 }
 
 /** The reveal's line alone: what this answer did to the Boss. */
-export function raidRevealLine(kind: 'hit' | 'miss' | 'timeout', p: { lastHit: number; hp: number; maxHp: number; down: boolean; streak: number }): string {
+export function raidRevealLine(kind: 'hit' | 'miss' | 'timeout', p: { lastHit: number; hp: number; maxHp: number; down: boolean; streak: number; lastTooFast?: boolean }): string {
   if (p.down) return `Đòn cuối ${p.lastHit}: Bông Sấm hết máu và trả lại bài học!`;
   const left = `Bông Sấm còn ${p.hp}/${p.maxHp} máu.`;
+  if (p.lastTooFast) return `${RAID_WORDS.tooFastLine} ${left}`;
   if (kind === 'hit') return `${p.lastHit >= RAID_CAP ? 'Đòn mạnh' : 'Em đánh'} ${p.lastHit}. ${left}`;
   return `Không sao, em không bị trừ gì. ${left}`;
 }

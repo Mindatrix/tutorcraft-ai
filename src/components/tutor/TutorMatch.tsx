@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
-import { DEFAULT_MATCH_MINUTES, GAME_MODES, GameMode, MATCH_MINUTES, TEAM_NAMES, lakeForward, lakeTeams, lakeWithCount, levelLabel, matchClockAt, matchMinutesOf, paceTier, sameLake, type BossNews, type LakeTeams, type MatchMinutes, type MatchPlayerView, type MatchView } from '../../engine';
+import { DEFAULT_MATCH_MINUTES, GAME_MODES, GameMode, MATCH_MINUTES, TEAM_NAMES, endedTop, lakeForward, lakeTeams, lakeWithCount, levelLabel, matchClockAt, matchMinutesOf, paceTier, sameLake, type BossNews, type LakeTeams, type MatchMinutes, type MatchPlayerView, type MatchView } from '../../engine';
 import { authFetch } from '../../client/supabaseBrowser';
 import { listenMatch, type ChannelInfo } from '../../client/matchChannel';
 import ClassStandingsPanel from '../classroom/ClassStandingsPanel';
@@ -475,7 +475,8 @@ function OpenPanel({ battle, gameName, minutes, setMinutes, busy, onOpen, ended,
 
 function EndedSummary({ view, players, onProject }: { view: MatchView; players: TutorPlayer[]; onProject: () => void }) {
   const climb = view.game === GameMode.MOUNTAIN_CLIMB;
-  const top = [...players].sort((a, b) => (climb ? b.stars - a.stars : 0) || b.correct - a.correct || b.answered - a.answered).slice(0, 5);
+  // The top of the class only, never who is last (engine endedTop).
+  const top = endedTop(players, { byStars: climb });
   const fishing = view.game === GameMode.RIVER_FISHING;
   const tug = view.game === GameMode.TUG_OF_WAR;
   // Đại chiến Boss: the class's Boss only; no list of names, even here.
@@ -497,7 +498,7 @@ function EndedSummary({ view, players, onProject }: { view: MatchView; players: 
         </p>
       )}
       {top.length > 0 && !raid && (
-        <ol className="text-sm space-y-1">
+        <ol aria-label="Các em dẫn đầu" data-ended-top={top.length} className="text-sm space-y-1">
           {top.map((p, i) => (
             <li key={p.id} className="flex justify-between gap-3 bg-slate-950 px-3 py-1.5">
               <span className="min-w-0 truncate">{i + 1}. {p.nickname}</span>

@@ -40,6 +40,11 @@ export function scoreBattle(
   config: Pick<BattleConfig, 'durationMinutes' | 'scenario' | 'teamSize' | 'level'>,
   expectedAccuracy = DEFAULT_EXPECTED_ACCURACY,
   bonusGems = 0,
+  /**
+   * The Boss's fate when the game has its own rules (Đại chiến Boss, 10/12/2026: its own Boss alone,
+   * the class's Boss in class). Omitted: the classic Boss (damage against the battle's Boss HP).
+   */
+  defeated?: boolean,
 ): BattleScore {
   const byId = new Map(questions.map((q) => [q.id, q]));
   const scenario = SCENARIOS[config.scenario];
@@ -90,7 +95,7 @@ export function scoreBattle(
 
   const answered = seen.size;
   const accuracy = answered ? correct / answered : 0;
-  const bossDefeated = damage >= scaling.bossHp;
+  const bossDefeated = defeated ?? damage >= scaling.bossHp;
   const milestoneMultiplier = answered >= 2 && accuracy >= expectedAccuracy ? 1.5 : 1;
 
   // Gems/EXP scale with the format weight and the graded score (mcq: weight 1, score 1 → 10 / 15).

@@ -256,3 +256,25 @@ export function classTeamOutcome(myTeam: TeamId | null, winner: TeamId | 'draw' 
   if (winner === myTeam) return { icon: '🏆', title: ended ? `${name} thắng!` : `${name} đang dẫn đầu!`, mine: `${mine} · cả đội giỏi lắm!` };
   return { icon: '🌊', title: ended ? `${name} thắng` : `${name} đang dẫn đầu`, mine: `${mine} · lần sau cố lên nhé!` };
 }
+
+/**
+ * The tutor's "Trận vừa xong" list (10/12/2026): the students at the top of the class, never who is
+ * last. It used to list the first five, which in a class of five or fewer named the last student
+ * with their count. Now: at most `max`, and only from the better half (fewer than half the class,
+ * so the bottom is never shown, nor guessed in a class of two); nobody with no right answer (or no
+ * step, `byStars`); ties at the cut are all left out rather than split. Order: more stars first
+ * when `byStars` (Leo núi: steps), then more right answers, then more answered.
+ */
+export function endedTop<T extends { correct: number; answered: number; stars: number }>(players: T[], { byStars = false, max = 5 } = {}): T[] {
+  const key = (p: T) => [byStars ? p.stars : 0, p.correct, p.answered] as const;
+  const cmp = (a: T, b: T) => {
+    const [x, y] = [key(a), key(b)];
+    return y[0] - x[0] || y[1] - x[1] || y[2] - x[2];
+  };
+  const sorted = [...players].filter((p) => (byStars ? p.stars : p.correct) > 0).sort(cmp);
+  const room = Math.min(max, Math.floor((players.length - 1) / 2), sorted.length);
+  let n = room;
+  // A tie across the cut: leave the whole tie out.
+  while (n > 0 && n < sorted.length && cmp(sorted[n - 1], sorted[n]) === 0) n -= 1;
+  return sorted.slice(0, n);
+}

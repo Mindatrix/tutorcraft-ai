@@ -1,6 +1,8 @@
 import type { AnswerRecord, DifficultyLevel, Question } from './types';
 import { isAnswerCorrect } from './questionTypes';
 import { LEVELS, normalizeLevel } from './levels';
+import { minPlausibleMs } from './anticheat';
+import { wordCount } from './normalize';
 
 // Đại chiến Boss (owner, 09/12/2026). The rules, worked out on the server (battleState for the live
 // view, sessionService finalize, matchService for a class room); the phone only draws them.
@@ -17,7 +19,10 @@ import { LEVELS, normalizeLevel } from './levels';
 //   - in class: one Boss for the whole class, `raidBossHp` for each student playing when the match
 //     starts (so a big class and a small class need the same work each), fixed then: "Thêm giờ"
 //     gives more time, never more HP. A session the anti-cheat flags hits for nothing, and an
-//     answer faster than a person can read hits for nothing (the room keeps them out, raidBoard).
+//     answer faster than a person can read hits for nothing (the room keeps them out, raidBoard);
+//   - (10/12/2026) a right answer faster than a person can read (the anti-cheat's own bar,
+//     minPlausibleMs, on the server's time) hits for nothing alone too, and is not in the student's
+//     damage counter: it is still graded right, and it neither builds nor breaks the streak.
 
 export const RAID_BASE = 10;
 export const RAID_CAP = 15;
@@ -75,6 +80,8 @@ export interface RaidProgress {
   /** The last question's hit (0: wrong or timeout). */
   lastHit: number;
   lastTimeout: boolean;
+  /** The last answer was right but faster than a person can read: it did not hit. */
+  lastTooFast: boolean;
   hits: number;
   answered: number;
   phase: RaidPhase;
@@ -82,13 +89,14 @@ export interface RaidProgress {
   down: boolean;
 }
 
-export const NO_RAID: RaidProgress = { maxHp: 0, hp: 0, dealt: 0, streak: 0, bestStreak: 0, lastHit: 0, lastTimeout: false, hits: 0, answered: 0, phase: 1, down: false };
+export const NO_RAID: RaidProgress = { maxHp: 0, hp: 0, dealt: 0, streak: 0, bestStreak: 0, lastHit: 0, lastTimeout: false, lastTooFast: false, hits: 0, answered: 0, phase: 1, down: false };
 
-/** One question more. */
-export function raidStep(p: RaidProgress, right: boolean, timeout = false): RaidProgress {
+/** One question more. `tooFast`: right, but faster than a person can read (no hit, streak kept). */
+export function raidStep(p: RaidProgress, right: boolean, timeout = false, tooFast = false): RaidProgress {
   if (p.down) return p;
-  const streak = right ? p.streak + 1 : 0;
-  const hit = right ? raidHit(streak) : 0;
+  const fast = right && tooFast;
+  const streak = fast ? p.streak : right ? p.streak + 1 : 0;
+  const hit = right && !fast ? raidHit(streak) : 0;
   const own = p.maxHp > 0;
   const hp = own ? Math.max(0, p.hp - hit) : 0;
   return {
@@ -99,7 +107,8 @@ export function raidStep(p: RaidProgress, right: boolean, timeout = false): Raid
     bestStreak: Math.max(p.bestStreak, streak),
     lastHit: hit,
     lastTimeout: timeout && !right,
-    hits: p.hits + (right ? 1 : 0),
+    lastTooFast: fast,
+    hits: p.hits + (hit > 0 ? 1 : 0),
     answered: p.answered + 1,
     phase: own ? raidPhase(hp, p.maxHp) : 1,
     down: own && hp <= 0,
@@ -110,7 +119,11 @@ export function raidStep(p: RaidProgress, right: boolean, timeout = false): Raid
  * The fight so far from the answers, each question once (a repeated answer is ignored). `maxHp`:
  * the student's own Boss (null in a class match: the student only adds hits to the class Boss).
  */
-export function raidProgress(questions: Pick<Question, 'id' | 'correct_idx'>[], answers: Pick<AnswerRecord, 'questionId' | 'chosenIdx' | 'score'>[], maxHp: number | null): RaidProgress {
+export function raidProgress(
+  questions: (Pick<Question, 'id' | 'correct_idx'> & Partial<Question>)[],
+  answers: (Pick<AnswerRecord, 'questionId' | 'chosenIdx' | 'score'> & Partial<Pick<AnswerRecord, 'timeMs' | 'response'>>)[],
+  maxHp: number | null,
+): RaidProgress {
   const byId = new Map(questions.map((q) => [q.id, q]));
   const seen = new Set<number>();
   const full = maxHp && maxHp > 0 ? Math.floor(maxHp) : 0;
@@ -119,10 +132,19 @@ export function raidProgress(questions: Pick<Question, 'id' | 'correct_idx'>[], 
     const q = byId.get(a.questionId);
     if (!q || seen.has(a.questionId)) continue;
     seen.add(a.questionId);
-    p = raidStep(p, isAnswerCorrect(q, a), a.chosenIdx === -1);
+    p = raidStep(p, isAnswerCorrect(q, a), a.chosenIdx === -1, raidTooFast(q, a));
     if (p.down) break;
   }
   return p;
+}
+
+/**
+ * Faster than a person can read (the anti-cheat's own bar, on the server's time): `timeMs` is the
+ * server's, from the session's log. Without a question text or a time, never.
+ */
+export function raidTooFast(q: Partial<Question>, a: Partial<Pick<AnswerRecord, 'timeMs' | 'response' | 'chosenIdx'>>): boolean {
+  if (typeof q.question !== 'string' || typeof a.timeMs !== 'number' || a.chosenIdx === -1) return false;
+  return a.timeMs < minPlausibleMs({ ...q, question: q.question }, a.response ? wordCount(a.response) : 0);
 }
 
 export type RaidResult = 'win' | 'escaped';

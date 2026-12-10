@@ -111,12 +111,14 @@ export default function RaidFullscreen(p: RaidFullscreenProps) {
   // The reveal: what the answer did (from the server's state).
   const last = p.feedback?.state.answers[p.feedback.state.answers.length - 1];
   const after = p.feedback?.state.raid ?? raid;
-  const kind: RevealKind = !p.feedback || !last ? 'miss' : last.chosenIdx === -1 ? 'timeout' : after.lastHit > 0 ? 'hit' : 'miss';
-  const terms = { hit: W.hit, miss: W.miss, timeout: W.timeout };
+  // Right but faster than a person can read: still right, but no hit (10/12/2026).
+  const tooFast = !!p.feedback && after.lastTooFast;
+  const kind: RevealKind = !p.feedback || !last ? 'miss' : last.chosenIdx === -1 ? 'timeout' : after.lastHit > 0 || tooFast ? 'hit' : 'miss';
+  const terms = { hit: tooFast ? W.tooFast : W.hit, miss: W.miss, timeout: W.timeout };
   const revealText = !p.feedback
     ? null
     : classMatch
-      ? `${kind === 'hit' ? `Em vừa đánh ${after.lastHit} vào Bông Sấm của cả lớp.` : 'Không sao, em không bị trừ gì.'} ${board ? `Bông Sấm còn ${board.hp}/${board.maxHp} máu.` : ''} ${nextHitText(after.streak)}.`
+      ? `${tooFast ? W.tooFastLine : kind === 'hit' ? `Em vừa đánh ${after.lastHit} vào Bông Sấm của cả lớp.` : 'Không sao, em không bị trừ gì.'} ${board ? `Bông Sấm còn ${board.hp}/${board.maxHp} máu.` : ''} ${nextHitText(after.streak)}.`
       : `${raidRevealLine(kind, after)}${after.down ? '' : ` ${nextHitText(after.streak)}.`}`;
   const beaten = !classMatch && !!p.feedback && after.down;
 

@@ -18,6 +18,8 @@ export interface SessionView {
   slot?: ClassSlotView | null;
   /** Cast flow (Câu Cá Trại Hè, solo / demo): the question is served when the student casts. */
   cast?: { awaitingCast: boolean; elapsedMs: number };
+  /** Leo núi cả lớp: the class mountain ("Thêm giờ" keeps it). */
+  climbHeight?: number;
 }
 
 export interface ActResponse {

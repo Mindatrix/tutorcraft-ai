@@ -51,6 +51,27 @@ describe('Đại chiến Boss alone', () => {
     assert.equal(p.answered, 5);
   });
 
+  it('a right answer faster than a person can read does not hit nor count in the damage; streak kept (10/12/2026)', () => {
+    const real = Array.from({ length: 6 }, (_, i) => ({ id: i + 1, correct_idx: 0, question: 'Choose the right word for the sentence below, please.', options: ['a', 'b', 'c', 'd'] }));
+    const bar = E.minPlausibleMs(real[0]);
+    const at = (ms: number[]) => ms.map((t, i) => ({ questionId: i + 1, chosenIdx: 0, score: undefined, timeMs: t }));
+    // read, read, too fast, read, read: hits 10, 10, 0, 15, 15 (the streak goes on past the fast one).
+    const p = E.raidProgress(real, at([bar + 2000, bar + 2000, bar - 100, bar + 2000, bar + 2000]), 200);
+    assert.equal(p.dealt, 10 + 10 + 15 + 15);
+    assert.equal(p.hits, 4);
+    assert.equal(p.streak, 4);
+    const fast = E.raidProgress(real, at([bar + 2000, bar - 100]), 200);
+    assert.equal(fast.lastTooFast, true);
+    assert.equal(fast.lastHit, 0);
+    assert.equal(fast.dealt, 10);
+    // Without a time or a question text (an old record), never "too fast"; a timeout never.
+    assert.equal(E.raidTooFast(real[0], { chosenIdx: 0 }), false);
+    assert.equal(E.raidTooFast({ id: 1 }, { chosenIdx: 0, timeMs: 1 }), false);
+    assert.equal(E.raidTooFast(real[0], { chosenIdx: -1, timeMs: 1 }), false);
+    // A class session: the student's own counter leaves it out too.
+    assert.equal(E.raidProgress(real, at([bar - 100, bar - 100]), null).dealt, 0);
+  });
+
   it('the Boss down ends the fight there; answers after it change nothing', () => {
     // 10+10+15+15+15 = 65: down on the 5th right answer of a 60 HP Boss.
     const p = E.raidProgress(qs, ans([1, 1, 1, 1, 1, 1, 1]), 60);
@@ -87,8 +108,10 @@ describe('Đại chiến Boss: the battle state', () => {
   const questions = E.fallbackPayload(10, 'raid').questions;
   const ctx: E.BattleCtx = { questions, config, scaling: E.computeScaling(config, questions.length), raidHp: 20 };
   const reduce = E.battleReducer(ctx);
-  const right = (s: E.BattleState) => reduce(s, { type: 'ANSWER', idx: questions[s.idx].correct_idx });
-  const wrong = (s: E.BattleState) => reduce(s, { type: 'ANSWER', idx: (questions[s.idx].correct_idx + 1) % 4 });
+  // At a reader's pace (the server's time): an instant answer would be "too fast" and not hit.
+  const read = (s: E.BattleState) => ({ ...s, timeLeft: Math.max(0, s.questionTime - 15) });
+  const right = (s: E.BattleState) => reduce(read(s), { type: 'ANSWER', idx: questions[s.idx].correct_idx });
+  const wrong = (s: E.BattleState) => reduce(read(s), { type: 'ANSWER', idx: (questions[s.idx].correct_idx + 1) % 4 });
 
   it('ends as a win when the Boss is out of HP, before the questions run out', () => {
     let s = reduce(E.initialBattleState(ctx), { type: 'START' });
@@ -112,12 +135,21 @@ describe('Đại chiến Boss: the battle state', () => {
     const cls = E.battleReducer({ ...ctx, keepPlaying: true });
     let c = cls(E.initialBattleState(ctx), { type: 'START' });
     for (let i = 0; i < 3; i++) {
-      c = cls(c, { type: 'ANSWER', idx: questions[c.idx].correct_idx });
+      c = cls(read(c), { type: 'ANSWER', idx: questions[c.idx].correct_idx });
       c = cls(c, { type: 'NEXT' });
     }
     assert.equal(c.phase, 'playing');
     assert.equal(c.raid?.dealt, 35);
     assert.equal(c.raid?.maxHp, 0);
+    // The same three answers given at once: right, but no hit, and not in the student's counter.
+    let f = cls(E.initialBattleState(ctx), { type: 'START' });
+    for (let i = 0; i < 3; i++) {
+      f = cls(f, { type: 'ANSWER', idx: questions[f.idx].correct_idx });
+      assert.equal(f.raid?.lastTooFast, true);
+      f = cls(f, { type: 'NEXT' });
+    }
+    assert.equal(f.correct, 3);
+    assert.equal(f.raid?.dealt, 0);
   });
 });
 

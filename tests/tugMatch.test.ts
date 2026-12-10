@@ -121,7 +121,7 @@ describe('Kéo co cả lớp: the class room', () => {
     assert.deepEqual(teams, ['A', 'A', 'A', 'B', 'B']);
     const t = timeOf(m);
     const total = E.classQuestionTotal({ time: { ...t, extended: false }, plan: E.schedulePlanFor(t, m.seedKey, 20), studentId: '', level: 0 });
-    assert.deepEqual((m.state as { tug: unknown }).tug, { line: E.tugLine(total), crossed: null });
+    assert.deepEqual((m.state as { tug: unknown }).tug, { line: E.tugLine(total), crossed: null, out: [] });
   });
 
   it('every device gets only the rope and the two means; the rope over the line ends the match', async () => {
@@ -152,7 +152,7 @@ describe('Kéo co cả lớp: the class room', () => {
     const m = (await store.get(view.id))!;
     assert.equal(m.status, 'ended');
     assert.deepEqual(ended, [view.id], 'the match ended by itself, results stored as usual');
-    assert.deepEqual((m.state as { tug: unknown }).tug, { line, crossed: 'A' });
+    assert.deepEqual((m.state as { tug: unknown }).tug, { line, crossed: 'A', out: [] });
     const result = m.result as E.ClassResult;
     assert.equal(result.winner, 'A');
     assert.equal(result.tug?.winner, 'A');
@@ -179,6 +179,36 @@ describe('Kéo co cả lớp: the class room', () => {
     assert.equal(((await store.get(view.id))!.result as E.ClassResult).tug?.winner, 'A');
   });
 
+  it('a session the anti-cheat flagged never pulls the rope, before or after the flag (10/12/2026)', async () => {
+    const { svc, store, student, tick } = roomSetup(20);
+    const { view } = await svc.create(TUTOR, 'tug-1');
+    for (const i of [1, 2, 3, 4]) await svc.join(student(i));
+    await svc.control(TUTOR, view.id, 'start');
+    const players = await store.players(view.id);
+    const a = players.filter((p) => p.team === 'A');
+    const [b1] = players.filter((p) => p.team === 'B').map((p) => p.sessionId!);
+    const cheat = a[0];
+    // The cheat pulls once, then the anti-cheat flags the session: the pull is taken back.
+    tick(300);
+    await svc.onAnswer(cheat.sessionId!, { correct: true, stars: 3 });
+    assert.ok((await svc.tutorMatch(TUTOR, { matchId: view.id }))!.view.scores.tug!.rope > 0);
+    tick(300);
+    await svc.onAnswer(cheat.sessionId!, { correct: true, stars: 3, cheat: true });
+    tick(300);
+    await svc.onAnswer(cheat.sessionId!, { correct: true, stars: 3, cheat: true });
+    const board = (await svc.tutorMatch(TUTOR, { matchId: view.id }))!.view.scores.tug!;
+    assert.equal(board.rope, 0, 'the flagged session pulls nothing');
+    assert.equal(board.teams.find((t) => t.team === 'A')!.members, 1, 'nor counts in its team mean');
+    assert.deepEqual(((await store.get(view.id))!.state as { tug: { out: string[] } }).tug.out, [cheat.id]);
+    // An honest pull for Đội Cam still moves the rope; the result leaves the cheat out too.
+    tick(300);
+    await svc.onAnswer(b1, { correct: true, stars: 2 });
+    await svc.control(TUTOR, view.id, 'end');
+    const r = (await store.get(view.id))!.result as E.ClassResult;
+    assert.equal(r.tug?.winner, 'B');
+    assert.equal(r.tug?.board.teams[0].members, 1);
+  });
+
   it('no crossing: the lean at the end wins; level means is a draw (not the stars)', async () => {
     const { svc, store, student, tick } = roomSetup(20);
     const { view } = await svc.create(TUTOR, 'tug-1');
@@ -196,5 +226,46 @@ describe('Kéo co cả lớp: the class room', () => {
     assert.equal(r.tug?.winner, 'draw');
     assert.equal(r.winner, 'draw', 'the stars do not break a level rope');
     assert.equal(r.tug?.crossed, false);
+  });
+});
+
+describe('Kéo co cả lớp: the session (10/12/2026)', () => {
+  const T0 = 40_000_000;
+  const time = (): E.MatchTime => ({ status: 'running', startedAt: T0, pausedAt: null, pausedMs: 0, endedAt: null, stageMs: 200_000, coreStages: 3, extraStages: 2, extended: false });
+  const rightOf = (b: LoadedBattle, q: E.PublicQuestion) => {
+    const src = b.questions.find((x) => x.id === E.originalQuestionId(q.id))!;
+    return q.options!.indexOf(src.options[src.correct_idx]);
+  };
+
+  async function answerAll(gapMs: number, count: number) {
+    const b = tugBattle(30);
+    const clock = { t: T0 };
+    const store = new MemorySessionStore();
+    const svc = createSessionService({ loadBattle: async () => b, storeFor: () => store, persistResult: async () => true, classSchedule: async () => ({ time: time(), seedKey: 'tug-seed' }), now: () => clock.t });
+    const { token } = await svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an' });
+    const rec = (await store.get((await svc.student(token)).id))!;
+    await store.update({ ...rec, matchId: 'm1' }, rec.version);
+    const points = E.matchSlots(E.schedulePlanFor(time(), 'tug-seed', 30)).filter((s) => s.questions > 0);
+    const out: { correct: boolean; cheat?: boolean }[] = [];
+    for (const p of points) {
+      clock.t = T0 + p.atMs + 50;
+      for (let k = 0; k < p.questions && out.length < count; k++) {
+        const v = await svc.current(token);
+        if (!v.question) break;
+        clock.t += gapMs;
+        const res = (await svc.act(token, { kind: 'answer', questionId: v.question.id, chosenIdx: rightOf(b, v.question) })) as { scored?: { correct: boolean; cheat?: boolean } };
+        out.push({ correct: res.scored!.correct, ...(res.scored!.cheat ? { cheat: true } : {}) });
+      }
+      if (out.length >= count) break;
+    }
+    return out;
+  }
+
+  it('a session the anti-cheat flags tells the room (cheat), so it stops pulling the rope', async () => {
+    assert.deepEqual(await answerAll(100, 3), [{ correct: true }, { correct: true, cheat: true }, { correct: true, cheat: true }]);
+  });
+
+  it('a person at a reading pace is never marked', async () => {
+    assert.deepEqual(await answerAll(6000, 3), [{ correct: true }, { correct: true }, { correct: true }]);
   });
 });
