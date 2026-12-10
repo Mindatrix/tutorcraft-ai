@@ -98,6 +98,7 @@ export default function DictionaryView({
   const [viewState, setViewState] = useState<ViewState>({ status: 'idle' });
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [levelFilter, setLevelFilter] = useState<'all' | CefrLevel>('all');
+  const [browseLimit, setBrowseLimit] = useState(40);
 
   // Combobox suggestion state
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -204,14 +205,52 @@ export default function DictionaryView({
   }, [staticIndex.length]);
 
   const suggestions = useMemo(
-    () => suggestWithStaticIndex(query, staticIndex, 7),
-    [query, staticIndex],
+    () => suggestWithStaticIndex(query, staticIndex, 7, allEntries, levelFilter),
+    [query, staticIndex, allEntries, levelFilter],
   );
 
-  const filteredSampleEntries = useMemo(() => {
-    if (levelFilter === 'all') return allEntries;
-    return allEntries.filter((entry) => entry.level === levelFilter);
-  }, [allEntries, levelFilter]);
+  const filteredCatalogItems = useMemo(() => {
+    const map = new Map<
+      string,
+      { id: string; word: string; vietnamese: string; level: CefrLevel }
+    >();
+    for (const entry of allEntries) {
+      if (levelFilter === 'all' || entry.level === levelFilter) {
+        map.set(entry.word.toLowerCase(), {
+          id: entry.id,
+          word: entry.word,
+          vietnamese: entry.senses[0]?.vietnamese ?? '',
+          level: entry.level,
+        });
+      }
+    }
+    if (levelFilter !== 'all' && levelFilter !== 'Beginner') {
+      for (const item of staticIndex) {
+        if (item[1] !== levelFilter) continue;
+        const key = item[0].toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            id: `idx-${item[1]}-${key}`,
+            word: item[0],
+            vietnamese: item[3],
+            level: item[1],
+          });
+        }
+      }
+    }
+    return [...map.values()];
+  }, [allEntries, staticIndex, levelFilter]);
+
+  const handleSelectLevelFilter = useCallback(
+    (nextLevel: 'all' | CefrLevel) => {
+      setLevelFilter(nextLevel);
+      setBrowseLimit(40);
+      if (nextLevel !== 'all' && nextLevel !== 'Beginner') {
+        ensureIndexLoaded();
+      }
+    },
+    [ensureIndexLoaded],
+  );
 
   const runLookup = useCallback(
     async (rawWord: string, options?: { simulateError?: boolean }) => {
@@ -235,6 +274,7 @@ export default function DictionaryView({
       const result = await lookupWithStaticData(cleaned || 'curious', {
         simulateError: options?.simulateError,
         indexItems: staticIndex,
+        levelFilter,
       });
 
       if (currentRequestId !== requestIdRef.current) return;
@@ -260,7 +300,7 @@ export default function DictionaryView({
         });
       }
     },
-    [staticIndex],
+    [staticIndex, levelFilter],
   );
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -604,9 +644,9 @@ export default function DictionaryView({
                     )}
                   </div>
                   <p className="mt-1.5 text-[15px] text-[#515154]">
-                    Tra cứu hơn 2.200 từ CEFR-J (A1–A2) kèm {allEntries.length} từ
-                    mẫu. Gõ từ tiếng Anh hoặc nghĩa tiếng Việt vào ô tìm kiếm phía
-                    trên để nhận gợi ý ngay.
+                    Tra cứu hơn 8.200 từ CEFR-J &amp; Octanove (A1–C2) kèm{' '}
+                    {allEntries.length} từ mẫu. Gõ từ tiếng Anh (có gợi ý chính tả)
+                    hoặc nghĩa tiếng Việt vào ô tìm kiếm phía trên.
                   </p>
                 </div>
 
@@ -722,16 +762,16 @@ export default function DictionaryView({
                     Chưa có mục từ khớp chính xác “{viewState.query}”
                   </h2>
                   <p className="mt-1.5 text-[15px] text-[#515154]">
-                    Kho hiện gồm các từ CEFR-J cấp A1–A2 và {allEntries.length} từ
-                    mẫu. Nếu bạn vừa tìm bằng tiếng Việt hoặc gõ chưa đúng chính tả,
-                    hãy chọn một từ phù hợp bên dưới.
+                    Kho hiện gồm hơn 8.200 từ cấp A1–C2 và {allEntries.length} từ
+                    mẫu. Nếu bạn vừa tìm bằng tiếng Việt hoặc gõ sai chính tả, hãy
+                    chọn từ phù hợp trong gợi ý bên dưới.
                   </p>
                 </div>
 
                 {viewState.suggestions.length > 0 && (
                   <div className="mt-5">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
-                      Gợi ý có thể bạn đang tìm
+                      Gợi ý chính tả &amp; từ có thể bạn đang tìm
                     </h3>
                     <div className="mt-2 divide-y divide-black/10 border-t border-black/10">
                       {viewState.suggestions.map((item) => (
@@ -739,9 +779,9 @@ export default function DictionaryView({
                           key={item.word}
                           type="button"
                           onClick={() => void runLookup(item.word)}
-                          className="flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-[#F5F5F7] sm:px-2"
+                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-[#F5F5F7] sm:px-2"
                         >
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-baseline gap-2">
                               <span className="font-semibold text-[#1D1D1F]">
                                 {item.word}
@@ -750,7 +790,7 @@ export default function DictionaryView({
                                 {item.ipa}
                               </span>
                             </div>
-                            <p className="text-sm text-[#515154]">
+                            <p className="truncate text-sm text-[#515154]">
                               {item.vietnamese}
                             </p>
                           </div>
@@ -962,7 +1002,7 @@ export default function DictionaryView({
                                   nextId,
                                 );
                               }}
-                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:text-xs"
                             >
                               {usVoices.map((v) => (
                                 <option key={v.id} value={v.id}>
@@ -999,7 +1039,7 @@ export default function DictionaryView({
                                   nextId,
                                 );
                               }}
-                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:text-xs"
                             >
                               {gbVoices.map((v) => (
                                 <option key={v.id} value={v.id}>
@@ -1251,31 +1291,34 @@ export default function DictionaryView({
               )}
             </section>
 
-            {/* Sample Dictionary Index by Level */}
+            {/* Dictionary Index by Level (Beginner – C2) */}
             <section aria-labelledby="sample-index-heading">
               <div className="border-b border-black/15 pb-2.5">
                 <h2
                   id="sample-index-heading"
                   className="text-sm font-bold uppercase tracking-[0.06em] text-[#1D1D1F]"
                 >
-                  Kho từ mẫu ({filteredSampleEntries.length}/{allEntries.length})
+                  {levelFilter === 'all'
+                    ? `Kho từ mẫu (${filteredCatalogItems.length})`
+                    : `Cấp ${levelFilter} (${filteredCatalogItems.length} từ)`}
                 </h2>
                 <p className="mt-0.5 text-xs text-[#6E6E73]">
-                  Cấp độ: Beginner, A1–C2{showReviewBadge ? ' · chưa duyệt' : ''}
+                  Lọc theo cấp Beginner đến C2 (áp dụng cả gợi ý khi gõ)
+                  {showReviewBadge ? ' · chưa duyệt' : ''}
                 </p>
               </div>
 
               {/* Level Filter Strip */}
               <div
                 role="group"
-                aria-label="Lọc từ mẫu theo cấp độ"
+                aria-label="Lọc từ điển theo cấp độ"
                 className="mt-3 flex flex-wrap gap-1.5"
               >
                 <button
                   type="button"
-                  onClick={() => setLevelFilter('all')}
+                  onClick={() => handleSelectLevelFilter('all')}
                   aria-pressed={levelFilter === 'all'}
-                  className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
+                  className={`inline-flex min-h-[44px] items-center justify-center border px-3 text-xs font-semibold transition-colors ${
                     levelFilter === 'all'
                       ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
                       : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -1287,9 +1330,9 @@ export default function DictionaryView({
                   <button
                     key={lv}
                     type="button"
-                    onClick={() => setLevelFilter(lv)}
+                    onClick={() => handleSelectLevelFilter(lv)}
                     aria-pressed={levelFilter === lv}
-                    className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[44px] items-center justify-center border px-3 text-xs font-semibold transition-colors ${
                       levelFilter === lv
                         ? 'border-[#0071E3] bg-[#0071E3] text-white'
                         : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -1301,7 +1344,7 @@ export default function DictionaryView({
               </div>
 
               <ul className="mt-3 max-h-[340px] divide-y divide-black/10 overflow-y-auto border-t border-black/10 pr-1">
-                {filteredSampleEntries.map((entry) => {
+                {filteredCatalogItems.slice(0, browseLimit).map((entry) => {
                   const isCurrent =
                     activeWordLower === entry.word.toLowerCase();
                   return (
@@ -1321,7 +1364,7 @@ export default function DictionaryView({
                             {entry.word}
                           </span>
                           <span className="block truncate text-xs text-[#6E6E73]">
-                            {entry.senses[0]?.vietnamese}
+                            {entry.vietnamese}
                           </span>
                         </div>
                         <span
@@ -1334,6 +1377,15 @@ export default function DictionaryView({
                   );
                 })}
               </ul>
+              {filteredCatalogItems.length > browseLimit && (
+                <button
+                  type="button"
+                  onClick={() => setBrowseLimit((prev) => prev + 60)}
+                  className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center border border-black/15 bg-white px-3 text-xs font-semibold text-[#0071E3] hover:bg-[#EDF5FF]"
+                >
+                  Xem thêm ({filteredCatalogItems.length - browseLimit} từ còn lại)
+                </button>
+              )}
             </section>
 
             {/* Discreet Demo State Trigger for QA — gỡ trước khi phát hành */}
