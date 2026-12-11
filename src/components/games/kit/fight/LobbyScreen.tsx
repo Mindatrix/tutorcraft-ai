@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Check, Eye, Play, Trophy } from 'lucide-react';
+import { Check, Eye, Loader2, Play, Trophy } from 'lucide-react';
 
 // Game kit, the lobby (10/12/2026): before a match. Pick a level, pick a character, read the rules
 // (4–5 short lines), see a small board of the best results, then "Vào trận". Over the game's scene,
@@ -41,8 +41,15 @@ export interface LobbyScreenProps {
   hero: string;
   onHero: (id: string) => void;
   rules: string[];
-  board: KitBoardRow[];
+  /** Left out: no board (a game whose board shows after the match). */
+  board?: KitBoardRow[];
   onStart: () => void;
+  /** The game's own part, under the rules (the opponent, the student's name, notes). */
+  extra?: ReactNode;
+  /** The start button's words ("Vào trận" by default). */
+  startLabel?: string;
+  /** Starting: the button waits (a spinner). */
+  busy?: boolean;
   /** "Hiệu ứng nhẹ" (a weak phone): null hides the switch (reduced motion is already on). */
   lite: boolean | null;
   onLite: (v: boolean) => void;
@@ -145,6 +152,9 @@ export default function LobbyScreen(p: LobbyScreenProps) {
             </ol>
           </section>
 
+          {p.extra}
+
+          {p.board && (
           <section aria-labelledby="kf-board">
             <h2 id="kf-board" className="mb-1.5 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-slate-400">
               <Trophy className="h-3.5 w-3.5" aria-hidden /> Bảng xếp hạng
@@ -164,6 +174,7 @@ export default function LobbyScreen(p: LobbyScreenProps) {
               <p className="text-sm text-slate-400">Chưa có kết quả nào.</p>
             )}
           </section>
+          )}
 
           {p.onGallery && (
             <button type="button" onClick={p.onGallery} data-gallery-open className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-slate-800 px-3 text-sm font-bold text-white ring-1 ring-white/15 outline-none hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-white">
@@ -185,10 +196,12 @@ export default function LobbyScreen(p: LobbyScreenProps) {
           <button
             type="button"
             onClick={p.onStart}
+            disabled={p.busy}
+            aria-busy={p.busy || undefined}
             data-start
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 text-lg font-black text-amber-950 shadow-[0_5px_0_#b45309] outline-none transition active:translate-y-1 active:shadow-[0_2px_0_#b45309] focus-visible:ring-4 focus-visible:ring-white motion-reduce:transition-none"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-amber-400 text-lg font-black text-amber-950 shadow-[0_5px_0_#b45309] outline-none transition active:translate-y-1 active:shadow-[0_2px_0_#b45309] focus-visible:ring-4 focus-visible:ring-white disabled:opacity-70 motion-reduce:transition-none"
           >
-            <Play className="h-5 w-5" fill="currentColor" aria-hidden /> Vào trận
+            {p.busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Play className="h-5 w-5" fill="currentColor" aria-hidden />} {p.startLabel ?? 'Vào trận'}
           </button>
           </div>
         </div>

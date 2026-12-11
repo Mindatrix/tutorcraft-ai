@@ -1,7 +1,7 @@
 // Đại chiến Boss (owner, 09/12/2026): the words of each step. Short, plain Vietnamese. The Boss is
 // Bông Sấm; it never "kills" anyone: it gives the lesson back, or floats away to come back later.
 
-import { RAID_CAP, RAID_STREAK, type RaidPhase } from '../../../engine';
+import { RAID_BASE, RAID_CAP, RAID_ROUNDS, RAID_STREAK, type RaidPhase } from '../../../engine';
 
 export const RAID_WORDS = {
   title: 'Đại chiến Boss',
@@ -63,3 +63,46 @@ export function raidRevealLine(kind: 'hit' | 'miss' | 'timeout', p: { lastHit: n
   if (kind === 'hit') return `${p.lastHit >= RAID_CAP ? 'Đòn mạnh' : 'Em đánh'} ${p.lastHit}. ${left}`;
   return `Không sao, em không bị trừ gì. ${left}`;
 }
+
+// ---------------------------------------------------------------------------- the game kit (11/12/2026)
+
+/** The round chip, and the short screen between two rounds (the Boss's HP is split in RAID_ROUNDS). */
+export const ROUND_WORDS = {
+  chip: (round: number) => `Hiệp ${round}/${RAID_ROUNDS}`,
+  /** Read aloud by a screen reader. */
+  chipSpoken: (round: number) => `Hiệp ${round} trên ${RAID_ROUNDS}`,
+  banner: {
+    1: { title: 'HIỆP 1', line: 'Bông Sấm đang ôm bài học' },
+    2: { title: 'HIỆP 2', line: 'Bông Sấm phồng má nổi giận!' },
+    3: { title: 'HIỆP CUỐI', line: 'Bông Sấm mệt lả, đánh nốt nào!' },
+  } as Record<RaidPhase, { title: string; line: string }>,
+  /** Under the banner: the streak goes on into the next round. */
+  keep: (streak: number) => (streak > 0 ? `Chuỗi ${streak} vẫn giữ nguyên` : 'Chuỗi đúng giữ qua các hiệp'),
+};
+
+/** The lobby's rules (4–5 short lines), alone and with the class. */
+export function raidRules(o: { classMatch: boolean; hp: number }): string[] {
+  if (o.classMatch)
+    return [
+      `Cả lớp chung sức đánh một Bông Sấm thật lớn, chia làm ${RAID_ROUNDS} hiệp.`,
+      `Mỗi câu đúng đánh ${RAID_BASE}, đúng ${RAID_STREAK} câu liền trở lên mỗi đòn đánh ${RAID_CAP}.`,
+      'Câu hỏi đến theo giờ chung của lớp, em không cần bấm gì.',
+      'Sai hoặc hết giờ không bị trừ gì, chỉ mất chuỗi đúng.',
+      'Hạ Bông Sấm trước khi hết giờ là cả lớp thắng.',
+    ];
+  return [
+    `Bông Sấm có ${o.hp} máu, chia làm ${RAID_ROUNDS} hiệp. Hạ hết máu trước khi hết câu là thắng.`,
+    `Mỗi câu đúng đánh ${RAID_BASE}, đúng ${RAID_STREAK} câu liền trở lên mỗi đòn đánh ${RAID_CAP}.`,
+    'Chuỗi đúng giữ qua các hiệp: đúng liên tục để đạt chuỗi 8 rồi chuỗi 15.',
+    'Sai hoặc hết giờ không bị trừ gì, chỉ mất chuỗi đúng.',
+    'Đọc kỹ rồi hãy chọn: chọn nhanh hơn thời gian đọc câu thì đòn không tính.',
+  ];
+}
+
+/** The kit's result card: gentle words (never "em thua"). */
+export const KIT_RESULT = {
+  won: 'Em đã hạ Bông Sấm!',
+  escaped: 'Bông Sấm bay mất rồi',
+  details: 'Xem chi tiết',
+  again: 'Chơi tiếp',
+} as const;

@@ -36,14 +36,15 @@ const rightOf = (b: LoadedBattle, q: E.PublicQuestion) => {
 };
 
 describe('Đại chiến Boss alone: the session', () => {
-  it("the server context carries the small Boss's HP (questions and level)", () => {
+  it("the server context carries the student's Boss's HP (from the questions; 11/12/2026)", () => {
     const b = raidBattle(20, 'homework', 3);
-    assert.equal(contextFor(b, null, 's').raidHp, E.raidBossHp(20, 3));
+    assert.equal(contextFor(b, null, 's').raidHp, E.raidSoloHp(20));
+    assert.equal(contextFor(b, null, 's').raidHp, 230);
     assert.equal(contextFor({ ...b, config: { ...b.config, gameMode: E.GameMode.TUG_OF_WAR } }, null, 's').raidHp, undefined);
   });
 
   it('hits on each right answer, ends when the Boss is down, and stores the outcome (tap to hit)', async () => {
-    const b = raidBattle(20, 'homework', 1); // 20 questions, level 1: an 80 HP Boss
+    const b = raidBattle(20, 'homework', 1); // 20 questions: a 230 HP Boss (11/12/2026)
     let clock = 1_000_000;
     const store = new MemorySessionStore();
     const svc = createSessionService({ loadBattle: async () => b, storeFor: () => store, persistResult: async () => true, now: () => clock });
@@ -65,19 +66,19 @@ describe('Đại chiến Boss alone: the session', () => {
       if (res.afterAnswer!.raid!.down) break;
       clock += 2000;
     }
-    // 10, 0, then 10 10 15 15 15: 80 HP down on the 8th answer (10+10+10+15×4 = 90).
-    assert.deepEqual(hits, [10, 0, 10, 10, 15, 15, 15, 15]);
+    // 10, 0, then 10 10 and 15 × 14: 230 HP down on the 18th answer (10+10+10+15×14 = 240).
+    assert.deepEqual(hits, [10, 0, 10, 10, ...Array(14).fill(15)]);
     const fin = await svc.finalize(token);
     assert.equal(fin.flagged, false);
     assert.equal(fin.raid?.result, 'win');
     assert.equal(fin.raid?.hp, 0);
-    assert.equal(fin.raid?.maxHp, 80);
-    assert.equal(fin.raid?.bestStreak, 6);
+    assert.equal(fin.raid?.maxHp, 230);
+    assert.equal(fin.raid?.bestStreak, 16, 'the streak marks 8 and 15 were passed in this match');
     assert.equal(fin.score?.bossDefeated, true, 'boss_defeated follows Bông Sấm (10/12/2026)');
   });
 
   it('boss_defeated follows Bông Sấm, not the classic Boss: it got away = not defeated (10/12/2026)', async () => {
-    // 20 questions at level 5: a 160 HP Bông Sấm. Right, then wrong, in turn: 10 a hit, 100 in all.
+    // 20 questions: a 230 HP Bông Sấm. Right, then wrong, in turn: 10 a hit, 100 in all.
     const b = raidBattle(20, 'homework', 5);
     let clock = 1_000_000;
     const store = new MemorySessionStore();

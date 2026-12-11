@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { GAME_MODES, LEVELS, LEVEL_IDS, type GameMode } from '../../engine';
@@ -9,6 +10,7 @@ import Scenery from '../scenery/Scenery';
 import LakeScene from '../games/fishing/LakeScene';
 import MountainScene from '../games/climb/MountainScene';
 import TugCardArt from '../games/tug/TugCardArt';
+import BossCardArt from '../games/raid/BossCardArt';
 import { playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import { SLOGAN_LEAD } from '../../config/brand';
 import { isGameOn } from '../../config/gameFlags';
@@ -152,10 +154,12 @@ export function Games() {
   );
 }
 
-const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing', 'mountain_climb', 'tug_of_war'];
+const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing', 'mountain_climb', 'tug_of_war', 'boss_raid'];
 /** Games switched on in config/gameFlags. */
 const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
-const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd'];
+const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd', '#c4b5fd'];
+/** Drawn art for a game without a screenshot (Đại chiến Boss, 11/12/2026: the game kit's own picture). */
+const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () => <BossCardArt /> };
 
 /** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {
@@ -187,7 +191,9 @@ export function Worlds() {
                 <div style={{ filter: 'drop-shadow(6px 6px 0 #000)' }}>
                   <div className="p-[3px]" style={{ clipPath: BEVEL_CLIP, background: WORLD_TONES[i] }}>
                     <div className="relative aspect-[4/3] overflow-hidden bg-slate-900" style={{ clipPath: BEVEL_CLIP }}>
-                      {m.preview ? (
+                      {WORLD_ART[id] ? (
+                        WORLD_ART[id]()
+                      ) : m.preview ? (
                         <Image src={m.preview} alt={`${m.name}: ảnh trong game`} fill sizes="(min-width:1024px) 50vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                       ) : (
                         <WorldPending icon={m.icon} tone={WORLD_TONES[i]} />

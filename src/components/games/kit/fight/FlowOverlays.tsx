@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { formatClock, type KitResult } from '../../../../engine/gameKit';
 import { StarRow } from './LobbyScreen';
@@ -77,8 +78,15 @@ export interface ResultScreenProps {
   timeMs: number;
   best: number;
   ending: 'ko' | 'out';
-  onAgain: () => void;
+  /** null: no "Chơi tiếp" (the game does not allow another match). */
+  onAgain: (() => void) | null;
   onChangeLevel: () => void;
+  /** The game's own words (by default: the result's title, "Chơi tiếp", "Đổi cấp độ"). */
+  title?: string;
+  againLabel?: string;
+  changeLabel?: string;
+  /** Under the numbers: the game's own lines (still being graded, a note). */
+  note?: ReactNode;
 }
 
 const TITLE: Record<KitResult, string> = { won: 'Em thắng rồi!', lost: 'Thua mất rồi', draw: 'Hòa nhau' };
@@ -90,7 +98,7 @@ export function ResultScreen(p: ResultScreenProps) {
       <div className="mx-auto flex min-h-full max-w-sm flex-col justify-center px-4 py-6">
         <div className="space-y-4 rounded-3xl bg-slate-900/90 p-5 text-center text-white shadow-2xl ring-1 ring-white/15">
           <h2 className="text-3xl font-black" style={{ fontFamily: 'var(--font-display)' }} data-result={p.result}>
-            {TITLE[p.result]}
+            {p.title ?? TITLE[p.result]}
           </h2>
           <div className="flex justify-center" data-stars={p.stars}>
             <StarRow n={p.stars} size={52} />
@@ -111,10 +119,12 @@ export function ResultScreen(p: ResultScreenProps) {
               <dd className="text-[11px] leading-tight text-slate-400">Chuỗi dài nhất: {p.best}</dd>
             </div>
           </dl>
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={p.onChangeLevel} className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-slate-700 font-bold outline-none hover:bg-slate-600 focus-visible:ring-2 focus-visible:ring-white" data-change-level>
-              <SlidersHorizontal className="h-4 w-4" aria-hidden /> Đổi cấp độ
+          {p.note}
+          <div className={`grid gap-2 ${p.onAgain ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <button type="button" autoFocus={!p.onAgain} onClick={p.onChangeLevel} className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-slate-700 font-bold outline-none hover:bg-slate-600 focus-visible:ring-2 focus-visible:ring-white" data-change-level>
+              <SlidersHorizontal className="h-4 w-4" aria-hidden /> {p.changeLabel ?? 'Đổi cấp độ'}
             </button>
+            {p.onAgain && (
             <button
               type="button"
               autoFocus
@@ -122,8 +132,9 @@ export function ResultScreen(p: ResultScreenProps) {
               className="flex h-12 items-center justify-center gap-1.5 rounded-2xl bg-amber-400 font-black text-amber-950 shadow-[0_4px_0_#b45309] outline-none focus-visible:ring-4 focus-visible:ring-white"
               data-again
             >
-              <RotateCcw className="h-4 w-4" aria-hidden /> Chơi tiếp
+              <RotateCcw className="h-4 w-4" aria-hidden /> {p.againLabel ?? 'Chơi tiếp'}
             </button>
+            )}
           </div>
         </div>
       </div>

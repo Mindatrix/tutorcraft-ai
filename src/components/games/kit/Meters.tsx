@@ -16,7 +16,7 @@ export function TimerRing({ left, total, frozen, done }: { left: number; total: 
         <circle cx="24" cy="24" r={r} fill="#0f172a" stroke="#1e293b" strokeWidth="5" />
         <circle cx="24" cy="24" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - share)} style={{ transition: 'stroke-dashoffset .25s linear' }} />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-black tabular-nums" style={{ color }}>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-black tabular-nums" style={{ color: done ? '#94a3b8' : color }}>
         {done ? '–' : frozen ? <Snowflake className="h-4 w-4" /> : left}
       </span>
     </div>
