@@ -87,13 +87,20 @@ export interface Review {
   repCount: number;
 }
 
-export type AnswerSource = 'flashcard' | 'learn' | 'quiz' | 'match' | 'homework';
+export type AnswerSource =
+  | 'flashcard'
+  | 'learn'
+  | 'quiz'
+  | 'match'
+  | 'homework'
+  | 'practice';
 export type QuestionType =
   | 'self_rate'
   | 'true_false'
   | 'multiple_choice'
   | 'typing'
   | 'listening'
+  | 'fill_blank'
   | 'match'
   | 'matching';
 

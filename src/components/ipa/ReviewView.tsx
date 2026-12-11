@@ -5,6 +5,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -20,6 +21,7 @@ import {
   Headphones,
   Search,
   Trash2,
+  Upload,
   Volume2,
   X,
 } from 'lucide-react';
@@ -27,13 +29,20 @@ import {
   getVoicesForAccent,
   isSpeechSupported,
   loadVoicePreferences,
-  speakEnglish,
   stopSpeaking,
   subscribeVoices,
   type SpeechAccent,
   type VoiceOption,
   type VoicePreferences,
 } from '../dictionary/speech';
+import {
+  getCachedIpaAudioManifest,
+  loadIpaAudioManifest,
+  playIpaSampleWithFallback,
+  resolveIpaAudioSource,
+  stopIpaSampleAudio,
+  type IpaAudioManifest,
+} from './ipa-audio';
 import {
   collectAllReviewItems,
   REVIEW_CATEGORY_LABELS,
@@ -46,8 +55,10 @@ import {
   buildReviewExportPayload,
   clearReviewSession,
   loadReviewSession,
+  parseReviewImportJson,
   resolveEffectiveReviewState,
   saveReviewSession,
+  type AudioReviewDecision,
   type ReviewDecision,
   type ReviewSessionState,
 } from './review-storage';
@@ -129,7 +140,11 @@ export default function ReviewView() {
   const [confirmClear, setConfirmClear] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
 
-  // Speech state (reused strictly from dictionary/speech.ts)
+  // Speech & sample audio manifest state
+  const [audioManifest, setAudioManifest] = useState<IpaAudioManifest | null>(
+    () => getCachedIpaAudioManifest(),
+  );
+  const importInputRef = useRef<HTMLInputElement | null>(null);
   const [slowMode, setSlowMode] = useState(false);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
@@ -140,6 +155,17 @@ export default function ReviewView() {
   const [voicesReady, setVoicesLoaded] = useState(false);
   // Máy không có giọng đọc: không cần chờ danh sách giọng.
   const voicesLoaded = !speechAvailable || voicesReady;
+
+  useEffect(() => {
+    let active = true;
+    void loadIpaAudioManifest().then((m) => {
+      if (active) setAudioManifest(m);
+    });
+    return () => {
+      active = false;
+      stopIpaSampleAudio();
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSpeechSupported()) return;
@@ -252,14 +278,74 @@ export default function ReviewView() {
     });
   };
 
+  const handleToggleAudioDecision = (
+    itemId: string,
+    category: ReviewCategory,
+    fingerprint: string,
+    audioDecision: AudioReviewDecision,
+  ) => {
+    setExportNotice(null);
+    updateSession((prev) => {
+      const existing = prev.records[itemId];
+      const eff = resolveEffectiveReviewState(existing, fingerprint);
+      const nextAudioDecision =
+        existing?.audioDecision === audioDecision ? undefined : audioDecision;
+      const baseDecision: ReviewDecision =
+        !eff.isStale && eff.effectiveDecision !== 'unreviewed'
+          ? eff.effectiveDecision
+          : audioDecision === 'approved'
+            ? 'pass'
+            : 'needs_fix';
+
+      return {
+        ...prev,
+        records: {
+          ...prev.records,
+          [itemId]: {
+            itemId,
+            category,
+            decision: baseDecision,
+            note: existing?.note ?? '',
+            ...(nextAudioDecision ? { audioDecision: nextAudioDecision } : {}),
+            contentFingerprint: fingerprint,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      };
+    });
+  };
+
+  const handleImportJsonFile = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseReviewImportJson(text);
+      if (!parsed.ok) {
+        setExportNotice(`Lỗi nhập JSON: ${parsed.error}`);
+        return;
+      }
+      updateSession(() => parsed.session);
+      setExportNotice(
+        `Đã nhập ${parsed.importedCount} kết quả rà từ ${file.name}.`,
+      );
+    } catch {
+      setExportNotice('Không thể đọc file JSON đã chọn.');
+    }
+  };
+
   const handleSpeak = async (
     key: string,
     text: string,
     accent: SpeechAccent,
+    audioLookup?: { kind: 'phoneme' | 'word'; key: string },
   ) => {
     setSpeechNotice(null);
     if (speakingKey === key) {
-      stopSpeaking();
+      stopIpaSampleAudio();
       setSpeakingKey(null);
       return;
     }
@@ -269,7 +355,12 @@ export default function ReviewView() {
         ? (activeUsVoice?.id ?? voicePrefs['en-US'])
         : (activeGbVoice?.id ?? voicePrefs['en-GB']);
 
-    const res = await speakEnglish(text, {
+    const isSingleWord = !text.trim().includes(' ');
+    const res = await playIpaSampleWithFallback({
+      manifest: audioLookup || isSingleWord ? audioManifest : null,
+      kind: audioLookup?.kind ?? 'word',
+      key: audioLookup?.key ?? text,
+      text,
       accent,
       voiceId,
       slow: slowMode,
@@ -464,6 +555,16 @@ export default function ReviewView() {
                 Mỗi mục gắn dấu vân nội dung. Nếu nội dung thay đổi sau khi rà,
                 mục tự về &ldquo;Chưa rà&rdquo; để kiểm tra lại.
               </p>
+              {audioManifest && (
+                <p className="mt-1.5 text-xs font-medium text-[#005BB5]">
+                  Âm thanh mẫu đợt 1:{' '}
+                  <strong>
+                    {audioManifest.availableCount}/{audioManifest.totalExpected}
+                  </strong>{' '}
+                  file trong <code>public/audio/ipa/</code> (chưa có file sẽ tự
+                  phát bằng giọng trình duyệt).
+                </p>
+              )}
             </div>
 
             {/* KPI Hairline Strip */}
@@ -557,6 +658,23 @@ export default function ReviewView() {
               >
                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Xuất Markdown</span>
+              </button>
+
+              <input
+                ref={importInputRef}
+                type="file"
+                accept=".json,application/json"
+                onChange={(e) => void handleImportJsonFile(e)}
+                className="sr-only"
+                aria-label="Nhập file JSON kết quả rà IPA"
+              />
+              <button
+                type="button"
+                onClick={() => importInputRef.current?.click()}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Nhập JSON</span>
               </button>
 
               {!confirmClear ? (
@@ -843,10 +961,41 @@ export default function ReviewView() {
                         {item.audioSamples.map((sample, idx) => {
                           const usKey = `${item.id}-${idx}-us`;
                           const ukKey = `${item.id}-${idx}-uk`;
+                          const isPhonemePrimary =
+                            item.category === 'ipa_sound' && idx === 0;
+                          const audioQueryBase = isPhonemePrimary
+                            ? { kind: 'phoneme' as const, key: item.id }
+                            : { kind: 'word' as const, key: sample.text };
+                          const usResolved = resolveIpaAudioSource(audioManifest, {
+                            ...audioQueryBase,
+                            accent: 'en-US',
+                            fallbackWord: sample.text,
+                          });
+                          const ukResolved = resolveIpaAudioSource(audioManifest, {
+                            ...audioQueryBase,
+                            accent: 'en-GB',
+                            fallbackWord: sample.text,
+                          });
+                          const hasAnyFile =
+                            usResolved.source === 'file' ||
+                            ukResolved.source === 'file';
+                          const savedAudioDec = eff.savedRecord?.audioDecision;
+                          const audioStatusLabel =
+                            savedAudioDec === 'approved'
+                              ? 'Âm thanh: Đã duyệt'
+                              : savedAudioDec === 'needs_rerecord'
+                                ? 'Âm thanh: Cần thu lại'
+                                : hasAnyFile
+                                  ? usResolved.reviewStatus === 'approved' &&
+                                    ukResolved.reviewStatus === 'approved'
+                                    ? 'File mẫu · đã duyệt'
+                                    : 'File mẫu · chưa duyệt'
+                                  : 'Chưa có file · giọng máy';
+
                           return (
                             <div
                               key={`${sample.label}-${idx}`}
-                              className="inline-flex items-center gap-1 border border-black/15 bg-white px-2 py-1 text-xs"
+                              className="inline-flex flex-wrap items-center gap-1 border border-black/15 bg-white px-2 py-1 text-xs"
                             >
                               <span className="font-semibold text-[#1D1D1F]">
                                 {sample.label}
@@ -854,7 +1003,12 @@ export default function ReviewView() {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void handleSpeak(usKey, sample.text, 'en-US')
+                                  void handleSpeak(
+                                    usKey,
+                                    sample.text,
+                                    'en-US',
+                                    audioQueryBase,
+                                  )
                                 }
                                 aria-label={`Nghe ${sample.label} giọng Mỹ`}
                                 className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full px-2.5 text-[11px] font-bold ${
@@ -869,7 +1023,12 @@ export default function ReviewView() {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  void handleSpeak(ukKey, sample.text, 'en-GB')
+                                  void handleSpeak(
+                                    ukKey,
+                                    sample.text,
+                                    'en-GB',
+                                    audioQueryBase,
+                                  )
                                 }
                                 aria-label={`Nghe ${sample.label} giọng Anh`}
                                 className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full px-2.5 text-[11px] font-bold ${
@@ -881,6 +1040,21 @@ export default function ReviewView() {
                                 <Volume2 className="h-3 w-3" aria-hidden="true" />
                                 <span>UK</span>
                               </button>
+                              {idx === 0 && (
+                                <span
+                                  className={`border px-1.5 py-0.5 text-[10px] font-semibold ${
+                                    savedAudioDec === 'approved'
+                                      ? 'border-[#168052]/30 bg-[#EBF7F1] text-[#116440]'
+                                      : savedAudioDec === 'needs_rerecord'
+                                        ? 'border-[#D9531E]/40 bg-[#FFF5F0] text-[#9A3412]'
+                                        : hasAnyFile
+                                          ? 'border-[#E5C88F] bg-[#FBF5EA] text-[#854D00]'
+                                          : 'border-black/10 bg-[#F5F5F7] text-[#6E6E73]'
+                                  }`}
+                                >
+                                  {audioStatusLabel}
+                                </span>
+                              )}
                             </div>
                           );
                         })}
@@ -933,6 +1107,50 @@ export default function ReviewView() {
                             aria-hidden="true"
                           />
                           <span>Cần sửa</span>
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleToggleAudioDecision(
+                              item.id,
+                              item.category,
+                              item.fingerprint,
+                              'approved',
+                            )
+                          }
+                          aria-pressed={eff.savedRecord?.audioDecision === 'approved'}
+                          className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border px-2 text-[11px] font-semibold transition-colors ${
+                            eff.savedRecord?.audioDecision === 'approved'
+                              ? 'border-[#168052] bg-[#EBF7F1] text-[#116440]'
+                              : 'border-black/15 bg-white text-[#515154] hover:border-[#168052]'
+                          }`}
+                        >
+                          <span>Duyệt âm</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleToggleAudioDecision(
+                              item.id,
+                              item.category,
+                              item.fingerprint,
+                              'needs_rerecord',
+                            )
+                          }
+                          aria-pressed={
+                            eff.savedRecord?.audioDecision === 'needs_rerecord'
+                          }
+                          className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border px-2 text-[11px] font-semibold transition-colors ${
+                            eff.savedRecord?.audioDecision === 'needs_rerecord'
+                              ? 'border-[#D9531E] bg-[#FFF5F0] text-[#9A3412]'
+                              : 'border-black/15 bg-white text-[#515154] hover:border-[#D9531E]'
+                          }`}
+                        >
+                          <span>Thu lại</span>
                         </button>
                       </div>
 
