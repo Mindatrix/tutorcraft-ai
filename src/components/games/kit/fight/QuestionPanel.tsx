@@ -73,7 +73,7 @@ export default function QuestionPanel({ panelRef, ...p }: QuestionPanelProps) {
   const long = p.question.word.length > 18;
   return (
     <div className={`relative z-10 px-3 pb-3 transition-opacity duration-300 sm:px-6 sm:pb-6 ${p.hidden ? 'pointer-events-none opacity-0' : ''}`} data-question-panel aria-hidden={p.hidden || undefined}>
-      <div ref={panelRef} className="relative mx-auto max-w-xl rounded-3xl bg-slate-950/75 p-3 text-white shadow-2xl ring-1 ring-white/15 sm:p-4" style={{ backdropFilter: p.still ? undefined : 'blur(2px)' }}>
+      <div ref={panelRef} className="relative mx-auto max-w-xl rounded-3xl bg-slate-950/85 p-3 text-white shadow-2xl ring-1 ring-white/15 sm:p-4">
         <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-wide text-slate-300 sm:text-xs">
           <span className="tabular-nums" data-q-number>
             Câu {p.number}/{p.total}
@@ -106,10 +106,10 @@ export default function QuestionPanel({ panelRef, ...p }: QuestionPanelProps) {
             const isRight = graded && i === p.rightIdx;
             const isWrongPick = graded && picked && !isRight;
             let tone = 'bg-slate-800/90 ring-white/15 hover:bg-slate-700 hover:ring-sky-300';
-            if (picked && !graded) tone = 'bg-sky-700 ring-sky-300';
-            if (isRight) tone = 'bg-emerald-600 ring-emerald-200';
-            else if (isWrongPick) tone = 'bg-rose-600 ring-rose-200 kf-wrong';
-            else if (graded) tone = 'bg-slate-800/70 ring-white/5 opacity-60';
+            if (picked && !graded) tone = 'bg-sky-800 ring-sky-300';
+            if (isRight) tone = 'bg-emerald-700 ring-emerald-200';
+            else if (isWrongPick) tone = 'bg-rose-700 ring-rose-200 kf-wrong';
+            else if (graded) tone = 'bg-slate-800 ring-white/5 text-slate-400';
             return (
               <button
                 key={i}

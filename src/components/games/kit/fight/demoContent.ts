@@ -1,12 +1,11 @@
-import { FLAT_LOOKS } from '../hero/flatLook';
 import type { KitConfig } from '../../../../engine/gameKit';
 import type { KitTheme } from './kitMusic';
-import type { KitHeroChoice, KitLevel } from './LobbyScreen';
+import type { KitLevel } from './LobbyScreen';
 import type { KitQuestion } from './QuestionPanel';
 
-// Game kit, the test page's content (10/12/2026): words, characters, opponents, rules and a tune, all
-// written for TutorCraft. The four characters are the flat camp figures for now (step 2 brings our
-// own four); the opponents are computer players.
+// Game kit, the test page's content (10/12/2026): words, levels, rules and a tune, all written for
+// TutorCraft. The characters are the four of our own (heroes/, 11/12/2026); the opponent is the
+// computer playing one of the other three.
 
 export interface DemoQuestion extends KitQuestion {
   right: number;
@@ -30,18 +29,11 @@ export const DEMO_QUESTIONS: DemoQuestion[] = [
   meaning('sunrise', '/ˈsʌn.raɪz/', ['hoàng hôn', 'nửa đêm', 'buổi trưa', 'bình minh'], 3),
 ];
 
-export const DEMO_HEROES: KitHeroChoice[] = [
-  { id: 'char_ranger_boy', name: 'An', look: FLAT_LOOKS.char_ranger_boy },
-  { id: 'char_braids_girl', name: 'Bông', look: FLAT_LOOKS.char_braids_girl },
-  { id: 'animal_cat_bow', name: 'Miu', look: FLAT_LOOKS.animal_cat_bow },
-  { id: 'robot_yellow', name: 'Bíp', look: FLAT_LOOKS.robot_yellow },
-];
-
-/** Per level: the clock, what a wrong answer costs, and the computer opponent. */
-export const DEMO_LEVELS: (KitLevel & { cfg: KitConfig; foe: { name: string; look: (typeof FLAT_LOOKS)[string] } })[] = [
-  { id: 1, label: 'Dễ', note: '6 giây/câu', cfg: { total: 10, seconds: 6, wrongCost: 8 }, foe: { name: 'Sóc Nâu (máy)', look: FLAT_LOOKS.animal_puppy_a } },
-  { id: 2, label: 'Vừa', note: '5 giây/câu', cfg: { total: 10, seconds: 5, wrongCost: 10 }, foe: { name: 'Mây Xám (máy)', look: FLAT_LOOKS.robot_guardian_blue } },
-  { id: 3, label: 'Khó', note: '4 giây/câu', cfg: { total: 10, seconds: 4, wrongCost: 14 }, foe: { name: 'Gió Lam (máy)', look: FLAT_LOOKS.char_dark_soldier } },
+/** Per level: the clock and what a wrong answer costs. */
+export const DEMO_LEVELS: (KitLevel & { cfg: KitConfig })[] = [
+  { id: 1, label: 'Dễ', note: '6 giây/câu', cfg: { total: 10, seconds: 6, wrongCost: 8 } },
+  { id: 2, label: 'Vừa', note: '5 giây/câu', cfg: { total: 10, seconds: 5, wrongCost: 10 } },
+  { id: 3, label: 'Khó', note: '4 giây/câu', cfg: { total: 10, seconds: 4, wrongCost: 14 } },
 ];
 
 export const DEMO_RULES = [
@@ -62,7 +54,7 @@ export const DEMO_THEME: KitTheme = {
 
 /** Sample rows for the small board (the computer players), next to the student's own best. */
 export const DEMO_BOARD_BOTS: { name: string; stars: 1 | 2 | 3; ms: number }[] = [
-  { name: 'Sóc Nâu (máy)', stars: 2, ms: 48_000 },
-  { name: 'Mây Xám (máy)', stars: 2, ms: 41_000 },
-  { name: 'Gió Lam (máy)', stars: 3, ms: 37_000 },
+  { name: 'Thương Đỏ (máy)', stars: 2, ms: 48_000 },
+  { name: 'Cung Xanh (máy)', stars: 2, ms: 41_000 },
+  { name: 'Quyền Vàng (máy)', stars: 3, ms: 37_000 },
 ];
