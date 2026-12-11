@@ -1,8 +1,7 @@
 'use client';
 
-import { Play, Trophy } from 'lucide-react';
-import type { FlatLook } from '../hero/flatLook';
-import Fighter from './Fighter';
+import type { ReactNode } from 'react';
+import { Check, Eye, Play, Trophy } from 'lucide-react';
 
 // Game kit, the lobby (10/12/2026): before a match. Pick a level, pick a character, read the rules
 // (4–5 short lines), see a small board of the best results, then "Vào trận". Over the game's scene,
@@ -18,7 +17,10 @@ export interface KitLevel {
 export interface KitHeroChoice {
   id: string;
   name: string;
-  look: FlatLook;
+  /** What the character fights with ("Kiếm", "Tay không"). */
+  weapon?: string;
+  /** The portrait (about 80 px). */
+  art: ReactNode;
 }
 
 export interface KitBoardRow {
@@ -44,6 +46,8 @@ export interface LobbyScreenProps {
   /** "Hiệu ứng nhẹ" (a weak phone): null hides the switch (reduced motion is already on). */
   lite: boolean | null;
   onLite: (v: boolean) => void;
+  /** "Xem các trạng thái": a page that shows the characters' five states. */
+  onGallery?: () => void;
 }
 
 export function StarRow({ n, size = 16, of = 3 }: { n: number; size?: number; of?: number }) {
@@ -58,20 +62,26 @@ export function StarRow({ n, size = 16, of = 3 }: { n: number; size?: number; of
   );
 }
 
+/** One character to pick: the portrait, the name and the weapon (the whole card is the button). */
 function HeroCard({ c, picked, onPick }: { c: KitHeroChoice; picked: boolean; onPick: () => void }) {
   return (
     <button
       type="button"
       role="radio"
       aria-checked={picked}
+      aria-label={`${c.name}${c.weapon ? `, vũ khí: ${c.weapon}` : ''}`}
       onClick={onPick}
       data-hero={c.id}
-      className={`flex min-h-11 flex-col items-center rounded-2xl px-1 pb-1.5 pt-1 outline-none ring-2 transition-colors focus-visible:ring-white ${picked ? 'bg-amber-300/20 ring-amber-300' : 'bg-slate-800/80 ring-white/10 hover:ring-white/40'}`}
+      className={`relative flex min-h-11 flex-col items-center rounded-2xl px-1.5 pb-2 pt-2 outline-none ring-2 transition-colors focus-visible:ring-white ${picked ? 'bg-amber-300/20 ring-amber-300' : 'bg-slate-800 ring-white/10 hover:ring-white/40'}`}
     >
-      <svg viewBox="-40 -112 80 118" className="h-16 w-full sm:h-20" aria-hidden>
-        <Fighter side="me" look={c.look} x={0} y={0} height={100} facing={1} pose={picked ? 'win' : 'idle'} />
-      </svg>
-      <span className="mt-0.5 w-full truncate text-center text-xs font-bold">{c.name}</span>
+      {picked && (
+        <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-amber-300 text-amber-950" aria-hidden>
+          <Check className="h-4 w-4" strokeWidth={3} />
+        </span>
+      )}
+      <span aria-hidden>{c.art}</span>
+      <span className="mt-1 w-full truncate text-center text-sm font-black text-white">{c.name}</span>
+      {c.weapon && <span className="w-full truncate text-center text-xs font-semibold text-slate-300">{c.weapon}</span>}
     </button>
   );
 }
@@ -114,7 +124,7 @@ export default function LobbyScreen(p: LobbyScreenProps) {
             <h2 id="kf-hero" className="mb-1.5 text-xs font-black uppercase tracking-wider text-slate-400">
               Nhân vật
             </h2>
-            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-labelledby="kf-hero">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-labelledby="kf-hero">
               {p.heroes.map((c) => (
                 <HeroCard key={c.id} c={c} picked={p.hero === c.id} onPick={() => p.onHero(c.id)} />
               ))}
@@ -154,6 +164,12 @@ export default function LobbyScreen(p: LobbyScreenProps) {
               <p className="text-sm text-slate-400">Chưa có kết quả nào.</p>
             )}
           </section>
+
+          {p.onGallery && (
+            <button type="button" onClick={p.onGallery} data-gallery-open className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-slate-800 px-3 text-sm font-bold text-white ring-1 ring-white/15 outline-none hover:bg-slate-700 focus-visible:ring-2 focus-visible:ring-white">
+              <Eye className="h-4 w-4" aria-hidden /> Xem các trạng thái của nhân vật
+            </button>
+          )}
 
           {p.lite !== null && (
             <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl bg-slate-800/70 px-3 text-sm">

@@ -33,7 +33,7 @@ export const FIGHT_CSS = `
 .kf-idle{animation:kf-breathe 2.4s ease-in-out infinite}
 @keyframes kf-breathe{50%{transform:scale(1,1.018)}}
 .kf-attack{animation:kf-lunge calc(.42s * var(--kit-speed)) cubic-bezier(.2,.9,.3,1) both}
-@keyframes kf-lunge{0%{transform:translateX(0)}35%{transform:translateX(30px)}100%{transform:translateX(0)}}
+@keyframes kf-lunge{0%{transform:translateX(0)}35%{transform:translateX(var(--lunge,30px))}100%{transform:translateX(0)}}
 .kf-hit{animation:kf-knock calc(.42s * var(--kit-speed)) ease-out .1s both}
 @keyframes kf-knock{0%{transform:translateX(0) rotate(0);opacity:1}30%{transform:translateX(-18px) rotate(-8deg);opacity:.55}60%{opacity:1}100%{transform:translateX(0) rotate(0)}}
 .kf-win{animation:kf-hop .5s ease-out 2 both}
@@ -55,6 +55,8 @@ export const FIGHT_CSS = `
 @keyframes kfx-spark{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
 .kfx-word{animation:kfx-word calc(.8s * var(--kit-speed)) cubic-bezier(.2,1.4,.4,1) .1s both}
 @keyframes kfx-word{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.12);opacity:1}75%{transform:scale(1);opacity:1}100%{transform:translateY(-16px);opacity:0}}
+.kfx-fly{animation:kfx-fly calc(.22s * var(--kit-speed)) cubic-bezier(.3,.1,.8,1) both}
+@keyframes kfx-fly{0%{transform:translateX(0);opacity:1}88%{opacity:1}100%{transform:translateX(var(--fly));opacity:0}}
 .kfx-num{animation:kfx-num .8s ease-out .1s both}
 @keyframes kfx-num{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
 .kfx-flash{animation:kfx-flash .22s ease-out .1s both}
