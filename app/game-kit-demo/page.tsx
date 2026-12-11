@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 async function Gate() {
   await connection();
   if (!kitDemoEnabled(process.env)) {
-    return <main className="mx-auto max-w-md p-6 text-sm text-slate-600">Trang thử nội bộ, chỉ mở khi chạy trên máy (next dev hoặc TC_GAME_KIT_DEMO=1).</main>;
+    return <main className="mx-auto max-w-md bg-white p-6 text-sm text-slate-800">Trang thử nội bộ, chỉ mở khi chạy trên máy (next dev hoặc TC_GAME_KIT_DEMO=1).</main>;
   }
   return <KitDemo />;
 }

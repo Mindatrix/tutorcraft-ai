@@ -14,7 +14,9 @@ export function HpBar({ name, hp, max, side, tone }: { name: string; hp: number;
   const low = share <= 0.25;
   return (
     <div className={`min-w-0 flex-1 ${side === 'foe' ? 'text-right' : ''}`} data-hp={side} data-hp-value={hp}>
-      <div className="truncate text-xs font-black tracking-wide text-white drop-shadow-[0_1px_1px_rgba(0,0,0,.8)] sm:text-sm">{name}</div>
+      <div className={`flex ${side === 'foe' ? 'justify-end' : ''}`}>
+        <span className="max-w-full truncate rounded-md bg-slate-950/80 px-1.5 py-px text-xs font-black tracking-wide text-white sm:text-sm">{name}</span>
+      </div>
       <div
         className="mt-1 h-3.5 overflow-hidden rounded-full bg-slate-950/70 ring-1 ring-white/25 sm:h-4"
         role="meter"
@@ -103,7 +105,8 @@ export default function FightHud(p: FightHudProps) {
   );
 }
 
-const TIER_TONE = ['', 'from-amber-400 to-orange-500', 'from-fuchsia-400 to-violet-500', 'from-cyan-300 to-sky-500', 'from-yellow-200 to-amber-400'];
+// Light colours only: the dark figure stays ≥ 4.5:1 on every stop of the gradient.
+const TIER_TONE = ['', 'from-amber-300 to-orange-400', 'from-fuchsia-300 to-violet-300', 'from-cyan-200 to-sky-400', 'from-yellow-200 to-amber-300'];
 
 /** "Chuỗi n" on the left, from the first mark (3); pops when a mark is reached. */
 export function StreakBadge({ streak, markKey }: { streak: number; markKey?: number }) {

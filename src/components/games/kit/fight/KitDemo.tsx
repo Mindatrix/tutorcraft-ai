@@ -32,12 +32,16 @@ import LobbyScreen, { type KitBoardRow } from './LobbyScreen';
 import { CountdownBeat, KoOverlay, MatchingStatus, ResultScreen } from './FlowOverlays';
 import { useActPoses, useElapsed, useFxLevel, useHeight } from './useFightKit';
 import { useKitMusic } from './kitMusic';
-import { DEMO_BOARD_BOTS, DEMO_HEROES, DEMO_LEVELS, DEMO_QUESTIONS, DEMO_RULES, DEMO_THEME } from './demoContent';
+import { DEMO_BOARD_BOTS, DEMO_LEVELS, DEMO_QUESTIONS, DEMO_RULES, DEMO_THEME } from './demoContent';
+import HeroGallery from './HeroGallery';
+import { HeroPortrait } from './heroes';
+import { HEROES, heroById, pickFoeHero, readLastHero, saveLastHero, type HeroId } from './heroes/heroData';
 
 // The game kit's test page (/game-kit-demo, internal, 10/12/2026): the whole flow with the shared
-// parts only, on the sample meadow, with the flat camp characters and sample words. The answers are
-// graded here (a real game grades on the server); nothing is saved but the board's best on this
-// device. Step 2 swaps in the four characters of our own.
+// parts only, on the sample meadow, with sample words. 11/12/2026: the four characters of our own;
+// the computer plays one of the other three; "Xem các trạng thái" shows each one's five states. The
+// answers are graded here (a real game grades on the server); nothing is saved but the board's best
+// and the last character picked, on this device.
 
 const FOUND_MS = 1500;
 const MATCHED_MS = 2500;
@@ -71,7 +75,8 @@ export default function KitDemo() {
 }
 
 function KitDemoGame() {
-  const [s, setS] = useState<KitState>(() => kitStart(2, DEMO_HEROES[0].id));
+  const [s, setS] = useState<KitState>(() => kitStart(2, readLastHero(window.localStorage) ?? HEROES[0].id));
+  const [gallery, setGallery] = useState(false);
   const lv = DEMO_LEVELS.find((l) => l.id === s.level) ?? DEMO_LEVELS[1];
   const cfg = lv.cfg;
   const seconds = cfg.seconds ?? DEFAULT_SECONDS;
@@ -86,7 +91,9 @@ function KitDemoGame() {
   const [frameRef, size] = useSize({ w: 375, h: 700 });
   const [panelRef, panelH] = useHeight<HTMLDivElement>();
 
-  const hero = DEMO_HEROES.find((h) => h.id === s.hero) ?? DEMO_HEROES[0];
+  const hero = heroById(s.hero) ?? HEROES[0];
+  const foeHero = heroById(pickFoeHero(hero.id, round)) ?? HEROES[1];
+  const foeName = `${foeHero.name} (máy)`;
   const fight = s.fight;
   const qIndex = reveal ? reveal.q : (fight?.answered ?? 0);
   const q = DEMO_QUESTIONS[(qIndex + round * 3) % DEMO_QUESTIONS.length];
@@ -252,8 +259,8 @@ function KitDemoGame() {
               height={size.h}
               floorY={floorY}
               topY={HUD_ROOM}
-              me={hero.look}
-              foe={lv.foe.look}
+              me={hero.id}
+              foe={foeHero.id}
               poses={poses}
               poseKeys={{ me: act?.n, foe: act?.n }}
               streak={fight ? streakLook(fight.streak) : undefined}
@@ -267,7 +274,7 @@ function KitDemoGame() {
           <StrongFlash act={inFight ? act : null} fx={fx.level} />
           <div className="absolute inset-0 flex flex-col">
             {s.screen !== 'lobby' && s.screen !== 'result' ? (
-              <FightHud me={{ name: hero.name, hp: fight?.hp.me ?? 100 }} foe={{ name: lv.foe.name, hp: fight?.hp.foe ?? 100 }} maxHp={fight?.maxHp ?? 100} seconds={left} clockDone={!!reveal || s.screen !== 'play'} corner={corner} />
+              <FightHud me={{ name: hero.name, hp: fight?.hp.me ?? 100 }} foe={{ name: foeName, hp: fight?.hp.foe ?? 100 }} maxHp={fight?.maxHp ?? 100} seconds={left} clockDone={!!reveal || s.screen !== 'play'} corner={corner} />
             ) : (
               <div className="relative z-30 flex justify-end px-3 pt-2 sm:px-6 sm:pt-4">{corner}</div>
             )}
@@ -293,7 +300,7 @@ function KitDemoGame() {
             )}
           </div>
           {inFight && fight && <StreakBadge streak={fight.streak} markKey={fight.streak} />}
-          {s.screen === 'matching' && <MatchingStatus found={matchingFor >= FOUND_MS} foeName={lv.foe.name} />}
+          {s.screen === 'matching' && <MatchingStatus found={matchingFor >= FOUND_MS} foeName={foeName} />}
           {beat && <CountdownBeat label={beat.label} index={beat.index} />}
           {s.screen === 'ko' && s.ending && s.result && <KoOverlay ending={s.ending} result={s.result} />}
           {s.screen === 'result' && fight && s.result && s.stars && s.ending && (
@@ -317,18 +324,33 @@ function KitDemoGame() {
           {s.screen === 'lobby' && (
             <LobbyScreen
               title="Đấu chữ"
-              subtitle="Trang thử bộ khung game: nhân vật tạm, câu hỏi mẫu."
+              subtitle="Trang thử bộ khung game: bốn nhân vật, câu hỏi mẫu."
               levels={DEMO_LEVELS}
               level={s.level}
               onLevel={(id) => dispatch({ type: 'pick-level', level: id })}
-              heroes={DEMO_HEROES}
+              heroes={HEROES.map((h) => ({ id: h.id, name: h.name, weapon: h.weapon, art: <HeroPortrait id={h.id} size={84} lite={fx.level !== 'full'} /> }))}
               hero={s.hero}
-              onHero={(id) => dispatch({ type: 'pick-hero', hero: id })}
+              onHero={(id) => {
+                saveLastHero(window.localStorage, id as HeroId);
+                dispatch({ type: 'pick-hero', hero: id });
+              }}
+              onGallery={() => setGallery(true)}
               rules={DEMO_RULES}
               board={board}
               onStart={start}
               lite={fx.lite}
               onLite={fx.setLite}
+            />
+          )}
+          {s.screen === 'lobby' && gallery && (
+            <HeroGallery
+              hero={hero.id}
+              onHero={(id) => {
+                saveLastHero(window.localStorage, id);
+                dispatch({ type: 'pick-hero', hero: id });
+              }}
+              onClose={() => setGallery(false)}
+              fx={fx.level}
             />
           )}
         </ParallaxScene>
