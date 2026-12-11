@@ -32,6 +32,14 @@ import {
   savePracticeStore,
   type PracticeStorageLike,
 } from '../src/components/flashcard/practice-storage';
+import {
+  computeOverviewBuckets,
+  formatPracticeDurationVi,
+  getChoiceButtonVisualState,
+  getFeedbackPresentation,
+  getStreakBadgeVisual,
+  resolvePracticeKeyboardAction,
+} from '../src/components/flashcard/practice-ui-helpers';
 import type { AnswerEvent, CefrLevel, PartOfSpeech, Review, Word } from '../src/components/flashcard/types';
 
 function makeWord(
@@ -598,4 +606,91 @@ test('gopClassWeakWords: gộp nhiều học sinh, xếp từ cả lớp hay sai
     report.studentsNeedingAttention.some((s) => s.studentName === 'Khánh Linh'),
     false,
   );
+});
+
+test('maskWordInExample chỉ khớp nguyên từ (không che "cat" trong "category") và bất quy tắc tự lùi về gõ từ', () => {
+  // "cat" KHÔNG được khớp bên trong "category" hay "scatter"
+  assert.equal(maskWordInExample('This category is huge.', 'cat').matched, false);
+  assert.equal(maskWordInExample('Scatter the seeds.', 'cat').matched, false);
+
+  const catInCategory = makeWord('w-cat', 'cat', 'con mèo', {
+    exampleEn: 'This category is huge.',
+  });
+  const qCat = generateQuestion(catInCategory, 4, [catInCategory]);
+  assert.equal(qCat.type, 'typing');
+  assert.equal(qCat.fellBack, true);
+  assert.equal(qCat.fallbackReason, 'word_not_in_example');
+
+  // Động từ bất quy tắc: "go" trong "She went home." -> không khớp -> lùi về gõ từ
+  const goIrregular = makeWord('w-go', 'go', 'đi', {
+    partOfSpeech: 'verb',
+    exampleEn: 'She went home early.',
+  });
+  const qGo = generateQuestion(goIrregular, 4, [goIrregular]);
+  assert.equal(qGo.type, 'typing');
+  assert.equal(qGo.fellBack, true);
+
+  // Nguyên từ kèm dấu câu vẫn khớp đúng
+  assert.equal(maskWordInExample('Look at that cat, please!', 'cat').maskedSentence, 'Look at that _____, please!');
+});
+
+test('practice-ui-helpers: đếm Mới/Đang học/Đã thuộc, phím tắt 1-4/Enter/Space, trạng thái nút và huy hiệu chuỗi', () => {
+  const words = [
+    makeWord('w1', 'one', 'một'),
+    makeWord('w2', 'two', 'hai'),
+    makeWord('w3', 'three', 'ba'),
+  ];
+  const buckets = computeOverviewBuckets(words, {
+    w2: { wordId: 'w2', level: 2, mastered: false, wrongCount: 1, unknownCount: 0, lastPracticedAt: '2026-12-10T00:00:00.000Z' },
+    w3: { wordId: 'w3', level: 4, mastered: true, wrongCount: 0, unknownCount: 0, lastPracticedAt: '2026-12-10T00:00:00.000Z' },
+  });
+  assert.deepEqual(buckets, {
+    totalCount: 3,
+    newCount: 1,
+    learningCount: 1,
+    masteredCount: 1,
+    masteredPercent: 33,
+  });
+
+  // Phím tắt 1-4 chọn đáp án khi chưa phản hồi và không focus ô nhập
+  assert.deepEqual(
+    resolvePracticeKeyboardAction('2', {
+      hasFeedback: false,
+      questionType: 'choice_meaning',
+      choiceCount: 4,
+      isTypingInputFocused: false,
+    }),
+    { kind: 'pick_choice', index: 1 },
+  );
+  // Khi đang gõ trong ô nhập, phím 2 không chọn đáp án
+  assert.deepEqual(
+    resolvePracticeKeyboardAction('2', {
+      hasFeedback: false,
+      questionType: 'typing',
+      choiceCount: 0,
+      isTypingInputFocused: true,
+    }),
+    { kind: 'none' },
+  );
+  // Enter / Space tiếp tục khi đang hiện phản hồi
+  assert.deepEqual(
+    resolvePracticeKeyboardAction(' ', {
+      hasFeedback: true,
+      questionType: 'choice_meaning',
+      choiceCount: 4,
+      isTypingInputFocused: false,
+    }),
+    { kind: 'continue' },
+  );
+
+  // Trạng thái nút lựa chọn & phản hồi & huy hiệu chuỗi
+  assert.equal(getChoiceButtonVisualState({ id: 'a', isCorrect: true }, 'b', true), 'correct');
+  assert.equal(getChoiceButtonVisualState({ id: 'b', isCorrect: false }, 'b', true), 'wrong_selected');
+  assert.equal(getChoiceButtonVisualState({ id: 'c', isCorrect: false }, 'b', true), 'dimmed');
+  assert.equal(getFeedbackPresentation('close').showCorrectAnswer, true);
+  assert.equal(getStreakBadgeVisual(3).tier, 'gem3');
+  assert.equal(getStreakBadgeVisual(5).tier, 'star5');
+  assert.equal(getStreakBadgeVisual(8).tier, 'spark8');
+  assert.equal(getStreakBadgeVisual(15).tier, 'crown15');
+  assert.equal(formatPracticeDurationVi(75_000), '1 phút 15 giây');
 });

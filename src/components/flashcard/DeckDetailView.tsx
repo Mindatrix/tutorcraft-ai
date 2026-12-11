@@ -24,6 +24,7 @@ import {
   Printer,
   Search,
   Shuffle,
+  Sparkles,
   Star,
   Volume2,
   X,
@@ -411,11 +412,38 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
           </p>
 
           {/* Study Mode Strip */}
-          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            {studyReadyItems.length > 0 ? (
+              <Link
+                href={`/flashcard-demo/deck/${deck.id}/practice`}
+                className="flex min-h-[54px] flex-col items-start justify-center bg-ink px-4 py-2.5 text-left text-white transition-transform duration-150 hover:opacity-95 active:scale-[0.98]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                  <Sparkles className="h-4 w-4" />
+                  <span>Luyện tập</span>
+                </span>
+                <span className="text-[11px] text-white">
+                  Đề xuất · 5 mức theo vòng
+                </span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="flex min-h-[54px] cursor-not-allowed flex-col items-start justify-center bg-[#E5E5EA] px-4 py-2.5 text-left text-[#48484A]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                  <Sparkles className="h-4 w-4" />
+                  <span>Luyện tập</span>
+                </span>
+                <span className="text-[11px]">0 thẻ đủ 2 mặt</span>
+              </button>
+            )}
+
             {studyReadyItems.length > 0 ? (
               <Link
                 href={`/flashcard-demo/deck/${deck.id}/flip`}
-                className="flex min-h-[54px] flex-col items-start justify-center bg-[#0071E3] px-4 py-2.5 text-left text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-[0.98]"
+                className="flex min-h-[54px] flex-col items-start justify-center bg-[#005BB5] px-4 py-2.5 text-left text-white transition-transform duration-150 hover:bg-[#004A94] active:scale-[0.98]"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                   <Layers className="h-4 w-4" />
