@@ -17,7 +17,7 @@ import {
   NO_TUG,
   type TugOutcome,
   isRaidGame,
-  raidBossHp,
+  raidSoloHp,
   raidUnits,
   raidOutcome,
   NO_RAID,
@@ -275,8 +275,8 @@ export function contextFor(battle: LoadedBattle, variant: number | null, session
   const tug = isTugGame(battle.config.gameMode)
     ? { tugBot: botPlan(raceSeed(battle.id, variant, battle.config.level), questions.length, battle.config.level), tugLine: tugLine(questions.length) }
     : {};
-  // Đại chiến Boss alone: a small Boss from the questions and the level (a class match: the room's).
-  const raid = isRaidGame(battle.config.gameMode) ? { raidHp: raidBossHp(questions.length, battle.config.level) } : {};
+  // Đại chiến Boss alone: the student's Boss from the questions (11/12/2026: built for long streaks; a class match: the room's).
+  const raid = isRaidGame(battle.config.gameMode) ? { raidHp: raidSoloHp(questions.length) } : {};
   return {
     questions,
     config: battle.config,

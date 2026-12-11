@@ -32,7 +32,7 @@ import {
   isNewClimbBest,
   mountainHeight,
   tugLine,
-  raidBossHp,
+  raidSoloHp,
   correctLine,
   nextClimbBest,
   readClimbBest,
@@ -92,10 +92,12 @@ import TugFullscreen from './games/tug/TugFullscreen';
 import TugStage from './games/tug/TugStage';
 import TugClassPanel, { classLean, classSides, soloSides } from './games/tug/TugClassBoard';
 import { TUG_WORDS } from './games/tug/tugWords';
-import RaidFullscreen from './games/raid/RaidFullscreen';
+import BossFight from './games/raid/BossFight';
+import { BossLobby, BossResult, StormBackdrop } from './games/raid/BossScreens';
+import { readLastHero, saveLastHero, type HeroId } from './games/kit/fight/heroes/heroData';
 import RaidStage from './games/raid/RaidStage';
 import RaidClassPanel, { classHeroes, raidPose } from './games/raid/RaidClassBoard';
-import { RAID_WORDS, RESULT_TEXT as RAID_RESULT } from './games/raid/raidWords';
+import { KIT_RESULT, RAID_WORDS, RESULT_TEXT as RAID_RESULT } from './games/raid/raidWords';
 import { flatLookFor } from './games/kit/hero/flatLook';
 import { teamLegs, type TeamId } from './games/kayak/raceView';
 import LakeScene from './games/fishing/LakeScene';
@@ -254,6 +256,17 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
   const [muted, setMutedState] = useState(prefs.muted);
   const [musicOn, setMusicOn] = useState(() => load<boolean>('tc:music', true));
+  // Đại chiến Boss on the game kit (11/12/2026): the student's character (one of the kit's four), kept
+  // on this device; the picture only (the session and its grading do not know it).
+  const storedHero = useSyncExternalStore(noSubscribe, () => readLastHero(window.localStorage), () => null);
+  const [pickedHero, setPickedHero] = useState<HeroId | null>(null);
+  const raidHero: HeroId = pickedHero ?? storedHero ?? 'kiem-cham';
+  const pickRaidHero = (id: HeroId) => {
+    setPickedHero(id);
+    saveLastHero(window.localStorage, id);
+  };
+  // The kit's result card over the full result ("Xem chi tiết" closes it); open again at each start.
+  const [raidCard, setRaidCard] = useState(true);
   const [nickname, setNickname] = useState(() => autostart?.nickname || prefs.profile?.nickname || `Hero${Math.floor(1000 + Math.random() * 9000)}`);
   const [avatar, setAvatar] = useState(autostart?.avatar ?? prefs.profile?.avatar ?? PETS[0]);
   const [anonymous, setAnonymous] = useState(autostart ? false : (prefs.profile?.anonymous ?? false));
@@ -613,6 +626,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       setBeats([]);
       setReviewMarks([]);
       setReviewLog({});
+      setRaidCard(true);
       applyView(first);
       setPhase('playing');
     } catch (e) {
@@ -835,7 +849,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // button; no Boss, "Battle" or theme name. Other battles keep the Boss lobby.
   const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : climbGame ? 'mountain_climb' : tugGame ? 'tug_of_war' : raidGame ? 'boss_raid' : null;
   const lobbyLook = lobbyGame === 'boss_raid'
-    ? { name: '🌩️ Đại chiến Boss', unit: 'câu', note: classOpen ? 'Cả lớp chung sức đánh Bông Sấm, chú mây sấm đã nuốt mất bài học. Mỗi câu đúng đánh 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Hạ Bông Sấm trước khi hết giờ là cả lớp thắng.' : `Mỗi câu đúng đánh Bông Sấm 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Bông Sấm có ${raidBossHp(battle.totalQuestions, config.level)} máu: hạ nó trước khi hết câu là thắng.`, cta: '🌩️ Vào đánh Boss' }
+    ? { name: '🌩️ Đại chiến Boss', unit: 'câu', note: classOpen ? 'Cả lớp chung sức đánh Bông Sấm, chú mây sấm đã nuốt mất bài học. Mỗi câu đúng đánh 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Hạ Bông Sấm trước khi hết giờ là cả lớp thắng.' : `Mỗi câu đúng đánh Bông Sấm 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Bông Sấm có ${raidSoloHp(battle.totalQuestions)} máu: hạ nó trước khi hết câu là thắng.`, cta: '🌩️ Vào đánh Boss' }
     : lobbyGame === 'tug_of_war'
     ? { name: '🪢 Kéo co', unit: 'câu', note: classOpen ? 'Cả lớp chia hai đội kéo co: mỗi câu đúng kéo dây về phía đội em. Sai không bị kéo ngược. Đội kéo bằng số câu đúng trung bình mỗi bạn, nên đội đông không được lợi. Dây qua vạch thì đội đó thắng ngay.' : `Mỗi câu đúng kéo dây về phía em một nấc, máy (${levelLabel(config.level).split(' · ')[0]}) cũng kéo theo câu trả lời của nó. Sai không bị kéo ngược. Kéo dây qua vạch (${tugLine(battle.totalQuestions)} nấc) là thắng ngay.`, cta: '🪢 Bắt đầu kéo' }
     : lobbyGame === 'mountain_climb'
@@ -843,6 +857,55 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     : lobbyGame === 'kayak_rush'
     ? { name: '🛶 Đua thuyền', unit: 'chặng', note: classOpen ? 'Hai đội đua nhau: thuyền mỗi đội đi theo số câu đúng trung bình của các bạn trong đội.' : 'Mỗi câu đúng là một chặng chèo. Về đích trước thuyền Bot là thắng.', cta: '🛶 Xuất phát' }
     : { name: '🎣 Câu cá', unit: 'câu', note: classOpen ? 'Hai đội câu chung một hồ: mỗi câu đúng thêm một con cá vào giỏ của đội. Cả đội cùng câu Cá khủng.' : 'Mỗi câu đúng kéo một con cá vào giỏ. Trả lời tốt để câu được Cá khủng.', cta: '🎣 Ra hồ câu cá' };
+
+  // The lobby's class notes and the student's name (the usual lobby, and the Boss's kit lobby).
+  const lobbyNotes = (
+    <>
+      {classOpen && !secure && (
+        <p role="alert" data-insecure className="border-l-4 border-rose-400 bg-rose-400/10 px-4 py-3 text-sm font-bold text-rose-100">
+          {INSECURE_CLASS_MESSAGE}
+        </p>
+      )}
+      {classInfo && (secure || !classOpen) && (
+        <p data-class-open={classOpen ? classInfo.status : 'none'} className={`border-l-4 px-4 py-3 text-sm ${classOpen ? 'border-emerald-400 bg-emerald-400/10 font-bold' : `border-slate-500 ${muted2}`}`}>
+          {!classOpen
+            ? `Chưa có trận lớp đang mở: em chơi luyện tập${isRace ? ' với bot' : ''}.`
+            : classInfo.status === 'lobby'
+              ? `Lớp đang mở trận chung${classInfo.minutes ? ` ${classInfo.minutes} phút` : ''}. Vào phòng chờ rồi đợi gia sư bắt đầu.`
+              : 'Trận lớp đang diễn ra. Em vào muộn vẫn được chơi tiếp cùng lớp.'}
+        </p>
+      )}
+    </>
+  );
+  const lobbyIdentity = account ? (
+    <div className="space-y-2" data-account>
+      <div className="text-sm font-semibold">Tên của em</div>
+      <p className="border-l-4 border-emerald-400 bg-emerald-400/10 px-4 py-3 text-sm">
+        Em đang đăng nhập: <span className="font-extrabold">{account.nickname}</span>{account.className ? ` · lớp ${account.className}` : ''}. Kết quả trận này được lưu cho em.
+      </p>
+      <button type="button" onClick={() => { setSwitching(true); void switchStudent(null); }} disabled={switching} className={`min-h-11 text-sm underline ${muted2}`}>
+        Không phải {account.nickname}? Đăng xuất
+      </button>
+    </div>
+  ) : (
+    <div className="space-y-2">
+      <label className="text-sm font-semibold" htmlFor="nick">{classOpen ? 'Tên của em' : 'Nickname'}</label>
+      <input id="nick" value={nickname} onChange={(e) => { setNickname(e.target.value.slice(0, 24)); setNetError(null); }} disabled={anonymous && !classOpen} aria-describedby="nick-hint" aria-invalid={!!nameHint && nickname.trim() !== ''} autoComplete="off" className={`w-full rounded-xl px-4 py-3 border focus:outline-none focus:border-blue-500 ${gamified ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-300'} disabled:opacity-50`} />
+      <p id="nick-hint" className={`text-xs ${muted2}`}>Chỉ dùng tên gọi, không ghi họ tên đầy đủ.</p>
+      {classOpen ? (
+        prefs.profile && (
+          <button type="button" onClick={() => { setSwitching(true); void switchStudent(null); }} disabled={switching} className={`min-h-11 text-sm underline ${muted2}`}>
+            Không phải {prefs.profile.nickname}? Đổi người
+          </button>
+        )
+      ) : (
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
+          Hide my name on the leaderboard
+        </label>
+      )}
+    </div>
+  );
 
   return (
     <div className={`tc-protected relative isolate min-h-screen ${shell} px-4 py-5 md:p-8 font-sans ${phase !== 'lobby' ? 'select-none [-webkit-touch-callout:none]' : ''}`}>
@@ -939,7 +1002,33 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         )}
 
         {/* Lobby */}
-        {phase === 'lobby' && !autostart && (
+        {phase === 'lobby' && !autostart && raidGame && (
+          <BossLobby
+            classMatch={classOpen}
+            hp={raidSoloHp(battle.totalQuestions)}
+            questions={battle.totalQuestions}
+            minutes={config.durationMinutes}
+            level={{ id: config.level ?? 0, label: levelLabel(config.level).split(' · ')[0], note: levelLabel(config.level).split(' · ')[1] ?? 'Gia sư đã chọn' }}
+            heroId={raidHero}
+            onHero={pickRaidHero}
+            extra={
+              <div className="space-y-3 text-white [&_input]:text-base" data-lobby="boss_raid">
+                {lobbyNotes}
+                {lobbyIdentity}
+                {netError && <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100 ring-1 ring-rose-400/60">{netError}</p>}
+              </div>
+            }
+            startLabel={classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : 'Vào đánh Boss'}
+            busy={starting}
+            onStart={() => void start()}
+            onLeave={leave}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
+            muted={muted}
+            onToggleMute={toggleMute}
+          />
+        )}
+        {phase === 'lobby' && !autostart && !raidGame && (
           <div className={`border rounded-2xl p-6 space-y-5 ${card}`} data-lobby={lobbyGame ?? (gamified ? 'boss' : 'standard')}>
             {lobbyGame ? (
               <>
@@ -972,50 +1061,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               </>
             )}
 
-            {classOpen && !secure && (
-              <p role="alert" data-insecure className="border-l-4 border-rose-400 bg-rose-400/10 px-4 py-3 text-sm font-bold text-rose-100">
-                {INSECURE_CLASS_MESSAGE}
-              </p>
-            )}
-            {classInfo && (secure || !classOpen) && (
-              <p data-class-open={classOpen ? classInfo.status : 'none'} className={`border-l-4 px-4 py-3 text-sm ${classOpen ? 'border-emerald-400 bg-emerald-400/10 font-bold' : `border-slate-500 ${muted2}`}`}>
-                {!classOpen
-                  ? `Chưa có trận lớp đang mở: em chơi luyện tập${isRace ? ' với bot' : ''}.`
-                  : classInfo.status === 'lobby'
-                    ? `Lớp đang mở trận chung${classInfo.minutes ? ` ${classInfo.minutes} phút` : ''}. Vào phòng chờ rồi đợi gia sư bắt đầu.`
-                    : 'Trận lớp đang diễn ra. Em vào muộn vẫn được chơi tiếp cùng lớp.'}
-              </p>
-            )}
+            {lobbyNotes}
 
-            {account ? (
-            <div className="space-y-2" data-account>
-              <div className="text-sm font-semibold">Tên của em</div>
-              <p className="border-l-4 border-emerald-400 bg-emerald-400/10 px-4 py-3 text-sm">
-                Em đang đăng nhập: <span className="font-extrabold">{account.nickname}</span>{account.className ? ` · lớp ${account.className}` : ''}. Kết quả trận này được lưu cho em.
-              </p>
-              <button type="button" onClick={() => { setSwitching(true); void switchStudent(null); }} disabled={switching} className={`min-h-11 text-sm underline ${muted2}`}>
-                Không phải {account.nickname}? Đăng xuất
-              </button>
-            </div>
-            ) : (
-            <div className="space-y-2">
-              <label className="text-sm font-semibold" htmlFor="nick">{classOpen ? 'Tên của em' : 'Nickname'}</label>
-              <input id="nick" value={nickname} onChange={(e) => { setNickname(e.target.value.slice(0, 24)); setNetError(null); }} disabled={anonymous && !classOpen} aria-describedby="nick-hint" aria-invalid={!!nameHint && nickname.trim() !== ''} autoComplete="off" className={`w-full rounded-xl px-4 py-3 border focus:outline-none focus:border-blue-500 ${gamified ? 'bg-slate-950 border-slate-700' : 'bg-white border-slate-300'} disabled:opacity-50`} />
-              <p id="nick-hint" className={`text-xs ${muted2}`}>Chỉ dùng tên gọi, không ghi họ tên đầy đủ.</p>
-              {classOpen ? (
-                prefs.profile && (
-                  <button type="button" onClick={() => { setSwitching(true); void switchStudent(null); }} disabled={switching} className={`min-h-11 text-sm underline ${muted2}`}>
-                    Không phải {prefs.profile.nickname}? Đổi người
-                  </button>
-                )
-              ) : (
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-                  Hide my name on the leaderboard
-                </label>
-              )}
-            </div>
-            )}
+            {lobbyIdentity}
 
             <div className="space-y-2">
               <div className="text-sm font-semibold">Pet avatar</div>
@@ -1094,8 +1142,40 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             </div>
           );
         })()}
-        {/* Đại chiến Boss: Bông Sấm again on the result screen (play itself is full screen) */}
-        {raidGame && phase === 'result' && display && (() => {
+        {/* Đại chiến Boss alone (11/12/2026): the kit's result card first (stars, right answers, time) */}
+        {raidGame && phase === 'result' && display && !classSession && raidCard && (() => {
+          const r = display.raid;
+          const answered = display.answers.length;
+          return (
+            <BossResult
+              heroId={raidHero}
+              won={raidDone ? raidDone.result === 'win' : !!r?.down}
+              correct={display.correct}
+              answered={answered}
+              total={view?.totalQuestions ?? battle.totalQuestions}
+              timeMs={display.answers.reduce((t, a) => t + Math.max(0, a.timeMs || 0), 0)}
+              best={r?.bestStreak ?? 0}
+              onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
+              onDetails={() => setRaidCard(false)}
+              note={
+                finalError ? (
+                  <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{KIT_RESULT.details}” để nộp lại.</p>
+                ) : final?.flagged ? (
+                  <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Kết quả không được ghi nhận. Bấm “{KIT_RESULT.details}” để xem lý do.</p>
+                ) : !final ? (
+                  <p role="status" className="flex items-center justify-center gap-2 text-sm text-slate-200"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Máy chủ đang chấm điểm…</p>
+                ) : null
+              }
+            />
+          );
+        })()}
+        {/* Đại chiến Boss: Bông Sấm again on the full result (play itself is full screen) */}
+        {raidGame && phase === 'result' && display && !classSession && (
+          <div className="relative h-64 overflow-hidden rounded-2xl ring-1 ring-violet-500/30 sm:h-80" data-raid-result={raidDone?.result ?? 'live'}>
+            <StormBackdrop heroId={raidHero} poses={(raidDone ? raidDone.result === 'win' : !!display.raid?.down) ? { me: 'win', foe: 'fall' } : { me: 'idle', foe: 'win' }} form={(raidDone ? raidDone.result === 'win' : !!display.raid?.down) ? 3 : 1} />
+          </div>
+        )}
+        {raidGame && phase === 'result' && display && classSession && (() => {
           const me = flatLookFor({ avatar, thumb: autostart?.thumb });
           const b = raidResult?.board ?? roomRaid;
           const p = display.raid;
@@ -1274,9 +1354,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         )}
 
         {raidFull && display && (
-          <RaidFullscreen
-            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+          <BossFight
+            heroId={raidHero}
             state={display}
+            before={view?.state ?? null}
             question={question}
             feedback={feedback}
             total={view?.totalQuestions ?? battle.totalQuestions}
@@ -1303,6 +1384,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             halted={halted}
             muted={muted}
             onToggleMute={toggleMute}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
             onLeave={leave}
           />
         )}

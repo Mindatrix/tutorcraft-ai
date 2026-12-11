@@ -1,5 +1,6 @@
 'use client';
 
+import type { ComponentType } from 'react';
 import FlatHero, { type HeroArms } from '../hero/FlatHero';
 import type { FlatLook } from '../hero/flatLook';
 import { elbow, heroFrame, heroShoulders, type Pt } from '../hero/heroRig';
@@ -17,8 +18,26 @@ import { isHeroId, type HeroId } from './heroes/heroData';
 
 export type { FighterPose } from './FighterShell';
 
-/** Who stands there: one of the four characters, or a flat figure. */
-export type FighterLook = HeroId | FlatLook;
+/**
+ * A game's own figure (11/12/2026, first Bông Sấm in Đại chiến Boss): drawn facing right, feet at 0, 0,
+ * 100 units tall at the kit's size; the kit places it, gives it the five states' motion, the ring and
+ * the gems, like the four characters.
+ */
+export interface CustomLook {
+  kind: 'custom';
+  /** For the tests and the checks (data-hero). */
+  id: string;
+  /** Height relative to the kit's size (the gems circle its middle). */
+  tall?: number;
+  /** How far its attack lunges (units at size 100). */
+  lunge?: number;
+  Figure: ComponentType<{ pose: FighterPose; mono?: string; lite?: boolean }>;
+}
+
+/** Who stands there: one of the four characters, a game's own figure, or a flat figure. */
+export type FighterLook = HeroId | CustomLook | FlatLook;
+
+export const isCustomLook = (l: FighterLook): l is CustomLook => typeof l === 'object' && (l as CustomLook).kind === 'custom';
 
 function armsFor(look: FlatLook, pose: FighterPose): HeroArms {
   const f = heroFrame(look.build);
@@ -62,6 +81,16 @@ export default function Fighter({ look, lite, ...p }: FighterProps) {
     if (!isHeroId(look)) return null;
     const Hero = HERO_COMPONENTS[look];
     return <Hero {...p} lite={lite} />;
+  }
+  if (isCustomLook(look)) {
+    const { Figure } = look;
+    return (
+      <FighterShell {...p} tall={look.tall} lunge={look.lunge} hero={look.id}>
+        <g transform={`scale(${p.height / 100})`}>
+          <Figure pose={p.shadow ? 'idle' : p.pose} mono={p.shadow ? '#1e2436' : undefined} lite={lite} />
+        </g>
+      </FighterShell>
+    );
   }
   return (
     <FighterShell {...p}>

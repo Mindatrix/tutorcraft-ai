@@ -8,7 +8,7 @@ import { pick, themeForQuestion } from './themes';
 import { advanceQuests, pickQuests, type QuestState } from './quests';
 import { climbProgress, type ClimbProgress } from './climb';
 import { tugLine, tugProgress, type TugProgress } from './tug';
-import { raidBossHp, raidProgress, type RaidProgress } from './raid';
+import { raidProgress, raidSoloHp, type RaidProgress } from './raid';
 import type { BotStep } from './race';
 import { isClimbGame, isRaidGame, isTugGame } from './gameModes';
 
@@ -45,7 +45,7 @@ export interface BattleCtx {
   tugBot?: BotStep[];
   /** Kéo co: steps from the middle to a win line (tugLine of the questions, set by the server). */
   tugLine?: number;
-  /** Đại chiến Boss alone: the Boss's HP (raidBossHp, set by the server). A class match has none. */
+  /** Đại chiến Boss alone: the Boss's HP (raidSoloHp, set by the server). A class match has none. */
   raidHp?: number;
 }
 
@@ -133,7 +133,7 @@ export type BattleAction =
 
 /** Đại chiến Boss: the student's hits so far; alone, against a Boss of their own (class: the room's). */
 function raidOf(ctx: BattleCtx, answers: BattleState['answers']): RaidProgress {
-  return raidProgress(ctx.questions, answers, ctx.keepPlaying ? null : (ctx.raidHp ?? raidBossHp(ctx.questions.length, ctx.config.level)));
+  return raidProgress(ctx.questions, answers, ctx.keepPlaying ? null : (ctx.raidHp ?? raidSoloHp(ctx.questions.length)));
 }
 
 export function initialBattleState(ctx: BattleCtx): BattleState {

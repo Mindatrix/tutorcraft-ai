@@ -30,6 +30,12 @@ export const RAID_CAP = 15;
 export const RAID_STREAK = 3;
 /** HP per unit a class room keeps (match_players.stars): 10 = 2 units, 15 = 3 units. */
 export const RAID_UNIT = 5;
+/** A solo Boss's HP: the share of the questions it takes right in a row (11/12/2026). */
+export const RAID_SOLO_SHARE = 0.8;
+/** The kit's last streak mark: a solo Boss of 15 questions or more lasts that long. */
+export const RAID_TOP_STREAK = 15;
+/** Rounds of a fight: one per form of the Boss (raidPhase). */
+export const RAID_ROUNDS = 3;
 
 /** The hit of a right answer that is the `streak`-th right answer in a row (1 = no streak). */
 export function raidHit(streak: number): number {
@@ -54,6 +60,31 @@ export function raidBossHp(questions: number, level?: DifficultyLevel | number |
   return Math.max(RAID_BASE, Math.ceil((n * RAID_BASE * raidNeed(level)) / 10) * 10);
 }
 
+/** The damage of `n` right answers in a row from the start (10, 20, 35, 50, …). */
+export function raidRun(n: number): number {
+  let sum = 0;
+  for (let k = 1; k <= Math.max(0, Math.floor(Number(n) || 0)); k++) sum += raidHit(k);
+  return sum;
+}
+
+/** Right answers in a row a solo Boss is built for (from 15 questions on, at least 15). */
+export function raidSoloRun(questions: number): number {
+  const n = Math.max(1, Math.floor(Number(questions) || 0));
+  const k = Math.ceil(n * RAID_SOLO_SHARE);
+  return n >= RAID_TOP_STREAK ? Math.min(n, Math.max(k, RAID_TOP_STREAK)) : k;
+}
+
+/**
+ * A student's own Boss (owner, 11/12/2026: "Boss máu nhiều hơn, đánh nhiều hiệp", so the streak marks
+ * 8 and 15 can be reached in one match): the damage of about 80 % of the questions answered right in
+ * a row (raidRun(raidSoloRun)), so all right wins; from 15 questions on, at least 15 in a row, so the
+ * streak 15 comes before or with the last blow. The level no longer changes it (it still sets the
+ * questions and their clock). A class Boss keeps raidClassHp (raidBossHp for each student).
+ */
+export function raidSoloHp(questions: number): number {
+  return Math.max(RAID_BASE, raidRun(raidSoloRun(questions)));
+}
+
 /** The class Boss: one student's Boss for each student playing at the start (at least one). */
 export function raidClassHp(players: number, questions: number, level?: DifficultyLevel | number | null): number {
   return Math.max(1, Math.floor(Number(players) || 0)) * raidBossHp(questions, level);
@@ -66,6 +97,20 @@ export function raidPhase(hp: number, maxHp: number): RaidPhase {
   if (!(maxHp > 0)) return 1;
   const left = Math.max(0, hp) / maxHp;
   return left <= 1 / 3 ? 3 : left <= 2 / 3 ? 2 : 1;
+}
+
+/**
+ * The round (hiệp) the fight is in and that round's own bar: the Boss's HP in three equal parts, one
+ * per form (round 1 = form 1, above 2/3). Display only: the hits and the win are the HP's.
+ */
+export function raidRound(hp: number, maxHp: number): { round: RaidPhase; hp: number; max: number } {
+  const full = Math.max(0, Number(maxHp) || 0);
+  if (!(full > 0)) return { round: 1, hp: 0, max: 0 };
+  const left = Math.min(full, Math.max(0, Number(hp) || 0));
+  const round = raidPhase(left, full);
+  const top = (full * (RAID_ROUNDS - round + 1)) / RAID_ROUNDS;
+  const bottom = (full * (RAID_ROUNDS - round)) / RAID_ROUNDS;
+  return { round, hp: Math.round(Math.max(0, left - bottom)), max: Math.round(top - bottom) };
 }
 
 export interface RaidProgress {

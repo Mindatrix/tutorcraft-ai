@@ -29,7 +29,8 @@ const MUSIC: Record<SoundPlace, Partial<Record<MusicMood, string>>> = {
   river_fishing: { calm: 'LofiLoop' },
   mountain_climb: { calm: 'LofiLoop' },
   tug_of_war: { calm: 'LofiLoop', boost: 'happy_adventure' },
-  boss_raid: { calm: 'happy_adventure', boost: 'happy_adventure' },
+  // Đại chiến Boss plays its own synthesized tune on the game kit (11/12/2026: raid/bossMusic.ts).
+  boss_raid: {},
 };
 
 /** Music id for a place and mood (falls back to the calm track; null = silence). */
