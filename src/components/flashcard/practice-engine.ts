@@ -255,6 +255,7 @@ function escapeRegExp(str: string): string {
 
 /**
  * Che từ tiếng Anh trong câu ví dụ (không phân biệt hoa thường),
+ * chỉ khớp NGUYÊN TỪ (không che bên trong từ khác như "cat" trong "category"),
  * hỗ trợ các đuôi chia phổ biến: s, es, ed, ing, d.
  */
 export function maskWordInExample(
@@ -274,10 +275,11 @@ export function maskWordInExample(
       ? escapeRegExp(cleanTarget.slice(0, -1))
       : null;
 
-  const pattern = stemNoE
-    ? `\\b(?:${escaped}(?:s|es|ed|ing|d)?|${stemNoE}(?:ing|ed))\\b`
-    : `\\b${escaped}(?:s|es|ed|ing|d)?\\b`;
-  const regex = new RegExp(pattern, 'i');
+  const core = stemNoE
+    ? `(?:${escaped}(?:s|es|ed|ing|d)?|${stemNoE}(?:ing|ed))`
+    : `${escaped}(?:s|es|ed|ing|d)?`;
+  // Dùng lookbehind/lookahead theo chữ cái/số/gạch dưới để luôn khớp nguyên từ
+  const regex = new RegExp(`(?<![A-Za-z0-9_])${core}(?![A-Za-z0-9_])`, 'i');
   const match = regex.exec(cleanExample);
   if (!match) {
     return { matched: false, maskedSentence: cleanExample, matchedText: '' };
