@@ -10,6 +10,8 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
+  ClipboardPaste,
+  Copy,
   Eye,
   EyeOff,
   Folder,
@@ -22,6 +24,7 @@ import {
   Pencil,
   Play,
   Printer,
+  RotateCcw,
   Search,
   Shuffle,
   Sparkles,
@@ -29,6 +32,13 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import ExportWordListModal from './ExportWordListModal';
+import PasteDeckModal from './PasteDeckModal';
+import {
+  formatBackupTimeVi,
+  getTextImportBackupInfo,
+  restoreLibraryFromTextImportBackup,
+} from './paste-import';
 import {
   checkFlashcardStorageHealth,
   createMockFlashcardRepository,
@@ -105,7 +115,31 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
   });
   const [weeklyStats, setWeeklyStats] = useState<DeckWeeklyStats | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
+  const [showPasteModal, setShowPasteModal] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [showUndoConfirmModal, setShowUndoConfirmModal] = useState(false);
+  const [textBackupInfo, setTextBackupInfo] = useState<{
+    exists: boolean;
+    backedUpAt: string | null;
+  }>({ exists: false, backedUpAt: null });
+  const [textImportNotice, setTextImportNotice] = useState<string | null>(null);
+  const [allDeckSummaries, setAllDeckSummaries] = useState<
+    ReturnType<FlashcardRepository['listDeckSummaries']>
+  >([]);
+  const pasteRepo = useMemo(() => createMockFlashcardRepository(), []);
   const speech = useFlashcardSpeech();
+
+  useEffect(() => {
+    if (!showUndoConfirmModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowUndoConfirmModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showUndoConfirmModal]);
 
   useEffect(() => {
     let cancelled = false;
@@ -137,6 +171,14 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
       setFolderName(folder ? folder.name : null);
       setItems(deckItems);
       setWeeklyStats(computedStats);
+      setAllDeckSummaries(
+        repo.listDeckSummaries({
+          search: '',
+          folderFilter: 'all',
+          sortBy: 'updated_desc',
+        }),
+      );
+      setTextBackupInfo(getTextImportBackupInfo());
       const readyIds = deckItems
         .filter((it) => isCardReadyForStudy(it.word))
         .map((it) => it.deckWord.id);
@@ -376,6 +418,111 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
         }}
       />
 
+      {showPasteModal && (
+        <PasteDeckModal
+          repo={pasteRepo}
+          existingDecks={allDeckSummaries}
+          defaultTargetDeckId={deck.id}
+          onClose={() => setShowPasteModal(false)}
+          onSuccess={(_savedDeckId, message) => {
+            setShowPasteModal(false);
+            setTextImportNotice(message);
+            setTextBackupInfo(getTextImportBackupInfo());
+            setReloadTick((n) => n + 1);
+          }}
+        />
+      )}
+
+      {showExportModal && (
+        <ExportWordListModal
+          deckTitle={deck.title}
+          words={items.map((it) => ({
+            english: it.word.english,
+            vietnamese: it.word.vietnamese,
+            exampleEn: it.word.exampleEn,
+          }))}
+          onClose={() => setShowExportModal(false)}
+        />
+      )}
+
+      {/* Hộp xác nhận Hoàn tác lần nhập gần nhất (nền sáng cố định, tương phản >= 4.5:1) */}
+      {showUndoConfirmModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="undo-text-import-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div className="w-full max-w-md border border-black/15 bg-white p-5 text-[#1D1D1F] shadow-2xl">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#B45309]"
+                  aria-hidden="true"
+                />
+                <h2
+                  id="undo-text-import-title"
+                  className="text-base font-bold text-[#1D1D1F]"
+                >
+                  Xác nhận hoàn tác lần nhập gần nhất
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowUndoConfirmModal(false)}
+                aria-label="Đóng hộp xác nhận hoàn tác"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-sm leading-relaxed text-[#1D1D1F]">
+              Hoàn tác sẽ đưa <strong>TOÀN BỘ thư viện</strong> về lúc trước khi
+              nhập. Mọi thay đổi sau đó (học, sửa, thêm từ) sẽ mất.
+            </p>
+
+            {formatBackupTimeVi(textBackupInfo.backedUpAt) && (
+              <p className="mt-2.5 border border-[#B45309]/35 bg-[#FFF7E0] px-3 py-2 text-xs font-semibold text-[#1D1D1F]">
+                Thời điểm tạo bản sao lưu:{' '}
+                {formatBackupTimeVi(textBackupInfo.backedUpAt)}
+              </p>
+            )}
+
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowUndoConfirmModal(false)}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-black/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              >
+                Giữ nguyên
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const res = restoreLibraryFromTextImportBackup();
+                  setShowUndoConfirmModal(false);
+                  if (res.ok) {
+                    setTextImportNotice(
+                      'Đã hoàn tác lần nhập danh sách gần nhất và khôi phục toàn bộ thư viện trước đó.',
+                    );
+                    setTextBackupInfo({ exists: false, backedUpAt: null });
+                    setReloadTick((n) => n + 1);
+                  } else {
+                    setTextImportNotice(
+                      res.error ?? 'Không thể hoàn tác lần nhập gần nhất.',
+                    );
+                  }
+                }}
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#B42318] px-5 text-xs font-bold text-white hover:bg-[#911B12]"
+              >
+                Hoàn tác
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Full-Bleed Alabaster Deck Header */}
       <section className="border-b border-black/10 bg-[#F5F5F7]">
         <div className="mx-auto max-w-[1200px] px-4 py-7 md:px-8 md:py-9">
@@ -410,6 +557,57 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
           <p className="mt-1.5 max-w-2xl text-[15px] text-[#515154]">
             {deck.description || 'Bộ thẻ học từ vựng TutorCraft.'}
           </p>
+
+          {/* Thanh nhập / xuất danh sách văn bản + Hoàn tác lần nhập gần nhất */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setTextImportNotice(null);
+                setShowPasteModal(true);
+              }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            >
+              <ClipboardPaste className="h-4 w-4" aria-hidden="true" />
+              <span>Nhập danh sách</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowExportModal(true)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            >
+              <Copy className="h-4 w-4" aria-hidden="true" />
+              <span>Chép danh sách</span>
+            </button>
+            {textBackupInfo.exists && (
+              <button
+                type="button"
+                onClick={() => setShowUndoConfirmModal(true)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#B45309] bg-[#FFF7E0] px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#FEF0BE]"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Hoàn tác lần nhập gần nhất</span>
+              </button>
+            )}
+          </div>
+
+          {textImportNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-3 flex items-center justify-between gap-2 border-l-4 border-[#005BB5] bg-white px-3.5 py-2.5 text-xs font-medium text-[#1D1D1F]"
+            >
+              <span>{textImportNotice}</span>
+              <button
+                type="button"
+                onClick={() => setTextImportNotice(null)}
+                aria-label="Đóng thông báo nhập danh sách"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
 
           {/* Study Mode Strip */}
           <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
