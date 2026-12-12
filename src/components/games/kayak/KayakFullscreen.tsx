@@ -209,7 +209,7 @@ export default function KayakFullscreen(p: KayakFullscreenProps) {
 
       <div ref={barRef} className="relative z-10">
         <TopBar number={questionNumber(step !== 'scene', p.question?.index ?? null, p.state.answers.length, p.total)} total={p.total} onLeave={() => dialogs.setLeaving(true)} onGuide={() => dialogs.setGuideOpen(true)} muted={p.muted} onToggleMute={p.onToggleMute}>
-          <div className="ml-auto flex h-10 items-stretch gap-1 rounded-xl bg-slate-950/70 px-1.5 ring-1 ring-white/15 sm:gap-1.5 sm:px-2" role="group" aria-label={chipSpoken} data-race-chip="">
+          <div className="ml-auto flex h-11 items-stretch gap-1 rounded-xl bg-slate-950/70 px-1.5 ring-1 ring-white/15 sm:gap-1.5 sm:px-2" role="group" aria-label={chipSpoken} data-race-chip="">
             {chip.map(([name, value, tone]) => (
               <div key={name} aria-hidden className={`flex min-w-0 flex-col items-center justify-center px-0.5 leading-none sm:flex-row sm:gap-1 sm:px-1 ${tone}`}>
                 <span className="text-[10px] font-bold sm:text-xs">{name}</span>

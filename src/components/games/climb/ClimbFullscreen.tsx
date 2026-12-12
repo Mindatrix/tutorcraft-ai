@@ -2,16 +2,17 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
-import { NO_CLIMB, climbStations, mountainHeight, stationJustReached, type AnswerReveal, type BattleState, type ClimbBest, type PublicQuestion } from '../../../engine';
+import { NO_CLIMB, climbStations, meanText, mountainHeight, stationJustReached, type AnswerReveal, type BattleState, type ClimbBest, type ClimbBoard, type PublicQuestion } from '../../../engine';
 import type { AnswerPayload } from '../../AnswerPanel';
 import type { HeroLook } from '../stageKit';
-import { AlertNote, GameFrame, GuideDialog, HaltedAlert, LeaveDialog, QuestionStep, StepFooter, TapButton, TopBar, questionNumber } from '../kit/GameFrame';
+import { AlertNote, GameFrame, GuideDialog, HaltedAlert, LeaveDialog, QuestionStep, StepFooter, TapButton, TopBar, WaitNote, questionNumber } from '../kit/GameFrame';
 import { CountMeter, type CountBar } from '../kit/Meters';
 import QuestionScreen from '../kit/QuestionScreen';
 import { RevealBanner, type RevealKind } from '../kit/RevealBanner';
 import { useBodyScrollLock, useGameDialogs, useGameKeys, useStepFocus, useStrike, type KitStep } from '../kit/useGameControls';
 import MountainScene from './MountainScene';
 import ClimbWindow from './ClimbWindow';
+import { ClimbLeaders, climbMarks } from './ClimbClassBoard';
 import { CLIMB_WORDS as W, climbLine } from './climbWords';
 
 // Leo núi, full screen (owner, 07/12/2026), built on the game kit (../kit) like Đua thuyền, in steps:
@@ -24,6 +25,9 @@ import { CLIMB_WORDS as W, climbLine } from './climbWords';
 // Played alone (the server serves each question when the student taps, useCastFlow): the reveal and
 // the mountain are not answer time. The steps come from the server (state.climb, climb.ts), never
 // from this screen. A wrong answer or a timeout never moves the climber down.
+// Leo núi cả lớp (09/12/2026, `classMatch`): the questions come on the class's clock (no tap); the
+// student's own height, the class mean and the leading rope teams (`board`, aggregate only: nobody
+// else's height) replace the best on this device, which a class match does not keep.
 
 export interface ClimbFullscreenProps {
   hero: HeroLook;
@@ -33,6 +37,8 @@ export interface ClimbFullscreenProps {
   question: PublicQuestion | null;
   feedback: { state: BattleState; reveal: AnswerReveal | null; question: PublicQuestion } | null;
   total: number;
+  /** Leo núi cả lớp: the class mountain from the server ("Thêm giờ" keeps it). Else as tall as `total`. */
+  height?: number;
   /** The best climb of this mountain on this device, before this run. */
   best: ClimbBest | null;
   /** Tap flow (the server waits for the tap). false: an older session, steps move on by themselves. */
@@ -59,6 +65,12 @@ export interface ClimbFullscreenProps {
   muted: boolean;
   onToggleMute: () => void;
   onLeave: () => void;
+  /** Leo núi cả lớp. */
+  classMatch?: boolean;
+  /** The class's mountain (the room's scores; aggregate only). */
+  board?: ClimbBoard | null;
+  /** The student's rope team. */
+  myGroup?: number | null;
 }
 
 /** A box's height in px (the mountain keeps the trail between the bars and the buttons). */
@@ -84,11 +96,15 @@ interface Shown {
 
 export default function ClimbFullscreen(p: ClimbFullscreenProps) {
   const answered = p.feedback?.state.answers.length ?? 0;
-  const dialogs = useGameDialogs('mountain_climb');
+  const classMatch = !!p.classMatch;
+  const dialogs = useGameDialogs('mountain_climb', !classMatch);
+  // A class match keeps no best on this device.
+  const best = classMatch ? null : p.best;
+  const board = classMatch ? (p.board ?? null) : null;
   const step: KitStep = p.feedback ? 'reveal' : p.question ? 'question' : 'scene';
   const strike = useStrike(p.question?.index ?? -1);
 
-  const height = mountainHeight(p.total);
+  const height = p.height ?? mountainHeight(p.total);
   const stations = climbStations(height);
   const climb = p.state.climb ?? NO_CLIMB;
   const before = p.before.climb ?? NO_CLIMB;
@@ -109,7 +125,7 @@ export default function ClimbFullscreen(p: ClimbFullscreenProps) {
   const afterSteps = Math.min(height, after.steps);
   const reachedStation = kind === 'hit' ? stationJustReached(stations, Math.min(height, before.steps), afterSteps) : -1;
   const reachedTop = kind === 'hit' && height > 0 && afterSteps >= height && before.steps < height;
-  const passedBest = kind === 'hit' && p.best !== null && p.best.steps > 0 && before.steps <= p.best.steps && afterSteps > p.best.steps;
+  const passedBest = kind === 'hit' && best !== null && best.steps > 0 && before.steps <= best.steps && afterSteps > best.steps;
   const terms = { hit: after.lastGain >= 2 ? W.hit2 : W.hit, miss: W.miss, timeout: W.timeout };
   const revealText = p.feedback ? climbLine(kind, afterSteps, height, after.streak) : null;
 
@@ -130,20 +146,31 @@ export default function ClimbFullscreen(p: ClimbFullscreenProps) {
   const [footRef, footH] = useHeight();
 
   // ------------------------------------------------------------------------- bars and the chip
-  const bestSteps = p.best?.steps ?? 0;
-  const meters: CountBar[] = [
-    { label: W.height, value: steps, max: height, fill: 'bg-amber-400', spoken: `Em ở bậc ${steps} trên ${height}` },
-    {
-      label: W.best,
-      value: bestSteps,
-      max: height,
-      fill: 'bg-violet-400',
-      text: p.best ? `${bestSteps}/${height}` : W.noBest,
-      spoken: p.best ? `Kỷ lục của em: bậc ${bestSteps} trên ${height}` : 'Em chưa có kỷ lục ở núi này',
-    },
-  ];
+  const bestSteps = best?.steps ?? 0;
+  const classMean = board?.mean ?? 0;
+  const second: CountBar = classMatch
+    ? {
+        label: W.classMean,
+        value: classMean,
+        max: height,
+        fill: 'bg-sky-400',
+        text: board ? `${meanText(classMean)}/${height}` : '–',
+        spoken: board ? `Cả lớp trung bình bậc ${meanText(classMean)} trên ${height}` : 'Chưa có số của cả lớp',
+      }
+    : {
+        label: W.best,
+        value: bestSteps,
+        max: height,
+        fill: 'bg-violet-400',
+        text: best ? `${bestSteps}/${height}` : W.noBest,
+        spoken: best ? `Kỷ lục của em: bậc ${bestSteps} trên ${height}` : 'Em chưa có kỷ lục ở núi này',
+      };
+  const meters: CountBar[] = [{ label: W.height, value: steps, max: height, fill: 'bg-amber-400', spoken: `Em ở bậc ${steps} trên ${height}` }, second];
   const meterRow = (className?: string) => meters.map((b) => <CountMeter key={b.label} bar={b} className={className} marker="climb-meter" />);
-  const chipSpoken = `Em ở bậc ${steps} trên ${height}${p.best ? `, kỷ lục ${bestSteps}` : ''}`;
+  const chipSpoken = classMatch
+    ? `Em ở bậc ${steps} trên ${height}${board ? `, cả lớp trung bình ${meanText(classMean)}` : ''}`
+    : `Em ở bậc ${steps} trên ${height}${best ? `, kỷ lục ${bestSteps}` : ''}`;
+  const chip2 = classMatch ? { label: W.classShort, value: board ? meanText(classMean) : '–' } : { label: W.bestShort, value: best ? String(bestSteps) : '–' };
 
   return (
     <GameFrame
@@ -152,7 +179,7 @@ export default function ClimbFullscreen(p: ClimbFullscreenProps) {
       dialogs={
         <>
           {dialogs.guideOpen && dialogs.guide && <GuideDialog title={`Cách chơi ${W.title}`} guide={dialogs.guide} idPrefix="cl" onClose={() => dialogs.setGuideOpen(false)} />}
-          {dialogs.leaving && <LeaveDialog title={W.leaveTitle} body={W.leaveSolo} idPrefix="cl" onStay={() => dialogs.setLeaving(false)} onLeave={p.onLeave} />}
+          {dialogs.leaving && <LeaveDialog title={W.leaveTitle} body={classMatch ? W.leaveClass : W.leaveSolo} idPrefix="cl" onStay={() => dialogs.setLeaving(false)} onLeave={p.onLeave} />}
         </>
       }
     >
@@ -162,7 +189,8 @@ export default function ClimbFullscreen(p: ClimbFullscreenProps) {
         from={shown.from}
         height={height}
         stations={stations}
-        best={p.best?.steps ?? null}
+        best={best?.steps ?? null}
+        marks={board ? climbMarks(board, p.myGroup ?? null) : undefined}
         pose={summit && step === 'scene' ? 'summit' : step === 'scene' && shown.rested === 0 ? 'climb' : 'rest'}
         restKey={shown.rested}
         safeTop={barH + (metersH ? metersH + 8 : 0)}
@@ -172,16 +200,16 @@ export default function ClimbFullscreen(p: ClimbFullscreenProps) {
 
       <div ref={barRef} className="relative z-10">
         <TopBar number={questionNumber(step !== 'scene', p.question?.index ?? null, p.state.answers.length, p.total)} total={p.total} onLeave={() => dialogs.setLeaving(true)} onGuide={() => dialogs.setGuideOpen(true)} muted={p.muted} onToggleMute={p.onToggleMute}>
-          <div className="ml-auto flex h-10 items-stretch gap-1 rounded-xl bg-slate-950/70 px-1.5 ring-1 ring-white/15 sm:gap-1.5 sm:px-2" role="group" aria-label={chipSpoken} data-climb-chip="">
+          <div className="ml-auto flex h-11 items-stretch gap-1 rounded-xl bg-slate-950/70 px-1.5 ring-1 ring-white/15 sm:gap-1.5 sm:px-2" role="group" aria-label={chipSpoken} data-climb-chip="">
             <div aria-hidden className="flex min-w-0 flex-col items-center justify-center px-0.5 leading-none text-amber-200 sm:flex-row sm:gap-1 sm:px-1">
               <span className="text-[10px] font-bold sm:text-xs">{W.step}</span>
               <span className="mt-0.5 text-sm font-black tabular-nums sm:mt-0">
                 {steps}/{height}
               </span>
             </div>
-            <div aria-hidden className="flex min-w-0 flex-col items-center justify-center px-0.5 leading-none text-violet-300 sm:flex-row sm:gap-1 sm:px-1">
-              <span className="text-[10px] font-bold sm:text-xs">{W.bestShort}</span>
-              <span className="mt-0.5 text-sm font-black tabular-nums sm:mt-0">{p.best ? bestSteps : '–'}</span>
+            <div aria-hidden className={`flex min-w-0 flex-col items-center justify-center px-0.5 leading-none sm:flex-row sm:gap-1 sm:px-1 ${classMatch ? 'text-sky-300' : 'text-violet-300'}`}>
+              <span className="text-[10px] font-bold sm:text-xs">{chip2.label}</span>
+              <span className="mt-0.5 text-sm font-black tabular-nums sm:mt-0">{chip2.value}</span>
             </div>
           </div>
         </TopBar>
@@ -191,23 +219,28 @@ export default function ClimbFullscreen(p: ClimbFullscreenProps) {
         <>
           <div ref={metersRef} className="relative z-10 mx-3 mt-2 grid grid-cols-2 gap-3 rounded-xl bg-slate-950/70 p-2.5 ring-1 ring-white/15 sm:mx-5 sm:max-w-xl">
             {meterRow()}
+            {board && <ClimbLeaders board={board} myGroup={p.myGroup ?? null} />}
           </div>
           {/* The whole mountain is the climb button (tap anywhere) */}
           <button type="button" tabIndex={-1} aria-hidden className="relative z-0 min-h-0 flex-1 cursor-pointer" onClick={climbUp} disabled={!p.tapFlow} />
           <div ref={footRef} className="relative z-10 space-y-2 px-3 pb-3 sm:mx-auto sm:w-full sm:max-w-xl sm:pb-6">
             {p.subtitles}
             {p.castError && <AlertNote>{p.castError}</AlertNote>}
-            <TapButton ref={cta} onClick={climbUp} disabled={!p.tapFlow || p.casting || !!p.halted}>
-              {p.casting ? (
-                <>
-                  <Loader2 className="h-5 w-5 animate-spin" /> {W.climbing}
-                </>
-              ) : p.castError ? (
-                'Thử lại'
-              ) : (
-                W.climbCta
-              )}
-            </TapButton>
+            {p.tapFlow || !classMatch ? (
+              <TapButton ref={cta} onClick={climbUp} disabled={!p.tapFlow || p.casting || !!p.halted}>
+                {p.casting ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" /> {W.climbing}
+                  </>
+                ) : p.castError ? (
+                  'Thử lại'
+                ) : (
+                  W.climbCta
+                )}
+              </TapButton>
+            ) : (
+              <WaitNote>{W.waitNext}</WaitNote>
+            )}
             {p.tapFlow && !p.casting && <p className="hidden text-center text-xs text-slate-200 sm:block">{W.climbHint}</p>}
           </div>
         </>

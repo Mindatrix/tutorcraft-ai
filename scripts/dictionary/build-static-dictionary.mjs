@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 /**
- * Sinh dữ liệu từ điển tĩnh (static JSON) cho các từ CEFR-J cấp A1 và A2 có nghĩa tiếng Việt.
+ * Sinh dữ liệu từ điển tĩnh (static JSON) cho các từ CEFR-J / Octanove cấp A1 đến C2 có nghĩa tiếng Việt.
  *
- * Nguồn đầu vào (đều có sẵn cục bộ, không gọi mạng, không dùng thư viện ngoài):
+ * Nguồn đầu vào (đều có sẵn cục bộ trong data-raw/, không gọi mạng, không dùng thư viện ngoài):
  *   1. data-raw/raw-wiktextract-data.jsonl.gz (viwiktionary từ kaikki.org)
- *   2. data-raw/cefrj-vocabulary-profile-1.5.csv (A1–A2)
- *   3. scripts/dictionary/overrides-a1.csv (bản sửa tay đã có người duyệt)
+ *   2. data-raw/cefrj-vocabulary-profile-1.5.csv (A1–B2)
+ *   3. data-raw/octanove-vocabulary-profile-c1c2-1.0.csv (C1–C2)
+ *   4. scripts/dictionary/overrides-a1.csv (bản sửa tay đã có người duyệt)
  *
  * Đầu ra trong public/data/dictionary/:
- *   - index.json          : chỉ mục nhẹ dạng tuple [word, level, pos, vietnamese, ipa, shard] để gợi ý nhanh (EN & VI)
- *   - shards/<key>.json   : các file nhỏ chia theo chữ cái đầu (a..z, other)
- *   - meta.json           : thống kê số từ đưa vào, số từ bị loại và lý do
+ *   - index.json          : chỉ mục nhẹ dạng tuple [word, level, pos, vietnamese, ipa, levelKey] để gợi ý nhanh (EN & VI)
+ *   - levels/<level>.json : các file nhỏ chia theo cấp độ (a1..c2) để tải nhanh theo nhu cầu
+ *   - shards/<key>.json   : các shard chữ cái đầu cho tập A1–A2 (giữ tương thích ngược cho Luyện nghe & bản duyệt A1–A2)
+ *   - meta.json           : thống kê số từ đưa vào, số từ bị loại và dung lượng từng cấp
  */
 
 import fs from "node:fs";
@@ -23,15 +25,18 @@ const ROOT = process.cwd();
 const RAW_DIR = path.join(ROOT, "data-raw");
 const WIKT_PATH = path.join(RAW_DIR, "raw-wiktextract-data.jsonl.gz");
 const CEFRJ_PATH = path.join(RAW_DIR, "cefrj-vocabulary-profile-1.5.csv");
+const OCTANOVE_PATH = path.join(RAW_DIR, "octanove-vocabulary-profile-c1c2-1.0.csv");
 const OVERRIDES_A1_PATH = path.join(ROOT, "scripts/dictionary/overrides-a1.csv");
 
 const OUT_DIR = path.join(ROOT, "public/data/dictionary");
+const LEVELS_DIR = path.join(OUT_DIR, "levels");
 const SHARDS_DIR = path.join(OUT_DIR, "shards");
 const INDEX_PATH = path.join(OUT_DIR, "index.json");
 const META_PATH = path.join(OUT_DIR, "meta.json");
 
-const TARGET_LEVELS = new Set(["A1", "A2"]);
-const LEVEL_RANK = { A1: 0, A2: 1 };
+const ALL_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const TARGET_LEVELS = new Set(ALL_LEVELS);
+const LEVEL_RANK = { A1: 0, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5 };
 
 const CEFR_POS_TO_WIKT = {
   noun: "noun",
@@ -243,48 +248,50 @@ function rankSenses(cleanSenses, preferredWiktPoses, word, preferAuxiliary = fal
     .sort((a, b) => a._rank - b._rank || a._origIdx - b._origIdx);
 }
 
-function loadCefrA1A2(filePath) {
-  const raw = fs.readFileSync(filePath, "utf8");
-  const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  const header = parseCsvLine(lines[0]);
-  const headwordIdx = header.indexOf("headword");
-  const posIdx = header.indexOf("pos");
-  const cefrIdx = header.indexOf("CEFR");
-  if (headwordIdx === -1 || cefrIdx === -1) {
-    throw new Error(`Thiếu cột headword/CEFR trong ${filePath}`);
-  }
-
+function loadCefrProfiles(filePaths) {
   const byCanonical = new Map();
-  for (let i = 1; i < lines.length; i++) {
-    const cols = parseCsvLine(lines[i]);
-    const rawHeadword = cols[headwordIdx];
-    const pos = posIdx >= 0 ? cols[posIdx] : "";
-    const level = cols[cefrIdx];
-    if (!rawHeadword || !TARGET_LEVELS.has(level)) continue;
+  for (const filePath of filePaths) {
+    const raw = fs.readFileSync(filePath, "utf8");
+    const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    const header = parseCsvLine(lines[0]);
+    const headwordIdx = header.indexOf("headword");
+    const posIdx = header.indexOf("pos");
+    const cefrIdx = header.indexOf("CEFR");
+    if (headwordIdx === -1 || cefrIdx === -1) {
+      throw new Error(`Thiếu cột headword/CEFR trong ${filePath}`);
+    }
 
-    const wiktPos = CEFR_POS_TO_WIKT[pos] || "";
-    const variants = rawHeadword
-      .split("/")
-      .map((v) => v.trim())
-      .filter(Boolean);
-    const key = normKey(rawHeadword);
-    const existing = byCanonical.get(key);
+    for (let i = 1; i < lines.length; i++) {
+      const cols = parseCsvLine(lines[i]);
+      const rawHeadword = cols[headwordIdx];
+      const pos = posIdx >= 0 ? cols[posIdx] : "";
+      const level = cols[cefrIdx];
+      if (!rawHeadword || !TARGET_LEVELS.has(level)) continue;
 
-    if (!existing) {
-      byCanonical.set(key, {
-        rawHeadword,
-        variants,
-        minLevel: level,
-        minLevelWiktPoses: new Set(wiktPos ? [wiktPos] : []),
-        poses: new Set(pos ? [pos] : []),
-      });
-    } else {
-      if (pos) existing.poses.add(pos);
-      if (LEVEL_RANK[level] < LEVEL_RANK[existing.minLevel]) {
-        existing.minLevel = level;
-        existing.minLevelWiktPoses = new Set(wiktPos ? [wiktPos] : []);
-      } else if (level === existing.minLevel && wiktPos) {
-        existing.minLevelWiktPoses.add(wiktPos);
+      const wiktPos = CEFR_POS_TO_WIKT[pos] || "";
+      const variants = rawHeadword
+        .split("/")
+        .map((v) => v.trim())
+        .filter(Boolean);
+      const key = normKey(rawHeadword);
+      const existing = byCanonical.get(key);
+
+      if (!existing) {
+        byCanonical.set(key, {
+          rawHeadword,
+          variants,
+          minLevel: level,
+          minLevelWiktPoses: new Set(wiktPos ? [wiktPos] : []),
+          poses: new Set(pos ? [pos] : []),
+        });
+      } else {
+        if (pos) existing.poses.add(pos);
+        if (LEVEL_RANK[level] < LEVEL_RANK[existing.minLevel]) {
+          existing.minLevel = level;
+          existing.minLevelWiktPoses = new Set(wiktPos ? [wiktPos] : []);
+        } else if (level === existing.minLevel && wiktPos) {
+          existing.minLevelWiktPoses.add(wiktPos);
+        }
       }
     }
   }
@@ -300,13 +307,13 @@ function formatKB(bytes) {
 }
 
 async function main() {
-  for (const p of [WIKT_PATH, CEFRJ_PATH]) {
+  for (const p of [WIKT_PATH, CEFRJ_PATH, OCTANOVE_PATH]) {
     if (!fs.existsSync(p)) {
       throw new Error(`Không tìm thấy file đầu vào: ${p}`);
     }
   }
 
-  const cefrWords = loadCefrA1A2(CEFRJ_PATH);
+  const cefrWords = loadCefrProfiles([CEFRJ_PATH, OCTANOVE_PATH]);
   const overridesData = loadOverridesFile(OVERRIDES_A1_PATH);
 
   // Tập các biến thể cần giữ lại khi stream viwiktionary (giảm RAM tối đa)
@@ -401,9 +408,24 @@ async function main() {
     }
   }
 
+  const makeLevelStat = () => ({
+    total: 0,
+    included: 0,
+    excluded: 0,
+    manualOverride: 0,
+    withIpa: 0,
+    withIpaUs: 0,
+    withIpaUk: 0,
+    withExample: 0,
+  });
+
   const stats = {
-    A1: { total: 0, included: 0, excluded: 0, manualOverride: 0, withIpa: 0, withExample: 0 },
-    A2: { total: 0, included: 0, excluded: 0, manualOverride: 0, withIpa: 0, withExample: 0 },
+    A1: makeLevelStat(),
+    A2: makeLevelStat(),
+    B1: makeLevelStat(),
+    B2: makeLevelStat(),
+    C1: makeLevelStat(),
+    C2: makeLevelStat(),
     excludedReasons: {
       missing_no_en_entry: 0,
       missing_no_gloss: 0,
@@ -416,7 +438,8 @@ async function main() {
     },
   };
 
-  const entriesByShard = new Map();
+  const entriesByLevel = new Map(ALL_LEVELS.map((lv) => [lv.toLowerCase(), []]));
+  const entriesByA1A2Shard = new Map();
   const seenOutputWords = new Set();
   const indexTuples = [];
 
@@ -473,6 +496,7 @@ async function main() {
       const ipaUk = [...found.entry.ipaUk][0] || "";
       const ipaGen = [...found.entry.ipaGeneral][0] || "";
       const primaryIpa = ipaUs || ipaGen || ipaUk || "";
+      const isC1C2 = lvl === "C1" || lvl === "C2";
 
       autoRecord = {
         id: `viwikt-${toSafeSlug(found.matchedVariant)}`,
@@ -482,10 +506,16 @@ async function main() {
         level: lvl,
         senses: dedupSenses,
         source: {
-          name: "Wiktionary tiếng Việt (kaikki.org) · CEFR-J 1.5",
-          license: "CC BY-SA 4.0 (Wiktionary) · CEFR-J 1.5 (TUFS)",
+          name: isC1C2
+            ? "Wiktionary tiếng Việt (kaikki.org) · Octanove C1/C2 1.0"
+            : "Wiktionary tiếng Việt (kaikki.org) · CEFR-J 1.5",
+          license: isC1C2
+            ? "CC BY-SA 4.0 (Wiktionary & Octanove C1/C2 1.0)"
+            : "CC BY-SA 4.0 (Wiktionary) · CEFR-J 1.5 (TUFS)",
           reviewStatus: "draft",
         },
+        _hasIpaUs: Boolean(ipaUs),
+        _hasIpaUk: Boolean(ipaUk),
       };
     }
 
@@ -550,35 +580,75 @@ async function main() {
     if (seenOutputWords.has(outKey)) continue;
     seenOutputWords.add(outKey);
 
+    const hasIpaUs = Boolean(autoRecord?._hasIpaUs);
+    const hasIpaUk = Boolean(autoRecord?._hasIpaUk);
+    const cleanEntry = { ...finalEntry };
+    delete cleanEntry._hasIpaUs;
+    delete cleanEntry._hasIpaUk;
+
     stats[lvl].included++;
-    if (finalEntry.ipa) stats[lvl].withIpa++;
-    if (finalEntry.senses.some((s) => s.exampleEn)) stats[lvl].withExample++;
+    if (cleanEntry.ipa || cleanEntry.ipaUk) stats[lvl].withIpa++;
+    if (hasIpaUs) stats[lvl].withIpaUs++;
+    if (hasIpaUk) stats[lvl].withIpaUk++;
+    if (cleanEntry.senses.some((s) => s.exampleEn)) stats[lvl].withExample++;
 
-    const shardKey = getShardKey(finalEntry.word);
-    if (!entriesByShard.has(shardKey)) entriesByShard.set(shardKey, []);
-    entriesByShard.get(shardKey).push(finalEntry);
+    const levelKey = lvl.toLowerCase();
+    entriesByLevel.get(levelKey).push(cleanEntry);
 
-    const primary = finalEntry.senses[0];
+    // Giữ shards A1–A2 theo chữ cái đầu để tương thích ngược với Luyện nghe & bản duyệt A1–A2
+    if (lvl === "A1" || lvl === "A2") {
+      const shardKey = getShardKey(cleanEntry.word);
+      if (!entriesByA1A2Shard.has(shardKey)) entriesByA1A2Shard.set(shardKey, []);
+      entriesByA1A2Shard.get(shardKey).push(cleanEntry);
+    }
+
+    const primary = cleanEntry.senses[0];
     indexTuples.push([
-      finalEntry.word,
-      finalEntry.level,
+      cleanEntry.word,
+      cleanEntry.level,
       primary?.partOfSpeech || "other",
       primary?.vietnamese || "",
-      finalEntry.ipa || "",
-      shardKey,
+      cleanEntry.ipa || "",
+      levelKey,
     ]);
   }
 
-  // Tạo thư mục đầu ra sạch
+  // Tạo thư mục đầu ra sạch cho levels/ và shards/
+  fs.rmSync(LEVELS_DIR, { recursive: true, force: true });
+  fs.mkdirSync(LEVELS_DIR, { recursive: true });
   fs.rmSync(SHARDS_DIR, { recursive: true, force: true });
   fs.mkdirSync(SHARDS_DIR, { recursive: true });
 
-  // Sắp xếp và ghi các shard
+  // Sắp xếp và ghi các file theo cấp độ (a1..c2)
+  let totalLevelBytes = 0;
+  let totalLevelGzipBytes = 0;
+  const levelsSummary = {};
+
+  for (const lv of ALL_LEVELS) {
+    const levelKey = lv.toLowerCase();
+    const list = entriesByLevel.get(levelKey) || [];
+    list.sort((a, b) => a.word.localeCompare(b.word, "en"));
+    const payload = JSON.stringify({ level: lv, count: list.length, entries: list });
+    const outFile = path.join(LEVELS_DIR, `${levelKey}.json`);
+    fs.writeFileSync(outFile, payload, "utf8");
+    const rawBytes = Buffer.byteLength(payload, "utf8");
+    const gzBytes = zlib.gzipSync(payload, { level: 9 }).length;
+    totalLevelBytes += rawBytes;
+    totalLevelGzipBytes += gzBytes;
+    levelsSummary[lv] = {
+      file: `levels/${levelKey}.json`,
+      count: list.length,
+      kb: formatKB(rawBytes),
+      gzipKb: formatKB(gzBytes),
+    };
+  }
+
+  // Sắp xếp và ghi các shard chữ cái đầu A1–A2 (giữ tương thích ngược)
   let totalShardBytes = 0;
   let totalShardGzipBytes = 0;
   const shardSummary = {};
 
-  for (const [shardKey, list] of [...entriesByShard.entries()].sort((a, b) =>
+  for (const [shardKey, list] of [...entriesByA1A2Shard.entries()].sort((a, b) =>
     a[0].localeCompare(b[0])
   )) {
     list.sort((a, b) => a.word.localeCompare(b.word, "en"));
@@ -596,12 +666,12 @@ async function main() {
     };
   }
 
-  // Sắp xếp và ghi chỉ mục nhẹ index.json
+  // Sắp xếp và ghi chỉ mục nhẹ index.json (toàn bộ A1–C2)
   indexTuples.sort((a, b) => a[0].localeCompare(b[0], "en"));
   const indexPayload = JSON.stringify({
-    version: 1,
-    levels: ["A1", "A2"],
-    fields: ["word", "level", "pos", "vietnamese", "ipa", "shard"],
+    version: 2,
+    levels: ALL_LEVELS,
+    fields: ["word", "level", "pos", "vietnamese", "ipa", "levelFile"],
     count: indexTuples.length,
     items: indexTuples,
   });
@@ -609,44 +679,62 @@ async function main() {
   const indexBytes = Buffer.byteLength(indexPayload, "utf8");
   const indexGzipBytes = zlib.gzipSync(indexPayload, { level: 9 }).length;
 
+  const totalCandidates = ALL_LEVELS.reduce((sum, lv) => sum + stats[lv].total, 0);
+  const totalIncluded = ALL_LEVELS.reduce((sum, lv) => sum + stats[lv].included, 0);
+  const totalExcluded = ALL_LEVELS.reduce((sum, lv) => sum + stats[lv].excluded, 0);
+
   const meta = {
     generatedAt: new Date().toISOString(),
-    levels: ["A1", "A2"],
+    levels: ALL_LEVELS,
     sources: {
       viwiktionary: "https://kaikki.org/viwiktionary/rawdata.html (dump 2026-10-02, extracted 2026-11-03)",
-      cefrj: "https://github.com/openlanguageprofiles/olp-en-cefrj (CEFR-J Vocabulary Profile 1.5)",
+      cefrj: "https://github.com/openlanguageprofiles/olp-en-cefrj (CEFR-J Vocabulary Profile 1.5 · A1–B2)",
+      octanove: "https://github.com/openlanguageprofiles/olp-en-cefrj (Octanove Vocabulary Profile C1/C2 1.0 · C1–C2)",
       overrides: "scripts/dictionary/overrides-a1.csv",
     },
     counts: {
       A1: stats.A1,
       A2: stats.A2,
-      totalCandidates: stats.A1.total + stats.A2.total,
-      totalIncluded: stats.A1.included + stats.A2.included,
-      totalExcluded: stats.A1.excluded + stats.A2.excluded,
+      B1: stats.B1,
+      B2: stats.B2,
+      C1: stats.C1,
+      C2: stats.C2,
+      totalCandidates,
+      totalIncluded,
+      totalExcluded,
     },
     excludedReasons: stats.excludedReasons,
     excludedWords: stats.excludedWords,
     sizes: {
       indexKB: formatKB(indexBytes),
       indexGzipKB: formatKB(indexGzipBytes),
-      shardsCount: entriesByShard.size,
+      levelsCount: ALL_LEVELS.length,
+      levelsTotalKB: formatKB(totalLevelBytes),
+      levelsTotalGzipKB: formatKB(totalLevelGzipBytes),
+      shardsCount: entriesByA1A2Shard.size,
       shardsTotalKB: formatKB(totalShardBytes),
       shardsTotalGzipKB: formatKB(totalShardGzipBytes),
-      totalKB: formatKB(indexBytes + totalShardBytes),
-      totalGzipKB: formatKB(indexGzipBytes + totalShardGzipBytes),
+      totalKB: formatKB(indexBytes + totalLevelBytes),
+      totalGzipKB: formatKB(indexGzipBytes + totalLevelGzipBytes),
     },
+    levelFiles: levelsSummary,
     shards: shardSummary,
   };
 
   fs.writeFileSync(META_PATH, JSON.stringify(meta, null, 2), "utf8");
 
-  console.log("=== SINH DỮ LIỆU TỪ ĐIỂN TĨNH A1–A2 ===");
-  console.log(`A1: đưa vào ${stats.A1.included}/${stats.A1.total} (loại ${stats.A1.excluded}, IPA: ${stats.A1.withIpa}, ví dụ: ${stats.A1.withExample}, override: ${stats.A1.manualOverride})`);
-  console.log(`A2: đưa vào ${stats.A2.included}/${stats.A2.total} (loại ${stats.A2.excluded}, IPA: ${stats.A2.withIpa}, ví dụ: ${stats.A2.withExample}, override: ${stats.A2.manualOverride})`);
-  console.log(`Tổng đưa vào: ${meta.counts.totalIncluded} | Tổng loại: ${meta.counts.totalExcluded}`, stats.excludedReasons);
+  console.log("=== SINH DỮ LIỆU TỪ ĐIỂN TĨNH A1–C2 ===");
+  for (const lv of ALL_LEVELS) {
+    const s = stats[lv];
+    const f = levelsSummary[lv];
+    console.log(
+      `${lv}: đưa vào ${s.included}/${s.total} (loại ${s.excluded}, IPA: ${s.withIpa} [US:${s.withIpaUs}/UK:${s.withIpaUk}], ví dụ: ${s.withExample}, override: ${s.manualOverride}) -> ${f.file} (${f.kb} KB / gzip ${f.gzipKb} KB)`
+    );
+  }
+  console.log(`Tổng đưa vào: ${totalIncluded}/${totalCandidates} | Tổng loại: ${totalExcluded}`, stats.excludedReasons);
   console.log(`Dung lượng index.json: ${meta.sizes.indexKB} KB (gzip: ${meta.sizes.indexGzipKB} KB)`);
-  console.log(`Dung lượng ${meta.sizes.shardsCount} shards: ${meta.sizes.shardsTotalKB} KB (gzip: ${meta.sizes.shardsTotalGzipKB} KB)`);
-  console.log(`Tổng cộng: ${meta.sizes.totalKB} KB (gzip: ${meta.sizes.totalGzipKB} KB)`);
+  console.log(`Dung lượng 6 file levels/: ${meta.sizes.levelsTotalKB} KB (gzip: ${meta.sizes.levelsTotalGzipKB} KB)`);
+  console.log(`Tổng cộng (index + levels): ${meta.sizes.totalKB} KB (gzip: ${meta.sizes.totalGzipKB} KB)`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

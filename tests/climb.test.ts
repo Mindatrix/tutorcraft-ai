@@ -134,21 +134,22 @@ describe('Leo núi: the best climb on this device', () => {
   });
 });
 
-describe('Leo núi: a real game, picked in the Studio, played alone', () => {
-  it('is on, picked at home; "Trên lớp" is shown as coming and never saved', () => {
+describe('Leo núi: a real game, picked in the Studio', () => {
+  it('is on, picked at home or in class (Trên lớp opened 09/12/2026)', () => {
     assert.equal(GAME_FLAGS.mountain_climb, true);
     assert.equal(isGameOn(E.GameMode.MOUNTAIN_CLIMB), true);
     assert.ok(playChoicesOn().some((c) => c.id === 'climb'));
     assert.equal(placeOpen('climb', 'homework'), true);
-    assert.equal(placeOpen('climb', 'in_class'), false);
+    assert.equal(placeOpen('climb', 'in_class'), true);
     assert.equal(placeOpen('fishing', 'in_class'), true);
     assert.deepEqual(settingsFor('climb', 'homework'), { scenario: 'homework', mode: 'gamified', gameMode: E.GameMode.MOUNTAIN_CLIMB });
-    assert.deepEqual(settingsFor('climb', 'in_class'), { scenario: 'homework', mode: 'gamified', gameMode: E.GameMode.MOUNTAIN_CLIMB }, 'never saved in class');
+    assert.deepEqual(settingsFor('climb', 'in_class'), { scenario: 'in_class', mode: 'gamified', gameMode: E.GameMode.MOUNTAIN_CLIMB });
     assert.deepEqual(choiceOf(E.normalizeConfig(settingsFor('climb', 'homework'))), { choice: 'climb', place: 'homework' });
-    // A saved battle that says in_class drops the climb (as it plays): the classic battle there.
-    assert.equal(E.normalizeConfig({ scenario: 'in_class', gameMode: 'mountain_climb' }).gameMode, undefined);
-    assert.deepEqual(E.modesForScenario('homework').sort(), [E.GameMode.MOUNTAIN_CLIMB, E.GameMode.RIVER_FISHING].sort());
-    assert.ok(!E.modesForScenario('in_class').includes(E.GameMode.MOUNTAIN_CLIMB));
+    assert.deepEqual(choiceOf(E.normalizeConfig(settingsFor('climb', 'in_class'))), { choice: 'climb', place: 'in_class' });
+    // A saved battle that says in_class keeps the climb now.
+    assert.equal(E.normalizeConfig({ scenario: 'in_class', gameMode: 'mountain_climb' }).gameMode, E.GameMode.MOUNTAIN_CLIMB);
+    assert.ok(E.modesForScenario('homework').includes(E.GameMode.MOUNTAIN_CLIMB));
+    assert.ok(E.modesForScenario('in_class').includes(E.GameMode.MOUNTAIN_CLIMB));
   });
 
   it('a demo of it plays at home with no story scenario', () => {

@@ -548,8 +548,9 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         health={storageHealth}
         onRetry={() => setReloadTick((n) => n + 1)}
         onReset={() => {
-          resetCorruptedFlashcardStorage();
+          const res = resetCorruptedFlashcardStorage();
           setReloadTick((n) => n + 1);
+          return res;
         }}
       />
 
@@ -648,7 +649,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Ghi chú chủ đề, lớp học..."
-                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none sm:text-sm"
               />
             </div>
 
@@ -745,7 +746,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 value={cardSearch}
                 onChange={(e) => setCardSearch(e.target.value)}
                 placeholder="Tìm trong bộ thẻ..."
-                className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-9 text-xs font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-11 text-base font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none sm:text-sm"
               />
               {cardSearch && (
                 <button

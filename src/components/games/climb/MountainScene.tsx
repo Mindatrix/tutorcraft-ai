@@ -11,9 +11,27 @@ import { CLIMB_WORDS as W } from './climbWords';
 // student's character) stands on the step they reached and hops up when it changes. A wrong answer
 // never moves them down: they rest where they are. Drawn in real pixels for the screen it is on.
 // prefers-reduced-motion: nothing moves (clouds, the hop and the flag stay still).
+// Leo núi cả lớp (09/12/2026): small flags (`marks`) show where the class is on average and where the
+// leading rope teams are; never one student's height. The projector shows the mountain with no
+// climber (`hero` null).
+
+/** A small flag on the trail: the class mean or a leading team's mean (steps, may be fractional). */
+export interface MountainMark {
+  key: string;
+  at: number;
+  label: string;
+  tone: 'class' | 'team' | 'mine';
+}
+
+const MARK_TONE: Record<MountainMark['tone'], { pole: string; flag: string }> = {
+  class: { pole: '#0c4a6e', flag: '#0ea5e9' },
+  team: { pole: '#14532d', flag: '#22c55e' },
+  mine: { pole: '#7c2d12', flag: '#f97316' },
+};
 
 export interface MountainSceneProps {
-  hero: HeroLook;
+  /** The student's character; null: no climber (the projector's class mountain). */
+  hero: HeroLook | null;
   /** Steps climbed (shown). */
   steps: number;
   /** Steps to the top. */
@@ -30,6 +48,8 @@ export interface MountainSceneProps {
   /** Room taken by the bars on top and the buttons below (px). */
   safeTop?: number;
   safeBottom?: number;
+  /** Class flags (Leo núi cả lớp). */
+  marks?: MountainMark[];
 }
 
 const CSS = `
@@ -83,10 +103,10 @@ export function trailPoint(pts: Pt[], t: number): Pt & { facing: 1 | -1; up: Pt 
   return { ...last, facing: 1, up: { x: 0, y: -1 } };
 }
 
-export default function MountainScene({ hero, steps, height, stations, best, pose, from, restKey = 0, safeTop = 0, safeBottom = 0 }: MountainSceneProps) {
+export default function MountainScene({ hero, steps, height, stations, best, pose, from, restKey = 0, safeTop = 0, safeBottom = 0, marks = [] }: MountainSceneProps) {
   const [ref, { w: Wd, h: H }] = useSize();
   const id = useSvgId('ms');
-  const look = flatLookFor(hero);
+  const look = hero ? flatLookFor(hero) : null;
   // The climber: about 100 figure units tall, scaled to the screen; room above the top for them.
   const FH = Math.round(Math.min(Math.max(H * 0.11, 52), 104, Wd * 0.2));
   const top = Math.min(H * 0.45, safeTop + Math.max(46, FH * 1.05));
@@ -184,6 +204,24 @@ export default function MountainScene({ hero, steps, height, stations, best, pos
           </g>
         )}
 
+        {/* Leo núi cả lớp: the class mean and the leading teams (stacked when they share a step) */}
+        {marks.map((m, i) => {
+          const p = at(m.at);
+          // Larger on a wide screen (the projector), 10 px on a phone.
+          const fs = Math.round(Math.max(10, Math.min(18, Wd / 60)));
+          const tone = MARK_TONE[m.tone];
+          const lift = 26 + marks.slice(0, i).filter((o) => Math.abs(o.at - m.at) < total * 0.08).length * (fs + 5);
+          return (
+            <g key={m.key} transform={`translate(${p.x.toFixed(1)} ${(p.y - 3).toFixed(1)})`} data-mark={m.tone}>
+              <line x1={0} y1={0} x2={0} y2={-lift} stroke={tone.pole} strokeWidth={1.6} />
+              <path d={`M0 ${-lift} L16 ${-lift + 5} L0 ${-lift + 10} Z`} fill={tone.flag} />
+              <text x={p.x < Wd / 2 ? 19 : -4} y={-lift + 8} textAnchor={p.x < Wd / 2 ? 'start' : 'end'} fontSize={fs} fontWeight={800} fill={tone.pole} stroke="#f8fafc" strokeWidth={3} paintOrder="stroke">
+                {m.label}
+              </text>
+            </g>
+          );
+        })}
+
         {/* The summit flag */}
         <g transform={`translate(${peak.x + 14} ${peak.y})`} data-summit-flag={steps >= height && height > 0 ? 'reached' : 'ahead'}>
           <line x1={0} y1={0} x2={0} y2={-44} stroke="#334155" strokeWidth={2.2} />
@@ -194,21 +232,23 @@ export default function MountainScene({ hero, steps, height, stations, best, pos
         </g>
 
         {/* The climber, on the step reached (hops up from the step before) */}
-        <g transform={`translate(${now.x} ${now.y - 2})`}>
-          <g key={`${from ?? steps}-${steps}`} className={hopping ? 'ms-hop' : undefined} style={hopping ? { ['--fx' as string]: `${was.x - now.x}px`, ['--fy' as string]: `${was.y - now.y}px` } : undefined}>
-            <Climber look={look} pose={pose} x={0} y={0} height={FH} facing={pose === 'summit' ? 1 : now.facing} />
-          </g>
-          {restKey > 0 && (
-            <g transform={`translate(${Math.round(-32 + now.facing * FH * 0.1)} ${Math.round(-FH * 1.12)})`} data-rest="">
-              <g key={restKey} className="ms-rest">
-                <rect x={0} y={-16} width={64} height={20} rx={10} fill="#fff" stroke="#475569" strokeWidth={1} />
-                <text x={32} y={-2} textAnchor="middle" fontSize={11} fontWeight={800} fill="#334155">
-                  {W.rest}
-                </text>
-              </g>
+        {look && (
+          <g transform={`translate(${now.x} ${now.y - 2})`}>
+            <g key={`${from ?? steps}-${steps}`} className={hopping ? 'ms-hop' : undefined} style={hopping ? { ['--fx' as string]: `${was.x - now.x}px`, ['--fy' as string]: `${was.y - now.y}px` } : undefined}>
+              <Climber look={look} pose={pose} x={0} y={0} height={FH} facing={pose === 'summit' ? 1 : now.facing} />
             </g>
-          )}
-        </g>
+            {restKey > 0 && (
+              <g transform={`translate(${Math.round(-32 + now.facing * FH * 0.1)} ${Math.round(-FH * 1.12)})`} data-rest="">
+                <g key={restKey} className="ms-rest">
+                  <rect x={0} y={-16} width={64} height={20} rx={10} fill="#fff" stroke="#475569" strokeWidth={1} />
+                  <text x={32} y={-2} textAnchor="middle" fontSize={11} fontWeight={800} fill="#334155">
+                    {W.rest}
+                  </text>
+                </g>
+              </g>
+            )}
+          </g>
+        )}
       </svg>
     </div>
   );

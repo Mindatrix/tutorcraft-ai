@@ -7,11 +7,15 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   ArrowUpDown,
+  BarChart3,
   ChevronLeft,
   ChevronRight,
+  ClipboardPaste,
+  Copy,
   Eye,
   EyeOff,
   Folder,
+  Keyboard,
   Layers,
   Lock,
   Maximize2,
@@ -19,12 +23,22 @@ import {
   Pause,
   Pencil,
   Play,
+  Printer,
+  RotateCcw,
   Search,
   Shuffle,
+  Sparkles,
   Star,
   Volume2,
   X,
 } from 'lucide-react';
+import ExportWordListModal from './ExportWordListModal';
+import PasteDeckModal from './PasteDeckModal';
+import {
+  formatBackupTimeVi,
+  getTextImportBackupInfo,
+  restoreLibraryFromTextImportBackup,
+} from './paste-import';
 import {
   checkFlashcardStorageHealth,
   createMockFlashcardRepository,
@@ -39,6 +53,11 @@ import {
   FlashcardLoadingScreen,
   StorageErrorBanner,
 } from './FlashcardStatusBanner';
+import { DEMO_STUDENT_ID } from './mock-data';
+import {
+  computeDeckWeeklyStats,
+  type DeckWeeklyStats,
+} from './review-summary';
 import type { Deck, DeckWord, Word } from './types';
 import {
   SpeechNoticeToast,
@@ -94,8 +113,33 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
   const [storageHealth, setStorageHealth] = useState<StorageHealthStatus>({
     ok: true,
   });
+  const [weeklyStats, setWeeklyStats] = useState<DeckWeeklyStats | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
+  const [showPasteModal, setShowPasteModal] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [showUndoConfirmModal, setShowUndoConfirmModal] = useState(false);
+  const [textBackupInfo, setTextBackupInfo] = useState<{
+    exists: boolean;
+    backedUpAt: string | null;
+  }>({ exists: false, backedUpAt: null });
+  const [textImportNotice, setTextImportNotice] = useState<string | null>(null);
+  const [allDeckSummaries, setAllDeckSummaries] = useState<
+    ReturnType<FlashcardRepository['listDeckSummaries']>
+  >([]);
+  const pasteRepo = useMemo(() => createMockFlashcardRepository(), []);
   const speech = useFlashcardSpeech();
+
+  useEffect(() => {
+    if (!showUndoConfirmModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setShowUndoConfirmModal(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showUndoConfirmModal]);
 
   useEffect(() => {
     let cancelled = false;
@@ -113,10 +157,28 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
       const folders = repo.listFolders();
       const folder = folders.find((f) => f.id === found.folderId) ?? null;
       const deckItems = repo.getDeckWords(deckId);
+      const snap = repo.getReviewSnapshotData();
+      const computedStats = computeDeckWeeklyStats({
+        studentId: DEMO_STUDENT_ID,
+        deckId,
+        words: deckItems.map((it) => it.word),
+        reviews: snap.reviews,
+        answerEvents: snap.answerEvents,
+        nowMs: Date.now(),
+      });
 
       setDeck(found);
       setFolderName(folder ? folder.name : null);
       setItems(deckItems);
+      setWeeklyStats(computedStats);
+      setAllDeckSummaries(
+        repo.listDeckSummaries({
+          search: '',
+          folderFilter: 'all',
+          sortBy: 'updated_desc',
+        }),
+      );
+      setTextBackupInfo(getTextImportBackupInfo());
       const readyIds = deckItems
         .filter((it) => isCardReadyForStudy(it.word))
         .map((it) => it.deckWord.id);
@@ -307,11 +369,11 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
     <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
       {/* Sticky Translucent Apple Header */}
       <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-3 px-4 md:px-8">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-4 md:px-8">
+          <div className="flex min-w-0 items-center gap-2">
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0071E3] hover:underline"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-semibold text-[#0071E3] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Thư viện</span>
@@ -322,17 +384,24 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <VoiceControl
               speech={speech}
               sampleText={activeCard?.word.english ?? items[0]?.word.english}
               compact
             />
             <Link
-              href={`/flashcard-demo/edit/${deck.id}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
+              href={`/flashcard-demo/deck/${deck.id}/print`}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-black/20 bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:px-3.5 sm:text-sm"
             >
-              <Pencil className="h-3.5 w-3.5" />
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>In</span>
+            </Link>
+            <Link
+              href={`/flashcard-demo/edit/${deck.id}`}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-black/20 bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:px-4 sm:text-sm"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sửa bộ</span>
             </Link>
           </div>
@@ -343,10 +412,116 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
         health={storageHealth}
         onRetry={() => setReloadTick((n) => n + 1)}
         onReset={() => {
-          resetCorruptedFlashcardStorage();
+          const res = resetCorruptedFlashcardStorage();
           setReloadTick((n) => n + 1);
+          return res;
         }}
       />
+
+      {showPasteModal && (
+        <PasteDeckModal
+          repo={pasteRepo}
+          existingDecks={allDeckSummaries}
+          defaultTargetDeckId={deck.id}
+          onClose={() => setShowPasteModal(false)}
+          onSuccess={(_savedDeckId, message) => {
+            setShowPasteModal(false);
+            setTextImportNotice(message);
+            setTextBackupInfo(getTextImportBackupInfo());
+            setReloadTick((n) => n + 1);
+          }}
+        />
+      )}
+
+      {showExportModal && (
+        <ExportWordListModal
+          deckTitle={deck.title}
+          words={items.map((it) => ({
+            english: it.word.english,
+            vietnamese: it.word.vietnamese,
+            exampleEn: it.word.exampleEn,
+          }))}
+          onClose={() => setShowExportModal(false)}
+        />
+      )}
+
+      {/* Hộp xác nhận Hoàn tác lần nhập gần nhất (nền sáng cố định, tương phản >= 4.5:1) */}
+      {showUndoConfirmModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="undo-text-import-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div className="w-full max-w-md border border-black/15 bg-white p-5 text-[#1D1D1F] shadow-2xl">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#B45309]"
+                  aria-hidden="true"
+                />
+                <h2
+                  id="undo-text-import-title"
+                  className="text-base font-bold text-[#1D1D1F]"
+                >
+                  Xác nhận hoàn tác lần nhập gần nhất
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowUndoConfirmModal(false)}
+                aria-label="Đóng hộp xác nhận hoàn tác"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-sm leading-relaxed text-[#1D1D1F]">
+              Hoàn tác sẽ đưa <strong>TOÀN BỘ thư viện</strong> về lúc trước khi
+              nhập. Mọi thay đổi sau đó (học, sửa, thêm từ) sẽ mất.
+            </p>
+
+            {formatBackupTimeVi(textBackupInfo.backedUpAt) && (
+              <p className="mt-2.5 border border-[#B45309]/35 bg-[#FFF7E0] px-3 py-2 text-xs font-semibold text-[#1D1D1F]">
+                Thời điểm tạo bản sao lưu:{' '}
+                {formatBackupTimeVi(textBackupInfo.backedUpAt)}
+              </p>
+            )}
+
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowUndoConfirmModal(false)}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-black/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              >
+                Giữ nguyên
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const res = restoreLibraryFromTextImportBackup();
+                  setShowUndoConfirmModal(false);
+                  if (res.ok) {
+                    setTextImportNotice(
+                      'Đã hoàn tác lần nhập danh sách gần nhất và khôi phục toàn bộ thư viện trước đó.',
+                    );
+                    setTextBackupInfo({ exists: false, backedUpAt: null });
+                    setReloadTick((n) => n + 1);
+                  } else {
+                    setTextImportNotice(
+                      res.error ?? 'Không thể hoàn tác lần nhập gần nhất.',
+                    );
+                  }
+                }}
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#B42318] px-5 text-xs font-bold text-white hover:bg-[#911B12]"
+              >
+                Hoàn tác
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Full-Bleed Alabaster Deck Header */}
       <section className="border-b border-black/10 bg-[#F5F5F7]">
@@ -383,12 +558,90 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             {deck.description || 'Bộ thẻ học từ vựng TutorCraft.'}
           </p>
 
-          {/* Study Mode Strip: Chỉ "Lật thẻ" bấm được, còn lại "Sắp có" */}
-          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {/* Thanh nhập / xuất danh sách văn bản + Hoàn tác lần nhập gần nhất */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setTextImportNotice(null);
+                setShowPasteModal(true);
+              }}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            >
+              <ClipboardPaste className="h-4 w-4" aria-hidden="true" />
+              <span>Nhập danh sách</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowExportModal(true)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            >
+              <Copy className="h-4 w-4" aria-hidden="true" />
+              <span>Chép danh sách</span>
+            </button>
+            {textBackupInfo.exists && (
+              <button
+                type="button"
+                onClick={() => setShowUndoConfirmModal(true)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#B45309] bg-[#FFF7E0] px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#FEF0BE]"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Hoàn tác lần nhập gần nhất</span>
+              </button>
+            )}
+          </div>
+
+          {textImportNotice && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-3 flex items-center justify-between gap-2 border-l-4 border-[#005BB5] bg-white px-3.5 py-2.5 text-xs font-medium text-[#1D1D1F]"
+            >
+              <span>{textImportNotice}</span>
+              <button
+                type="button"
+                onClick={() => setTextImportNotice(null)}
+                aria-label="Đóng thông báo nhập danh sách"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {/* Study Mode Strip */}
+          <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            {studyReadyItems.length > 0 ? (
+              <Link
+                href={`/flashcard-demo/deck/${deck.id}/practice`}
+                className="flex min-h-[54px] flex-col items-start justify-center bg-ink px-4 py-2.5 text-left text-white transition-transform duration-150 hover:opacity-95 active:scale-[0.98]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                  <Sparkles className="h-4 w-4" />
+                  <span>Luyện tập</span>
+                </span>
+                <span className="text-[11px] text-white">
+                  Đề xuất · 5 mức theo vòng
+                </span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="flex min-h-[54px] cursor-not-allowed flex-col items-start justify-center bg-[#E5E5EA] px-4 py-2.5 text-left text-[#48484A]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                  <Sparkles className="h-4 w-4" />
+                  <span>Luyện tập</span>
+                </span>
+                <span className="text-[11px]">0 thẻ đủ 2 mặt</span>
+              </button>
+            )}
+
             {studyReadyItems.length > 0 ? (
               <Link
                 href={`/flashcard-demo/deck/${deck.id}/flip`}
-                className="flex min-h-[54px] flex-col items-start justify-center bg-[#0071E3] px-4 py-2.5 text-left text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-[0.98]"
+                className="flex min-h-[54px] flex-col items-start justify-center bg-[#005BB5] px-4 py-2.5 text-left text-white transition-transform duration-150 hover:bg-[#004A94] active:scale-[0.98]"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                   <Layers className="h-4 w-4" />
@@ -490,6 +743,33 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                 </span>
                 <span className="text-[11px]">Cần từ 3 thẻ đủ 2 mặt</span>
               </Link>
+            )}
+
+            {studyReadyItems.length > 0 ? (
+              <Link
+                href={`/flashcard-demo/deck/${deck.id}/type`}
+                className="flex min-h-[54px] flex-col items-start justify-center border border-[#1D1D1F] bg-white px-4 py-2.5 text-left text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F] hover:text-white active:scale-[0.98]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold">
+                  <Keyboard className="h-4 w-4" />
+                  <span>Gõ từ</span>
+                </span>
+                <span className="text-[11px] opacity-80">
+                  Nhìn nghĩa · Gõ tiếng Anh
+                </span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="flex min-h-[54px] cursor-not-allowed flex-col items-start justify-center border border-dashed border-black/20 bg-[#EDEDF2] px-4 py-2.5 text-left text-[#6E6E73]"
+              >
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                  <Keyboard className="h-4 w-4" />
+                  <span>Gõ từ</span>
+                </span>
+                <span className="text-[11px]">0 thẻ đủ 2 mặt</span>
+              </button>
             )}
           </div>
         </div>
@@ -766,6 +1046,142 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
 
           {/* Term List Section */}
           <main className="mx-auto max-w-[1200px] px-4 py-8 pb-20 md:px-8">
+            {/* Thống kê tuần của bộ thẻ (Chặng C) */}
+            {weeklyStats && (
+              <section
+                aria-label="Thống kê tuần của bộ thẻ"
+                className="mb-8 border border-black/12 bg-[#FBFBFD] p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-3">
+                  <div className="flex items-center gap-2">
+                    <BarChart3
+                      className="h-4 w-4 text-[#0071E3]"
+                      aria-hidden="true"
+                    />
+                    <h2 className="text-sm font-bold text-[#1D1D1F] sm:text-base">
+                      Thống kê 7 ngày gần nhất
+                    </h2>
+                  </div>
+                  <span className="text-xs font-medium text-[#515154]">
+                    Đạt mốc 14 ngày:{' '}
+                    <strong className="text-[#168052]">
+                      {weeklyStats.reached14DayCount}/{weeklyStats.totalReadyWords} từ
+                    </strong>
+                  </span>
+                </div>
+
+                {!weeklyStats.hasWeeklyActivity ? (
+                  <p className="mt-3 text-sm text-[#515154]">
+                    Chưa có dữ liệu tuần này. Hãy ôn bộ thẻ bằng Lật thẻ, Học khó
+                    dần, Gõ từ hoặc Kiểm tra để theo dõi tiến độ 7 ngày.
+                  </p>
+                ) : (
+                  <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12">
+                    {/* Cột 1: Số lượt ôn 7 ngày + tỉ lệ đúng */}
+                    <div className="space-y-4 lg:col-span-7">
+                      <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 text-xs text-[#515154]">
+                        <span>
+                          Tổng lượt ôn tuần này:{' '}
+                          <strong className="text-sm text-[#1D1D1F]">
+                            {weeklyStats.totalAttempts}
+                          </strong>
+                        </span>
+                        <span>
+                          Tỉ lệ đúng:{' '}
+                          <strong className="text-sm text-[#168052]">
+                            {weeklyStats.accuracyPercent ?? 0}%
+                          </strong>{' '}
+                          ({weeklyStats.correctAttempts}/
+                          {weeklyStats.totalAttempts})
+                        </span>
+                      </div>
+
+                      <div>
+                        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
+                          Số lượt ôn mỗi ngày (7 ngày gần nhất)
+                        </p>
+                        {(() => {
+                          const maxDay = Math.max(
+                            1,
+                            ...weeklyStats.dailyCounts.map((d) => d.total),
+                          );
+                          return (
+                            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+                              {weeklyStats.dailyCounts.map((day) => {
+                                const heightPct =
+                                  day.total > 0
+                                    ? Math.max(
+                                        14,
+                                        Math.round((day.total / maxDay) * 100),
+                                      )
+                                    : 4;
+                                return (
+                                  <div
+                                    key={day.dayKey}
+                                    className="flex flex-col items-center gap-1"
+                                  >
+                                    <span className="text-[11px] font-semibold tabular-nums text-[#1D1D1F]">
+                                      {day.total}
+                                    </span>
+                                    <div className="flex h-16 w-full items-end justify-center bg-black/5 p-0.5">
+                                      <div
+                                        className={`w-full transition-all ${
+                                          day.total > 0
+                                            ? 'bg-[#0071E3]'
+                                            : 'bg-black/15'
+                                        }`}
+                                        style={{ height: `${heightPct}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-[10px] text-[#6E6E73]">
+                                      {day.shortLabel}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    </div>
+
+                    {/* Cột 2: 5 từ hay sai nhất */}
+                    <div className="border-t border-black/10 pt-4 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
+                        5 từ hay sai nhất tuần này
+                      </p>
+                      {weeklyStats.topMissedWords.length === 0 ? (
+                        <p className="mt-2 text-xs text-[#168052]">
+                          Chưa có từ nào trả lời sai trong 7 ngày qua.
+                        </p>
+                      ) : (
+                        <ul className="mt-2 divide-y divide-black/10 text-xs">
+                          {weeklyStats.topMissedWords.map((item) => (
+                            <li
+                              key={item.word.id}
+                              className="flex items-baseline justify-between gap-2 py-1.5"
+                            >
+                              <div className="min-w-0">
+                                <span className="font-semibold text-[#1D1D1F]">
+                                  {item.word.english}
+                                </span>
+                                <span className="ml-1.5 text-[#6E6E73]">
+                                  — {item.word.vietnamese}
+                                </span>
+                              </div>
+                              <span className="shrink-0 font-semibold text-[#C93B2B]">
+                                {item.wrongCount} lần sai
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
             <div className="flex flex-col gap-3 border-b border-black/15 pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-bold tracking-tight text-[#1D1D1F]">
@@ -814,7 +1230,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                     value={termSearch}
                     onChange={(e) => setTermSearch(e.target.value)}
                     placeholder="Tìm từ hoặc nghĩa..."
-                    className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-9 text-xs font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+                    className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-11 text-base font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none sm:text-sm"
                   />
                   {termSearch && (
                     <button

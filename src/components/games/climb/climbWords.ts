@@ -19,6 +19,13 @@ export const CLIMB_WORDS = {
   /** "Thoát". */
   leaveTitle: 'Dừng leo núi?',
   leaveSolo: 'Em dừng ở bậc này. Em có thể vào lại để leo tiếp khi phiên còn hiệu lực.',
+  leaveClass: 'Em dừng ở bậc này, cả lớp vẫn leo tiếp. Em có thể vào lại để leo cùng lớp khi trận còn chạy.',
+  /** Leo núi cả lớp: the question comes when the class gets there (no tap). */
+  waitNext: 'Chờ cả lớp tới câu tiếp theo…',
+  classMean: 'Cả lớp · trung bình',
+  classShort: 'Lớp',
+  leaders: 'Đội dẫn đầu',
+  myTeam: 'đội em',
   me: 'Em',
   height: 'Độ cao',
   best: 'Kỷ lục của em',

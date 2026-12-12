@@ -3,12 +3,21 @@
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import {
+  AlertTriangle,
   ArrowUpDown,
   BookOpen,
+  ClipboardPaste,
   Clock,
   Copy,
+  Download,
   FileEdit,
   Folder,
   FolderPlus,
@@ -16,19 +25,27 @@ import {
   Lock,
   Pencil,
   Plus,
+  RotateCcw,
   Search,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import {
   checkFlashcardStorageHealth,
   createMockFlashcardRepository,
   DEFAULT_REFERENCE_TIME_MS,
+  parseAndValidateFlashcardBackup,
   resetCorruptedFlashcardStorage,
+  type DeletedDeckSnapshot,
+  type FlashcardBackupSummary,
+  type FlashcardExportPayload,
+  type FlashcardImportMode,
   type FlashcardRepository,
   type StorageHealthStatus,
 } from './repository';
 import { StorageErrorBanner } from './FlashcardStatusBanner';
+import PasteDeckModal from './PasteDeckModal';
 import type { CefrLevel, DeckFolder, DeckSummary, LibrarySortBy } from './types';
 
 const CEFR_LEVELS: CefrLevel[] = ['Beginner', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -97,6 +114,7 @@ export default function LibraryView() {
 
   // Tạo bộ thẻ nháp mới (mặc định riêng tư)
   const [showCreateDeck, setShowCreateDeck] = useState(false);
+  const [showPasteModal, setShowPasteModal] = useState(false);
   const [newDeckTitle, setNewDeckTitle] = useState('');
   const [newDeckDesc, setNewDeckDesc] = useState('');
   const [newDeckFolderId, setNewDeckFolderId] = useState<string>('');
@@ -109,9 +127,49 @@ export default function LibraryView() {
   const [renamingFolderName, setRenamingFolderName] = useState('');
   const [confirmDeleteFolderId, setConfirmDeleteFolderId] = useState<string | null>(null);
 
-  // Thông báo trạng thái / xác nhận xóa bộ thẻ
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  // Thông báo trạng thái / xác nhận xóa bộ thẻ & hoàn tác
+  const [confirmDeleteTarget, setConfirmDeleteTarget] = useState<{
+    id: string;
+    title: string;
+    wordCount: number;
+  } | null>(null);
+  const [undoDeletedDeck, setUndoDeletedDeck] = useState<{
+    snapshot: DeletedDeckSnapshot;
+    wordCount: number;
+  } | null>(null);
+  const undoDeleteTimerRef = useRef<number | null>(null);
+  const [undoReplaceBackupKey, setUndoReplaceBackupKey] = useState<string | null>(
+    null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<{
+    fileName: string;
+    payload: FlashcardExportPayload;
+    summary: FlashcardBackupSummary;
+  } | null>(null);
+  const [importMode, setImportMode] = useState<FlashcardImportMode>('merge');
+  const importFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!pendingImport && !confirmDeleteTarget) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (pendingImport) setPendingImport(null);
+        if (confirmDeleteTarget) setConfirmDeleteTarget(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pendingImport, confirmDeleteTarget]);
+
+  useEffect(() => {
+    return () => {
+      if (undoDeleteTimerRef.current !== null) {
+        window.clearTimeout(undoDeleteTimerRef.current);
+      }
+    };
+  }, []);
 
   const folders: DeckFolder[] = useMemo(() => {
     void version;
@@ -240,11 +298,128 @@ export default function LibraryView() {
     }
   };
 
-  const handleDelete = (deckId: string, title: string) => {
-    repo.deleteDeck(deckId);
-    setConfirmDeleteId(null);
+  const clearUndoDeleteTimer = () => {
+    if (undoDeleteTimerRef.current !== null) {
+      window.clearTimeout(undoDeleteTimerRef.current);
+      undoDeleteTimerRef.current = null;
+    }
+  };
+
+  const handleDelete = (deckId: string, title: string, wordCount: number) => {
+    clearUndoDeleteTimer();
+    setUndoReplaceBackupKey(null);
+    const snapshot = repo.deleteDeckWithUndo(deckId);
+    setConfirmDeleteTarget(null);
+    if (!snapshot) return;
     setVersion((v) => v + 1);
-    setNotice(`Đã xóa bộ thẻ "${title}".`);
+    setUndoDeletedDeck({ snapshot, wordCount });
+    setNotice(`Đã xóa bộ thẻ "${title}" (${wordCount} thẻ).`);
+    undoDeleteTimerRef.current = window.setTimeout(() => {
+      setUndoDeletedDeck(null);
+      undoDeleteTimerRef.current = null;
+    }, 8000);
+  };
+
+  const handleUndoDelete = () => {
+    if (!undoDeletedDeck) return;
+    clearUndoDeleteTimer();
+    const restored = repo.restoreDeletedDeck(undoDeletedDeck.snapshot);
+    const title = undoDeletedDeck.snapshot.deck.title;
+    setUndoDeletedDeck(null);
+    if (restored) {
+      setVersion((v) => v + 1);
+      setStorageSync((n) => n + 1);
+      setNotice(`Đã hoàn tác xóa bộ thẻ "${title}".`);
+    }
+  };
+
+  const handleUndoReplace = () => {
+    if (!undoReplaceBackupKey) return;
+    setImportError(null);
+    const res = repo.restorePreReplaceBackup(undoReplaceBackupKey);
+    if (!res.ok) {
+      setImportError(res.error ?? 'Không thể hoàn tác bản sao cũ.');
+      return;
+    }
+    setUndoReplaceBackupKey(null);
+    setVersion((v) => v + 1);
+    setStorageSync((n) => n + 1);
+    setNotice('Đã hoàn tác và khôi phục lại dữ liệu trước khi thay thế.');
+  };
+
+  const handleExportAllDecks = () => {
+    setImportError(null);
+    try {
+      const json = repo.exportBackupJson();
+      const stamp = new Date().toISOString().slice(0, 10);
+      const filename = `tutorcraft-flashcard-backup-v1-${stamp}.json`;
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setNotice(`Đã xuất toàn bộ bộ thẻ ra tệp ${filename}.`);
+    } catch {
+      setImportError('Không thể tạo tệp xuất bộ thẻ trên trình duyệt này.');
+    }
+  };
+
+  const handleSelectImportFile = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImportError(null);
+    setNotice(null);
+    try {
+      const text = await file.text();
+      const validated = parseAndValidateFlashcardBackup(text);
+      if (!validated.ok) {
+        setImportError(validated.error);
+        return;
+      }
+      setImportMode('merge');
+      setPendingImport({
+        fileName: file.name,
+        payload: validated.payload,
+        summary: validated.summary,
+      });
+    } catch {
+      setImportError(
+        'Không thể đọc tệp đã chọn. Dữ liệu hiện tại không bị thay đổi.',
+      );
+    }
+  };
+
+  const handleConfirmImport = () => {
+    if (!pendingImport) return;
+    clearUndoDeleteTimer();
+    setUndoDeletedDeck(null);
+    const res = repo.importBackup(pendingImport.payload, importMode);
+    if (!res.ok) {
+      setImportError(res.error ?? 'Không thể nhập dữ liệu từ tệp.');
+      setPendingImport(null);
+      return;
+    }
+    setPendingImport(null);
+    setVersion((v) => v + 1);
+    setStorageSync((n) => n + 1);
+    if (importMode === 'replace') {
+      setUndoReplaceBackupKey(res.backupKey ?? null);
+      setNotice(
+        'Đã thay thế. Bản cũ được lưu tạm, bấm Hoàn tác để lấy lại (nếu rời trang, bản sao vẫn còn trong localStorage).',
+      );
+    } else {
+      setUndoReplaceBackupKey(null);
+      setNotice(
+        `Đã thêm ${res.addedDecks} bộ thẻ và ${res.addedWords} từ từ tệp vào thư viện hiện có.`,
+      );
+    }
   };
 
   return (
@@ -303,11 +478,247 @@ export default function LibraryView() {
         health={storageHealth}
         onRetry={() => setStorageSync((n) => n + 1)}
         onReset={() => {
-          resetCorruptedFlashcardStorage();
+          const res = resetCorruptedFlashcardStorage();
           setStorageSync((n) => n + 1);
-          setNotice('Đã khôi phục dữ liệu mẫu mặc định.');
+          setNotice(res.message);
+          return res;
         }}
       />
+
+      {/* Input chọn tệp nhập ẩn */}
+      <input
+        ref={importFileInputRef}
+        type="file"
+        accept=".json,application/json"
+        onChange={handleSelectImportFile}
+        className="sr-only"
+        aria-label="Chọn tệp sao lưu bộ thẻ JSON"
+      />
+
+      {/* Hộp dán danh sách tạo bộ thẻ nhanh (đóng bằng Esc) */}
+      {showPasteModal && (
+        <PasteDeckModal
+          repo={repo}
+          existingDecks={allSummaries}
+          onClose={() => setShowPasteModal(false)}
+          onSuccess={(deckId, message) => {
+            setShowPasteModal(false);
+            setVersion((v) => v + 1);
+            setStorageSync((n) => n + 1);
+            setNotice(message);
+            router.push(`/flashcard-demo/deck/${deckId}`);
+          }}
+        />
+      )}
+
+      {/* Hộp thoại xác nhận xóa bộ thẻ (đóng bằng Esc) */}
+      {confirmDeleteTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-deck-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+        >
+          <div className="w-full max-w-md border border-black/15 bg-white p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#D9531E]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <h2
+                    id="delete-deck-title"
+                    className="text-base font-bold text-[#1D1D1F]"
+                  >
+                    Xác nhận xóa bộ thẻ
+                  </h2>
+                  <p className="mt-1 text-sm leading-relaxed text-[#515154]">
+                    Bạn có chắc muốn xóa bộ thẻ{' '}
+                    <strong className="text-[#1D1D1F]">
+                      &ldquo;{confirmDeleteTarget.title}&rdquo;
+                    </strong>
+                    ?{' '}
+                    <strong className="text-[#A63608]">
+                      {confirmDeleteTarget.wordCount} thẻ
+                    </strong>{' '}
+                    trong bộ này và lịch ôn kèm theo sẽ bị xóa.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteTarget(null)}
+                aria-label="Đóng hộp xác nhận xóa bộ thẻ"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteTarget(null)}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              >
+                Hủy (Esc)
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  handleDelete(
+                    confirmDeleteTarget.id,
+                    confirmDeleteTarget.title,
+                    confirmDeleteTarget.wordCount,
+                  )
+                }
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#D9531E] px-5 text-xs font-semibold text-white hover:bg-[#B84114] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              >
+                Xác nhận xóa
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Hộp thoại xác nhận nhập từ file */}
+      {pendingImport && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="import-backup-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+        >
+          <div className="w-full max-w-md border border-black/15 bg-white p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2
+                  id="import-backup-title"
+                  className="text-base font-bold text-[#1D1D1F]"
+                >
+                  Nhập bộ thẻ từ tệp
+                </h2>
+                <p className="mt-0.5 break-all text-xs text-[#6E6E73]">
+                  {pendingImport.fileName} · Phiên bản{' '}
+                  {pendingImport.summary.version}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingImport(null)}
+                aria-label="Đóng hộp thoại nhập tệp"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-3 border border-black/10 bg-[#F5F5F7] px-3.5 py-2.5 text-xs text-[#1D1D1F]">
+              Tệp chứa <strong>{pendingImport.summary.deckCount} bộ thẻ</strong>,{' '}
+              <strong>{pendingImport.summary.wordCount} từ</strong> và{' '}
+              <strong>{pendingImport.summary.folderCount} thư mục</strong>.
+            </div>
+
+            <fieldset className="mt-4 space-y-2.5">
+              <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-[#515154]">
+                Chọn cách nhập dữ liệu
+              </legend>
+
+              <label
+                className={`flex min-h-[48px] cursor-pointer items-start gap-3 border p-3 text-sm transition-colors ${
+                  importMode === 'merge'
+                    ? 'border-[#0071E3] bg-[#EDF5FF]'
+                    : 'border-black/15 bg-white hover:bg-[#F5F5F7]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="flashcard-import-mode"
+                  value="merge"
+                  checked={importMode === 'merge'}
+                  onChange={() => setImportMode('merge')}
+                  className="mt-1 h-4 w-4 accent-[#0071E3]"
+                />
+                <span>
+                  <span className="block font-bold text-[#1D1D1F]">
+                    Thêm vào (khuyên dùng)
+                  </span>
+                  <span className="mt-0.5 block text-xs text-[#515154]">
+                    Giữ nguyên toàn bộ bộ thẻ đang có và chỉ thêm dữ liệu mới từ
+                    tệp.
+                  </span>
+                </span>
+              </label>
+
+              <label
+                className={`flex min-h-[48px] cursor-pointer items-start gap-3 border p-3 text-sm transition-colors ${
+                  importMode === 'replace'
+                    ? 'border-[#D9531E] bg-[#FDF1EB]'
+                    : 'border-black/15 bg-white hover:bg-[#F5F5F7]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="flashcard-import-mode"
+                  value="replace"
+                  checked={importMode === 'replace'}
+                  onChange={() => setImportMode('replace')}
+                  className="mt-1 h-4 w-4 accent-[#D9531E]"
+                />
+                <span>
+                  <span className="block font-bold text-[#A63608]">
+                    Thay thế toàn bộ
+                  </span>
+                  <span className="mt-0.5 block text-xs text-[#515154]">
+                    Xóa toàn bộ bộ thẻ, thư mục và lịch ôn hiện có trên trình
+                    duyệt này rồi thay bằng nội dung tệp.
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+
+            {importMode === 'replace' && (
+              <div
+                role="alert"
+                className="mt-3 flex items-start gap-2 border border-[#D9531E]/40 bg-[#FDF1EB] px-3 py-2 text-xs font-medium text-[#A63608]"
+              >
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#D9531E]"
+                  aria-hidden="true"
+                />
+                <span>
+                  Cảnh báo: Dữ liệu hiện có sẽ bị ghi đè hoàn toàn. Hãy chắc
+                  chắn bạn đã xuất bản sao lưu trước khi tiếp tục.
+                </span>
+              </div>
+            )}
+
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingImport(null)}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmImport}
+                className={`inline-flex min-h-[44px] items-center rounded-full px-5 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                  importMode === 'replace'
+                    ? 'bg-[#D9531E] hover:bg-[#B84316]'
+                    : 'bg-[#0071E3] hover:bg-[#0076DF]'
+                }`}
+              >
+                {importMode === 'replace'
+                  ? 'Xác nhận thay thế'
+                  : 'Xác nhận thêm vào'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Full-Bleed Alabaster Hero Band (Apple VN Editorial 2D) */}
       <section className="relative overflow-hidden border-b border-black/10 bg-[#F5F5F7]">
@@ -337,6 +748,54 @@ export default function LibraryView() {
                 Biến mỗi bài học thành một cuộc dạo chơi — sắp xếp theo thư mục,
                 tiếp tục bản nháp và ôn đúng nhịp.
               </p>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPasteModal(true)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#0071E3] bg-[#EDF5FF] px-3.5 text-xs font-semibold text-[#005BB5] transition-colors hover:bg-[#0071E3] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Dán danh sách</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportAllDecks}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Xuất tất cả bộ thẻ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => importFileInputRef.current?.click()}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Nhập từ file</span>
+                </button>
+              </div>
+              {importError && (
+                <div
+                  role="alert"
+                  className="mt-3 flex items-start justify-between gap-2 border border-[#D9531E]/40 bg-[#FDF1EB] px-3 py-2 text-xs font-medium text-[#A63608]"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#D9531E]"
+                      aria-hidden="true"
+                    />
+                    <span>{importError}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setImportError(null)}
+                    aria-label="Đóng thông báo lỗi nhập tệp"
+                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Hairline Editorial KPI Strip — no rounded rectangle boxes */}
@@ -512,17 +971,45 @@ export default function LibraryView() {
         {notice && (
           <div
             role="status"
-            className="mb-6 flex items-center justify-between gap-3 border-l-2 border-[#0071E3] bg-[#EDF5FF] px-4 py-3 text-sm text-[#1D1D1F]"
+            aria-live="polite"
+            className="mb-6 flex flex-wrap items-center justify-between gap-3 border-l-2 border-[#0071E3] bg-[#EDF5FF] px-4 py-3 text-sm text-[#1D1D1F]"
           >
-            <span>{notice}</span>
-            <button
-              type="button"
-              onClick={() => setNotice(null)}
-              aria-label="Đóng thông báo"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <span className="min-w-0 flex-1 leading-snug">{notice}</span>
+            <div className="flex shrink-0 items-center gap-2">
+              {undoReplaceBackupKey && (
+                <button
+                  type="button"
+                  onClick={handleUndoReplace}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Hoàn tác</span>
+                </button>
+              )}
+              {undoDeletedDeck && (
+                <button
+                  type="button"
+                  onClick={handleUndoDelete}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Hoàn tác</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  clearUndoDeleteTimer();
+                  setUndoDeletedDeck(null);
+                  setUndoReplaceBackupKey(null);
+                  setNotice(null);
+                }}
+                aria-label="Đóng thông báo"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         )}
 
@@ -755,16 +1242,16 @@ export default function LibraryView() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Tìm tên bộ thẻ, thư mục hoặc từ tiếng Anh..."
-                  className="min-h-[46px] w-full rounded-full border border-black/15 bg-[#F5F5F7] pl-10 pr-9 text-sm text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                  className="min-h-[46px] w-full rounded-full border border-black/15 bg-[#F5F5F7] pl-10 pr-11 text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:bg-white focus:outline-none sm:text-sm"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label="Xóa từ khóa tìm kiếm"
-                    className="absolute right-2.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/10"
+                    className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/10"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -1011,34 +1498,21 @@ export default function LibraryView() {
                             <Copy className="h-4 w-4" />
                           </button>
 
-                          {confirmDeleteId === deck.id ? (
-                            <div className="inline-flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(deck.id, deck.title)}
-                                className="min-h-[40px] rounded-full bg-[#D9531E] px-3.5 text-xs font-semibold text-white hover:bg-[#B84114]"
-                              >
-                                Xác nhận xóa
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setConfirmDeleteId(null)}
-                                className="min-h-[40px] rounded-full border border-black/15 px-3 text-xs font-medium text-[#515154]"
-                              >
-                                Hủy
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(deck.id)}
-                              aria-label={`Xóa bộ thẻ ${deck.title}`}
-                              title="Xóa bộ thẻ"
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-[#515154] hover:border-[#D9531E] hover:text-[#D9531E]"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmDeleteTarget({
+                                id: deck.id,
+                                title: deck.title,
+                                wordCount,
+                              })
+                            }
+                            aria-label={`Xóa bộ thẻ ${deck.title}`}
+                            title="Xóa bộ thẻ"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 text-[#515154] hover:border-[#D9531E] hover:text-[#D9531E]"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
                         </div>
                       </div>
                     </li>

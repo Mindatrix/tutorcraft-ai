@@ -1,7 +1,7 @@
 'use client';
 
 import type { ClassSlotView } from '../engine/classSession';
-import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, RaceOutcome, SkillId } from '../engine';
+import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, TugOutcome, RaidOutcome, RaceOutcome, SkillId } from '../engine';
 
 // Thin client for the server-authoritative battle session API.
 
@@ -18,6 +18,8 @@ export interface SessionView {
   slot?: ClassSlotView | null;
   /** Cast flow (Câu Cá Trại Hè, solo / demo): the question is served when the student casts. */
   cast?: { awaitingCast: boolean; elapsedMs: number };
+  /** Leo núi cả lớp: the class mountain ("Thêm giờ" keeps it). */
+  climbHeight?: number;
 }
 
 export interface ActResponse {
@@ -37,6 +39,9 @@ export interface FinalizeResponse {
   race?: RaceOutcome | null;
   /** Leo núi: steps and the top, decided by the server. */
   climb?: ClimbOutcome | null;
+  /** Kéo co alone: the rope against the computer, decided by the server. */
+  tug?: TugOutcome | null;
+  raid?: RaidOutcome | null;
   error?: string;
 }
 

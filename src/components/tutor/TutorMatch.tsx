@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import QRCode from 'qrcode';
-import { DEFAULT_MATCH_MINUTES, GAME_MODES, GameMode, MATCH_MINUTES, TEAM_NAMES, lakeForward, lakeTeams, lakeWithCount, levelLabel, matchClockAt, matchMinutesOf, paceTier, sameLake, type BossNews, type LakeTeams, type MatchMinutes, type MatchPlayerView, type MatchView } from '../../engine';
+import { DEFAULT_MATCH_MINUTES, GAME_MODES, GameMode, MATCH_MINUTES, TEAM_NAMES, endedTop, lakeForward, lakeTeams, lakeWithCount, levelLabel, matchClockAt, matchMinutesOf, paceTier, sameLake, type BossNews, type LakeTeams, type MatchMinutes, type MatchPlayerView, type MatchView } from '../../engine';
 import { authFetch } from '../../client/supabaseBrowser';
 import { listenMatch, type ChannelInfo } from '../../client/matchChannel';
 import ClassStandingsPanel from '../classroom/ClassStandingsPanel';
@@ -11,7 +11,10 @@ import { forwardOnly, legText, sameLegs, teamLegs, type TeamLegs } from '../game
 import TutorGate from '../auth/TutorGate';
 import TutorShell from './TutorShell';
 import TeamRiver from './TeamRiver';
+import TeamTug from './TeamTug';
+import TeamRaid from './TeamRaid';
 import TeamLake from './TeamLake';
+import TeamMountain from './TeamMountain';
 import { STATUS_TEXT, bossNewsText, clockLine, countText, mmss, questionsFor, thirtyMinuteNote } from './matchPlan';
 
 // The tutor's class match screen (owner, 04/12/2026, step 1): open a match of 10 / 20 / 30 minutes
@@ -24,6 +27,9 @@ import { STATUS_TEXT, bossNewsText, clockLine, countText, mmss, questionsFor, th
 // hiện!", a student back at full HP) from the signed channel; "Mời ra" asks a student to leave.
 // Câu cá cả lớp (07/12/2026, round 2): the two teams at one lake (TeamLake: baskets, Cá khủng) in
 // place of the boats, here, on the projector and once the match is over.
+// Leo núi cả lớp (09/12/2026): the class's one mountain (TeamMountain: the class mean, the leading
+// rope teams, the rest stations, who reached the top) in place of the class standings; the roster
+// here (the tutor's own screen) gives each student's rope team and steps.
 
 export default function TutorMatchPage({ battleId }: { battleId: string }) {
   return <TutorGate>{({ email, signOut }) => <TutorMatch battleId={battleId} email={email} signOut={signOut} />}</TutorGate>;
@@ -34,6 +40,8 @@ interface TutorPlayer extends MatchPlayerView {
   correct: number;
   answered: number;
   lastSeenAt: number;
+  /** Signed in with a class account: the result is kept under that student (older servers: absent). */
+  account?: boolean;
 }
 interface TutorData {
   view: MatchView;
@@ -247,7 +255,12 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
   // Teams are made when the match starts (server), so the boats appear from then on.
   const isTeams = data?.view.play?.mode === 'teams';
   const isLake = isTeams && data?.view.game === GameMode.RIVER_FISHING;
-  const legs = data && isTeams && !isLake ? teamLegs({ roster: data.view.roster, correct: data.view.scores.correct }) : null;
+  const isClimb = data?.view.game === GameMode.MOUNTAIN_CLIMB;
+  // Kéo co: one rope for the two teams (TeamTug), not two boats.
+  const isTug = data?.view.game === GameMode.TUG_OF_WAR;
+  // Đại chiến Boss: one Bông Sấm for the whole class (TeamRaid), no teams, no names.
+  const isRaid = data?.view.game === GameMode.BOSS_RAID;
+  const legs = data && isTeams && !isLake && !isTug && !isRaid ? teamLegs({ roster: data.view.roster, correct: data.view.scores.correct }) : null;
   // Câu cá: the two teams' baskets and Cá khủng, never going back on screen either.
   const lakeNow = data && isLake ? lakeTeams({ roster: data.view.roster, correct: data.view.scores.correct }) : null;
   const [shownLake, setShownLake] = useState<LakeTeams | null>(null);
@@ -369,8 +382,26 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
                 <TeamLake lake={lakeShown} />
               </section>
             )}
-            {live.view.status !== 'lobby' && <ClassStandingsPanel view={live.view} ended={false} />}
-            <Roster players={players} teams={isTeams} online={online} onKick={setKickTarget} />
+            {isClimb && live.view.status !== 'lobby' && (
+              <section aria-label="Núi chung của cả lớp" className="border-l-4 border-sky-400 bg-slate-900/80 p-4 sm:p-5 space-y-2">
+                <h2 className="font-bold text-white">Núi chung · cả lớp và các đội dẫn đầu</h2>
+                <TeamMountain view={live.view} />
+              </section>
+            )}
+            {isTug && live.view.status !== 'lobby' && (
+              <section aria-label="Kéo co hai đội" className="border-l-4 border-sky-400 bg-slate-900/80 p-4 sm:p-5 space-y-2">
+                <h2 className="font-bold text-white">Kéo co · dây theo câu đúng trung bình mỗi người của hai đội</h2>
+                <TeamTug view={live.view} />
+              </section>
+            )}
+            {isRaid && live.view.status !== 'lobby' && (
+              <section aria-label="Cả lớp đánh Bông Sấm" className="border-l-4 border-violet-400 bg-slate-900/80 p-4 sm:p-5 space-y-2">
+                <h2 className="font-bold text-white">Đại chiến Boss · máu Bông Sấm và tổng sát thương của cả lớp</h2>
+                <TeamRaid view={live.view} />
+              </section>
+            )}
+            {!isClimb && !isTug && !isRaid && live.view.status !== 'lobby' && <ClassStandingsPanel view={live.view} ended={false} />}
+            <Roster players={players} teams={isTeams} climb={isClimb} online={online} onKick={setKickTarget} />
           </div>
         </div>
       )}
@@ -443,9 +474,14 @@ function OpenPanel({ battle, gameName, minutes, setMinutes, busy, onOpen, ended,
 }
 
 function EndedSummary({ view, players, onProject }: { view: MatchView; players: TutorPlayer[]; onProject: () => void }) {
-  const top = [...players].sort((a, b) => b.correct - a.correct || b.answered - a.answered).slice(0, 5);
+  const climb = view.game === GameMode.MOUNTAIN_CLIMB;
+  // The top of the class only, never who is last (engine endedTop).
+  const top = endedTop(players, { byStars: climb });
   const fishing = view.game === GameMode.RIVER_FISHING;
-  const legs = view.play?.mode === 'teams' && !fishing ? teamLegs({ roster: view.roster, correct: view.scores.correct }) : null;
+  const tug = view.game === GameMode.TUG_OF_WAR;
+  // Đại chiến Boss: the class's Boss only; no list of names, even here.
+  const raid = view.game === GameMode.BOSS_RAID;
+  const legs = view.play?.mode === 'teams' && !fishing && !tug && !raid ? teamLegs({ roster: view.roster, correct: view.scores.correct }) : null;
   const now = view.play?.mode === 'teams' && fishing ? lakeTeams({ roster: view.roster, correct: view.scores.correct }) : null;
   const lake = now && lakeWithCount(now, view.result?.bigFish);
   // The server's verdict (mean right answers, then mean stars, else a draw).
@@ -454,24 +490,24 @@ function EndedSummary({ view, players, onProject }: { view: MatchView; players: 
   return (
     <section aria-label="Trận vừa xong" data-ended className="border-l-4 border-slate-500 bg-white/[0.04] p-5 space-y-3">
       <h2 className="font-bold text-white">Trận vừa xong · {players.length} em tham gia</h2>
-      {(legs || lake) && winner && <p data-winner className="text-lg font-black text-amber-300">{winner}</p>}
+      {(legs || lake || tug) && winner && <p data-winner className="text-lg font-black text-amber-300">{winner}</p>}
       {lake && <TeamLake lake={lake} />}
       {legs && (
         <p className="text-sm text-slate-300">
           {TEAM_NAMES.A}: trung bình {legText(legs.A.legs)} câu đúng mỗi người · {TEAM_NAMES.B}: {legText(legs.B.legs)}
         </p>
       )}
-      {top.length > 0 && (
-        <ol className="text-sm space-y-1">
+      {top.length > 0 && !raid && (
+        <ol aria-label="Các em dẫn đầu" data-ended-top={top.length} className="text-sm space-y-1">
           {top.map((p, i) => (
             <li key={p.id} className="flex justify-between gap-3 bg-slate-950 px-3 py-1.5">
               <span className="min-w-0 truncate">{i + 1}. {p.nickname}</span>
-              <span className="shrink-0 font-mono text-amber-300">{p.correct}/{p.answered} đúng</span>
+              <span className="shrink-0 font-mono text-amber-300">{climb ? `${p.stars} bậc · ` : ''}{p.correct}/{p.answered} đúng</span>
             </li>
           ))}
         </ol>
       )}
-      {players.length > 0 && <ClassStandingsPanel view={view} ended />}
+      {players.length > 0 && (climb ? <TeamMountain view={view} /> : tug ? <TeamTug view={view} /> : raid ? <TeamRaid view={view} /> : <ClassStandingsPanel view={view} ended />)}
       {players.length > 0 && (
         <button type="button" onClick={onProject} className="w-full min-h-11 rounded-lg border border-slate-600 text-sm font-bold text-slate-200 hover:bg-white/10">Chiếu kết quả lên lớp (toàn màn hình)</button>
       )}
@@ -509,7 +545,7 @@ function JoinCard({ code, link, size }: { code: string | null; link: string | nu
   );
 }
 
-function Roster({ players, teams, online, onKick }: { players: TutorPlayer[]; teams: boolean; online: number; onKick: (p: TutorPlayer) => void }) {
+function Roster({ players, teams, climb = false, online, onKick }: { players: TutorPlayer[]; teams: boolean; climb?: boolean; online: number; onKick: (p: TutorPlayer) => void }) {
   const present = players.filter((p) => !p.left);
   const order = [...players].sort((a, b) => Number(a.left) - Number(b.left) || Number(b.online) - Number(a.online) || a.nickname.localeCompare(b.nickname, 'vi'));
   return (
@@ -528,11 +564,14 @@ function Roster({ players, teams, online, onKick }: { players: TutorPlayer[]; te
                 <span aria-hidden className={`h-2.5 w-2.5 shrink-0 rounded-full ${p.left ? 'bg-slate-600' : p.online ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                 <span className="min-w-0 flex-1 truncate">
                   <span className="text-white">{p.nickname}</span>
-                  <span className="sr-only">, {state}</span>
+                  {p.account && <span className="ml-1 text-xs font-bold text-emerald-300" title="Đăng nhập bằng tài khoản lớp: kết quả lưu cho em" data-account>✓ TK</span>}
+                  <span className="sr-only">, {p.account ? 'có tài khoản, ' : ''}{state}</span>
                 </span>
                 {teams && (p.team === 'A' || p.team === 'B') && (
                   <span className={`shrink-0 rounded px-1.5 text-xs font-bold ${p.team === 'A' ? 'bg-sky-400/20 text-sky-200' : 'bg-orange-400/20 text-orange-200'}`}>{TEAM_NAMES[p.team]}</span>
                 )}
+                {climb && p.grp !== null && <span className="shrink-0 rounded bg-emerald-400/15 px-1.5 text-xs font-bold text-emerald-200">Đội {p.grp}</span>}
+                {climb && <span className="shrink-0 font-mono text-xs text-amber-300" aria-label={`ở bậc ${p.stars}`} data-steps={p.stars}>⛰️{p.stars}</span>}
                 <span className="shrink-0 font-mono text-xs text-slate-400" aria-label={`${p.correct} câu đúng trên ${p.answered} câu đã trả lời`}>{p.correct}/{p.answered}</span>
                 {!p.left && !p.online && <span className="shrink-0 text-xs text-amber-300" aria-hidden>mất kết nối</span>}
                 {p.left && <span className="shrink-0 text-xs text-slate-300" aria-hidden>{p.kicked ? 'đã mời ra' : 'đã rời'}</span>}
@@ -609,6 +648,9 @@ function NewsList({ news, big = false }: { news: News[]; big?: boolean }) {
 
 function Projector({ onClose, code, link, title, clock, view, joined, online, legs, lake, finish, names, news }: { onClose: () => void; code: string | null; link: string | null; title: string; clock: string; view: MatchView; joined: number; online: number; legs: TeamLegs | null; lake: LakeTeams | null; finish: number; names: string[]; news: News[] }) {
   const status = view.status;
+  const climb = view.game === GameMode.MOUNTAIN_CLIMB;
+  const tug = view.game === GameMode.TUG_OF_WAR;
+  const raid = view.game === GameMode.BOSS_RAID;
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = box.current;
@@ -642,7 +684,7 @@ function Projector({ onClose, code, link, title, clock, view, joined, online, le
           <div className="flex-1 space-y-6">
             {legs && <TeamRiver legs={legs} finish={finish} big />}
             {lake && <TeamLake lake={lake} big />}
-            <ClassStandingsPanel view={view} ended big teamCards={!lake} />
+            {climb ? <TeamMountain view={view} big /> : tug ? <TeamTug view={view} big /> : raid ? <TeamRaid view={view} big /> : <ClassStandingsPanel view={view} ended big teamCards={!lake} />}
           </div>
         ) : (
           <div className="grid flex-1 gap-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
@@ -659,6 +701,12 @@ function Projector({ onClose, code, link, title, clock, view, joined, online, le
                     ))}
                   </ul>
                 )
+              ) : climb ? (
+                <TeamMountain view={view} big />
+              ) : tug ? (
+                <TeamTug view={view} big />
+              ) : raid ? (
+                <TeamRaid view={view} big />
               ) : (
                 <ClassStandingsPanel view={view} ended={false} big teamCards={!lake} />
               )}

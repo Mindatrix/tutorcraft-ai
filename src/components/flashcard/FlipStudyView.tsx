@@ -1,7 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -27,7 +34,9 @@ import {
   type ReviewBox,
 } from './spaced-repetition';
 import type { Deck, DeckWord, Review, Word } from './types';
+import { shouldAutoReadOnCardChange } from './pronunciation';
 import {
+  AutoReadToggleButton,
   SpeechNoticeToast,
   useFlashcardSpeech,
   VoiceControl,
@@ -73,35 +82,149 @@ interface SessionLogEntry {
   scheduleLabelVi: string;
 }
 
-export default function FlipStudyView({
-  deckId = '',
-  assignmentId = null,
-  dueSession,
-}: {
+interface FlipStudyViewProps {
   deckId?: string;
   assignmentId?: string | null;
   dueSession?: MultiDeckFlipSession;
-}) {
-  const repoRef = useRef<FlashcardRepository | null>(null);
+}
+
+const subscribeNothing = () => () => {};
+const subscribeFullscreen = (onChange: () => void) => {
+  document.addEventListener('fullscreenchange', onChange);
+  return () => document.removeEventListener('fullscreenchange', onChange);
+};
+const fullscreenSupported = () =>
+  Boolean(document.fullscreenEnabled) &&
+  typeof document.documentElement.requestFullscreen === 'function';
+
+/** Mỗi phiên "Ôn hôm nay" (một object) có một số riêng: phiên mới → dựng lại lượt học. */
+const dueSessionIds = new WeakMap<MultiDeckFlipSession, number>();
+let lastDueSessionId = 0;
+function dueSessionId(session: MultiDeckFlipSession): number {
+  const known = dueSessionIds.get(session);
+  if (known !== undefined) return known;
+  lastDueSessionId += 1;
+  dueSessionIds.set(session, lastDueSessionId);
+  return lastDueSessionId;
+}
+
+/** Xếp hàng đợi lượt học cho một phạm vi; số đếm lượt chạy tiếp từ `counter`. */
+function makeQueue(
+  items: StudyCardItem[],
+  scope: StudyScope,
+  repo: FlashcardRepository,
+  deckId: string,
+  counter: number,
+): { entries: QueueEntry[]; total: number; counter: number } {
+  const filtered =
+    scope === 'starred' ? items.filter((it) => it.deckWord.starred) : items;
+  let next = counter;
+  const entries: QueueEntry[] = filtered.map((item) => {
+    const targetDeckId = item.deckId ?? deckId;
+    const existingReview = repo.getReview(
+      DEMO_STUDENT_ID,
+      targetDeckId,
+      item.word.id,
+    );
+    next += 1;
+    return {
+      turnKey: `turn-${next}-${targetDeckId}-${item.word.id}`,
+      item,
+      currentBox: existingReview ? existingReview.box : 0,
+      isRequeued: false,
+    };
+  });
+  return { entries, total: filtered.length, counter: next };
+}
+
+/** Mở lượt học từ thư viện thẻ (localStorage): chỉ gọi ở trình duyệt, một lần cho mỗi phiên. */
+function openFlipSession(deckId: string, dueSession?: MultiDeckFlipSession) {
+  const repo = createMockFlashcardRepository();
+  let deck: Deck | null;
+  let readyItems: StudyCardItem[];
+  if (dueSession) {
+    deck = {
+      id: 'multi-due',
+      title: dueSession.title,
+      description: '',
+      folderId: null,
+      ownerId: DEMO_STUDENT_ID,
+      ownerRole: 'student',
+      visibility: 'private',
+      status: 'published',
+      level: 'A2',
+      createdAt: '',
+      updatedAt: '',
+    };
+    readyItems = dueSession.items.filter((it) => isCardReadyForStudy(it.word));
+  } else {
+    deck = repo.getDeckById(deckId) ?? null;
+    if (!deck) {
+      return { repo, deck, readyItems: [], queue: [], total: 0, counter: 0, shownAtMs: 0 };
+    }
+    readyItems = repo
+      .getDeckWords(deckId)
+      .filter((it) => isCardReadyForStudy(it.word));
+  }
+  const built = makeQueue(readyItems, 'all', repo, deckId, 0);
+  return {
+    repo,
+    deck,
+    readyItems,
+    queue: built.entries,
+    total: built.total,
+    counter: built.counter,
+    shownAtMs: Date.now(),
+  };
+}
+
+function FlipLoading() {
+  return (
+    <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
+      Đang chuẩn bị lượt lật thẻ...
+    </div>
+  );
+}
+
+export default function FlipStudyView(props: FlipStudyViewProps) {
+  // Thẻ nằm trong localStorage: máy chủ và lần hydrate đầu chỉ hiện dòng "Đang chuẩn bị".
+  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  if (!hydrated) return <FlipLoading />;
+  const sessionKey = props.dueSession
+    ? `due-${dueSessionId(props.dueSession)}`
+    : `deck-${props.deckId ?? ''}`;
+  return <FlipStudySession key={sessionKey} {...props} />;
+}
+
+function FlipStudySession({
+  deckId = '',
+  assignmentId = null,
+  dueSession,
+}: FlipStudyViewProps) {
+  const [initial] = useState(() => openFlipSession(deckId, dueSession));
+  const repoRef = useRef<FlashcardRepository | null>(initial.repo);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const ratedTurnKeyRef = useRef<string | null>(null);
-  const cardShownAtRef = useRef<number>(0);
-  const turnCounterRef = useRef<number>(0);
+  const cardShownAtRef = useRef<number>(initial.shownAtMs);
+  const turnCounterRef = useRef<number>(initial.counter);
 
-  const [loaded, setLoaded] = useState(false);
-  const [deck, setDeck] = useState<Deck | null>(null);
-  const [readyItems, setReadyItems] = useState<StudyCardItem[]>([]);
+  const deck = initial.deck;
+  const [readyItems, setReadyItems] = useState<StudyCardItem[]>(initial.readyItems);
   const [scope, setScope] = useState<StudyScope>('all');
   const [askDirection, setAskDirection] = useState<AskDirection>('en_to_vi');
 
   // Toàn màn hình trình duyệt (ẩn nút nếu máy không hỗ trợ)
-  const [canFullscreen, setCanFullscreen] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const canFullscreen = useSyncExternalStore(subscribeNothing, fullscreenSupported, () => false);
+  const isFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => Boolean(document.fullscreenElement),
+    () => false,
+  );
 
   // Hàng đợi lượt học hiện tại
-  const [queue, setQueue] = useState<QueueEntry[]>([]);
+  const [queue, setQueue] = useState<QueueEntry[]>(initial.queue);
   const [completedWordIds, setCompletedWordIds] = useState<string[]>([]);
-  const [sessionTotalUnique, setSessionTotalUnique] = useState(0);
+  const [sessionTotalUnique, setSessionTotalUnique] = useState(initial.total);
   const [isFlipped, setIsFlipped] = useState(false);
   const [sessionLog, setSessionLog] = useState<SessionLogEntry[]>([]);
   const [speakingWordId, setSpeakingWordId] = useState<string | null>(null);
@@ -113,89 +236,19 @@ export default function FlipStudyView({
       nextScope: StudyScope,
       repo: FlashcardRepository,
     ) => {
-      const filtered =
-        nextScope === 'starred'
-          ? items.filter((it) => it.deckWord.starred)
-          : items;
-
-      const entries: QueueEntry[] = filtered.map((item) => {
-        const targetDeckId = item.deckId ?? deckId;
-        const existingReview = repo.getReview(
-          DEMO_STUDENT_ID,
-          targetDeckId,
-          item.word.id,
-        );
-        turnCounterRef.current += 1;
-        return {
-          turnKey: `turn-${turnCounterRef.current}-${targetDeckId}-${item.word.id}`,
-          item,
-          currentBox: existingReview ? existingReview.box : 0,
-          isRequeued: false,
-        };
-      });
+      const built = makeQueue(items, nextScope, repo, deckId, turnCounterRef.current);
+      turnCounterRef.current = built.counter;
 
       ratedTurnKeyRef.current = null;
       cardShownAtRef.current = Date.now();
-      setQueue(entries);
+      setQueue(built.entries);
       setCompletedWordIds([]);
-      setSessionTotalUnique(filtered.length);
+      setSessionTotalUnique(built.total);
       setIsFlipped(false);
       setSessionLog([]);
     },
     [deckId],
   );
-
-  useEffect(() => {
-    const supported =
-      typeof document !== 'undefined' &&
-      Boolean(document.fullscreenEnabled) &&
-      typeof document.documentElement.requestFullscreen === 'function';
-    setCanFullscreen(supported);
-
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, []);
-
-  useEffect(() => {
-    const repo = createMockFlashcardRepository();
-    repoRef.current = repo;
-    if (dueSession) {
-      const syntheticDeck: Deck = {
-        id: 'multi-due',
-        title: dueSession.title,
-        description: '',
-        folderId: null,
-        ownerId: DEMO_STUDENT_ID,
-        ownerRole: 'student',
-        visibility: 'private',
-        status: 'published',
-        level: 'A2',
-        createdAt: '',
-        updatedAt: '',
-      };
-      const valid = dueSession.items.filter((it) => isCardReadyForStudy(it.word));
-      setDeck(syntheticDeck);
-      setReadyItems(valid);
-      buildQueueForScope(valid, 'all', repo);
-      setLoaded(true);
-      return;
-    }
-    const found = repo.getDeckById(deckId);
-    if (!found) {
-      setDeck(null);
-      setLoaded(true);
-      return;
-    }
-    const allItems = repo.getDeckWords(deckId);
-    const valid = allItems.filter((it) => isCardReadyForStudy(it.word));
-    setDeck(found);
-    setReadyItems(valid);
-    buildQueueForScope(valid, 'all', repo);
-    setLoaded(true);
-  }, [deckId, dueSession, buildQueueForScope]);
 
   const starredReadyCount = useMemo(
     () => readyItems.filter((it) => it.deckWord.starred).length,
@@ -204,7 +257,7 @@ export default function FlipStudyView({
 
   const currentEntry = queue.length > 0 ? queue[0] : null;
   const isFinished =
-    loaded && deck !== null && sessionTotalUnique > 0 && queue.length === 0;
+    deck !== null && sessionTotalUnique > 0 && queue.length === 0;
 
   const handleToggleFullscreen = async () => {
     if (!canFullscreen) return;
@@ -222,14 +275,68 @@ export default function FlipStudyView({
 
   const speakEnglish = useCallback(
     (wordId: string, text: string) => {
-      if (!text.trim()) return;
+      if (!text.trim() || !speech.speechAvailable) return;
+      if (speakingWordId === wordId && speech.isSpeaking) {
+        speech.stop();
+        setSpeakingWordId(null);
+        return;
+      }
       void speech.speak(text, {
         onStart: () => setSpeakingWordId(wordId),
         onEnd: () => setSpeakingWordId(null),
       });
     },
-    [speech],
+    [speech, speakingWordId],
   );
+
+  // Dừng đọc ngay khi chuyển sang thẻ khác hoặc kết thúc lượt;
+  // nếu bật "Tự đọc" và có thẻ mới hiện ra (mặt trước), tự đọc to từ tiếng Anh 1 lần.
+  const activeTurnKey = currentEntry?.turnKey ?? null;
+  const activeWordId = currentEntry?.item.word.id ?? null;
+  const activeWordEnglish = currentEntry?.item.word.english ?? '';
+  const lastAutoReadKeyRef = useRef<string | null>(null);
+  const stopSpeech = speech.stop;
+  const speakFn = speech.speak;
+  const isFlippedRef = useRef(isFlipped);
+  useEffect(() => {
+    isFlippedRef.current = isFlipped;
+  }, [isFlipped]);
+
+  // Dừng đọc ngay khi chuyển sang thẻ khác hoặc kết thúc lượt
+  useEffect(() => {
+    stopSpeech();
+    queueMicrotask(() => setSpeakingWordId(null));
+  }, [activeTurnKey, stopSpeech]);
+
+  // Nếu bật "Tự đọc" và có thẻ mới hiện ra (mặt trước), tự đọc to từ tiếng Anh 1 lần.
+  useEffect(() => {
+    if (!speech.speechAvailable) return;
+    if (
+      shouldAutoReadOnCardChange({
+        enabled: speech.autoRead,
+        previousCardKey: lastAutoReadKeyRef.current,
+        nextCardKey: activeTurnKey,
+        text: activeWordEnglish,
+        isBackSide: isFlippedRef.current,
+      })
+    ) {
+      lastAutoReadKeyRef.current = activeTurnKey;
+      void speakFn(activeWordEnglish, {
+        isAutoRead: true,
+        onStart: () => setSpeakingWordId(activeWordId),
+        onEnd: () => setSpeakingWordId(null),
+      });
+    } else if (!speech.autoRead) {
+      lastAutoReadKeyRef.current = null;
+    }
+  }, [
+    activeTurnKey,
+    activeWordId,
+    activeWordEnglish,
+    speech.autoRead,
+    speech.speechAvailable,
+    speakFn,
+  ]);
 
   const handleScopeChange = (nextScope: StudyScope) => {
     setScope(nextScope);
@@ -431,14 +538,6 @@ export default function FlipStudyView({
       latestCards: Array.from(latestByWord.values()),
     };
   }, [sessionLog]);
-
-  if (!loaded) {
-    return (
-      <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
-        Đang chuẩn bị lượt lật thẻ...
-      </div>
-    );
-  }
 
   if (!deck) {
     return (
@@ -813,28 +912,53 @@ export default function FlipStudyView({
                   )}
                 </div>
 
-                {/* Góc trên phải: Nghe + Gắn sao */}
+                {/* Góc trên phải: Tự đọc + Nghe + Gắn sao */}
                 <div
-                  className="absolute right-3 top-3 flex items-center gap-2 md:right-5 md:top-4"
+                  className="absolute right-3 top-3 flex items-center gap-1.5 md:right-5 md:top-4 md:gap-2"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    type="button"
-                    onClick={() =>
-                      speakEnglish(
-                        currentEntry.item.word.id,
-                        currentEntry.item.word.english,
-                      )
-                    }
-                    aria-label={`Nghe phát âm ${currentEntry.item.word.english}`}
-                    className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
-                      speakingWordId === currentEntry.item.word.id
-                        ? 'border-[#2997FF] bg-[#0071E3] text-white'
-                        : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
-                    }`}
-                  >
-                    <Volume2 className="h-5 w-5" />
-                  </button>
+                  <AutoReadToggleButton
+                    speech={speech}
+                    variant="dark"
+                    onAfterToggle={(nextEnabled) => {
+                      if (nextEnabled && !isFlipped && activeTurnKey) {
+                        lastAutoReadKeyRef.current = activeTurnKey;
+                        void speech.speak(currentEntry.item.word.english, {
+                          isAutoRead: true,
+                          onStart: () =>
+                            setSpeakingWordId(currentEntry.item.word.id),
+                          onEnd: () => setSpeakingWordId(null),
+                        });
+                      } else if (!nextEnabled) {
+                        lastAutoReadKeyRef.current = null;
+                        setSpeakingWordId(null);
+                      }
+                    }}
+                  />
+                  {speech.speechAvailable && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        speakEnglish(
+                          currentEntry.item.word.id,
+                          currentEntry.item.word.english,
+                        )
+                      }
+                      aria-pressed={speakingWordId === currentEntry.item.word.id}
+                      aria-label={
+                        speakingWordId === currentEntry.item.word.id
+                          ? `Dừng đọc ${currentEntry.item.word.english}`
+                          : `Nghe phát âm ${currentEntry.item.word.english}`
+                      }
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
+                        speakingWordId === currentEntry.item.word.id
+                          ? 'border-[#2997FF] bg-[#0071E3] text-white'
+                          : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                      }`}
+                    >
+                      <Volume2 className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  )}
 
                   <button
                     type="button"

@@ -1,9 +1,9 @@
 import type { EditableCardInput } from '../flashcard/repository';
+import type { CefrLevel } from '../flashcard/types';
 import { MOCK_DICTIONARY_ENTRIES } from './mock-entries';
 import {
-  getShardKeyForWord,
   loadDictionaryIndex,
-  loadDictionaryShard,
+  loadDictionaryLevel,
   normalizeVietnameseText,
   suggestFromIndexAndSamples,
   type DictionaryIndexTuple,
@@ -164,35 +164,51 @@ export async function lookup(
 }
 
 /**
- * Gợi ý từ khi gõ kết hợp 23 từ mẫu và chỉ mục tĩnh A1–A2 (hỗ trợ cả tiếng Anh và tiếng Việt).
+ * Gợi ý từ khi gõ kết hợp 23 từ mẫu và chỉ mục tĩnh A1–C2
+ * (hỗ trợ tiếng Anh, nghĩa tiếng Việt, gợi ý chính tả và lọc theo cấp độ).
  */
 export function suggestWithStaticIndex(
   query: string,
   indexItems: DictionaryIndexTuple[],
   limit = 7,
   sampleEntries: DictionaryEntry[] = MOCK_DICTIONARY_ENTRIES,
+  levelFilter: 'all' | CefrLevel = 'all',
 ): DictionarySuggestion[] {
   if (indexItems.length === 0) {
-    return suggestWords(query, limit, sampleEntries);
+    const filteredSamples =
+      levelFilter === 'all'
+        ? sampleEntries
+        : sampleEntries.filter((e) => e.level === levelFilter);
+    return suggestWords(query, limit, filteredSamples);
   }
-  return suggestFromIndexAndSamples(query, indexItems, sampleEntries, limit);
+  return suggestFromIndexAndSamples(
+    query,
+    indexItems,
+    sampleEntries,
+    limit,
+    levelFilter,
+  );
 }
 
 /**
- * Tra từ kết hợp 23 từ mẫu + dữ liệu tĩnh A1–A2 tải theo nhu cầu (shard theo chữ cái đầu).
+ * Tra từ kết hợp 23 từ mẫu + dữ liệu tĩnh A1–C2 tải theo nhu cầu (chia file theo cấp độ levels/a1..c2.json).
  * Thứ tự ưu tiên:
- *   1. Bản đã được người duyệt (reviewStatus === 'reviewed') nếu có trong shard.
+ *   1. Bản đã được người duyệt (reviewStatus === 'reviewed') nếu có trong file cấp độ.
  *   2. 23 từ mẫu hiện có (MOCK_DICTIONARY_ENTRIES).
- *   3. Dữ liệu tĩnh A1–A2 từ Wiktionary + CEFR-J.
+ *   3. Dữ liệu tĩnh A1–C2 từ Wiktionary + CEFR-J / Octanove.
  */
 export async function lookupWithStaticData(
   word: string,
-  options: LookupOptions & { indexItems?: DictionaryIndexTuple[] } = {},
+  options: LookupOptions & {
+    indexItems?: DictionaryIndexTuple[];
+    levelFilter?: 'all' | CefrLevel;
+  } = {},
 ): Promise<LookupResult> {
   const {
     delayMs = 0,
     simulateError = false,
     entries = MOCK_DICTIONARY_ENTRIES,
+    levelFilter = 'all',
   } = options;
 
   const trimmed = word.trim();
@@ -221,11 +237,20 @@ export async function lookupWithStaticData(
 
   const sampleHit = entries.find((e) => e.word.toLowerCase() === needle) ?? null;
 
-  // Nếu từ có trong 23 từ mẫu: trả ngay nếu không có bản reviewed ghi đè
-  // (hoặc tải shard theo chữ cái đầu để kiểm tra bản reviewed nếu từ nằm trong phạm vi A1–A2)
-  const shardKey = getShardKeyForWord(needle);
-  const shardMap = await loadDictionaryShard(shardKey);
-  const staticHit = shardMap.get(needle) ?? null;
+  const indexItems =
+    options.indexItems && options.indexItems.length > 0
+      ? options.indexItems
+      : await loadDictionaryIndex();
+
+  const indexHit =
+    indexItems.find((item) => item[0].toLowerCase() === needle) ?? null;
+
+  let staticHit: DictionaryEntry | null = null;
+  if (indexHit) {
+    const levelKey = indexHit[1].toLowerCase();
+    const levelMap = await loadDictionaryLevel(levelKey);
+    staticHit = levelMap.get(needle) ?? null;
+  }
 
   if (staticHit && staticHit.source.reviewStatus === 'reviewed') {
     return { status: 'found', query: trimmed, entry: staticHit };
@@ -239,20 +264,33 @@ export async function lookupWithStaticData(
     return { status: 'found', query: trimmed, entry: staticHit };
   }
 
-  // Không khớp headword tiếng Anh (vd: người dùng gõ tiếng Việt hoặc gõ thiếu/sai)
-  // -> nạp chỉ mục nhẹ theo nhu cầu để gợi ý tiếng Việt & từ gần đúng
-  const indexItems =
-    options.indexItems && options.indexItems.length > 0
-      ? options.indexItems
-      : await loadDictionaryIndex();
-
-  const suggestions = suggestWithStaticIndex(trimmed, indexItems, 6, entries);
+  // Không khớp headword tiếng Anh (vd: gõ sai chính tả hoặc gõ tiếng Việt)
+  // -> trả về gợi ý chính tả & tìm theo nghĩa tiếng Việt từ chỉ mục A1–C2
+  const suggestions = suggestWithStaticIndex(
+    trimmed,
+    indexItems,
+    6,
+    entries,
+    levelFilter,
+  );
   if (suggestions.length > 0) {
     return {
       status: 'not_found',
       query: trimmed,
       suggestions,
     };
+  }
+
+  // Nếu đang lọc theo 1 cấp mà không có gợi ý, thử tìm lại trên toàn bộ cấp
+  if (levelFilter !== 'all') {
+    const broader = suggestWithStaticIndex(trimmed, indexItems, 6, entries, 'all');
+    if (broader.length > 0) {
+      return {
+        status: 'not_found',
+        query: trimmed,
+        suggestions: broader,
+      };
+    }
   }
 
   return {

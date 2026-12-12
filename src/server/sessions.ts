@@ -147,7 +147,17 @@ function kickedSessions(state: Record<string, unknown>): string[] {
   return Array.isArray(list) ? list.map((k) => (k as { sessionId?: unknown }).sessionId).filter((x): x is string => typeof x === 'string') : [];
 }
 
-export const sessions = createSessionService({ loadBattle: loadBattleCached, storeFor, persistResult, gradeOpen: gradeOpenResponse, classSchedule });
+/** Đại chiến Boss cả lớp: did the class take its Boss down (matches.result, read fresh)? */
+async function classRaidWon(matchId: string): Promise<boolean | null> {
+  const db = serverSupabase();
+  if (!db) return null;
+  const store = (matchStore ??= new SupabaseMatchStore(db));
+  const m = await store.get(matchId);
+  const raid = (m?.result as { raid?: { result?: unknown } } | null)?.raid;
+  return raid ? raid.result === 'win' : null;
+}
+
+export const sessions = createSessionService({ loadBattle: loadBattleCached, storeFor, persistResult, gradeOpen: gradeOpenResponse, classSchedule, classRaidWon });
 
 export const SESSION_HEADER = 'x-battle-session';
 

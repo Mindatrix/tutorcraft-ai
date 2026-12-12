@@ -28,6 +28,9 @@ const MUSIC: Record<SoundPlace, Partial<Record<MusicMood, string>>> = {
   kayak_rush: { calm: 'down_the_river', boost: 'happy_adventure' },
   river_fishing: { calm: 'LofiLoop' },
   mountain_climb: { calm: 'LofiLoop' },
+  tug_of_war: { calm: 'LofiLoop', boost: 'happy_adventure' },
+  // Đại chiến Boss plays its own synthesized tune on the game kit (11/12/2026: raid/bossMusic.ts).
+  boss_raid: {},
 };
 
 /** Music id for a place and mood (falls back to the calm track; null = silence). */
@@ -80,6 +83,8 @@ const AMBIENCE: Record<SoundPlace, { files: AmbienceLayer[]; synth: SynthAmbienc
   kayak_rush: { files: [{ id: 'beach_waves', gain: 0.45 }, { id: 'birds_wind', gain: 0.3 }], synth: 'river' },
   river_fishing: { files: [{ id: 'waves_soft', gain: 0.4 }, { id: 'birds_wind', gain: 0.45 }], synth: 'river' },
   mountain_climb: { files: [{ id: 'birds_wind', gain: 0.5 }], synth: 'wind' },
+  tug_of_war: { files: [{ id: 'birds_wind', gain: 0.4 }], synth: 'wind' },
+  boss_raid: { files: [{ id: 'birds_wind', gain: 0.3 }], synth: 'wind' },
 };
 
 export function ambienceFor(place: SoundPlace): { files: AmbienceLayer[]; synth: SynthAmbience | null } {
@@ -147,6 +152,8 @@ const SURFACE: Partial<Record<SoundPlace, Surface>> = {
   river_fishing: 'gravel',
   kayak_rush: 'wood',
   mountain_climb: 'stone',
+  tug_of_war: 'grass',
+  boss_raid: 'grass',
 };
 export const surfaceFor = (place: SoundPlace): Surface => SURFACE[place] ?? 'stone';
 

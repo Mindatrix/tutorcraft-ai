@@ -1,6 +1,7 @@
 import { GameMode, type BattleConfig, type MapSetting, type ScenarioId } from './types';
 
-// The game worlds: Đua thuyền (kayak_rush) and Câu cá (river_fishing).
+// The game worlds: Đua thuyền (kayak_rush), Câu cá (river_fishing), Leo núi (mountain_climb), Kéo co (tug_of_war),
+// Đại chiến Boss (boss_raid).
 // A world is a VISUAL skin only: answers, AI rubric grading, Boss HP and anti-cheat
 // stay 100% on the server, so the same battle state drives every world.
 // Every world draws on the 2D stage (the 3D scenes were removed on 03/12/2026).
@@ -72,23 +73,62 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
       'a clear turquoise mountain river; students fish from a small aluminium boat. The "boss" is a legendary giant fish (e.g. "Old King Salmon") that only bites for anglers who answer well. Calm, nature-loving, fish are released unharmed',
     preview: null,
   },
-  // Leo núi (owner, 07/12/2026): solo first, against the student's own best on this device. A
-  // wrong answer never ends the climb (no defeat at 0 HP, battleState). "Trên lớp" comes later.
+  // Leo núi (owner, 07/12/2026): alone, against the student's own best on this device; in class
+  // (09/12/2026) the whole class climbs one mountain in rope teams (classClimb.ts). A wrong answer
+  // never ends the climb (no defeat at 0 HP, battleState).
   [GameMode.MOUNTAIN_CLIMB]: {
     id: GameMode.MOUNTAIN_CLIMB,
     key: 'MOUNTAIN_CLIMB',
     name: 'Mountain Climb',
     nameVi: 'Leo núi',
-    genre: 'Leo núi một mình',
+    genre: 'Leo núi một mình & cả lớp',
     blurb: 'Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai thì đứng yên nghỉ, không bị rơi.',
     icon: '⛰️',
     status: 'replaced',
     replaces: 'none',
-    scenarios: ['homework'],
+    scenarios: BOSS_SCENARIOS,
     camera: 'side_2_5d',
     fallbackMap: 'sky_arena',
     hud: { boss: 'Đỉnh núi', hero: 'Sức leo' },
     promptHint: 'a friendly mountain climb on a sunny day: every right answer is one more step up the trail to the summit flag',
+    preview: null,
+  },
+  // Kéo co (owner, 09/12/2026): alone against the computer (the race bot's plan by level); in class
+  // two teams balanced by skill, the rope at the gap between their mean right answers (tug.ts).
+  [GameMode.TUG_OF_WAR]: {
+    id: GameMode.TUG_OF_WAR,
+    key: 'TUG_OF_WAR',
+    name: 'Tug of War',
+    nameVi: 'Kéo co',
+    genre: 'Kéo co với máy & hai đội',
+    blurb: 'Mỗi câu đúng kéo dây về phía em một nấc. Sai thì không kéo, không bị kéo ngược. Dây qua vạch là thắng.',
+    icon: '🪢',
+    status: 'replaced',
+    replaces: 'none',
+    scenarios: BOSS_SCENARIOS,
+    camera: 'side_2_5d',
+    fallbackMap: 'forest',
+    hud: { boss: 'Đội bạn', hero: 'Sức kéo' },
+    promptHint: 'a friendly tug of war on a grassy field at a school sports day: every right answer pulls the rope one step toward your side',
+    preview: null,
+  },
+  // Đại chiến Boss (owner, 09/12/2026): alone a small Boss; in class one Boss for the whole class,
+  // its HP from the students playing at the start (raid.ts). TutorCraft's own Boss, Bông Sấm.
+  [GameMode.BOSS_RAID]: {
+    id: GameMode.BOSS_RAID,
+    key: 'BOSS_RAID',
+    name: 'Boss Raid',
+    nameVi: 'Đại chiến Boss',
+    genre: 'Đánh Boss một mình & cả lớp',
+    blurb: 'Mỗi câu đúng đánh Bông Sấm, đúng liền đánh mạnh hơn. Sai không bị trừ gì. Cả lớp chung sức đánh một Boss.',
+    icon: '🌩️',
+    status: 'replaced',
+    replaces: 'none',
+    scenarios: BOSS_SCENARIOS,
+    camera: 'side_2_5d',
+    fallbackMap: 'sky_arena',
+    hud: { boss: 'Bông Sấm', hero: 'Sát thương' },
+    promptHint: 'a friendly fluffy storm-cloud creature called Bông Sấm that has gobbled up the lesson; every right answer makes it let go of a little thunder',
     preview: null,
   },
 };
@@ -112,6 +152,16 @@ export const STORY_GAMES: readonly GameMode[] = [GameMode.KAYAK_RUSH_3D, GameMod
 /** Leo núi: a wrong answer never ends it, the climb is worked out on the server (climb.ts). */
 export function isClimbGame(game: unknown): boolean {
   return game === GameMode.MOUNTAIN_CLIMB;
+}
+
+/** Kéo co: decided by the rope, never by HP; worked out on the server (tug.ts). */
+export function isTugGame(game: unknown): boolean {
+  return game === GameMode.TUG_OF_WAR;
+}
+
+/** Đại chiến Boss: the Boss's HP and the hits are worked out on the server (raid.ts), no HP of one's own. */
+export function isRaidGame(game: unknown): boolean {
+  return game === GameMode.BOSS_RAID;
 }
 
 export function isGameMode(value: unknown): value is GameMode {

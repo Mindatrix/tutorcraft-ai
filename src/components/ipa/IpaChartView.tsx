@@ -2,7 +2,14 @@
 
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   AlertCircle,
   AudioLines,
@@ -23,13 +30,20 @@ import {
   isSpeechSupported,
   loadVoicePreferences,
   saveVoicePreference,
-  speakEnglish,
   stopSpeaking,
   subscribeVoices,
   type SpeechAccent,
   type VoiceOption,
   type VoicePreferences,
 } from '../dictionary/speech';
+import {
+  getCachedIpaAudioManifest,
+  loadIpaAudioManifest,
+  playIpaSampleWithFallback,
+  resolveIpaAudioSource,
+  stopIpaSampleAudio,
+  type IpaAudioManifest,
+} from './ipa-audio';
 import { IPA_SOUNDS } from './ipa-data';
 import {
   isRecordingSupported,
@@ -59,26 +73,55 @@ function formatDuration(sec: number): string {
   return `${mm}:${ss}`;
 }
 
+// Giá trị lấy từ trình duyệt. Máy chủ (và lần hydrate đầu) dùng đúng giá trị mặc định cũ,
+// sau đó React đọc giá trị thật — như effect cũ, nhưng không cần setState trong effect.
+const subscribeNothing = () => () => {};
+const NO_VOICE_PREFS: VoicePreferences = {};
+let voicePrefsCache = { raw: '{}', value: NO_VOICE_PREFS };
+/** Giọng đã chọn (localStorage), giữ nguyên object khi nội dung không đổi. */
+function readVoicePrefs(): VoicePreferences {
+  const value = loadVoicePreferences();
+  const raw = JSON.stringify(value);
+  if (raw !== voicePrefsCache.raw) voicePrefsCache = { raw, value };
+  return voicePrefsCache.value;
+}
+/** ?sound=<ipaId> khi chuyển từ màn Luyện nghe về bảng 44 âm. */
+function readLinkedSoundId(): string | null {
+  const soundParam = new URLSearchParams(window.location.search).get('sound');
+  return soundParam && IPA_SOUNDS.some((s) => s.id === soundParam) ? soundParam : null;
+}
+
 export default function IpaChartView() {
   const [categoryFilter, setCategoryFilter] = useState<'all' | IpaCategory>(
     'all',
   );
-  const [selectedId, setSelectedId] = useState<string>(IPA_SOUNDS[0].id);
+  const linkedSoundId = useSyncExternalStore(subscribeNothing, readLinkedSoundId, () => null);
+  const [chosenId, setSelectedId] = useState<string | null>(null);
+  const selectedId = chosenId ?? linkedSoundId ?? IPA_SOUNDS[0].id;
   const [practiceExampleIdx, setPracticeExampleIdx] = useState<number>(0);
 
-  // Speech state (reused from dictionary/speech.ts)
+  // Speech & sample audio state
+  const [audioManifest, setAudioManifest] = useState<IpaAudioManifest | null>(
+    () => getCachedIpaAudioManifest(),
+  );
   const [slowMode, setSlowMode] = useState(false);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
-  const [speechAvailable, setSpeechAvailable] = useState(true);
-  const [voicesLoaded, setVoicesLoaded] = useState(false);
+  const speechAvailable = useSyncExternalStore(subscribeNothing, isSpeechSupported, () => true);
+  const [voicesReady, setVoicesLoaded] = useState(false);
+  // Máy không có giọng đọc: không cần chờ danh sách giọng.
+  const voicesLoaded = !speechAvailable || voicesReady;
   const [usVoices, setUsVoices] = useState<VoiceOption[]>([]);
   const [gbVoices, setGbVoices] = useState<VoiceOption[]>([]);
-  const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>({});
+  const storedVoicePrefs = useSyncExternalStore(subscribeNothing, readVoicePrefs, () => NO_VOICE_PREFS);
+  const [pickedVoicePrefs, setVoicePrefs] = useState<VoicePreferences | null>(null);
+  const voicePrefs = pickedVoicePrefs ?? storedVoicePrefs;
   const [showVoiceSettings, setShowVoiceSettings] = useState(false);
 
   // In-memory self-recording state (never saved or uploaded)
-  const [recordingSupported, setRecordingSupported] = useState(true);
+  const recordingCapable = useSyncExternalStore(subscribeNothing, isRecordingSupported, () => true);
+  const [recordingRefused, setRecordingRefused] = useState(false);
+  const recordingSupported = recordingCapable && !recordingRefused;
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [micError, setMicError] = useState<string | null>(null);
@@ -151,21 +194,18 @@ export default function IpaChartView() {
   }, [stopSelfPlayback]);
 
   useEffect(() => {
-    // Đọc ?sound=<ipaId> khi chuyển từ màn Luyện nghe về bảng 44 âm
-    if (typeof window !== 'undefined') {
-      const soundParam = new URLSearchParams(window.location.search).get('sound');
-      if (soundParam && IPA_SOUNDS.some((s) => s.id === soundParam)) {
-        setSelectedId(soundParam);
-      }
-    }
+    let active = true;
+    void loadIpaAudioManifest().then((m) => {
+      if (active) setAudioManifest(m);
+    });
+    return () => {
+      active = false;
+      stopIpaSampleAudio();
+    };
+  }, []);
 
-    setRecordingSupported(isRecordingSupported());
-    const supported = isSpeechSupported();
-    setSpeechAvailable(supported);
-    setVoicePrefs(loadVoicePreferences());
-
-    if (!supported) {
-      setVoicesLoaded(true);
+  useEffect(() => {
+    if (!isSpeechSupported()) {
       return () => {
         stopSelfPlayback();
         stopMediaTracks();
@@ -229,7 +269,7 @@ export default function IpaChartView() {
     stopSelfPlayback();
 
     if (speakingKey === key) {
-      stopSpeaking();
+      stopIpaSampleAudio();
       setSpeakingKey(null);
       return;
     }
@@ -239,7 +279,15 @@ export default function IpaChartView() {
       (accent === 'en-US' ? activeUsVoice?.id : activeGbVoice?.id) ??
       voicePrefs[accent];
 
-    const result = await speakEnglish(word, {
+    const isPrimaryExample =
+      word.trim().toLowerCase() ===
+      (selectedSound.examples[0]?.word ?? '').trim().toLowerCase();
+
+    const result = await playIpaSampleWithFallback({
+      manifest: audioManifest,
+      kind: isPrimaryExample ? 'phoneme' : 'word',
+      key: isPrimaryExample ? selectedSound.id : word,
+      text: word,
       accent,
       voiceId: chosenId,
       slow: slowMode,
@@ -262,7 +310,7 @@ export default function IpaChartView() {
     setPracticeExampleIdx(0);
     setSpeechNotice(null);
     setMicError(null);
-    stopSpeaking();
+    stopIpaSampleAudio();
     setSpeakingKey(null);
 
     // Dừng ghi âm nếu đang ghi dở âm trước và dọn bản ghi cũ trong bộ nhớ
@@ -295,12 +343,12 @@ export default function IpaChartView() {
 
   const handleStartRecording = async () => {
     setMicError(null);
-    stopSpeaking();
+    stopIpaSampleAudio();
     setSpeakingKey(null);
     stopSelfPlayback();
 
     if (!isRecordingSupported()) {
-      setRecordingSupported(false);
+      setRecordingRefused(true);
       setMicError(
         'Trình duyệt hiện tại không hỗ trợ ghi âm trực tiếp (MediaRecorder / getUserMedia).',
       );
@@ -380,7 +428,7 @@ export default function IpaChartView() {
   const handleTogglePlaySelf = () => {
     if (!recording) return;
     setMicError(null);
-    stopSpeaking();
+    stopIpaSampleAudio();
     setSpeakingKey(null);
 
     if (isPlayingSelf) {
@@ -624,7 +672,7 @@ export default function IpaChartView() {
                           nextId,
                         );
                       }}
-                      className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:text-xs"
                     >
                       {usVoices.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -661,7 +709,7 @@ export default function IpaChartView() {
                           nextId,
                         );
                       }}
-                      className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                      className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:text-xs"
                     >
                       {gbVoices.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -815,31 +863,102 @@ export default function IpaChartView() {
                 </h2>
               </div>
 
-              {/* Isolated Phoneme Human Audio Slot (NO TTS for isolated sounds) */}
-              <div className="mt-4 flex items-start gap-2.5 border border-dashed border-black/20 bg-[#F5F5F7] px-3.5 py-3 text-xs text-[#515154]">
-                <Headphones
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#6E6E73]"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-[#1D1D1F]">
-                    Âm rời /{selectedSound.symbol}/ (giọng người thật)
-                  </p>
-                  {selectedSound.humanAudioUrl ? (
-                    <audio
-                      controls
-                      src={selectedSound.humanAudioUrl}
-                      className="mt-2 h-8 w-full"
+              {/* Sample Audio Slot (Polly / Human file when available, fallback notice otherwise) */}
+              {(() => {
+                const phonemeUs = resolveIpaAudioSource(audioManifest, {
+                  kind: 'phoneme',
+                  key: selectedSound.id,
+                  accent: 'en-US',
+                });
+                const phonemeUk = resolveIpaAudioSource(audioManifest, {
+                  kind: 'phoneme',
+                  key: selectedSound.id,
+                  accent: 'en-GB',
+                });
+                const hasSampleFile =
+                  phonemeUs.source === 'file' || phonemeUk.source === 'file';
+                const allApproved =
+                  phonemeUs.reviewStatus === 'approved' &&
+                  phonemeUk.reviewStatus === 'approved';
+                return (
+                  <div className="mt-4 flex items-start gap-2.5 border border-dashed border-black/20 bg-[#F5F5F7] px-3.5 py-3 text-xs text-[#515154]">
+                    <Headphones
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#6E6E73]"
+                      aria-hidden="true"
                     />
-                  ) : (
-                    <p className="mt-0.5 text-[#6E6E73]">
-                      Chờ gắn file ghi âm người thật. Không dùng máy đọc âm rời
-                      để tránh sai khẩu hình — hãy nghe âm trong 3 từ ví dụ bên
-                      dưới.
-                    </p>
-                  )}
-                </div>
-              </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-[#1D1D1F]">
+                          Âm thanh mẫu /{selectedSound.symbol}/
+                        </p>
+                        {hasSampleFile && (
+                          <span
+                            className={`border px-1.5 py-0.5 text-[10px] font-semibold ${
+                              allApproved
+                                ? 'border-[#168052]/30 bg-[#EBF7F1] text-[#116440]'
+                                : 'border-[#E5C88F] bg-[#FBF5EA] text-[#854D00]'
+                            }`}
+                          >
+                            {allApproved ? 'đã duyệt' : 'chưa duyệt'}
+                          </span>
+                        )}
+                      </div>
+                      {selectedSound.humanAudioUrl ? (
+                        <audio
+                          controls
+                          src={selectedSound.humanAudioUrl}
+                          className="mt-2 h-8 w-full"
+                        />
+                      ) : hasSampleFile ? (
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleSpeakExample(
+                                `phoneme-${selectedSound.id}-us`,
+                                selectedSound.examples[0]?.word ?? '',
+                                'en-US',
+                              )
+                            }
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                              speakingKey === `phoneme-${selectedSound.id}-us`
+                                ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                                : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                            }`}
+                          >
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Nghe mẫu US</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void handleSpeakExample(
+                                `phoneme-${selectedSound.id}-uk`,
+                                selectedSound.examples[0]?.word ?? '',
+                                'en-GB',
+                              )
+                            }
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                              speakingKey === `phoneme-${selectedSound.id}-uk`
+                                ? 'border-[#168052] bg-[#168052] text-white'
+                                : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#168052] hover:text-[#116440]'
+                            }`}
+                          >
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Nghe mẫu UK</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="mt-0.5 text-[#6E6E73]">
+                          Chưa có file âm thanh mẫu trong{' '}
+                          <code>public/audio/ipa/</code> — đang dùng giọng trình
+                          duyệt khi nghe 3 từ ví dụ bên dưới.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Mouth Tip (Draft / Chưa duyệt) */}
