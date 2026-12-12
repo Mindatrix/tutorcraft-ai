@@ -9,6 +9,7 @@ import {
   BookmarkPlus,
   BookOpen,
   Clock,
+  Download,
   Gauge,
   Layers,
   RefreshCw,
@@ -32,6 +33,11 @@ import {
   suggestWithStaticIndex,
 } from './lookup';
 import {
+  formatMissingQueriesTxt,
+  loadMissingQueries,
+  recordMissingQuery,
+} from './missing-queries';
+import {
   getCachedDictionaryIndex,
   loadDictionaryIndex,
   type DictionaryIndexTuple,
@@ -53,6 +59,7 @@ import {
 import {
   CEFR_LEVELS,
   PART_OF_SPEECH_LABELS,
+  type ComponentWordMatch,
   type DictionaryEntry,
   type DictionarySuggestion,
   type HistoryItem,
@@ -61,11 +68,17 @@ import {
 type ViewState =
   | { status: 'idle' }
   | { status: 'loading'; query: string }
-  | { status: 'found'; query: string; entry: DictionaryEntry }
+  | {
+      status: 'found';
+      query: string;
+      entry: DictionaryEntry;
+      matchedViaLemma?: { original: string; lemma: string };
+    }
   | {
       status: 'not_found';
       query: string;
       suggestions: DictionarySuggestion[];
+      componentMatches: ComponentWordMatch[];
     }
   | { status: 'error'; query: string; message: string };
 
@@ -97,6 +110,7 @@ export default function DictionaryView({
   );
   const [viewState, setViewState] = useState<ViewState>({ status: 'idle' });
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [missingQueries, setMissingQueries] = useState<string[]>([]);
   const [levelFilter, setLevelFilter] = useState<'all' | CefrLevel>('all');
   const [browseLimit, setBrowseLimit] = useState(40);
 
@@ -129,6 +143,7 @@ export default function DictionaryView({
     queueMicrotask(() => {
       if (!active) return;
       setHistory(loadSearchHistory());
+      setMissingQueries(loadMissingQueries());
       setSpeechAvailable(supported);
       setVoicePrefs(loadVoicePreferences());
       if (!supported) {
@@ -284,6 +299,7 @@ export default function DictionaryView({
           status: 'found',
           query: result.query,
           entry: result.entry,
+          matchedViaLemma: result.matchedViaLemma,
         });
         setHistory((prev) => addEntryToHistory(prev, result.entry));
       } else if (result.status === 'not_found') {
@@ -291,7 +307,11 @@ export default function DictionaryView({
           status: 'not_found',
           query: result.query,
           suggestions: result.suggestions,
+          componentMatches: result.componentMatches ?? [],
         });
+        if (cleaned) {
+          setMissingQueries(recordMissingQuery(cleaned));
+        }
       } else {
         setViewState({
           status: 'error',
@@ -755,23 +775,67 @@ export default function DictionaryView({
             {viewState.status === 'not_found' && (
               <div role="status" aria-live="polite">
                 <div className="border-b border-black/15 pb-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#D9531E]">
-                    Không tìm thấy kết quả
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#B42318]">
+                    Chưa có trong kho
                   </p>
-                  <h2 className="mt-1 text-[24px] font-bold tracking-tight text-[#1D1D1F]">
-                    Chưa có mục từ khớp chính xác “{viewState.query}”
+                  <h2 className="mt-1 text-[22px] font-bold tracking-tight text-[#1D1D1F] sm:text-[24px]">
+                    {viewState.query.includes(' ') || viewState.query.includes('-')
+                      ? `Chưa có cụm '${viewState.query}' trong kho.`
+                      : `Chưa có mục từ '${viewState.query}' trong kho.`}
                   </h2>
                   <p className="mt-1.5 text-[15px] text-[#515154]">
-                    Kho hiện gồm hơn 8.200 từ cấp A1–C2 và {allEntries.length} từ
-                    mẫu. Nếu bạn vừa tìm bằng tiếng Việt hoặc gõ sai chính tả, hãy
-                    chọn từ phù hợp trong gợi ý bên dưới.
+                    {viewState.componentMatches.length > 0
+                      ? 'Bạn có thể bấm vào từng từ thành phần có sẵn bên dưới hoặc chọn gợi ý gần nhất.'
+                      : 'Thử kiểm tra lại chính tả hoặc tìm bằng từ gốc ngắn gọn hơn.'}
                   </p>
                 </div>
 
+                {viewState.componentMatches.length > 0 && (
+                  <div className="mt-5">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#515154]">
+                      Từ thành phần có trong kho
+                    </h3>
+                    <div className="mt-2 divide-y divide-black/10 border-t border-black/10">
+                      {viewState.componentMatches.map((comp) => (
+                        <button
+                          key={`${comp.token}-${comp.suggestion.word}`}
+                          type="button"
+                          onClick={() => void runLookup(comp.suggestion.word)}
+                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-[#F5F5F7] sm:px-2"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-baseline gap-2">
+                              <span className="font-semibold text-[#1D1D1F]">
+                                {comp.suggestion.word}
+                              </span>
+                              {comp.matchedViaLemma && (
+                                <span className="text-xs font-medium text-[#005BB5]">
+                                  (từ &lsquo;{comp.token}&rsquo;)
+                                </span>
+                              )}
+                              <span className="font-sans text-xs text-[#515154]">
+                                {comp.suggestion.ipa}
+                              </span>
+                            </div>
+                            <p className="truncate text-sm text-[#515154]">
+                              {comp.suggestion.vietnamese}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[comp.suggestion.level]}`}
+                          >
+                            {comp.suggestion.level}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {viewState.suggestions.length > 0 && (
                   <div className="mt-5">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
-                      Gợi ý chính tả &amp; từ có thể bạn đang tìm
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#515154]">
+                      Gợi ý gần nhất
                     </h3>
                     <div className="mt-2 divide-y divide-black/10 border-t border-black/10">
                       {viewState.suggestions.map((item) => (
@@ -786,7 +850,7 @@ export default function DictionaryView({
                               <span className="font-semibold text-[#1D1D1F]">
                                 {item.word}
                               </span>
-                              <span className="font-sans text-xs text-[#6E6E73]">
+                              <span className="font-sans text-xs text-[#515154]">
                                 {item.ipa}
                               </span>
                             </div>
@@ -810,6 +874,15 @@ export default function DictionaryView({
             {/* FOUND RESULT STATE */}
             {viewState.status === 'found' && (
               <article aria-labelledby="dict-headword">
+                {viewState.matchedViaLemma && (
+                  <p
+                    role="status"
+                    className="mb-4 border-l-4 border-[#0071E3] bg-[#EDF5FF] px-3.5 py-2.5 text-sm font-medium text-[#1D1D1F]"
+                  >
+                    Bạn tìm &lsquo;{viewState.matchedViaLemma.original}&rsquo; - dạng của &lsquo;
+                    <strong>{viewState.matchedViaLemma.lemma}</strong>&rsquo;
+                  </p>
+                )}
                 {/* Word Header */}
                 <div className="border-b border-black/15 pb-6">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1386,6 +1459,36 @@ export default function DictionaryView({
                   Xem thêm ({filteredCatalogItems.length - browseLimit} từ còn lại)
                 </button>
               )}
+            </section>
+
+            {/* Xuất danh sách từ/cụm chưa có trong kho (localStorage, không gửi máy chủ) */}
+            <section
+              aria-label="Danh sách truy vấn chưa có trong kho"
+              className="border-t border-black/10 pt-4"
+            >
+              <button
+                type="button"
+                disabled={missingQueries.length === 0}
+                onClick={() => {
+                  const content = formatMissingQueriesTxt(missingQueries);
+                  if (!content) return;
+                  const blob = new Blob([content], {
+                    type: 'text/plain;charset=utf-8',
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'tu-dien-danh-sach-thieu.txt';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                }}
+                className="inline-flex min-h-[44px] items-center gap-2 border border-black/15 bg-white px-3 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#005BB5] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Xuất danh sách thiếu ({missingQueries.length})</span>
+              </button>
             </section>
 
             {/* Discreet Demo State Trigger for QA — gỡ trước khi phát hành */}

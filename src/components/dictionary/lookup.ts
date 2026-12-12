@@ -1,5 +1,11 @@
 import type { EditableCardInput } from '../flashcard/repository';
 import type { CefrLevel } from '../flashcard/types';
+import {
+  buildPhraseCandidates,
+  cleanLookupQuery,
+  extractQueryTokens,
+  getLemmaCandidates,
+} from './lemmatize';
 import { MOCK_DICTIONARY_ENTRIES } from './mock-entries';
 import {
   loadDictionaryIndex,
@@ -9,6 +15,7 @@ import {
   type DictionaryIndexTuple,
 } from './static-store';
 import type {
+  ComponentWordMatch,
   DictionaryEntry,
   DictionarySuggestion,
   LookupResult,
@@ -24,7 +31,7 @@ export interface LookupOptions {
 }
 
 function normalizeQuery(text: string): string {
-  return text.trim().replace(/\s+/g, ' ').toLowerCase();
+  return cleanLookupQuery(text);
 }
 
 function normalizeVietnamese(text: string): string {
@@ -87,7 +94,8 @@ export function suggestWords(
 }
 
 /**
- * Tìm gợi ý gần đúng khi không khớp chính xác (dựa trên prefix ngắn hoặc ký tự chung).
+ * Tìm gợi ý gần đúng khi không khớp chính xác (chỉ trả về kết quả thực sự liên quan,
+ * KHÔNG trả về fallback vô nghĩa như apple/book/weather).
  */
 function findClosestSuggestions(
   needle: string,
@@ -97,7 +105,7 @@ function findClosestSuggestions(
   const direct = suggestWords(needle, limit, entries);
   if (direct.length > 0) return direct;
 
-  if (needle.length >= 2) {
+  if (needle.length >= 2 && !needle.includes(' ')) {
     const prefix2 = needle.slice(0, 2);
     const partial = entries
       .filter((e) => e.word.toLowerCase().startsWith(prefix2))
@@ -106,7 +114,87 @@ function findClosestSuggestions(
     if (partial.length > 0) return partial;
   }
 
-  return entries.slice(0, limit).map(toSuggestion);
+  return [];
+}
+
+function tupleToSuggestion(item: DictionaryIndexTuple): DictionarySuggestion {
+  return {
+    word: item[0],
+    level: item[1],
+    partOfSpeech: item[2],
+    vietnamese: item[3],
+    ipa: item[4],
+  };
+}
+
+/**
+ * Tìm từng từ thành phần có trong kho khi cụm nhiều từ chưa có mục riêng
+ * (vd: "got up" -> get (từ "got"), up; "make up your mind" -> make, up, your, mind).
+ */
+function findComponentWordMatches(
+  rawQuery: string,
+  indexByWord: Map<string, DictionaryIndexTuple>,
+  sampleByWord: Map<string, DictionaryEntry>,
+): ComponentWordMatch[] {
+  const tokens = extractQueryTokens(rawQuery);
+  if (tokens.length < 2) return [];
+
+  const results: ComponentWordMatch[] = [];
+  const seenResolved = new Set<string>();
+
+  for (const token of tokens) {
+    const sampleExact = sampleByWord.get(token);
+    if (sampleExact) {
+      const key = sampleExact.word.toLowerCase();
+      if (!seenResolved.has(key)) {
+        seenResolved.add(key);
+        results.push({ token, suggestion: toSuggestion(sampleExact) });
+      }
+      continue;
+    }
+
+    const indexExact = indexByWord.get(token);
+    if (indexExact) {
+      const key = indexExact[0].toLowerCase();
+      if (!seenResolved.has(key)) {
+        seenResolved.add(key);
+        results.push({ token, suggestion: tupleToSuggestion(indexExact) });
+      }
+      continue;
+    }
+
+    // Thử đưa token về dạng gốc (vd: got -> get, getting -> get)
+    for (const lemma of getLemmaCandidates(token)) {
+      const sampleLem = sampleByWord.get(lemma);
+      if (sampleLem) {
+        const key = sampleLem.word.toLowerCase();
+        if (!seenResolved.has(key)) {
+          seenResolved.add(key);
+          results.push({
+            token,
+            matchedViaLemma: sampleLem.word,
+            suggestion: toSuggestion(sampleLem),
+          });
+        }
+        break;
+      }
+      const indexLem = indexByWord.get(lemma);
+      if (indexLem) {
+        const key = indexLem[0].toLowerCase();
+        if (!seenResolved.has(key)) {
+          seenResolved.add(key);
+          results.push({
+            token,
+            matchedViaLemma: indexLem[0],
+            suggestion: tupleToSuggestion(indexLem),
+          });
+        }
+        break;
+      }
+    }
+  }
+
+  return results;
 }
 
 /**
@@ -231,72 +319,99 @@ export async function lookupWithStaticData(
     return {
       status: 'not_found',
       query: '',
-      suggestions: entries.slice(0, 5).map(toSuggestion),
+      suggestions: [],
     };
   }
 
-  const sampleHit = entries.find((e) => e.word.toLowerCase() === needle) ?? null;
+  const sampleByWord = new Map<string, DictionaryEntry>();
+  for (const e of entries) {
+    sampleByWord.set(e.word.toLowerCase(), e);
+  }
 
   const indexItems =
     options.indexItems && options.indexItems.length > 0
       ? options.indexItems
       : await loadDictionaryIndex();
 
-  const indexHit =
-    indexItems.find((item) => item[0].toLowerCase() === needle) ?? null;
-
-  let staticHit: DictionaryEntry | null = null;
-  if (indexHit) {
-    const levelKey = indexHit[1].toLowerCase();
-    const levelMap = await loadDictionaryLevel(levelKey);
-    staticHit = levelMap.get(needle) ?? null;
+  const indexByWord = new Map<string, DictionaryIndexTuple>();
+  for (const item of indexItems) {
+    const key = item[0].toLowerCase();
+    if (!indexByWord.has(key)) {
+      indexByWord.set(key, item);
+    }
   }
 
-  if (staticHit && staticHit.source.reviewStatus === 'reviewed') {
-    return { status: 'found', query: trimmed, entry: staticHit };
+  const resolveExact = async (
+    targetKey: string,
+  ): Promise<DictionaryEntry | null> => {
+    const sampleHit = sampleByWord.get(targetKey) ?? null;
+    const indexHit = indexByWord.get(targetKey) ?? null;
+
+    let staticHit: DictionaryEntry | null = null;
+    if (indexHit) {
+      const levelKey = indexHit[1].toLowerCase();
+      const levelMap = await loadDictionaryLevel(levelKey);
+      staticHit = levelMap.get(targetKey) ?? null;
+    }
+
+    if (staticHit && staticHit.source.reviewStatus === 'reviewed') {
+      return staticHit;
+    }
+    if (sampleHit) {
+      return sampleHit;
+    }
+    if (staticHit) {
+      return staticHit;
+    }
+    return null;
+  };
+
+  // 1. Khớp nguyên từ / nguyên cụm trước
+  const exactEntry = await resolveExact(needle);
+  if (exactEntry) {
+    return { status: 'found', query: trimmed, entry: exactEntry };
   }
 
-  if (sampleHit) {
-    return { status: 'found', query: trimmed, entry: sampleHit };
+  // 2. Thử các ứng viên sau khi đưa về dạng gốc (lemma / cụm chuẩn hoá) — chỉ dùng ứng viên có thật trong kho
+  const lemmaCandidates = buildPhraseCandidates(needle, { includeJoined: false });
+  for (const candidate of lemmaCandidates) {
+    const candidateEntry = await resolveExact(candidate);
+    if (candidateEntry) {
+      return {
+        status: 'found',
+        query: trimmed,
+        entry: candidateEntry,
+        matchedViaLemma: {
+          original: trimmed,
+          lemma: candidateEntry.word,
+        },
+      };
+    }
   }
 
-  if (staticHit) {
-    return { status: 'found', query: trimmed, entry: staticHit };
-  }
+  // 3. Không khớp nguyên cụm / dạng gốc -> tìm từng từ thành phần + gợi ý liên quan (KHÔNG rơi về apple/book/weather)
+  const componentMatches = findComponentWordMatches(
+    needle,
+    indexByWord,
+    sampleByWord,
+  );
 
-  // Không khớp headword tiếng Anh (vd: gõ sai chính tả hoặc gõ tiếng Việt)
-  // -> trả về gợi ý chính tả & tìm theo nghĩa tiếng Việt từ chỉ mục A1–C2
-  const suggestions = suggestWithStaticIndex(
+  let suggestions = suggestWithStaticIndex(
     trimmed,
     indexItems,
     6,
     entries,
     levelFilter,
   );
-  if (suggestions.length > 0) {
-    return {
-      status: 'not_found',
-      query: trimmed,
-      suggestions,
-    };
-  }
-
-  // Nếu đang lọc theo 1 cấp mà không có gợi ý, thử tìm lại trên toàn bộ cấp
-  if (levelFilter !== 'all') {
-    const broader = suggestWithStaticIndex(trimmed, indexItems, 6, entries, 'all');
-    if (broader.length > 0) {
-      return {
-        status: 'not_found',
-        query: trimmed,
-        suggestions: broader,
-      };
-    }
+  if (suggestions.length === 0 && levelFilter !== 'all') {
+    suggestions = suggestWithStaticIndex(trimmed, indexItems, 6, entries, 'all');
   }
 
   return {
     status: 'not_found',
     query: trimmed,
-    suggestions: findClosestSuggestions(needle, entries, 4),
+    suggestions,
+    componentMatches,
   };
 }
 

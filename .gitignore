@@ -65,5 +65,7 @@ certificates
 # Raw dictionary datasets (local only, never commit)
 /data-raw/
 
+tmp/
+
 # Temporary Amazon Polly IPA audio output (local only, never commit)
 /scripts/ipa/out/
