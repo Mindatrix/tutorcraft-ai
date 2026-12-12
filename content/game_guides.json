@@ -5,7 +5,7 @@
   "kayak_rush": {
    "goal": "Chèo kayak về đích. Mỗi câu trả lời đúng là một chặng chèo lên. Chơi một mình thì đua với thuyền Bot; chơi cả lớp thì đua cùng đội, thuyền mỗi đội đi theo số chặng đúng trung bình mỗi người.",
    "controls": [
-    "Chạm vào khúc sông (hoặc nhấn Space / Enter) để chèo: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này. Chơi cả lớp thì câu hỏi tự đến theo đồng hồ của lớp.",
+    "Câu hỏi tự hiện sau mỗi nhịp chèo; đồng hồ chỉ bắt đầu chạy khi câu hỏi hiện ra. Chơi cả lớp thì câu hỏi tự đến theo đồng hồ của lớp.",
     "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
     "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục.",
     "Nút trợ giúp nằm dưới đáp án. Esc hoặc nút Thoát để rời cuộc đua."
@@ -18,7 +18,8 @@
    "tips": [
     "Bằng số chặng thì ai trả lời nhanh hơn (tính tổng thời gian trả lời) sẽ thắng. Bot chỉ chèo trong lúc bạn đang trả lời câu hỏi.",
     "Trả lời sai hoặc hết giờ thì thuyền chao đảo nhưng không bị lùi.",
-    "Góc trên bên phải: chặng của bạn và của Bot, hoặc số chặng trung bình mỗi người của hai đội. Thuyền đội không bao giờ lùi.",
+    "Đúng liền 3, 5, 8, 15 câu là các mốc chuỗi: thuyền tăng tốc, bọt nước tung lên và nhân vật sáng lên; thuyền vẫn chỉ đi một chặng mỗi câu đúng.",
+    "Trên cùng: chặng của em và của máy, hoặc số chặng trung bình mỗi người của hai đội, cùng thanh đường đua tới đích. Thuyền đội không bao giờ lùi.",
     "Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi."
    ]
   },

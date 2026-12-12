@@ -18,6 +18,7 @@ export const FIGHT_CSS = `
 @keyframes kf-shake-b{0%,100%{transform:translate3d(0,0,0)}20%{transform:translate3d(calc(var(--d) * -8px),calc(var(--d) * 3px),0)}45%{transform:translate3d(calc(var(--d) * 7px),calc(var(--d) * -2px),0)}70%{transform:translate3d(calc(var(--d) * -3px),0,0)}}
 .kf-strip{position:absolute;top:0;left:0;height:100%;display:flex;width:max-content}
 .kf-drift{animation:kf-drift var(--drift) linear infinite;will-change:transform}
+.kf-pan{transition:transform 1.1s cubic-bezier(.25,.8,.3,1);will-change:transform}
 @keyframes kf-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-33.3333%,0,0)}}
 .kf-tile{position:relative;height:100%;aspect-ratio:16/9;flex:none}
 .kf-tile>svg{position:absolute;inset:0;width:100%;height:100%;display:block}

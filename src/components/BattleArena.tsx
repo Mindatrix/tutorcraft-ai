@@ -80,10 +80,9 @@ import { readTier } from './modes/gfxTier';
 import SubtitleBar from './modes/SubtitleBar';
 import { useContentGuard, useWindowFocused, Watermark } from './ContentGuard';
 import FishingFullscreen from './games/fishing/FishingFullscreen';
-import KayakFullscreen from './games/kayak/KayakFullscreen';
-import RiverScene from './games/kayak/RiverScene';
-import { BOT_LOOK, teamLook } from './games/kayak/Kayak';
-import { KAYAK_WORDS } from './games/kayak/kayakWords';
+import KayakRace from './games/kayak/KayakRace';
+import { KayakBackdrop, KayakLobby, KayakResult } from './games/kayak/KayakScreens';
+import { KAYAK_RESULT, KAYAK_WORDS } from './games/kayak/kayakWords';
 import ClimbFullscreen from './games/climb/ClimbFullscreen';
 import MountainScene from './games/climb/MountainScene';
 import { CLIMB_WORDS } from './games/climb/climbWords';
@@ -94,7 +93,7 @@ import TugClassPanel, { classLean } from './games/tug/TugClassBoard';
 import { TUG_RESULT, TUG_WORDS } from './games/tug/tugWords';
 import BossFight from './games/raid/BossFight';
 import { BossLobby, BossResult, StormBackdrop } from './games/raid/BossScreens';
-import { pickFoeHero, readLastHero, saveLastHero, type HeroId } from './games/kit/fight/heroes/heroData';
+import { heroById, pickFoeHero, readLastHero, saveLastHero, type HeroId } from './games/kit/fight/heroes/heroData';
 import RaidStage from './games/raid/RaidStage';
 import RaidClassPanel, { classHeroes, raidPose } from './games/raid/RaidClassBoard';
 import { KIT_RESULT, RAID_WORDS, RESULT_TEXT as RAID_RESULT } from './games/raid/raidWords';
@@ -319,6 +318,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     const playerCorrect = display?.correct ?? 0;
     return { botCorrect: Math.floor(botDist + 1e-9), botPos: botDist / total, playerPos: playerCorrect / total, playerCorrect, total };
   }, [isRace, display, phase, feedback, deadline, clock, plan, limits, battle.totalQuestions]);
+
+  // Đua thuyền: the bot's distance at the end, its whole plan (race.ts raceOutcome counts it so).
+  const botFinal = useMemo(() => plan.reduce((n, s) => n + (s.correct ? 1 : 0), 0), [plan]);
 
   /** Show a new server view and restart the local countdown for its question. */
   const applyView = useCallback((v: SessionView) => {
@@ -680,11 +682,13 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
   // Sound (WP2): the world's music and ambience while playing (weak phones: synthesized ambience),
   // music layers by mood (kayak: leading or 3 right in a row), music 8 dB down while a question is open.
+  // Đua thuyền on the game kit (12/12/2026) plays its own synthesized tune (kayak/kayakMusic.ts): no
+  // world track under it, so two tunes never play at once.
   useEffect(() => {
-    if (phase !== 'playing' || !gamified) return;
+    if (phase !== 'playing' || !gamified || kayakGame) return;
     setSoundPlace(world ?? 'menu', { lowPower: renderTier !== 'high' });
     return () => stopSound();
-  }, [phase, gamified, world, renderTier]);
+  }, [phase, gamified, world, renderTier, kayakGame]);
   const moodRef = useRef({ leading: false, streak: 0 });
   const leading = !!race && race.playerPos > race.botPos;
   const streak = display?.combo ?? 0;
@@ -845,8 +849,6 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     const bigFish = fishGame && team ? (serverFish ?? bigFishOf(team.meanCorrect).caught) : null;
     return { ...classTeamOutcome(myTeam, standings.teams ? winner : null, ended, fishGame ? '🎣' : '🛶'), team, bigFish };
   })() : null;
-  // "Bot Dễ": the level's name only (the CEFR band is on the lobby), short enough for a boat's tag.
-  const botName = `Bot ${levelLabel(config.level).split(' · ')[0]}`;
   // The waiting screen of Đua thuyền / Câu cá (owner, 05/12/2026): the game's own name, scene and
   // button; no Boss, "Battle" or theme name. Other battles keep the Boss lobby.
   const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : climbGame ? 'mountain_climb' : tugGame ? 'tug_of_war' : raidGame ? 'boss_raid' : null;
@@ -1057,7 +1059,33 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onToggleMute={toggleMute}
           />
         )}
-        {phase === 'lobby' && !autostart && !raidGame && !tugGame && (
+        {phase === 'lobby' && !autostart && kayakGame && (
+          <KayakLobby
+            classMatch={classOpen}
+            questions={battle.totalQuestions}
+            minutes={config.durationMinutes}
+            level={{ id: config.level ?? 0, label: levelLabel(config.level).split(' · ')[0], note: levelLabel(config.level).split(' · ')[1] ?? 'Gia sư đã chọn' }}
+            heroId={raidHero}
+            foeId={tugFoe}
+            onHero={pickRaidHero}
+            extra={
+              <div className="space-y-3 text-white [&_input]:text-base" data-lobby="kayak_rush">
+                {lobbyNotes}
+                {lobbyIdentity}
+                {netError && <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100 ring-1 ring-rose-400/60">{netError}</p>}
+              </div>
+            }
+            startLabel={classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : 'Xuất phát'}
+            busy={starting}
+            onStart={() => void start()}
+            onLeave={leave}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
+            muted={muted}
+            onToggleMute={toggleMute}
+          />
+        )}
+        {phase === 'lobby' && !autostart && !raidGame && !tugGame && !kayakGame && (
           <div className={`border rounded-2xl p-6 space-y-5 ${card}`} data-lobby={lobbyGame ?? (gamified ? 'boss' : 'standard')}>
             {lobbyGame ? (
               <>
@@ -1132,20 +1160,44 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           />
         )}
         {/* Đua thuyền: the river again on the result screen (play itself is full screen) */}
-        {kayakGame && phase === 'result' && display && race && (
-          <div className="relative h-44 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-60">
-            <RiverScene
-              layout="across"
-              total={race.total}
-              hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
-              boats={[
-                { id: 'me', legs: final?.race?.playerDistance ?? race.playerCorrect, tone: myTeam === 'B' ? 'orange' : 'sky', look: flatLookFor({ avatar, thumb: autostart?.thumb }), name: 'Bạn', me: true, stroke: 'rest' },
-                ...(classSession
-                  ? (['A', 'B'] as const).map((t) => ({ id: t, legs: board?.teams?.teams.find((x) => x.team === t)?.distance ?? roomTeams?.[t].legs ?? 0, tone: t === 'A' ? ('sky' as const) : ('orange' as const), look: teamLook(t === 'A' ? 'sky' : 'orange'), name: TEAM_NAMES[t], stroke: 'rest' as const }))
-                  : [{ id: 'bot', legs: final?.race?.botDistance ?? race.botCorrect, tone: 'orange' as const, look: BOT_LOOK, name: botName, stroke: 'rest' as const }]),
-              ]}
-            />
-          </div>
+        {kayakGame && phase === 'result' && display && race && (() => {
+          const meLegs = final?.race?.playerDistance ?? race.playerCorrect;
+          const other: TeamId = myTeam === 'B' ? 'A' : 'B';
+          const teamLegsOf = (t: TeamId) => board?.teams?.teams.find((x) => x.team === t)?.distance ?? roomTeams?.[t].legs ?? 0;
+          const foeLegs = classSession ? teamLegsOf(other) : (final?.race?.botDistance ?? botFinal);
+          const verdict = classSession ? (roomStatus === 'ended' && roomView?.result?.kind === 'class' ? (roomView.result.winner === 'draw' ? 'draw' : roomView.result.winner === myTeam ? 'win' : 'lose') : null) : (final?.race?.result ?? null);
+          const poses = verdict === 'win' ? { me: 'finish', foe: 'lose' } as const : verdict === 'lose' ? { me: 'lose', foe: 'finish' } as const : { me: 'idle', foe: 'idle' } as const;
+          return (
+            <div className="relative h-64 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-80" data-race-result={verdict ?? 'live'}>
+              <KayakBackdrop heroId={raidHero} foeId={tugFoe} poses={poses} me={classSession && myTeam ? teamLegsOf(myTeam) : meLegs} foe={foeLegs} total={race.total} />
+            </div>
+          );
+        })()}
+        {/* Đua thuyền alone (12/12/2026): the kit's result card first (stars, right answers, time) */}
+        {kayakGame && phase === 'result' && display && race && !classSession && kitCard && (
+          <KayakResult
+            heroId={raidHero}
+            foeId={tugFoe}
+            result={final && !final.flagged ? (final.race?.result ?? null) : null}
+            me={final?.race?.playerDistance ?? display.correct}
+            foe={final?.race?.botDistance ?? botFinal}
+            correct={display.correct}
+            answered={display.answers.length}
+            total={view?.totalQuestions ?? battle.totalQuestions}
+            timeMs={display.answers.reduce((t, a) => t + Math.max(0, a.timeMs || 0), 0)}
+            best={display.maxCombo ?? 0}
+            onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
+            onDetails={() => setKitCard(false)}
+            note={
+              finalError ? (
+                <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{KAYAK_RESULT.details}” để nộp lại.</p>
+              ) : final?.flagged ? (
+                <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Kết quả không được ghi nhận. Bấm “{KAYAK_RESULT.details}” để xem lý do.</p>
+              ) : !final ? (
+                <p role="status" className="flex items-center justify-center gap-2 text-sm text-slate-200"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Máy chủ đang chấm điểm…</p>
+              ) : null
+            }
+          />
         )}
         {/* Leo núi: the mountain again on the result screen (play itself is full screen) */}
         {climbGame && phase === 'result' && display && (() => {
@@ -1495,19 +1547,19 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         )}
 
         {kayakFull && display && (
-          <KayakFullscreen
-            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+          <KayakRace
+            heroId={raidHero}
+            foeId={tugFoe}
             state={display}
-            before={view?.state ?? display}
+            before={view?.state ?? null}
             question={question}
             feedback={feedback}
             total={view?.totalQuestions ?? battle.totalQuestions}
-            bot={classSession ? null : { name: botName, legs: race ? race.botPos * race.total : 0 }}
+            bot={classSession ? null : { name: heroById(tugFoe)?.name ?? 'Máy', legs: race ? race.botPos * race.total : 0, final: botFinal }}
             teams={roomTeams}
             myTeam={classSession ? myTeam : null}
             soloTeam={!classSession && !autostart ? myTeam : null}
             tapFlow={!!view?.cast}
-            classMatch={classSession}
             casting={casting}
             castError={castError && (castError.offline ? KAYAK_WORDS.paddleError : castError.message)}
             onCast={() => void castLine()}
@@ -1529,6 +1581,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             halted={halted}
             muted={muted}
             onToggleMute={toggleMute}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
             onLeave={leave}
           />
         )}

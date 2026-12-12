@@ -10,6 +10,7 @@ import Scenery from '../scenery/Scenery';
 import LakeScene from '../games/fishing/LakeScene';
 import MountainScene from '../games/climb/MountainScene';
 import TugCardArt from '../games/tug/TugCardArt';
+import KayakCardArt from '../games/kayak/KayakCardArt';
 import BossCardArt from '../games/raid/BossCardArt';
 import { playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import { SLOGAN_LEAD } from '../../config/brand';
@@ -112,13 +113,14 @@ export function Formats() {
   );
 }
 
-/** The art of each choice (Câu cá: the game's own lake; Leo núi: its mountain; Kéo co: its field). */
+/** The art of each choice (Câu cá: the game's own lake; Leo núi: its mountain; Kéo co: its field; Đua thuyền: its river). */
 function ChoiceArt({ id }: { id: PlayChoiceId }) {
   const cls = 'absolute inset-0 h-full w-full transition-transform duration-700 group-hover:scale-110';
   if (id === 'fishing') return <div className={cls}><LakeScene hero={{ avatar: '🧒' }} line="in" bossPhase={1} shield={false} /></div>;
   if (id === 'tug') return <div className={cls}><TugCardArt safeTop={110} safeBottom={130} /></div>;
+  if (id === 'kayak') return <div className={cls}><KayakCardArt safeTop={110} safeBottom={130} /></div>;
   if (id === 'climb') return <div className={cls}><MountainScene hero={{ avatar: '🧒' }} steps={6} height={10} stations={[]} best={null} pose="climb" safeTop={60} safeBottom={120} /></div>;
-  return <Scenery id={id === 'kayak' ? 'boat_race' : id === 'boss' ? 'in_class' : 'homework'} className={cls} />;
+  return <Scenery id={id === 'boss' ? 'in_class' : 'homework'} className={cls} />;
 }
 
 export function Games() {
@@ -159,7 +161,7 @@ const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing', 'mountain_climb'
 const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
 const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd', '#c4b5fd'];
 /** Drawn art for a game without a screenshot (Đại chiến Boss and Kéo co, 11/12/2026: the game kit's own pictures). */
-const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () => <BossCardArt />, tug_of_war: () => <TugCardArt wide /> };
+const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () => <BossCardArt />, tug_of_war: () => <TugCardArt wide />, kayak_rush: () => <KayakCardArt wide /> };
 
 /** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {
