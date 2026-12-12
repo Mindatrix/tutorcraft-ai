@@ -158,8 +158,8 @@ const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing', 'mountain_climb'
 /** Games switched on in config/gameFlags. */
 const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
 const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd', '#c4b5fd'];
-/** Drawn art for a game without a screenshot (Đại chiến Boss, 11/12/2026: the game kit's own picture). */
-const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () => <BossCardArt /> };
+/** Drawn art for a game without a screenshot (Đại chiến Boss and Kéo co, 11/12/2026: the game kit's own pictures). */
+const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () => <BossCardArt />, tug_of_war: () => <TugCardArt wide /> };
 
 /** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {

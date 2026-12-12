@@ -22,6 +22,19 @@ export function tugLine(questions: number): number {
   return Math.max(1, Math.min(TUG_LINE_MAX, Math.max(TUG_LINE_MIN, Math.round(n / 5)), n || 1));
 }
 
+/**
+ * Alone against the computer (owner, 11/12/2026, step 3B): the win line is far enough that a student
+ * who is right every time always reaches the streak marks 8 and 15 before the rope can cross (the
+ * rope moves at most one step a question): 15 steps, or the number of questions when there are fewer.
+ * The class rope keeps `tugLine`.
+ */
+export const TUG_TOP_STREAK = 15;
+
+export function tugSoloLine(questions: number): number {
+  const n = Math.max(0, Math.floor(Number(questions) || 0));
+  return Math.max(1, Math.min(n, TUG_TOP_STREAK));
+}
+
 export type TugSide = 'me' | 'bot';
 /** Who pulled on the last question: the student, the computer, both (no move), or nobody. */
 export type TugPull = 'me' | 'bot' | 'both' | 'none';

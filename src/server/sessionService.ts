@@ -12,7 +12,7 @@ import {
   type ClimbOutcome,
   botPlan,
   isTugGame,
-  tugLine,
+  tugSoloLine,
   tugOutcome,
   NO_TUG,
   type TugOutcome,
@@ -273,7 +273,7 @@ export function contextFor(battle: LoadedBattle, variant: number | null, session
   // Kéo co alone: the computer plays the race bot's plan (by level), one step per question; the
   // win line from the number of questions. A class match ignores both (keepPlaying, the room's rope).
   const tug = isTugGame(battle.config.gameMode)
-    ? { tugBot: botPlan(raceSeed(battle.id, variant, battle.config.level), questions.length, battle.config.level), tugLine: tugLine(questions.length) }
+    ? { tugBot: botPlan(raceSeed(battle.id, variant, battle.config.level), questions.length, battle.config.level), tugLine: tugSoloLine(questions.length) }
     : {};
   // Đại chiến Boss alone: the student's Boss from the questions (11/12/2026: built for long streaks; a class match: the room's).
   const raid = isRaidGame(battle.config.gameMode) ? { raidHp: raidSoloHp(questions.length) } : {};

@@ -38,13 +38,16 @@ describe('Kéo co alone: the session', () => {
   it('the server context carries the computer (race bot plan by level) and the win line', () => {
     const b = tugBattle(20, 'homework');
     const ctx = contextFor(b, null, 's');
-    assert.equal(ctx.tugLine, 4);
+    // Alone, the line is far enough for the streak marks 8 and 15 (owner, 11/12/2026): 15 steps here.
+    assert.equal(ctx.tugLine, E.tugSoloLine(20));
+    assert.equal(ctx.tugLine, 15);
     assert.deepEqual(ctx.tugBot, E.botPlan(E.raceSeed(b.id, null, 3), 20, 3));
     assert.equal(contextFor({ ...b, config: { ...b.config, gameMode: E.GameMode.RIVER_FISHING } }, null, 's').tugBot, undefined);
   });
 
-  it('pulls on each right answer, ends at the line, and stores the outcome (cast flow: tap to pull)', async () => {
-    // Level 1: the computer is often wrong, so a student who is always right crosses early.
+  it('pulls on each right answer, stops at the line if it crosses, and stores the outcome (cast flow: tap to pull)', async () => {
+    // Level 1: the computer is often wrong, so a student who is always right wins; the rope crosses
+    // the far line (15) only if the computer misses 15 more than it gets right (worked out from its plan).
     const b = tugBattle(20, 'homework', 1);
     let clock = 1_000_000;
     const store = new MemorySessionStore();
@@ -72,9 +75,12 @@ describe('Kéo co alone: the session', () => {
     const fin = await svc.finalize(token);
     assert.equal(fin.flagged, false);
     assert.equal(fin.tug?.result, 'win');
-    assert.equal(fin.tug?.crossed, true);
-    assert.ok(answered < 20, `the rope crossed after ${answered} answers, before the questions ran out`);
-    assert.equal(fin.tug?.me - fin.tug!.bot, 4);
+    let cross = 0;
+    for (let k = 1; k <= 20 && !cross; k++) if (k - plan.slice(0, k).filter((x) => x.correct).length >= 15) cross = k;
+    assert.equal(fin.tug?.crossed, cross > 0);
+    assert.equal(answered, cross || 20);
+    assert.equal(fin.tug?.me - fin.tug!.bot, cross ? 15 : 20 - plan.filter((x) => x.correct).length);
+    assert.ok(answered >= 15, 'a student right every time plays at least 15 questions: streak 15 is reached');
   });
 });
 

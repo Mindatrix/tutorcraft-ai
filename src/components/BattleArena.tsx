@@ -31,7 +31,7 @@ import {
   climbStations,
   isNewClimbBest,
   mountainHeight,
-  tugLine,
+  tugSoloLine,
   raidSoloHp,
   correctLine,
   nextClimbBest,
@@ -88,13 +88,13 @@ import ClimbFullscreen from './games/climb/ClimbFullscreen';
 import MountainScene from './games/climb/MountainScene';
 import { CLIMB_WORDS } from './games/climb/climbWords';
 import ClimbClassPanel, { climbMarks } from './games/climb/ClimbClassBoard';
-import TugFullscreen from './games/tug/TugFullscreen';
-import TugStage from './games/tug/TugStage';
-import TugClassPanel, { classLean, classSides, soloSides } from './games/tug/TugClassBoard';
-import { TUG_WORDS } from './games/tug/tugWords';
+import TugFight from './games/tug/TugFight';
+import { TugBackdrop, TugLobby, TugResult } from './games/tug/TugScreens';
+import TugClassPanel, { classLean } from './games/tug/TugClassBoard';
+import { TUG_RESULT, TUG_WORDS } from './games/tug/tugWords';
 import BossFight from './games/raid/BossFight';
 import { BossLobby, BossResult, StormBackdrop } from './games/raid/BossScreens';
-import { readLastHero, saveLastHero, type HeroId } from './games/kit/fight/heroes/heroData';
+import { pickFoeHero, readLastHero, saveLastHero, type HeroId } from './games/kit/fight/heroes/heroData';
 import RaidStage from './games/raid/RaidStage';
 import RaidClassPanel, { classHeroes, raidPose } from './games/raid/RaidClassBoard';
 import { KIT_RESULT, RAID_WORDS, RESULT_TEXT as RAID_RESULT } from './games/raid/raidWords';
@@ -256,8 +256,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
   const [muted, setMutedState] = useState(prefs.muted);
   const [musicOn, setMusicOn] = useState(() => load<boolean>('tc:music', true));
-  // Đại chiến Boss on the game kit (11/12/2026): the student's character (one of the kit's four), kept
-  // on this device; the picture only (the session and its grading do not know it).
+  // Đại chiến Boss and Kéo co on the game kit (11/12/2026): the student's character (one of the kit's
+  // four), kept on this device; the picture only (the session and its grading do not know it).
   const storedHero = useSyncExternalStore(noSubscribe, () => readLastHero(window.localStorage), () => null);
   const [pickedHero, setPickedHero] = useState<HeroId | null>(null);
   const raidHero: HeroId = pickedHero ?? storedHero ?? 'kiem-cham';
@@ -265,8 +265,10 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     setPickedHero(id);
     saveLastHero(window.localStorage, id);
   };
+  // Kéo co: the computer's (or the other team's) character, never the student's own; one per level.
+  const tugFoe: HeroId = pickFoeHero(raidHero, config.level ?? 0);
   // The kit's result card over the full result ("Xem chi tiết" closes it); open again at each start.
-  const [raidCard, setRaidCard] = useState(true);
+  const [kitCard, setKitCard] = useState(true);
   const [nickname, setNickname] = useState(() => autostart?.nickname || prefs.profile?.nickname || `Hero${Math.floor(1000 + Math.random() * 9000)}`);
   const [avatar, setAvatar] = useState(autostart?.avatar ?? prefs.profile?.avatar ?? PETS[0]);
   const [anonymous, setAnonymous] = useState(autostart ? false : (prefs.profile?.anonymous ?? false));
@@ -626,7 +628,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       setBeats([]);
       setReviewMarks([]);
       setReviewLog({});
-      setRaidCard(true);
+      setKitCard(true);
       applyView(first);
       setPhase('playing');
     } catch (e) {
@@ -851,7 +853,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const lobbyLook = lobbyGame === 'boss_raid'
     ? { name: '🌩️ Đại chiến Boss', unit: 'câu', note: classOpen ? 'Cả lớp chung sức đánh Bông Sấm, chú mây sấm đã nuốt mất bài học. Mỗi câu đúng đánh 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Hạ Bông Sấm trước khi hết giờ là cả lớp thắng.' : `Mỗi câu đúng đánh Bông Sấm 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Bông Sấm có ${raidSoloHp(battle.totalQuestions)} máu: hạ nó trước khi hết câu là thắng.`, cta: '🌩️ Vào đánh Boss' }
     : lobbyGame === 'tug_of_war'
-    ? { name: '🪢 Kéo co', unit: 'câu', note: classOpen ? 'Cả lớp chia hai đội kéo co: mỗi câu đúng kéo dây về phía đội em. Sai không bị kéo ngược. Đội kéo bằng số câu đúng trung bình mỗi bạn, nên đội đông không được lợi. Dây qua vạch thì đội đó thắng ngay.' : `Mỗi câu đúng kéo dây về phía em một nấc, máy (${levelLabel(config.level).split(' · ')[0]}) cũng kéo theo câu trả lời của nó. Sai không bị kéo ngược. Kéo dây qua vạch (${tugLine(battle.totalQuestions)} nấc) là thắng ngay.`, cta: '🪢 Bắt đầu kéo' }
+    ? { name: '🪢 Kéo co', unit: 'câu', note: classOpen ? 'Cả lớp chia hai đội kéo co: mỗi câu đúng kéo dây về phía đội em. Sai không bị kéo ngược. Đội kéo bằng số câu đúng trung bình mỗi bạn, nên đội đông không được lợi. Dây qua vạch thì đội đó thắng ngay.' : `Mỗi câu đúng kéo dây về phía em một nấc, máy (${levelLabel(config.level).split(' · ')[0]}) cũng kéo theo câu trả lời của nó. Sai không bị kéo ngược. Kéo dây qua vạch (${tugSoloLine(battle.totalQuestions)} nấc) là thắng ngay.`, cta: '🪢 Bắt đầu kéo' }
     : lobbyGame === 'mountain_climb'
     ? { name: '⛰️ Leo núi', unit: 'câu', note: classOpen ? 'Cả lớp leo chung một ngọn núi theo đội: mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. Đội có số bậc trung bình mỗi bạn cao nhất thắng.' : `Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. ${climbBest ? `Kỷ lục của em: ${climbBest.steps}/${mountainHeight(battle.totalQuestions)} bậc.` : 'Lên đỉnh để lập kỷ lục đầu tiên!'}`, cta: '⛰️ Bắt đầu leo' }
     : lobbyGame === 'kayak_rush'
@@ -1028,7 +1030,34 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onToggleMute={toggleMute}
           />
         )}
-        {phase === 'lobby' && !autostart && !raidGame && (
+        {phase === 'lobby' && !autostart && tugGame && (
+          <TugLobby
+            classMatch={classOpen}
+            line={tugSoloLine(battle.totalQuestions)}
+            questions={battle.totalQuestions}
+            minutes={config.durationMinutes}
+            level={{ id: config.level ?? 0, label: levelLabel(config.level).split(' · ')[0], note: levelLabel(config.level).split(' · ')[1] ?? 'Gia sư đã chọn' }}
+            heroId={raidHero}
+            foeId={tugFoe}
+            onHero={pickRaidHero}
+            extra={
+              <div className="space-y-3 text-white [&_input]:text-base" data-lobby="tug_of_war">
+                {lobbyNotes}
+                {lobbyIdentity}
+                {netError && <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100 ring-1 ring-rose-400/60">{netError}</p>}
+              </div>
+            }
+            startLabel={classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : 'Bắt đầu kéo'}
+            busy={starting}
+            onStart={() => void start()}
+            onLeave={leave}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
+            muted={muted}
+            onToggleMute={toggleMute}
+          />
+        )}
+        {phase === 'lobby' && !autostart && !raidGame && !tugGame && (
           <div className={`border rounded-2xl p-6 space-y-5 ${card}`} data-lobby={lobbyGame ?? (gamified ? 'boss' : 'standard')}>
             {lobbyGame ? (
               <>
@@ -1131,19 +1160,52 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         })()}
         {/* Kéo co: the field again on the result screen (play itself is full screen) */}
         {tugGame && phase === 'result' && display && (() => {
-          const me = flatLookFor({ avatar, thumb: autostart?.thumb });
           const p = display.tug;
           const board = tugResult?.board ?? roomTug;
-          const sides = classSession ? classSides(myTeam, me) : soloSides(me);
           const lean = classSession ? classLean(board, myTeam) : tugDone ? tugDone.rope / Math.max(1, tugDone.line) : p ? p.rope / Math.max(1, p.line) : 0;
+          const outcome = classSession
+            ? roomStatus === 'ended' && tugResult ? (tugResult.winner === 'draw' ? 'draw' : tugResult.winner === myTeam ? 'win' : 'lose') : null
+            : tugDone ? tugDone.result : p?.winner ? (p.winner === 'me' ? 'win' : 'lose') : null;
+          const poses = outcome === 'win' ? { me: 'win', foe: 'lose' } as const : outcome === 'lose' ? { me: 'lose', foe: 'win' } as const : { me: 'idle', foe: 'idle' } as const;
           return (
-            <div className="relative h-60 overflow-hidden rounded-2xl ring-1 ring-emerald-500/30 sm:h-72" data-tug-result="">
-              <TugStage left={sides.left} right={sides.right} lean={lean} lineLabel={TUG_WORDS.line} />
+            <div className="relative h-64 overflow-hidden rounded-2xl ring-1 ring-emerald-500/30 sm:h-80" data-tug-result={outcome ?? 'live'}>
+              <TugBackdrop heroId={raidHero} foeId={tugFoe} poses={poses} lean={lean} />
             </div>
           );
         })()}
+        {/* Kéo co alone (11/12/2026): the kit's result card first (stars, right answers, time) */}
+        {tugGame && phase === 'result' && display && !classSession && kitCard && (() => {
+          const p = display.tug;
+          const answered = display.answers.length;
+          const result = tugDone ? tugDone.result : p?.winner === 'me' ? 'win' : p?.winner === 'bot' ? 'lose' : p && p.rope > 0 ? 'win' : p && p.rope < 0 ? 'lose' : 'draw';
+          const lean = tugDone ? tugDone.rope / Math.max(1, tugDone.line) : p ? p.rope / Math.max(1, p.line) : 0;
+          return (
+            <TugResult
+              heroId={raidHero}
+              foeId={tugFoe}
+              result={result}
+              lean={lean}
+              correct={display.correct}
+              answered={answered}
+              total={view?.totalQuestions ?? battle.totalQuestions}
+              timeMs={display.answers.reduce((t, a) => t + Math.max(0, a.timeMs || 0), 0)}
+              best={display.maxCombo ?? 0}
+              onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
+              onDetails={() => setKitCard(false)}
+              note={
+                finalError ? (
+                  <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{TUG_RESULT.details}” để nộp lại.</p>
+                ) : final?.flagged ? (
+                  <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Kết quả không được ghi nhận. Bấm “{TUG_RESULT.details}” để xem lý do.</p>
+                ) : !final ? (
+                  <p role="status" className="flex items-center justify-center gap-2 text-sm text-slate-200"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Máy chủ đang chấm điểm…</p>
+                ) : null
+              }
+            />
+          );
+        })()}
         {/* Đại chiến Boss alone (11/12/2026): the kit's result card first (stars, right answers, time) */}
-        {raidGame && phase === 'result' && display && !classSession && raidCard && (() => {
+        {raidGame && phase === 'result' && display && !classSession && kitCard && (() => {
           const r = display.raid;
           const answered = display.answers.length;
           return (
@@ -1156,7 +1218,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               timeMs={display.answers.reduce((t, a) => t + Math.max(0, a.timeMs || 0), 0)}
               best={r?.bestStreak ?? 0}
               onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
-              onDetails={() => setRaidCard(false)}
+              onDetails={() => setKitCard(false)}
               note={
                 finalError ? (
                   <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{KIT_RESULT.details}” để nộp lại.</p>
@@ -1318,10 +1380,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         )}
 
         {tugFull && display && (
-          <TugFullscreen
-            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+          <TugFight
+            heroId={raidHero}
+            foeId={tugFoe}
+            soloLine={tugSoloLine(view?.totalQuestions ?? battle.totalQuestions)}
             state={display}
-            before={view?.state ?? display}
+            before={view?.state ?? null}
             question={question}
             feedback={feedback}
             total={view?.totalQuestions ?? battle.totalQuestions}
@@ -1349,6 +1413,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             halted={halted}
             muted={muted}
             onToggleMute={toggleMute}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
             onLeave={leave}
           />
         )}

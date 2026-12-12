@@ -87,6 +87,8 @@ export interface ResultScreenProps {
   changeLabel?: string;
   /** Under the numbers: the game's own lines (still being graded, a note). */
   note?: ReactNode;
+  /** Why the match stopped before the last question, in the game's words (by default: K.O. / stopped). */
+  earlyNote?: string;
 }
 
 const TITLE: Record<KitResult, string> = { won: 'Em thắng rồi!', lost: 'Thua mất rồi', draw: 'Hòa nhau' };
@@ -109,7 +111,7 @@ export function ResultScreen(p: ResultScreenProps) {
               <dd className="text-2xl font-black tabular-nums" data-result-correct>
                 {p.correct}/{p.answered}
               </dd>
-              {early && <dd className="text-[11px] leading-tight text-slate-400">{p.ending === 'ko' ? 'Trận kết thúc bằng K.O.' : 'Trận dừng'} trước câu cuối, bài có {p.total} câu</dd>}
+              {early && <dd className="text-[11px] leading-tight text-slate-400">{p.earlyNote ?? (p.ending === 'ko' ? 'Trận kết thúc bằng K.O.' : 'Trận dừng')} trước câu cuối, bài có {p.total} câu</dd>}
             </div>
             <div className="rounded-2xl bg-slate-800/80 px-3 py-2">
               <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Thời gian</dt>
