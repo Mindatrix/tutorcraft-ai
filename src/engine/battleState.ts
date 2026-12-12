@@ -7,7 +7,7 @@ import { miracleBuffFor } from './dda';
 import { pick, themeForQuestion } from './themes';
 import { advanceQuests, pickQuests, type QuestState } from './quests';
 import { climbProgress, type ClimbProgress } from './climb';
-import { tugLine, tugProgress, type TugProgress } from './tug';
+import { tugSoloLine, tugProgress, type TugProgress } from './tug';
 import { raidProgress, raidSoloHp, type RaidProgress } from './raid';
 import type { BotStep } from './race';
 import { isClimbGame, isRaidGame, isTugGame } from './gameModes';
@@ -43,7 +43,7 @@ export interface BattleCtx {
    * used in a class match (`keepPlaying`): there the team rope is the room's.
    */
   tugBot?: BotStep[];
-  /** Kéo co: steps from the middle to a win line (tugLine of the questions, set by the server). */
+  /** Kéo co alone: steps from the middle to a win line (tugSoloLine of the questions, set by the server). */
   tugLine?: number;
   /** Đại chiến Boss alone: the Boss's HP (raidSoloHp, set by the server). A class match has none. */
   raidHp?: number;
@@ -224,7 +224,7 @@ function answer(s: BattleState, chosen: number, ctx: BattleCtx, grade?: Grade, r
   const last = r.answers[r.answers.length - 1];
   const told = applyStory(s, r, q, !!last && isAnswerCorrect(q, last), last?.timeMs ?? 0, ctx);
   if (isClimbGame(ctx.config.gameMode)) return { ...told, climb: climbProgress(ctx.questions, told.answers) };
-  if (isTugGame(ctx.config.gameMode)) return { ...told, tug: tugProgress(ctx.questions, told.answers, ctx.keepPlaying ? null : (ctx.tugBot ?? null), ctx.tugLine ?? tugLine(ctx.questions.length)) };
+  if (isTugGame(ctx.config.gameMode)) return { ...told, tug: tugProgress(ctx.questions, told.answers, ctx.keepPlaying ? null : (ctx.tugBot ?? null), ctx.tugLine ?? tugSoloLine(ctx.questions.length)) };
   if (isRaidGame(ctx.config.gameMode)) return { ...told, raid: raidOf(ctx, told.answers) };
   return told;
 }

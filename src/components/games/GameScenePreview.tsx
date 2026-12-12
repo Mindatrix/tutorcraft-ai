@@ -7,7 +7,7 @@ import RiverScene, { type RiverBoat } from './kayak/RiverScene';
 import { BOT_LOOK, teamLook } from './kayak/Kayak';
 import LakeScene from './fishing/LakeScene';
 import MountainScene from './climb/MountainScene';
-import { climbStations, mountainHeight, raidSoloHp, tugLine } from '../../engine';
+import { climbStations, mountainHeight, raidSoloHp, tugLine, tugSoloLine } from '../../engine';
 import TugStage from './tug/TugStage';
 import { classSides, soloSides } from './tug/TugClassBoard';
 import { TUG_WORDS } from './tug/tugWords';
@@ -46,7 +46,7 @@ export default function GameScenePreview({ game, hero, legs = 10, classMatch = f
       ) : game === 'boss_raid' ? (
         <RaidStage heroes={classMatch ? classHeroes() : [flatLookFor(hero)]} pose={1} hp={raidSoloHp(legs)} maxHp={raidSoloHp(legs)} showHp={!classMatch} />
       ) : game === 'tug_of_war' ? (
-        <TugStage {...(classMatch ? classSides(null) : soloSides(flatLookFor(hero)))} lean={0} lineLabel={`${TUG_WORDS.line} · ${tugLine(legs)} nấc`} />
+        <TugStage {...(classMatch ? classSides(null) : soloSides(flatLookFor(hero)))} lean={0} lineLabel={`${TUG_WORDS.line} · ${classMatch ? tugLine(legs) : tugSoloLine(legs)} nấc`} />
       ) : game === 'mountain_climb' ? (
         <MountainScene hero={hero} steps={0} height={mountainHeight(legs)} stations={climbStations(mountainHeight(legs))} best={null} pose="climb" />
       ) : (
