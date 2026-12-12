@@ -67,14 +67,19 @@ function Tile({ layer }: { layer: ParallaxLayer }) {
   );
 }
 
+/** How far the camera may travel (`pan`, in tiles at depth 1): the strip of three tiles still covers the screen. */
+export const PAN_MAX = 0.45;
+
 /** One layer: the camera's sway (by depth) › the shake (by depth) › the strip of three tiles. */
-export function SceneLayer({ layer, children }: { layer: ParallaxLayer; children?: ReactNode }) {
+export function SceneLayer({ layer, children, pan = 0 }: { layer: ParallaxLayer; children?: ReactNode; pan?: number }) {
   const drift = layer.drift ?? 0;
+  // The camera travelling (a race): each layer slides by its depth, a third of the strip per tile.
+  const shift = Math.max(-PAN_MAX, Math.min(PAN_MAX, pan)) * layer.depth * (100 / 3);
   return (
     <div className="kf-layer" style={{ '--d': layer.depth } as CSSProperties} data-layer={layer.id}>
       <div className="kf-layer-in">
         {children ?? (
-          <div className={`kf-strip ${drift ? 'kf-drift' : ''}`} style={drift ? ({ '--drift': `${drift}s` } as CSSProperties) : { left: '50%', transform: 'translateX(-50%)' }}>
+          <div className={`kf-strip ${drift ? 'kf-drift' : pan ? 'kf-pan' : ''}`} style={drift ? ({ '--drift': `${drift}s` } as CSSProperties) : { left: '50%', transform: shift ? `translateX(calc(-50% - ${shift.toFixed(3)}%))` : 'translateX(-50%)' }}>
             <Tile layer={layer} />
             <Tile layer={layer} />
             <Tile layer={layer} />
@@ -137,6 +142,11 @@ export interface ParallaxSceneProps {
    * lands at `px` from the top; under the art, the `floor` colour (hidden by the question card).
    */
   ground?: { px: number; share: number; floor: string };
+  /**
+   * The camera travelling sideways (12/12/2026, Đua thuyền: the river goes by as the boat moves on), in
+   * tiles at depth 1, −PAN_MAX…PAN_MAX; each layer by its depth (the far hills barely). 0: still.
+   */
+  pan?: number;
 }
 
 /** A class that flips each time `key` changes (the shake replays even on two strong blows in a row). */
@@ -150,7 +160,7 @@ function useFlip(key: number) {
   return flip;
 }
 
-export default function ParallaxScene({ layers, sky, skyArt, fx, shakeKey = 0, zoom, leafColors, stage, children, ground }: ParallaxSceneProps) {
+export default function ParallaxScene({ layers, sky, skyArt, fx, shakeKey = 0, zoom, leafColors, stage, children, ground, pan = 0 }: ParallaxSceneProps) {
   const flip = useFlip(shakeKey);
   const shake = fx === 'full' && shakeKey > 0 ? (flip ? 'kf-shake-a' : 'kf-shake-b') : '';
   const z = zoom && zoom.scale !== 1 && fx !== 'still' ? zoom : null;
@@ -162,7 +172,7 @@ export default function ParallaxScene({ layers, sky, skyArt, fx, shakeKey = 0, z
             {skyArt}
           </div>
           {layers.map((l) => (
-            <SceneLayer key={l.id} layer={l} />
+            <SceneLayer key={l.id} layer={l} pan={pan} />
           ))}
         </div>
         {stage && (
