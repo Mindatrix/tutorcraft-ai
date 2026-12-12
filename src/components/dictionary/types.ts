@@ -51,16 +51,29 @@ export interface HistoryItem {
   lookedUpAt: string;
 }
 
+export interface ComponentWordMatch {
+  token: string;
+  matchedViaLemma?: string;
+  suggestion: DictionarySuggestion;
+}
+
 export type LookupResult =
   | {
       status: 'found';
       query: string;
       entry: DictionaryEntry;
+      /** Nếu khớp qua biến thể (vd: went -> go, children -> child), lưu cặp gốc để hiển thị thông báo rõ. */
+      matchedViaLemma?: {
+        original: string;
+        lemma: string;
+      };
     }
   | {
       status: 'not_found';
       query: string;
       suggestions: DictionarySuggestion[];
+      /** Các từ thành phần tìm thấy trong kho khi truy vấn là cụm nhiều từ chưa có. */
+      componentMatches?: ComponentWordMatch[];
     }
   | {
       status: 'error';

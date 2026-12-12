@@ -1,4 +1,5 @@
 import type { CefrLevel, PartOfSpeech } from '../flashcard/types';
+import { buildPhraseCandidates, cleanLookupQuery } from './lemmatize';
 import type { DictionaryEntry, DictionarySuggestion } from './types';
 
 /**
@@ -256,9 +257,15 @@ export function boundedEditDistance(a: string, b: string, maxDist = 2): number {
 }
 
 /**
- * Gợi ý khi gõ từ cả 23 từ mẫu lẫn chỉ mục tĩnh A1–C2
- * (hỗ trợ khớp tiền tố, nghĩa tiếng Việt có/không dấu, lọc theo cấp độ và gợi ý chính tả).
- * Khi trùng từ, ưu tiên 23 từ mẫu hiện có.
+ * Gợi ý khi gõ từ cả 23 từ mẫu lẫn chỉ mục tĩnh A1–C2.
+ * Thứ tự xếp hạng:
+ *   0: khớp nguyên cụm / nguyên từ
+ *   1: khớp cụm / từ sau khi đưa về dạng gốc (lemma / chuẩn hoá đại từ / gạch nối / viết liền)
+ *   2: cụm nhiều từ chứa truy vấn
+ *   3: khớp đầu từ (prefix)
+ *   4: chứa chuỗi tiếng Anh
+ *   5–6: khớp nghĩa tiếng Việt (có/không dấu)
+ *   7+: gợi ý chính tả (Damerau-Levenshtein)
  */
 export function suggestFromIndexAndSamples(
   query: string,
@@ -267,11 +274,20 @@ export function suggestFromIndexAndSamples(
   limit = 7,
   levelFilter: 'all' | CefrLevel = 'all',
 ): DictionarySuggestion[] {
-  const needle = normalizeQueryText(query);
+  const needle = cleanLookupQuery(query);
   if (!needle) return [];
   const needleVi = normalizeVietnameseText(query);
-  const isAsciiWord = /^[a-z][a-z\s'-]*$/.test(needle);
-  const maxEditDist = needle.length >= 5 ? 2 : needle.length >= 3 ? 1 : 0;
+  const phraseCandidates = new Set(
+    buildPhraseCandidates(needle, { includeJoined: true }),
+  );
+  const isSingleAsciiWord = /^[a-z][a-z'-]*$/.test(needle);
+  const maxEditDist = isSingleAsciiWord
+    ? needle.length >= 5
+      ? 2
+      : needle.length >= 3
+        ? 1
+        : 0
+    : 0;
 
   const bestByWord = new Map<
     string,
@@ -287,14 +303,25 @@ export function suggestFromIndexAndSamples(
     if (levelFilter !== 'all' && suggestion.level !== levelFilter) return;
 
     const wordLower = normalizeQueryText(word);
+    const isMultiWordEntry = wordLower.includes(' ');
     let rank = -1;
 
     if (wordLower === needle) {
       rank = 0;
-    } else if (wordLower.startsWith(needle)) {
+    } else if (phraseCandidates.has(wordLower)) {
       rank = 1;
-    } else if (wordLower.includes(needle)) {
+    } else if (
+      isMultiWordEntry &&
+      (wordLower.includes(needle) ||
+        [...phraseCandidates].some(
+          (cand) => cand.includes(' ') && wordLower.includes(cand),
+        ))
+    ) {
       rank = 2;
+    } else if (wordLower.startsWith(needle)) {
+      rank = 3;
+    } else if (wordLower.includes(needle)) {
+      rank = 4;
     } else if (needleVi.length >= 2) {
       for (const vi of viTexts) {
         const viNorm = normalizeVietnameseText(vi);
@@ -305,21 +332,20 @@ export function suggestFromIndexAndSamples(
           viNorm.startsWith(`${needleVi};`) ||
           viNorm.startsWith(`${needleVi} `)
         ) {
-          rank = 3;
+          rank = 5;
           break;
         }
         if (viNorm.includes(needleVi)) {
-          rank = 4;
+          rank = 6;
         }
       }
     }
 
-    if (rank === -1 && isAsciiWord && maxEditDist > 0) {
+    if (rank === -1 && maxEditDist > 0) {
       const dist = boundedEditDistance(needle, wordLower, maxEditDist);
       if (dist <= maxEditDist) {
-        // Ưu tiên cùng chữ cái đầu để gợi ý chính tả chính xác hơn
         const sameFirst = wordLower.charAt(0) === needle.charAt(0) ? 0 : 0.5;
-        rank = 5 + dist + sameFirst;
+        rank = 7 + dist + sameFirst;
       }
     }
 
