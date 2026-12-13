@@ -73,7 +73,12 @@ test('static A1-C2 dictionary files are split by level, consistent, clean, and p
         assert.notEqual(s.vietnamese.trim(), '.', `Còn sót nghĩa rác "." ở ${entry.word}`);
         assert.ok(!/nhuấy\s*&/i.test(s.vietnamese), `Còn sót nghĩa rác ở ${entry.word}`);
       }
-      if (lv === 'C1' || lv === 'C2') {
+      if (entry.source.name === 'TutorCraft (tự soạn)') {
+        assert.ok(
+          entry.source.license.includes('Nội bộ dự án'),
+          `Thiếu ghi giấy phép nội bộ ở ${entry.word}`,
+        );
+      } else if (lv === 'C1' || lv === 'C2') {
         assert.ok(
           entry.source.license.includes('Octanove C1/C2 1.0'),
           `Thiếu ghi giấy phép Octanove ở ${entry.word}`,

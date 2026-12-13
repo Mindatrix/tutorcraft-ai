@@ -27,6 +27,8 @@ const WIKT_PATH = path.join(RAW_DIR, "raw-wiktextract-data.jsonl.gz");
 const CEFRJ_PATH = path.join(RAW_DIR, "cefrj-vocabulary-profile-1.5.csv");
 const OCTANOVE_PATH = path.join(RAW_DIR, "octanove-vocabulary-profile-c1c2-1.0.csv");
 const OVERRIDES_A1_PATH = path.join(ROOT, "scripts/dictionary/overrides-a1.csv");
+const PHRASES_BATCH_1_PATH = path.join(ROOT, "scripts/dictionary/phrases-batch-1.json");
+const MOCK_ENTRIES_TS_PATH = path.join(ROOT, "src/components/dictionary/mock-entries.ts");
 
 const OUT_DIR = path.join(ROOT, "public/data/dictionary");
 const LEVELS_DIR = path.join(OUT_DIR, "levels");
@@ -72,8 +74,24 @@ function mapToAppPartOfSpeech(rawPos, word = "") {
   if (p === "adv" || p === "adverb") return "adverb";
   if (p === "prep" || p === "preposition") return "preposition";
   if (p === "conj" || p === "conjunction") return "conjunction";
-  if (p === "phrase" || p === "proverb" || word.includes(" ")) return "phrase";
+  if (
+    p === "phrase" ||
+    p === "phrasal verb" ||
+    p === "idiom" ||
+    p === "proverb" ||
+    word.includes(" ")
+  ) {
+    return "phrase";
+  }
   return "other";
+}
+
+function loadMockEntryWords(tsFilePath) {
+  if (!fs.existsSync(tsFilePath)) return new Set();
+  const text = fs.readFileSync(tsFilePath, "utf8");
+  return new Set(
+    [...text.matchAll(/word:\s*'([^']+)'/g)].map((m) => normKey(m[1]))
+  );
 }
 
 function parseCsvLine(line) {
@@ -441,6 +459,7 @@ async function main() {
   const entriesByLevel = new Map(ALL_LEVELS.map((lv) => [lv.toLowerCase(), []]));
   const entriesByA1A2Shard = new Map();
   const seenOutputWords = new Set();
+  const seenOutputIds = new Set();
   const indexTuples = [];
 
   for (const item of cefrWords.values()) {
@@ -579,6 +598,7 @@ async function main() {
     const outKey = normKey(finalEntry.word);
     if (seenOutputWords.has(outKey)) continue;
     seenOutputWords.add(outKey);
+    seenOutputIds.add(finalEntry.id);
 
     const hasIpaUs = Boolean(autoRecord?._hasIpaUs);
     const hasIpaUk = Boolean(autoRecord?._hasIpaUk);
@@ -611,6 +631,105 @@ async function main() {
       cleanEntry.ipa || "",
       levelKey,
     ]);
+  }
+
+  // Nạp các cụm từ tự soạn từ scripts/dictionary/phrases-batch-1.json (không ghi đè mục đã có)
+  const mockEntryWords = loadMockEntryWords(MOCK_ENTRIES_TS_PATH);
+  const phrasesStats = {
+    sourceFile: "scripts/dictionary/phrases-batch-1.json",
+    totalInBatch: 0,
+    included: 0,
+    skippedDuplicates: [],
+  };
+
+  if (fs.existsSync(PHRASES_BATCH_1_PATH)) {
+    const rawBatch = JSON.parse(fs.readFileSync(PHRASES_BATCH_1_PATH, "utf8"));
+    const batchItems = Array.isArray(rawBatch) ? rawBatch : [];
+    phrasesStats.totalInBatch = batchItems.length;
+
+    for (const rawItem of batchItems) {
+      const word = String(rawItem?.word || "").trim();
+      const id = String(rawItem?.id || "").trim();
+      const lvl = String(rawItem?.level || "").trim();
+      if (!word || !id || !TARGET_LEVELS.has(lvl)) continue;
+
+      const outKey = normKey(word);
+      if (seenOutputWords.has(outKey) || seenOutputIds.has(id)) {
+        phrasesStats.skippedDuplicates.push({
+          id,
+          word,
+          level: lvl,
+          reason: "duplicate_static",
+        });
+        continue;
+      }
+      if (mockEntryWords.has(outKey)) {
+        phrasesStats.skippedDuplicates.push({
+          id,
+          word,
+          level: lvl,
+          reason: "duplicate_mock",
+        });
+        continue;
+      }
+
+      const mappedSenses = (Array.isArray(rawItem.senses) ? rawItem.senses : []).map(
+        (s, idx) => ({
+          id: String(s.id || `${toSafeSlug(word)}-${idx + 1}`),
+          partOfSpeech: mapToAppPartOfSpeech(s.partOfSpeech, word),
+          vietnamese: String(s.vietnamese || "").trim(),
+          englishDef: String(s.englishDef || "").trim(),
+          exampleEn: String(s.exampleEn || "").trim(),
+          exampleVi: String(s.exampleVi || "").trim(),
+        })
+      );
+      if (mappedSenses.length === 0) continue;
+
+      const cleanEntry = {
+        id,
+        word,
+        ipa: String(rawItem.ipa || "").trim(),
+        ...(rawItem.ipaUk ? { ipaUk: String(rawItem.ipaUk).trim() } : {}),
+        level: lvl,
+        senses: mappedSenses,
+        source: {
+          name: String(rawItem.source?.name || "TutorCraft (tự soạn)"),
+          license: String(
+            rawItem.source?.license || "Nội bộ dự án (tự soạn, chờ gia sư duyệt)"
+          ),
+          reviewStatus: rawItem.source?.reviewStatus === "reviewed" ? "reviewed" : "draft",
+        },
+      };
+
+      seenOutputWords.add(outKey);
+      seenOutputIds.add(id);
+      phrasesStats.included++;
+      stats[lvl].total++;
+      stats[lvl].included++;
+      if (cleanEntry.ipa || cleanEntry.ipaUk) stats[lvl].withIpa++;
+      if (cleanEntry.senses.some((s) => s.exampleEn)) stats[lvl].withExample++;
+
+      const levelKey = lvl.toLowerCase();
+      entriesByLevel.get(levelKey).push(cleanEntry);
+
+      const primary = cleanEntry.senses[0];
+      indexTuples.push([
+        cleanEntry.word,
+        cleanEntry.level,
+        primary?.partOfSpeech || "phrase",
+        primary?.vietnamese || "",
+        cleanEntry.ipa || "",
+        levelKey,
+      ]);
+    }
+  }
+
+  // Đếm tổng số cụm nhiều từ (có dấu cách) trong kho tĩnh sau khi gộp
+  let multiWordCount = 0;
+  for (const list of entriesByLevel.values()) {
+    for (const entry of list) {
+      if (/\s/.test(entry.word)) multiWordCount++;
+    }
   }
 
   // Tạo thư mục đầu ra sạch cho levels/ và shards/
@@ -691,6 +810,7 @@ async function main() {
       cefrj: "https://github.com/openlanguageprofiles/olp-en-cefrj (CEFR-J Vocabulary Profile 1.5 · A1–B2)",
       octanove: "https://github.com/openlanguageprofiles/olp-en-cefrj (Octanove Vocabulary Profile C1/C2 1.0 · C1–C2)",
       overrides: "scripts/dictionary/overrides-a1.csv",
+      phrasesBatch1: "scripts/dictionary/phrases-batch-1.json",
     },
     counts: {
       A1: stats.A1,
@@ -702,7 +822,10 @@ async function main() {
       totalCandidates,
       totalIncluded,
       totalExcluded,
+      multiWordCount,
+      singleWordCount: totalIncluded - multiWordCount,
     },
+    phrasesBatch1: phrasesStats,
     excludedReasons: stats.excludedReasons,
     excludedWords: stats.excludedWords,
     sizes: {

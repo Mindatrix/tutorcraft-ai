@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T10:27:11.042Z",
+  "generatedAt": "2026-12-13T08:14:26.202Z",
   "levels": [
     "A1",
     "A2",
@@ -12,48 +12,49 @@
     "viwiktionary": "https://kaikki.org/viwiktionary/rawdata.html (dump 2026-10-02, extracted 2026-11-03)",
     "cefrj": "https://github.com/openlanguageprofiles/olp-en-cefrj (CEFR-J Vocabulary Profile 1.5 · A1–B2)",
     "octanove": "https://github.com/openlanguageprofiles/olp-en-cefrj (Octanove Vocabulary Profile C1/C2 1.0 · C1–C2)",
-    "overrides": "scripts/dictionary/overrides-a1.csv"
+    "overrides": "scripts/dictionary/overrides-a1.csv",
+    "phrasesBatch1": "scripts/dictionary/phrases-batch-1.json"
   },
   "counts": {
     "A1": {
-      "total": 1064,
-      "included": 1024,
+      "total": 1075,
+      "included": 1035,
       "excluded": 38,
       "manualOverride": 0,
       "withIpa": 894,
       "withIpaUs": 693,
       "withIpaUk": 212,
-      "withExample": 743
+      "withExample": 754
     },
     "A2": {
-      "total": 1243,
-      "included": 1193,
+      "total": 1261,
+      "included": 1211,
       "excluded": 49,
       "manualOverride": 0,
       "withIpa": 916,
       "withIpaUs": 779,
       "withIpaUk": 114,
-      "withExample": 736
+      "withExample": 754
     },
     "B1": {
-      "total": 2139,
-      "included": 2047,
+      "total": 2166,
+      "included": 2074,
       "excluded": 91,
       "manualOverride": 0,
       "withIpa": 1305,
       "withIpaUs": 1173,
       "withIpaUk": 111,
-      "withExample": 1147
+      "withExample": 1174
     },
     "B2": {
-      "total": 2417,
-      "included": 2327,
+      "total": 2434,
+      "included": 2344,
       "excluded": 90,
       "manualOverride": 0,
       "withIpa": 1005,
       "withIpaUs": 926,
       "withIpaUk": 79,
-      "withExample": 968
+      "withExample": 985
     },
     "C1": {
       "total": 914,
@@ -75,9 +76,30 @@
       "withIpaUk": 14,
       "withExample": 221
     },
-    "totalCandidates": 8653,
-    "totalIncluded": 8284,
-    "totalExcluded": 363
+    "totalCandidates": 8726,
+    "totalIncluded": 8357,
+    "totalExcluded": 363,
+    "multiWordCount": 111,
+    "singleWordCount": 8246
+  },
+  "phrasesBatch1": {
+    "sourceFile": "scripts/dictionary/phrases-batch-1.json",
+    "totalInBatch": 75,
+    "included": 73,
+    "skippedDuplicates": [
+      {
+        "id": "tc-phrase-take-off",
+        "word": "take off",
+        "level": "A2",
+        "reason": "duplicate_mock"
+      },
+      {
+        "id": "tc-phrase-according-to",
+        "word": "according to",
+        "level": "B1",
+        "reason": "duplicate_static"
+      }
+    ]
   },
   "excludedReasons": {
     "missing_no_en_entry": 353,
@@ -456,41 +478,41 @@
     ]
   },
   "sizes": {
-    "indexKB": 654.2,
-    "indexGzipKB": 190.1,
+    "indexKB": 659,
+    "indexGzipKB": 191.8,
     "levelsCount": 6,
-    "levelsTotalKB": 5783.8,
-    "levelsTotalGzipKB": 855.5,
+    "levelsTotalKB": 5816.2,
+    "levelsTotalGzipKB": 864.7,
     "shardsCount": 25,
     "shardsTotalKB": 1787.7,
     "shardsTotalGzipKB": 309.4,
-    "totalKB": 6438,
-    "totalGzipKB": 1045.7
+    "totalKB": 6475.3,
+    "totalGzipKB": 1056.5
   },
   "levelFiles": {
     "A1": {
       "file": "levels/a1.json",
-      "count": 1024,
-      "kb": 862.2,
-      "gzipKb": 146.2
+      "count": 1035,
+      "kb": 866.9,
+      "gzipKb": 147.5
     },
     "A2": {
       "file": "levels/a2.json",
-      "count": 1193,
-      "kb": 924.7,
-      "gzipKb": 149.4
+      "count": 1211,
+      "kb": 932.8,
+      "gzipKb": 151.6
     },
     "B1": {
       "file": "levels/b1.json",
-      "count": 2047,
-      "kb": 1479.3,
-      "gzipKb": 222.2
+      "count": 2074,
+      "kb": 1491.1,
+      "gzipKb": 225.4
     },
     "B2": {
       "file": "levels/b2.json",
-      "count": 2327,
-      "kb": 1527,
-      "gzipKb": 214.2
+      "count": 2344,
+      "kb": 1534.8,
+      "gzipKb": 216.6
     },
     "C1": {
       "file": "levels/c1.json",
