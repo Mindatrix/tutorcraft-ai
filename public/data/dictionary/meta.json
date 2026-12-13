@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T08:14:26.202Z",
+  "generatedAt": "2026-12-13T14:28:52.281Z",
   "levels": [
     "A1",
     "A2",
@@ -100,6 +100,16 @@
         "reason": "duplicate_static"
       }
     ]
+  },
+  "contentLayer": {
+    "dir": "scripts/dictionary/content",
+    "files": [
+      "review-200.json"
+    ],
+    "appliedCount": 197,
+    "rewriteCount": 174,
+    "keepMeaningAddExampleCount": 23,
+    "flaggedRemoveCount": 3
   },
   "excludedReasons": {
     "missing_no_en_entry": 353,
@@ -478,16 +488,16 @@
     ]
   },
   "sizes": {
-    "indexKB": 659,
-    "indexGzipKB": 191.8,
+    "indexKB": 657.4,
+    "indexGzipKB": 191.7,
     "levelsCount": 6,
-    "levelsTotalKB": 5816.2,
-    "levelsTotalGzipKB": 864.7,
+    "levelsTotalKB": 5803.9,
+    "levelsTotalGzipKB": 869.7,
     "shardsCount": 25,
     "shardsTotalKB": 1787.7,
     "shardsTotalGzipKB": 309.4,
-    "totalKB": 6475.3,
-    "totalGzipKB": 1056.5
+    "totalKB": 6461.3,
+    "totalGzipKB": 1061.4
   },
   "levelFiles": {
     "A1": {
@@ -505,26 +515,26 @@
     "B1": {
       "file": "levels/b1.json",
       "count": 2074,
-      "kb": 1491.1,
-      "gzipKb": 225.4
+      "kb": 1485.2,
+      "gzipKb": 226.3
     },
     "B2": {
       "file": "levels/b2.json",
       "count": 2344,
-      "kb": 1534.8,
-      "gzipKb": 216.6
+      "kb": 1530.4,
+      "gzipKb": 217.8
     },
     "C1": {
       "file": "levels/c1.json",
       "count": 871,
-      "kb": 527,
-      "gzipKb": 67.4
+      "kb": 524.2,
+      "gzipKb": 68.7
     },
     "C2": {
       "file": "levels/c2.json",
       "count": 822,
-      "kb": 463.6,
-      "gzipKb": 56.2
+      "kb": 464.3,
+      "gzipKb": 57.9
     }
   },
   "shards": {
