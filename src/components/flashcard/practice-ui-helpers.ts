@@ -228,7 +228,7 @@ export interface StreakBadgeVisual {
  */
 export function getStreakBadgeVisual(streak: number): StreakBadgeVisual {
   if (streak >= 15) {
-    return { tier: 'crown15', milestone: 15, labelVi: 'Chuỗi 15+ · Kim cương' };
+    return { tier: 'crown15', milestone: 15, labelVi: 'Chuỗi 15+ · Vương miện' };
   }
   if (streak >= 8) {
     return { tier: 'spark8', milestone: 8, labelVi: 'Chuỗi 8+ · Sao sáng' };

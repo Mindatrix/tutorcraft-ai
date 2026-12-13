@@ -579,6 +579,13 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
               <Copy className="h-4 w-4" aria-hidden="true" />
               <span>Chép danh sách</span>
             </button>
+            <Link
+              href="/flashcard-demo/report"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            >
+              <BarChart3 className="h-4 w-4" aria-hidden="true" />
+              <span>Báo cáo gia sư</span>
+            </Link>
             {textBackupInfo.exists && (
               <button
                 type="button"
