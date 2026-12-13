@@ -5,8 +5,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  BarChart3,
   CheckCircle2,
   Crown,
+  Download,
   Gem,
   HelpCircle,
   Lightbulb,
@@ -14,12 +16,17 @@ import {
   RotateCcw,
   Sparkles,
   Star,
+  Upload,
   Volume2,
   VolumeX,
   XCircle,
 } from 'lucide-react';
 import { initSfx, play as playSfx, setMuted as setSfxMuted } from '../../client/sfx';
 import { StorageErrorBanner } from './FlashcardStatusBanner';
+import {
+  ExportPracticeProgressModal,
+  ImportPracticeProgressModal,
+} from './PracticeProgressModals';
 import { DEMO_STUDENT_ID } from './mock-data';
 import {
   createPracticeRound,
@@ -122,6 +129,9 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
     createEmptyPracticeStore,
   );
   const [practiceWarning, setPracticeWarning] = useState<string | null>(null);
+  const [practiceNotice, setPracticeNotice] = useState<string | null>(null);
+  const [showExportProgress, setShowExportProgress] = useState(false);
+  const [showImportProgress, setShowImportProgress] = useState(false);
 
   // Cài đặt âm thanh SFX cục bộ
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -687,6 +697,43 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
       </header>
 
       <main className="mx-auto max-w-[920px] px-3 py-5 sm:px-6 sm:py-7">
+        {showExportProgress && (
+          <ExportPracticeProgressModal
+            practiceStore={practiceStore}
+            onClose={() => setShowExportProgress(false)}
+          />
+        )}
+
+        {showImportProgress && (
+          <ImportPracticeProgressModal
+            currentStore={practiceStore}
+            onClose={() => setShowImportProgress(false)}
+            onImported={(nextStore, message) => {
+              setPracticeStore(nextStore);
+              setShowImportProgress(false);
+              setPracticeNotice(message);
+              setPracticeWarning(null);
+            }}
+          />
+        )}
+
+        {practiceNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mb-4 flex items-center justify-between gap-2 border border-[#1B7A43]/40 bg-[#EAF6EE] px-4 py-3 text-xs font-semibold text-[#14532D]"
+          >
+            <span>{practiceNotice}</span>
+            <button
+              type="button"
+              onClick={() => setPracticeNotice(null)}
+              className="inline-flex min-h-[44px] items-center rounded-full px-3 text-xs font-bold text-[#14532D] hover:bg-black/5"
+            >
+              Đóng
+            </button>
+          </div>
+        )}
+
         {practiceWarning && (
           <div
             role="alert"
@@ -804,6 +851,39 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                   tập.
                 </p>
               )}
+
+              {/* Thanh Xuất/Nhập tiến độ & Báo cáo gia sư */}
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPracticeNotice(null);
+                    setShowExportProgress(true);
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-ink/25 bg-white px-4 text-xs font-semibold text-ink hover:bg-paper"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  <span>Xuất tiến độ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPracticeNotice(null);
+                    setShowImportProgress(true);
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-ink/25 bg-white px-4 text-xs font-semibold text-ink hover:bg-paper"
+                >
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  <span>Nhập tiến độ</span>
+                </button>
+                <Link
+                  href="/flashcard-demo/report"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-ink/25 bg-[#F5F5F7] px-4 text-xs font-semibold text-ink hover:bg-paper"
+                >
+                  <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                  <span>Báo cáo gia sư</span>
+                </Link>
+              </div>
             </section>
 
             {/* Bảng cài đặt vòng luyện tập */}
