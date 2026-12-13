@@ -19,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import zlib from "node:zlib";
+import { isValidUsIpa } from "./build-ipa-from-cmu.mjs";
 import { applyManualOverride, loadOverridesFile } from "./overrides.mjs";
 
 const ROOT = process.cwd();
@@ -28,6 +29,7 @@ const CEFRJ_PATH = path.join(RAW_DIR, "cefrj-vocabulary-profile-1.5.csv");
 const OCTANOVE_PATH = path.join(RAW_DIR, "octanove-vocabulary-profile-c1c2-1.0.csv");
 const OVERRIDES_A1_PATH = path.join(ROOT, "scripts/dictionary/overrides-a1.csv");
 const PHRASES_BATCH_1_PATH = path.join(ROOT, "scripts/dictionary/phrases-batch-1.json");
+const IPA_CMU_PATH = path.join(ROOT, "scripts/dictionary/ipa-cmu.json");
 const CONTENT_LAYER_DIR = path.join(ROOT, "scripts/dictionary/content");
 const FLAGGED_REMOVE_OUT_PATH = path.join(ROOT, "tmp/audit/flagged-remove.json");
 const MOCK_ENTRIES_TS_PATH = path.join(ROOT, "src/components/dictionary/mock-entries.ts");
@@ -738,6 +740,37 @@ async function main() {
     indexTupleByWord.set(normKey(tuple[0]), tuple);
   }
 
+  // Nạp phiên âm IPA Mỹ (US) dự phòng từ CMU Pronouncing Dictionary (SAU nguồn/overrides/phrases, TRƯỚC lớp nội dung)
+  const cmuIpaStats = {
+    file: "scripts/dictionary/ipa-cmu.json",
+    totalInFile: 0,
+    appliedCount: 0,
+    skippedValidCount: 0,
+  };
+  if (fs.existsSync(IPA_CMU_PATH)) {
+    const cmuIpaMap = JSON.parse(fs.readFileSync(IPA_CMU_PATH, "utf8"));
+    const cmuEntries = Object.entries(cmuIpaMap);
+    cmuIpaStats.totalInFile = cmuEntries.length;
+
+    for (const [id, cmuIpa] of cmuEntries) {
+      const targetEntry = entryById.get(id);
+      if (!targetEntry) continue;
+      // KHÔNG ghi đè IPA US đã hợp lệ; KHÔNG đụng ipaUk
+      if (isValidUsIpa(targetEntry.ipa)) {
+        cmuIpaStats.skippedValidCount++;
+        continue;
+      }
+      if (!isValidUsIpa(cmuIpa)) continue;
+
+      targetEntry.ipa = cmuIpa;
+      const tuple = indexTupleByWord.get(normKey(targetEntry.word));
+      if (tuple) {
+        tuple[4] = cmuIpa;
+      }
+      cmuIpaStats.appliedCount++;
+    }
+  }
+
   const contentLayerStats = {
     dir: "scripts/dictionary/content",
     files: [],
@@ -944,6 +977,7 @@ async function main() {
       octanove: "https://github.com/openlanguageprofiles/olp-en-cefrj (Octanove Vocabulary Profile C1/C2 1.0 · C1–C2)",
       overrides: "scripts/dictionary/overrides-a1.csv",
       phrasesBatch1: "scripts/dictionary/phrases-batch-1.json",
+      cmuPronouncingDict: "Phát âm: CMU Pronouncing Dictionary, Carnegie Mellon University, giấy phép BSD-2-Clause",
     },
     counts: {
       A1: stats.A1,
@@ -959,6 +993,7 @@ async function main() {
       singleWordCount: totalIncluded - multiWordCount,
     },
     phrasesBatch1: phrasesStats,
+    cmuIpa: cmuIpaStats,
     contentLayer: contentLayerStats,
     excludedReasons: stats.excludedReasons,
     excludedWords: stats.excludedWords,
