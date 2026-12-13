@@ -170,28 +170,15 @@ test('D01 benchmark: all 30 D00 queries behave as expected (14 found in D01, 16 
     assert.equal(hyphenIceCream.entry.word, 'ice cream');
     assert.ok(hyphenIceCream.matchedViaLemma);
 
-    // --- B. 16 truy vấn CHƯA CÓ CỤM TRONG KHO (chờ D02 bổ sung dữ liệu cụm từ) ---
-    const awaitingD02Phrases = [
-      'get up',
-      'Get Up',
+    // --- B. Các truy vấn cụm chưa có trong kho (không được rơi về apple/book/weather) ---
+    const missingPhrases = [
       'getup',
-      'got up',
-      'getting up',
-      'look forward to',
-      'in order to',
-      'by the way',
-      'make up your mind',
-      'break down',
-      'give up',
-      'turn on',
-      'a lot of',
-      'as well as',
-      'used to',
-      'so that',
+      'put up with',
+      'come across',
     ];
 
     const forbiddenFallback = new Set(['apple', 'book', 'weather']);
-    for (const q of awaitingD02Phrases) {
+    for (const q of missingPhrases) {
       const res = await lookupWithStaticData(q, { indexItems: index.items });
       assert.equal(res.status, 'not_found', `Cụm "${q}" chưa có trong kho nên phải trả not_found`);
       for (const sug of res.suggestions) {
@@ -208,21 +195,11 @@ test('D01 benchmark: all 30 D00 queries behave as expected (14 found in D01, 16 
       }
     }
 
-    // Kiểm tra cụ thể "got up" / "getting up" có từ thành phần "get" và "up"
-    const gotUpRes = await lookupWithStaticData('got up', { indexItems: index.items });
-    assert.equal(gotUpRes.status, 'not_found');
-    const gotUpWords = (gotUpRes.componentMatches ?? []).map((c) => c.suggestion.word.toLowerCase());
-    assert.ok(gotUpWords.includes('get') && gotUpWords.includes('up'));
-
-    // Kiểm tra cụ thể "break down" gợi ý "breakdown" và có từng từ "break", "down"
-    const breakDownRes = await lookupWithStaticData('break down', { indexItems: index.items });
-    assert.equal(breakDownRes.status, 'not_found');
-    assert.ok(
-      breakDownRes.suggestions.some((s) => s.word.toLowerCase() === 'breakdown'),
-      '"break down" phải gợi ý "breakdown"',
-    );
-    const bdWords = (breakDownRes.componentMatches ?? []).map((c) => c.suggestion.word.toLowerCase());
-    assert.ok(bdWords.includes('break') && bdWords.includes('down'));
+    // Kiểm tra cụ thể cụm thiếu dạng quá khứ "came across" trả về từ thành phần "come" (từ came) và "across"
+    const cameAcrossRes = await lookupWithStaticData('came across', { indexItems: index.items });
+    assert.equal(cameAcrossRes.status, 'not_found');
+    const cameWords = (cameAcrossRes.componentMatches ?? []).map((c) => c.suggestion.word.toLowerCase());
+    assert.ok(cameWords.includes('come') && cameWords.includes('across'));
   } finally {
     globalThis.fetch = originalFetch;
   }
