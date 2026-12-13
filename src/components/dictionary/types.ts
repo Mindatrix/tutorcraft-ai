@@ -33,6 +33,8 @@ export interface DictionaryEntry {
   senses: DictionarySense[];
   relatedWords?: string[];
   source: DictionarySourceMeta;
+  /** Đánh dấu mục đã được viết lại qua lớp nội dung (vẫn giữ reviewStatus: 'draft' chờ gia sư duyệt). */
+  contentOrigin?: 'ai-rewrite';
 }
 
 export interface DictionarySuggestion {
