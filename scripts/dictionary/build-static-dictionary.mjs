@@ -28,6 +28,8 @@ const CEFRJ_PATH = path.join(RAW_DIR, "cefrj-vocabulary-profile-1.5.csv");
 const OCTANOVE_PATH = path.join(RAW_DIR, "octanove-vocabulary-profile-c1c2-1.0.csv");
 const OVERRIDES_A1_PATH = path.join(ROOT, "scripts/dictionary/overrides-a1.csv");
 const PHRASES_BATCH_1_PATH = path.join(ROOT, "scripts/dictionary/phrases-batch-1.json");
+const CONTENT_LAYER_DIR = path.join(ROOT, "scripts/dictionary/content");
+const FLAGGED_REMOVE_OUT_PATH = path.join(ROOT, "tmp/audit/flagged-remove.json");
 const MOCK_ENTRIES_TS_PATH = path.join(ROOT, "src/components/dictionary/mock-entries.ts");
 
 const OUT_DIR = path.join(ROOT, "public/data/dictionary");
@@ -724,6 +726,137 @@ async function main() {
     }
   }
 
+  // Nạp lớp nội dung viết lại từ scripts/dictionary/content/*.json (SAU khi gộp nguồn, overrides & phrases)
+  const entryById = new Map();
+  for (const list of entriesByLevel.values()) {
+    for (const entry of list) {
+      entryById.set(entry.id, entry);
+    }
+  }
+  const indexTupleByWord = new Map();
+  for (const tuple of indexTuples) {
+    indexTupleByWord.set(normKey(tuple[0]), tuple);
+  }
+
+  const contentLayerStats = {
+    dir: "scripts/dictionary/content",
+    files: [],
+    appliedCount: 0,
+    rewriteCount: 0,
+    keepMeaningAddExampleCount: 0,
+    flaggedRemoveCount: 0,
+  };
+  const flaggedRemoveItems = [];
+  const seenContentIds = new Map(); // id -> filename
+  const VALID_CONTENT_ACTIONS = new Set([
+    "rewrite",
+    "keep-meaning-add-example",
+    "flag-remove",
+  ]);
+
+  if (fs.existsSync(CONTENT_LAYER_DIR)) {
+    const contentFiles = fs
+      .readdirSync(CONTENT_LAYER_DIR)
+      .filter((f) => f.endsWith(".json"))
+      .sort((a, b) => a.localeCompare(b, "en"));
+
+    for (const fileName of contentFiles) {
+      const fullPath = path.join(CONTENT_LAYER_DIR, fileName);
+      const rawContent = JSON.parse(fs.readFileSync(fullPath, "utf8"));
+      if (!Array.isArray(rawContent)) {
+        throw new Error(`File lớp nội dung ${fileName} phải là một mảng JSON.`);
+      }
+      contentLayerStats.files.push(fileName);
+
+      for (const item of rawContent) {
+        const id = String(item?.id || "").trim();
+        const action = String(item?.action || "").trim();
+        if (!id || !VALID_CONTENT_ACTIONS.has(action)) {
+          throw new Error(
+            `Mục không hợp lệ trong ${fileName}: id="${id}", action="${action}"`
+          );
+        }
+        if (seenContentIds.has(id)) {
+          throw new Error(
+            `Trùng id "${id}" giữa hai file lớp nội dung: ${seenContentIds.get(id)} và ${fileName}`
+          );
+        }
+        seenContentIds.set(id, fileName);
+
+        const targetEntry = entryById.get(id);
+        if (!targetEntry) {
+          throw new Error(
+            `Không tìm thấy id "${id}" (trong ${fileName}) trong kho từ điển.`
+          );
+        }
+
+        if (action === "flag-remove") {
+          contentLayerStats.flaggedRemoveCount++;
+          flaggedRemoveItems.push({
+            id: targetEntry.id,
+            word: targetEntry.word,
+            level: targetEntry.level,
+            file: fileName,
+            reason: String(item.reason || item.note || "").trim(),
+          });
+          continue;
+        }
+
+        if (!Array.isArray(item.senses) || item.senses.length === 0) {
+          throw new Error(
+            `Mục "${id}" (${action}) trong ${fileName} phải có ít nhất 1 nét nghĩa trong senses.`
+          );
+        }
+
+        const nextSenses = item.senses.map((s, idx) => ({
+          id: `${toSafeSlug(targetEntry.word)}-c-${idx + 1}`,
+          partOfSpeech: mapToAppPartOfSpeech(s.partOfSpeech, targetEntry.word),
+          vietnamese: String(s.vietnamese || "").trim(),
+          englishDef: String(s.englishDef || "").trim(),
+          exampleEn: String(s.exampleEn || "").trim(),
+          exampleVi: String(s.exampleVi || "").trim(),
+        }));
+
+        targetEntry.senses = nextSenses;
+        if (typeof item.ipa === "string" && item.ipa.trim().length > 0) {
+          targetEntry.ipa = formatIpa(item.ipa);
+        }
+        targetEntry.contentOrigin = "ai-rewrite";
+        // Giữ nguyên source cũ và giữ reviewStatus là 'draft' chờ gia sư duyệt
+        if (targetEntry.source) {
+          targetEntry.source.reviewStatus = "draft";
+        }
+
+        const tuple = indexTupleByWord.get(normKey(targetEntry.word));
+        if (tuple) {
+          tuple[2] = nextSenses[0]?.partOfSpeech || "other";
+          tuple[3] = nextSenses[0]?.vietnamese || "";
+          tuple[4] = targetEntry.ipa || "";
+        }
+
+        contentLayerStats.appliedCount++;
+        if (action === "rewrite") contentLayerStats.rewriteCount++;
+        else contentLayerStats.keepMeaningAddExampleCount++;
+      }
+    }
+  }
+
+  // Ghi danh sách flag-remove ra tmp/audit/flagged-remove.json (KHÔNG xoá mục khỏi kho)
+  fs.mkdirSync(path.dirname(FLAGGED_REMOVE_OUT_PATH), { recursive: true });
+  fs.writeFileSync(
+    FLAGGED_REMOVE_OUT_PATH,
+    JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        count: flaggedRemoveItems.length,
+        items: flaggedRemoveItems,
+      },
+      null,
+      2
+    ) + "\n",
+    "utf8"
+  );
+
   // Đếm tổng số cụm nhiều từ (có dấu cách) trong kho tĩnh sau khi gộp
   let multiWordCount = 0;
   for (const list of entriesByLevel.values()) {
@@ -826,6 +959,7 @@ async function main() {
       singleWordCount: totalIncluded - multiWordCount,
     },
     phrasesBatch1: phrasesStats,
+    contentLayer: contentLayerStats,
     excludedReasons: stats.excludedReasons,
     excludedWords: stats.excludedWords,
     sizes: {
