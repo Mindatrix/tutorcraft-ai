@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T14:28:52.281Z",
+  "generatedAt": "2026-12-13T14:38:55.953Z",
   "levels": [
     "A1",
     "A2",
@@ -13,7 +13,8 @@
     "cefrj": "https://github.com/openlanguageprofiles/olp-en-cefrj (CEFR-J Vocabulary Profile 1.5 · A1–B2)",
     "octanove": "https://github.com/openlanguageprofiles/olp-en-cefrj (Octanove Vocabulary Profile C1/C2 1.0 · C1–C2)",
     "overrides": "scripts/dictionary/overrides-a1.csv",
-    "phrasesBatch1": "scripts/dictionary/phrases-batch-1.json"
+    "phrasesBatch1": "scripts/dictionary/phrases-batch-1.json",
+    "cmuPronouncingDict": "Phát âm: CMU Pronouncing Dictionary, Carnegie Mellon University, giấy phép BSD-2-Clause"
   },
   "counts": {
     "A1": {
@@ -100,6 +101,12 @@
         "reason": "duplicate_static"
       }
     ]
+  },
+  "cmuIpa": {
+    "file": "scripts/dictionary/ipa-cmu.json",
+    "totalInFile": 3910,
+    "appliedCount": 3910,
+    "skippedValidCount": 0
   },
   "contentLayer": {
     "dir": "scripts/dictionary/content",
@@ -488,104 +495,104 @@
     ]
   },
   "sizes": {
-    "indexKB": 657.4,
-    "indexGzipKB": 191.7,
+    "indexKB": 710.9,
+    "indexGzipKB": 210.6,
     "levelsCount": 6,
-    "levelsTotalKB": 5803.9,
-    "levelsTotalGzipKB": 869.7,
+    "levelsTotalKB": 5857.3,
+    "levelsTotalGzipKB": 895.1,
     "shardsCount": 25,
-    "shardsTotalKB": 1787.7,
-    "shardsTotalGzipKB": 309.4,
-    "totalKB": 6461.3,
-    "totalGzipKB": 1061.4
+    "shardsTotalKB": 1792.5,
+    "shardsTotalGzipKB": 311.4,
+    "totalKB": 6568.2,
+    "totalGzipKB": 1105.7
   },
   "levelFiles": {
     "A1": {
       "file": "levels/a1.json",
       "count": 1035,
-      "kb": 866.9,
-      "gzipKb": 147.5
+      "kb": 868.4,
+      "gzipKb": 148
     },
     "A2": {
       "file": "levels/a2.json",
       "count": 1211,
-      "kb": 932.8,
-      "gzipKb": 151.6
+      "kb": 936.6,
+      "gzipKb": 153.5
     },
     "B1": {
       "file": "levels/b1.json",
       "count": 2074,
-      "kb": 1485.2,
-      "gzipKb": 226.3
+      "kb": 1496.2,
+      "gzipKb": 231.6
     },
     "B2": {
       "file": "levels/b2.json",
       "count": 2344,
-      "kb": 1530.4,
-      "gzipKb": 217.8
+      "kb": 1549.8,
+      "gzipKb": 226.8
     },
     "C1": {
       "file": "levels/c1.json",
       "count": 871,
-      "kb": 524.2,
-      "gzipKb": 68.7
+      "kb": 533.1,
+      "gzipKb": 72.9
     },
     "C2": {
       "file": "levels/c2.json",
       "count": 822,
-      "kb": 464.3,
-      "gzipKb": 57.9
+      "kb": 473.3,
+      "gzipKb": 62.3
     }
   },
   "shards": {
     "a": {
       "count": 144,
-      "kb": 113.8,
-      "gzipKb": 20.2
+      "kb": 114,
+      "gzipKb": 20.3
     },
     "b": {
       "count": 152,
-      "kb": 117.7,
-      "gzipKb": 19.2
+      "kb": 118,
+      "gzipKb": 19.3
     },
     "c": {
       "count": 209,
-      "kb": 171.5,
-      "gzipKb": 28.4
+      "kb": 172.2,
+      "gzipKb": 28.7
     },
     "d": {
       "count": 109,
-      "kb": 85.8,
-      "gzipKb": 14.9
+      "kb": 86.1,
+      "gzipKb": 15
     },
     "e": {
       "count": 90,
-      "kb": 64.8,
-      "gzipKb": 10.1
+      "kb": 65,
+      "gzipKb": 10.2
     },
     "f": {
       "count": 127,
-      "kb": 107.9,
-      "gzipKb": 17.8
+      "kb": 108,
+      "gzipKb": 17.9
     },
     "g": {
       "count": 65,
-      "kb": 50.1,
-      "gzipKb": 8.7
+      "kb": 50.3,
+      "gzipKb": 8.8
     },
     "h": {
       "count": 86,
-      "kb": 68.1,
-      "gzipKb": 11.9
+      "kb": 68.3,
+      "gzipKb": 12
     },
     "i": {
       "count": 61,
-      "kb": 49.5,
-      "gzipKb": 8.7
+      "kb": 49.6,
+      "gzipKb": 8.8
     },
     "j": {
       "count": 20,
-      "kb": 16.5,
+      "kb": 16.6,
       "gzipKb": 3.4
     },
     "k": {
@@ -595,28 +602,28 @@
     },
     "l": {
       "count": 81,
-      "kb": 68.2,
-      "gzipKb": 12.4
+      "kb": 68.4,
+      "gzipKb": 12.5
     },
     "m": {
       "count": 106,
-      "kb": 80.6,
-      "gzipKb": 13.3
+      "kb": 80.8,
+      "gzipKb": 13.4
     },
     "n": {
       "count": 47,
-      "kb": 37.6,
+      "kb": 37.7,
       "gzipKb": 7.1
     },
     "o": {
       "count": 43,
-      "kb": 36.5,
-      "gzipKb": 7
+      "kb": 36.7,
+      "gzipKb": 7.1
     },
     "p": {
       "count": 161,
-      "kb": 129.4,
-      "gzipKb": 21.4
+      "kb": 129.9,
+      "gzipKb": 21.6
     },
     "q": {
       "count": 11,
@@ -625,22 +632,22 @@
     },
     "r": {
       "count": 102,
-      "kb": 89,
-      "gzipKb": 16.1
+      "kb": 89.3,
+      "gzipKb": 16.2
     },
     "s": {
       "count": 289,
-      "kb": 240.6,
-      "gzipKb": 40.6
+      "kb": 241.2,
+      "gzipKb": 40.9
     },
     "t": {
       "count": 134,
-      "kb": 104,
-      "gzipKb": 18.1
+      "kb": 104.3,
+      "gzipKb": 18.3
     },
     "u": {
       "count": 35,
-      "kb": 24.8,
+      "kb": 24.9,
       "gzipKb": 4.6
     },
     "v": {
@@ -650,7 +657,7 @@
     },
     "w": {
       "count": 90,
-      "kb": 78.2,
+      "kb": 78.4,
       "gzipKb": 13.9
     },
     "y": {
