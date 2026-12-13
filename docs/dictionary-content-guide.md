@@ -86,3 +86,4 @@ Kiểm tra:
 - `build-static-dictionary.mjs` chạy thành công (không trùng `id`, không sai `id`).
 - `npm test` xanh toàn bộ (bao gồm test kiểm tra schema, không trùng `id`, và ví dụ chứa từ hoặc biến thể).
 - Xem số lỗi giảm trong `tmp/audit/report.md`.
+- Khi thêm test mới trong `tests/`, **KHÔNG** sửa `tsconfig.test.json` (đã có `"tests/**/*.ts"`).
