@@ -1,0 +1,151 @@
+{
+  "id": "past-continuous",
+  "title_vi": "Thì quá khứ tiếp diễn",
+  "title_en": "Past continuous",
+  "group": "tenses",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10",
+    "THPT"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + was / were + V-ing\nI / he / she / it was · you / we / they were",
+    "negative": "S + wasn't / weren't + V-ing",
+    "question": "Was / Were + S + V-ing?"
+  },
+  "usage": [
+    "Việc đang diễn ra tại một thời điểm xác định trong quá khứ.",
+    "Việc đang diễn ra thì bị một việc khác xen vào; việc xen vào chia quá khứ đơn.",
+    "Hai việc diễn ra song song trong quá khứ, thường nối bằng while.",
+    "Miêu tả bối cảnh, khung cảnh trong câu chuyện."
+  ],
+  "signals": [
+    "at 8 p.m. yesterday, at that moment",
+    "while, as",
+    "when (việc xen vào)",
+    "all day, all evening"
+  ],
+  "exam_traps": [
+    "Việc đang diễn ra chia quá khứ tiếp diễn, việc xen vào chia quá khứ đơn: \"I was cooking when the phone rang.\"",
+    "\"When she came in, I was cooking\" (tôi đang nấu sẵn) khác \"When she came in, I cooked\" (tôi nấu sau khi cô ấy vào).",
+    "Động từ trạng thái (know, like, want, believe) thường không chia tiếp diễn, kể cả ở quá khứ."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I was watch TV when you called.",
+      "right": "I was watching TV when you called.",
+      "note": "Sau was / were cần V-ing."
+    },
+    {
+      "wrong": "I was liking this song last year.",
+      "right": "I liked this song last year.",
+      "note": "like là động từ trạng thái, không chia tiếp diễn."
+    },
+    {
+      "wrong": "They was playing in the park.",
+      "right": "They were playing in the park.",
+      "note": "they đi với were."
+    }
+  ],
+  "examples": [
+    {
+      "en": "At nine last night, I was reading in my room.",
+      "vi": "Chín giờ tối qua, tôi đang đọc sách trong phòng."
+    },
+    {
+      "en": "The children were playing outside when it started to rain.",
+      "vi": "Bọn trẻ đang chơi ngoài sân thì trời đổ mưa."
+    },
+    {
+      "en": "While Mum was cooking, Dad was washing the car.",
+      "vi": "Trong lúc mẹ nấu ăn, bố rửa xe."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "I ___ a shower when the lights went out.",
+      "options": [
+        "was taking",
+        "took",
+        "am taking",
+        "take"
+      ],
+      "answerIndex": 0,
+      "explanation": "Đang tắm thì mất điện: việc kéo dài chia quá khứ tiếp diễn."
+    },
+    {
+      "question": "\"What ___ at nine last night?\" \"I was studying.\"",
+      "options": [
+        "you were doing",
+        "were you doing",
+        "did you doing",
+        "you did"
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu hỏi quá khứ tiếp diễn: Were + you + V-ing."
+    },
+    {
+      "question": "While my sister ___ the piano, I was cooking dinner.",
+      "options": [
+        "was playing",
+        "were playing",
+        "is playing",
+        "plays"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hai việc song song trong quá khứ, cùng chia tiếp diễn; my sister là số ít nên dùng was."
+    },
+    {
+      "question": "He ___ the answer, so he stayed silent.",
+      "options": [
+        "wasn't knowing",
+        "didn't know",
+        "doesn't know",
+        "isn't knowing"
+      ],
+      "answerIndex": 1,
+      "explanation": "know là động từ trạng thái nên dùng quá khứ đơn."
+    },
+    {
+      "question": "Mai ___ home from school when it began to rain.",
+      "options": [
+        "walked",
+        "was walking",
+        "walks",
+        "is walking"
+      ],
+      "answerIndex": 1,
+      "explanation": "Đang đi thì mưa bắt đầu: việc kéo dài chia quá khứ tiếp diễn."
+    }
+  ],
+  "related": [
+    "past-simple",
+    "present-continuous",
+    "past-perfect"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}
