@@ -14,6 +14,8 @@ import {
 
 const CONTENT_DIR = path.resolve(process.cwd(), 'scripts/dictionary/content');
 const LEVELS_DIR = path.resolve(process.cwd(), 'public/data/dictionary/levels');
+const SHARDS_DIR = path.resolve(process.cwd(), 'public/data/dictionary/shards');
+const INDEX_PATH = path.resolve(process.cwd(), 'public/data/dictionary/index.json');
 const META_PATH = path.resolve(process.cwd(), 'public/data/dictionary/meta.json');
 const FLAGGED_REMOVE_PATH = path.resolve(
   process.cwd(),
@@ -164,10 +166,17 @@ test('D03A content layer: schema hop le, khong trung id, moi id ton tai trong kh
       );
       seenIds.set(item.id, file);
 
-      assert.ok(
-        storeById.has(item.id),
-        `id "${item.id}" trong ${file} không tồn tại trong kho từ điển`,
-      );
+      if (item.action === 'flag-remove') {
+        assert.ok(
+          !storeById.has(item.id),
+          `Mục flag-remove "${item.id}" trong ${file} phải bị loại khỏi kho từ điển`,
+        );
+      } else {
+        assert.ok(
+          storeById.has(item.id),
+          `id "${item.id}" trong ${file} không tồn tại trong kho từ điển`,
+        );
+      }
 
       if (item.ipa !== undefined && item.ipa !== '') {
         assert.equal(typeof item.ipa, 'string', `${item.id}.ipa phải là chuỗi`);
@@ -228,7 +237,7 @@ test('D03A content layer: moi nghia chinh co exampleEn va moi exampleEn cua muc 
   assert.deepEqual(failures, []);
 });
 
-test('D03A content layer: ap dung dung len 3 muc mau (reality, ward, pine) va giu nguyen flag-remove', () => {
+test('D03A/D05 content layer: ap dung dung len 3 muc mau (reality, ward, pine) va loai bo flag-remove khoi du lieu xuat ra', () => {
   const storeById = loadAllStoreEntriesById();
   const review200 = JSON.parse(
     fs.readFileSync(path.join(CONTENT_DIR, 'review-200.json'), 'utf8'),
@@ -265,41 +274,130 @@ test('D03A content layer: ap dung dung len 3 muc mau (reality, ward, pine) va gi
     }
   }
 
-  // flag-remove: KHÔNG xóa khỏi kho, chỉ báo cáo
-  const flaggedIds = ['viwikt-iceman', 'viwikt-untangled', 'viwikt-ravish'];
-  for (const fid of flaggedIds) {
-    const entry = storeById.get(fid);
-    assert.ok(entry, `Mục flag-remove ${fid} không được bị xóa khỏi kho`);
-    assert.equal(entry.source.reviewStatus, 'draft');
+  // flag-remove: PHẢI bị loại khỏi levels/*.json, shards/*.json và index.json
+  const flaggedIds = [
+    'viwikt-gook',
+    'viwikt-chauffer',
+    'viwikt-iceman',
+    'viwikt-untangled',
+    'viwikt-ravish',
+  ];
+  const allContentItems = loadAllContentFiles().flatMap((f) => f.items);
+  const allFlaggedItems = allContentItems.filter((x) => x.action === 'flag-remove');
+  const allFlaggedIds = new Set([...flaggedIds, ...allFlaggedItems.map((x) => x.id)]);
+  const allFlaggedWords = new Set(
+    allFlaggedItems.map((x) => x.word.trim().toLowerCase()),
+  );
+
+  for (const fid of allFlaggedIds) {
+    assert.equal(
+      storeById.get(fid),
+      undefined,
+      `Mục flag-remove ${fid} phải bị loại khỏi levels/*.json`,
+    );
+  }
+
+  if (fs.existsSync(SHARDS_DIR)) {
+    const shardFiles = fs
+      .readdirSync(SHARDS_DIR)
+      .filter((f) => f.endsWith('.json'));
+    for (const sf of shardFiles) {
+      const shardPayload = JSON.parse(
+        fs.readFileSync(path.join(SHARDS_DIR, sf), 'utf8'),
+      ) as { entries: DictionaryEntry[] };
+      for (const entry of shardPayload.entries) {
+        assert.ok(
+          !allFlaggedIds.has(entry.id),
+          `Mục flag-remove ${entry.id} không được xuất hiện trong shards/${sf}`,
+        );
+        assert.ok(
+          !allFlaggedWords.has(entry.word.trim().toLowerCase()),
+          `Từ flag-remove "${entry.word}" không được xuất hiện trong shards/${sf}`,
+        );
+      }
+    }
+  }
+
+  const indexPayload = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8')) as {
+    count: number;
+    items: Array<[string, string, string, string, string, string]>;
+  };
+  assert.equal(indexPayload.count, indexPayload.items.length);
+  for (const tuple of indexPayload.items) {
+    const wordLower = tuple[0].trim().toLowerCase();
+    assert.ok(
+      !allFlaggedWords.has(wordLower),
+      `Từ flag-remove "${tuple[0]}" không được xuất hiện trong index.json`,
+    );
   }
 
   const meta = JSON.parse(fs.readFileSync(META_PATH, 'utf8')) as {
+    counts: {
+      A1: { included: number; excluded: number };
+      A2: { included: number; excluded: number };
+      B1: { included: number; excluded: number };
+      B2: { included: number; excluded: number };
+      C1: { included: number; excluded: number };
+      C2: { included: number; excluded: number };
+      totalIncluded: number;
+    };
+    excludedReasons?: Record<string, number>;
     contentLayer?: {
       files: string[];
       appliedCount: number;
       flaggedRemoveCount: number;
     };
   };
-  const allContentItems = loadAllContentFiles().flatMap((f) => f.items);
   const expectedAppliedCount = allContentItems.filter(
     (x) => x.action !== 'flag-remove',
   ).length;
-  const expectedFlaggedCount = allContentItems.filter(
-    (x) => x.action === 'flag-remove',
-  ).length;
+  const expectedFlaggedCount = allFlaggedItems.length;
 
   assert.ok(meta.contentLayer, 'meta.json phải có trường contentLayer');
   assert.ok(meta.contentLayer.files.includes('review-200.json'));
   assert.equal(meta.contentLayer.appliedCount, expectedAppliedCount);
   assert.equal(meta.contentLayer.flaggedRemoveCount, expectedFlaggedCount);
+  assert.equal(
+    meta.excludedReasons?.['content-flag-remove'],
+    expectedFlaggedCount,
+    'meta.excludedReasons["content-flag-remove"] phải khớp số mục flag-remove',
+  );
+
+  // Kiểm tra số mục từng cấp giảm đúng sau khi loại 5 mục flag-remove
+  // (A1/A2/B1 giữ nguyên; B2 -2: gook, iceman; C1 -2: chauffer, untangled; C2 -1: ravish)
+  const expectedLevelCounts = [
+    ['A1', 1035],
+    ['A2', 1211],
+    ['B1', 2074],
+    ['B2', 2342],
+    ['C1', 869],
+    ['C2', 821],
+  ] as const;
+  for (const [lv, expectedCount] of expectedLevelCounts) {
+    const levelPayload = JSON.parse(
+      fs.readFileSync(path.join(LEVELS_DIR, `${lv.toLowerCase()}.json`), 'utf8'),
+    ) as DictionaryLevelPayload;
+    assert.equal(
+      levelPayload.entries.length,
+      expectedCount,
+      `Cấp ${lv} phải có đúng ${expectedCount} mục`,
+    );
+    assert.equal(
+      meta.counts[lv].included,
+      expectedCount,
+      `meta.counts.${lv}.included phải bằng ${expectedCount}`,
+    );
+  }
+  assert.equal(indexPayload.count, meta.counts.totalIncluded);
 
   if (fs.existsSync(FLAGGED_REMOVE_PATH)) {
     const flaggedReport = JSON.parse(
       fs.readFileSync(FLAGGED_REMOVE_PATH, 'utf8'),
     ) as { count: number; items: Array<{ id: string }> };
-    assert.equal(flaggedReport.count, 3);
+    assert.equal(flaggedReport.count, expectedFlaggedCount);
+    assert.equal(flaggedReport.items.length, expectedFlaggedCount);
     const reportIds = flaggedReport.items.map((x) => x.id);
-    for (const fid of flaggedIds) {
+    for (const fid of allFlaggedIds) {
       assert.ok(reportIds.includes(fid), `flagged-remove.json phải có ${fid}`);
     }
   }

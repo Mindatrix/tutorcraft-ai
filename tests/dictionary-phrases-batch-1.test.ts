@@ -37,6 +37,7 @@ function createLocalDictFetch(): typeof fetch {
 test('D02 batch 1: 73 unique phrases merged cleanly with valid PartOfSpeech, draft status, and 2 duplicates skipped', () => {
   const meta = JSON.parse(fs.readFileSync(META_PATH, 'utf8')) as {
     counts: { totalIncluded: number; multiWordCount: number };
+    contentLayer?: { flaggedRemoveCount: number };
     phrasesBatch1: {
       totalInBatch: number;
       included: number;
@@ -46,7 +47,10 @@ test('D02 batch 1: 73 unique phrases merged cleanly with valid PartOfSpeech, dra
 
   assert.equal(meta.phrasesBatch1.totalInBatch, 75);
   assert.equal(meta.phrasesBatch1.included, 73);
-  assert.equal(meta.counts.totalIncluded, 8357);
+  assert.equal(
+    meta.counts.totalIncluded,
+    8357 - (meta.contentLayer?.flaggedRemoveCount ?? 0),
+  );
   assert.equal(meta.counts.multiWordCount, 111);
 
   const skippedWords = meta.phrasesBatch1.skippedDuplicates.map((d) =>
