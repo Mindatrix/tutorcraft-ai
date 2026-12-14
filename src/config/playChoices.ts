@@ -32,7 +32,7 @@ export interface PlayChoice {
 
 export const PLAY_CHOICES: PlayChoice[] = [
   { id: 'kayak', name: 'Đua thuyền', icon: '🛶', blurb: 'Mỗi câu đúng là một chặng chèo. Đua với thuyền Bot, hoặc cả lớp chia hai đội.', game: GameMode.KAYAK_RUSH_3D, mode: 'gamified', asksPlace: false },
-  { id: 'fishing', name: 'Câu cá', icon: '🎣', blurb: 'Mỗi câu đúng kéo một con cá vào giỏ; trả lời tốt để câu được Cá khủng.', game: GameMode.RIVER_FISHING, mode: 'gamified', asksPlace: true },
+  { id: 'fishing', name: 'Câu cá', icon: '🎣', blurb: 'Đấu Cá khủng ở ao sen: mỗi câu đúng kéo nó lại gần và thêm một con cá vào giỏ, sai thì nó giật dây. Ở nhà câu một mình; trên lớp cả lớp chia hai đội.', game: GameMode.RIVER_FISHING, mode: 'gamified', asksPlace: true },
   { id: 'climb', name: 'Leo núi', icon: '⛰️', blurb: 'Mỗi câu đúng leo một bậc, đúng liền leo hai bậc. Sai chỉ đứng yên, không bị rơi. Ở nhà phá kỷ lục của chính mình; trên lớp cả lớp leo chung một ngọn núi theo đội.', game: GameMode.MOUNTAIN_CLIMB, mode: 'gamified', asksPlace: true },
   { id: 'tug', name: 'Kéo co', icon: '🪢', blurb: 'Mỗi câu đúng kéo dây về phía em một nấc, sai thì không bị kéo ngược. Ở nhà đấu với máy; trên lớp cả lớp chia hai đội kéo co.', game: GameMode.TUG_OF_WAR, mode: 'gamified', asksPlace: true },
   { id: 'raid', name: 'Đại chiến Boss', icon: '🌩️', blurb: 'Mỗi câu đúng đánh Bông Sấm, đúng liền đánh mạnh hơn; sai không bị trừ gì. Ở nhà đánh một Boss nhỏ; trên lớp cả lớp chung sức đánh một Boss lớn.', game: GameMode.BOSS_RAID, mode: 'gamified', asksPlace: true },

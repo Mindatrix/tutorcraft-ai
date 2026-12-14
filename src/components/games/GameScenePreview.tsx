@@ -4,7 +4,7 @@ import type { GameMode } from '../../engine';
 import { flatLookFor } from './kit/hero/flatLook';
 import type { HeroLook } from './stageKit';
 import KayakCardArt from './kayak/KayakCardArt';
-import LakeScene from './fishing/LakeScene';
+import FishingCardArt from './fishing/FishingCardArt';
 import MountainScene from './climb/MountainScene';
 import { climbStations, mountainHeight, raidSoloHp, tugLine, tugSoloLine } from '../../engine';
 import TugStage from './tug/TugStage';
@@ -36,7 +36,8 @@ export default function GameScenePreview({ game, hero, legs = 10, classMatch = f
       ) : game === 'mountain_climb' ? (
         <MountainScene hero={hero} steps={0} height={mountainHeight(legs)} stations={climbStations(mountainHeight(legs))} best={null} pose="climb" />
       ) : (
-        <LakeScene hero={hero} line="in" bossPhase={1} shield={false} />
+        // Câu cá on the game kit (13/12/2026): its own lotus pond, an angler of the kit and Cá khủng, still.
+        <FishingCardArt wide />
       )}
     </div>
   );

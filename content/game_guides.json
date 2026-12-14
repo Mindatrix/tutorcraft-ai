@@ -60,9 +60,9 @@
    ]
   },
   "river_fishing": {
-   "goal": "Đứng trên bến gỗ câu cá. Mỗi câu trả lời đúng kéo được một con cá vào giỏ; trả lời càng nhanh cá càng to. Làm Cá khủng dưới đáy hồ hết sức để câu được nó.",
+   "goal": "Đứng trên bến gỗ ở ao sen, đấu với Cá khủng. Mỗi câu trả lời đúng kéo Cá khủng lại gần và thêm một con cá vào giỏ; trả lời càng nhanh cá càng to. Làm Cá khủng hết sức để câu được nó.",
    "controls": [
-    "Chạm vào hồ (hoặc nhấn Space / Enter) để quăng câu: câu hỏi chỉ hiện và đồng hồ chỉ bắt đầu chạy từ lúc này.",
+    "Câu hỏi tự hiện sau mỗi lần giật cần; đồng hồ chỉ bắt đầu chạy khi câu hỏi hiện ra. Chơi cả lớp thì câu hỏi tự đến theo đồng hồ của lớp.",
     "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
     "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục; câu đúng hiện thẻ cá vừa câu được.",
     "Nút trợ giúp nằm dưới đáp án. Esc hoặc nút Thoát để rời trận."
@@ -74,9 +74,10 @@
    ],
    "tips": [
     "Trả lời trong ⅓ thời gian đầu được cá to, ⅓ giữa được cá vừa, chậm hơn được cá nhỏ.",
-    "Thẻ cá (tên, hạng, cân nặng) chỉ để vui, không tính điểm; hạng theo cỡ cá: nhỏ Thường, vừa Hiếm, to Quý. Góc trên bên phải đếm số cá đã câu theo từng hạng.",
+    "Thẻ cá (tên, hạng, cân nặng) chỉ để vui, không tính điểm; hạng theo cỡ cá: nhỏ Thường, vừa Hiếm, to Quý. Ô \"Giỏ cá\" giữa hai thanh ở trên cùng đếm số cá đã câu theo từng hạng.",
     "\"Độ bền dây\" giảm khi trả lời sai hoặc hết giờ: đọc kỹ, gạch bớt các đáp án chắc chắn sai rồi mới chọn.",
     "Cá khủng hết sức là lên bờ; chụp ảnh xong thì thả nó về hồ.",
+    "Đúng liền 3, 5, 8, 15 câu là các mốc chuỗi: giật cần mạnh hơn, màn hình loé sáng và nhân vật sáng lên.",
     "Sai không bị trừ xu, cứ bình tĩnh đọc kỹ câu hỏi."
    ]
   },
