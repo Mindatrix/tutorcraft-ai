@@ -67,7 +67,9 @@
     "src/components/flashcard/paste-import.ts",
     "src/components/dictionary/irregular-data.ts",
     "src/components/dictionary/lemmatize.ts",
-    "src/components/dictionary/missing-queries.ts"
+    "src/components/dictionary/missing-queries.ts",
+    "src/components/games/fishing/fishLayout.ts",
+    "src/components/games/fishing/fishWords.ts"
   ],
   "exclude": ["node_modules", ".next", ".test-build"]
 }

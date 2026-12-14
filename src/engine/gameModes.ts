@@ -61,7 +61,7 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     name: 'River Fishing Challenge',
     nameVi: 'Câu Cá Trại Hè',
     genre: 'Câu cá bên hồ',
-    blurb: 'Đứng trên bến gỗ bên hồ xanh ngọc. Mỗi câu đúng kéo một con cá vào giỏ, trả lời nhanh được cá to; làm Cá khủng hết sức để câu được nó.',
+    blurb: 'Ao sen trại hè lúc hoàng hôn: chọn nhân vật, ra bến gỗ đấu Cá khủng. Mỗi câu đúng kéo nó lại gần và thêm một con cá vào giỏ, trả lời nhanh được cá to; sai thì nó giật dây. Làm Cá khủng hết sức để câu được nó.',
     icon: '🎣',
     status: 'replaced',
     replaces: 'Dino Island Run 2.5D',

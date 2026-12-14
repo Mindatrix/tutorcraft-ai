@@ -79,7 +79,10 @@ import { useCastFlow } from '../client/useCastFlow';
 import { readTier } from './modes/gfxTier';
 import SubtitleBar from './modes/SubtitleBar';
 import { useContentGuard, useWindowFocused, Watermark } from './ContentGuard';
-import FishingFullscreen from './games/fishing/FishingFullscreen';
+import FishingFight from './games/fishing/FishingFight';
+import { FishingBackdrop, FishingLobby, FishingResult, endPoses } from './games/fishing/FishingScreens';
+import { FISH_RESULT } from './games/fishing/fishWords';
+import { gradedEnd } from './games/fishing/fishLayout';
 import KayakRace from './games/kayak/KayakRace';
 import { KayakBackdrop, KayakLobby, KayakResult } from './games/kayak/KayakScreens';
 import { KAYAK_RESULT, KAYAK_WORDS } from './games/kayak/kayakWords';
@@ -99,7 +102,6 @@ import RaidClassPanel, { classHeroes, raidPose } from './games/raid/RaidClassBoa
 import { KIT_RESULT, RAID_WORDS, RESULT_TEXT as RAID_RESULT } from './games/raid/raidWords';
 import { flatLookFor } from './games/kit/hero/flatLook';
 import { teamLegs, type TeamId } from './games/kayak/raceView';
-import LakeScene from './games/fishing/LakeScene';
 import { catches as fishCatches } from './games/fishingRules';
 import ReviewLaterList from './games/kit/ReviewLaterList';
 import { playableGame } from '../config/gameFlags';
@@ -682,13 +684,13 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
   // Sound (WP2): the world's music and ambience while playing (weak phones: synthesized ambience),
   // music layers by mood (kayak: leading or 3 right in a row), music 8 dB down while a question is open.
-  // Đua thuyền on the game kit (12/12/2026) plays its own synthesized tune (kayak/kayakMusic.ts): no
-  // world track under it, so two tunes never play at once.
+  // Đua thuyền (12/12/2026) and Câu cá (13/12/2026) on the game kit play their own synthesized tunes
+  // (kayak/kayakMusic.ts, fishing/fishMusic.ts): no world track under them, so two tunes never play at once.
   useEffect(() => {
-    if (phase !== 'playing' || !gamified || kayakGame) return;
+    if (phase !== 'playing' || !gamified || kayakGame || fishGame) return;
     setSoundPlace(world ?? 'menu', { lowPower: renderTier !== 'high' });
     return () => stopSound();
-  }, [phase, gamified, world, renderTier, kayakGame]);
+  }, [phase, gamified, world, renderTier, kayakGame, fishGame]);
   const moodRef = useRef({ leading: false, streak: 0 });
   const leading = !!race && race.playerPos > race.botPos;
   const streak = display?.combo ?? 0;
@@ -793,7 +795,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const termCtx: RelabelCtx = { bossNames: [boss.boss_name, boss.phase2_name], bossSkills: boss.boss_skills, quests: display?.quests ?? [] };
   const say = (text: string, tone?: FeedbackTone) => (terms ? relabel(text, terms, termCtx, tone) : text);
   const capFirst = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-  // Câu Cá Trại Hè plays full screen in four steps (games/fishing/FishingFullscreen).
+  // Câu cá plays full screen on the game kit (games/fishing/FishingFight, 13/12/2026).
   const fishFull = fishGame && !!terms?.steps && phase === 'playing' && !!display;
   const kayakFull = kayakGame && phase === 'playing' && !!display;
   const climbFull = climbGame && phase === 'playing' && !!display;
@@ -825,6 +827,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       : null;
   // Đại chiến Boss: the solo result (the server's), the class's Boss (aggregate only) and the verdict.
   const raidDone = raidGame && final && !final.flagged && !classSession ? (final.raid ?? null) : null;
+  // Câu cá alone (13/12/2026): how the match ended, once the server has graded it (the result's title
+  // reads the same: the line snapped first, then Cá khủng landed, else it got away).
+  const fishDone = fishGame && final && !final.flagged && final.score && !classSession ? gradedEnd({ defeat: view?.state.outcome === 'defeat', bossDefeated: final.score.bossDefeated }) : null;
   const roomRaid = raidGame && classSession ? (roomView?.scores.raid ?? null) : null;
   const raidResult = raidGame && classSession && roomView?.result?.kind === 'class' ? (roomView.result.raid ?? null) : null;
   const raidClassEnd = raidGame && classSession
@@ -1085,7 +1090,32 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onToggleMute={toggleMute}
           />
         )}
-        {phase === 'lobby' && !autostart && !raidGame && !tugGame && !kayakGame && (
+        {phase === 'lobby' && !autostart && fishGame && (
+          <FishingLobby
+            classMatch={classOpen}
+            questions={battle.totalQuestions}
+            minutes={config.durationMinutes}
+            level={{ id: config.level ?? 0, label: levelLabel(config.level).split(' · ')[0], note: levelLabel(config.level).split(' · ')[1] ?? 'Gia sư đã chọn' }}
+            heroId={raidHero}
+            onHero={pickRaidHero}
+            extra={
+              <div className="space-y-3 text-white [&_input]:text-base" data-lobby="river_fishing">
+                {lobbyNotes}
+                {lobbyIdentity}
+                {netError && <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100 ring-1 ring-rose-400/60">{netError}</p>}
+              </div>
+            }
+            startLabel={classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : 'Ra bến câu'}
+            busy={starting}
+            onStart={() => void start()}
+            onLeave={leave}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
+            muted={muted}
+            onToggleMute={toggleMute}
+          />
+        )}
+        {phase === 'lobby' && !autostart && !raidGame && !tugGame && !kayakGame && !fishGame && (
           <div className={`border rounded-2xl p-6 space-y-5 ${card}`} data-lobby={lobbyGame ?? (gamified ? 'boss' : 'standard')}>
             {lobbyGame ? (
               <>
@@ -1256,6 +1286,29 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             />
           );
         })()}
+        {/* Câu cá alone (13/12/2026): the kit's result card first (stars, right answers, time) */}
+        {fishGame && phase === 'result' && display && !classSession && kitCard && (
+          <FishingResult
+            heroId={raidHero}
+            end={fishDone}
+            correct={display.correct}
+            answered={display.answers.length}
+            total={view?.totalQuestions ?? battle.totalQuestions}
+            timeMs={display.answers.reduce((t, a) => t + Math.max(0, a.timeMs || 0), 0)}
+            best={display.maxCombo ?? 0}
+            onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
+            onDetails={() => setKitCard(false)}
+            note={
+              finalError ? (
+                <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{FISH_RESULT.details}” để nộp lại.</p>
+              ) : final?.flagged ? (
+                <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Kết quả không được ghi nhận. Bấm “{FISH_RESULT.details}” để xem lý do.</p>
+              ) : !final ? (
+                <p role="status" className="flex items-center justify-center gap-2 text-sm text-slate-200"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Máy chủ đang chấm điểm…</p>
+              ) : null
+            }
+          />
+        )}
         {/* Đại chiến Boss alone (11/12/2026): the kit's result card first (stars, right answers, time) */}
         {raidGame && phase === 'result' && display && !classSession && kitCard && (() => {
           const r = display.raid;
@@ -1326,13 +1379,15 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             />
           );
           if (!world || world === 'kayak_rush') return canvas2d;
-          // Câu Cá Trại Hè: the lake again on the result screen (play itself is full screen).
-          if (world === 'river_fishing' && terms?.steps)
+          // Câu cá (13/12/2026): the lotus pond again on the result screen (play itself is full screen).
+          if (world === 'river_fishing' && terms?.steps) {
+            const look = endPoses(fishDone);
             return (
-              <div className="relative h-40 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-56">
-                <LakeScene hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }} line="in" bossPhase={display.bossPhase} shield={false} />
+              <div className="relative h-64 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-80" data-fish-result={fishDone ?? 'live'}>
+                <FishingBackdrop heroId={raidHero} pose={look.pose} fish={look.fish} reeled={fishDone === 'landed' ? 1 : Math.max(0, Math.min(1, 1 - display.bossHp / Math.max(1, scaling.bossHp)))} snapped={look.snapped} />
               </div>
             );
+          }
           const stage2d = canvas2d;
           return (
             <ModeStage
@@ -1389,16 +1444,17 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
 
         {/* Playing */}
         {fishFull && display && terms && (
-          <FishingFullscreen
+          <FishingFight
             terms={terms}
-            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+            heroId={raidHero}
             state={display}
             question={question}
             feedback={feedback}
             total={view?.totalQuestions ?? battle.totalQuestions}
             bossHp={display.bossHp}
             bossMax={scaling.bossHp}
-            hpShare={display.hp / Math.max(1, scaling.playerHp)}
+            hp={display.hp}
+            hpMax={scaling.playerHp}
             catches={fishCatches(display.answers, (i) => limits[i] ?? display.questionTime)}
             tapFlow={!!view?.cast}
             classMatch={classSession}
@@ -1427,6 +1483,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             halted={halted}
             muted={muted}
             onToggleMute={toggleMute}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
             onLeave={leave}
           />
         )}
