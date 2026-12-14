@@ -88,12 +88,12 @@
     {
       "question": "I ___ this film three times so far.",
       "options": [
+        "have seen",
         "see",
         "saw",
-        "have seen",
         "am seeing"
       ],
-      "answerIndex": 2,
+      "answerIndex": 0,
       "explanation": "so far nối quá khứ với hiện tại: hiện tại hoàn thành."
     },
     {
@@ -110,34 +110,34 @@
     {
       "question": "My brother ___ to Japan twice.",
       "options": [
-        "has been",
         "have been",
         "has gone",
-        "is going"
+        "is going",
+        "has been"
       ],
-      "answerIndex": 0,
+      "answerIndex": 3,
       "explanation": "Đã đến hai lần tức là đã về: has been; my brother đi với has."
     },
     {
       "question": "___ you finished your homework yet?",
       "options": [
-        "Did",
         "Have",
+        "Did",
         "Are",
         "Do"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "yet đi với hiện tại hoàn thành; you đi với Have."
     },
     {
       "question": "Chọn câu đúng.",
       "options": [
         "I have visited Hue last month.",
-        "I visited Hue last month.",
         "I am visiting Hue last month.",
-        "I have visit Hue last month."
+        "I have visit Hue last month.",
+        "I visited Hue last month."
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "last month là mốc đã qua nên dùng quá khứ đơn."
     }
   ],

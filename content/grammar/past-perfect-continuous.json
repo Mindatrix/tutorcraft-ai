@@ -1,0 +1,148 @@
+{
+  "id": "past-perfect-continuous",
+  "title_vi": "Thì quá khứ hoàn thành tiếp diễn",
+  "title_en": "Past perfect continuous",
+  "group": "tenses",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy",
+    "THPT"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + had + been + V-ing",
+    "negative": "S + hadn't + been + V-ing",
+    "question": "Had + S + been + V-ing?"
+  },
+  "usage": [
+    "Việc kéo dài liên tục cho tới một thời điểm hoặc một việc khác trong quá khứ: When she arrived, I had been waiting for an hour.",
+    "Giải thích nguyên nhân của tình trạng ở quá khứ: His eyes were red because he had been crying.",
+    "Nhấn mạnh quá trình và độ dài thời gian trước một mốc trong quá khứ, thường với for, since, how long."
+  ],
+  "signals": [
+    "for + khoảng thời gian, since + mốc thời gian",
+    "how long",
+    "all day, all morning",
+    "by the time, before, when (việc xảy ra sau)"
+  ],
+  "exam_traps": [
+    "Quá khứ tiếp diễn chỉ việc đang xảy ra tại một thời điểm; quá khứ hoàn thành tiếp diễn chỉ việc đã kéo dài tới thời điểm đó: \"At eight she was cooking\" khác \"By eight she had been cooking for an hour\".",
+    "Động từ trạng thái (know, like, be, have nghĩa là \"có\") không chia tiếp diễn: \"I had known him for years\".",
+    "Nhấn mạnh kết quả hoặc số lượng đã xong thì dùng quá khứ hoàn thành: \"She had written three emails\", không phải \"She had been writing three emails\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I had been wait for an hour.",
+      "right": "I had been waiting for an hour.",
+      "note": "Sau been dùng V-ing."
+    },
+    {
+      "wrong": "She had been knowing him for years.",
+      "right": "She had known him for years.",
+      "note": "know là động từ trạng thái."
+    },
+    {
+      "wrong": "We have been waiting for an hour when the bus finally came.",
+      "right": "We had been waiting for an hour when the bus finally came.",
+      "note": "Câu kể ở quá khứ nên dùng had, không dùng have."
+    }
+  ],
+  "examples": [
+    {
+      "en": "When the bus finally came, we had been waiting for forty minutes.",
+      "vi": "Khi xe buýt cuối cùng cũng đến, chúng tôi đã đợi bốn mươi phút rồi."
+    },
+    {
+      "en": "Her eyes were red because she had been crying.",
+      "vi": "Mắt cô ấy đỏ hoe vì cô ấy đã khóc."
+    },
+    {
+      "en": "He had been working at the bank for ten years before he changed jobs.",
+      "vi": "Anh ấy đã làm ở ngân hàng mười năm trước khi đổi việc."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "When I arrived, she ___ for me for an hour.",
+      "options": [
+        "has been waiting",
+        "had been waiting",
+        "is waiting",
+        "waits"
+      ],
+      "answerIndex": 1,
+      "explanation": "Cô ấy đợi liên tục từ trước lúc tôi đến, nên dùng had been waiting."
+    },
+    {
+      "question": "The ground was wet because it ___ all night.",
+      "options": [
+        "has been raining",
+        "is raining",
+        "had been raining",
+        "rains"
+      ],
+      "answerIndex": 2,
+      "explanation": "Kể ở quá khứ, mưa kéo dài cho tới lúc đó: had been raining."
+    },
+    {
+      "question": "By the time he retired, he ___ at the school for thirty years.",
+      "options": [
+        "has been teaching",
+        "had been teaching",
+        "was teaching",
+        "teaches"
+      ],
+      "answerIndex": 1,
+      "explanation": "Mốc là lúc nghỉ hưu (quá khứ), nhấn mạnh độ dài thời gian: had been teaching."
+    },
+    {
+      "question": "I ___ Mr Hung for ten years before he moved away.",
+      "options": [
+        "had been knowing",
+        "have known",
+        "had known",
+        "was knowing"
+      ],
+      "answerIndex": 2,
+      "explanation": "know là động từ trạng thái nên dùng quá khứ hoàn thành, không dùng tiếp diễn."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "She had been writing the report all day.",
+        "She had been wrote the report all day.",
+        "She has been writing the report all day when I called.",
+        "She had writing the report all day."
+      ],
+      "answerIndex": 0,
+      "explanation": "Sau had been dùng V-ing."
+    }
+  ],
+  "related": [
+    "past-perfect",
+    "present-perfect-continuous",
+    "past-continuous"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}

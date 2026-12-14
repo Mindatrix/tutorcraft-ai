@@ -83,11 +83,11 @@
       "question": "I ___ for you since eight o'clock.",
       "options": [
         "wait",
-        "am waiting",
         "have been waiting",
+        "am waiting",
         "waited"
       ],
-      "answerIndex": 2,
+      "answerIndex": 1,
       "explanation": "since + mốc thời gian và việc còn kéo dài: have been waiting."
     },
     {
@@ -105,22 +105,22 @@
       "question": "\"Your shoes are muddy!\" \"Yes, I ___ in the garden.\"",
       "options": [
         "work",
-        "am working",
         "have been working",
+        "am working",
         "worked"
       ],
-      "answerIndex": 2,
+      "answerIndex": 1,
       "explanation": "Việc vừa dừng, dấu vết còn thấy: hiện tại hoàn thành tiếp diễn."
     },
     {
       "question": "I ___ Mr Hung for ten years.",
       "options": [
-        "have known",
         "have been knowing",
         "am knowing",
-        "know"
+        "know",
+        "have known"
       ],
-      "answerIndex": 0,
+      "answerIndex": 3,
       "explanation": "know là động từ trạng thái; đi với for thì dùng hiện tại hoàn thành."
     },
     {

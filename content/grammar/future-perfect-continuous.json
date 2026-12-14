@@ -1,0 +1,143 @@
+{
+  "id": "future-perfect-continuous",
+  "title_vi": "Thì tương lai hoàn thành tiếp diễn",
+  "title_en": "Future perfect continuous",
+  "group": "tenses",
+  "cefr": "C1",
+  "tracks": [
+    "cert"
+  ],
+  "exams": [
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + will have been + V-ing",
+    "negative": "S + won't have been + V-ing",
+    "question": "Will + S + have been + V-ing?"
+  },
+  "usage": [
+    "Nhấn mạnh việc đã kéo dài bao lâu tính tới một mốc trong tương lai: By next month, I will have been learning English for five years.",
+    "Giải thích tình trạng ở một mốc tương lai: When she lands, she will have been flying for fourteen hours."
+  ],
+  "signals": [
+    "by + mốc tương lai + for + khoảng thời gian",
+    "by the time + hiện tại đơn",
+    "for + khoảng thời gian",
+    "How long will … have been …?"
+  ],
+  "exam_traps": [
+    "Thường có đủ hai dấu hiệu: mốc tương lai (by …) và khoảng thời gian (for …). Thiếu khoảng thời gian thì thường là tương lai hoàn thành.",
+    "by the time chia hiện tại đơn: \"By the time you finish, I will have been waiting for two hours\".",
+    "Động từ trạng thái không chia tiếp diễn: \"By then I will have known her for ten years\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "By next year, I will have been work here for ten years.",
+      "right": "By next year, I will have been working here for ten years.",
+      "note": "Sau been dùng V-ing."
+    },
+    {
+      "wrong": "By the time she arrives, she will have been travelling since twelve hours.",
+      "right": "By the time she arrives, she will have been travelling for twelve hours.",
+      "note": "Khoảng thời gian đi với for."
+    },
+    {
+      "wrong": "By June, we will been living here for five years.",
+      "right": "By June, we will have been living here for five years.",
+      "note": "Thiếu have sau will."
+    }
+  ],
+  "examples": [
+    {
+      "en": "By next June, I will have been teaching for ten years.",
+      "vi": "Đến tháng Sáu năm sau, tôi sẽ đã dạy được mười năm."
+    },
+    {
+      "en": "When she lands, she will have been flying for fourteen hours.",
+      "vi": "Khi hạ cánh, cô ấy sẽ đã bay mười bốn tiếng."
+    },
+    {
+      "en": "By the time you finish, I will have been waiting for two hours.",
+      "vi": "Lúc bạn xong, tôi sẽ đã đợi hai tiếng."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "By next July, I ___ here for six years.",
+      "options": [
+        "will be work",
+        "will have working",
+        "have been working",
+        "will have been working"
+      ],
+      "answerIndex": 3,
+      "explanation": "Mốc tương lai và khoảng thời gian: will have been + V-ing."
+    },
+    {
+      "question": "By the time we arrive, they ___ for three hours.",
+      "options": [
+        "will be driven",
+        "will have been driving",
+        "have been driving",
+        "were driving"
+      ],
+      "answerIndex": 1,
+      "explanation": "Việc kéo dài tới mốc tương lai: will have been driving."
+    },
+    {
+      "question": "How long ___ English by the end of this year?",
+      "options": [
+        "you will have been learning",
+        "will you be learning",
+        "will you have been learning",
+        "will have you been learning"
+      ],
+      "answerIndex": 2,
+      "explanation": "Câu hỏi: Will + you + have been + V-ing."
+    },
+    {
+      "question": "By 2030, she ___ the company for twenty years.",
+      "options": [
+        "will have been ran",
+        "will be run",
+        "will have been running",
+        "has been running"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau been dùng V-ing: running."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "By six o'clock tonight, I will have been waiting since two hours.",
+        "By six o'clock tonight, I will been waiting for two hours.",
+        "By six o'clock tonight, I will have waiting for two hours.",
+        "By six o'clock tonight, I will have been waiting for two hours."
+      ],
+      "answerIndex": 3,
+      "explanation": "Khoảng thời gian dùng for; công thức will have been + V-ing."
+    }
+  ],
+  "related": [
+    "future-perfect",
+    "past-perfect-continuous",
+    "present-perfect-continuous"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}

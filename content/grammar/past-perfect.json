@@ -86,34 +86,34 @@
     {
       "question": "By the time we arrived, the concert ___.",
       "options": [
-        "has started",
         "had started",
+        "has started",
         "started",
         "was starting"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "by the time + quá khứ đơn: buổi hòa nhạc đã bắt đầu trước, dùng had started."
     },
     {
       "question": "When I called Nam at eight, he ___ already left.",
       "options": [
         "has",
-        "had",
         "was",
+        "had",
         "did"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Anh ấy đi trước lúc tôi gọi: had already left."
     },
     {
       "question": "After they ___ dinner, they watched TV.",
       "options": [
-        "have finished",
         "had finished",
+        "have finished",
         "finish",
         "were finishing"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "Ăn xong rồi mới xem TV: after + had + V3."
     },
     {
@@ -131,11 +131,11 @@
       "question": "Chọn câu đúng.",
       "options": [
         "When she arrived, we already had left.",
-        "When she arrived, we had already left.",
         "When she arrived, we have already left.",
-        "When she arrived, we already leave."
+        "When she arrived, we already leave.",
+        "When she arrived, we had already left."
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Chúng tôi đi trước lúc cô ấy đến: had + already + V3."
     }
   ],
