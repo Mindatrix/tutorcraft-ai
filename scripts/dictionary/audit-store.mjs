@@ -208,6 +208,13 @@ export function auditEntry(entry) {
     if (!VALID_IPA_RE.test(ipa)) {
       addErr("ipa_invalid_chars", `IPA có ký tự lạ ngoài bảng IPA: ${ipa}`);
     }
+    const suspiciousReasons = [];
+    if (/[ːɜ]/.test(ipa)) suspiciousReasons.push("chứa ː hoặc ɜ");
+    if (/^\/?\./.test(ipa)) suspiciousReasons.push("có dấu chấm ở đầu hoặc ngay sau /");
+    if (ipa.includes("ɑɪ")) suspiciousReasons.push("chứa ɑɪ (nên là aɪ)");
+    if (suspiciousReasons.length > 0) {
+      addErr("ipa_us_suspicious", `IPA US đáng ngờ (${suspiciousReasons.join(", ")}): ${ipa}`);
+    }
   }
   const ipaUk = String(entry.ipaUk || "").trim();
   if (ipaUk && !VALID_IPA_RE.test(ipaUk)) {
@@ -324,7 +331,8 @@ function runAudit() {
     if (
       codes.has("ipa_missing") ||
       codes.has("ipa_no_slashes") ||
-      codes.has("ipa_invalid_chars")
+      codes.has("ipa_invalid_chars") ||
+      codes.has("ipa_us_suspicious")
     ) {
       bucket.ipaErrors++;
     }
@@ -439,6 +447,7 @@ function buildReportMarkdown(currentSummary, baselineSummary) {
     ["ipa_missing", "Thiếu phiên âm IPA (US)"],
     ["ipa_no_slashes", "IPA không bọc dấu /.../"],
     ["ipa_invalid_chars", "IPA có ký tự lạ ngoài bảng IPA"],
+    ["ipa_us_suspicious", "IPA US đáng ngờ (chứa ː/ɜ, bắt đầu bằng '.', có '/.' hoặc 'ɑɪ')"],
     ["example_missing_en", "Nghĩa thiếu câu ví dụ tiếng Anh"],
     ["example_missing_word", "Câu ví dụ không chứa từ đang xét hoặc biến thể"],
     ["example_fragment", "Câu ví dụ cụt (1–4 từ hoặc kết thúc bằng giới/mạo từ)"],

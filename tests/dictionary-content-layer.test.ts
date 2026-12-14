@@ -280,10 +280,18 @@ test('D03A content layer: ap dung dung len 3 muc mau (reality, ward, pine) va gi
       flaggedRemoveCount: number;
     };
   };
+  const allContentItems = loadAllContentFiles().flatMap((f) => f.items);
+  const expectedAppliedCount = allContentItems.filter(
+    (x) => x.action !== 'flag-remove',
+  ).length;
+  const expectedFlaggedCount = allContentItems.filter(
+    (x) => x.action === 'flag-remove',
+  ).length;
+
   assert.ok(meta.contentLayer, 'meta.json phải có trường contentLayer');
   assert.ok(meta.contentLayer.files.includes('review-200.json'));
-  assert.equal(meta.contentLayer.appliedCount, 197);
-  assert.equal(meta.contentLayer.flaggedRemoveCount, 3);
+  assert.equal(meta.contentLayer.appliedCount, expectedAppliedCount);
+  assert.equal(meta.contentLayer.flaggedRemoveCount, expectedFlaggedCount);
 
   if (fs.existsSync(FLAGGED_REMOVE_PATH)) {
     const flaggedReport = JSON.parse(

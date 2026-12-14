@@ -1,14 +1,21 @@
 #!/usr/bin/env node
 /**
- * Sinh file phiên âm IPA Mỹ (US) dự phòng từ CMU Pronouncing Dictionary (tmp/cmudict.dict).
+ * Chuẩn hóa phiên âm IPA Mỹ (US) từ CMU Pronouncing Dictionary (tmp/cmudict.dict).
  *
- * Chỉ tạo phiên âm cho các mục trong kho (8.360 mục) có ipa:
- *   - rỗng, HOẶC
- *   - thiếu dấu /.../, HOẶC
- *   - chứa ký tự lạ ngoài bảng IPA chuẩn (nhóm phiên âm kiểu Mỹ AHD hoặc lỗi mã hoá).
- * KHÔNG ghi đè các mục đã có IPA hợp lệ. KHÔNG đụng ipaUk. KHÔNG gọi mạng.
+ * Quy tắc (Bước D04C):
+ * - Từ đơn có ĐÚNG 1 cách đọc trong CMU: ghi đè ipa US bằng bản CMU đổi sang IPA.
+ * - Từ đơn có >= 2 cách đọc trong CMU (word(2)...): KHÔNG tự ghi đè nếu ipa cũ đạt chuẩn
+ *   (có /.../, không bắt đầu bằng '.', không chứa 'ː' hoặc 'ɜ', không chứa 'ɑɪ', không ký tự lạ);
+ *   nếu ipa cũ không hợp lệ thì dùng cách đọc đầu tiên của CMU.
+ *   Xuất toàn bộ từ nhiều cách đọc ra tmp/audit/ipa-homographs.csv để duyệt.
+ * - Cụm nhiều từ / từ gạch nối: chỉ tính lại từ các từ thành phần nếu tất cả có trong CMU
+ *   VÀ ipa hiện tại không hợp lệ; ngược lại giữ nguyên.
+ * - KHÔNG đụng ipaUk. KHÔNG gọi mạng. Lớp nội dung (content/*.json) có trường ipa vẫn thắng.
  *
- * Đầu ra: scripts/dictionary/ipa-cmu.json dạng { "<id>": "/ipa/" }
+ * Đầu ra:
+ *   - scripts/dictionary/ipa-cmu.json dạng { "<id>": "/ipa/" }
+ *   - tmp/audit/ipa-homographs.csv (UTF-8 có BOM)
+ *   - tmp/audit/d04c-changes.json (nhật ký trước/sau để kiểm tra)
  * Nguồn: CMU Pronouncing Dictionary, Carnegie Mellon University (BSD-2-Clause).
  */
 
@@ -19,6 +26,8 @@ const ROOT = process.cwd();
 const CMU_DICT_PATH = path.join(ROOT, "tmp/cmudict.dict");
 const LEVELS_DIR = path.join(ROOT, "public/data/dictionary/levels");
 const OUT_PATH = path.join(ROOT, "scripts/dictionary/ipa-cmu.json");
+const HOMOGRAPHS_CSV_PATH = path.join(ROOT, "tmp/audit/ipa-homographs.csv");
+const CHANGES_JSON_PATH = path.join(ROOT, "tmp/audit/d04c-changes.json");
 
 // Bảng ký tự IPA chuẩn (đồng bộ với scripts/dictionary/audit-store.mjs)
 export const VALID_IPA_RE =
@@ -90,14 +99,12 @@ const VALID_ONSETS_2 = new Set([
   "sp",
   "st",
   "sk",
-  "sm",
-  "sn",
   "sw",
   "tw",
   "kw",
 ]);
 
-/** Kiểm tra chuỗi IPA US có hợp lệ chưa (có /.../ và chỉ chứa ký tự IPA cho phép). */
+/** Kiểm tra cơ bản chuỗi IPA US có /.../ và chỉ chứa ký tự IPA cho phép. */
 export function isValidUsIpa(ipa) {
   const s = String(ipa || "").trim();
   if (!s) return false;
@@ -106,11 +113,38 @@ export function isValidUsIpa(ipa) {
 }
 
 /**
- * Đọc nội dung tmp/cmudict.dict thành Map<wordLower, string[]>.
- * Bỏ dòng chú thích `;;;`, bỏ chú thích cuối dòng `# ...`,
- * bỏ biến thể `word(2)`, `word(3)`... để chỉ giữ bản đầu tiên (1).
+ * Kiểm tra chặt chuỗi IPA US (Bước D04C):
+ * - Có /.../ và chỉ chứa ký tự IPA hợp lệ
+ * - Không bắt đầu bằng '.' và không có '.' ngay sau '/'
+ * - Không chứa 'ː' hoặc 'ɜ'
+ * - Không chứa 'ɑɪ' (nên là 'aɪ')
+ */
+export function isStrictValidUsIpa(ipa) {
+  const s = String(ipa || "").trim();
+  if (!isValidUsIpa(s)) return false;
+  if (/^\/?\./.test(s)) return false;
+  if (/[ːɜ]/.test(s)) return false;
+  if (s.includes("ɑɪ")) return false;
+  return true;
+}
+
+/**
+ * Đọc nội dung tmp/cmudict.dict thành Map<wordLower, string[]> (chỉ giữ bản đầu tiên (1)).
+ * Giữ lại để tương thích ngược với các test hiện có.
  */
 export function parseCmuDict(content) {
+  const variantsMap = parseCmuDictVariants(content);
+  const firstOnly = new Map();
+  for (const [k, list] of variantsMap.entries()) {
+    if (list.length > 0) firstOnly.set(k, list[0]);
+  }
+  return firstOnly;
+}
+
+/**
+ * Đọc nội dung tmp/cmudict.dict thành Map<wordLower, string[][]> (gom mọi biến thể (1), (2), ...).
+ */
+export function parseCmuDictVariants(content) {
   const map = new Map();
   const lines = content.split(/\r?\n/);
 
@@ -125,12 +159,14 @@ export function parseCmuDict(content) {
     if (parts.length < 2) continue;
 
     const rawWord = parts[0];
-    // Bỏ biến thể word(2), word(3)... chỉ lấy bản đầu tiên
-    if (/\(\d+\)$/.test(rawWord)) continue;
+    const baseKey = rawWord.replace(/\(\d+\)$/, "").toLowerCase();
+    if (!baseKey) continue;
 
-    const key = rawWord.toLowerCase();
-    if (!map.has(key)) {
-      map.set(key, parts.slice(1));
+    const phonemes = parts.slice(1);
+    if (!map.has(baseKey)) {
+      map.set(baseKey, [phonemes]);
+    } else {
+      map.get(baseKey).push(phonemes);
     }
   }
 
@@ -188,7 +224,6 @@ export function arpabetToIpa(phonemes) {
     const mark = stress === 1 ? "ˈ" : "ˌ";
 
     if (sylIdx === 0) {
-      // Âm tiết đầu của từ: đặt dấu ngay đầu từ
       stressInsertBefore.set(0, mark);
       continue;
     }
@@ -201,7 +236,6 @@ export function arpabetToIpa(phonemes) {
     } else if (consCount === 1) {
       stressInsertBefore.set(vPos - 1, mark);
     } else {
-      // Cụm >= 2 phụ âm: ưu tiên lấy cụm 3 phụ âm hợp lệ, rồi 2 phụ âm hợp lệ, cuối cùng 1 phụ âm cuối
       let onsetLen = 1;
       if (consCount >= 3) {
         const c3 =
@@ -220,17 +254,63 @@ export function arpabetToIpa(phonemes) {
     }
   }
 
+  // Quy tắc 2: Nếu từ có >= 2 dấu nhấn chính ˈ thì giữ dấu ˈ cuối cùng, hạ các dấu ˈ trước thành ˌ
+  const primaryIndices = [];
+  for (let i = 0; i < items.length; i++) {
+    if (stressInsertBefore.get(i) === "ˈ") {
+      primaryIndices.push(i);
+    }
+  }
+  if (primaryIndices.length >= 2) {
+    for (let k = 0; k < primaryIndices.length - 1; k++) {
+      stressInsertBefore.set(primaryIndices[k], "ˌ");
+    }
+  }
+
   let out = "";
   for (let i = 0; i < items.length; i++) {
     if (stressInsertBefore.has(i)) {
       out += stressInsertBefore.get(i);
     }
-    out += items[i].ipa;
+    // Quy tắc 1: ER0 ('ɚ') đứng ngay trước nguyên âm -> đổi thành 'ə' và chèn 'ɹ' trước nguyên âm đó (sau dấu nhấn nếu có)
+    if (
+      i > 0 &&
+      items[i].kind === "V" &&
+      items[i - 1].kind === "V" &&
+      items[i - 1].ipa === "ɚ"
+    ) {
+      out += "ɹ";
+    }
+    if (
+      items[i].kind === "V" &&
+      items[i].ipa === "ɚ" &&
+      i + 1 < items.length &&
+      items[i + 1].kind === "V"
+    ) {
+      out += "ə";
+    } else {
+      out += items[i].ipa;
+    }
   }
   return out;
 }
 
-/** Tra một từ đơn trong cmuMap (thử nguyên bản, nếu chứa ' mà không thấy thì bỏ '). */
+/** Tra các biến thể phát âm của một từ đơn trong cmuVariantsMap. */
+function getSingleWordVariants(token, cmuVariantsMap) {
+  const clean = String(token || "")
+    .trim()
+    .replace(/[’‘]/g, "'")
+    .toLowerCase();
+  if (!clean) return [];
+
+  let variants = cmuVariantsMap.get(clean);
+  if ((!variants || variants.length === 0) && clean.includes("'")) {
+    variants = cmuVariantsMap.get(clean.replace(/'/g, ""));
+  }
+  return variants || [];
+}
+
+/** Tra một từ đơn trong cmuMap (Map<string, string[]>). */
 function lookupSingleToken(token, cmuMap) {
   const clean = String(token || "").trim().toLowerCase();
   if (!clean) return "";
@@ -244,7 +324,7 @@ function lookupSingleToken(token, cmuMap) {
 }
 
 /**
- * Tra IPA US dạng /.../ cho một từ đơn hoặc cụm từ / từ ghép gạch nối.
+ * Tra IPA US dạng /.../ cho một từ đơn hoặc cụm từ / từ ghép gạch nối (dùng bản đầu tiên).
  * Không tìm thấy (hoặc cụm có từ thành phần không có trong CMU) -> trả về "".
  */
 export function lookupCmuIpa(word, cmuMap) {
@@ -259,7 +339,6 @@ export function lookupCmuIpa(word, cmuMap) {
     return inner ? `/${inner}/` : "";
   }
 
-  // Từ có dấu cách hoặc gạch nối: tách theo khoảng trắng và gạch nối, tất cả thành phần phải có trong CMU
   const tokens = clean.split(/[\s-]+/).filter(Boolean);
   if (tokens.length === 0) return "";
 
@@ -278,13 +357,18 @@ export function lookupCmuIpa(word, cmuMap) {
     return `/${ipaParts.join(" ")}/`;
   }
 
-  // Dự phòng cho từ ghép gạch nối có mục riêng trong CMU (vd: co-operate, x-ray)
   if (!clean.includes(" ") && clean.includes("-")) {
     const exact = lookupSingleToken(clean, cmuMap);
     if (exact) return `/${exact}/`;
   }
 
   return "";
+}
+
+function csvEsc(val) {
+  const s = String(val ?? "");
+  if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
 }
 
 function main() {
@@ -294,10 +378,22 @@ function main() {
   }
 
   const cmuContent = fs.readFileSync(CMU_DICT_PATH, "utf8");
-  const cmuMap = parseCmuDict(cmuContent);
+  const cmuVariantsMap = parseCmuDictVariants(cmuContent);
+  const cmuFirstMap = new Map();
+  for (const [k, list] of cmuVariantsMap.entries()) {
+    if (list.length > 0) cmuFirstMap.set(k, list[0]);
+  }
+
+  // Đọc ipa-cmu.json cũ (nếu có) để biết mục nào trước đó thiếu/hỏng IPA ở Wiktionary gốc
+  // (tránh làm rơi IPA khi build-static-dictionary.mjs build lại từ data-raw/)
+  const prevCmuMap = fs.existsSync(OUT_PATH)
+    ? JSON.parse(fs.readFileSync(OUT_PATH, "utf8"))
+    : {};
 
   const levels = ["A1", "A2", "B1", "B2", "C1", "C2"];
   const output = {};
+  const homographs = [];
+  const changes = [];
   const stats = {};
 
   for (const lv of levels) {
@@ -306,18 +402,124 @@ function main() {
     const payload = JSON.parse(fs.readFileSync(filePath, "utf8"));
     const entries = Array.isArray(payload.entries) ? payload.entries : [];
 
-    stats[lv] = { total: entries.length, needed: 0, filled: 0, notFound: 0 };
+    stats[lv] = {
+      total: entries.length,
+      singleChanged: 0,
+      singleSame: 0,
+      homographKeptOld: 0,
+      homographFixedInvalid: 0,
+      phraseFixed: 0,
+      unchanged: 0,
+    };
 
     for (const entry of entries) {
-      if (isValidUsIpa(entry.ipa)) continue;
-      stats[lv].needed++;
+      const oldIpa = String(entry.ipa || "").trim();
+      const cameFromPrevCmu =
+        Boolean(prevCmuMap[entry.id]) && oldIpa === prevCmuMap[entry.id];
+      const oldStrictValid = !cameFromPrevCmu && isStrictValidUsIpa(oldIpa);
+      const cleanWord = String(entry.word || "")
+        .trim()
+        .replace(/[’‘]/g, "'")
+        .toLowerCase();
+      const isSingleWord = !cleanWord.includes(" ") && !cleanWord.includes("-");
 
-      const ipa = lookupCmuIpa(entry.word, cmuMap);
-      if (ipa && isValidUsIpa(ipa)) {
-        output[entry.id] = ipa;
-        stats[lv].filled++;
+      if (isSingleWord) {
+        const variants = getSingleWordVariants(cleanWord, cmuVariantsMap);
+
+        if (variants.length === 1) {
+          const inner = arpabetToIpa(variants[0]);
+          const cmuIpa = inner ? `/${inner}/` : "";
+          if (cmuIpa && isStrictValidUsIpa(cmuIpa)) {
+            output[entry.id] = cmuIpa;
+            if (cmuIpa !== oldIpa) {
+              stats[lv].singleChanged++;
+              changes.push({
+                id: entry.id,
+                word: entry.word,
+                level: lv,
+                oldIpa,
+                newIpa: cmuIpa,
+                oldInvalid: !oldStrictValid,
+                reason: "cmu-single",
+              });
+            } else {
+              stats[lv].singleSame++;
+            }
+          } else {
+            stats[lv].unchanged++;
+          }
+          continue;
+        }
+
+        if (variants.length >= 2) {
+          const cmuIpas = [];
+          for (const v of variants) {
+            const inner = arpabetToIpa(v);
+            if (!inner) continue;
+            const formatted = `/${inner}/`;
+            if (!cmuIpas.includes(formatted)) cmuIpas.push(formatted);
+          }
+
+          const posList = [
+            ...new Set(
+              (entry.senses || []).map((s) => s.partOfSpeech).filter(Boolean)
+            ),
+          ].join(", ");
+
+          homographs.push({
+            id: entry.id,
+            word: entry.word,
+            level: lv,
+            posList,
+            oldIpa,
+            cmuIpas: cmuIpas.join(" | "),
+            oldInvalid: !oldStrictValid,
+          });
+
+          if (!oldStrictValid && cmuIpas.length > 0 && isStrictValidUsIpa(cmuIpas[0])) {
+            output[entry.id] = cmuIpas[0];
+            if (cmuIpas[0] !== oldIpa) {
+              stats[lv].homographFixedInvalid++;
+              changes.push({
+                id: entry.id,
+                word: entry.word,
+                level: lv,
+                oldIpa,
+                newIpa: cmuIpas[0],
+                oldInvalid: true,
+                reason: "homograph-invalid-fallback",
+              });
+            }
+          } else {
+            stats[lv].homographKeptOld++;
+          }
+          continue;
+        }
+
+        // Không có trong CMU -> giữ nguyên
+        stats[lv].unchanged++;
       } else {
-        stats[lv].notFound++;
+        // Cụm nhiều từ / từ gạch nối: chỉ tính lại khi ipa hiện tại KHÔNG hợp lệ theo kiểm tra chặt
+        if (!oldStrictValid) {
+          const cmuIpa = lookupCmuIpa(entry.word, cmuFirstMap);
+          if (cmuIpa && isStrictValidUsIpa(cmuIpa)) {
+            output[entry.id] = cmuIpa;
+            stats[lv].phraseFixed++;
+            if (cmuIpa !== oldIpa) {
+              changes.push({
+                id: entry.id,
+                word: entry.word,
+                level: lv,
+                oldIpa,
+                newIpa: cmuIpa,
+                oldInvalid: true,
+                reason: "phrase-invalid-fallback",
+              });
+            }
+            continue;
+          }
+        }
+        stats[lv].unchanged++;
       }
     }
   }
@@ -327,26 +529,39 @@ function main() {
   for (const key of Object.keys(output).sort((a, b) => a.localeCompare(b, "en"))) {
     sortedOutput[key] = output[key];
   }
-
   fs.writeFileSync(OUT_PATH, JSON.stringify(sortedOutput, null, 2) + "\n", "utf8");
 
-  const totalNeeded = Object.values(stats).reduce((s, x) => s + x.needed, 0);
-  const totalFilled = Object.values(stats).reduce((s, x) => s + x.filled, 0);
-  const totalNotFound = Object.values(stats).reduce((s, x) => s + x.notFound, 0);
+  // Xuất danh sách homographs ra tmp/audit/ipa-homographs.csv (UTF-8 có BOM)
+  fs.mkdirSync(path.dirname(HOMOGRAPHS_CSV_PATH), { recursive: true });
+  const csvLines = [
+    "id,word,cap,loai tu cac nghia,ipa hien tai,cac cach doc CMU da doi sang IPA",
+  ];
+  for (const h of homographs) {
+    csvLines.push(
+      [h.id, h.word, h.level, h.posList, h.oldIpa, h.cmuIpas].map(csvEsc).join(",")
+    );
+  }
+  fs.writeFileSync(HOMOGRAPHS_CSV_PATH, "\uFEFF" + csvLines.join("\n") + "\n", "utf8");
 
-  console.log(`=== SINH PHIÊN ÂM IPA US TỪ CMU ===`);
-  console.log(`CMU entries loaded: ${cmuMap.size}`);
+  // Lưu log thay đổi ra tmp/audit/d04c-changes.json
+  fs.writeFileSync(
+    CHANGES_JSON_PATH,
+    JSON.stringify({ totalChanges: changes.length, stats, changes }, null, 2) + "\n",
+    "utf8"
+  );
+
+  console.log("=== CHUẨN HÓA PHIÊN ÂM IPA US TỪ CMU (D04C) ===");
   for (const lv of levels) {
     const s = stats[lv];
     if (!s) continue;
+    const changed = s.singleChanged + s.homographFixedInvalid + s.phraseFixed;
     console.log(
-      `  ${lv}: tổng ${s.total} | cần điền ${s.needed} | điền được ${s.filled} | không thấy ${s.notFound}`
+      `  ${lv}: tổng ${s.total} | đổi ${changed} (đơn=${s.singleChanged}, homograph-hỏng=${s.homographFixedInvalid}, cụm=${s.phraseFixed}) | homograph giữ cũ=${s.homographKeptOld}`
     );
   }
   console.log(
-    `Tổng cộng: cần điền ${totalNeeded} | điền được ${totalFilled} | không thấy ${totalNotFound}`
+    `Tổng ipa-cmu.json: ${Object.keys(sortedOutput).length} mục | Tổng đổi IPA US: ${changes.length} | Homographs CSV: ${homographs.length} mục -> ${HOMOGRAPHS_CSV_PATH}`
   );
-  console.log(`Đã ghi: ${OUT_PATH} (${Object.keys(sortedOutput).length} mục)`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
