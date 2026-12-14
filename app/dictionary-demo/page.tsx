@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import DictionaryView from '../../src/components/dictionary/DictionaryView';
+import DictionaryHome from '../../src/components/dictionary/DictionaryHome';
 
 export const metadata: Metadata = {
   title: 'Từ điển Anh – Việt | TutorCraft',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function DictionaryDemoPage() {
-  return <DictionaryView />;
+  return <DictionaryHome />;
 }

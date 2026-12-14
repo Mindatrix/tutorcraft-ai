@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -97,10 +97,13 @@ const LEVEL_STYLES: Record<CefrLevel, string> = {
 export interface DictionaryViewProps {
   /** Chỉ hiển thị nhãn "chưa duyệt" cho gia sư trên màn hình thật (mặc định true ở bản demo). */
   showReviewBadge?: boolean;
+  /** Thanh tab "Từ điển | Ngữ pháp" (DictionaryHome), ngay dưới header. */
+  tabBar?: ReactNode;
 }
 
 export default function DictionaryView({
   showReviewBadge = true,
+  tabBar,
 }: DictionaryViewProps = {}) {
   const allEntries = useMemo(() => listSampleEntries(), []);
 
@@ -188,6 +191,8 @@ export default function DictionaryView({
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      // Đang ở tab Ngữ pháp: ô tra từ bị ẩn, để phím "/" cho trình duyệt
+      if (!inputRef.current?.offsetParent) return;
       event.preventDefault();
       inputRef.current?.focus();
     };
@@ -472,6 +477,7 @@ export default function DictionaryView({
           </div>
         </div>
       </header>
+      {tabBar}
 
       {/* Full-Bleed Alabaster Hero & Search Band */}
       <section className="relative border-b border-black/10 bg-[#F5F5F7]">
