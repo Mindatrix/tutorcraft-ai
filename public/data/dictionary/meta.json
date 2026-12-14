@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T09:32:55.333Z",
+  "generatedAt": "2026-12-14T16:38:11.433Z",
   "levels": [
     "A1",
     "A2",
@@ -49,8 +49,8 @@
     },
     "B2": {
       "total": 2434,
-      "included": 2344,
-      "excluded": 90,
+      "included": 2342,
+      "excluded": 92,
       "manualOverride": 0,
       "withIpa": 1005,
       "withIpaUs": 926,
@@ -59,8 +59,8 @@
     },
     "C1": {
       "total": 914,
-      "included": 871,
-      "excluded": 42,
+      "included": 869,
+      "excluded": 44,
       "manualOverride": 0,
       "withIpa": 238,
       "withIpaUs": 218,
@@ -69,8 +69,8 @@
     },
     "C2": {
       "total": 876,
-      "included": 822,
-      "excluded": 53,
+      "included": 821,
+      "excluded": 54,
       "manualOverride": 0,
       "withIpa": 168,
       "withIpaUs": 160,
@@ -78,10 +78,10 @@
       "withExample": 221
     },
     "totalCandidates": 8726,
-    "totalIncluded": 8357,
-    "totalExcluded": 363,
+    "totalIncluded": 8352,
+    "totalExcluded": 368,
     "multiWordCount": 111,
-    "singleWordCount": 8246
+    "singleWordCount": 8241
   },
   "phrasesBatch1": {
     "sourceFile": "scripts/dictionary/phrases-batch-1.json",
@@ -133,17 +133,78 @@
       "a2-anti2-010.json",
       "a2-anti2-011.json",
       "a2-anti2-012.json",
+      "b1-anti1-001.json",
+      "b1-anti1-002.json",
+      "b1-anti1-003.json",
+      "b1-anti1-004.json",
+      "b1-anti1-005.json",
+      "b1-anti1-006.json",
+      "b1-anti1-007.json",
+      "b1-anti1-008.json",
+      "b1-anti1-009.json",
+      "b1-anti1-010.json",
+      "b1-anti1-011.json",
+      "b1-anti1-012.json",
+      "b1-anti1-013.json",
+      "b1-anti1-014.json",
+      "b1-anti1-015.json",
+      "b1-anti1-016.json",
+      "b1-anti1-017.json",
+      "b1-anti1-018.json",
+      "b1-anti1-019.json",
+      "b1-anti1-020.json",
+      "b2-anti1-001.json",
+      "b2-anti1-002.json",
+      "b2-anti1-003.json",
+      "b2-anti1-004.json",
+      "b2-anti1-005.json",
+      "b2-anti1-006.json",
+      "b2-anti1-007.json",
+      "b2-anti1-008.json",
+      "b2-anti1-009.json",
+      "b2-anti1-010.json",
+      "b2-anti1-011.json",
+      "b2-anti1-012.json",
+      "b2-anti1-013.json",
+      "b2-anti1-014.json",
+      "b2-anti1-015.json",
+      "b2-anti1-016.json",
+      "b2-anti1-017.json",
+      "b2-anti1-018.json",
+      "b2-anti1-019.json",
+      "b2-anti1-020.json",
+      "b2-anti1-021.json",
+      "b2-anti1-022.json",
+      "b2-anti1-023.json",
+      "c1-anti2-001.json",
+      "c1-anti2-002.json",
+      "c1-anti2-003.json",
+      "c1-anti2-004.json",
+      "c1-anti2-005.json",
+      "c1-anti2-006.json",
+      "c1-anti2-007.json",
+      "c1-anti2-008.json",
+      "c1-anti2-009.json",
+      "c2-anti2-001.json",
+      "c2-anti2-002.json",
+      "c2-anti2-003.json",
+      "c2-anti2-004.json",
+      "c2-anti2-005.json",
+      "c2-anti2-006.json",
+      "c2-anti2-007.json",
+      "c2-anti2-008.json",
       "review-200.json"
     ],
-    "appliedCount": 2364,
-    "rewriteCount": 1881,
-    "keepMeaningAddExampleCount": 483,
-    "flaggedRemoveCount": 3
+    "appliedCount": 8099,
+    "rewriteCount": 5141,
+    "keepMeaningAddExampleCount": 2958,
+    "flaggedRemoveCount": 5
   },
   "excludedReasons": {
     "missing_no_en_entry": 353,
     "missing_no_gloss": 7,
-    "missing_all_junk": 3
+    "missing_all_junk": 3,
+    "content-flag-remove": 5
   },
   "excludedWords": {
     "missing_no_en_entry": [
@@ -517,16 +578,16 @@
     ]
   },
   "sizes": {
-    "indexKB": 692,
-    "indexGzipKB": 203,
+    "indexKB": 764.4,
+    "indexGzipKB": 232,
     "levelsCount": 6,
-    "levelsTotalKB": 5872.2,
-    "levelsTotalGzipKB": 1008,
+    "levelsTotalKB": 6536.8,
+    "levelsTotalGzipKB": 1561.9,
     "shardsCount": 25,
     "shardsTotalKB": 1811.3,
     "shardsTotalGzipKB": 439.9,
-    "totalKB": 6564.2,
-    "totalGzipKB": 1211
+    "totalKB": 7301.2,
+    "totalGzipKB": 1793.9
   },
   "levelFiles": {
     "A1": {
@@ -544,26 +605,26 @@
     "B1": {
       "file": "levels/b1.json",
       "count": 2074,
-      "kb": 1494.2,
-      "gzipKb": 230
+      "kb": 1827.5,
+      "gzipKb": 450.8
     },
     "B2": {
       "file": "levels/b2.json",
-      "count": 2344,
-      "kb": 1548.3,
-      "gzipKb": 225.2
+      "count": 2342,
+      "kb": 1699.6,
+      "gzipKb": 415.3
     },
     "C1": {
       "file": "levels/c1.json",
-      "count": 871,
-      "kb": 532.7,
-      "gzipKb": 72.4
+      "count": 869,
+      "kb": 607.7,
+      "gzipKb": 140.9
     },
     "C2": {
       "file": "levels/c2.json",
-      "count": 822,
-      "kb": 473,
-      "gzipKb": 61.8
+      "count": 821,
+      "kb": 578,
+      "gzipKb": 136.2
     }
   },
   "shards": {

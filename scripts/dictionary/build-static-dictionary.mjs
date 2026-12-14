@@ -452,6 +452,7 @@ async function main() {
       missing_no_en_entry: 0,
       missing_no_gloss: 0,
       missing_all_junk: 0,
+      "content-flag-remove": 0,
     },
     excludedWords: {
       missing_no_en_entry: [],
@@ -464,7 +465,7 @@ async function main() {
   const entriesByA1A2Shard = new Map();
   const seenOutputWords = new Set();
   const seenOutputIds = new Set();
-  const indexTuples = [];
+  let indexTuples = [];
 
   for (const item of cefrWords.values()) {
     const lvl = item.minLevel;
@@ -777,6 +778,8 @@ async function main() {
     flaggedRemoveCount: 0,
   };
   const flaggedRemoveItems = [];
+  const flaggedRemoveIds = new Set();
+  const flaggedRemoveWordKeys = new Set();
   const seenContentIds = new Map(); // id -> filename
   const VALID_CONTENT_ACTIONS = new Set([
     "rewrite",
@@ -829,6 +832,14 @@ async function main() {
             file: fileName,
             reason: String(item.reason || item.note || "").trim(),
           });
+          flaggedRemoveIds.add(targetEntry.id);
+          flaggedRemoveWordKeys.add(normKey(targetEntry.word));
+          const lvStat = stats[targetEntry.level];
+          if (lvStat) {
+            lvStat.included = Math.max(0, lvStat.included - 1);
+            lvStat.excluded++;
+          }
+          stats.excludedReasons["content-flag-remove"]++;
           continue;
         }
 
@@ -871,7 +882,25 @@ async function main() {
     }
   }
 
-  // Ghi danh sách flag-remove ra tmp/audit/flagged-remove.json (KHÔNG xoá mục khỏi kho)
+  // Loại các mục flag-remove khỏi mọi đầu ra (levels, shards, index)
+  if (flaggedRemoveIds.size > 0) {
+    for (const [levelKey, list] of entriesByLevel.entries()) {
+      entriesByLevel.set(
+        levelKey,
+        list.filter((entry) => !flaggedRemoveIds.has(entry.id))
+      );
+    }
+    for (const [shardKey, list] of entriesByA1A2Shard.entries()) {
+      const next = list.filter((entry) => !flaggedRemoveIds.has(entry.id));
+      if (next.length > 0) entriesByA1A2Shard.set(shardKey, next);
+      else entriesByA1A2Shard.delete(shardKey);
+    }
+    indexTuples = indexTuples.filter(
+      (tuple) => !flaggedRemoveWordKeys.has(normKey(tuple[0]))
+    );
+  }
+
+  // Ghi danh sách flag-remove ra tmp/audit/flagged-remove.json (đã loại khỏi dữ liệu xuất ra)
   fs.mkdirSync(path.dirname(FLAGGED_REMOVE_OUT_PATH), { recursive: true });
   fs.writeFileSync(
     FLAGGED_REMOVE_OUT_PATH,
