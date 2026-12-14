@@ -5,6 +5,7 @@ import FlatHero, { type HeroArms } from '../kit/hero/FlatHero';
 import type { FlatLook } from '../kit/hero/flatLook';
 import { elbow, heroFrame, heroShoulders } from '../kit/hero/heroRig';
 import { tugRows } from './tugLayout';
+import { round2 } from '../kit/svgNum';
 
 // Kéo co (owner, 09/12/2026): the field, drawn in flat SVG (our own art). A grass field on a school
 // sports day; a white middle line and a win line ("vạch") on each side; one rope with a red ribbon in
@@ -84,7 +85,8 @@ export function TugField({ W: Wd, H, left, right, lean, pullKey = 0, pulled = 'n
   // Hands at about the hips (in figure units); the rope line in px, with the lean of the bodies.
   const handY = -40;
   const tilt = (9 * Math.PI) / 180;
-  const ropeY = groundY + (handY * Math.cos(tilt) - 26 * Math.sin(tilt)) * k;
+  // round2: sin/cos/atan2 are not the same to the last bit in every browser (hydration, kit/svgNum.ts).
+  const ropeY = round2(groundY + (handY * Math.cos(tilt) - 26 * Math.sin(tilt)) * k);
   const l = Math.max(-1, Math.min(1, Number(lean) || 0));
   const shift = -l * span;
   // Every puller on screen at any lean (a 375 px phone too): the rows close up near an edge. The

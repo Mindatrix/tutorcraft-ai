@@ -6,6 +6,7 @@ import { HERO_SPECS } from '../kit/fight/heroes';
 import { type HeroId, type HeroPose } from '../kit/fight/heroes/heroData';
 import { HeroFigure, OUT, solve, type Body, type HeroSpec, type PoseSpec, type Pt } from '../kit/fight/heroes/heroRig';
 import { CAMERA_AT, boatSpot, legGap, legSpan } from './kayakLayout';
+import { round2 } from '../kit/svgNum';
 
 // Đua thuyền on the game kit (owner, 12/12/2026, step 3C): the four characters of the kit sitting in
 // kayaks. The same figures as the fight (heroRig: body, clothes, faces), weapons put away, a double
@@ -110,14 +111,15 @@ export function Boat(p: BoatProps) {
   // The double paddle: a shaft through both hands, a blade at each end.
   const dx = j.handF.x - j.handB.x;
   const dy = j.handF.y - j.handB.y;
-  const d = Math.hypot(dx, dy) || 1;
+  const d = Math.sqrt(dx * dx + dy * dy) || 1;
   const ux = dx / d;
   const uy = dy / d;
   const mid = { x: (j.handF.x + j.handB.x) / 2, y: (j.handF.y + j.handB.y) / 2 };
   const L = 40 * s;
   const endF = { x: mid.x + ux * L, y: mid.y + uy * L };
   const endB = { x: mid.x - ux * L, y: mid.y - uy * L };
-  const ang = (Math.atan2(uy, ux) * 180) / Math.PI;
+  // round2: sin/cos/atan2 are not the same to the last bit in every browser (hydration, kit/svgNum.ts).
+  const ang = round2((Math.atan2(uy, ux) * 180) / Math.PI);
   const blade = (e: Pt, key: string) => <ellipse key={key} cx={e.x} cy={e.y} rx={8 * s} ry={3.4 * s} transform={`rotate(${ang.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)})`} fill={c(p.hull)} stroke={out} strokeWidth={1.6} />;
   const S = (x: number, y: number) => `${(x * s).toFixed(1)} ${(y * s).toFixed(1)}`;
   const hullPath = `M${S(-52, -10)} Q${S(-32, -14)} ${S(-12, -13)} L${S(14, -14)} Q${S(22, -30)} ${S(36, -24)} Q${S(50, -17)} ${S(64, -11)} Q${S(40, 6)} ${S(0, 6)} Q${S(-36, 6)} ${S(-52, -10)} Z`;

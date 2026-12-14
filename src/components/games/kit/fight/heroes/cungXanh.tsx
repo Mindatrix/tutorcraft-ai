@@ -1,4 +1,5 @@
 import { Light, Limb, OUT_W, P, Shape, along, torsoBox, turn, type HeroSpec, type Joints, type Paint } from './heroRig';
+import { round2 } from '../../svgNum';
 
 // Cung Xanh (11/12/2026): short and quick, a green tunic with a leather strap, khaki trousers rolled
 // at the shin, a conical leaf hat (nón lá) with a red chin cord, a quiver on the back, a wooden bow.
@@ -39,7 +40,8 @@ function back(j: Joints, pal: Paint) {
   const t = torsoBox(j, b, 7.5, 9, -29);
   const top = t.at(-4, -62);
   const bottom = t.at(-11, -38);
-  const ang = (Math.atan2(top.y - bottom.y, top.x - bottom.x) * 180) / Math.PI;
+  // round2: atan2 is not the same to the last bit in every browser (hydration, kit/svgNum.ts).
+  const ang = round2((Math.atan2(top.y - bottom.y, top.x - bottom.x) * 180) / Math.PI);
   return (
     <g data-quiver>
       {!pal.lite &&

@@ -23,22 +23,6 @@ export function TimerRing({ left, total, frozen, done }: { left: number; total: 
   );
 }
 
-/** A bar shown as a percentage (e.g. the line's strength); red under 30 %. */
-export function ShareMeter({ share, label, className = '' }: { share: number; label: string; className?: string }) {
-  const v = Math.max(0, Math.min(1, share));
-  return (
-    <div className={`min-w-0 ${className}`}>
-      <div className="flex justify-between text-[11px] font-bold text-slate-200">
-        <span className="truncate">{label}</span>
-        <span className="tabular-nums">{Math.round(v * 100)}%</span>
-      </div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-800">
-        <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${v < 0.3 ? 'bg-rose-500' : 'bg-emerald-400'}`} style={{ width: `${v * 100}%` }} />
-      </div>
-    </div>
-  );
-}
-
 /** A bar shown as value / full (e.g. Cá khủng 1900/2000, or a race's leg 7/20). */
 export interface CountBar {
   label: string;
