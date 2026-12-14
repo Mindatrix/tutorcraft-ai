@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { HeroPose } from './heroData';
+import { round2 } from '../../svgNum';
 
 // Game kit, how the four characters are drawn (11/12/2026). One style for all (G02): flat colours
 // with a dark outline, few colours each, a soft light from above (a pale band on the clothes; left
@@ -118,23 +119,24 @@ export function turn(p: Pt, o: Pt, deg: number): Pt {
   const a = rad(deg);
   const dx = p.x - o.x;
   const dy = p.y - o.y;
-  return { x: o.x + dx * Math.cos(a) - dy * Math.sin(a), y: o.y + dx * Math.sin(a) + dy * Math.cos(a) };
+  // round2: sin/cos are not the same to the last bit in every browser (hydration, kit/svgNum.ts).
+  return { x: round2(o.x + dx * Math.cos(a) - dy * Math.sin(a)), y: round2(o.y + dx * Math.sin(a) + dy * Math.cos(a)) };
 }
 
 /** Two segments from `a` toward `b`: the middle joint (bend +1: clockwise side, −1: the other). */
 export function ik(a: Pt, b: Pt, l1: number, l2: number, bend: 1 | -1): Pt {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  const d = Math.min(Math.hypot(dx, dy), l1 + l2 - 0.01);
+  const d = Math.min(Math.sqrt(dx * dx + dy * dy), l1 + l2 - 0.01);
   const th = Math.atan2(dy, dx);
   const cos = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * Math.max(d, 0.01));
   const al = Math.acos(Math.max(-1, Math.min(1, cos)));
-  return { x: a.x + l1 * Math.cos(th + bend * al), y: a.y + l1 * Math.sin(th + bend * al) };
+  return { x: round2(a.x + l1 * Math.cos(th + bend * al)), y: round2(a.y + l1 * Math.sin(th + bend * al)) };
 }
 
 /** A hand or foot pulled in to what the limb can reach. */
 function reach(from: Pt, to: Pt, len: number): Pt {
-  const d = Math.hypot(to.x - from.x, to.y - from.y);
+  const d = Math.sqrt((to.x - from.x) * (to.x - from.x) + (to.y - from.y) * (to.y - from.y));
   if (d <= len) return to;
   const k = (len - 0.01) / d;
   return { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k };
@@ -301,7 +303,7 @@ export function HeroFigure({ spec, pose, mono, lite = false }: { spec: HeroSpec;
 
 /** A point `len` along the weapon's angle from `from`. */
 export function along(from: Pt, deg: number, len: number): Pt {
-  return { x: from.x + Math.cos(rad(deg)) * len, y: from.y + Math.sin(rad(deg)) * len };
+  return { x: round2(from.x + Math.cos(rad(deg)) * len), y: round2(from.y + Math.sin(rad(deg)) * len) };
 }
 
 /** The torso's four corners (shoulders and hips, leaning with the body), for clothes. */

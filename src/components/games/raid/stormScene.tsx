@@ -1,5 +1,6 @@
 import type { ParallaxLayer, SceneBit } from '../kit/fight/ParallaxScene';
 import { TILE_W } from '../kit/fight/ParallaxScene';
+import { round2 } from '../kit/svgNum';
 
 // Đại chiến Boss on the game kit (owner, 11/12/2026): its own scene, "Đồi giông ven làng", a hilltop
 // above a Vietnamese village as a storm comes in at dusk, drawn here in flat shapes in the kit's style
@@ -161,7 +162,7 @@ function Flower({ x, y, c }: { x: number; y: number; c: string }) {
     <g transform={`translate(${x} ${y})`}>
       <line x1="0" y1="0" x2="0" y2="-12" stroke="#3f7d3a" strokeWidth="3" />
       {[0, 72, 144, 216, 288].map((a) => (
-        <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 5} cy={-14 + Math.sin((a * Math.PI) / 180) * 5} r="4" fill={c} />
+        <circle key={a} cx={round2(Math.cos((a * Math.PI) / 180) * 5)} cy={round2(-14 + Math.sin((a * Math.PI) / 180) * 5)} r="4" fill={c} />
       ))}
       <circle cx="0" cy="-14" r="3" fill="#fde047" />
     </g>

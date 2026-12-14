@@ -8,6 +8,7 @@ import { type HeroId, type HeroPose } from '../kit/fight/heroes/heroData';
 import { HeroFigure, OUT, solve, type Body, type HeroSpec, type PoseSpec, type Pt } from '../kit/fight/heroes/heroRig';
 import { FishArt } from './FishArt';
 import { GEM_ORBIT, fishX, netBox, pondSpots, type Box } from './fishLayout';
+import { round2Pt } from '../kit/svgNum';
 
 // Câu cá on the game kit (owner, 13/12/2026, step 3D): the student's character fishing from the camp's
 // wooden dock, and Cá khủng, the opponent, in the pond. The same figures as the fight (heroRig: body,
@@ -95,7 +96,9 @@ function rodOf(spec: HeroSpec, pose: AnglerPose, maxRise: number): Rod {
   const butt = { x: j.handB.x - u.x * 10 * s, y: j.handB.y - u.y * 10 * s };
   const tip = { x: j.handF.x + u.x * L + n.x * bend * 0.5 * s, y: j.handF.y + u.y * L + n.y * bend * 0.5 * s };
   const ctrl = { x: (butt.x + tip.x) / 2 + n.x * bend * s, y: (butt.y + tip.y) / 2 + n.y * bend * s };
-  return { butt, tip, ctrl };
+  // round2 on the points drawn, not on `u` (a rounded direction would move the far tip): sin/cos are
+  // not the same to the last bit in every browser (hydration, kit/svgNum.ts).
+  return { butt: round2Pt(butt), tip: round2Pt(tip), ctrl: round2Pt(ctrl) };
 }
 
 export interface AnglerProps {
@@ -359,7 +362,7 @@ export default function FishingField(p: FishingFieldProps) {
   const tilt = landed ? 32 : 0;
   const fy = p.waterY + lift;
   const ta = (tilt * Math.PI) / 180;
-  const mouth = { x: fx - fishLen * Math.cos(ta), y: fy - fishLen * Math.sin(ta) };
+  const mouth = round2Pt({ x: fx - fishLen * Math.cos(ta), y: fy - fishLen * Math.sin(ta) });
   // After Cá khủng is in the net, the line goes to a float half way out.
   const net = netBox(p.width, spots, p.topY);
   const float = { x: Math.max((dockEnd + spots.fishFar) / 2, net.x + net.w + 16), y: p.waterY + 2 };

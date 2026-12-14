@@ -18,7 +18,6 @@
     "src/config/**/*.ts",
     "src/components/games/fishingRules.ts",
     "src/components/games/fishCatalog.ts",
-    "src/components/games/fishing/anglerRig.ts",
     "src/components/games/tug/tugLayout.ts",
     "src/components/games/kit/studyTools.ts",
     "src/components/games/kit/hero/heroRig.ts",

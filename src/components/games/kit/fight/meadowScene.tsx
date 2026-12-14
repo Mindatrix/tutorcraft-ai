@@ -1,5 +1,6 @@
 import type { ParallaxLayer, SceneBit } from './ParallaxScene';
 import { TILE_W } from './ParallaxScene';
+import { round2 } from '../svgNum';
 
 // Game kit, the sample scene for the test page (10/12/2026): "Bãi cỏ ven suối", a meadow by a stream
 // on a late afternoon, drawn here in flat shapes (TutorCraft's own art, no outside pictures). Five
@@ -98,7 +99,7 @@ function Flower({ x, y, c }: { x: number; y: number; c: string }) {
     <g transform={`translate(${x} ${y})`}>
       <line x1="0" y1="0" x2="0" y2="-12" stroke="#3f8f3a" strokeWidth="3" />
       {[0, 72, 144, 216, 288].map((a) => (
-        <circle key={a} cx={Math.cos((a * Math.PI) / 180) * 5} cy={-14 + Math.sin((a * Math.PI) / 180) * 5} r="4" fill={c} />
+        <circle key={a} cx={round2(Math.cos((a * Math.PI) / 180) * 5)} cy={round2(-14 + Math.sin((a * Math.PI) / 180) * 5)} r="4" fill={c} />
       ))}
       <circle cx="0" cy="-14" r="3" fill="#fde047" />
     </g>
