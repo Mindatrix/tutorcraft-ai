@@ -535,7 +535,7 @@
 - **Từ:** `classroom`
 - **Loại từ:** Danh từ
 - **Cấp:** A1
-- **IPA:** (chưa có)
+- **IPA:** /ˈklæsˌɹum/
 - **Nghĩa tiếng Việt:** (chưa điền)
 - **Ví dụ:** (chưa có)
 - **Nguồn:** TutorCraft tự biên tập
@@ -587,7 +587,7 @@
 - **Từ:** `banana`
 - **Loại từ:** Danh từ
 - **Cấp:** A1
-- **IPA:** US: /bə-năʹnə/ | UK: /bə-näʹnə/
+- **IPA:** US: /bəˈnænə/ | UK: /bə-näʹnə/
 - **Nghĩa tiếng Việt:** (chưa điền)
 - **Ví dụ:** (chưa có)
 - **Nguồn:** TutorCraft tự biên tập
@@ -613,7 +613,7 @@
 - **Từ:** `fast`
 - **Loại từ:** Tính từ / Trạng từ
 - **Cấp:** A1
-- **IPA:** US: /făst/ | UK: /fäst/
+- **IPA:** US: /fæst/ | UK: /fäst/
 - **Nghĩa tiếng Việt:** (chưa điền)
 - **Ví dụ:** a stake fast in the ground — cọc đóng chắc xuống đất
 - **Nguồn:** TutorCraft tự biên tập
@@ -933,7 +933,7 @@
 - **Từ:** `ago`
 - **Loại từ:** Trạng từ
 - **Cấp:** A1
-- **IPA:** /ə-gō'/
+- **IPA:** /əˈɡoʊ/
 - **Nghĩa tiếng Việt:** Trước đây, về trước.
 - **Ví dụ:** five years ago — năm năm trước đây, đã năm năm nay
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -946,7 +946,7 @@
 - **Từ:** `big`
 - **Loại từ:** Tính từ
 - **Cấp:** A1
-- **IPA:** /bĭg/
+- **IPA:** /bɪɡ/
 - **Nghĩa tiếng Việt:** To, lớn.
 - **Ví dụ:** a big tree — cây to
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -972,7 +972,7 @@
 - **Từ:** `bookstore`
 - **Loại từ:** Danh từ
 - **Cấp:** A1
-- **IPA:** (chưa có)
+- **IPA:** /ˈbʊkˌstɔɹ/
 - **Nghĩa tiếng Việt:** Hiệu sách.
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1024,7 +1024,7 @@
 - **Từ:** `does`
 - **Loại từ:** Động từ
 - **Cấp:** A1
-- **IPA:** (chưa có)
+- **IPA:** /dʌz/
 - **Nghĩa tiếng Việt:** chỉ hành động làm gì việc gì đó
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1141,7 +1141,7 @@
 - **Từ:** `paper`
 - **Loại từ:** Danh từ
 - **Cấp:** A1
-- **IPA:** US: /pā'pər/ | UK: /ˈpeɪpə/
+- **IPA:** US: /ˈpeɪpɚ/ | UK: /ˈpeɪpə/
 - **Nghĩa tiếng Việt:** Giấy.
 - **Ví dụ:** correspondence paper — giấy viết thượng hạng; giấy viết hạng sang
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1193,7 +1193,7 @@
 - **Từ:** `stop`
 - **Loại từ:** Danh từ
 - **Cấp:** A1
-- **IPA:** US: /stäp/ | UK: /stŏp/
+- **IPA:** US: /stɑp/ | UK: /stŏp/
 - **Nghĩa tiếng Việt:** Sự ngừng lại, sư dừng, sự đỗ lại.
 - **Ví dụ:** to put a stop to something — ngừng việc gì
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1219,7 +1219,7 @@
 - **Từ:** `survey`
 - **Loại từ:** Danh từ
 - **Cấp:** A1
-- **IPA:** (chưa có)
+- **IPA:** /sɚˈveɪ/
 - **Nghĩa tiếng Việt:** Sự nhìn chung; cái nhìn tổng quát.
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1323,7 +1323,7 @@
 - **Từ:** `angrily`
 - **Loại từ:** Trạng từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /ˈæŋɡɹəli/
 - **Nghĩa tiếng Việt:** Tức giận, giận dữ.
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1362,7 +1362,7 @@
 - **Từ:** `bored`
 - **Loại từ:** Tính từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /bɔɹd/
 - **Nghĩa tiếng Việt:** Nhàm chán, chán nản, chán, buồn chán, buồn tẻ, nhạt nhẽo.
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1375,7 +1375,7 @@
 - **Từ:** `brainstorm`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /ˈbɹeɪnˌstɔɹm/
 - **Nghĩa tiếng Việt:** Sự náo động tâm tư bất thần dữ dội; sự xúc động mãnh liệt.
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1388,7 +1388,7 @@
 - **Từ:** `cassette`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /kəˈsɛt/
 - **Nghĩa tiếng Việt:** Hộp (băng); máy ghi âm (loại) hộp băng, cátxét, cassette.
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1401,7 +1401,7 @@
 - **Từ:** `chess`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** /chĕs/
+- **IPA:** /tʃɛs/
 - **Nghĩa tiếng Việt:** Cờ.
 - **Ví dụ:** to play [at] chess — đánh cờ
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1427,7 +1427,7 @@
 - **Từ:** `composer`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /kəmˈpoʊzɚ/
 - **Nghĩa tiếng Việt:** Người soạn nhạc.
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1453,7 +1453,7 @@
 - **Từ:** `department store`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /dɪˈpɑɹtmənt stɔɹ/
 - **Nghĩa tiếng Việt:** cửa hàng bách hoá
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1492,7 +1492,7 @@
 - **Từ:** `entertainment`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /ˌɛntɚˈteɪnmənt/
 - **Nghĩa tiếng Việt:** Sự tiếp đãi; sự chiêu đãi; buổi chiêu đãi.
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1557,7 +1557,7 @@
 - **Từ:** `make-up`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /meɪk ʌp/
 - **Nghĩa tiếng Việt:** Đồ hoá trang, son phấn (để tô điểm); sự hoá trang.
 - **Ví dụ:** what a remarkable make-up! — hoá trang đẹp hoá!
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1635,7 +1635,7 @@
 - **Từ:** `refer`
 - **Loại từ:** Động từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /ɹəˈfɝ/
 - **Nghĩa tiếng Việt:** Quy, quy cho, quy vào.
 - **Ví dụ:** to refer one's failure to... — quy sự thất bại là ở tại...
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1661,7 +1661,7 @@
 - **Từ:** `sample`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /ˈsæmpəl/
 - **Nghĩa tiếng Việt:** Mẫu, mẫu hàng.
 - **Ví dụ:** to send something as a sample — gửi vật gì để làm mẫu
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1687,7 +1687,7 @@
 - **Từ:** `toast`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /toʊst/
 - **Nghĩa tiếng Việt:** Lát bánh mì nướng.
 - **Ví dụ:** (chưa có)
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
@@ -1700,7 +1700,7 @@
 - **Từ:** `whatever`
 - **Loại từ:** Khác
 - **Cấp:** A2
-- **IPA:** (chưa có)
+- **IPA:** /ˌwʌˈtɛvɚ/
 - **Nghĩa tiếng Việt:** Nào.
 - **Ví dụ:** there did not remain any doubt whatever in my mind — trong đầu óc tôi không còn mối nghi ngờ nào nữa
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)

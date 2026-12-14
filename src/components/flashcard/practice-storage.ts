@@ -16,8 +16,11 @@ import type { QuestionType, Word } from './types';
 
 export const PRACTICE_STORAGE_KEY = 'tutorcraft_flashcard_practice_v1';
 export const PRACTICE_CORRUPTED_PREFIX = `${PRACTICE_STORAGE_KEY}_hong_`;
+export const PRACTICE_PRE_IMPORT_BACKUP_KEY =
+  'tutorcraft_flashcard_practice_backup_v1';
 export const MAX_PRACTICE_CORRUPTED_BACKUPS = 3;
 export const MAX_PRACTICE_HISTORY = 30;
+export const MAX_STUDENT_LABEL_LENGTH = 40;
 export const PRACTICE_EXPORT_FORMAT = 'tutorcraft-flashcard-practice' as const;
 export const PRACTICE_EXPORT_VERSION = 1 as const;
 
@@ -620,7 +623,7 @@ export function exportPracticeJson(
   store: PracticeStoreV1,
   options?: { studentName?: string; nowIso?: string },
 ): string {
-  const cleanName = options?.studentName?.trim();
+  const cleanName = options?.studentName?.trim().slice(0, MAX_STUDENT_LABEL_LENGTH);
   const payload: PracticeExportPayload = {
     format: PRACTICE_EXPORT_FORMAT,
     version: PRACTICE_EXPORT_VERSION,
@@ -697,7 +700,7 @@ export function parseAndValidatePracticeExport(
 
   const studentName =
     typeof obj.studentName === 'string' && obj.studentName.trim()
-      ? obj.studentName.trim().slice(0, 80)
+      ? obj.studentName.trim().slice(0, MAX_STUDENT_LABEL_LENGTH)
       : undefined;
   const exportedAt =
     typeof obj.exportedAt === 'string' && obj.exportedAt.trim()
@@ -728,12 +731,89 @@ export function parseAndValidatePracticeExport(
   };
 }
 
+export function backupPracticeStoreBeforeImport(
+  current: PracticeStoreV1,
+  storage?: PracticeStorageLike | null,
+): { ok: boolean; error?: string } {
+  const store = resolveStorage(storage);
+  if (!store) return { ok: false, error: 'Không thể truy cập bộ nhớ trình duyệt.' };
+  try {
+    const existingRaw = store.getItem(PRACTICE_STORAGE_KEY);
+    const toSave = existingRaw ?? JSON.stringify(current);
+    store.setItem(PRACTICE_PRE_IMPORT_BACKUP_KEY, toSave);
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: isQuotaError(err)
+        ? 'Bộ nhớ trình duyệt đã đầy, không thể tạo bản sao lưu trước khi nhập.'
+        : 'Không thể sao lưu tiến độ hiện tại trước khi nhập.',
+    };
+  }
+}
+
+export function hasPracticeImportBackup(
+  storage?: PracticeStorageLike | null,
+): boolean {
+  const store = resolveStorage(storage);
+  if (!store) return false;
+  try {
+    const raw = store.getItem(PRACTICE_PRE_IMPORT_BACKUP_KEY);
+    return typeof raw === 'string' && raw.trim().length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export function restorePracticeStoreFromBackup(
+  storage?: PracticeStorageLike | null,
+): { ok: true; store: PracticeStoreV1 } | { ok: false; error: string } {
+  const store = resolveStorage(storage);
+  if (!store) {
+    return { ok: false, error: 'Không thể truy cập bộ nhớ trình duyệt.' };
+  }
+  try {
+    const raw = store.getItem(PRACTICE_PRE_IMPORT_BACKUP_KEY);
+    if (!raw || !raw.trim()) {
+      return { ok: false, error: 'Không có bản sao lưu tiến độ để hoàn tác.' };
+    }
+    const parsed = JSON.parse(raw);
+    const normalized = normalizePracticeStore(parsed);
+    if (!normalized) {
+      return { ok: false, error: 'Bản sao lưu tiến độ không hợp lệ.' };
+    }
+    const saved = savePracticeStore(normalized, store);
+    if (!saved.ok) {
+      return { ok: false, error: 'Không đủ bộ nhớ để khôi phục bản sao lưu.' };
+    }
+    store.removeItem(PRACTICE_PRE_IMPORT_BACKUP_KEY);
+    return { ok: true, store: normalized };
+  } catch {
+    return { ok: false, error: 'Không thể đọc bản sao lưu tiến độ.' };
+  }
+}
+
 export function importPracticeData(
   current: PracticeStoreV1,
   payload: PracticeExportPayload,
   mode: PracticeImportMode,
   storage?: PracticeStorageLike | null,
 ): ImportPracticeResult {
+  // Tự động sao lưu tiến độ hiện tại trước khi nhập (nếu có storage)
+  const resolvedStore = resolveStorage(storage);
+  if (resolvedStore) {
+    const backupRes = backupPracticeStoreBeforeImport(current, resolvedStore);
+    if (!backupRes.ok) {
+      return {
+        ok: false,
+        mode,
+        store: current,
+        mergedWords: 0,
+        error: backupRes.error,
+      };
+    }
+  }
+
   if (mode === 'replace') {
     const nextStore: PracticeStoreV1 = {
       version: 1,
@@ -942,4 +1022,238 @@ export function gopClassWeakWords(
     weakWords,
     studentsNeedingAttention: studentRows,
   };
+}
+
+// =========================================================================
+// BÁO CÁO GIA SƯ (CHỈ XỬ LÝ TRONG BỘ NHỚ, KHÔNG LƯU LOCALSTORAGE)
+// =========================================================================
+
+export interface RawStudentReportFile {
+  fileName: string;
+  rawText: string;
+}
+
+export interface SkippedReportFile {
+  fileName: string;
+  error: string;
+}
+
+export interface TutorReportStudentRow {
+  label: string;
+  fileName: string;
+  masteredCount: number;
+  learningCount: number;
+  unlearnedCount: number;
+  accuracyPercent: number | null;
+  lastPracticedAt: string | null;
+}
+
+export interface TutorReportWeakWordRow extends ClassWeakWordRow {
+  /** Tỷ lệ học sinh trong lớp bị sai/chưa biết từ này (0–100, làm tròn 1 chữ số) */
+  weakStudentPercent: number;
+}
+
+export interface TutorClassReport {
+  validStudentCount: number;
+  skippedFiles: SkippedReportFile[];
+  students: TutorReportStudentRow[];
+  weakWords: TutorReportWeakWordRow[];
+  studentsNeedingAttention: ClassStudentAttentionRow[];
+}
+
+/**
+ * Gộp nhiều file JSON tiến độ của học sinh để dựng báo cáo cho gia sư.
+ * - Bỏ qua file lỗi/sai định dạng/sai phiên bản và báo rõ tên file + lý do.
+ * - Tự phân biệt khi có nhiều file trùng nhãn học sinh ("Bé Bo (#1)", "Bé Bo (#2)").
+ * - Hoàn toàn thuần, chỉ chạy trong bộ nhớ, không ghi vào localStorage.
+ */
+export function buildTutorClassReport(
+  files: readonly RawStudentReportFile[],
+  options?: {
+    deckId?: string;
+    wordsById?: ReadonlyMap<string, Pick<Word, 'english' | 'vietnamese'>>;
+    totalDeckWords?: number;
+  },
+): TutorClassReport {
+  const skippedFiles: SkippedReportFile[] = [];
+  const validItems: Array<{
+    fileName: string;
+    baseLabel: string;
+    payload: PracticeExportPayload;
+  }> = [];
+
+  for (let i = 0; i < files.length; i += 1) {
+    const f = files[i];
+    const validated = parseAndValidatePracticeExport(f.rawText);
+    if (!validated.ok) {
+      skippedFiles.push({ fileName: f.fileName, error: validated.error });
+      continue;
+    }
+    const baseLabel =
+      validated.payload.studentName?.trim() || `Học sinh #${validItems.length + 1}`;
+    validItems.push({
+      fileName: f.fileName,
+      baseLabel,
+      payload: validated.payload,
+    });
+  }
+
+  // Đếm nhãn trùng để tự gắn hậu tố (#1), (#2)...
+  const labelTotals = new Map<string, number>();
+  for (const item of validItems) {
+    const key = item.baseLabel.toLowerCase();
+    labelTotals.set(key, (labelTotals.get(key) ?? 0) + 1);
+  }
+  const labelSeen = new Map<string, number>();
+
+  const normalizedPayloads: PracticeExportPayload[] = [];
+  const students: TutorReportStudentRow[] = [];
+
+  for (const item of validItems) {
+    const key = item.baseLabel.toLowerCase();
+    const total = labelTotals.get(key) ?? 1;
+    const seq = (labelSeen.get(key) ?? 0) + 1;
+    labelSeen.set(key, seq);
+    const displayLabel = total > 1 ? `${item.baseLabel} (#${seq})` : item.baseLabel;
+
+    normalizedPayloads.push({
+      ...item.payload,
+      studentName: displayLabel,
+    });
+
+    let masteredCount = 0;
+    let learningCount = 0;
+    let untouchedInFile = 0;
+    let latestMs = 0;
+    let latestIso: string | null = null;
+
+    for (const [deckId, wordMap] of Object.entries(item.payload.data.decks)) {
+      if (options?.deckId && deckId !== options.deckId) continue;
+      for (const prog of Object.values(wordMap)) {
+        if (prog.mastered) {
+          masteredCount += 1;
+        } else if (
+          prog.level > 0 ||
+          prog.lastPracticedAt !== null ||
+          prog.wrongCount > 0 ||
+          prog.unknownCount > 0
+        ) {
+          learningCount += 1;
+        } else {
+          untouchedInFile += 1;
+        }
+
+        if (prog.lastPracticedAt) {
+          const ms = Date.parse(prog.lastPracticedAt);
+          if (Number.isFinite(ms) && ms > latestMs) {
+            latestMs = ms;
+            latestIso = prog.lastPracticedAt;
+          }
+        }
+      }
+    }
+
+    let totalCorrect = 0;
+    let totalAttempts = 0;
+    for (const h of item.payload.data.history) {
+      if (options?.deckId && h.deckId !== options.deckId) continue;
+      totalCorrect += h.correctCount;
+      totalAttempts +=
+        h.correctCount + h.wrongCount + h.unknownCount + h.closeCount;
+      const ms = Date.parse(h.finishedAt);
+      if (Number.isFinite(ms) && ms > latestMs) {
+        latestMs = ms;
+        latestIso = h.finishedAt;
+      }
+    }
+
+    const accuracyPercent =
+      totalAttempts > 0
+        ? Math.round((totalCorrect / totalAttempts) * 1000) / 10
+        : null;
+
+    const unlearnedCount =
+      typeof options?.totalDeckWords === 'number' && options.totalDeckWords > 0
+        ? Math.max(0, options.totalDeckWords - masteredCount - learningCount)
+        : untouchedInFile;
+
+    students.push({
+      label: displayLabel,
+      fileName: item.fileName,
+      masteredCount,
+      learningCount,
+      unlearnedCount,
+      accuracyPercent,
+      lastPracticedAt: latestIso,
+    });
+  }
+
+  const baseAgg = gopClassWeakWords(normalizedPayloads, {
+    deckId: options?.deckId,
+    wordsById: options?.wordsById,
+  });
+
+  const validCount = normalizedPayloads.length;
+  const weakWords: TutorReportWeakWordRow[] = baseAgg.weakWords.map((row) => ({
+    ...row,
+    weakStudentPercent:
+      validCount > 0
+        ? Math.round((row.studentCount / validCount) * 1000) / 10
+        : 0,
+  }));
+
+  return {
+    validStudentCount: validCount,
+    skippedFiles,
+    students,
+    weakWords,
+    studentsNeedingAttention: baseAgg.studentsNeedingAttention,
+  };
+}
+
+/**
+ * Định dạng báo cáo gia sư ra văn bản thuần (.txt) để chép hoặc tải về.
+ */
+export function formatTutorClassReportTxt(report: TutorClassReport): string {
+  const lines: string[] = [
+    'BÁO CÁO LUYỆN TẬP FLASHCARD (DÀNH CHO GIA SƯ)',
+    `Số học sinh hợp lệ: ${report.validStudentCount}`,
+    '',
+    '1. TÓM TẮT TỪNG HỌC SINH',
+  ];
+
+  if (report.students.length === 0) {
+    lines.push('- Chưa có dữ liệu học sinh.');
+  } else {
+    for (const s of report.students) {
+      const acc = s.accuracyPercent !== null ? `${s.accuracyPercent}%` : 'Chưa có';
+      const last = s.lastPracticedAt ? s.lastPracticedAt.slice(0, 10) : 'Chưa có';
+      lines.push(
+        `- ${s.label}: Đã thuộc ${s.masteredCount} | Đang học ${s.learningCount} | Chưa học ${s.unlearnedCount} | Tỷ lệ đúng: ${acc} | Gần nhất: ${last}`,
+      );
+    }
+  }
+
+  lines.push('', '2. TỪ YẾU NHẤT CẢ LỚP');
+  if (report.weakWords.length === 0) {
+    lines.push('- Chưa có từ yếu nào được ghi nhận.');
+  } else {
+    report.weakWords.forEach((w, idx) => {
+      const wordLabel = w.english
+        ? `${w.english}${w.vietnamese ? ` (${w.vietnamese})` : ''}`
+        : w.wordId;
+      lines.push(
+        `${idx + 1}. ${wordLabel} — ${w.studentCount} em yếu (${w.weakStudentPercent}%), sai ${w.totalWrong} + chưa biết ${w.totalUnknown}`,
+      );
+    });
+  }
+
+  if (report.skippedFiles.length > 0) {
+    lines.push('', '3. TỆP BỊ BỎ QUA DO LỖI');
+    for (const sk of report.skippedFiles) {
+      lines.push(`- ${sk.fileName}: ${sk.error}`);
+    }
+  }
+
+  return lines.join('\n');
 }

@@ -1,0 +1,1997 @@
+[
+  {
+    "id": "viwikt-eternity",
+    "word": "eternity",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự vĩnh cửu, thời gian vô tận",
+        "englishDef": "time that never ends and has no limit",
+        "exampleEn": "Looking up at the starry night sky made us think about eternity.",
+        "exampleVi": "Nhìn lên bầu trời đêm đầy sao khiến chúng tôi nghĩ về sự vĩnh cửu."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "khoảng thời gian có cảm giác dài vô tận",
+        "englishDef": "a period of time that seems to last forever",
+        "exampleEn": "Waiting for our final exam results felt like an eternity to everyone.",
+        "exampleVi": "Việc chờ đợi kết quả kỳ thi cuối kỳ có cảm giác dài vô tận đối với mọi người."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-evenly",
+    "word": "evenly",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "đều nhau, đồng đều",
+        "englishDef": "in equal amounts, parts, or distances",
+        "exampleEn": "Please spread the tomato sauce evenly across the entire pizza dough.",
+        "exampleVi": "Vui lòng phết sốt cà chua đều khắp toàn bộ đế bánh pizza."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "công bằng, ngang nhau",
+        "englishDef": "in a fair or balanced way without favoring one side",
+        "exampleEn": "The teacher divided the group project tasks evenly among all four students.",
+        "exampleVi": "Giáo viên đã chia các nhiệm vụ dự án nhóm công bằng cho cả bốn học sinh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-exact",
+    "word": "exact",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "chính xác, đúng từng chi tiết",
+        "englishDef": "completely correct and accurate in every detail",
+        "exampleEn": "Can you tell me the exact time when the school bus arrives?",
+        "exampleVi": "Bạn có thể cho tôi biết chính xác thời gian xe buýt trường học đến không?"
+      }
+    ]
+  },
+  {
+    "id": "viwikt-examine",
+    "word": "examine",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "kiểm tra kỹ, xem xét, nghiên cứu",
+        "englishDef": "to look at something carefully in order to learn about it or find problems",
+        "exampleEn": "Our biology class used microscopes to examine tiny plant cells very carefully.",
+        "exampleVi": "Lớp sinh học của chúng tôi đã dùng kính hiển vi để xem xét kỹ các tế bào thực vật nhỏ bé."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "khám bệnh, kiểm tra sức khỏe",
+        "englishDef": "to check a person's body for signs of illness or injury",
+        "exampleEn": "The school nurse examined my ankle after I fell during basketball practice.",
+        "exampleVi": "Y tá trường đã khám mắt cá chân cho tôi sau khi tôi bị ngã trong buổi tập bóng rổ."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "kiểm tra kiến thức, sát hạch",
+        "englishDef": "to test someone's knowledge or skills in a subject",
+        "exampleEn": "The oral test will examine how clearly students can speak in English.",
+        "exampleVi": "Bài thi vấn đáp sẽ kiểm tra xem học sinh có thể nói tiếng Anh rõ ràng đến mức nào."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-existence",
+    "word": "existence",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự tồn tại, sự hiện có",
+        "englishDef": "the state of being real or present in the world",
+        "exampleEn": "Scientists are still searching for evidence of the existence of water on other planets.",
+        "exampleVi": "Các nhà khoa học vẫn đang tìm kiếm bằng chứng về sự tồn tại của nước trên các hành tinh khác."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "cuộc sống, cách sống",
+        "englishDef": "a particular way of living, especially a difficult or quiet one",
+        "exampleEn": "My grandparents enjoy a peaceful existence in a small village near the river.",
+        "exampleVi": "Ông bà tôi tận hưởng một cuộc sống yên bình ở một ngôi làng nhỏ gần sông."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-expand",
+    "word": "expand",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "mở rộng, phát triển thêm",
+        "englishDef": "to become larger in size, number, or importance, or to make something larger",
+        "exampleEn": "Reading English books every evening is a great way to expand your vocabulary.",
+        "exampleVi": "Đọc sách tiếng Anh mỗi tối là một cách tuyệt vời để mở rộng vốn từ vựng của bạn."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "giãn nở, phồng ra",
+        "englishDef": "to increase in physical size, especially when heated or filled with air",
+        "exampleEn": "In physics class, we learned that metal rails expand slightly in hot weather.",
+        "exampleVi": "Trong giờ vật lý, chúng tôi học rằng đường ray kim loại giãn nở nhẹ khi thời tiết nóng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-experienced",
+    "word": "experienced",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "có kinh nghiệm, giàu kinh nghiệm, từng trải",
+        "englishDef": "having skill or knowledge because you have done something many times",
+        "exampleEn": "Our school hired an experienced coach to train the swimming team this year.",
+        "exampleVi": "Trường chúng tôi đã thuê một huấn luyện viên giàu kinh nghiệm để đào tạo đội bơi năm nay."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-explosion",
+    "word": "explosion",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "vụ nổ, tiếng nổ",
+        "englishDef": "a sudden loud burst caused by gas, chemicals, or high pressure",
+        "exampleEn": "We heard a loud explosion in the distance during the festive fireworks show.",
+        "exampleVi": "Chúng tôi nghe thấy một tiếng nổ lớn ở đằng xa trong màn trình diễn pháo hoa lễ hội."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự bùng nổ, sự gia tăng nhanh chóng",
+        "englishDef": "a sudden and very rapid increase in the number or amount of something",
+        "exampleEn": "There has been a huge explosion in online learning platforms over the last decade.",
+        "exampleVi": "Đã có một sự bùng nổ lớn về các nền tảng học trực tuyến trong thập kỷ qua."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-extinct",
+    "word": "extinct",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "tuyệt chủng, không còn tồn tại",
+        "englishDef": "no longer existing as a living species of animal or plant",
+        "exampleEn": "Dinosaurs became extinct millions of years ago, long before humans appeared on Earth.",
+        "exampleVi": "Khủng long đã tuyệt chủng hàng triệu năm trước, rất lâu trước khi con người xuất hiện trên Trái Đất."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "đã tắt, ngừng hoạt động (núi lửa)",
+        "englishDef": "no longer active or likely to erupt, used especially of a volcano",
+        "exampleEn": "Tourists often hike up the extinct volcano to enjoy the beautiful mountain view.",
+        "exampleVi": "Du khách thường leo lên ngọn núi lửa đã tắt để ngắm cảnh núi non tuyệt đẹp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-extinction",
+    "word": "extinction",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự tuyệt chủng",
+        "englishDef": "a situation in which a species of animal or plant no longer exists",
+        "exampleEn": "Protecting natural forests helps save many rare wild animals from extinction.",
+        "exampleVi": "Bảo vệ rừng tự nhiên giúp cứu nhiều loài động vật hoang dã quý hiếm khỏi nguy cơ tuyệt chủng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-extraordinary",
+    "word": "extraordinary",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "phi thường, khác thường, đặc biệt ấn tượng",
+        "englishDef": "very unusual, remarkable, or much better than ordinary",
+        "exampleEn": "The young pianist showed extraordinary talent during the annual school music concert.",
+        "exampleVi": "Nghệ sĩ dương cầm trẻ đã thể hiện tài năng phi thường trong buổi hòa nhạc thường niên của trường."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "đặc biệt, bất thường (cuộc họp, sự kiện)",
+        "englishDef": "arranged specially for an unusual purpose rather than as part of a regular schedule",
+        "exampleEn": "The student council held an extraordinary meeting to plan the charity sports day.",
+        "exampleVi": "Hội học sinh đã tổ chức một cuộc họp đặc biệt để lên kế hoạch cho ngày hội thể thao từ thiện."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-facility",
+    "word": "facility",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "cơ sở vật chất, trang thiết bị, tiện nghi",
+        "englishDef": "a building, service, or piece of equipment provided for a particular purpose",
+        "exampleEn": "Our new community center has excellent sports facilities, including a large indoor pool.",
+        "exampleVi": "Trung tâm cộng đồng mới của chúng tôi có cơ sở vật chất thể thao tuyệt vời, bao gồm một hồ bơi trong nhà lớn."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "khả năng làm việc gì một cách dễ dàng, sự lưu loát",
+        "englishDef": "a natural ability to learn or do something easily and well",
+        "exampleEn": "My sister has a remarkable facility for picking up new foreign languages quickly.",
+        "exampleVi": "Chị gái tôi có khả năng đáng kinh ngạc trong việc học nhanh các ngoại ngữ mới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-fade",
+    "word": "fade",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "phai màu, nhạt màu",
+        "englishDef": "to slowly lose color or brightness, especially because of sunlight or washing",
+        "exampleEn": "If you hang that dark blue shirt in direct sunlight, the color will fade.",
+        "exampleVi": "Nếu bạn phơi chiếc áo sơ mi xanh đậm đó dưới nắng trực tiếp, màu sắc sẽ bị phai."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "mờ dần, phai nhạt dần (ký ức, âm thanh, ánh sáng)",
+        "englishDef": "to gradually become weaker, quieter, or less clear until disappearing",
+        "exampleEn": "The cheerful music began to fade as the festival parade moved down the street.",
+        "exampleVi": "Tiếng nhạc vui tươi bắt đầu nhỏ dần khi đoàn diễu hành lễ hội đi xuống cuối phố."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-failure",
+    "word": "failure",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự thất bại, việc không thành công",
+        "englishDef": "lack of success in doing or achieving something",
+        "exampleEn": "Every failure in our science experiments taught us something useful for the next try.",
+        "exampleVi": "Mỗi thất bại trong các thí nghiệm khoa học đều dạy cho chúng tôi điều hữu ích cho lần thử tiếp theo."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự hỏng hóc, sự cố ngừng hoạt động",
+        "englishDef": "a situation in which a machine, system, or power supply stops working",
+        "exampleEn": "A sudden power failure forced us to finish our homework by flashlight.",
+        "exampleVi": "Một sự cố mất điện đột ngột buộc chúng tôi phải làm nốt bài tập về nhà bằng đèn pin."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự không làm được điều cần làm",
+        "englishDef": "the fact of not doing something that you should or are expected to do",
+        "exampleEn": "His failure to save the document before closing the laptop cost him two hours.",
+        "exampleVi": "Việc anh ấy không lưu tài liệu trước khi đóng máy tính xách tay đã làm mất hai giờ đồng hồ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-fake",
+    "word": "fake",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "giả, giả mạo, không thật",
+        "englishDef": "not real, but made to look or seem like something real",
+        "exampleEn": "Students should learn how to recognize fake news articles on social media.",
+        "exampleVi": "Học sinh nên học cách nhận biết các bài báo tin giả trên mạng xã hội."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "đồ giả, hàng giả mạo",
+        "englishDef": "an object that is made to look valuable or real in order to deceive people",
+        "exampleEn": "The museum expert quickly realized that the old painting was actually a fake.",
+        "exampleVi": "Chuyên gia bảo tàng nhanh chóng nhận ra rằng bức tranh cổ đó thực chất là đồ giả."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "giả vờ, làm giả",
+        "englishDef": "to pretend to have a feeling, illness, or ability that you do not really have",
+        "exampleEn": "My little brother tried to fake a stomachache to stay home from school.",
+        "exampleVi": "Em trai tôi đã cố giả vờ đau bụng để được ở nhà nghỉ học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-fantasy",
+    "word": "fantasy",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự tưởng tượng, điều mơ tưởng",
+        "englishDef": "a pleasant situation that you imagine, even though it is unlikely to happen",
+        "exampleEn": "Living in a treehouse by the ocean has always been my favorite childhood fantasy.",
+        "exampleVi": "Sống trong một ngôi nhà trên cây bên bờ biển luôn là điều mơ tưởng thời thơ ấu yêu thích của tôi."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "thể loại kỳ ảo (truyện, phim)",
+        "englishDef": "a type of story or film set in an imaginary world with magic or mythical creatures",
+        "exampleEn": "Our book club loves reading fantasy novels about magical schools and talking animals.",
+        "exampleVi": "Câu lạc bộ sách của chúng tôi thích đọc tiểu thuyết kỳ ảo về các ngôi trường phép thuật và động vật biết nói."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-farther",
+    "word": "farther",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "xa hơn (về khoảng cách)",
+        "englishDef": "at or to a greater physical distance",
+        "exampleEn": "We walked much farther along the mountain trail than we had originally planned.",
+        "exampleVi": "Chúng tôi đã đi bộ xa hơn nhiều dọc theo con đường mòn trên núi so với dự định ban đầu."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "xa hơn, ở phía xa hơn",
+        "englishDef": "more distant in space from the speaker",
+        "exampleEn": "The new library is located on the farther side of the university campus.",
+        "exampleVi": "Thư viện mới nằm ở phía xa hơn của khuôn viên trường đại học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-favorable",
+    "word": "favorable",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "thuận lợi, có lợi",
+        "englishDef": "giving someone an advantage or making something likely to succeed",
+        "exampleEn": "The favorable spring weather helped the farmers grow a very large vegetable harvest.",
+        "exampleVi": "Thời tiết mùa xuân thuận lợi đã giúp nông dân thu hoạch một vụ rau rất lớn."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "tán thành, tích cực, có thiện cảm",
+        "englishDef": "showing approval, agreement, or a positive opinion",
+        "exampleEn": "Our science presentation received very favorable comments from all three judges.",
+        "exampleVi": "Bài thuyết trình khoa học của chúng tôi đã nhận được những nhận xét rất tích cực từ cả ba giám khảo."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ferry",
+    "word": "ferry",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "phà (tàu chở người và xe qua sông, biển)",
+        "englishDef": "a boat or ship that carries people and vehicles regularly across water",
+        "exampleEn": "Our family took a morning ferry across the wide river to visit the island.",
+        "exampleVi": "Gia đình tôi đã đi một chuyến phà buổi sáng qua con sông rộng để thăm hòn đảo."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "chở bằng phà, đưa đón qua lại",
+        "englishDef": "to carry people or goods regularly from one place to another",
+        "exampleEn": "Small wooden boats ferry local students across the canal every single morning.",
+        "exampleVi": "Những chiếc thuyền gỗ nhỏ chở học sinh địa phương qua con kênh vào mỗi buổi sáng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-festive",
+    "word": "festive",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "thuộc lễ hội, mang không khí ngày lễ",
+        "englishDef": "connected with a holiday or celebration, and looking bright and joyful",
+        "exampleEn": "Red lanterns and colorful flowers gave the whole street a warm festive atmosphere.",
+        "exampleVi": "Đèn lồng đỏ và hoa rực rỡ đã mang lại cho cả con phố một bầu không khí lễ hội ấm áp."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "vui vẻ, hân hoan",
+        "englishDef": "feeling happy and excited as if celebrating a special occasion",
+        "exampleEn": "Everyone in our class felt festive on the last day before the lunar new year.",
+        "exampleVi": "Mọi người trong lớp chúng tôi đều cảm thấy hân hoan vào ngày cuối cùng trước Tết Nguyên đán."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-fifth",
+    "word": "fifth",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "thứ năm (trong thứ tự)",
+        "englishDef": "coming immediately after the fourth in a series or order",
+        "exampleEn": "Our art classroom is located on the fifth floor of the main building.",
+        "exampleVi": "Phòng học mỹ thuật của chúng tôi nằm ở tầng năm của tòa nhà chính."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "một phần năm (1/5)",
+        "englishDef": "one of five equal parts into which something is divided",
+        "exampleEn": "Almost a fifth of the students in our school participate in the robotics club.",
+        "exampleVi": "Gần một phần năm học sinh trong trường chúng tôi tham gia câu lạc bộ robot."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-filter",
+    "word": "filter",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "bộ lọc, máy lọc",
+        "englishDef": "a device or material that removes unwanted substances from liquid, air, or light",
+        "exampleEn": "My parents installed a new water filter in the kitchen for cleaner drinking water.",
+        "exampleVi": "Bố mẹ tôi đã lắp một bộ lọc nước mới trong bếp để có nước uống sạch hơn."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "lọc (nước, không khí, thông tin)",
+        "englishDef": "to pass liquid, air, or information through something to remove unwanted parts",
+        "exampleEn": "You can filter the search results by date to find the newest articles.",
+        "exampleVi": "Bạn có thể lọc kết quả tìm kiếm theo ngày để tìm các bài viết mới nhất."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-finding",
+    "word": "finding",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "kết quả nghiên cứu, điều phát hiện được",
+        "englishDef": "information or a conclusion discovered as the result of research or investigation",
+        "exampleEn": "Our group presented the main findings of our plastic recycling survey to the class.",
+        "exampleVi": "Nhóm chúng tôi đã trình bày những kết quả chính từ cuộc khảo sát tái chế nhựa trước lớp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-flock",
+    "word": "flock",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "đàn (chim, cừu, dê)",
+        "englishDef": "a group of birds, sheep, or goats that travel or stay together",
+        "exampleEn": "We watched a large flock of white birds flying across the quiet lake.",
+        "exampleVi": "Chúng tôi ngắm nhìn một đàn chim trắng lớn bay ngang qua mặt hồ yên tĩnh."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "đổ xô đến, tụ tập đông đúc",
+        "englishDef": "to move or come together in large numbers to a place",
+        "exampleEn": "Thousands of visitors flock to the flower festival in our city every spring.",
+        "exampleVi": "Hàng nghìn du khách đổ xô đến lễ hội hoa ở thành phố chúng tôi vào mỗi mùa xuân."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-flute",
+    "word": "flute",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "cây sáo (nhạc cụ hơi)",
+        "englishDef": "a musical instrument shaped like a thin tube that you blow across to play",
+        "exampleEn": "My cousin plays the bamboo flute beautifully during our family holiday gatherings.",
+        "exampleVi": "Anh họ tôi thổi sáo trúc rất hay trong những buổi họp mặt ngày lễ của gia đình."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-fold",
+    "word": "fold",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "gấp, xếp lại",
+        "englishDef": "to bend paper, cloth, or another flat object so one part covers another",
+        "exampleEn": "Please fold your clean clothes neatly and put them inside the wooden wardrobe.",
+        "exampleVi": "Vui lòng gấp gọn quần áo sạch của con và cất vào trong tủ gỗ."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "nếp gấp, đường gấp",
+        "englishDef": "a line or mark made where something has been bent or doubled over",
+        "exampleEn": "Make a sharp fold down the center of the square paper to begin.",
+        "exampleVi": "Hãy tạo một nếp gấp sắc nét dọc theo chính giữa tờ giấy vuông để bắt đầu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-folk",
+    "word": "folk",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "mọi người, người dân (thường dùng thân mật)",
+        "englishDef": "people in general, especially a particular group of people",
+        "exampleEn": "The friendly local folk welcomed our travel group with warm tea and fresh fruit.",
+        "exampleVi": "Người dân địa phương thân thiện đã chào đón đoàn du lịch của chúng tôi bằng trà ấm và trái cây tươi."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "dân gian, truyền thống",
+        "englishDef": "originating among ordinary people and passed down through traditional culture",
+        "exampleEn": "In music class, we learned to sing several traditional Vietnamese folk songs.",
+        "exampleVi": "Trong giờ âm nhạc, chúng tôi đã học hát nhiều bài dân ca truyền thống Việt Nam."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-fond",
+    "word": "fond",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "yêu thích, quý mến (thường dùng fond of)",
+        "englishDef": "liking someone or something very much, especially in a warm way",
+        "exampleEn": "My younger sister is very fond of drawing cute animals in her sketchbook.",
+        "exampleVi": "Em gái tôi rất thích vẽ những con vật dễ thương trong cuốn sổ phác thảo của em."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "trìu mến, âu yếm, thân thương",
+        "englishDef": "showing affection, warmth, or happy memories",
+        "exampleEn": "I have many fond memories of summer picnics with my cousins in the park.",
+        "exampleVi": "Tôi có nhiều kỷ niệm thân thương về những buổi dã ngoại mùa hè cùng anh chị em họ trong công viên."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-forecast",
+    "word": "forecast",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "bản dự báo, sự dự đoán trước",
+        "englishDef": "a statement about what is expected to happen in the future, especially weather",
+        "exampleEn": "According to the morning weather forecast, it will rain heavily this afternoon.",
+        "exampleVi": "Theo bản dự báo thời tiết buổi sáng, chiều nay trời sẽ mưa to."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "dự báo, dự đoán",
+        "englishDef": "to say what you expect to happen in the future based on information",
+        "exampleEn": "Weather experts use satellite data to forecast storms several days in advance.",
+        "exampleVi": "Các chuyên gia thời tiết sử dụng dữ liệu vệ tinh để dự báo bão trước nhiều ngày."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-forgive",
+    "word": "forgive",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "tha thứ, bỏ qua lỗi lầm",
+        "englishDef": "to stop feeling angry with someone who has made a mistake or hurt you",
+        "exampleEn": "I hope my best friend can forgive me for accidentally missing her birthday party.",
+        "exampleVi": "Tôi hy vọng bạn thân có thể tha thứ cho tôi vì đã vô tình lỡ tiệc sinh nhật của bạn ấy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-formula",
+    "word": "formula",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "công thức (toán học, hóa học)",
+        "englishDef": "a series of letters, numbers, or symbols that represents a scientific or math rule",
+        "exampleEn": "We memorized the math formula for finding the area of a circle before the test.",
+        "exampleVi": "Chúng tôi đã học thuộc công thức toán tính diện tích hình tròn trước bài kiểm tra."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "phương thức, bí quyết, cách làm",
+        "englishDef": "a standard method or plan for achieving a particular result",
+        "exampleEn": "Daily practice and good sleep are a simple formula for doing well in school.",
+        "exampleVi": "Luyện tập hằng ngày và ngủ đủ giấc là một công thức đơn giản để học tốt ở trường."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-fortunate",
+    "word": "fortunate",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "may mắn",
+        "englishDef": "having good luck or enjoying good things happening to you",
+        "exampleEn": "We were very fortunate to catch the last train home before the heavy storm.",
+        "exampleVi": "Chúng tôi rất may mắn khi bắt kịp chuyến tàu cuối cùng về nhà trước cơn bão lớn."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "thuận lợi, tốt đẹp",
+        "englishDef": "bringing a good result or happening at a lucky time",
+        "exampleEn": "Finding a quiet study desk near the library window was a fortunate surprise.",
+        "exampleVi": "Tìm được một bàn học yên tĩnh gần cửa sổ thư viện là một điều bất ngờ đầy thuận lợi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-foundation",
+    "word": "foundation",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "nền tảng, cơ sở",
+        "englishDef": "the basic idea, principle, or knowledge on which something else is built",
+        "exampleEn": "Learning basic grammar gives students a strong foundation for writing clear essays.",
+        "exampleVi": "Học ngữ pháp cơ bản mang lại cho học sinh một nền tảng vững chắc để viết những bài luận rõ ràng."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "nền móng (của công trình xây dựng)",
+        "englishDef": "the solid underground base that supports a building",
+        "exampleEn": "Workers poured thick concrete to build a strong foundation for the new school hall.",
+        "exampleVi": "Các công nhân đã đổ bê tông dày để xây một nền móng vững chắc cho hội trường mới của trường."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "quỹ từ thiện, tổ chức phi lợi nhuận",
+        "englishDef": "an organization that provides money for research, education, or charity",
+        "exampleEn": "A local educational foundation donated fifty new computers to rural schools.",
+        "exampleVi": "Một quỹ giáo dục địa phương đã quyên tặng năm mươi chiếc máy tính mới cho các trường vùng nông thôn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-frequent",
+    "word": "frequent",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "thường xuyên, hay xảy ra",
+        "englishDef": "happening or done often within a short period of time",
+        "exampleEn": "Taking frequent short breaks helps me stay focused while studying for exams.",
+        "exampleVi": "Nghỉ giải lao ngắn thường xuyên giúp tôi giữ sự tập trung khi ôn thi."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "hay lui tới, thường xuyên ghé thăm",
+        "englishDef": "to visit a particular place often",
+        "exampleEn": "Many university students frequent the quiet bookstore café across from the campus.",
+        "exampleVi": "Nhiều sinh viên đại học thường xuyên lui tới quán cà phê sách yên tĩnh đối diện khuôn viên trường."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-frost",
+    "word": "frost",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sương giá, băng giá mỏng",
+        "englishDef": "a thin white layer of ice that forms on surfaces when temperatures drop below freezing",
+        "exampleEn": "Early this morning, thin white frost covered the grass in the mountain valley.",
+        "exampleVi": "Sáng sớm nay, một lớp sương giá trắng mỏng phủ kín bãi cỏ trong thung lũng miền núi."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "thời tiết băng giá, rét đậm",
+        "englishDef": "cold weather conditions in which the air temperature falls below zero degrees",
+        "exampleEn": "Farmers covered the young vegetable plants to protect them from the winter frost.",
+        "exampleVi": "Nông dân đã che phủ các cây rau non để bảo vệ chúng khỏi đợt rét giá mùa đông."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-frustrated",
+    "word": "frustrated",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "nản lòng, bực bội, thất vọng",
+        "englishDef": "feeling annoyed or discouraged because you cannot achieve or change something",
+        "exampleEn": "I felt frustrated when my computer froze right before I could save my essay.",
+        "exampleVi": "Tôi cảm thấy bực bội khi máy tính bị đơ ngay trước lúc tôi kịp lưu bài luận."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-fuss",
+    "word": "fuss",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự làm ầm ĩ, sự rối rít không cần thiết",
+        "englishDef": "unnecessary excitement, worry, or complaining about something minor",
+        "exampleEn": "Please do not make a big fuss over a small mistake on the poster.",
+        "exampleVi": "Xin đừng làm ầm ĩ lên chỉ vì một lỗi nhỏ trên tấm áp phích."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "lo lắng quá mức, rối rít lên",
+        "englishDef": "to worry too much or pay too much attention to small details",
+        "exampleEn": "My grandmother always fusses over whether we have eaten enough warm food.",
+        "exampleVi": "Bà tôi luôn lo lắng rối rít xem chúng tôi đã ăn đủ đồ ăn nóng hay chưa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gap",
+    "word": "gap",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "khoảng trống, kẽ hở, chỗ hổng",
+        "englishDef": "an empty space or opening between two objects or parts",
+        "exampleEn": "The playful kitten squeezed through a narrow gap under the wooden garden gate.",
+        "exampleVi": "Chú mèo con tinh nghịch đã chui qua một khe hở hẹp dưới cổng gỗ khu vườn."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "khoảng cách, sự chênh lệch",
+        "englishDef": "a noticeable difference between two groups, ideas, or levels",
+        "exampleEn": "Good communication helps reduce the generation gap between parents and teenagers.",
+        "exampleVi": "Giao tiếp tốt giúp thu hẹp khoảng cách thế hệ giữa cha mẹ và thanh thiếu niên."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "khoảng thời gian gián đoạn, chỗ trống",
+        "englishDef": "a period of time when something stops or is missing",
+        "exampleEn": "We have a twenty-minute gap between our math class and our chemistry lab.",
+        "exampleVi": "Chúng tôi có một khoảng trống hai mươi phút giữa tiết toán và tiết thực hành hóa học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gardening",
+    "word": "gardening",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "việc làm vườn, nghề làm vườn",
+        "englishDef": "the activity of growing and taking care of plants, flowers, or vegetables",
+        "exampleEn": "My father spends every Sunday morning gardening and watering his tomato plants.",
+        "exampleVi": "Bố tôi dành mỗi sáng Chủ nhật để làm vườn và tưới những cây cà chua của ông."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-generally",
+    "word": "generally",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "nói chung, nhìn chung",
+        "englishDef": "considering the whole situation or most cases rather than details",
+        "exampleEn": "Generally speaking, students learn faster when they practice speaking every single day.",
+        "exampleVi": "Nói chung, học sinh tiến bộ nhanh hơn khi các em luyện nói mỗi ngày."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "thông thường, thường lệ",
+        "englishDef": "usually or in most situations",
+        "exampleEn": "Our family generally eats dinner together around seven o'clock on weekday evenings.",
+        "exampleVi": "Gia đình tôi thông thường ăn tối cùng nhau vào khoảng bảy giờ các buổi tối trong tuần."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-generate",
+    "word": "generate",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "tạo ra, sinh ra (ý tưởng, hứng thú)",
+        "englishDef": "to cause something to exist or produce a result",
+        "exampleEn": "Our class brainstormed for twenty minutes to generate creative ideas for the science fair.",
+        "exampleVi": "Lớp chúng tôi đã thảo luận trong hai mươi phút để tạo ra những ý tưởng sáng tạo cho hội chợ khoa học."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "phát ra, sản xuất (điện, năng lượng)",
+        "englishDef": "to produce energy, heat, or electricity using a machine or natural source",
+        "exampleEn": "Solar panels on the school roof generate clean electricity for all the classrooms.",
+        "exampleVi": "Các tấm pin mặt trời trên mái trường tạo ra nguồn điện sạch cho tất cả các phòng học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-genetic",
+    "word": "genetic",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "thuộc về di truyền, liên quan đến gen",
+        "englishDef": "connected with genes and the traits passed from parents to their children",
+        "exampleEn": "In biology class, we studied how genetic traits determine eye and hair color.",
+        "exampleVi": "Trong giờ sinh học, chúng tôi đã học cách các đặc điểm di truyền quyết định màu mắt và màu tóc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gentleman",
+    "word": "gentleman",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "quý ông, người đàn ông lịch thiệp",
+        "englishDef": "a polite, respectful, and well-mannered man",
+        "exampleEn": "The kind gentleman offered his seat on the crowded bus to an elderly woman.",
+        "exampleVi": "Quý ông tốt bụng đã nhường ghế của mình trên chuyến xe buýt đông đúc cho một cụ bà."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "người đàn ông, ông, ngài (cách gọi lịch sự)",
+        "englishDef": "a polite word used to refer to or address a man",
+        "exampleEn": "Could you please show this gentleman the way to the school library?",
+        "exampleVi": "Bạn có thể vui lòng chỉ cho vị khách nam này đường đến thư viện trường không?"
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ginger",
+    "word": "ginger",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "gừng, củ gừng",
+        "englishDef": "a spicy plant root used fresh or dried to flavor food and drinks",
+        "exampleEn": "My mother makes warm ginger tea with honey whenever I catch a cold.",
+        "exampleVi": "Mẹ tôi pha trà gừng ấm với mật ong bất cứ khi nào tôi bị cảm lạnh."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "có màu vàng cam, màu hung đỏ (lông, tóc)",
+        "englishDef": "having a bright orange-brown color, especially of hair or animal fur",
+        "exampleEn": "A friendly ginger cat often sleeps on the warm wall outside our classroom.",
+        "exampleVi": "Một chú mèo màu vàng cam thân thiện thường ngủ trên bức tường ấm ngoài lớp học của chúng tôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-glimpse",
+    "word": "glimpse",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "cái nhìn thoáng qua, cái nhìn lướt qua",
+        "englishDef": "a very quick and incomplete view of someone or something",
+        "exampleEn": "We caught a brief glimpse of a deer running through the quiet forest.",
+        "exampleVi": "Chúng tôi thoáng nhìn thấy một chú hươu chạy xuyên qua khu rừng yên tĩnh."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "nhìn thoáng qua, thoáng thấy",
+        "englishDef": "to see someone or something for only a very short moment",
+        "exampleEn": "From the train window, I glimpsed the ocean sparkling under the morning sun.",
+        "exampleVi": "Từ cửa sổ tàu hỏa, tôi thoáng thấy đại dương lấp lánh dưới ánh nắng ban mai."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-glint",
+    "word": "glint",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "tia sáng lóe lên, ánh lấp lánh",
+        "englishDef": "a small, quick flash of light reflected from a shiny surface",
+        "exampleEn": "She noticed a bright glint of sunlight reflecting off the silver medal.",
+        "exampleVi": "Cô ấy nhận thấy một tia nắng sáng lóe lên phản chiếu từ tấm huy chương bạc."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "lóe sáng, ánh lên lấp lánh",
+        "englishDef": "to shine with small, quick flashes of light",
+        "exampleEn": "Tiny raindrops glinted on the green leaves right after the afternoon shower.",
+        "exampleVi": "Những giọt mưa nhỏ xíu lấp lánh trên những chiếc lá xanh ngay sau cơn mưa rào buổi chiều."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-global",
+    "word": "global",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "toàn cầu, trên khắp thế giới",
+        "englishDef": "involving or affecting the entire world",
+        "exampleEn": "Climate change is a serious global issue that requires cooperation from every country.",
+        "exampleVi": "Biến đổi khí hậu là một vấn đề toàn cầu nghiêm trọng đòi hỏi sự hợp tác từ mọi quốc gia."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "toàn diện, tổng thể",
+        "englishDef": "considering all parts of a situation or system together",
+        "exampleEn": "The principal gave us a global overview of the school plans for next year.",
+        "exampleVi": "Thầy hiệu trưởng đã cho chúng tôi một cái nhìn tổng thể về các kế hoạch của trường cho năm tới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-goodness",
+    "word": "goodness",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "lòng tốt, sự tử tế, phẩm chất tốt",
+        "englishDef": "the quality of being kind, honest, and morally good",
+        "exampleEn": "We thanked our neighbors for their goodness in helping us during the flood.",
+        "exampleVi": "Chúng tôi cảm ơn hàng xóm vì lòng tốt của họ khi đã giúp đỡ chúng tôi trong trận lụt."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "chất bổ dưỡng, tinh chất (trong thực phẩm)",
+        "englishDef": "the healthy and nutritious elements found in food",
+        "exampleEn": "Steaming fresh vegetables helps keep all their natural goodness and bright colors.",
+        "exampleVi": "Hấp rau tươi giúp giữ lại toàn bộ chất bổ dưỡng tự nhiên và màu sắc tươi sáng của chúng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-goods",
+    "word": "goods",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "hàng hóa, sản phẩm",
+        "englishDef": "items that are made or produced to be bought and sold",
+        "exampleEn": "The local market sells fresh food and handmade goods from nearby craft villages.",
+        "exampleVi": "Chợ địa phương bán thực phẩm tươi sống và hàng hóa thủ công từ các làng nghề gần đó."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "đồ đạc, tài sản cá nhân",
+        "englishDef": "personal belongings or movable property that someone owns",
+        "exampleEn": "The moving truck carried all our household goods safely to our new apartment.",
+        "exampleVi": "Xe tải chuyển nhà đã chở toàn bộ đồ đạc gia đình chúng tôi an toàn đến căn hộ mới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gorgeous",
+    "word": "gorgeous",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "tuyệt đẹp, lộng lẫy, rực rỡ",
+        "englishDef": "extremely attractive, beautiful, or impressive to look at",
+        "exampleEn": "We took dozens of photos of the gorgeous sunset over the peaceful beach.",
+        "exampleVi": "Chúng tôi đã chụp hàng chục bức ảnh cảnh hoàng hôn tuyệt đẹp trên bãi biển yên bình."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "tuyệt vời, rất dễ chịu",
+        "englishDef": "very enjoyable, pleasant, or delicious",
+        "exampleEn": "The weather was so gorgeous today that we decided to eat lunch outdoors.",
+        "exampleVi": "Thời tiết hôm nay tuyệt vời đến mức chúng tôi quyết định ăn trưa ngoài trời."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-governor",
+    "word": "governor",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "thống đốc, người đứng đầu một bang hoặc vùng",
+        "englishDef": "the elected official who leads the government of a state or region",
+        "exampleEn": "The state governor visited our city to open the new public science museum.",
+        "exampleVi": "Thống đốc bang đã đến thăm thành phố chúng tôi để khánh thành bảo tàng khoa học công cộng mới."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "thành viên hội đồng quản trị (trường học, tổ chức)",
+        "englishDef": "a member of a board that manages a school, hospital, or public institution",
+        "exampleEn": "A school governor attended our graduation ceremony and congratulated all the honor students.",
+        "exampleVi": "Một thành viên hội đồng quản trị nhà trường đã tham dự lễ tốt nghiệp và chúc mừng các học sinh xuất sắc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-graduation",
+    "word": "graduation",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "lễ tốt nghiệp, sự tốt nghiệp",
+        "englishDef": "the ceremony or time when a student finishes a degree or school course",
+        "exampleEn": "My entire family traveled to the city to attend my older brother's university graduation.",
+        "exampleVi": "Cả gia đình tôi đã đi lên thành phố để tham dự lễ tốt nghiệp đại học của anh trai tôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-graph",
+    "word": "graph",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "biểu đồ, đồ thị",
+        "englishDef": "a drawing that uses lines or bars to show how numbers or values relate",
+        "exampleEn": "This line graph clearly shows how average temperatures changed over the past year.",
+        "exampleVi": "Biểu đồ đường này cho thấy rõ nhiệt độ trung bình đã thay đổi như thế nào trong năm qua."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "vẽ đồ thị, biểu diễn bằng biểu đồ",
+        "englishDef": "to show numerical information or data as a chart or line drawing",
+        "exampleEn": "In math class, we learned how to graph simple linear equations on paper.",
+        "exampleVi": "Trong giờ toán, chúng tôi đã học cách vẽ đồ thị các phương trình bậc nhất đơn giản trên giấy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gravy",
+    "word": "gravy",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "nước sốt thịt, nước xốt đậm đà",
+        "englishDef": "a warm brown sauce made from meat juices, flour, and broth",
+        "exampleEn": "My aunt poured hot homemade gravy over the mashed potatoes and roasted chicken.",
+        "exampleVi": "Cô tôi rưới nước sốt thịt nóng tự làm lên khoai tây nghiền và gà quay."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-greeting",
+    "word": "greeting",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "lời chào hỏi, cách chào đón",
+        "englishDef": "something friendly or polite that you say or do when meeting someone",
+        "exampleEn": "A warm smile and a polite greeting help make new classmates feel welcome.",
+        "exampleVi": "Một nụ cười ấm áp và lời chào lịch sự giúp các bạn học mới cảm thấy được chào đón."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "lời chúc mừng (dịp lễ, Tết)",
+        "englishDef": "a message expressing good wishes for a special holiday or occasion",
+        "exampleEn": "We sent colorful holiday greeting cards to our grandparents and favorite teachers.",
+        "exampleVi": "Chúng tôi đã gửi những tấm thiệp chúc mừng ngày lễ đầy màu sắc cho ông bà và các thầy cô yêu quý."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-grill",
+    "word": "grill",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "nướng (trên vỉ, than hoặc lửa trực tiếp)",
+        "englishDef": "to cook food directly over fire, hot charcoal, or under strong heat",
+        "exampleEn": "My dad likes to grill fresh corn and seafood in our backyard on weekends.",
+        "exampleVi": "Bố tôi thích nướng ngô tươi và hải sản ở sân sau vào những ngày cuối tuần."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "vỉ nướng, bếp nướng",
+        "englishDef": "a metal frame or cooking device used for cooking food over direct heat",
+        "exampleEn": "Make sure the metal grill is completely clean before putting the vegetables on it.",
+        "exampleVi": "Hãy đảm bảo vỉ nướng kim loại hoàn toàn sạch sẽ trước khi đặt rau củ lên."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-groom",
+    "word": "groom",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "chú rể",
+        "englishDef": "a man on his wedding day or just before getting married",
+        "exampleEn": "The bride and groom smiled happily while taking photos with all their relatives.",
+        "exampleVi": "Cô dâu và chú rể mỉm cười hạnh phúc khi chụp ảnh cùng tất cả người thân."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "chải lông, chăm sóc ngoại hình (cho vật nuôi, bản thân)",
+        "englishDef": "to clean and brush an animal's fur or keep yourself neat and tidy",
+        "exampleEn": "Our neighbor spends twenty minutes every morning grooming his fluffy white dog.",
+        "exampleVi": "Hàng xóm của chúng tôi dành hai mươi phút mỗi sáng để chải lông cho chú chó trắng xù của ông."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-guarantee",
+    "word": "guarantee",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự bảo đảm, cam kết chắc chắn",
+        "englishDef": "a firm promise that something will happen or be of good quality",
+        "exampleEn": "Hard work does not offer a guarantee of winning, but it always helps.",
+        "exampleVi": "Sự chăm chỉ không mang lại sự bảo đảm chắc chắn sẽ chiến thắng, nhưng nó luôn có ích."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "giấy bảo hành, chế độ bảo hành",
+        "englishDef": "a written promise from a company to repair or replace a faulty product",
+        "exampleEn": "This new study lamp comes with a two-year guarantee from the local store.",
+        "exampleVi": "Chiếc đèn học mới này đi kèm với chế độ bảo hành hai năm từ cửa hàng địa phương."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "bảo đảm, cam đoan",
+        "englishDef": "to promise with certainty that something is true or will happen",
+        "exampleEn": "I can guarantee that everyone will enjoy the tasty food at this restaurant.",
+        "exampleVi": "Tôi có thể cam đoan rằng mọi người sẽ thích những món ăn ngon tại nhà hàng này."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-guide",
+    "word": "guide",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "hướng dẫn viên, người dẫn đường",
+        "englishDef": "a person who shows visitors around a place and explains its history",
+        "exampleEn": "Our tour guide shared many fascinating stories about the ancient stone temple.",
+        "exampleVi": "Hướng dẫn viên du lịch của chúng tôi đã chia sẻ nhiều câu chuyện hấp dẫn về ngôi đền đá cổ."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sách hướng dẫn, tài liệu chỉ dẫn",
+        "englishDef": "a book or document that gives helpful instructions or information about a topic",
+        "exampleEn": "The teacher gave us a helpful study guide before our midterm history exam.",
+        "exampleVi": "Giáo viên đã phát cho chúng tôi một tài liệu hướng dẫn ôn tập hữu ích trước kỳ thi lịch sử giữa kỳ."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "hướng dẫn, dẫn dắt, chỉ đường",
+        "englishDef": "to lead someone in the right direction or help them learn how to do something",
+        "exampleEn": "Older club members kindly guide new students during their first robotics workshop.",
+        "exampleVi": "Các thành viên lớn tuổi hơn trong câu lạc bộ tận tình hướng dẫn học sinh mới trong buổi thực hành robot đầu tiên."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-harness",
+    "word": "harness",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "dây đai an toàn, bộ dây cương",
+        "englishDef": "a set of straps worn to hold a person safely or attach an animal to a cart",
+        "exampleEn": "Every climber must wear a secure safety harness before scaling the indoor rock wall.",
+        "exampleVi": "Mỗi người leo núi phải đeo dây đai an toàn chắc chắn trước khi leo bức tường đá trong nhà."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "khai thác, tận dụng (nguồn năng lượng, sức mạnh)",
+        "englishDef": "to control and make use of a natural force or resource to produce power",
+        "exampleEn": "Modern wind turbines harness strong coastal winds to produce clean electricity for towns.",
+        "exampleVi": "Các tua-bin gió hiện đại khai thác gió biển mạnh để tạo ra nguồn điện sạch cho các thị trấn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hasty",
+    "word": "hasty",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "vội vàng, gấp gáp",
+        "englishDef": "done or made very quickly, often because there is not enough time",
+        "exampleEn": "We ate a hasty breakfast before running to catch the early morning school bus.",
+        "exampleVi": "Chúng tôi ăn vội bữa sáng trước khi chạy đi bắt chuyến xe buýt trường học buổi sớm."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "hấp tấp, thiếu suy nghĩ kỹ",
+        "englishDef": "decided or said too quickly without careful thought",
+        "exampleEn": "Try not to make a hasty decision before you hear both sides of the story.",
+        "exampleVi": "Đừng đưa ra quyết định hấp tấp trước khi bạn nghe cả hai phía của câu chuyện."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hatch",
+    "word": "hatch",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "nở (trứng), ấp nở",
+        "englishDef": "to break out of an egg, or to cause an egg to open so a young animal emerges",
+        "exampleEn": "Our science class watched tiny baby chicks hatch from their eggs in the incubator.",
+        "exampleVi": "Lớp khoa học của chúng tôi đã xem những chú gà con bé xíu nở ra từ trứng trong máy ấp."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "cửa sập, cửa hầm (trên sàn, tàu thủy, tàu vũ trụ)",
+        "englishDef": "a small door or opening in a floor, roof, ship deck, or spacecraft",
+        "exampleEn": "The sailors tightly closed the wooden deck hatch before the heavy rain began.",
+        "exampleVi": "Các thủy thủ đã đóng chặt cửa hầm gỗ trên boong tàu trước khi cơn mưa lớn bắt đầu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-haunt",
+    "word": "haunt",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "ám ảnh, cứ hiện về trong tâm trí",
+        "englishDef": "to stay in someone's mind and cause repeated worry, sadness, or regret",
+        "exampleEn": "That careless mistake in the final match continued to haunt him for several days.",
+        "exampleVi": "Sai lầm bất cẩn đó trong trận chung kết cứ tiếp tục ám ảnh cậu ấy trong vài ngày."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "nơi thường lui tới, quán quen",
+        "englishDef": "a place that someone visits often and enjoys spending time in",
+        "exampleEn": "The little noodle shop near the park is a favorite haunt for local students.",
+        "exampleVi": "Quán mì nhỏ gần công viên là nơi lui tới quen thuộc của học sinh địa phương."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hazard",
+    "word": "hazard",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "mối nguy hiểm, rủi ro tiềm ẩn",
+        "englishDef": "something that could be dangerous or cause harm or an accident",
+        "exampleEn": "Wet leaves on the sidewalk can be a serious slipping hazard for cyclists.",
+        "exampleVi": "Lá ướt trên vỉa hè có thể là mối nguy trượt ngã nghiêm trọng đối với người đi xe đạp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-headline",
+    "word": "headline",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "tiêu đề báo, dòng tít lớn",
+        "englishDef": "the title of a newspaper article printed in large letters at the top",
+        "exampleEn": "Our school's robotics victory appeared in the front-page headline of the city newspaper.",
+        "exampleVi": "Chiến thắng về robot của trường chúng tôi đã xuất hiện trên dòng tiêu đề trang nhất của tờ báo thành phố."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "điểm tin chính (bản tin truyền hình, phát thanh)",
+        "englishDef": "a brief summary of the most important news stories broadcast on television or radio",
+        "exampleEn": "My grandfather always listens to the evening news headlines while drinking green tea.",
+        "exampleVi": "Ông tôi luôn nghe các điểm tin chính buổi tối trong lúc uống trà xanh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-heel",
+    "word": "heel",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "gót chân",
+        "englishDef": "the rounded back part of the human foot below the ankle",
+        "exampleEn": "Walking ten kilometers in new sneakers gave me a sore blister on my heel.",
+        "exampleVi": "Đi bộ mười ki-lô-mét bằng đôi giày thể thao mới khiến gót chân tôi bị phồng rộp đau rát."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "gót giày, đế gót",
+        "englishDef": "the raised back part of the bottom of a shoe or boot",
+        "exampleEn": "My mother took her favorite leather shoes to the repair shop to fix a loose heel.",
+        "exampleVi": "Mẹ tôi mang đôi giày da yêu thích ra tiệm sửa giày để sửa phần gót bị lỏng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-helmet",
+    "word": "helmet",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "mũ bảo hiểm",
+        "englishDef": "a strong, hard hat worn to protect the head while riding or playing sports",
+        "exampleEn": "You should always wear a properly fastened helmet when riding a bicycle to school.",
+        "exampleVi": "Bạn luôn nên đội mũ bảo hiểm được cài quai đúng cách khi đạp xe đi học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hip",
+    "word": "hip",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "hông, phần hông",
+        "englishDef": "the area on either side of the body between the waist and the top of the leg",
+        "exampleEn": "Place both hands on your hips and stretch slowly before we start running.",
+        "exampleVi": "Hãy đặt cả hai tay lên hông và giãn cơ chậm rãi trước khi chúng ta bắt đầu chạy."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "hợp thời trang, sành điệu, theo mốt",
+        "englishDef": "stylish, fashionable, and aware of the latest trends",
+        "exampleEn": "That newly opened coffee shop has become a very hip place for young artists.",
+        "exampleVi": "Quán cà phê mới mở đó đã trở thành một địa điểm rất sành điệu cho các nghệ sĩ trẻ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-historical",
+    "word": "historical",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "thuộc về lịch sử, liên quan đến quá khứ",
+        "englishDef": "connected with the past or with the study of history",
+        "exampleEn": "Our class visited several historical landmarks during our weekend field trip to the old town.",
+        "exampleVi": "Lớp chúng tôi đã tham quan nhiều di tích lịch sử trong chuyến đi thực tế cuối tuần đến phố cổ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hop",
+    "word": "hop",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "nhảy lò cò, nhảy bước ngắn",
+        "englishDef": "to jump on one foot, or to move by making short, quick jumps",
+        "exampleEn": "Two small sparrows hopped across the school courtyard looking for fallen bread crumbs.",
+        "exampleVi": "Hai chú chim sẻ nhỏ nhảy lích chích ngang sân trường để tìm những mẩu vụn bánh mì rơi."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "bước nhảy ngắn, bước nhảy lò cò",
+        "englishDef": "a short jump on one foot or a quick spring forward",
+        "exampleEn": "With one quick hop, the green frog landed safely on the wide lily pad.",
+        "exampleVi": "Chỉ với một bước nhảy nhanh, chú ếch xanh đã đáp an toàn lên chiếc lá sen rộng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-horrible",
+    "word": "horrible",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "kinh khủng, tồi tệ, rất khó chịu",
+        "englishDef": "very unpleasant, bad, or shocking",
+        "exampleEn": "We had to cancel our weekend picnic because of the horrible rainy weather.",
+        "exampleVi": "Chúng tôi phải hủy buổi dã ngoại cuối tuần vì thời tiết mưa gió tồi tệ."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "đáng ghét, thô lỗ, không tử tế",
+        "englishDef": "unkind, rude, or behaving badly toward other people",
+        "exampleEn": "It was horrible of him to laugh when his classmate tripped in the hallway.",
+        "exampleVi": "Thật không hay chút nào khi cậu ấy cười lúc bạn cùng lớp bị vấp ngã ngoài hành lang."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-humor",
+    "word": "humor",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự hài hước, khiếu hài hước",
+        "englishDef": "the quality of being funny, or the ability to laugh at amusing things",
+        "exampleEn": "Our history teacher has a great sense of humor that makes every lesson enjoyable.",
+        "exampleVi": "Thầy giáo lịch sử của chúng tôi có khiếu hài hước tuyệt vời khiến mỗi tiết học đều thú vị."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "tâm trạng, tính khí",
+        "englishDef": "the way someone feels at a particular time; mood",
+        "exampleEn": "After winning the chess tournament, my brother was in a very good humor.",
+        "exampleVi": "Sau khi giành chiến thắng trong giải cờ vua, anh trai tôi có tâm trạng rất vui vẻ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hunt",
+    "word": "hunt",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "săn bắt, săn mồi",
+        "englishDef": "to chase wild animals for food or to catch prey",
+        "exampleEn": "Owls usually hunt for small mice in the quiet fields late at night.",
+        "exampleVi": "Loài cú thường săn những con chuột nhỏ trên những cánh đồng yên tĩnh vào đêm khuya."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "tìm kiếm kỹ, lùng sục",
+        "englishDef": "to search carefully and thoroughly for someone or something",
+        "exampleEn": "I hunted everywhere in my bedroom for my missing library card before school.",
+        "exampleVi": "Tôi đã tìm kiếm khắp phòng ngủ để tìm chiếc thẻ thư viện bị thất lạc trước giờ đi học."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "cuộc tìm kiếm, cuộc săn tìm",
+        "englishDef": "an organized search for something, often as a fun game",
+        "exampleEn": "Our summer camp organized an exciting treasure hunt around the pine forest.",
+        "exampleVi": "Trại hè của chúng tôi đã tổ chức một cuộc săn tìm kho báu thú vị quanh khu rừng thông."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hut",
+    "word": "hut",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "túp lều, chòi nhỏ đơn sơ",
+        "englishDef": "a small, simple building with one room, usually made of wood, bamboo, or grass",
+        "exampleEn": "During our mountain hike, we rested inside a small wooden hut to avoid the rain.",
+        "exampleVi": "Trong chuyến leo núi, chúng tôi đã nghỉ chân trong một túp lều gỗ nhỏ để tránh mưa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-idiom",
+    "word": "idiom",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "thành ngữ",
+        "englishDef": "a group of words whose meaning is different from the meanings of the individual words",
+        "exampleEn": "Learning one new English idiom each day helps you sound more natural in conversation.",
+        "exampleVi": "Học một thành ngữ tiếng Anh mới mỗi ngày giúp bạn nói chuyện tự nhiên hơn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-idol",
+    "word": "idol",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "thần tượng, người được ngưỡng mộ",
+        "englishDef": "a person who is admired, respected, or loved very much by many people",
+        "exampleEn": "The young badminton champion quickly became a sports idol for students across the country.",
+        "exampleVi": "Nhà vô địch cầu lông trẻ nhanh chóng trở thành thần tượng thể thao của học sinh cả nước."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "tượng thần (để thờ cúng)",
+        "englishDef": "a statue or image of a god that people worship in a temple",
+        "exampleEn": "Visitors admired the ancient stone idol displayed carefully inside the national history museum.",
+        "exampleVi": "Du khách chiêm ngưỡng bức tượng thần bằng đá cổ được trưng bày cẩn thận trong bảo tàng lịch sử quốc gia."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ignore",
+    "word": "ignore",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "phớt lờ, làm ngơ, bỏ qua",
+        "englishDef": "to intentionally pay no attention to someone or something",
+        "exampleEn": "You should never ignore safety instructions when doing experiments in the chemistry lab.",
+        "exampleVi": "Bạn không bao giờ nên phớt lờ các hướng dẫn an toàn khi làm thí nghiệm trong phòng hóa học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-illuminate",
+    "word": "illuminate",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "chiếu sáng, thắp sáng",
+        "englishDef": "to shine light on something so that it becomes bright and easy to see",
+        "exampleEn": "Hundreds of warm yellow lanterns illuminated the walking street during the autumn festival.",
+        "exampleVi": "Hàng trăm chiếc đèn lồng vàng ấm áp đã thắp sáng phố đi bộ trong lễ hội mùa thu."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "làm sáng tỏ, giải thích rõ ràng",
+        "englishDef": "to make a difficult subject or idea easier to understand",
+        "exampleEn": "The clear diagram helped illuminate how solar energy powers our entire classroom.",
+        "exampleVi": "Sơ đồ rõ ràng đã giúp làm sáng tỏ cách năng lượng mặt trời cung cấp điện cho cả lớp học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-impair",
+    "word": "impair",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "làm suy yếu, làm giảm sút, gây hại",
+        "englishDef": "to damage something or make it weaker or less effective",
+        "exampleEn": "Staying up too late every night can seriously impair your memory and focus.",
+        "exampleVi": "Thức quá khuya mỗi đêm có thể làm suy giảm nghiêm trọng trí nhớ và sự tập trung của bạn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-impression",
+    "word": "impression",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "ấn tượng, cảm nhận ban đầu",
+        "englishDef": "an idea, feeling, or opinion that you form about someone or something",
+        "exampleEn": "Dressing neatly and arriving on time will make a great first impression at interviews.",
+        "exampleVi": "Ăn mặc gọn gàng và đến đúng giờ sẽ tạo ấn tượng ban đầu tốt đẹp trong các buổi phỏng vấn."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "cảm tưởng, suy nghĩ (có thể chưa chắc chắn)",
+        "englishDef": "a belief or feeling that something is true, even without complete proof",
+        "exampleEn": "I was under the impression that our group meeting had been moved to Friday.",
+        "exampleVi": "Tôi có cảm tưởng rằng cuộc họp nhóm của chúng ta đã được chuyển sang thứ Sáu."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "dấu vết, vết hằn in lại",
+        "englishDef": "a mark left on a surface by pressing an object against it",
+        "exampleEn": "The heavy suitcase left a deep impression on the soft living room carpet.",
+        "exampleVi": "Chiếc vali nặng đã để lại một vết hằn sâu trên tấm thảm mềm ở phòng khách."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-impressive",
+    "word": "impressive",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "ấn tượng, đáng ngưỡng mộ",
+        "englishDef": "causing admiration and respect because of high quality, skill, or size",
+        "exampleEn": "The student robotics team built an impressive small car that follows black lines.",
+        "exampleVi": "Đội robot học sinh đã chế tạo một chiếc xe nhỏ ấn tượng có thể chạy theo các đường kẻ đen."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "hùng vĩ, tráng lệ, uy nghi",
+        "englishDef": "grand and beautiful in size or appearance",
+        "exampleEn": "Standing at the top of the mountain, we admired the impressive valley below.",
+        "exampleVi": "Đứng trên đỉnh núi, chúng tôi chiêm ngưỡng thung lũng hùng vĩ bên dưới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-improper",
+    "word": "improper",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "không phù hợp, không đứng đắn",
+        "englishDef": "not polite, suitable, or socially acceptable for a particular situation",
+        "exampleEn": "Using loud phones during a quiet library study session is considered improper behavior.",
+        "exampleVi": "Sử dụng điện thoại ồn ào trong giờ tự học yên tĩnh ở thư viện bị coi là hành vi không phù hợp."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "sai cách, không đúng quy chuẩn",
+        "englishDef": "not correct or not following the right method or rules",
+        "exampleEn": "Improper storage of fresh milk can cause it to spoil very quickly.",
+        "exampleVi": "Việc bảo quản sữa tươi không đúng cách có thể khiến sữa bị hỏng rất nhanh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-improvement",
+    "word": "improvement",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự cải thiện, sự tiến bộ",
+        "englishDef": "the process of becoming better, or a change that makes something better",
+        "exampleEn": "My teacher noticed a big improvement in my English pronunciation after two months.",
+        "exampleVi": "Giáo viên của tôi nhận thấy sự tiến bộ rõ rệt trong cách phát âm tiếng Anh của tôi sau hai tháng."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự nâng cấp, sự cải tiến",
+        "englishDef": "an addition or change that increases the value or quality of something",
+        "exampleEn": "The school made several major improvements to the outdoor basketball court this summer.",
+        "exampleVi": "Nhà trường đã thực hiện nhiều cải tiến lớn cho sân bóng rổ ngoài trời vào mùa hè này."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-including",
+    "word": "including",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "preposition",
+        "vietnamese": "bao gồm cả, kể cả",
+        "englishDef": "having someone or something as part of a larger group or total",
+        "exampleEn": "Twenty students joined the weekend cycling trip, including three exchange students from abroad.",
+        "exampleVi": "Hai mươi học sinh đã tham gia chuyến đạp xe cuối tuần, bao gồm cả ba học sinh trao đổi từ nước ngoài."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-increasingly",
+    "word": "increasingly",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "ngày càng, càng lúc càng",
+        "englishDef": "more and more over a period of time",
+        "exampleEn": "Electric bicycles are becoming increasingly popular among high school students in our city.",
+        "exampleVi": "Xe đạp điện đang trở nên ngày càng phổ biến đối với học sinh trung học ở thành phố chúng tôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-industry",
+    "word": "industry",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "ngành công nghiệp, lĩnh vực kinh doanh",
+        "englishDef": "the people, companies, and activities involved in producing a particular type of goods or service",
+        "exampleEn": "The tourism industry brings many jobs and new opportunities to our coastal town.",
+        "exampleVi": "Ngành công nghiệp du lịch mang lại nhiều việc làm và cơ hội mới cho thị trấn ven biển của chúng tôi."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "công nghiệp sản xuất (nhà máy, chế tạo)",
+        "englishDef": "the production of goods from raw materials, especially in factories",
+        "exampleEn": "Clean technology is helping modern industry reduce air pollution and save energy.",
+        "exampleVi": "Công nghệ sạch đang giúp ngành công nghiệp hiện đại giảm ô nhiễm không khí và tiết kiệm năng lượng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-infection",
+    "word": "infection",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự nhiễm trùng, bệnh lây nhiễm",
+        "englishDef": "a disease or illness caused by bacteria or viruses entering the body",
+        "exampleEn": "Washing your hands regularly with soap is the best way to prevent infection.",
+        "exampleVi": "Rửa tay thường xuyên bằng xà phòng là cách tốt nhất để phòng ngừa nhiễm trùng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-inform",
+    "word": "inform",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "thông báo, báo tin cho biết",
+        "englishDef": "to officially tell someone about facts, news, or a change of plans",
+        "exampleEn": "Please inform your homeroom teacher early if you cannot attend the morning assembly.",
+        "exampleVi": "Vui lòng thông báo sớm cho giáo viên chủ nhiệm nếu bạn không thể tham dự buổi chào cờ sáng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-initial",
+    "word": "initial",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "ban đầu, đầu tiên",
+        "englishDef": "happening at the beginning of a process, event, or period of time",
+        "exampleEn": "My initial reaction to the difficult math problem was surprise, but I solved it.",
+        "exampleVi": "Phản ứng ban đầu của tôi trước bài toán khó là ngạc nhiên, nhưng tôi đã giải được nó."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "chữ cái đầu tiên (của tên, từ)",
+        "englishDef": "the first letter of a person's name or of a word",
+        "exampleEn": "She wrote her initials neatly on the inside cover of her new English textbook.",
+        "exampleVi": "Cô ấy viết các chữ cái đầu tên mình thật gọn gàng lên mặt trong bìa sách giáo khoa tiếng Anh mới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-innocent",
+    "word": "innocent",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "vô tội, không có lỗi",
+        "englishDef": "not guilty of a crime or of doing something wrong",
+        "exampleEn": "The teacher realized that Minh was innocent and had not broken the classroom window.",
+        "exampleVi": "Giáo viên nhận ra rằng Minh vô tội và không phải là người làm vỡ cửa sổ lớp học."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "ngây thơ, trong sáng",
+        "englishDef": "having little experience of bad things; pure and simple",
+        "exampleEn": "The little girl asked an innocent question that made the whole family smile.",
+        "exampleVi": "Cô bé hỏi một câu ngây thơ khiến cả gia đình đều mỉm cười."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "vô hại, không có ý xấu",
+        "englishDef": "not intended to cause any harm or upset",
+        "exampleEn": "It was just an innocent joke between friends, and nobody felt upset about it.",
+        "exampleVi": "Đó chỉ là một câu đùa vô hại giữa bạn bè, và không ai cảm thấy buồn vì điều đó."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-inscribe",
+    "word": "inscribe",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "khắc chữ, ghi khắc (lên đá, kim loại)",
+        "englishDef": "to carve, cut, or write words onto a hard surface such as stone or metal",
+        "exampleEn": "The names of the winning teams were inscribed on the shiny silver school trophy.",
+        "exampleVi": "Tên của các đội chiến thắng đã được khắc lên chiếc cúp bạc sáng bóng của trường."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "đề tặng, viết lời tặng (vào sách)",
+        "englishDef": "to write a personal message inside a book or on a gift for someone",
+        "exampleEn": "My favorite author kindly inscribed a short encouraging message inside my novel.",
+        "exampleVi": "Tác giả yêu thích của tôi đã tử tế viết một lời nhắn động viên ngắn vào cuốn tiểu thuyết của tôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-inspire",
+    "word": "inspire",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "truyền cảm hứng, khơi nguồn cảm hứng",
+        "englishDef": "to give someone the enthusiasm, confidence, or creative idea to do something",
+        "exampleEn": "Our art teacher always inspires students to try new colors and creative painting styles.",
+        "exampleVi": "Cô giáo mỹ thuật của chúng tôi luôn truyền cảm hứng cho học sinh thử những màu sắc và phong cách vẽ sáng tạo mới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-institute",
+    "word": "institute",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "viện nghiên cứu, học viện",
+        "englishDef": "an organization set up for a special educational, scientific, or professional purpose",
+        "exampleEn": "My older sister hopes to study computer science at a well-known technology institute.",
+        "exampleVi": "Chị gái tôi hy vọng sẽ học khoa học máy tính tại một học viện công nghệ danh tiếng."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "thiết lập, ban hành, bắt đầu áp dụng",
+        "englishDef": "to officially start or introduce a new rule, system, or policy",
+        "exampleEn": "The school decided to institute a new recycling program in every single classroom.",
+        "exampleVi": "Nhà trường quyết định áp dụng một chương trình tái chế mới tại tất cả các phòng học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-intend",
+    "word": "intend",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "dự định, có ý định",
+        "englishDef": "to have a plan or purpose in your mind to do something",
+        "exampleEn": "I intend to finish all my weekend homework before Saturday evening so I can relax.",
+        "exampleVi": "Tôi dự định hoàn thành hết bài tập cuối tuần trước tối thứ Bảy để có thể thư giãn."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "dành cho, nhắm tới mục đích",
+        "englishDef": "to design or plan something for a particular person or purpose",
+        "exampleEn": "This easy English storybook is intended for middle school learners building their vocabulary.",
+        "exampleVi": "Cuốn truyện tiếng Anh dễ hiểu này được dành cho học sinh trung học cơ sở đang xây dựng vốn từ vựng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-intention",
+    "word": "intention",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "ý định, mục đích",
+        "englishDef": "a plan or aim in your mind regarding what you want to do",
+        "exampleEn": "She has every intention of joining the school volunteer club next semester.",
+        "exampleVi": "Cô ấy hoàn toàn có ý định tham gia câu lạc bộ tình nguyện của trường vào học kỳ tới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-interaction",
+    "word": "interaction",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự tương tác, sự giao tiếp qua lại",
+        "englishDef": "communication or direct involvement between two or more people",
+        "exampleEn": "Group discussions encourage lively interaction between students and teachers during English class.",
+        "exampleVi": "Các buổi thảo luận nhóm khuyến khích sự tương tác sôi nổi giữa học sinh và giáo viên trong giờ tiếng Anh."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sự tác động qua lại lẫn nhau",
+        "englishDef": "the way two or more things affect or react with each other",
+        "exampleEn": "We studied the interaction between sunlight, water, and green leaves in biology class.",
+        "exampleVi": "Chúng tôi đã học về sự tác động qua lại giữa ánh sáng mặt trời, nước và lá xanh trong giờ sinh học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-intermediate",
+    "word": "intermediate",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "trung cấp (trình độ giữa sơ cấp và cao cấp)",
+        "englishDef": "having a level of knowledge or skill between beginner and advanced",
+        "exampleEn": "After passing the placement test, I moved up to the intermediate English class.",
+        "exampleVi": "Sau khi vượt qua bài kiểm tra xếp lớp, tôi đã lên lớp tiếng Anh trình độ trung cấp."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "ở giữa, trung gian",
+        "englishDef": "located or coming between two stages, places, or points",
+        "exampleEn": "Our bus stopped at two intermediate towns before reaching the coastal resort.",
+        "exampleVi": "Xe buýt của chúng tôi đã dừng ở hai thị trấn trung gian trước khi đến khu nghỉ dưỡng ven biển."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-intermission",
+    "word": "intermission",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "giờ nghỉ giải lao (giữa buổi biểu diễn, vở kịch)",
+        "englishDef": "a short break between the parts of a concert, play, or movie",
+        "exampleEn": "During the fifteen-minute intermission, we bought cold orange juice in the theater lobby.",
+        "exampleVi": "Trong mười lăm phút nghỉ giải lao, chúng tôi mua nước cam lạnh ở sảnh nhà hát."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-interrupt",
+    "word": "interrupt",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "ngắt lời, chen ngang khi người khác đang nói",
+        "englishDef": "to stop someone from speaking by saying or doing something suddenly",
+        "exampleEn": "It is polite to wait your turn instead of interrupting while someone is speaking.",
+        "exampleVi": "Sẽ lịch sự hơn nếu bạn chờ đến lượt mình thay vì ngắt lời khi ai đó đang nói."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "làm gián đoạn, làm đứt quãng",
+        "englishDef": "to stop an activity or process for a short time",
+        "exampleEn": "A sudden heavy rainstorm interrupted our afternoon football match on the school field.",
+        "exampleVi": "Một cơn mưa rào lớn bất ngờ đã làm gián đoạn trận bóng đá buổi chiều của chúng tôi trên sân trường."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-interval",
+    "word": "interval",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "khoảng thời gian (giữa hai sự kiện)",
+        "englishDef": "a period of time between two events or activities",
+        "exampleEn": "Buses to the city center depart from this station at regular ten-minute intervals.",
+        "exampleVi": "Xe buýt đi trung tâm thành phố khởi hành từ trạm này theo các khoảng thời gian đều đặn mười phút một chuyến."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "giờ nghỉ giải lao ngắn (giữa buổi diễn, trận đấu)",
+        "englishDef": "a short pause or break between parts of a play, concert, or sports match",
+        "exampleEn": "The audience chatted excitedly during the short interval between the two music acts.",
+        "exampleVi": "Khán giả trò chuyện sôi nổi trong khoảng nghỉ ngắn giữa hai tiết mục âm nhạc."
+      }
+    ]
+  }
+]

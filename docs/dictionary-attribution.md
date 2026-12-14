@@ -10,6 +10,7 @@
 >
 > - **Nghĩa tiếng Việt, phiên âm IPA và ví dụ**: trích xuất từ **Wiktionary tiếng Việt** (`https://vi.wiktionary.org`), phát hành theo giấy phép **Creative Commons Ghi công – Chia sẻ tương tự 4.0 Quốc tế (CC BY-SA 4.0)** (`https://creativecommons.org/licenses/by-sa/4.0/`). Dữ liệu được chuyển đổi sang dạng cấu trúc máy đọc được thông qua **Kaikki.org** (`https://kaikki.org/viwiktionary/rawdata.html`) bằng công cụ **Wiktextract** (Tatu Ylonen, LREC 2022).
 > - **Phân loại cấp độ từ vựng CEFR (A1–A2)**: sử dụng **The CEFR-J Wordlist Version 1.5**, biên soạn bởi Yukio Tono, Tono Laboratory, Tokyo University of Foreign Studies (TUFS), phân phối qua Open Language Profiles (`https://github.com/openlanguageprofiles/olp-en-cefrj`).
+> - **Phát âm**: CMU Pronouncing Dictionary, Carnegie Mellon University, giấy phép BSD-2-Clause.
 > - **Nội dung biên tập & mẫu tự soạn**: các mục từ mẫu và bản chỉnh sửa đã duyệt thuộc bản quyền nội bộ dự án TutorCraft.
 
 ---
