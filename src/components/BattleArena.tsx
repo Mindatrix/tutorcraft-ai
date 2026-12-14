@@ -686,11 +686,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // music layers by mood (kayak: leading or 3 right in a row), music 8 dB down while a question is open.
   // Đua thuyền (12/12/2026) and Câu cá (13/12/2026) on the game kit play their own synthesized tunes
   // (kayak/kayakMusic.ts, fishing/fishMusic.ts): no world track under them, so two tunes never play at once.
+  // Kéo co too (tug/tugMusic.ts, 14/12/2026): its world track (LofiLoop) played under the kit's tune.
   useEffect(() => {
-    if (phase !== 'playing' || !gamified || kayakGame || fishGame) return;
+    if (phase !== 'playing' || !gamified || kayakGame || fishGame || tugGame) return;
     setSoundPlace(world ?? 'menu', { lowPower: renderTier !== 'high' });
     return () => stopSound();
-  }, [phase, gamified, world, renderTier, kayakGame, fishGame]);
+  }, [phase, gamified, world, renderTier, kayakGame, fishGame, tugGame]);
   const moodRef = useRef({ leading: false, streak: 0 });
   const leading = !!race && race.playerPos > race.botPos;
   const streak = display?.combo ?? 0;

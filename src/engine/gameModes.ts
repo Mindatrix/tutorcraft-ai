@@ -44,7 +44,7 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     name: 'Kayak Rush',
     nameVi: 'Đua thuyền Kayak',
     genre: 'Đua thuyền 1v1 & đội',
-    blurb: 'Sông xanh ngọc, mũ ngộ nghĩnh, gỗ xoay và quái cây. Trả lời đúng để tăng tốc Nitro.',
+    blurb: 'Mỗi câu đúng chèo thêm một chặng về đích. Sai thì thuyền chao đảo, không bị lùi. Đua với thuyền Bot hoặc cả lớp chia hai đội.',
     icon: '🛶',
     status: 'upgraded',
     replaces: 'Boat Race',
