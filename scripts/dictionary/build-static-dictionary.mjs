@@ -755,11 +755,8 @@ async function main() {
     for (const [id, cmuIpa] of cmuEntries) {
       const targetEntry = entryById.get(id);
       if (!targetEntry) continue;
-      // KHÔNG ghi đè IPA US đã hợp lệ; KHÔNG đụng ipaUk
-      if (isValidUsIpa(targetEntry.ipa)) {
-        cmuIpaStats.skippedValidCount++;
-        continue;
-      }
+      // ipa-cmu.json đã lọc sẵn theo quy tắc D04C (ghi đè từ đơn 1 cách đọc + thay IPA hỏng; giữ homograph hợp lệ).
+      // KHÔNG đụng ipaUk; lớp nội dung (content/*.json) áp sau nên vẫn thắng nếu có trường ipa.
       if (!isValidUsIpa(cmuIpa)) continue;
 
       targetEntry.ipa = cmuIpa;

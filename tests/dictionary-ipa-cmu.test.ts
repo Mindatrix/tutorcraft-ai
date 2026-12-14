@@ -19,7 +19,9 @@ const META_PATH = path.resolve(process.cwd(), 'public/data/dictionary/meta.json'
 interface CmuModule {
   VALID_IPA_RE: RegExp;
   isValidUsIpa: (ipa: string) => boolean;
+  isStrictValidUsIpa: (ipa: string) => boolean;
   parseCmuDict: (content: string) => Map<string, string[]>;
+  parseCmuDictVariants: (content: string) => Map<string, string[][]>;
   arpabetToIpa: (phonemes: string[]) => string;
   lookupCmuIpa: (word: string, cmuMap: Map<string, string[]>) => string;
 }
@@ -49,6 +51,27 @@ test('D03B CMU IPA: chuyen doi ARPAbet -> IPA US dung cho cac tu mau (cake, earl
     `/${arpabetToIpa(['S', 'AH1', 'M', 'W', 'AH2', 'N'])}/`,
     '/ˈsʌmˌwʌn/',
   );
+
+  // Quy tắc 1 (ER0 + nguyên âm -> ə + ɹ; giữ nguyên ER1 'ɝ')
+  assert.equal(`/${arpabetToIpa(['JH', 'ER0', 'AE1', 'F'])}/`, '/dʒəˈɹæf/'); // giraffe
+  assert.equal(`/${arpabetToIpa(['ER0', 'AW1', 'N', 'D'])}/`, '/əˈɹaʊnd/'); // around
+  assert.equal(`/${arpabetToIpa(['K', 'AE1', 'M', 'ER0', 'AH0'])}/`, '/ˈkæməɹə/'); // camera
+  assert.equal(`/${arpabetToIpa(['S', 'T', 'ER1', 'IH0', 'NG'])}/`, '/ˈstɝɪŋ/'); // stirring (ER1 không đổi)
+
+  // Quy tắc 2 (>= 2 dấu nhấn chính ˈ -> giữ ˈ cuối, hạ ˈ trước thành ˌ)
+  assert.equal(
+    `/${arpabetToIpa(['R', 'IY1', 'L', 'AH0', 'Z', 'EY1', 'SH', 'AH0', 'N'])}/`,
+    '/ˌɹiləˈzeɪʃən/',
+  ); // realization
+  assert.equal(`/${arpabetToIpa(['EY1', 'T', 'IY1', 'N'])}/`, '/ˌeɪˈtin/'); // eighteen
+
+  // Quy tắc 3 (sm/sn giữa từ tách 's' về trước; sm/sn đầu từ giữ nguyên)
+  assert.equal(
+    `/${arpabetToIpa(['B', 'IH1', 'Z', 'N', 'AH0', 'S', 'M', 'AE2', 'N'])}/`,
+    '/ˈbɪznəsˌmæn/',
+  ); // businessman
+  assert.equal(`/${arpabetToIpa(['S', 'M', 'AY1', 'L'])}/`, '/smaɪl/'); // smile (đầu từ không đổi)
+  assert.equal(`/${arpabetToIpa(['S', 'M', 'AY1', 'L', 'IH0', 'NG'])}/`, '/ˈsmaɪlɪŋ/'); // smiling (đầu từ không đổi)
 
   // Kiểm tra parseCmuDict bỏ comment ;;;, bỏ inline # và bỏ biến thể (2)
   const sampleDict = [
@@ -103,35 +126,64 @@ test('D03B CMU IPA: moi gia tri trong ipa-cmu.json co dang /.../ va chi gom ky t
   }
 });
 
-test('D03B CMU IPA: khong ghi de IPA hop le, khong dung ipaUk, va ghi nguon CMU trong meta.json', () => {
+test('D04C CMU IPA: chuan hoa mau (additional, point, purpose, similar, officer), giu homograph hop le va khong co IPA US sai quy tac trong kho CMU', async () => {
+  const { isStrictValidUsIpa } = await loadCmuModule();
   const ipaCmu = JSON.parse(fs.readFileSync(IPA_CMU_JSON_PATH, 'utf8')) as Record<
     string,
     string
   >;
 
-  // Kiểm tra các mục đã có IPA US hợp lệ từ Wiktionary không bị đưa vào ipa-cmu.json
-  // (ví dụ "reality" đã có /ɹiˈæləti/ hợp lệ từ Wiktionary)
-  const b1 = JSON.parse(
-    fs.readFileSync(path.join(LEVELS_DIR, 'b1.json'), 'utf8'),
-  ) as DictionaryLevelPayload;
-  const reality = b1.entries.find((e) => e.id === 'viwikt-reality');
-  assert.ok(reality, 'Phải có viwikt-reality trong b1.json');
-  assert.ok(reality.ipa && reality.ipa.startsWith('/') && reality.ipa.endsWith('/'));
+  const byId = new Map<string, DictionaryLevelPayload['entries'][number]>();
+  for (const lv of ['a1', 'a2', 'b1', 'b2', 'c1', 'c2']) {
+    const payload = JSON.parse(
+      fs.readFileSync(path.join(LEVELS_DIR, `${lv}.json`), 'utf8'),
+    ) as DictionaryLevelPayload;
+    for (const e of payload.entries) {
+      byId.set(e.id, e);
+    }
+  }
+
+  // 1. Kiểm tra 5 từ mẫu từng sai IPA US nay đã chuẩn hoá đúng
+  const expectedSamples: Array<[string, string]> = [
+    ['viwikt-additional', '/əˈdɪʃənəl/'],
+    ['viwikt-point', '/pɔɪnt/'],
+    ['viwikt-purpose', '/ˈpɝpəs/'],
+    ['viwikt-similar', '/ˈsɪməlɚ/'],
+    ['viwikt-officer', '/ˈɔfəsɚ/'],
+    ['tc-phrase-get-up', '/ɡɛt ʌp/'],
+  ];
+  for (const [id, expectedIpa] of expectedSamples) {
+    const entry = byId.get(id);
+    assert.ok(entry, `Phải có ${id} trong kho`);
+    assert.equal(entry.ipa, expectedIpa, `${id} phải có IPA ${expectedIpa}`);
+  }
+
+  // 2. Homograph có IPA cũ hợp lệ (vd: present) KHÔNG bị tự ghi đè trong ipa-cmu.json
+  const present = byId.get('viwikt-present');
+  assert.ok(present, 'Phải có viwikt-present trong kho');
+  assert.equal(present.ipa, '/pɹiˈzɛnt/');
   assert.equal(
-    ipaCmu['viwikt-reality'],
+    ipaCmu['viwikt-present'],
     undefined,
-    'Mục đã có IPA hợp lệ không được nằm trong ipa-cmu.json để ghi đè',
+    'Homograph có IPA cũ hợp lệ không được nằm trong ipa-cmu.json',
   );
 
-  // Kiểm tra một cụm từ đã được điền IPA từ CMU (vd: tc-phrase-get-up -> /ɡɛt ʌp/)
-  const a1 = JSON.parse(
-    fs.readFileSync(path.join(LEVELS_DIR, 'a1.json'), 'utf8'),
-  ) as DictionaryLevelPayload;
-  const getUp = a1.entries.find((e) => e.id === 'tc-phrase-get-up');
-  assert.ok(getUp, 'Phải có tc-phrase-get-up trong a1.json');
-  assert.equal(getUp.ipa, '/ɡɛt ʌp/');
+  // 3. Mọi mục trong ipa-cmu.json đều đạt chuẩn chặt (không ː/ɜ, không bắt đầu '.', không '/.', không 'ɑɪ')
+  for (const [id, ipa] of Object.entries(ipaCmu)) {
+    assert.ok(
+      isStrictValidUsIpa(ipa),
+      `${id} trong ipa-cmu.json vi phạm quy tắc IPA US chặt: ${ipa}`,
+    );
+    const entry = byId.get(id);
+    if (entry && entry.ipa) {
+      assert.ok(
+        isStrictValidUsIpa(entry.ipa),
+        `${id} trong levels/*.json vi phạm quy tắc IPA US chặt: ${entry.ipa}`,
+      );
+    }
+  }
 
-  // Kiểm tra ghi nguồn CMU Pronouncing Dictionary trong meta.json
+  // 4. Kiểm tra ghi nguồn CMU Pronouncing Dictionary trong meta.json
   const meta = JSON.parse(fs.readFileSync(META_PATH, 'utf8')) as {
     sources?: { cmuPronouncingDict?: string };
     cmuIpa?: { appliedCount?: number; totalInFile?: number };
@@ -142,7 +194,7 @@ test('D03B CMU IPA: khong ghi de IPA hop le, khong dung ipaUk, va ghi nguon CMU 
     'meta.json phải ghi nguồn CMU Pronouncing Dictionary (BSD-2-Clause)',
   );
   assert.ok(
-    (meta.cmuIpa?.appliedCount ?? 0) >= 3500,
-    'meta.json phải ghi nhận số mục đã áp dụng IPA từ CMU',
+    (meta.cmuIpa?.appliedCount ?? 0) >= 7000,
+    `meta.json phải ghi nhận số mục đã áp dụng IPA từ CMU (>= 7000), hiện có ${meta.cmuIpa?.appliedCount}`,
   );
 });
