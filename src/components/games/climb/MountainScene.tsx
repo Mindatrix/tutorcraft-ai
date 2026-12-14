@@ -83,7 +83,13 @@ const BENDS: Pt[] = [
 
 /** A point `t` (0 = foot, 1 = top) along the trail, which way that part goes, and its uphill side (unit). */
 export function trailPoint(pts: Pt[], t: number): Pt & { facing: 1 | -1; up: Pt } {
-  const lens = pts.slice(1).map((p, i) => Math.hypot(p.x - pts[i].x, p.y - pts[i].y));
+  // Math.sqrt, not Math.hypot: hypot's last bit differs between engines (Node vs Safari), and these
+  // lengths end up unrounded in the SVG, so the server's HTML did not match an iPhone's (hydration).
+  const lens = pts.slice(1).map((p, i) => {
+    const dx = p.x - pts[i].x;
+    const dy = p.y - pts[i].y;
+    return Math.sqrt(dx * dx + dy * dy);
+  });
   const total = lens.reduce((a, b) => a + b, 0) || 1;
   let d = Math.max(0, Math.min(1, t)) * total;
   for (let i = 0; i < lens.length; i += 1) {
