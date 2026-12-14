@@ -1,0 +1,44 @@
+[
+  {
+    "id": "viwikt-wrangle",
+    "word": "wrangle",
+    "action": "keep-meaning-add-example",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Tranh cãi dai dẳng, giằng co kéo dài (về điều khoản, tiền bạc).",
+        "englishDef": "to argue noisily or dispute over details for a long time",
+        "exampleEn": "The two committees wrangled for weeks over how to divide the festival budget.",
+        "exampleVi": "Hai ủy ban tranh cãi kéo dài nhiều tuần về cách phân bổ ngân sách lễ hội."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-wry",
+    "word": "wry",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Hóm hỉnh pha chút châm biếm nhẹ; cười gượng (nụ cười mỉm chua chát).",
+        "englishDef": "showing dry, clever humor mixed with mild irony or disappointment",
+        "exampleEn": "He gave a wry smile when the sudden rain began right after he washed his motorbike.",
+        "exampleVi": "Anh nở nụ cười mỉm đầy châm biếm khi trời đổ mưa ngay sau lúc anh vừa rửa xe máy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-zany",
+    "word": "zany",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Ngộ nghĩnh khác thường, hài hước kiểu kỳ quặc vui nhộn.",
+        "englishDef": "amusingly silly, eccentric, and playfully unconventional",
+        "exampleEn": "Children laughed loudly at the zany puppet show during the Mid-Autumn Festival.",
+        "exampleVi": "Bọn trẻ cười vang trước vở múa rối hài hước ngộ nghĩnh trong dịp Trung thu."
+      }
+    ]
+  }
+]
