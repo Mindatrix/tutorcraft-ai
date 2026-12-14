@@ -1,0 +1,81 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { EXAMS, loadTopics, validateCollection, validateTopic, type GrammarTopic } from '../src/components/grammar/schema';
+import { examsOf, filterTopics, groupTopics, navSearch, parseNav, scoreQuickCheck } from '../src/components/grammar/grammarNav';
+import { GRAMMAR_TOPICS } from '../src/components/grammar/topics';
+
+const DIR = path.resolve(process.cwd(), 'content/grammar');
+const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json'));
+const raws = files.map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) as GrammarTopic);
+const good = raws.find((t) => t.id === 'present-simple')!;
+const withChange = (change: Record<string, unknown>) => ({ ...structuredClone(good), ...change });
+
+test('kho ngữ pháp: mọi file đúng schema, tên file trùng id, đã khai báo trong topics.ts', () => {
+  assert.deepEqual(validateCollection(raws), []);
+  files.forEach((f, i) => assert.equal(f, `${raws[i].id}.json`));
+  assert.deepEqual(GRAMMAR_TOPICS.map((t) => t.id).sort(), raws.map((t) => t.id).sort());
+});
+
+test('validateTopic bắt từng loại lỗi', () => {
+  const cases: [Record<string, unknown>, RegExp][] = [
+    [{ id: 'Present Simple' }, /id phải là kebab-case/],
+    [{ title_vi: ' ' }, /title_vi/],
+    [{ group: 'toString' }, /group không hợp lệ/],
+    [{ cefr: 'A3' }, /cefr không hợp lệ/],
+    [{ exams: ['IELTS', 'KET'] }, /exams\[1\] không hợp lệ/],
+    [{ tracks: ['cert'] }, /không khớp ở "school"/],
+    [{ form: { affirmative: 'S + V', negative: '' } }, /form\.negative/],
+    [{ usage: [] }, /usage phải có ít nhất 1/],
+    [{ examples: good.examples.slice(1) }, /examples phải có đúng 3/],
+    [{ quick_check: good.quick_check.slice(1) }, /quick_check phải có đúng 5/],
+    [{ quick_check: good.quick_check.map((q) => ({ ...q, answerIndex: 4 })) }, /answerIndex nằm ngoài/],
+    [{ quick_check: good.quick_check.map((q) => ({ ...q, options: ['go', 'go'], answerIndex: 0 })) }, /options có mục trùng/],
+    [{ related: ['present-simple'] }, /chính nó/],
+    [{ reviewStatus: 'done' }, /reviewStatus/],
+    [{ sources: [{ kind: 'viết gốc', date: '14/12/2026' }] }, /YYYY-MM-DD/],
+    [{ signal: [] }, /trường lạ: signal/],
+  ];
+  for (const [change, message] of cases) assert.match(validateTopic(withChange(change)).join('\n'), message);
+  for (const junk of [null, 'x', [], {}]) assert.ok(validateTopic(junk).length > 0);
+});
+
+test('validateCollection: id trùng, related không có; loadTopics bỏ file hỏng', () => {
+  assert.match(validateCollection([good, good]).join('\n'), /id trùng/);
+  assert.match(validateCollection([good]).join('\n'), /related không có trong kho: present-continuous/);
+  assert.deepEqual(loadTopics([good, { id: 'hong' }, null]).map((t) => t.id), ['present-simple']);
+});
+
+test('lọc: hướng, rồi kỳ thi; nhóm theo thứ tự cố định', () => {
+  const a = { ...good, id: 'a', tracks: ['cert'], exams: ['SAT'], group: 'clauses' } as GrammarTopic;
+  const b = { ...good, id: 'b', tracks: ['school'], exams: ['Vao10'], group: 'tenses' } as GrammarTopic;
+  const c = { ...good, id: 'c', tracks: ['cert', 'school'], exams: ['IELTS', 'Vao10'], group: 'tenses' } as GrammarTopic;
+  const ids = (xs: GrammarTopic[]) => xs.map((t) => t.id);
+  assert.deepEqual(ids(filterTopics([a, b, c], 'cert', null)), ['a', 'c']);
+  assert.deepEqual(ids(filterTopics([a, b, c], 'cert', 'SAT')), ['a']);
+  assert.deepEqual(ids(filterTopics([a, b, c], 'school', 'Vao10')), ['b', 'c']);
+  assert.deepEqual(ids(filterTopics([a, b, c], 'cert', 'PTE')), []);
+  assert.deepEqual(groupTopics([a, b, c]).map((g) => [g.id, ids(g.topics)]), [['tenses', ['b', 'c']], ['clauses', ['a']]]);
+  assert.deepEqual([examsOf('cert').length, examsOf('school').length, EXAMS.length], [8, 4, 12]);
+});
+
+test('URL: vào thẳng, đi rồi về như cũ, giữ ?from, bỏ giá trị lạ', () => {
+  assert.deepEqual(parseNav(''), { tab: 'tu-dien', track: 'cert', exam: null, topic: null });
+  assert.deepEqual(parseNav('?tab=ngu-phap&ky-thi=Vao10'), { tab: 'ngu-phap', track: 'school', exam: 'Vao10', topic: null });
+  assert.equal(parseNav('?tab=ngu-phap&huong=chung-chi&ky-thi=Vao10').exam, null);
+  assert.equal(parseNav('?tab=ngu-phap&huong=xyz&ky-thi=xyz').track, 'cert');
+  const nav = { tab: 'ngu-phap', track: 'school', exam: 'THPT', topic: 'present-simple' } as const;
+  const search = navSearch(nav, '?from=student&muc=cu');
+  assert.match(search, /from=student/);
+  assert.deepEqual(parseNav(search), nav);
+  assert.equal(navSearch({ ...nav, tab: 'tu-dien' }, search), '?from=student');
+  assert.equal(navSearch({ ...nav, tab: 'tu-dien' }), '');
+});
+
+test('chấm phần luyện: chỉ tính câu chọn đúng, câu bỏ trống không tính', () => {
+  const answers = good.quick_check.map((q) => q.answerIndex);
+  assert.equal(scoreQuickCheck(good, answers), 5);
+  assert.equal(scoreQuickCheck(good, [answers[0], undefined, answers[2]]), 2);
+  assert.equal(scoreQuickCheck(good, answers.map((a) => (a + 1) % 4)), 0);
+});

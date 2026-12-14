@@ -1,0 +1,48 @@
+{
+  "id": "present-simple",
+  "title_vi": "Thì hiện tại đơn",
+  "title_en": "Present simple",
+  "group": "tenses",
+  "cefr": "A1",
+  "tracks": ["cert", "school"],
+  "exams": ["IELTS", "TOEIC", "VSTEP", "Cambridge", "Aptis", "SAT", "GiuaKy", "CuoiKy", "Vao10", "THPT"],
+  "question_types": ["multiple-choice", "verb-form", "error-correction"],
+  "form": {
+    "affirmative": "I / you / we / they + V\nhe / she / it + V-s/es\nbe: I am · he / she / it is · you / we / they are",
+    "negative": "S + don't / doesn't + V\nbe: S + am not / isn't / aren't",
+    "question": "Do / Does + S + V?\nbe: Am / Is / Are + S …?"
+  },
+  "usage": [
+    "Thói quen, việc lặp lại đều đặn.",
+    "Sự thật luôn đúng.",
+    "Trạng thái, sở thích, sở hữu: know, like, want, have.",
+    "Lịch trình cố định, kể cả trong tương lai: giờ tàu, giờ học.",
+    "Sau when, if, until, as soon as khi nói về tương lai."
+  ],
+  "signals": ["always, usually, often, sometimes, never", "every day / week / year", "once a week, twice a month", "on Mondays, at weekends"],
+  "exam_traps": [
+    "Chủ ngữ ở xa động từ: chia theo danh từ chính. \"The list of names is long\" chia theo list, không theo names.",
+    "each, every, everyone đi với động từ số ít.",
+    "Câu chính có will thì sau when, if, as soon as vẫn dùng hiện tại đơn."
+  ],
+  "common_mistakes": [
+    { "wrong": "She go to school by bus.", "right": "She goes to school by bus.", "note": "he / she / it cần V-s/es." },
+    { "wrong": "He doesn't likes fish.", "right": "He doesn't like fish.", "note": "Sau doesn't, động từ về nguyên mẫu." },
+    { "wrong": "I will call you when I will arrive.", "right": "I will call you when I arrive.", "note": "Không dùng will ngay sau when chỉ thời gian." }
+  ],
+  "examples": [
+    { "en": "My mother drinks tea every morning.", "vi": "Mẹ tôi uống trà mỗi sáng." },
+    { "en": "The moon goes around the Earth.", "vi": "Mặt Trăng quay quanh Trái Đất." },
+    { "en": "Our English class starts at 7.30 tomorrow.", "vi": "Lớp tiếng Anh của chúng tôi bắt đầu lúc 7 giờ 30 ngày mai." }
+  ],
+  "quick_check": [
+    { "question": "My brother ___ football every Sunday.", "options": ["play", "plays", "playing", "is play"], "answerIndex": 1, "explanation": "every Sunday là thói quen; my brother là ngôi thứ ba số ít nên dùng plays." },
+    { "question": "___ your parents work in a bank?", "options": ["Does", "Are", "Do", "Is"], "answerIndex": 2, "explanation": "your parents là số nhiều, work là động từ thường nên dùng Do." },
+    { "question": "The train to Hue ___ at 7.15 every morning.", "options": ["leaves", "leave", "leaving", "are leaving"], "answerIndex": 0, "explanation": "Lịch trình cố định; the train là số ít nên dùng leaves." },
+    { "question": "I will text you as soon as I ___ home.", "options": ["will get", "got", "getting", "get"], "answerIndex": 3, "explanation": "Sau as soon as nói về tương lai, dùng hiện tại đơn, không dùng will." },
+    { "question": "Each of the students ___ a library card.", "options": ["have", "has", "having", "are having"], "answerIndex": 1, "explanation": "Each of + danh từ số nhiều vẫn đi với động từ số ít: has." }
+  ],
+  "related": ["present-continuous"],
+  "reviewStatus": "draft",
+  "sources": [{ "kind": "viết gốc", "date": "2026-12-14" }]
+}
