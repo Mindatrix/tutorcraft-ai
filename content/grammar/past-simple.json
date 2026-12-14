@@ -96,45 +96,45 @@
     {
       "question": "___ you finish the homework last night?",
       "options": [
-        "Did",
         "Do",
+        "Did",
         "Have",
         "Were"
       ],
-      "answerIndex": 0,
+      "answerIndex": 1,
       "explanation": "finish là động từ thường, quá khứ nên dùng Did."
     },
     {
       "question": "She didn't ___ the news yesterday.",
       "options": [
         "watched",
-        "watch",
         "watching",
+        "watch",
         "watches"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Sau didn't, động từ về nguyên mẫu: watch."
     },
     {
       "question": "I ___ a lot of photos on my trip last week.",
       "options": [
+        "took",
         "take",
         "taken",
-        "took",
         "am taking"
       ],
-      "answerIndex": 2,
+      "answerIndex": 0,
       "explanation": "last week là mốc đã qua; take → took."
     },
     {
       "question": "Chọn câu đúng.",
       "options": [
         "He didn't came to class.",
-        "He didn't come to class.",
         "He not came to class.",
-        "He doesn't came to class."
+        "He doesn't came to class.",
+        "He didn't come to class."
       ],
-      "answerIndex": 1,
+      "answerIndex": 3,
       "explanation": "Phủ định quá khứ đơn: didn't + động từ nguyên mẫu."
     }
   ],

@@ -95,44 +95,44 @@
       "question": "\"What ___ at nine last night?\" \"I was studying.\"",
       "options": [
         "you were doing",
-        "were you doing",
         "did you doing",
+        "were you doing",
         "you did"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Câu hỏi quá khứ tiếp diễn: Were + you + V-ing."
     },
     {
       "question": "While my sister ___ the piano, I was cooking dinner.",
       "options": [
-        "was playing",
         "were playing",
+        "was playing",
         "is playing",
         "plays"
       ],
-      "answerIndex": 0,
+      "answerIndex": 1,
       "explanation": "Hai việc song song trong quá khứ, cùng chia tiếp diễn; my sister là số ít nên dùng was."
     },
     {
       "question": "He ___ the answer, so he stayed silent.",
       "options": [
-        "wasn't knowing",
         "didn't know",
+        "wasn't knowing",
         "doesn't know",
         "isn't knowing"
       ],
-      "answerIndex": 1,
+      "answerIndex": 0,
       "explanation": "know là động từ trạng thái nên dùng quá khứ đơn."
     },
     {
       "question": "Mai ___ home from school when it began to rain.",
       "options": [
         "walked",
-        "was walking",
         "walks",
+        "was walking",
         "is walking"
       ],
-      "answerIndex": 1,
+      "answerIndex": 2,
       "explanation": "Đang đi thì mưa bắt đầu: việc kéo dài chia quá khứ tiếp diễn."
     }
   ],

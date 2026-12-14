@@ -1,0 +1,152 @@
+{
+  "id": "future-simple",
+  "title_vi": "Thì tương lai đơn",
+  "title_en": "Future simple",
+  "group": "tenses",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10",
+    "THPT"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + will + V",
+    "negative": "S + will not (won't) + V",
+    "question": "Will + S + V?"
+  },
+  "usage": [
+    "Quyết định ngay lúc nói: It's cold. I'll close the window.",
+    "Dự đoán theo ý kiến, chưa có bằng chứng ngay trước mắt: I think it will rain tomorrow.",
+    "Lời hứa, đề nghị, từ chối: I'll help you. I won't tell anyone.",
+    "Việc chắc chắn sẽ xảy ra: The sun will rise at six.",
+    "Mệnh đề chính của câu điều kiện loại 1: If it rains, we will stay at home."
+  ],
+  "signals": [
+    "tomorrow, next week / month / year",
+    "soon, in two days",
+    "I think, I believe, I hope, probably, perhaps"
+  ],
+  "exam_traps": [
+    "Sau when, if, as soon as, before, until chỉ tương lai thì dùng hiện tại đơn, không dùng will: \"I will call you when I arrive\".",
+    "Sau will là động từ nguyên mẫu, không có to, không thêm -s: \"She will go\", không phải \"She will goes\".",
+    "Có bằng chứng ngay trước mắt hoặc kế hoạch đã định thì dùng be going to: \"Look at the clouds! It is going to rain.\""
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I will to help you.",
+      "right": "I will help you.",
+      "note": "Sau will không dùng to."
+    },
+    {
+      "wrong": "If it will rain, we will stay home.",
+      "right": "If it rains, we will stay home.",
+      "note": "Mệnh đề if dùng hiện tại đơn."
+    },
+    {
+      "wrong": "She will goes to Da Lat next week.",
+      "right": "She will go to Da Lat next week.",
+      "note": "Sau will động từ nguyên mẫu, không thêm -s."
+    }
+  ],
+  "examples": [
+    {
+      "en": "I think it will rain this afternoon.",
+      "vi": "Tôi nghĩ chiều nay trời sẽ mưa."
+    },
+    {
+      "en": "Don't worry. I'll carry your bag.",
+      "vi": "Đừng lo. Để mình xách túi giúp bạn."
+    },
+    {
+      "en": "If you study hard, you will pass the exam.",
+      "vi": "Nếu học chăm chỉ, bạn sẽ đỗ kỳ thi."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "I ___ you as soon as I get home.",
+      "options": [
+        "will to call",
+        "will calling",
+        "calls",
+        "will call"
+      ],
+      "answerIndex": 3,
+      "explanation": "Việc sẽ làm sau này: will + động từ nguyên mẫu; as soon as dùng hiện tại đơn (get)."
+    },
+    {
+      "question": "It's hot in here. I ___ the window.",
+      "options": [
+        "opened",
+        "have opened",
+        "opening",
+        "will open"
+      ],
+      "answerIndex": 3,
+      "explanation": "Quyết định ngay lúc nói dùng will."
+    },
+    {
+      "question": "If it ___ tomorrow, we will cancel the picnic.",
+      "options": [
+        "will rain",
+        "rained",
+        "rains",
+        "rain"
+      ],
+      "answerIndex": 2,
+      "explanation": "Mệnh đề if chỉ tương lai dùng hiện tại đơn; it đi với rains."
+    },
+    {
+      "question": "She ___ to the party. She is too tired.",
+      "options": [
+        "won't to come",
+        "won't come",
+        "will not to come",
+        "not will come"
+      ],
+      "answerIndex": 1,
+      "explanation": "Từ chối hoặc phủ định tương lai: won't + động từ nguyên mẫu."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "He will go to Hue next week.",
+        "He will goes to Hue next week.",
+        "He will to go to Hue next week.",
+        "He wills go to Hue next week."
+      ],
+      "answerIndex": 0,
+      "explanation": "Will + động từ nguyên mẫu, không to, không -s."
+    }
+  ],
+  "related": [
+    "present-simple",
+    "future-continuous",
+    "present-continuous"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}
