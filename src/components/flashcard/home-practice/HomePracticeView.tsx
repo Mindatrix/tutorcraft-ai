@@ -1,13 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   BookOpen,
   CalendarClock,
   Gamepad2,
   Info,
+  LogIn,
   RotateCcw,
   Search,
   Sparkles,
@@ -17,16 +20,18 @@ import {
 } from 'lucide-react';
 import { normalizeTopicSearch } from '../topics';
 import {
+  createHomePracticeDataSource,
+  resolveHomePracticeSourceMode,
+  type HomePracticeDataError,
+} from './data-source';
+import {
   FIXTURE_CLASS_CODE,
   FIXTURE_LESSONS,
   FIXTURE_NOW,
   FIXTURE_PROGRESS_BY_LESSON,
   FIXTURE_STUDENT_NAME,
 } from './fixtures';
-import {
-  clearDemoHomeProgress,
-  loadDemoHomeProgress,
-} from './quick-practice';
+import { clearDemoHomeProgress } from './quick-practice';
 import {
   buildHomeSuggestions,
   getLatestAccuracyPercent,
@@ -86,34 +91,72 @@ interface PlaceholderModalState {
 }
 
 export default function HomePracticeView() {
+  const searchParams = useSearchParams();
+  const sourceMode = resolveHomePracticeSourceMode(searchParams.get('source'));
+  const isApiMode = sourceMode === 'api';
+
   const [searchQuery, setSearchQuery] = useState('');
   const [modal, setModal] = useState<PlaceholderModalState | null>(null);
+  const [lessons, setLessons] = useState<readonly LessonSnapshot[]>(
+    isApiMode ? [] : FIXTURE_LESSONS,
+  );
   const [progressByLesson, setProgressByLesson] = useState<
     Readonly<Record<string, LessonProgress>>
-  >(FIXTURE_PROGRESS_BY_LESSON);
+  >(isApiMode ? {} : FIXTURE_PROGRESS_BY_LESSON);
   const [referenceNow, setReferenceNow] = useState<Date>(FIXTURE_NOW);
   const [hasCustomProgress, setHasCustomProgress] = useState(false);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
+  const [apiLoading, setApiLoading] = useState<boolean>(isApiMode);
+  const [apiError, setApiError] = useState<HomePracticeDataError | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
-  // An toàn SSR/hydration: chỉ đọc localStorage sau khi mount
+  // Nạp dữ liệu sau khi mount (an toàn SSR/hydration):
+  // - demo: đọc localStorage nếu có, giữ dữ liệu mẫu ban đầu nếu chưa
+  // - api: gọi GET /api/student/lessons qua HomePracticeDataSource
   useEffect(() => {
     let cancelled = false;
+    const dataSource = createHomePracticeDataSource(sourceMode);
+
     queueMicrotask(() => {
       if (cancelled) return;
-      const loaded = loadDemoHomeProgress(FIXTURE_PROGRESS_BY_LESSON);
-      if (loaded.fromStorage) {
-        setProgressByLesson(loaded.byLessonId);
-        setReferenceNow(new Date());
-        setHasCustomProgress(true);
+      if (sourceMode === 'api') {
+        setApiLoading(true);
+        setApiError(null);
       }
+      void dataSource.loadLessons().then((res) => {
+        if (cancelled) return;
+        if (!res.ok) {
+          setApiLoading(false);
+          setApiError(res.error);
+          setLessons([]);
+          setProgressByLesson({});
+          return;
+        }
+        setApiLoading(false);
+        setApiError(null);
+        setLessons(res.lessons);
+        setProgressByLesson(res.progressByLessonId);
+        if (sourceMode === 'api') {
+          setReferenceNow(new Date());
+          setHasCustomProgress(false);
+        } else if (res.fromStorage) {
+          setReferenceNow(new Date());
+          setHasCustomProgress(true);
+        } else {
+          setReferenceNow(FIXTURE_NOW);
+          setHasCustomProgress(false);
+        }
+      });
     });
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [sourceMode, reloadTick]);
 
   const handleResetDemoProgress = () => {
     clearDemoHomeProgress();
+    setLessons(FIXTURE_LESSONS);
     setProgressByLesson(FIXTURE_PROGRESS_BY_LESSON);
     setReferenceNow(FIXTURE_NOW);
     setHasCustomProgress(false);
@@ -134,25 +177,32 @@ export default function HomePracticeView() {
 
   const lessonById = useMemo(() => {
     const map = new Map<string, LessonSnapshot>();
-    for (const l of FIXTURE_LESSONS) {
+    for (const l of lessons) {
       map.set(l.id, l);
     }
     return map;
-  }, []);
+  }, [lessons]);
 
   const suggestions = useMemo(
-    () => buildHomeSuggestions(FIXTURE_LESSONS, progressByLesson, referenceNow),
-    [progressByLesson, referenceNow],
+    () => buildHomeSuggestions(lessons, progressByLesson, referenceNow),
+    [lessons, progressByLesson, referenceNow],
   );
 
   const filteredLessons = useMemo(() => {
     const needle = normalizeTopicSearch(searchQuery);
-    if (!needle) return FIXTURE_LESSONS;
-    return FIXTURE_LESSONS.filter((lesson) => {
+    if (!needle) return lessons;
+    return lessons.filter((lesson) => {
       const hay = normalizeTopicSearch(`${lesson.title} ${lesson.topicName}`);
       return hay.includes(needle);
     });
-  }, [searchQuery]);
+  }, [lessons, searchQuery]);
+
+  const buildQuickPracticeHref = (lessonId: string, weakOnly: boolean) => {
+    const qs = new URLSearchParams({ lessonId });
+    if (weakOnly) qs.set('mode', 'weak');
+    if (isApiMode) qs.set('source', 'api');
+    return `/flashcard-demo/luyen-nhanh?${qs.toString()}`;
+  };
 
   const groupedLessons = useMemo(
     () => groupByTopic(filteredLessons),
@@ -177,48 +227,52 @@ export default function HomePracticeView() {
                 Luyện lại bài ở nhà
               </p>
               <p className="truncate text-sm font-bold text-[#1D1D1F]">
-                Bài của tôi · {FIXTURE_STUDENT_NAME}
+                {isApiMode
+                  ? 'Bài của tôi'
+                  : `Bài của tôi · ${FIXTURE_STUDENT_NAME}`}
               </p>
             </div>
           </div>
 
           <span className="max-w-[120px] shrink-0 truncate rounded-full border border-black/15 bg-[#F5F5F7] px-3 py-1 text-xs font-bold text-[#1D1D1F] sm:max-w-none">
-            Lớp {FIXTURE_CLASS_CODE}
+            {isApiMode ? 'Chế độ API' : `Lớp ${FIXTURE_CLASS_CODE}`}
           </span>
         </div>
       </header>
 
       <main className="mx-auto max-w-[1040px] space-y-6 px-3 py-5 sm:px-6 sm:py-7">
-        {/* Nhãn rõ dữ liệu mẫu + nút Xóa tiến độ mẫu */}
-        <div
-          role="status"
-          className="flex flex-col gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:flex-row sm:items-center sm:justify-between sm:text-sm"
-        >
-          <div className="flex items-start gap-2.5">
-            <Info
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
-              aria-hidden="true"
-            />
-            <p className="break-words">
-              <strong className="text-[#92400E]">
-                Dữ liệu mẫu — chưa nối máy chủ.
-              </strong>{' '}
-              Màn hình này hiển thị dữ liệu giả của học sinh{' '}
-              <strong>{FIXTURE_STUDENT_NAME}</strong>
-              {hasCustomProgress
-                ? ' (đã cập nhật theo lượt Luyện nhanh của em).'
-                : ' để xem trước giao diện và 5 luật đề xuất.'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleResetDemoProgress}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#92400E]/45 bg-white px-3.5 text-xs font-bold text-[#92400E] hover:bg-[#FEF3C7]"
+        {/* Nhãn rõ dữ liệu mẫu (chỉ ở chế độ demo) */}
+        {!isApiMode && (
+          <div
+            role="status"
+            className="flex flex-col gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:flex-row sm:items-center sm:justify-between sm:text-sm"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Xóa tiến độ mẫu</span>
-          </button>
-        </div>
+            <div className="flex items-start gap-2.5">
+              <Info
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+                aria-hidden="true"
+              />
+              <p className="break-words">
+                <strong className="text-[#92400E]">
+                  Dữ liệu mẫu — chưa nối máy chủ.
+                </strong>{' '}
+                Màn hình này hiển thị dữ liệu giả của học sinh{' '}
+                <strong>{FIXTURE_STUDENT_NAME}</strong>
+                {hasCustomProgress
+                  ? ' (đã cập nhật theo lượt Luyện nhanh của em).'
+                  : ' để xem trước giao diện và 5 luật đề xuất.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleResetDemoProgress}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#92400E]/45 bg-white px-3.5 text-xs font-bold text-[#92400E] hover:bg-[#FEF3C7]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Xóa tiến độ mẫu</span>
+            </button>
+          </div>
+        )}
 
         {resetNotice && (
           <p
@@ -229,6 +283,75 @@ export default function HomePracticeView() {
             {resetNotice}
           </p>
         )}
+
+        {/* Trạng thái tải / lỗi / trống ở chế độ API */}
+        {isApiMode && apiLoading ? (
+          <section
+            role="status"
+            className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+          >
+            Đang tải bài học và tiến độ của em...
+          </section>
+        ) : isApiMode && apiError?.code === 'unauthorized' ? (
+          <section
+            role="alert"
+            className="space-y-4 border border-[#005BB5]/35 bg-white p-6 text-center"
+          >
+            <LogIn
+              className="mx-auto h-8 w-8 text-[#005BB5]"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold text-[#1D1D1F]">
+              Đăng nhập bằng mã lớp trước
+            </h1>
+            <p className="mx-auto max-w-md text-sm text-[#515154]">
+              {apiError.message}
+            </p>
+            <Link
+              href="/student/login"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>Đăng nhập học sinh</span>
+            </Link>
+          </section>
+        ) : isApiMode && apiError ? (
+          <section
+            role="alert"
+            className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
+          >
+            <AlertTriangle
+              className="mx-auto h-7 w-7 text-[#991B1B]"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-bold text-[#991B1B]">
+              {apiError.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReloadTick((n) => n + 1)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Thử lại</span>
+            </button>
+          </section>
+        ) : isApiMode && lessons.length === 0 ? (
+          <section className="space-y-2 border border-black/15 bg-white p-6 text-center">
+            <BookOpen
+              className="mx-auto h-8 w-8 text-[#005BB5]"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold text-[#1D1D1F]">
+              Gia sư chưa bật Luyện ở nhà hoặc chưa giao bài
+            </h1>
+            <p className="mx-auto max-w-md text-sm text-[#515154]">
+              Khi thầy/cô bật Luyện ở nhà và giao bài cho lớp, bài của em sẽ
+              hiện ngay tại đây.
+            </p>
+          </section>
+        ) : (
+          <>
 
         {/* KHU 1: ĐỀ XUẤT CHO BẠN */}
         <section
@@ -311,11 +434,10 @@ export default function HomePracticeView() {
                   {/* 3 nút hành động: Luyện nhanh chạy thật, 2 nút còn lại giữ khung */}
                   <div className="flex flex-wrap gap-2 border-t border-black/10 pt-3">
                     <Link
-                      href={
-                        sug.kind === 'weak-words'
-                          ? `/flashcard-demo/luyen-nhanh?lessonId=${encodeURIComponent(lesson.id)}&mode=weak`
-                          : `/flashcard-demo/luyen-nhanh?lessonId=${encodeURIComponent(lesson.id)}`
-                      }
+                      href={buildQuickPracticeHref(
+                        lesson.id,
+                        sug.kind === 'weak-words',
+                      )}
                       className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#005BB5] px-3.5 text-xs font-bold text-white hover:bg-[#004A94]"
                     >
                       <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -458,7 +580,7 @@ export default function HomePracticeView() {
                               {acc !== null ? `Gần nhất: ${acc}%` : 'Chưa luyện'}
                             </span>
                             <Link
-                              href={`/flashcard-demo/luyen-nhanh?lessonId=${encodeURIComponent(lesson.id)}`}
+                              href={buildQuickPracticeHref(lesson.id, false)}
                               className="inline-flex min-h-[44px] items-center rounded-full border border-[#1D1D1F] bg-white px-3.5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
                             >
                               Luyện nhanh
@@ -473,6 +595,8 @@ export default function HomePracticeView() {
             </div>
           )}
         </section>
+          </>
+        )}
       </main>
 
       {/* Modal thông báo khung "Sẽ nối ở bước sau" */}
