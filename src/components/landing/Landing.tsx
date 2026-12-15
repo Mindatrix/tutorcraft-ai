@@ -9,6 +9,7 @@ import JoinForm from '../JoinForm';
 import Scenery from '../scenery/Scenery';
 import FishingCardArt from '../games/fishing/FishingCardArt';
 import MountainScene from '../games/climb/MountainScene';
+import { DEFAULT_CLIMBER } from '../games/climb/climbHero';
 import TugCardArt from '../games/tug/TugCardArt';
 import KayakCardArt from '../games/kayak/KayakCardArt';
 import BossCardArt from '../games/raid/BossCardArt';
@@ -119,7 +120,7 @@ function ChoiceArt({ id }: { id: PlayChoiceId }) {
   if (id === 'fishing') return <div className={cls}><FishingCardArt safeTop={110} safeBottom={130} /></div>;
   if (id === 'tug') return <div className={cls}><TugCardArt safeTop={110} safeBottom={130} /></div>;
   if (id === 'kayak') return <div className={cls}><KayakCardArt safeTop={110} safeBottom={130} /></div>;
-  if (id === 'climb') return <div className={cls}><MountainScene hero={{ avatar: '🧒' }} steps={6} height={10} stations={[]} best={null} pose="climb" safeTop={60} safeBottom={120} /></div>;
+  if (id === 'climb') return <div className={cls}><MountainScene hero={DEFAULT_CLIMBER} steps={6} height={10} stations={[]} best={null} pose="climb" safeTop={60} safeBottom={120} /></div>;
   return <Scenery id={id === 'boss' ? 'in_class' : 'homework'} className={cls} />;
 }
 

@@ -6,6 +6,7 @@ import type { HeroLook } from './stageKit';
 import KayakCardArt from './kayak/KayakCardArt';
 import FishingCardArt from './fishing/FishingCardArt';
 import MountainScene from './climb/MountainScene';
+import { DEFAULT_CLIMBER } from './climb/climbHero';
 import { climbStations, mountainHeight, raidSoloHp, tugLine, tugSoloLine } from '../../engine';
 import TugStage from './tug/TugStage';
 import { classSides, soloSides } from './tug/TugClassBoard';
@@ -34,7 +35,7 @@ export default function GameScenePreview({ game, hero, legs = 10, classMatch = f
       ) : game === 'tug_of_war' ? (
         <TugStage {...(classMatch ? classSides(null) : soloSides(flatLookFor(hero)))} lean={0} lineLabel={`${TUG_WORDS.line} · ${classMatch ? tugLine(legs) : tugSoloLine(legs)} nấc`} />
       ) : game === 'mountain_climb' ? (
-        <MountainScene hero={hero} steps={0} height={mountainHeight(legs)} stations={climbStations(mountainHeight(legs))} best={null} pose="climb" />
+        <MountainScene hero={DEFAULT_CLIMBER} steps={0} height={mountainHeight(legs)} stations={climbStations(mountainHeight(legs))} best={null} pose="climb" />
       ) : (
         // Câu cá on the game kit (13/12/2026): its own lotus pond, an angler of the kit and Cá khủng, still.
         <FishingCardArt wide />

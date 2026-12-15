@@ -28,7 +28,6 @@ import {
   lakeTeams,
   showLootChest,
   climbBestKey,
-  climbStations,
   isNewClimbBest,
   mountainHeight,
   tugSoloLine,
@@ -86,9 +85,9 @@ import { gradedEnd } from './games/fishing/fishLayout';
 import KayakRace from './games/kayak/KayakRace';
 import { KayakBackdrop, KayakLobby, KayakResult } from './games/kayak/KayakScreens';
 import { KAYAK_RESULT, KAYAK_WORDS } from './games/kayak/kayakWords';
-import ClimbFullscreen from './games/climb/ClimbFullscreen';
-import MountainScene from './games/climb/MountainScene';
-import { CLIMB_WORDS } from './games/climb/climbWords';
+import ClimbFight from './games/climb/ClimbFight';
+import { ClimbBackdrop, ClimbLobby, ClimbResult } from './games/climb/ClimbScreens';
+import { CLIMB_RESULT, CLIMB_WORDS } from './games/climb/climbWords';
 import ClimbClassPanel, { climbMarks } from './games/climb/ClimbClassBoard';
 import TugFight from './games/tug/TugFight';
 import { TugBackdrop, TugLobby, TugResult } from './games/tug/TugScreens';
@@ -687,11 +686,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // Đua thuyền (12/12/2026) and Câu cá (13/12/2026) on the game kit play their own synthesized tunes
   // (kayak/kayakMusic.ts, fishing/fishMusic.ts): no world track under them, so two tunes never play at once.
   // Kéo co too (tug/tugMusic.ts, 14/12/2026): its world track (LofiLoop) played under the kit's tune.
+  // Leo núi on the game kit (climb/climbMusic.ts, 15/12/2026): the same.
   useEffect(() => {
-    if (phase !== 'playing' || !gamified || kayakGame || fishGame || tugGame) return;
+    if (phase !== 'playing' || !gamified || kayakGame || fishGame || tugGame || climbGame) return;
     setSoundPlace(world ?? 'menu', { lowPower: renderTier !== 'high' });
     return () => stopSound();
-  }, [phase, gamified, world, renderTier, kayakGame, fishGame, tugGame]);
+  }, [phase, gamified, world, renderTier, kayakGame, fishGame, tugGame, climbGame]);
   const moodRef = useRef({ leading: false, streak: 0 });
   const leading = !!race && race.playerPos > race.botPos;
   const streak = display?.combo ?? 0;
@@ -1065,6 +1065,33 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onToggleMute={toggleMute}
           />
         )}
+        {phase === 'lobby' && !autostart && climbGame && (
+          <ClimbLobby
+            classMatch={classOpen}
+            height={mountainHeight(battle.totalQuestions)}
+            questions={battle.totalQuestions}
+            minutes={config.durationMinutes}
+            level={{ id: config.level ?? 0, label: levelLabel(config.level).split(' · ')[0], note: levelLabel(config.level).split(' · ')[1] ?? 'Gia sư đã chọn' }}
+            best={climbBest?.steps ?? null}
+            heroId={raidHero}
+            onHero={pickRaidHero}
+            extra={
+              <div className="space-y-3 text-white [&_input]:text-base" data-lobby="mountain_climb">
+                {lobbyNotes}
+                {lobbyIdentity}
+                {netError && <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100 ring-1 ring-rose-400/60">{netError}</p>}
+              </div>
+            }
+            startLabel={classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : 'Bắt đầu leo'}
+            busy={starting}
+            onStart={() => void start()}
+            onLeave={leave}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
+            muted={muted}
+            onToggleMute={toggleMute}
+          />
+        )}
         {phase === 'lobby' && !autostart && kayakGame && (
           <KayakLobby
             classMatch={classOpen}
@@ -1116,7 +1143,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onToggleMute={toggleMute}
           />
         )}
-        {phase === 'lobby' && !autostart && !raidGame && !tugGame && !kayakGame && !fishGame && (
+        {phase === 'lobby' && !autostart && !raidGame && !tugGame && !kayakGame && !fishGame && !climbGame && (
           <div className={`border rounded-2xl p-6 space-y-5 ${card}`} data-lobby={lobbyGame ?? (gamified ? 'boss' : 'standard')}>
             {lobbyGame ? (
               <>
@@ -1237,8 +1264,38 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           const steps = Math.min(h, climbDone?.steps ?? display.climb?.steps ?? 0);
           return (
             <div className="relative h-72 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-80" data-climb-result="">
-              <MountainScene hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }} steps={steps} height={h} stations={climbStations(h)} best={classSession ? null : (climbBest?.steps ?? null)} marks={roomClimb ? climbMarks(climbResult?.board ?? roomClimb, roomGroup) : undefined} pose={h > 0 && steps >= h ? 'summit' : 'rest'} />
+              <ClimbBackdrop heroId={raidHero} steps={steps} height={h} best={classSession ? null : (climbBest?.steps ?? null)} marks={roomClimb ? climbMarks(climbResult?.board ?? roomClimb, roomGroup) : undefined} pose={h > 0 && steps >= h ? 'summit' : 'idle'} safe={{ top: 0.06, bottom: 0.06 }} />
             </div>
+          );
+        })()}
+        {/* Leo núi alone on the game kit (15/12/2026): the kit's result card first (stars, right answers, time) */}
+        {climbGame && phase === 'result' && display && !classSession && kitCard && (() => {
+          const h = climbDone?.height ?? view?.climbHeight ?? mountainHeight(view?.totalQuestions ?? battle.totalQuestions);
+          const steps = Math.min(h, climbDone?.steps ?? display.climb?.steps ?? 0);
+          return (
+            <ClimbResult
+              heroId={raidHero}
+              steps={steps}
+              height={h}
+              bestBefore={climbBest?.steps ?? null}
+              record={climbRecord}
+              correct={display.correct}
+              answered={display.answers.length}
+              total={view?.totalQuestions ?? battle.totalQuestions}
+              timeMs={display.answers.reduce((t, a) => t + Math.max(0, a.timeMs || 0), 0)}
+              bestStreak={climbDone?.bestStreak ?? display.maxCombo ?? 0}
+              onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
+              onDetails={() => setKitCard(false)}
+              note={
+                finalError ? (
+                  <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{CLIMB_RESULT.details}” để nộp lại.</p>
+                ) : final?.flagged ? (
+                  <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Kết quả không được ghi nhận. Bấm “{CLIMB_RESULT.details}” để xem lý do.</p>
+                ) : !final ? (
+                  <p role="status" className="flex items-center justify-center gap-2 text-sm text-slate-200"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Máy chủ đang chấm điểm…</p>
+                ) : null
+              }
+            />
           );
         })()}
         {/* Kéo co: the field again on the result screen (play itself is full screen) */}
@@ -1568,8 +1625,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         )}
 
         {climbFull && display && (
-          <ClimbFullscreen
-            hero={{ avatar, thumb: autostart?.thumb, bust: autostart?.thumbBust }}
+          <ClimbFight
+            heroId={raidHero}
             state={display}
             before={view?.state ?? display}
             question={question}
@@ -1601,6 +1658,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             halted={halted}
             muted={muted}
             onToggleMute={toggleMute}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
             onLeave={leave}
           />
         )}
