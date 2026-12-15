@@ -132,6 +132,29 @@ export function getShardKey(word) {
   return "other";
 }
 
+// Bảng ký tự IPA hợp lệ (khớp với audit-store.mjs) dùng để chuẩn hóa / lọc ipaUk từ nguồn Wiktionary
+const VALID_UK_IPA_RE =
+  /^\/[\s,.;:'"()\-a-zA-Zɑɒɐæɓʙβɔɕçɗɖðʤəɘɚɛɜɝɞɟʄɡɠɢʛɦɧħɥʜɨɪʝɭɬɫɮʟɱɯɰŋɳɲɴøɵɸθœɶʘɹɺɾɻʀʁɽʂʃʈʧʉʊʋⱱʌɣɤʍχʎʏʑʐʒʔʡʕʢǀǁǂǃˈˌːˑ~̩̯̞̃͜͡ʰʷʲˠˤᵊ̥̬̤̰̺̻̹̜̟̠̈̽̚˞ʼ]+\/$/;
+
+/**
+ * Chuẩn hóa phiên âm IPA Anh (UK):
+ * - Đổi ngoặc [...] sang /.../, chuẩn hóa dấu hai chấm ASCII ':' -> 'ː', gộp khoảng trắng thừa.
+ * - Loại bỏ chuỗi không phải IPA (vd: ký hiệu đọc theo kiểu enPR như /ə-bŭvʹ/, /äm/, /bôl/).
+ * Trả về chuỗi /.../ hợp lệ hoặc "" nếu không phải IPA hợp lệ.
+ */
+export function normalizeUkIpa(rawIpa) {
+  let s = String(rawIpa || "").trim();
+  if (!s) return "";
+  if ((s.startsWith("[") && s.endsWith("]")) || (s.startsWith("/") && s.endsWith("/"))) {
+    s = s.slice(1, -1).trim();
+  }
+  if (!s) return "";
+  s = s.replace(/\s+/g, " ").replace(/:/g, "ː");
+  const wrapped = `/${s}/`;
+  if (!VALID_UK_IPA_RE.test(wrapped)) return "";
+  return wrapped;
+}
+
 function formatIpa(rawIpa) {
   const s = String(rawIpa || "").trim();
   if (!s) return "";
@@ -424,7 +447,10 @@ async function main() {
         if (!ipaStr) continue;
         const { isUs, isUk } = classifyIpaSound(snd);
         if (isUs) bucket.ipaUs.add(ipaStr);
-        if (isUk) bucket.ipaUk.add(ipaStr);
+        if (isUk) {
+          const cleanUk = normalizeUkIpa(ipaStr);
+          if (cleanUk) bucket.ipaUk.add(cleanUk);
+        }
         if (!isUs && !isUk) bucket.ipaGeneral.add(ipaStr);
       }
     }
@@ -861,6 +887,15 @@ async function main() {
         targetEntry.senses = nextSenses;
         if (typeof item.ipa === "string" && item.ipa.trim().length > 0) {
           targetEntry.ipa = formatIpa(item.ipa);
+        }
+        if (typeof item.ipaUk === "string" && item.ipaUk.trim().length > 0) {
+          const normalizedUk = normalizeUkIpa(item.ipaUk);
+          if (!normalizedUk) {
+            throw new Error(
+              `Trường ipaUk không hợp lệ cho "${id}" trong ${fileName}: "${item.ipaUk}"`
+            );
+          }
+          targetEntry.ipaUk = normalizedUk;
         }
         targetEntry.contentOrigin = "ai-rewrite";
         // Giữ nguyên source cũ và giữ reviewStatus là 'draft' chờ gia sư duyệt

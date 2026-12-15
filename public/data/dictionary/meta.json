@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T09:17:18.364Z",
+  "generatedAt": "2026-12-15T09:47:09.759Z",
   "levels": [
     "A1",
     "A2",
@@ -24,7 +24,7 @@
       "manualOverride": 0,
       "withIpa": 894,
       "withIpaUs": 693,
-      "withIpaUk": 212,
+      "withIpaUk": 164,
       "withExample": 754
     },
     "A2": {
@@ -34,7 +34,7 @@
       "manualOverride": 0,
       "withIpa": 916,
       "withIpaUs": 779,
-      "withIpaUk": 114,
+      "withIpaUk": 98,
       "withExample": 754
     },
     "B1": {
@@ -44,7 +44,7 @@
       "manualOverride": 0,
       "withIpa": 1305,
       "withIpaUs": 1173,
-      "withIpaUk": 111,
+      "withIpaUk": 91,
       "withExample": 1174
     },
     "B2": {
@@ -54,7 +54,7 @@
       "manualOverride": 0,
       "withIpa": 1005,
       "withIpaUs": 926,
-      "withIpaUk": 79,
+      "withIpaUk": 71,
       "withExample": 985
     },
     "C1": {
@@ -581,26 +581,26 @@
     "indexKB": 764.6,
     "indexGzipKB": 232,
     "levelsCount": 6,
-    "levelsTotalKB": 6540.4,
+    "levelsTotalKB": 6540.6,
     "levelsTotalGzipKB": 1563.2,
     "shardsCount": 25,
-    "shardsTotalKB": 1811.3,
+    "shardsTotalKB": 1811.5,
     "shardsTotalGzipKB": 439.9,
-    "totalKB": 7305,
-    "totalGzipKB": 1795.2
+    "totalKB": 7305.2,
+    "totalGzipKB": 1795.3
   },
   "levelFiles": {
     "A1": {
       "file": "levels/a1.json",
       "count": 1035,
-      "kb": 793.6,
+      "kb": 793.7,
       "gzipKb": 174.1
     },
     "A2": {
       "file": "levels/a2.json",
       "count": 1211,
       "kb": 1030.4,
-      "gzipKb": 244.6
+      "gzipKb": 244.5
     },
     "B1": {
       "file": "levels/b1.json",
@@ -635,7 +635,7 @@
     },
     "b": {
       "count": 152,
-      "kb": 121.8,
+      "kb": 121.9,
       "gzipKb": 28.6
     },
     "c": {
@@ -655,7 +655,7 @@
     },
     "f": {
       "count": 127,
-      "kb": 108.2,
+      "kb": 108.3,
       "gzipKb": 26
     },
     "g": {
@@ -665,7 +665,7 @@
     },
     "h": {
       "count": 86,
-      "kb": 70.5,
+      "kb": 70.6,
       "gzipKb": 17.3
     },
     "i": {
