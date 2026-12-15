@@ -225,7 +225,7 @@ export default function DictionaryView({
   }, [staticIndex.length]);
 
   const suggestions = useMemo(
-    () => suggestWithStaticIndex(query, staticIndex, 7, allEntries, levelFilter),
+    () => suggestWithStaticIndex(query, staticIndex, 8, allEntries, levelFilter),
     [query, staticIndex, allEntries, levelFilter],
   );
 
@@ -841,7 +841,7 @@ export default function DictionaryView({
                 {viewState.suggestions.length > 0 && (
                   <div className="mt-5">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#515154]">
-                      Gợi ý gần nhất
+                      Có phải bạn muốn tìm...
                     </h3>
                     <div className="mt-2 divide-y divide-black/10 border-t border-black/10">
                       {viewState.suggestions.map((item) => (

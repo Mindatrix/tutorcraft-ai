@@ -54,7 +54,7 @@ function toSuggestion(entry: DictionaryEntry): DictionarySuggestion {
  */
 export function suggestWords(
   query: string,
-  limit = 7,
+  limit = 8,
   entries: DictionaryEntry[] = MOCK_DICTIONARY_ENTRIES,
 ): DictionarySuggestion[] {
   const needle = normalizeQuery(query);
@@ -258,7 +258,7 @@ export async function lookup(
 export function suggestWithStaticIndex(
   query: string,
   indexItems: DictionaryIndexTuple[],
-  limit = 7,
+  limit = 8,
   sampleEntries: DictionaryEntry[] = MOCK_DICTIONARY_ENTRIES,
   levelFilter: 'all' | CefrLevel = 'all',
 ): DictionarySuggestion[] {
@@ -334,10 +334,26 @@ export async function lookupWithStaticData(
       : await loadDictionaryIndex();
 
   const indexByWord = new Map<string, DictionaryIndexTuple>();
+  const joinedWordToKey = new Map<string, string>();
+  for (const e of entries) {
+    const key = e.word.toLowerCase();
+    if (key.includes(' ') || key.includes('-')) {
+      const joined = key.replace(/[\s-]+/g, '');
+      if (joined && !joinedWordToKey.has(joined)) {
+        joinedWordToKey.set(joined, key);
+      }
+    }
+  }
   for (const item of indexItems) {
     const key = item[0].toLowerCase();
     if (!indexByWord.has(key)) {
       indexByWord.set(key, item);
+    }
+    if (key.includes(' ') || key.includes('-')) {
+      const joined = key.replace(/[\s-]+/g, '');
+      if (joined && !joinedWordToKey.has(joined)) {
+        joinedWordToKey.set(joined, key);
+      }
     }
   }
 
@@ -389,6 +405,25 @@ export async function lookupWithStaticData(
     }
   }
 
+  // 2b. Khớp cụm viết liền không dấu cách (vd: "getup" -> "get up", "takeoff" -> "take off")
+  if (!needle.includes(' ')) {
+    const joinedTarget = joinedWordToKey.get(needle.replace(/[\s-]+/g, ''));
+    if (joinedTarget) {
+      const joinedEntry = await resolveExact(joinedTarget);
+      if (joinedEntry) {
+        return {
+          status: 'found',
+          query: trimmed,
+          entry: joinedEntry,
+          matchedViaLemma: {
+            original: trimmed,
+            lemma: joinedEntry.word,
+          },
+        };
+      }
+    }
+  }
+
   // 3. Không khớp nguyên cụm / dạng gốc -> tìm từng từ thành phần + gợi ý liên quan (KHÔNG rơi về apple/book/weather)
   const componentMatches = findComponentWordMatches(
     needle,
@@ -399,12 +434,12 @@ export async function lookupWithStaticData(
   let suggestions = suggestWithStaticIndex(
     trimmed,
     indexItems,
-    6,
+    8,
     entries,
     levelFilter,
   );
   if (suggestions.length === 0 && levelFilter !== 'all') {
-    suggestions = suggestWithStaticIndex(trimmed, indexItems, 6, entries, 'all');
+    suggestions = suggestWithStaticIndex(trimmed, indexItems, 8, entries, 'all');
   }
 
   return {
