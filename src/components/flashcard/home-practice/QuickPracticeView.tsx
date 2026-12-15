@@ -2,16 +2,23 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Check,
   Info,
+  LogIn,
   RotateCcw,
   Trophy,
   X,
 } from 'lucide-react';
+import {
+  createHomePracticeDataSource,
+  resolveHomePracticeSourceMode,
+  type HomePracticeDataError,
+} from './data-source';
 import { FIXTURE_LESSONS, FIXTURE_PROGRESS_BY_LESSON } from './fixtures';
 import {
   applyAttemptToProgress,
@@ -23,7 +30,7 @@ import {
   type QuickPracticeQuestion,
   type QuickPracticeScoreResult,
 } from './quick-practice';
-import type { LessonWordSnapshot } from './types';
+import type { LessonSnapshot, LessonWordSnapshot } from './types';
 
 function createSeededRng(seedStr: string): () => number {
   let h = 2166136261;
@@ -43,21 +50,64 @@ export default function QuickPracticeView() {
   const searchParams = useSearchParams();
   const lessonId = searchParams.get('lessonId') ?? '';
   const initialMode = searchParams.get('mode') === 'weak' ? 'weak' : 'all';
+  const sourceMode = resolveHomePracticeSourceMode(searchParams.get('source'));
+  const isApiMode = sourceMode === 'api';
+  const backToHomeHref = isApiMode
+    ? '/flashcard-demo/bai-cua-toi?source=api'
+    : '/flashcard-demo/bai-cua-toi';
 
-  const lesson = useMemo(
-    () => FIXTURE_LESSONS.find((l) => l.id === lessonId) ?? null,
-    [lessonId],
-  );
+  const [apiLessons, setApiLessons] = useState<LessonSnapshot[]>([]);
+  const [apiLoading, setApiLoading] = useState<boolean>(isApiMode);
+  const [apiLoadError, setApiLoadError] =
+    useState<HomePracticeDataError | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
   const [direction, setDirection] = useState<QuickPracticeDirection>('en-vi');
   const [roundSeed, setRoundSeed] = useState(1);
   const [onlyWordIds, setOnlyWordIds] = useState<string[] | undefined>(() => {
-    if (!lesson || initialMode !== 'weak') return undefined;
+    if (isApiMode || initialMode !== 'weak') return undefined;
+    const demoLesson = FIXTURE_LESSONS.find((l) => l.id === lessonId);
+    if (!demoLesson) return undefined;
     const loaded = loadDemoHomeProgress(FIXTURE_PROGRESS_BY_LESSON);
-    const prev = loaded.byLessonId[lesson.id];
+    const prev = loaded.byLessonId[demoLesson.id];
     if (!prev || prev.wrongWordIds.length === 0) return undefined;
     return Array.from(new Set(prev.wrongWordIds));
   });
+
+  useEffect(() => {
+    if (!isApiMode) return;
+    let cancelled = false;
+    const dataSource = createHomePracticeDataSource('api');
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setApiLoading(true);
+      setApiLoadError(null);
+      void dataSource.loadLessons().then((res) => {
+        if (cancelled) return;
+        setApiLoading(false);
+        if (!res.ok) {
+          setApiLoadError(res.error);
+          setApiLessons([]);
+          return;
+        }
+        setApiLessons(res.lessons);
+        if (initialMode === 'weak' && lessonId) {
+          const prev = res.progressByLessonId[lessonId];
+          if (prev && prev.wrongWordIds.length > 0) {
+            setOnlyWordIds(Array.from(new Set(prev.wrongWordIds)));
+          }
+        }
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isApiMode, lessonId, initialMode, reloadTick]);
+
+  const lesson = useMemo(() => {
+    const pool = isApiMode ? apiLessons : FIXTURE_LESSONS;
+    return pool.find((l) => l.id === lessonId) ?? null;
+  }, [isApiMode, apiLessons, lessonId]);
 
   const questions: QuickPracticeQuestion[] = useMemo(() => {
     if (!lesson) return [];
@@ -76,6 +126,12 @@ export default function QuickPracticeView() {
   >({});
   const [finishedResult, setFinishedResult] =
     useState<QuickPracticeScoreResult | null>(null);
+  const [submitState, setSubmitState] = useState<
+    'idle' | 'submitting' | 'saved' | 'error'
+  >('idle');
+  const [submitError, setSubmitError] = useState<HomePracticeDataError | null>(
+    null,
+  );
 
   const wordById = useMemo(() => {
     const map = new Map<string, LessonWordSnapshot>();
@@ -93,6 +149,29 @@ export default function QuickPracticeView() {
     : undefined;
   const hasAnsweredCurrent = chosenWordId !== undefined;
 
+  const submitResultToApi = async (
+    targetLessonId: string,
+    score: QuickPracticeScoreResult,
+    completed: boolean,
+  ) => {
+    setSubmitState('submitting');
+    setSubmitError(null);
+    const dataSource = createHomePracticeDataSource('api');
+    const res = await dataSource.submitAttempt(targetLessonId, {
+      correct: score.correct,
+      total: score.total,
+      wrongWordIds: score.wrongWordIds,
+      completed,
+    });
+    if (!res.ok) {
+      setSubmitState('error');
+      setSubmitError(res.error);
+      return;
+    }
+    setSubmitState('saved');
+    setSubmitError(null);
+  };
+
   const persistProgress = (
     scoredQuestions: readonly QuickPracticeQuestion[],
     answers: Readonly<Record<string, string>>,
@@ -100,18 +179,22 @@ export default function QuickPracticeView() {
   ): QuickPracticeScoreResult => {
     const score = scoreQuickPractice(scoredQuestions, answers);
     if (lesson && score.total > 0) {
-      const loaded = loadDemoHomeProgress(FIXTURE_PROGRESS_BY_LESSON);
-      const nextForLesson = applyAttemptToProgress(
-        loaded.byLessonId[lesson.id],
-        lesson.id,
-        score,
-        completed,
-        new Date(),
-      );
-      saveDemoHomeProgress({
-        ...loaded.byLessonId,
-        [lesson.id]: nextForLesson,
-      });
+      if (isApiMode) {
+        void submitResultToApi(lesson.id, score, completed);
+      } else {
+        const loaded = loadDemoHomeProgress(FIXTURE_PROGRESS_BY_LESSON);
+        const nextForLesson = applyAttemptToProgress(
+          loaded.byLessonId[lesson.id],
+          lesson.id,
+          score,
+          completed,
+          new Date(),
+        );
+        saveDemoHomeProgress({
+          ...loaded.byLessonId,
+          [lesson.id]: nextForLesson,
+        });
+      }
     }
     return score;
   };
@@ -141,7 +224,7 @@ export default function QuickPracticeView() {
     if (answeredQuestions.length > 0 && !finishedResult) {
       persistProgress(answeredQuestions, answersByQuestionId, false);
     }
-    router.push('/flashcard-demo/bai-cua-toi');
+    router.push(backToHomeHref);
   };
 
   const startNewRound = (
@@ -154,7 +237,67 @@ export default function QuickPracticeView() {
     setCurrentIndex(0);
     setAnswersByQuestionId({});
     setFinishedResult(null);
+    setSubmitState('idle');
+    setSubmitError(null);
   };
+
+  if (isApiMode && apiLoading) {
+    return (
+      <div className="min-h-[100dvh] bg-[#F5F5F7] px-4 py-10 text-[#1D1D1F] antialiased">
+        <div
+          role="status"
+          className="mx-auto max-w-md border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+        >
+          Đang tải bài luyện nhanh...
+        </div>
+      </div>
+    );
+  }
+
+  if (isApiMode && apiLoadError) {
+    return (
+      <div className="min-h-[100dvh] bg-[#F5F5F7] px-4 py-10 text-[#1D1D1F] antialiased">
+        <div
+          role="alert"
+          className="mx-auto max-w-md space-y-4 border border-black/15 bg-white p-6 text-center"
+        >
+          <h1 className="text-lg font-bold text-[#1D1D1F]">
+            {apiLoadError.code === 'unauthorized'
+              ? 'Đăng nhập bằng mã lớp trước'
+              : 'Chưa tải được bài luyện nhanh'}
+          </h1>
+          <p className="text-sm text-[#515154]">{apiLoadError.message}</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {apiLoadError.code === 'unauthorized' ? (
+              <Link
+                href="/student/login"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+              >
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                <span>Đăng nhập học sinh</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setReloadTick((n) => n + 1)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-sm font-bold text-white hover:opacity-95"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Thử lại</span>
+              </button>
+            )}
+            <Link
+              href={backToHomeHref}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/25 bg-white px-5 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Về Bài của tôi</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!lesson || questions.length === 0) {
     return (
@@ -164,11 +307,12 @@ export default function QuickPracticeView() {
             Không tìm thấy bài luyện nhanh
           </h1>
           <p className="text-sm text-[#515154]">
-            Bài học chưa có trong dữ liệu mẫu hoặc chưa đủ tối thiểu 2 từ vựng để
-            tạo câu hỏi trắc nghiệm.
+            {isApiMode
+              ? 'Bài học không thuộc lớp của em, đã bị tắt hoặc chưa đủ tối thiểu 2 từ vựng.'
+              : 'Bài học chưa có trong dữ liệu mẫu hoặc chưa đủ tối thiểu 2 từ vựng để tạo câu hỏi trắc nghiệm.'}
           </p>
           <Link
-            href="/flashcard-demo/bai-cua-toi"
+            href={backToHomeHref}
             className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -223,22 +367,24 @@ export default function QuickPracticeView() {
       </header>
 
       <main className="mx-auto max-w-[760px] space-y-5 px-3 py-5 sm:px-6 sm:py-7">
-        {/* Nhãn rõ dữ liệu mẫu */}
-        <div
-          role="status"
-          className="flex items-start gap-2 border border-[#B45309]/45 bg-[#FFF7E0] px-3.5 py-2.5 text-xs font-semibold text-[#1D1D1F]"
-        >
-          <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
-            aria-hidden="true"
-          />
-          <p className="break-words">
-            <strong className="text-[#92400E]">
-              Dữ liệu mẫu — chưa nối máy chủ.
-            </strong>{' '}
-            Kết quả tạm lưu trên trình duyệt để cập nhật mục Đề xuất cho bạn.
-          </p>
-        </div>
+        {/* Nhãn rõ dữ liệu mẫu (chỉ ở chế độ demo) */}
+        {!isApiMode && (
+          <div
+            role="status"
+            className="flex items-start gap-2 border border-[#B45309]/45 bg-[#FFF7E0] px-3.5 py-2.5 text-xs font-semibold text-[#1D1D1F]"
+          >
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+              aria-hidden="true"
+            />
+            <p className="break-words">
+              <strong className="text-[#92400E]">
+                Dữ liệu mẫu — chưa nối máy chủ.
+              </strong>{' '}
+              Kết quả tạm lưu trên trình duyệt để cập nhật mục Đề xuất cho bạn.
+            </p>
+          </div>
+        )}
 
         {finishedResult ? (
           /* MÀN KẾT QUẢ */
@@ -297,6 +443,60 @@ export default function QuickPracticeView() {
               </p>
             )}
 
+            {/* Trạng thái lưu kết quả lên máy chủ (chế độ API) */}
+            {isApiMode && submitState === 'submitting' && (
+              <p
+                role="status"
+                className="border border-black/15 bg-[#F5F5F7] px-3.5 py-2.5 text-center text-xs font-semibold text-[#515154]"
+              >
+                Đang lưu kết quả lên máy chủ...
+              </p>
+            )}
+            {isApiMode && submitState === 'saved' && (
+              <p
+                role="status"
+                className="border border-[#1B7A43]/40 bg-[#EAF6EE] px-3.5 py-2.5 text-center text-xs font-semibold text-[#14532D]"
+              >
+                Đã lưu kết quả lượt luyện lên máy chủ.
+              </p>
+            )}
+            {isApiMode && submitState === 'error' && submitError && (
+              <div
+                role="alert"
+                className="space-y-2.5 border border-[#B42318]/40 bg-[#FEF2F2] p-3.5 text-xs text-[#991B1B]"
+              >
+                <p className="flex items-start gap-2 font-semibold">
+                  <AlertTriangle
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{submitError.message}</span>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {submitError.code === 'unauthorized' ? (
+                    <Link
+                      href="/student/login"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-4 text-xs font-bold text-white hover:bg-[#004A94]"
+                    >
+                      <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Đăng nhập lại</span>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void submitResultToApi(lesson.id, finishedResult, true)
+                      }
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Thử gửi lại kết quả</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-wrap justify-center gap-2.5 pt-2">
               {finishedResult.wrongWordIds.length > 0 && (
                 <button
@@ -321,7 +521,7 @@ export default function QuickPracticeView() {
                 <span>Luyện lại cả bài</span>
               </button>
               <Link
-                href="/flashcard-demo/bai-cua-toi"
+                href={backToHomeHref}
                 className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-xs font-bold text-white hover:bg-[#004A94]"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
