@@ -8,6 +8,7 @@ import {
   CalendarClock,
   Gamepad2,
   Info,
+  RotateCcw,
   Search,
   Sparkles,
   Users,
@@ -23,11 +24,19 @@ import {
   FIXTURE_STUDENT_NAME,
 } from './fixtures';
 import {
+  clearDemoHomeProgress,
+  loadDemoHomeProgress,
+} from './quick-practice';
+import {
   buildHomeSuggestions,
   getLatestAccuracyPercent,
   groupByTopic,
 } from './suggestions';
-import type { HomeSuggestionKind, LessonSnapshot } from './types';
+import type {
+  HomeSuggestionKind,
+  LessonProgress,
+  LessonSnapshot,
+} from './types';
 
 function formatDateVi(iso: string): string {
   const ms = Date.parse(iso);
@@ -79,6 +88,37 @@ interface PlaceholderModalState {
 export default function HomePracticeView() {
   const [searchQuery, setSearchQuery] = useState('');
   const [modal, setModal] = useState<PlaceholderModalState | null>(null);
+  const [progressByLesson, setProgressByLesson] = useState<
+    Readonly<Record<string, LessonProgress>>
+  >(FIXTURE_PROGRESS_BY_LESSON);
+  const [referenceNow, setReferenceNow] = useState<Date>(FIXTURE_NOW);
+  const [hasCustomProgress, setHasCustomProgress] = useState(false);
+  const [resetNotice, setResetNotice] = useState<string | null>(null);
+
+  // An toàn SSR/hydration: chỉ đọc localStorage sau khi mount
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const loaded = loadDemoHomeProgress(FIXTURE_PROGRESS_BY_LESSON);
+      if (loaded.fromStorage) {
+        setProgressByLesson(loaded.byLessonId);
+        setReferenceNow(new Date());
+        setHasCustomProgress(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleResetDemoProgress = () => {
+    clearDemoHomeProgress();
+    setProgressByLesson(FIXTURE_PROGRESS_BY_LESSON);
+    setReferenceNow(FIXTURE_NOW);
+    setHasCustomProgress(false);
+    setResetNotice('Đã xóa tiến độ mẫu trên trình duyệt và khôi phục dữ liệu ban đầu.');
+  };
 
   useEffect(() => {
     if (!modal) return;
@@ -101,13 +141,8 @@ export default function HomePracticeView() {
   }, []);
 
   const suggestions = useMemo(
-    () =>
-      buildHomeSuggestions(
-        FIXTURE_LESSONS,
-        FIXTURE_PROGRESS_BY_LESSON,
-        FIXTURE_NOW,
-      ),
-    [],
+    () => buildHomeSuggestions(FIXTURE_LESSONS, progressByLesson, referenceNow),
+    [progressByLesson, referenceNow],
   );
 
   const filteredLessons = useMemo(() => {
@@ -154,24 +189,46 @@ export default function HomePracticeView() {
       </header>
 
       <main className="mx-auto max-w-[1040px] space-y-6 px-3 py-5 sm:px-6 sm:py-7">
-        {/* Nhãn rõ dữ liệu mẫu */}
+        {/* Nhãn rõ dữ liệu mẫu + nút Xóa tiến độ mẫu */}
         <div
           role="status"
-          className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
+          className="flex flex-col gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:flex-row sm:items-center sm:justify-between sm:text-sm"
         >
-          <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
-            aria-hidden="true"
-          />
-          <p className="break-words">
-            <strong className="text-[#92400E]">
-              Dữ liệu mẫu — chưa nối máy chủ.
-            </strong>{' '}
-            Màn hình này hiển thị dữ liệu giả của học sinh{' '}
-            <strong>{FIXTURE_STUDENT_NAME}</strong> để xem trước giao diện và 5
-            luật đề xuất.
-          </p>
+          <div className="flex items-start gap-2.5">
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+              aria-hidden="true"
+            />
+            <p className="break-words">
+              <strong className="text-[#92400E]">
+                Dữ liệu mẫu — chưa nối máy chủ.
+              </strong>{' '}
+              Màn hình này hiển thị dữ liệu giả của học sinh{' '}
+              <strong>{FIXTURE_STUDENT_NAME}</strong>
+              {hasCustomProgress
+                ? ' (đã cập nhật theo lượt Luyện nhanh của em).'
+                : ' để xem trước giao diện và 5 luật đề xuất.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleResetDemoProgress}
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#92400E]/45 bg-white px-3.5 text-xs font-bold text-[#92400E] hover:bg-[#FEF3C7]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Xóa tiến độ mẫu</span>
+          </button>
         </div>
+
+        {resetNotice && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="border border-[#1B7A43]/40 bg-[#EAF6EE] px-4 py-2.5 text-xs font-semibold text-[#14532D]"
+          >
+            {resetNotice}
+          </p>
+        )}
 
         {/* KHU 1: ĐỀ XUẤT CHO BẠN */}
         <section
@@ -251,21 +308,19 @@ export default function HomePracticeView() {
                       )}
                   </div>
 
-                  {/* 3 nút hành động khung (>= 44px, không tràn ngang) */}
+                  {/* 3 nút hành động: Luyện nhanh chạy thật, 2 nút còn lại giữ khung */}
                   <div className="flex flex-wrap gap-2 border-t border-black/10 pt-3">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setModal({
-                          actionLabel: 'Luyện nhanh',
-                          lessonTitle: lesson.title,
-                        })
+                    <Link
+                      href={
+                        sug.kind === 'weak-words'
+                          ? `/flashcard-demo/luyen-nhanh?lessonId=${encodeURIComponent(lesson.id)}&mode=weak`
+                          : `/flashcard-demo/luyen-nhanh?lessonId=${encodeURIComponent(lesson.id)}`
                       }
                       className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#005BB5] px-3.5 text-xs font-bold text-white hover:bg-[#004A94]"
                     >
                       <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Luyện nhanh</span>
-                    </button>
+                    </Link>
                     <button
                       type="button"
                       onClick={() =>
@@ -363,7 +418,7 @@ export default function HomePracticeView() {
 
                   <ul className="divide-y divide-black/10 border border-black/10">
                     {group.items.map((lesson) => {
-                      const prog = FIXTURE_PROGRESS_BY_LESSON[lesson.id];
+                      const prog = progressByLesson[lesson.id];
                       const acc = getLatestAccuracyPercent(prog);
 
                       return (
@@ -402,18 +457,12 @@ export default function HomePracticeView() {
                             >
                               {acc !== null ? `Gần nhất: ${acc}%` : 'Chưa luyện'}
                             </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setModal({
-                                  actionLabel: 'Luyện nhanh',
-                                  lessonTitle: lesson.title,
-                                })
-                              }
+                            <Link
+                              href={`/flashcard-demo/luyen-nhanh?lessonId=${encodeURIComponent(lesson.id)}`}
                               className="inline-flex min-h-[44px] items-center rounded-full border border-[#1D1D1F] bg-white px-3.5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
                             >
-                              Mở bài
-                            </button>
+                              Luyện nhanh
+                            </Link>
                           </div>
                         </li>
                       );
