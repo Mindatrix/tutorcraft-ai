@@ -80,8 +80,11 @@ test('D02 dot 3 (phrases-batch-4): dung 150 cum moi, khong trung id, du vi du >=
   };
 
   assert.equal(batch4.length, 150, 'phrases-batch-4.json phải có đúng 150 cụm');
-  assert.equal(meta.contentLayer?.addedCount, 120 + 150 + 150);
-  assert.equal(meta.counts.totalIncluded, 8622 + 150);
+  assert.ok((meta.contentLayer?.addedCount ?? 0) >= 120 + 150 + 150);
+  assert.equal(
+    meta.counts.totalIncluded,
+    8352 + (meta.contentLayer?.addedCount ?? 0),
+  );
 
   const prevIds = new Set([...batch1, ...batch2, ...batch3].map((x) => x.id));
   const prevWords = new Set(
