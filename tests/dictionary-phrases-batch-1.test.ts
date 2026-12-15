@@ -133,12 +133,11 @@ test('D02 batch 1 benchmark: 29/30 D00 queries resolve (only "getup" without spa
     assert.equal(takeOffRes.status, 'found');
     assert.equal(takeOffRes.entry.id, 'dict-take-off');
 
-    // Chỉ còn 1/30 truy vấn không ra: "getup" (viết dính không khoảng trắng)
+    // Truy vấn viết dính "getup" khớp sang "get up" (30/30 truy vấn đều ra kết quả)
     const getupRes = await lookupWithStaticData('getup', { indexItems: index.items });
-    assert.equal(getupRes.status, 'not_found');
-    assert.ok(
-      getupRes.suggestions.every((s) => !['apple', 'book', 'weather'].includes(s.word.toLowerCase())),
-    );
+    assert.equal(getupRes.status, 'found');
+    assert.equal(getupRes.entry.word.toLowerCase(), 'get up');
+    assert.ok(getupRes.matchedViaLemma);
   } finally {
     globalThis.fetch = originalFetch;
   }

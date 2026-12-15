@@ -8,7 +8,10 @@ import {
   cleanLookupQuery,
   getLemmaCandidates,
 } from '../src/components/dictionary/lemmatize';
-import { lookupWithStaticData } from '../src/components/dictionary/lookup';
+import {
+  lookupWithStaticData,
+  suggestWithStaticIndex,
+} from '../src/components/dictionary/lookup';
 import {
   MAX_MISSING_QUERIES,
   MISSING_QUERIES_STORAGE_KEY,
@@ -123,40 +126,84 @@ test('missing-queries storage records up to 200 unique queries and exports clean
   assert.deepEqual(clearMissingQueries(storage), []);
 });
 
-test('D01 benchmark: all 30 D00 queries behave as expected (14 found in D01, 16 awaiting D02 without apple/book/weather fallback)', async () => {
+test('D01 benchmark: bo 30 truy van chuan + xep hang + goi y toi da 8 + khong fallback vo nghia', async () => {
   const index = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8')) as DictionaryIndexPayload;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = createLocalDictFetch();
 
   try {
-    // --- A. 14 truy vấn KỲ VỌNG RA Ở D01 (10 khớp trực tiếp + 4 khớp qua biến thể) ---
-    const expectedFoundD01: Array<{ query: string; expectedWord: string; viaLemma: boolean }> = [
+    // --- A. Bộ 30 truy vấn chuẩn ---
+    const benchmark30: Array<{ query: string; expectedWord: string; viaLemma: boolean }> = [
+      { query: 'get up', expectedWord: 'get up', viaLemma: false },
+      { query: 'Get Up', expectedWord: 'get up', viaLemma: false },
+      { query: 'getup', expectedWord: 'get up', viaLemma: true },
+      { query: 'got up', expectedWord: 'get up', viaLemma: true },
+      { query: 'getting up', expectedWord: 'get up', viaLemma: true },
       { query: 'take off', expectedWord: 'take off', viaLemma: false },
+      { query: 'look forward to', expectedWord: 'look forward to', viaLemma: false },
+      { query: 'in order to', expectedWord: 'in order to', viaLemma: false },
       { query: 'ice cream', expectedWord: 'ice cream', viaLemma: false },
+      { query: 'by the way', expectedWord: 'by the way', viaLemma: false },
+      { query: 'ran', expectedWord: 'run', viaLemma: true },
+      { query: 'went', expectedWord: 'go', viaLemma: true },
+      { query: 'children', expectedWord: 'child', viaLemma: true },
       { query: 'better', expectedWord: 'better', viaLemma: false },
+      { query: 'wolves', expectedWord: 'wolf', viaLemma: true },
+      { query: 'make up your mind', expectedWord: "make up one's mind", viaLemma: true },
       { query: 'hospital', expectedWord: 'hospital', viaLemma: false },
       { query: 'curious', expectedWord: 'curious', viaLemma: false },
       { query: 'schedule', expectedWord: 'schedule', viaLemma: false },
       { query: 'resilient', expectedWord: 'resilient', viaLemma: false },
+      { query: 'break down', expectedWord: 'break down', viaLemma: false },
+      { query: 'give up', expectedWord: 'give up', viaLemma: false },
+      { query: 'turn on', expectedWord: 'turn on', viaLemma: false },
+      { query: 'a lot of', expectedWord: 'a lot of', viaLemma: false },
+      { query: 'as well as', expectedWord: 'as well as', viaLemma: false },
+      { query: 'used to', expectedWord: 'used to', viaLemma: false },
+      { query: 'so that', expectedWord: 'so that', viaLemma: false },
       { query: 'mine', expectedWord: 'mine', viaLemma: false },
       { query: 'book', expectedWord: 'book', viaLemma: false },
       { query: 'bank', expectedWord: 'bank', viaLemma: false },
-      // 4 biến thể mới ra ở D01
-      { query: 'ran', expectedWord: 'run', viaLemma: true },
-      { query: 'went', expectedWord: 'go', viaLemma: true },
-      { query: 'children', expectedWord: 'child', viaLemma: true },
-      { query: 'wolves', expectedWord: 'wolf', viaLemma: true },
     ];
 
-    for (const tc of expectedFoundD01) {
+    assert.equal(benchmark30.length, 30);
+
+    for (const tc of benchmark30) {
       const res = await lookupWithStaticData(tc.query, { indexItems: index.items });
-      assert.equal(res.status, 'found', `Kỳ vọng tìm thấy "${tc.query}" ở D01`);
+      assert.equal(res.status, 'found', `Kỳ vọng tìm thấy "${tc.query}"`);
       assert.equal(res.entry.word.toLowerCase(), tc.expectedWord);
+      assert.ok(res.entry.senses.length >= 1, `"${tc.query}" phải có ít nhất 1 nghĩa`);
       if (tc.viaLemma) {
         assert.ok(res.matchedViaLemma, `Kỳ vọng "${tc.query}" gắn cờ matchedViaLemma`);
         assert.equal(res.matchedViaLemma.lemma.toLowerCase(), tc.expectedWord);
       }
     }
+
+    // Mục nhiều nghĩa (book, bank) hiện đủ nghĩa, nghĩa gốc trước
+    const bookRes = await lookupWithStaticData('book', { indexItems: index.items });
+    assert.equal(bookRes.status, 'found');
+    assert.ok(bookRes.entry.senses.length >= 2, '"book" phải có nhiều nghĩa');
+    assert.ok(
+      bookRes.entry.senses[0].vietnamese.toLowerCase().includes('sách'),
+      'Nghĩa đầu của "book" phải là nghĩa gốc (sách)',
+    );
+
+    const bankRes = await lookupWithStaticData('bank', { indexItems: index.items });
+    assert.equal(bankRes.status, 'found');
+    assert.ok(bankRes.entry.senses.length >= 2, '"bank" phải có nhiều nghĩa');
+    assert.ok(
+      bankRes.entry.senses[0].vietnamese.toLowerCase().includes('ngân hàng'),
+      'Nghĩa đầu của "bank" phải là nghĩa gốc (ngân hàng)',
+    );
+
+    // Gợi ý khi gõ: tối đa 8, xếp hạng đúng ("getup" gợi ý "get up" đầu tiên, "book" xếp "book" đầu tiên)
+    const getupSugs = suggestWithStaticIndex('getup', index.items, 8);
+    assert.ok(getupSugs.length >= 1 && getupSugs.length <= 8);
+    assert.equal(getupSugs[0].word.toLowerCase(), 'get up');
+
+    const bookSugs = suggestWithStaticIndex('book', index.items, 8);
+    assert.equal(bookSugs.length, 8);
+    assert.equal(bookSugs[0].word.toLowerCase(), 'book');
 
     // Kiểm tra thêm biến thể cụm có sẵn: "took off" / "taking off" -> "take off", "ice-cream" -> "ice cream"
     for (const variant of ['took off', 'taking off']) {
@@ -170,9 +217,8 @@ test('D01 benchmark: all 30 D00 queries behave as expected (14 found in D01, 16 
     assert.equal(hyphenIceCream.entry.word, 'ice cream');
     assert.ok(hyphenIceCream.matchedViaLemma);
 
-    // --- B. Các truy vấn cụm chưa có trong kho (không được rơi về apple/book/weather) ---
+    // --- B. Các truy vấn cụm chưa có trong kho (không bịa nghĩa, không rơi về apple/book/weather) ---
     const missingPhrases = [
-      'getup',
       'put up with',
       'come across',
     ];
@@ -187,12 +233,10 @@ test('D01 benchmark: all 30 D00 queries behave as expected (14 found in D01, 16 
           `Truy vấn "${q}" không được rơi về fallback vô nghĩa (${sug.word})`,
         );
       }
-      if (q.includes(' ')) {
-        assert.ok(
-          (res.componentMatches?.length ?? 0) >= 2,
-          `Cụm "${q}" phải trả về các từ thành phần có trong kho`,
-        );
-      }
+      assert.ok(
+        (res.componentMatches?.length ?? 0) >= 2,
+        `Cụm "${q}" phải trả về các từ thành phần có trong kho`,
+      );
     }
 
     // Kiểm tra cụ thể cụm thiếu dạng quá khứ "came across" trả về từ thành phần "come" (từ came) và "across"

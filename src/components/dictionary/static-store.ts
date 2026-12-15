@@ -260,22 +260,23 @@ export function boundedEditDistance(a: string, b: string, maxDist = 2): number {
  * Gợi ý khi gõ từ cả 23 từ mẫu lẫn chỉ mục tĩnh A1–C2.
  * Thứ tự xếp hạng:
  *   0: khớp nguyên cụm / nguyên từ
- *   1: khớp cụm / từ sau khi đưa về dạng gốc (lemma / chuẩn hoá đại từ / gạch nối / viết liền)
- *   2: cụm nhiều từ chứa truy vấn
- *   3: khớp đầu từ (prefix)
+ *   1: khớp biến thể (lemma / chuẩn hoá đại từ / gạch nối / viết liền như "getup" -> "get up")
+ *   2: khớp đầu từ / đầu cụm (prefix)
+ *   3: cụm nhiều từ chứa truy vấn hoặc biến thể
  *   4: chứa chuỗi tiếng Anh
  *   5–6: khớp nghĩa tiếng Việt (có/không dấu)
- *   7+: gợi ý chính tả (Damerau-Levenshtein)
+ *   7+: gợi ý chính tả gần đúng (Damerau-Levenshtein)
  */
 export function suggestFromIndexAndSamples(
   query: string,
   indexItems: DictionaryIndexTuple[],
   sampleEntries: DictionaryEntry[],
-  limit = 7,
+  limit = 8,
   levelFilter: 'all' | CefrLevel = 'all',
 ): DictionarySuggestion[] {
   const needle = cleanLookupQuery(query);
   if (!needle) return [];
+  const needleJoined = needle.replace(/[\s-]+/g, '');
   const needleVi = normalizeVietnameseText(query);
   const phraseCandidates = new Set(
     buildPhraseCandidates(needle, { includeJoined: true }),
@@ -303,13 +304,19 @@ export function suggestFromIndexAndSamples(
     if (levelFilter !== 'all' && suggestion.level !== levelFilter) return;
 
     const wordLower = normalizeQueryText(word);
-    const isMultiWordEntry = wordLower.includes(' ');
+    const isMultiWordEntry = wordLower.includes(' ') || wordLower.includes('-');
+    const wordJoined = isMultiWordEntry ? wordLower.replace(/[\s-]+/g, '') : '';
     let rank = -1;
 
     if (wordLower === needle) {
       rank = 0;
-    } else if (phraseCandidates.has(wordLower)) {
+    } else if (
+      phraseCandidates.has(wordLower) ||
+      (isMultiWordEntry && needleJoined.length >= 3 && wordJoined === needleJoined)
+    ) {
       rank = 1;
+    } else if (wordLower.startsWith(needle)) {
+      rank = 2;
     } else if (
       isMultiWordEntry &&
       (wordLower.includes(needle) ||
@@ -317,8 +324,6 @@ export function suggestFromIndexAndSamples(
           (cand) => cand.includes(' ') && wordLower.includes(cand),
         ))
     ) {
-      rank = 2;
-    } else if (wordLower.startsWith(needle)) {
       rank = 3;
     } else if (wordLower.includes(needle)) {
       rank = 4;
