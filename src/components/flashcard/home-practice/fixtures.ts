@@ -254,3 +254,34 @@ export const FIXTURE_PROGRESS_BY_STUDENT: Readonly<
   },
   'stu-d': {},
 };
+
+// =========================================================================
+// LỚP MẪU & BỘ THẺ MẪU DỰ PHÒNG CHO MÀN GIAO BÀI (S6a)
+// =========================================================================
+
+export interface HomeClassOption {
+  id: string;
+  name: string;
+  studentCount: number;
+}
+
+export interface FixtureSourceDeck {
+  id: string;
+  title: string;
+  topicId?: string;
+  words: LessonSnapshot['words'];
+}
+
+export const FIXTURE_CLASSES: readonly HomeClassOption[] = [
+  { id: FIXTURE_CLASS_CODE, name: 'Lớp 5A (mẫu)', studentCount: 4 },
+  { id: 'LOP-6B-MAU', name: 'Lớp 6B (mẫu)', studentCount: 6 },
+  { id: 'LOP-8C-MAU', name: 'Lớp 8C (mẫu)', studentCount: 5 },
+] as const;
+
+export const FIXTURE_SOURCE_DECKS: readonly FixtureSourceDeck[] =
+  FIXTURE_LESSONS.map((lesson) => ({
+    id: `deck-mau-${lesson.id}`,
+    title: lesson.title,
+    topicId: lesson.topicId,
+    words: lesson.words.map((w) => ({ ...w })),
+  }));
