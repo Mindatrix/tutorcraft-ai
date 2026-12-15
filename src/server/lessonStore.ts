@@ -10,6 +10,7 @@ import type {
   LessonSnapshotSettings,
   LessonWordSnapshot,
 } from '../components/flashcard/home-practice/types';
+import type { CustomTopicRow } from './topicsServer';
 
 /** Where an attempt was played. S1 writes only 'home'; 'class' and 'room' come with S2. */
 export type LessonAttemptSource = 'home' | 'class' | 'room';
@@ -130,4 +131,20 @@ export function toLessonSnapshot(row: LessonRow): LessonSnapshot {
     taughtAt: row.taughtAt,
     settings: structuredClone(row.settings),
   };
+}
+
+/** A tutor's own topics (table `topics`). Built-in topics live in topics.ts, not here. */
+export interface TopicStore {
+  /** The tutor's own topics, oldest first. */
+  listOwn(tutorId: string): Promise<CustomTopicRow[]>;
+  /** Saves the topic; 'taken' when the id is already used (by any tutor), so the caller retries. */
+  create(row: CustomTopicRow): Promise<CustomTopicRow | 'taken'>;
+}
+
+/** The class's "Luyện ở nhà" switch (classes.home_practice_enabled, on by default). */
+export interface HomePracticeSwitch {
+  /** null when there is no such class. */
+  get(classId: string): Promise<boolean | null>;
+  /** null when there is no such class. */
+  set(classId: string, enabled: boolean): Promise<boolean | null>;
 }

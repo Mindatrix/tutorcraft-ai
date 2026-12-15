@@ -2,8 +2,11 @@
 // copied in and out, so a caller can never change a stored row by editing what it got back.
 
 import { randomUUID } from 'node:crypto';
+import type { CustomTopicRow } from './topicsServer';
 import {
   LessonStoreError,
+  type HomePracticeSwitch,
+  type TopicStore,
   type AttemptQuery,
   type LessonAttemptRow,
   type LessonPatch,
@@ -123,5 +126,41 @@ export class MemoryLessonStore implements LessonStore {
       // Newest first; for the same instant the one saved later comes first.
       .sort((x, y) => y.a.createdAt.localeCompare(x.a.createdAt) || y.i - x.i)
       .map(({ a }) => structuredClone(a));
+  }
+}
+
+export class MemoryTopicStore implements TopicStore {
+  private readonly rows: CustomTopicRow[] = [];
+
+  async listOwn(tutorId: string): Promise<CustomTopicRow[]> {
+    return this.rows
+      .filter((t) => t.tutorId === tutorId)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map((t) => ({ ...t }));
+  }
+
+  async create(row: CustomTopicRow): Promise<CustomTopicRow | 'taken'> {
+    if (this.rows.some((t) => t.id === row.id)) return 'taken';
+    this.rows.push({ ...row });
+    return { ...row };
+  }
+}
+
+/** Classes this switch knows about; a class not added is "no such class". On by default. */
+export class MemoryHomePracticeSwitch implements HomePracticeSwitch {
+  private readonly on = new Map<string, boolean>();
+
+  addClass(classId: string, enabled = true): void {
+    this.on.set(classId, enabled);
+  }
+
+  async get(classId: string): Promise<boolean | null> {
+    return this.on.get(classId) ?? null;
+  }
+
+  async set(classId: string, enabled: boolean): Promise<boolean | null> {
+    if (!this.on.has(classId)) return null;
+    this.on.set(classId, enabled);
+    return enabled;
   }
 }
