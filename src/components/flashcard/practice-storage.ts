@@ -1041,9 +1041,11 @@ export interface SkippedReportFile {
 export interface TutorReportStudentRow {
   label: string;
   fileName: string;
+  studiedCount: number;
   masteredCount: number;
   learningCount: number;
   unlearnedCount: number;
+  hasPracticed: boolean;
   accuracyPercent: number | null;
   lastPracticedAt: string | null;
 }
@@ -1057,6 +1059,7 @@ export interface TutorClassReport {
   validStudentCount: number;
   skippedFiles: SkippedReportFile[];
   students: TutorReportStudentRow[];
+  unpracticedStudents: TutorReportStudentRow[];
   weakWords: TutorReportWeakWordRow[];
   studentsNeedingAttention: ClassStudentAttentionRow[];
 }
@@ -1177,16 +1180,23 @@ export function buildTutorClassReport(
         ? Math.max(0, options.totalDeckWords - masteredCount - learningCount)
         : untouchedInFile;
 
+    const studiedCount = masteredCount + learningCount;
+    const hasPracticed = studiedCount > 0 || latestIso !== null;
+
     students.push({
       label: displayLabel,
       fileName: item.fileName,
+      studiedCount,
       masteredCount,
       learningCount,
       unlearnedCount,
+      hasPracticed,
       accuracyPercent,
       lastPracticedAt: latestIso,
     });
   }
+
+  const unpracticedStudents = students.filter((s) => !s.hasPracticed);
 
   const baseAgg = gopClassWeakWords(normalizedPayloads, {
     deckId: options?.deckId,
@@ -1194,18 +1204,30 @@ export function buildTutorClassReport(
   });
 
   const validCount = normalizedPayloads.length;
-  const weakWords: TutorReportWeakWordRow[] = baseAgg.weakWords.map((row) => ({
-    ...row,
-    weakStudentPercent:
-      validCount > 0
-        ? Math.round((row.studentCount / validCount) * 1000) / 10
-        : 0,
-  }));
+  // Xếp từ yếu nhất cả nhóm theo số học sinh sai giảm dần, sau đó tổng sai + chưa biết giảm dần
+  const weakWords: TutorReportWeakWordRow[] = baseAgg.weakWords
+    .map((row) => ({
+      ...row,
+      weakStudentPercent:
+        validCount > 0
+          ? Math.round((row.studentCount / validCount) * 1000) / 10
+          : 0,
+    }))
+    .sort((a, b) => {
+      if (b.studentCount !== a.studentCount) {
+        return b.studentCount - a.studentCount;
+      }
+      if (b.totalStruggle !== a.totalStruggle) {
+        return b.totalStruggle - a.totalStruggle;
+      }
+      return a.wordId.localeCompare(b.wordId);
+    });
 
   return {
     validStudentCount: validCount,
     skippedFiles,
     students,
+    unpracticedStudents,
     weakWords,
     studentsNeedingAttention: baseAgg.studentsNeedingAttention,
   };
@@ -1227,14 +1249,14 @@ export function formatTutorClassReportTxt(report: TutorClassReport): string {
   } else {
     for (const s of report.students) {
       const acc = s.accuracyPercent !== null ? `${s.accuracyPercent}%` : 'Chưa có';
-      const last = s.lastPracticedAt ? s.lastPracticedAt.slice(0, 10) : 'Chưa có';
+      const last = s.lastPracticedAt ? s.lastPracticedAt.slice(0, 10) : 'Chưa luyện';
       lines.push(
-        `- ${s.label}: Đã thuộc ${s.masteredCount} | Đang học ${s.learningCount} | Chưa học ${s.unlearnedCount} | Tỷ lệ đúng: ${acc} | Gần nhất: ${last}`,
+        `- ${s.label}: Đã học ${s.studiedCount} (Thuộc ${s.masteredCount}, Đang học ${s.learningCount}) | Chưa học ${s.unlearnedCount} | Tỷ lệ đúng: ${acc} | Gần nhất: ${last}`,
       );
     }
   }
 
-  lines.push('', '2. TỪ YẾU NHẤT CẢ LỚP');
+  lines.push('', '2. TỪ YẾU NHẤT CẢ NHÓM (XẾP THEO SỐ EM SAI)');
   if (report.weakWords.length === 0) {
     lines.push('- Chưa có từ yếu nào được ghi nhận.');
   } else {
@@ -1248,12 +1270,96 @@ export function formatTutorClassReportTxt(report: TutorClassReport): string {
     });
   }
 
+  lines.push('', '3. HỌC SINH CHƯA LUYỆN');
+  if (report.unpracticedStudents.length === 0) {
+    lines.push('- Tất cả học sinh trong danh sách đều đã luyện tập.');
+  } else {
+    for (const s of report.unpracticedStudents) {
+      lines.push(`- ${s.label} (${s.fileName})`);
+    }
+  }
+
   if (report.skippedFiles.length > 0) {
-    lines.push('', '3. TỆP BỊ BỎ QUA DO LỖI');
+    lines.push('', '4. TỆP BỊ BỎ QUA DO LỖI');
     for (const sk of report.skippedFiles) {
       lines.push(`- ${sk.fileName}: ${sk.error}`);
     }
   }
 
   return lines.join('\n');
+}
+
+function escapeCsvCell(value: string | number): string {
+  const raw = String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  if (/[",\n\r]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
+
+/**
+ * Định dạng báo cáo gia sư ra CSV (có UTF-8 BOM để mở tiếng Việt chuẩn trên Excel).
+ */
+export function formatTutorClassReportCsv(report: TutorClassReport): string {
+  const rows: string[] = [];
+  const pushRow = (cells: Array<string | number>) => {
+    rows.push(cells.map(escapeCsvCell).join(','));
+  };
+
+  pushRow([
+    'Mục',
+    'Nhãn học sinh / Từ vựng',
+    'Tệp nguồn / Nghĩa',
+    'Trạng thái / Tỷ lệ nhóm',
+    'Số từ đã học / Số em sai',
+    'Đã thuộc / Lần sai',
+    'Đang học / Chưa biết',
+    'Tỷ lệ đúng (%)',
+    'Ngày luyện gần nhất',
+  ]);
+
+  for (const s of report.students) {
+    pushRow([
+      'Học sinh',
+      s.label,
+      s.fileName,
+      s.hasPracticed ? 'Đã luyện' : 'Chưa luyện',
+      s.studiedCount,
+      s.masteredCount,
+      s.learningCount,
+      s.accuracyPercent !== null ? `${s.accuracyPercent}%` : 'Chưa có',
+      s.lastPracticedAt ? s.lastPracticedAt.slice(0, 10) : 'Chưa luyện',
+    ]);
+  }
+
+  for (const w of report.weakWords) {
+    pushRow([
+      'Từ yếu',
+      w.english ?? w.wordId,
+      w.vietnamese ?? '',
+      `${w.weakStudentPercent}%`,
+      w.studentCount,
+      w.totalWrong,
+      w.totalUnknown,
+      '',
+      '',
+    ]);
+  }
+
+  for (const s of report.unpracticedStudents) {
+    pushRow([
+      'Chưa luyện',
+      s.label,
+      s.fileName,
+      'Chưa luyện',
+      0,
+      0,
+      0,
+      'Chưa có',
+      'Chưa luyện',
+    ]);
+  }
+
+  return `\uFEFF${rows.join('\r\n')}`;
 }
