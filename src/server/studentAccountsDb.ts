@@ -19,7 +19,7 @@ const UNIQUE = '23505';
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export function classOf(r: Record<string, unknown>): ClassRow {
-  return { id: String(r.id), tutorId: String(r.tutor_id), name: String(r.name), code: String(r.code), createdAt: ms(r.created_at) ?? 0, archivedAt: ms(r.archived_at), rosterVisible: r.roster_visible !== false };
+  return { id: String(r.id), tutorId: String(r.tutor_id), name: String(r.name), code: String(r.code), createdAt: ms(r.created_at) ?? 0, archivedAt: ms(r.archived_at), rosterVisible: r.roster_visible !== false, homePracticeEnabled: r.home_practice_enabled !== false };
 }
 
 export function studentOf(r: Record<string, unknown>): StudentRow {

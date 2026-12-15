@@ -160,6 +160,9 @@ export interface ClassRow {
   archivedAt: number | null;
   /** Students may pick their name from the class list at sign-in (classes.roster_visible; absent = on). */
   rosterVisible?: boolean;
+  /** "Luyện ở nhà" for the class (classes.home_practice_enabled; absent = on). Read only here: the
+   * switch writes it through HomePracticeSwitch (lessonStore.ts). */
+  homePracticeEnabled?: boolean;
 }
 
 export interface StudentRow {
@@ -395,10 +398,14 @@ export interface PublicClass {
   createdAt: number;
   archivedAt: number | null;
   rosterVisible: boolean;
+  homePracticeEnabled: boolean;
 }
 
 /** The sign-in name list for a class code: nicknames only (no ids), or off when the tutor hid it. */
-export type RosterResult = { ok: true; enabled: true; className: string; nicknames: string[] } | { ok: true; enabled: false } | { ok: false };
+export type RosterResult =
+  | { ok: true; enabled: true; className: string; nicknames: string[] }
+  | { ok: true; enabled: false; reason: 'archived' | 'hidden' }
+  | { ok: false };
 export interface PublicStudent {
   id: string;
   nickname: string;
@@ -456,7 +463,7 @@ export function memoryGhostLock(): GhostLock {
   };
 }
 
-const publicClass = (c: ClassRow): PublicClass => ({ id: c.id, name: c.name, code: c.code, createdAt: c.createdAt, archivedAt: c.archivedAt, rosterVisible: c.rosterVisible !== false });
+const publicClass = (c: ClassRow): PublicClass => ({ id: c.id, name: c.name, code: c.code, createdAt: c.createdAt, archivedAt: c.archivedAt, rosterVisible: c.rosterVisible !== false, homePracticeEnabled: c.homePracticeEnabled !== false });
 
 function cleanClassName(raw: unknown): string {
   const name = typeof raw === 'string' ? raw.normalize('NFC').trim().replace(/\s+/g, ' ').slice(0, CLASS_NAME_MAX) : '';
@@ -586,7 +593,8 @@ export function createStudentAccounts(deps: { store: StudentAccountStore; now?: 
       const code = normalizeClassCode(rawCode);
       const c = code ? await store.classByCode(code) : null;
       if (!c) return { ok: false };
-      if (c.archivedAt !== null || c.rosterVisible === false) return { ok: true, enabled: false };
+      if (c.archivedAt !== null) return { ok: true, enabled: false, reason: 'archived' };
+      if (c.rosterVisible === false) return { ok: true, enabled: false, reason: 'hidden' };
       const nicknames = (await store.studentsOf(c.id))
         .filter((s) => s.classId === c.id)
         .map((s) => s.nickname)
