@@ -1,11 +1,20 @@
 import { ensureTutorProfile, requireTutor, UNAUTHORIZED, type Tutor } from './auth';
 import { rateLimitShared } from './rateLimit';
-import { serverSupabase } from './supabase-server';
-import { AccountError, type PublicClass, type StudentAccounts } from './studentAccounts';
+import {
+  AccountError,
+  clearCookieHeader,
+  COOKIE_NAME,
+  cookieIsSecure,
+  readCookie,
+  SIGNED_OUT_TEXT,
+  type PublicClass,
+  type StudentAccounts,
+} from './studentAccounts';
 import { studentAccounts } from './studentRoutes';
-import { LessonStoreError, type HomePracticeSwitch, type LessonRow, type LessonStore, type TopicStore } from './lessonStore';
-import { SupabaseHomePracticeSwitch, SupabaseLessonStore, SupabaseTopicStore } from './lessonStoreDb';
-import { validateLessonInput, validateLessonPatch, type FieldIssue } from './lessons';
+import { LessonStoreError, toLessonSnapshot, type LessonRow, type LessonStores } from './lessonStore';
+import { lessonStores } from './lessonStoreDb';
+import { checkAttemptRateLimit, validateAttemptInput, validateLessonInput, validateLessonPatch, ATTEMPT_WINDOW_MS, type FieldIssue } from './lessons';
+import { computeLessonProgress, computeProgressForLessons } from './lessonProgress';
 import { createCustomTopic, findLessonTopic, listTopicsForTutor, type CustomTopicRow, type RandomBytes } from './topicsServer';
 import { TOPIC_GROUPS } from '../components/flashcard/topics';
 
@@ -18,11 +27,8 @@ import { TOPIC_GROUPS } from '../components/flashcard/topics';
 // A lesson's topic name is always the server's (from the topic id), never what the page sent; its
 // words are a snapshot of what was taught and cannot be edited.
 
-export interface LessonStores {
-  lessons: LessonStore;
-  topics: TopicStore;
-  homePractice: HomePracticeSwitch;
-}
+export type { LessonStores };
+export { lessonStores };
 
 export interface LessonRouteDeps {
   tutor(req: Request): Promise<Tutor | null>;
@@ -37,15 +43,6 @@ export interface LessonRouteDeps {
   /** Random source for custom topic ids (tests pass a fixed one). */
   random?: RandomBytes;
   now?(): number;
-}
-
-let sharedStores: LessonStores | null = null;
-export function lessonStores(): LessonStores | null {
-  if (sharedStores) return sharedStores;
-  const db = serverSupabase();
-  if (!db) return null;
-  sharedStores = { lessons: new SupabaseLessonStore(db), topics: new SupabaseTopicStore(db), homePractice: new SupabaseHomePracticeSwitch(db) };
-  return sharedStores;
 }
 
 export const defaultLessonDeps: LessonRouteDeps = {
@@ -64,7 +61,8 @@ const LESSON_NOT_FOUND = { error: 'Không tìm thấy bài này.' };
 const LESSON_ARCHIVED = { error: 'Bài đã lưu trữ nên không sửa được.' };
 const CLASS_ARCHIVED = { error: 'Lớp đã lưu trữ nên không thêm bài được.' };
 const TOPIC_NOT_FOUND = 'Không tìm thấy chủ đề này. Hãy chọn chủ đề có sẵn hoặc chủ đề của bạn.';
-const TOPIC_ID_TRIES = 3;
+/** A drawn topic id another tutor already holds is drawn again, at most 3 more times. */
+const TOPIC_ID_RETRIES = 3;
 
 function invalid(issues: FieldIssue[]): Response {
   return json({ error: issues[0]?.message ?? 'Dữ liệu không hợp lệ.', issues }, 400);
@@ -156,7 +154,7 @@ export function topicRoutes(deps: LessonRouteDeps = defaultLessonDeps) {
         if (!b) return json(BAD_JSON, 400);
         await deps.ensureProfile?.(tutor);
         const own = await stores.topics.listOwn(tutor.id);
-        for (let i = 0; i < TOPIC_ID_TRIES; i++) {
+        for (let i = 0; i <= TOPIC_ID_RETRIES; i++) {
           const made = createCustomTopic({ name: b.name, groupId: b.groupId }, own, deps.random);
           if (!made.ok) {
             if (made.code === 'duplicate') return json({ error: made.message, existing: made.existing }, 409);
@@ -227,9 +225,9 @@ export function lessonRoutes(deps: LessonRouteDeps = defaultLessonDeps) {
     ),
 
     /**
-     * PATCH /api/classes/[id]/lessons/[lid] { title?, topicId?, settings? }. The words are a
-     * snapshot of what was taught and the game is what was played: neither changes. An archived
-     * lesson cannot be edited.
+     * PATCH /api/classes/[id]/lessons/[lid] { title?, topicId?, game?, settings? }. The words are
+     * a snapshot of what was taught and never change; the game may (owner, 16/12/2026), checked
+     * against the games that are on. An archived lesson cannot be edited.
      */
     update: tutorRoute(
       deps,
@@ -243,9 +241,9 @@ export function lessonRoutes(deps: LessonRouteDeps = defaultLessonDeps) {
         if (b.words !== undefined) {
           return invalid([{ field: 'words', message: 'Không đổi được danh sách từ: bài là ảnh chụp lúc dạy. Hãy tạo bài mới.' }]);
         }
-        if (b.game !== undefined) return invalid([{ field: 'game', message: 'Không đổi được game của bài đã dạy.' }]);
         const input: Record<string, unknown> = {};
         if (b.title !== undefined) input.title = b.title;
+        if (b.game !== undefined) input.game = b.game;
         if (b.settings !== undefined) input.settings = b.settings;
         if (b.topicId !== undefined) {
           const topicId = typeof b.topicId === 'string' ? b.topicId.trim() : '';
@@ -276,5 +274,114 @@ export function lessonRoutes(deps: LessonRouteDeps = defaultLessonDeps) {
       },
       { key: 'archive', max: 60 },
     ),
+  };
+}
+
+// ------------------------------------------------------------------------------------- students
+// GET  /api/student/lessons                    the signed-in student's class lessons + own progress
+// POST /api/student/lessons/[lid]/attempts     one home attempt, the score as the page reports it
+// S1 (owner, 16/12/2026): the student reports the score; the server only checks it is possible for
+// the lesson (lessons.ts) and never grades it again. The class comes from the student's own
+// session, never from the request.
+
+const HOME_OFF = { error: 'Thầy/cô đang tắt luyện ở nhà cho lớp này.' };
+
+type SignedInStudent = { studentId: string; classId: string };
+
+/** The student behind the cookie, or the answer to send (401 with the reason, cookie cleared). */
+async function studentOf(
+  accounts: StudentAccounts,
+  req: Request,
+): Promise<{ ok: true; me: SignedInStudent } | { ok: false; res: Response }> {
+  const value = readCookie(req.headers.get('cookie'), COOKIE_NAME);
+  if (!value) return { ok: false, res: json({ error: SIGNED_OUT_TEXT.expired, reason: 'expired' }, 401) };
+  const who = await accounts.me(value);
+  if (who.ok) return { ok: true, me: { studentId: who.me.studentId, classId: who.me.classId } };
+  const res = Response.json(
+    { error: SIGNED_OUT_TEXT[who.reason], reason: who.reason },
+    { status: 401, headers: { 'Cache-Control': 'no-store', 'Set-Cookie': clearCookieHeader(cookieIsSecure(req)) } },
+  );
+  return { ok: false, res };
+}
+
+/** Student only: 401 without a working session, 429 past the limit, 503 without a database. */
+function studentRoute(
+  deps: LessonRouteDeps,
+  key: string,
+  max: number,
+  run: (a: { me: SignedInStudent; stores: LessonStores; req: Request; params: Record<string, string> }) => Promise<Response>,
+) {
+  return async (req: Request, ctx?: Ctx): Promise<Response> => {
+    const stores = deps.stores();
+    const accounts = deps.accounts();
+    if (!stores || !accounts) return json(NO_SERVER, 503);
+    try {
+      const who = await studentOf(accounts, req);
+      if (!who.ok) return who.res;
+      if (!(await deps.limit(`${key}:${who.me.studentId}`, max, 60_000))) return json(TOO_MANY, 429);
+      return await run({ me: who.me, stores, req, params: ctx ? await ctx.params : {} });
+    } catch (e) {
+      return errorResponse(e);
+    }
+  };
+}
+
+export function studentLessonRoutes(deps: LessonRouteDeps = defaultLessonDeps) {
+  const now = deps.now ?? Date.now;
+  return {
+    /**
+     * GET /api/student/lessons: the lessons of the student's own class (not archived), as
+     * LessonSnapshot, with the student's own LessonProgress for each. Home practice switched off:
+     * empty lists, not an error.
+     */
+    list: studentRoute(deps, 'student-lessons', 120, async ({ me, stores }) => {
+      const enabled = (await stores.homePractice.get(me.classId)) ?? true;
+      if (!enabled) return json({ homePracticeEnabled: false, lessons: [], progress: [] });
+      const lessons = await stores.lessons.listByClass(me.classId);
+      const attempts = await stores.lessons.listAttempts({ studentId: me.studentId, classId: me.classId });
+      return json({
+        homePracticeEnabled: true,
+        lessons: lessons.map(toLessonSnapshot),
+        progress: computeProgressForLessons(lessons, attempts),
+      });
+    }),
+
+    /**
+     * POST /api/student/lessons/[lid]/attempts { correct, total, wrongWordIds, completed }.
+     * 404 for a lesson not in the student's class, 409 for an archived one, 403 when the class's
+     * home practice is off, 429 past 30 attempts an hour on this lesson.
+     */
+    attempt: studentRoute(deps, 'student-attempt', 60, async ({ me, stores, req, params }) => {
+      const lesson = params.lid ? await stores.lessons.get(params.lid) : null;
+      if (!lesson || lesson.classId !== me.classId) return json(LESSON_NOT_FOUND, 404);
+      if (lesson.archivedAt !== null) return json(LESSON_ARCHIVED, 409);
+      if ((await stores.homePractice.get(me.classId)) === false) return json(HOME_OFF, 403);
+      const b = await body(req);
+      if (!b) return json(BAD_JSON, 400);
+      const checked = validateAttemptInput(b, lesson);
+      if (!checked.ok) return invalid(checked.issues);
+
+      const at = now();
+      const recent = await stores.lessons.listAttempts({
+        lessonId: lesson.id,
+        studentId: me.studentId,
+        since: new Date(at - ATTEMPT_WINDOW_MS).toISOString(),
+      });
+      const limit = checkAttemptRateLimit(recent.map((a) => a.createdAt), at);
+      if (!limit.ok) {
+        const retryAfterSec = Math.ceil(limit.retryAfterMs / 1000);
+        return Response.json(
+          { error: 'Em đã luyện bài này nhiều lần trong một giờ. Nghỉ một chút rồi luyện tiếp nhé!', retryAfterSec },
+          { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(retryAfterSec) } },
+        );
+      }
+
+      const saved = await stores.lessons.recordAttempt({ lessonId: lesson.id, studentId: me.studentId, source: 'home', ...checked.value });
+      const all = await stores.lessons.listAttempts({ lessonId: lesson.id, studentId: me.studentId });
+      return json(
+        { attempt: { at: saved.createdAt, correct: saved.correct, total: saved.total, completed: saved.completed }, progress: computeLessonProgress(all, lesson) },
+        201,
+      );
+    }),
   };
 }

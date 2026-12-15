@@ -17,8 +17,10 @@ interface Me {
 
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'ok'; me: Me };
 
-const PIN_LEN = 6;
-const digits = (v: string) => v.replace(/\D/g, '').slice(0, PIN_LEN);
+// New PINs have 4 digits; the old PIN may still be a 6-digit one handed out before 16/12/2026.
+const PIN_LEN = 4;
+const LEGACY_PIN_LEN = 6;
+const digits = (v: string) => v.replace(/\D/g, '').slice(0, LEGACY_PIN_LEN);
 
 export default function StudentMe() {
   const router = useRouter();
@@ -107,7 +109,7 @@ function ChangePin({ onSignedOut }: { onSignedOut: (reason: string) => void }) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (old.length !== PIN_LEN || pin.length !== PIN_LEN) return setError(`PIN gồm ${PIN_LEN} chữ số.`);
+    if ((old.length !== PIN_LEN && old.length !== LEGACY_PIN_LEN) || pin.length !== PIN_LEN) return setError(`PIN mới gồm ${PIN_LEN} chữ số.`);
     if (pin !== again) return setError('Hai lần nhập PIN mới chưa giống nhau.');
     setBusy(true);
     setError(null);
@@ -142,7 +144,7 @@ function ChangePin({ onSignedOut }: { onSignedOut: (reason: string) => void }) {
         </button>
       ) : (
         <form onSubmit={submit} className="space-y-3" noValidate>
-          <p className="text-sm text-slate-400">Chọn {PIN_LEN} số dễ nhớ với em nhưng khó đoán (không dùng 111111, 123456…). Đổi xong, các máy khác sẽ bị đăng xuất.</p>
+          <p className="text-sm text-slate-400">Chọn {PIN_LEN} số dễ nhớ với em nhưng khó đoán (không dùng 1111, 1234…). Đổi xong, các máy khác sẽ bị đăng xuất.</p>
           {[
             { id: 'pin-old', label: 'PIN cũ', value: old, set: setOld },
             { id: 'pin-new', label: 'PIN mới', value: pin, set: setPin },

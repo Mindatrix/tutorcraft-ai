@@ -12,7 +12,9 @@ import { load, save } from '../../client/storage';
 // Playing by battle code (/student) needs no account and is unchanged.
 
 const CODE_LEN = 6;
-const PIN_LEN = 6;
+// New PINs have 4 digits; a 6-digit PIN handed out before 16/12/2026 still signs in.
+const PIN_LEN = 4;
+const LEGACY_PIN_LEN = 6;
 export const CLASS_CODE_KEY = 'tc:class-code';
 
 /** Why the student was sent back here (set by the "của em" page). */
@@ -61,7 +63,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
     e.preventDefault();
     if (code.length !== CODE_LEN) return setError(`Mã lớp gồm ${CODE_LEN} ký tự.`);
     if (!name.trim()) return setError('Nhập tên gọi thầy/cô đặt cho em.');
-    if (!new RegExp(`^\\d{${PIN_LEN}}$`).test(pin)) return setError(`PIN gồm ${PIN_LEN} chữ số.`);
+    if (!new RegExp(`^(\\d{${PIN_LEN}}|\\d{${LEGACY_PIN_LEN}})$`).test(pin)) return setError(`PIN gồm ${PIN_LEN} chữ số.`);
     setBusy(true);
     setError(null);
     try {
@@ -135,7 +137,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                 type="password"
                 value={pin}
                 onChange={(e) => {
-                  setPin(e.target.value.replace(/\D/g, '').slice(0, PIN_LEN));
+                  setPin(e.target.value.replace(/\D/g, '').slice(0, LEGACY_PIN_LEN));
                   setError(null);
                 }}
                 placeholder={`${PIN_LEN} chữ số`}

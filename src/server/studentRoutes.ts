@@ -21,8 +21,9 @@ import {
 } from './studentAccounts';
 import { SupabaseStudentAccountStore } from './studentAccountsDb';
 import { accountKey, resultsByStudent, type AccountResultRow } from './studentLink';
-import type { HomePracticeSwitch } from './lessonStore';
-import { SupabaseHomePracticeSwitch } from './lessonStoreDb';
+import type { HomePracticeSwitch, LessonStore } from './lessonStore';
+import { lessonStores, SupabaseHomePracticeSwitch } from './lessonStoreDb';
+import { lessonResultsByStudent } from './lessonProgress';
 
 // The HTTP side of student accounts (app/api/classes/*, app/api/student/*). Handlers take their
 // dependencies, so the tests run them without a database or a browser. A PIN is only ever in the
@@ -39,6 +40,8 @@ export interface RouteDeps {
   accountResults?(keys: string[], tutorId: string): Promise<AccountResultRow[]>;
   /** The classes' "Luyện ở nhà" switch; null (or absent) when no database is configured. */
   homePractice?(): HomePracticeSwitch | null;
+  /** Lessons and their attempts (S1); null (or absent) when no database is configured. */
+  lessons?(): LessonStore | null;
   now?(): number;
 }
 
@@ -103,6 +106,7 @@ export const defaultDeps: RouteDeps = {
     const db = serverSupabase();
     return db ? new SupabaseHomePracticeSwitch(db) : null;
   },
+  lessons: () => lessonStores()?.lessons ?? null,
 };
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
@@ -179,11 +183,16 @@ export function classRoutes(deps: RouteDeps = defaultDeps) {
     /**
      * POST /api/classes/[id] { action: 'new-code' | 'archive' | 'restore' }, or
      * { action: 'home-practice', enabled: boolean } to switch "Luyện ở nhà" on or off for the class.
+     * { action: 'roster', visible: boolean } shows or hides the name list at student sign-in.
      */
     update: tutorRoute(
       deps,
       async (tutor, a, req, p) => {
         const b = await body(req);
+        if (b?.action === 'roster') {
+          if (typeof b.visible !== 'boolean') return json({ error: 'Thiếu trạng thái hiện/ẩn danh sách tên.' }, 400);
+          return json({ class: await a.setRosterVisible(tutor.id, p.id, b.visible) });
+        }
         if (b?.action === 'home-practice') {
           if (typeof b.enabled !== 'boolean') return json({ error: 'Thiếu trạng thái bật/tắt luyện ở nhà.' }, 400);
           const cls = await a.ownedClass(tutor.id, p.id);
@@ -204,9 +213,19 @@ export function classRoutes(deps: RouteDeps = defaultDeps) {
      * (acct:<id>) from this tutor's battles. Games played before a sign-in stay under the device.
      */
     results: tutorRoute(deps, async (tutor, a, _req, p) => {
-      const { students } = await a.listStudents(tutor.id, p.id);
+      const { class: cls, students } = await a.listStudents(tutor.id, p.id);
       const rows = deps.accountResults ? await deps.accountResults(students.map((s) => accountKey(s.id)), tutor.id) : [];
-      return json({ students: resultsByStudent(students, rows) });
+      // Home practice (S1): every student × every lesson of the class, archived lessons included.
+      const store = deps.lessons?.() ?? null;
+      let lessons: { id: string; title: string; topicName: string; archivedAt: string | null }[] = [];
+      let lessonResults: ReturnType<typeof lessonResultsByStudent> = [];
+      if (store) {
+        const all = await store.listByClass(cls.id, { includeArchived: true });
+        const attempts = await store.listAttempts({ classId: cls.id });
+        lessons = all.map((l) => ({ id: l.id, title: l.title, topicName: l.topicName, archivedAt: l.archivedAt }));
+        lessonResults = lessonResultsByStudent(students, all, attempts);
+      }
+      return json({ students: resultsByStudent(students, rows), lessons, lessonResults });
     }),
     /** GET /api/classes/[id]/students: the class and its students (never a PIN). */
     students: tutorRoute(deps, async (tutor, a, _req, p) => json(await a.listStudents(tutor.id, p.id))),
@@ -262,6 +281,29 @@ export function studentRoutes(deps: RouteDeps = defaultDeps) {
         if (res.kind === 'locked') return json({ error: lockedMessage(res.until, now()), locked: true }, 423);
         if (res.kind === 'archived') return json({ error: ARCHIVED_MESSAGE, archived: true }, 403);
         return json({ error: LOGIN_FAILED }, 401);
+      } catch (e) {
+        return errorResponse(e);
+      }
+    },
+    /**
+     * GET /api/student/class-roster?code=<class code>: the nicknames to pick from at sign-in, only
+     * for a class code that exists (404 otherwise, one message). Nicknames only, no ids. The tutor
+     * can hide the list: { enabled: false } and the page asks for a typed name.
+     */
+    async roster(req: Request): Promise<Response> {
+      const ip = clientKey(req);
+      const raw = new URL(req.url).searchParams.get('code');
+      const code = normalizeClassCode(raw) ?? 'bad';
+      if (!(await deps.limit(`student-roster:${code}:${ip}`, 30, 60_000)) || !(await deps.limit(`student-roster-ip:${ip}`, 60, 60_000))) {
+        return json({ error: 'Thử quá nhiều lần. Đợi một chút rồi thử lại nhé!' }, 429);
+      }
+      const accounts = deps.accounts();
+      if (!accounts) return json({ error: 'Chưa cấu hình máy chủ.' }, 503);
+      try {
+        const res = await accounts.roster(raw);
+        if (!res.ok) return json({ error: 'Mã lớp chưa đúng. Em kiểm tra lại nhé!' }, 404);
+        if (!res.enabled) return json({ enabled: false });
+        return json({ enabled: true, className: res.className, nicknames: res.nicknames });
       } catch (e) {
         return errorResponse(e);
       }
