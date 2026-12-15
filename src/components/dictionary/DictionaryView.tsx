@@ -40,8 +40,15 @@ import {
 import {
   getCachedDictionaryIndex,
   loadDictionaryIndex,
+  loadDictionaryLevel,
   type DictionaryIndexTuple,
 } from './static-store';
+import {
+  buildWordOfTheDayPool,
+  dateKeyFromDate,
+  formatDateKeyVi,
+  pickWordOfTheDay,
+} from './word-of-the-day';
 import SaveToFlashcardPanel from './SaveToFlashcardPanel';
 import {
   getMissingAccentMessage,
@@ -116,6 +123,10 @@ export default function DictionaryView({
   const [missingQueries, setMissingQueries] = useState<string[]>([]);
   const [levelFilter, setLevelFilter] = useState<'all' | CefrLevel>('all');
   const [browseLimit, setBrowseLimit] = useState(40);
+  const [wordOfTheDay, setWordOfTheDay] = useState<{
+    entry: DictionaryEntry;
+    dateKey: string;
+  } | null>(null);
 
   // Combobox suggestion state
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -223,6 +234,32 @@ export default function DictionaryView({
       }
     });
   }, [staticIndex.length]);
+
+  useEffect(() => {
+    let active = true;
+    const todayKey = dateKeyFromDate(new Date());
+    void Promise.all([
+      loadDictionaryLevel('a2'),
+      loadDictionaryLevel('b1'),
+      loadDictionaryLevel('b2'),
+    ]).then((maps) => {
+      if (!active) return;
+      const candidates: DictionaryEntry[] = [];
+      for (const map of maps) {
+        for (const entry of map.values()) {
+          candidates.push(entry);
+        }
+      }
+      const pool = buildWordOfTheDayPool(candidates);
+      const picked = pickWordOfTheDay(pool, todayKey);
+      if (picked) {
+        setWordOfTheDay({ entry: picked, dateKey: todayKey });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const suggestions = useMemo(
     () => suggestWithStaticIndex(query, staticIndex, 8, allEntries, levelFilter),
@@ -658,6 +695,77 @@ export default function DictionaryView({
             {/* IDLE STATE */}
             {viewState.status === 'idle' && (
               <div>
+                {query.trim().length === 0 && wordOfTheDay && (
+                  <section
+                    aria-label="Từ của ngày"
+                    className="mb-6 border border-black/15 bg-[#F7F9FC] p-4 sm:p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#005BB5]">
+                          Từ của ngày
+                        </span>
+                        <span className="text-xs font-medium text-[#515154]">
+                          {formatDateKeyVi(wordOfTheDay.dateKey)}
+                        </span>
+                      </div>
+                      <span
+                        className={`border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[wordOfTheDay.entry.level]}`}
+                      >
+                        {wordOfTheDay.entry.level}
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h2 className="break-words text-[24px] font-bold tracking-tight text-[#1D1D1F] sm:text-[26px]">
+                        {wordOfTheDay.entry.word}
+                      </h2>
+                      {wordOfTheDay.entry.ipa && (
+                        <span className="font-sans text-sm text-[#515154]">
+                          US {wordOfTheDay.entry.ipa}
+                        </span>
+                      )}
+                      {wordOfTheDay.entry.ipaUk &&
+                        wordOfTheDay.entry.ipaUk !== wordOfTheDay.entry.ipa && (
+                          <span className="font-sans text-sm text-[#515154]">
+                            UK {wordOfTheDay.entry.ipaUk}
+                          </span>
+                        )}
+                    </div>
+
+                    {wordOfTheDay.entry.senses[0] && (
+                      <div className="mt-2 space-y-2">
+                        <p className="text-[15px] font-medium text-[#1D1D1F]">
+                          {wordOfTheDay.entry.senses[0].vietnamese}
+                        </p>
+                        {wordOfTheDay.entry.senses[0].exampleEn && (
+                          <div className="border-l-2 border-[#0071E3] pl-3">
+                            <p className="text-sm text-[#1D1D1F]">
+                              {wordOfTheDay.entry.senses[0].exampleEn}
+                            </p>
+                            {wordOfTheDay.entry.senses[0].exampleVi && (
+                              <p className="mt-0.5 text-sm text-[#515154]">
+                                {wordOfTheDay.entry.senses[0].exampleVi}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="mt-4">
+                      <button
+                        type="button"
+                        onClick={() => void runLookup(wordOfTheDay.entry.word)}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                      >
+                        <span>Xem chi tiết</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </section>
+                )}
+
                 <div className="border-b border-black/15 pb-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-[22px] font-bold tracking-tight text-[#1D1D1F]">
