@@ -7,6 +7,14 @@ import {
   INITIAL_REVIEWS,
   INITIAL_WORDS,
 } from './mock-data';
+import {
+  isDeckUnclassified,
+  loadCustomTopics,
+  normalizeDeckTags,
+  normalizeTopicSearch,
+  resolveTopicById,
+  UNCLASSIFIED_TOPIC_ID,
+} from './topics';
 import type {
   AnswerEvent,
   CefrLevel,
@@ -32,6 +40,8 @@ export interface CreateDraftDeckInput {
   description?: string;
   folderId: string | null;
   level: CefrLevel;
+  topicId?: string;
+  tags?: string[];
 }
 
 /**
@@ -68,6 +78,8 @@ export interface SaveDeckInput {
   level: CefrLevel;
   visibility: Deck['visibility'];
   status: Deck['status'];
+  topicId?: string;
+  tags?: string[];
   cards: EditableCardInput[];
 }
 
@@ -178,6 +190,13 @@ export interface FlashcardRepository {
   renameFolder(folderId: string, name: string): DeckFolder | null;
   deleteFolder(folderId: string): DeleteFolderResult;
   moveDeckToFolder(deckId: string, folderId: string | null): Deck | null;
+  assignDeckTopic(
+    deckId: string,
+    topicId: string,
+    tags?: string[],
+  ): Deck | null;
+  bulkAssignDeckTopic(deckIds: readonly string[], topicId: string): number;
+  reassignTopicDecks(sourceTopicId: string, targetTopicId: string): number;
   listDeckSummaries(query: LibraryQuery, nowMs?: number): DeckSummary[];
   getLibraryStats(nowMs?: number): LibraryStats;
   getReviewSnapshotData(): ReviewSnapshotData;
@@ -451,11 +470,26 @@ export function parseSnapshotRaw(raw: string | null): {
           .filter((r): r is Review => r !== null)
       : [];
 
+    const normalizedDecks = (parsed.decks as Deck[]).map((dk) => {
+      const cleanTopicId =
+        typeof dk.topicId === 'string' && dk.topicId.trim()
+          ? dk.topicId.trim()
+          : undefined;
+      const cleanTags = Array.isArray(dk.tags)
+        ? normalizeDeckTags(dk.tags).tags
+        : undefined;
+      return {
+        ...dk,
+        ...(cleanTopicId ? { topicId: cleanTopicId } : {}),
+        ...(cleanTags && cleanTags.length > 0 ? { tags: cleanTags } : {}),
+      };
+    });
+
     return {
       snapshot: {
         folders: parsed.folders,
         words: parsed.words,
-        decks: parsed.decks,
+        decks: normalizedDecks,
         deckWords: parsed.deckWords,
         reviews: normalizedReviews,
         answerEvents: Array.isArray(parsed.answerEvents)
@@ -1005,7 +1039,20 @@ export function parseAndValidateFlashcardBackup(
     exportedAt,
     data: {
       folders: (d.folders as DeckFolder[]).map((f) => ({ ...f })),
-      decks: (d.decks as Deck[]).map((dk) => ({ ...dk })),
+      decks: (d.decks as Deck[]).map((dk) => {
+        const cleanTopicId =
+          typeof dk.topicId === 'string' && dk.topicId.trim()
+            ? dk.topicId.trim()
+            : undefined;
+        const cleanTags = Array.isArray(dk.tags)
+          ? normalizeDeckTags(dk.tags).tags
+          : undefined;
+        return {
+          ...dk,
+          ...(cleanTopicId ? { topicId: cleanTopicId } : {}),
+          ...(cleanTags && cleanTags.length > 0 ? { tags: cleanTags } : {}),
+        };
+      }),
       words: (d.words as Word[]).map((w) => ({
         ...w,
         image: w.image ? { ...w.image } : null,
@@ -1248,8 +1295,71 @@ export function createMockFlashcardRepository(
       return updated;
     },
 
+    assignDeckTopic(deckId, topicId, tags) {
+      const cleanTopicId = topicId.trim();
+      if (!cleanTopicId || cleanTopicId === UNCLASSIFIED_TOPIC_ID) return null;
+      const deck = state.decks.find((d) => d.id === deckId);
+      if (!deck) return null;
+      const nextTags =
+        tags !== undefined ? normalizeDeckTags(tags).tags : deck.tags;
+      const updated: Deck = {
+        ...deck,
+        topicId: cleanTopicId,
+        ...(nextTags && nextTags.length > 0
+          ? { tags: nextTags }
+          : { tags: undefined }),
+        updatedAt: new Date().toISOString(),
+      };
+      state = {
+        ...state,
+        decks: state.decks.map((d) => (d.id === deckId ? updated : d)),
+      };
+      persist();
+      return updated;
+    },
+
+    bulkAssignDeckTopic(deckIds, topicId) {
+      const cleanTopicId = topicId.trim();
+      if (!cleanTopicId || cleanTopicId === UNCLASSIFIED_TOPIC_ID) return 0;
+      const targetIds = new Set(deckIds);
+      if (targetIds.size === 0) return 0;
+      const now = new Date().toISOString();
+      let updatedCount = 0;
+      const nextDecks = state.decks.map((d) => {
+        if (!targetIds.has(d.id)) return d;
+        updatedCount += 1;
+        return { ...d, topicId: cleanTopicId, updatedAt: now };
+      });
+      if (updatedCount === 0) return 0;
+      state = { ...state, decks: nextDecks };
+      persist();
+      return updatedCount;
+    },
+
+    reassignTopicDecks(sourceTopicId, targetTopicId) {
+      const src = sourceTopicId.trim();
+      const dst = targetTopicId.trim();
+      if (!src || !dst || src === dst || dst === UNCLASSIFIED_TOPIC_ID) {
+        return 0;
+      }
+      const now = new Date().toISOString();
+      let moved = 0;
+      const nextDecks = state.decks.map((d) => {
+        if (d.topicId === src) {
+          moved += 1;
+          return { ...d, topicId: dst, updatedAt: now };
+        }
+        return d;
+      });
+      if (moved === 0) return 0;
+      state = { ...state, decks: nextDecks };
+      persist();
+      return moved;
+    },
+
     listDeckSummaries(query, nowMs = DEFAULT_REFERENCE_TIME_MS) {
       const needle = normalizeVi(query.search);
+      const customTopics = loadCustomTopics(activeStore);
 
       let summaries = state.decks.map((d) => buildSummary(d, nowMs));
 
@@ -1261,12 +1371,42 @@ export function createMockFlashcardRepository(
         );
       }
 
+      if (query.topicFilter && query.topicFilter !== 'all') {
+        if (
+          query.topicFilter === 'unclassified' ||
+          query.topicFilter === UNCLASSIFIED_TOPIC_ID
+        ) {
+          summaries = summaries.filter((s) => isDeckUnclassified(s.deck));
+        } else {
+          summaries = summaries.filter(
+            (s) => s.deck.topicId === query.topicFilter,
+          );
+        }
+      }
+
+      if (query.cefrFilter && query.cefrFilter !== 'all') {
+        summaries = summaries.filter((s) => s.deck.level === query.cefrFilter);
+      }
+
+      if (query.tagFilter && query.tagFilter.trim()) {
+        const tagNeedle = normalizeTopicSearch(query.tagFilter);
+        summaries = summaries.filter((s) =>
+          (s.deck.tags ?? []).some(
+            (t) => normalizeTopicSearch(t) === tagNeedle,
+          ),
+        );
+      }
+
       if (needle) {
         summaries = summaries.filter((s) => {
+          const resolvedTopic = resolveTopicById(s.deck.topicId, customTopics);
           const haystack = [
             s.deck.title,
             s.deck.description,
             s.folderName ?? '',
+            resolvedTopic.name,
+            resolvedTopic.groupName ?? '',
+            ...(s.deck.tags ?? []),
             s.deck.level,
             ...s.previewWords.flatMap((w) => [w.english, w.vietnamese]),
           ].join(' ');
@@ -1316,14 +1456,27 @@ export function createMockFlashcardRepository(
     },
 
     createDraftDeck(input) {
-      const now = new Date().toISOString();
+      const nowMs = Date.now();
+      const now = new Date(nowMs).toISOString();
+      let candidateId = `deck-${nowMs}`;
+      let suffix = 1;
+      while (state.decks.some((d) => d.id === candidateId)) {
+        candidateId = `deck-${nowMs}-${suffix}`;
+        suffix += 1;
+      }
+      const cleanTopicId = input.topicId?.trim();
+      const cleanTags = input.tags ? normalizeDeckTags(input.tags).tags : [];
       const deck: Deck = {
-        id: `deck-${Date.now()}`,
+        id: candidateId,
         title: input.title.trim() || 'Bộ thẻ nháp mới',
         description:
           input.description?.trim() ||
           'Bộ thẻ đang soạn — mặc định riêng tư.',
         folderId: input.folderId,
+        ...(cleanTopicId && cleanTopicId !== UNCLASSIFIED_TOPIC_ID
+          ? { topicId: cleanTopicId }
+          : {}),
+        ...(cleanTags.length > 0 ? { tags: cleanTags } : {}),
         ownerId: DEMO_STUDENT_ID,
         ownerRole: 'student',
         visibility: 'private',
@@ -1342,11 +1495,24 @@ export function createMockFlashcardRepository(
       if (!existingDeck) return { ok: false, error: 'not_found' };
 
       const now = new Date().toISOString();
+      const nextTopicId =
+        input.topicId !== undefined
+          ? input.topicId.trim() || undefined
+          : existingDeck.topicId;
+      const nextTags =
+        input.tags !== undefined
+          ? normalizeDeckTags(input.tags).tags
+          : existingDeck.tags;
       const updatedDeck: Deck = {
         ...existingDeck,
         title: input.title.trim() || 'Bộ thẻ chưa đặt tên',
         description: input.description.trim(),
         folderId: input.folderId,
+        topicId:
+          nextTopicId && nextTopicId !== UNCLASSIFIED_TOPIC_ID
+            ? nextTopicId
+            : undefined,
+        tags: nextTags && nextTags.length > 0 ? nextTags : undefined,
         level: input.level,
         visibility: input.visibility,
         status: input.status,

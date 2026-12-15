@@ -46,6 +46,18 @@ import {
 } from './repository';
 import { StorageErrorBanner } from './FlashcardStatusBanner';
 import PasteDeckModal from './PasteDeckModal';
+import TopicManagementModal from './TopicManagementModal';
+import TopicSelector from './TopicSelector';
+import {
+  CEFR_FILTER_OPTIONS,
+  getAllTopics,
+  isDeckUnclassified,
+  loadCustomTopics,
+  resolveTopicById,
+  TOPIC_GROUPS,
+  validateDeckTopicAndTags,
+  type Topic,
+} from './topics';
 import type { CefrLevel, DeckFolder, DeckSummary, LibrarySortBy } from './types';
 
 const CEFR_LEVELS: CefrLevel[] = ['Beginner', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -110,7 +122,23 @@ export default function LibraryView() {
 
   const [search, setSearch] = useState('');
   const [folderFilter, setFolderFilter] = useState<'all' | 'drafts' | string>('all');
+  const [topicFilter, setTopicFilter] = useState<'all' | 'unclassified' | string>('all');
+  const [cefrFilter, setCefrFilter] = useState<'all' | CefrLevel>('all');
+  const [tagFilter, setTagFilter] = useState('');
+  const [groupByTopic, setGroupByTopic] = useState(true);
   const [sortBy, setSortBy] = useState<LibrarySortBy>('updated_desc');
+  const [customTopics, setCustomTopics] = useState<Topic[]>([]);
+  const [topicModalTab, setTopicModalTab] = useState<
+    'unclassified' | 'merge' | null
+  >(null);
+
+  // Nạp chủ đề riêng sau khi hydrate để tránh lệch SSR/client
+  useEffect(() => {
+    if (!hydrated) return;
+    queueMicrotask(() => {
+      setCustomTopics(loadCustomTopics());
+    });
+  }, [hydrated, storageSync]);
 
   // Tạo bộ thẻ nháp mới (mặc định riêng tư)
   const [showCreateDeck, setShowCreateDeck] = useState(false);
@@ -119,6 +147,9 @@ export default function LibraryView() {
   const [newDeckDesc, setNewDeckDesc] = useState('');
   const [newDeckFolderId, setNewDeckFolderId] = useState<string>('');
   const [newDeckLevel, setNewDeckLevel] = useState<CefrLevel>('A2');
+  const [newDeckTopicId, setNewDeckTopicId] = useState('');
+  const [newDeckTags, setNewDeckTags] = useState<string[]>([]);
+  const [newDeckError, setNewDeckError] = useState<string | null>(null);
 
   // Tạo / đổi tên / xóa thư mục
   const [showCreateFolder, setShowCreateFolder] = useState(false);
@@ -199,11 +230,69 @@ export default function LibraryView() {
       {
         search,
         folderFilter,
+        topicFilter,
+        cefrFilter,
+        tagFilter,
         sortBy,
       },
       nowMs,
     );
-  }, [repo, version, search, folderFilter, sortBy, nowMs]);
+  }, [repo, version, search, folderFilter, topicFilter, cefrFilter, tagFilter, sortBy, nowMs]);
+
+  const allTopics = useMemo(() => getAllTopics(customTopics), [customTopics]);
+
+  const unclassifiedCount = useMemo(
+    () => allSummaries.filter((s) => isDeckUnclassified(s.deck)).length,
+    [allSummaries],
+  );
+
+  const availableTags = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of allSummaries) {
+      for (const t of s.deck.tags ?? []) {
+        set.add(t);
+      }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
+  }, [allSummaries]);
+
+  const groupedSummaries = useMemo(() => {
+    const groups = new Map<
+      string,
+      {
+        topicId: string;
+        topicName: string;
+        groupName: string | null;
+        isUnclassified: boolean;
+        newestMs: number;
+        items: DeckSummary[];
+      }
+    >();
+    for (const s of summaries) {
+      const resolved = resolveTopicById(s.deck.topicId, customTopics);
+      const updatedMs = Date.parse(s.deck.updatedAt) || 0;
+      const existing = groups.get(resolved.id);
+      if (existing) {
+        existing.items.push(s);
+        if (updatedMs > existing.newestMs) existing.newestMs = updatedMs;
+      } else {
+        groups.set(resolved.id, {
+          topicId: resolved.id,
+          topicName: resolved.name,
+          groupName: resolved.groupName,
+          isUnclassified: resolved.isUnclassified,
+          newestMs: updatedMs,
+          items: [s],
+        });
+      }
+    }
+    return Array.from(groups.values()).sort((a, b) => {
+      if (a.isUnclassified !== b.isUnclassified) {
+        return a.isUnclassified ? 1 : -1;
+      }
+      return b.newestMs - a.newestMs;
+    });
+  }, [summaries, customTopics]);
 
   const folderDeckCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -217,15 +306,31 @@ export default function LibraryView() {
 
   const handleCreateDeck = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newDeckTitle.trim()) return;
+    setNewDeckError(null);
+    const topicCheck = validateDeckTopicAndTags({
+      topicId: newDeckTopicId,
+      tags: newDeckTags,
+    });
+    if (!topicCheck.ok) {
+      setNewDeckError(topicCheck.error);
+      return;
+    }
+    if (!newDeckTitle.trim()) {
+      setNewDeckError('Vui lòng nhập tên bộ thẻ.');
+      return;
+    }
     const created = repo.createDraftDeck({
       title: newDeckTitle,
       description: newDeckDesc,
       folderId: newDeckFolderId || null,
       level: newDeckLevel,
+      topicId: topicCheck.topicId,
+      tags: topicCheck.tags,
     });
     setNewDeckTitle('');
     setNewDeckDesc('');
+    setNewDeckTopicId('');
+    setNewDeckTags([]);
     setShowCreateDeck(false);
     setVersion((v) => v + 1);
     router.push(`/flashcard-demo/edit/${created.id}`);
@@ -836,59 +941,79 @@ export default function LibraryView() {
         </div>
       </section>
 
-      {/* Inline Draft Creation Strip (Full-bleed Obsidian contrast band when open) */}
+      {/* Inline Draft Creation Strip (Nền sáng cố định, ô Chủ đề bắt buộc ở đầu form) */}
       {showCreateDeck && (
         <section
           aria-label="Tạo bộ thẻ nháp mới"
-          className="border-b border-black/10 bg-[#18181A] text-[#F5F5F7]"
+          className="border-b border-black/15 bg-white text-[#1D1D1F]"
         >
           <form
             onSubmit={handleCreateDeck}
-            className="mx-auto max-w-[1280px] px-4 py-6 md:px-8"
+            className="mx-auto max-w-[1280px] space-y-4 px-4 py-6 md:px-8"
           >
-            <div className="mb-4 flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <h2 className="text-lg font-bold tracking-tight text-white">
+                <h2 className="text-lg font-bold tracking-tight text-[#1D1D1F]">
                   Tạo bản nháp bộ thẻ mới
                 </h2>
-                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#A1A1A6]">
-                  <Lock className="h-3.5 w-3.5" />
-                  Bộ thẻ mới luôn lưu ở trạng thái Riêng tư và Bản nháp.
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#515154]">
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Bộ thẻ mới luôn lưu ở trạng thái Riêng tư và Bản nháp. Bắt buộc chọn 1 chủ đề chính.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setShowCreateDeck(false)}
+                onClick={() => {
+                  setShowCreateDeck(false);
+                  setNewDeckError(null);
+                }}
                 aria-label="Đóng khung tạo bộ thẻ"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-[#F5F5F7] hover:bg-white/10"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
+
+            <TopicSelector
+              topicId={newDeckTopicId}
+              onChangeTopicId={(id) => {
+                setNewDeckTopicId(id);
+                setNewDeckError(null);
+              }}
+              tags={newDeckTags}
+              onChangeTags={setNewDeckTags}
+              customTopics={customTopics}
+              onCustomTopicsChange={setCustomTopics}
+              compact
+              idPrefix="library-create-topic"
+            />
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
               <div className="md:col-span-4">
                 <label
                   htmlFor="new-deck-title"
-                  className="mb-1 block text-xs font-medium text-[#A1A1A6]"
+                  className="mb-1 block text-xs font-bold text-[#1D1D1F]"
                 >
-                  Tên bộ thẻ
+                  Tên bộ thẻ (bắt buộc)
                 </label>
                 <input
                   id="new-deck-title"
                   type="text"
                   required
                   value={newDeckTitle}
-                  onChange={(e) => setNewDeckTitle(e.target.value)}
+                  onChange={(e) => {
+                    setNewDeckTitle(e.target.value);
+                    setNewDeckError(null);
+                  }}
                   placeholder="Ví dụ: Đồ dùng học tập (A1)"
-                  className="min-h-[44px] w-full border-b border-white/30 bg-[#272729] px-3 text-sm text-white placeholder:text-[#8E8E93] focus:border-[#2997FF] focus:outline-none"
+                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
                 />
               </div>
 
               <div className="md:col-span-3">
                 <label
                   htmlFor="new-deck-folder"
-                  className="mb-1 block text-xs font-medium text-[#A1A1A6]"
+                  className="mb-1 block text-xs font-bold text-[#1D1D1F]"
                 >
                   Thư mục
                 </label>
@@ -896,7 +1021,7 @@ export default function LibraryView() {
                   id="new-deck-folder"
                   value={newDeckFolderId}
                   onChange={(e) => setNewDeckFolderId(e.target.value)}
-                  className="min-h-[44px] w-full border-b border-white/30 bg-[#272729] px-3 text-sm text-white focus:border-[#2997FF] focus:outline-none"
+                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
                 >
                   <option value="">Chưa xếp thư mục</option>
                   {folders.map((f) => (
@@ -910,7 +1035,7 @@ export default function LibraryView() {
               <div className="md:col-span-2">
                 <label
                   htmlFor="new-deck-level"
-                  className="mb-1 block text-xs font-medium text-[#A1A1A6]"
+                  className="mb-1 block text-xs font-bold text-[#1D1D1F]"
                 >
                   Trình độ
                 </label>
@@ -918,7 +1043,7 @@ export default function LibraryView() {
                   id="new-deck-level"
                   value={newDeckLevel}
                   onChange={(e) => setNewDeckLevel(e.target.value as CefrLevel)}
-                  className="min-h-[44px] w-full border-b border-white/30 bg-[#272729] px-3 text-sm text-white focus:border-[#2997FF] focus:outline-none"
+                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
                 >
                   {CEFR_LEVELS.map((lv) => (
                     <option key={lv} value={lv}>
@@ -931,7 +1056,7 @@ export default function LibraryView() {
               <div className="md:col-span-3">
                 <label
                   htmlFor="new-deck-desc"
-                  className="mb-1 block text-xs font-medium text-[#A1A1A6]"
+                  className="mb-1 block text-xs font-bold text-[#1D1D1F]"
                 >
                   Mô tả ngắn
                 </label>
@@ -941,23 +1066,47 @@ export default function LibraryView() {
                   value={newDeckDesc}
                   onChange={(e) => setNewDeckDesc(e.target.value)}
                   placeholder="Ghi chú chủ đề..."
-                  className="min-h-[44px] w-full border-b border-white/30 bg-[#272729] px-3 text-sm text-white placeholder:text-[#8E8E93] focus:border-[#2997FF] focus:outline-none"
+                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            {(newDeckError || !validateDeckTopicAndTags({ topicId: newDeckTopicId, tags: newDeckTags }).ok) && (
+              <p
+                role="alert"
+                className="border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#991B1B]"
+              >
+                {newDeckError ??
+                  (
+                    validateDeckTopicAndTags({
+                      topicId: newDeckTopicId,
+                      tags: newDeckTags,
+                    }) as { ok: false; error: string }
+                  ).error}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="submit"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] active:scale-95"
+                disabled={
+                  !validateDeckTopicAndTags({
+                    topicId: newDeckTopicId,
+                    tags: newDeckTags,
+                  }).ok || !newDeckTitle.trim()
+                }
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-semibold text-white hover:bg-[#004A94] active:scale-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
               >
-                <FileEdit className="h-4 w-4" />
+                <FileEdit className="h-4 w-4" aria-hidden="true" />
                 <span>Lưu bản nháp riêng tư</span>
               </button>
               <button
                 type="button"
-                onClick={() => setShowCreateDeck(false)}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-white/25 px-5 text-sm font-medium text-[#F5F5F7] hover:bg-white/10"
+                onClick={() => {
+                  setShowCreateDeck(false);
+                  setNewDeckError(null);
+                }}
+                className="inline-flex min-h-[44px] items-center rounded-full border border-black/25 bg-white px-5 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7]"
               >
                 Hủy
               </button>
@@ -1278,21 +1427,118 @@ export default function LibraryView() {
               </div>
             </div>
 
+            {/* Thanh lọc Chủ đề / CEFR / Thẻ phụ + Nút Cần gán chủ đề & Gộp chủ đề */}
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-black/10 pb-3">
+              <select
+                aria-label="Lọc theo chủ đề"
+                value={topicFilter}
+                onChange={(e) => setTopicFilter(e.target.value)}
+                className="min-h-[44px] max-w-full rounded-full border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:text-xs sm:font-semibold"
+              >
+                <option value="all">Tất cả chủ đề</option>
+                <option value="unclassified">
+                  Chưa phân loại ({unclassifiedCount})
+                </option>
+                {TOPIC_GROUPS.map((g) => (
+                  <optgroup key={g.id} label={g.name}>
+                    {allTopics
+                      .filter((t) => t.groupId === g.id)
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                          {t.isCustom ? ' (Riêng)' : ''}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+              </select>
+
+              <select
+                aria-label="Lọc theo cấp CEFR"
+                value={cefrFilter}
+                onChange={(e) =>
+                  setCefrFilter(e.target.value as 'all' | CefrLevel)
+                }
+                className="min-h-[44px] rounded-full border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:text-xs sm:font-semibold"
+              >
+                <option value="all">Mọi cấp CEFR</option>
+                {CEFR_FILTER_OPTIONS.map((lv) => (
+                  <option key={lv} value={lv}>
+                    {lv}
+                  </option>
+                ))}
+              </select>
+
+              {availableTags.length > 0 && (
+                <select
+                  aria-label="Lọc theo thẻ phụ"
+                  value={tagFilter}
+                  onChange={(e) => setTagFilter(e.target.value)}
+                  className="min-h-[44px] rounded-full border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:text-xs sm:font-semibold"
+                >
+                  <option value="">Mọi thẻ phụ</option>
+                  {availableTags.map((t) => (
+                    <option key={t} value={t}>
+                      #{t}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setGroupByTopic((v) => !v)}
+                aria-pressed={groupByTopic}
+                className={`min-h-[44px] rounded-full border px-3.5 text-xs font-semibold ${
+                  groupByTopic
+                    ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+                    : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                }`}
+              >
+                Nhóm theo chủ đề
+              </button>
+
+              {unclassifiedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setTopicModalTab('unclassified')}
+                  className="min-h-[44px] rounded-full border border-[#B45309]/45 bg-[#FFF7E0] px-3.5 text-xs font-bold text-[#92400E] hover:bg-[#FEF3C7]"
+                >
+                  Cần gán chủ đề ({unclassifiedCount})
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setTopicModalTab('merge')}
+                className="min-h-[44px] rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              >
+                Gộp chủ đề riêng
+              </button>
+            </div>
+
             {/* Result Count Line */}
-            <div className="flex items-center justify-between py-3 text-xs text-[#6E6E73]">
+            <div className="flex items-center justify-between py-3 text-xs text-[#515154]">
               <span>
                 Hiển thị <strong className="text-[#1D1D1F]">{summaries.length}</strong>{' '}
                 bộ thẻ
                 {!hydrated ? ' (đang đồng bộ)' : ''}
               </span>
-              {(search || folderFilter !== 'all') && (
+              {(search ||
+                folderFilter !== 'all' ||
+                topicFilter !== 'all' ||
+                cefrFilter !== 'all' ||
+                tagFilter !== '') && (
                 <button
                   type="button"
                   onClick={() => {
                     setSearch('');
                     setFolderFilter('all');
+                    setTopicFilter('all');
+                    setCefrFilter('all');
+                    setTagFilter('');
                   }}
-                  className="font-semibold text-[#0071E3] hover:underline"
+                  className="min-h-[44px] font-semibold text-[#005BB5] hover:underline"
                 >
                   Xem tất cả
                 </button>
@@ -1329,8 +1575,49 @@ export default function LibraryView() {
                 </div>
               </div>
             ) : (
-              <ul className="divide-y divide-black/10 border-t border-b border-black/10">
-                {summaries.map((summary) => {
+              <div className="space-y-6">
+                {(groupByTopic
+                  ? groupedSummaries
+                  : [
+                      {
+                        topicId: 'all',
+                        topicName: '',
+                        groupName: null,
+                        isUnclassified: false,
+                        newestMs: 0,
+                        items: summaries,
+                      },
+                    ]
+                ).map((group) => (
+                  <div key={group.topicId}>
+                    {groupByTopic && (
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-black/15 pb-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-sm font-bold text-[#1D1D1F]">
+                            {group.topicName}
+                          </h3>
+                          {group.groupName && (
+                            <span className="text-xs text-[#515154]">
+                              · {group.groupName}
+                            </span>
+                          )}
+                          <span className="rounded-full bg-[#F5F5F7] px-2 py-0.5 text-xs font-semibold text-[#515154]">
+                            {group.items.length} bộ
+                          </span>
+                        </div>
+                        {group.isUnclassified && (
+                          <button
+                            type="button"
+                            onClick={() => setTopicModalTab('unclassified')}
+                            className="min-h-[44px] text-xs font-bold text-[#92400E] underline"
+                          >
+                            Gán chủ đề ngay
+                          </button>
+                        )}
+                      </div>
+                    )}
+                    <ul className="divide-y divide-black/10 border-t border-b border-black/10">
+                      {group.items.map((summary) => {
                   const { deck, folderName, wordCount, dueCount, previewWords } =
                     summary;
                   const isDraft = deck.status === 'draft';
@@ -1347,6 +1634,33 @@ export default function LibraryView() {
                             <span className="inline-flex items-center border border-black/15 px-2 py-0.5 text-[11px] font-bold tracking-wide text-[#1D1D1F]">
                               {deck.level}
                             </span>
+
+                            {(() => {
+                              const resolvedTopic = resolveTopicById(
+                                deck.topicId,
+                                customTopics,
+                              );
+                              return (
+                                <span
+                                  className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                                    resolvedTopic.isUnclassified
+                                      ? 'border-[#B45309]/40 bg-[#FFF7E0] text-[#92400E]'
+                                      : 'border-[#005BB5]/30 bg-[#EEF5FF] text-[#004A94]'
+                                  }`}
+                                >
+                                  {resolvedTopic.name}
+                                </span>
+                              );
+                            })()}
+
+                            {(deck.tags ?? []).map((t) => (
+                              <span
+                                key={t}
+                                className="inline-flex items-center rounded-full border border-black/15 bg-[#F5F5F7] px-2 py-0.5 text-[11px] font-medium text-[#3A3A3C]"
+                              >
+                                #{t}
+                              </span>
+                            ))}
 
                             {isDraft && (
                               <span className="inline-flex items-center gap-1 bg-[#FDF1EB] px-2 py-0.5 text-[11px] font-bold text-[#A63608]">
@@ -1516,13 +1830,30 @@ export default function LibraryView() {
                         </div>
                       </div>
                     </li>
-                  );
-                })}
-              </ul>
+                      );
+                      })}
+                    </ul>
+                  </div>
+                ))}
+              </div>
             )}
           </section>
         </div>
       </main>
+      {topicModalTab && (
+        <TopicManagementModal
+          repo={repo}
+          allDecks={allSummaries}
+          customTopics={customTopics}
+          initialTab={topicModalTab}
+          onClose={() => setTopicModalTab(null)}
+          onUpdated={(nextCustom, msg) => {
+            setCustomTopics(nextCustom);
+            setVersion((v) => v + 1);
+            setNotice(msg);
+          }}
+        />
+      )}
     </div>
   );
 }
