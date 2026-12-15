@@ -6,6 +6,7 @@ import {
   cleanLookupQuery,
   getLemmaCandidates,
 } from '../src/components/dictionary/lemmatize';
+import { MOCK_DICTIONARY_ENTRIES } from '../src/components/dictionary/mock-entries';
 import type { DictionaryLevelPayload } from '../src/components/dictionary/static-store';
 import {
   PART_OF_SPEECH_LABELS,
@@ -401,4 +402,60 @@ test('D03A/D05 content layer: ap dung dung len 3 muc mau (reality, ward, pine) v
       assert.ok(reportIds.includes(fid), `flagged-remove.json phải có ${fid}`);
     }
   }
+});
+
+test('D05B regression: 8.352 muc trong levels/*.json khong con loi IPA US, thieu vi du, cau cut hay nghia dan chieu', () => {
+  const storeById = loadAllStoreEntriesById();
+  assert.equal(storeById.size, 8352, 'Tổng số mục trong levels/*.json phải giữ nguyên 8.352');
+
+  const mockWords = new Set(MOCK_DICTIONARY_ENTRIES.map((m) => m.word.toLowerCase()));
+  const violations: string[] = [];
+  const crossRefRe = /^(xem\s+|dạng\s+quá\s+khứ|quá\s+khứ\s+của|phân\s+từ\s+của)/i;
+  const secondaryClueRe = /^\((cổ|cũ|lóng|ít\s+dùng|hiếm)\)/i;
+
+  for (const entry of storeById.values()) {
+    // Các mục bị ghi đè bởi MOCK_DICTIONARY_ENTRIES ở runtime không dùng bản thô trong levels/*.json
+    if (mockWords.has(entry.word.toLowerCase()) && entry.contentOrigin !== 'ai-rewrite') {
+      continue;
+    }
+
+    const ipa = (entry.ipa ?? '').trim();
+    if (!ipa || !ipa.startsWith('/') || !ipa.endsWith('/')) {
+      violations.push(`${entry.id}: thiếu hoặc sai khung IPA US (${ipa})`);
+    } else if (/[ːɜ]/.test(ipa) || /^\/?\./.test(ipa) || ipa.includes('ɑɪ')) {
+      violations.push(`${entry.id}: IPA US đáng ngờ (${ipa})`);
+    }
+
+    if (entry.senses.length === 0) {
+      violations.push(`${entry.id}: không có sense nào`);
+      continue;
+    }
+
+    if (secondaryClueRe.test(entry.senses[0].vietnamese.trim())) {
+      violations.push(`${entry.id}: nghĩa đầu mang nhãn cổ/phụ (${entry.senses[0].vietnamese})`);
+    }
+
+    for (let i = 0; i < entry.senses.length; i += 1) {
+      const s = entry.senses[i];
+      const vi = (s.vietnamese ?? '').trim();
+      const exEn = (s.exampleEn ?? '').trim();
+      const exVi = (s.exampleVi ?? '').trim();
+
+      if (crossRefRe.test(vi)) {
+        violations.push(`${entry.id} sense[${i}]: nghĩa dẫn chiếu (${vi})`);
+      }
+      if (!exEn) {
+        violations.push(`${entry.id} sense[${i}]: thiếu exampleEn`);
+      } else if (!exVi) {
+        violations.push(`${entry.id} sense[${i}]: thiếu exampleVi`);
+      } else if (entry.contentOrigin === 'ai-rewrite') {
+        const wordCount = exEn.split(/\s+/).filter(Boolean).length;
+        if (wordCount < 5) {
+          violations.push(`${entry.id} sense[${i}]: ví dụ quá ngắn (${wordCount} từ: "${exEn}")`);
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(violations, []);
 });
