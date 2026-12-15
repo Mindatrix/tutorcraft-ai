@@ -1,4 +1,9 @@
-import type { LessonProgress, LessonSnapshot } from './types';
+import type {
+  HomeClassSettings,
+  HomePracticeStudentRef,
+  LessonProgress,
+  LessonSnapshot,
+} from './types';
 
 /** Tên học sinh giả phục vụ hiển thị bản mẫu (không dùng tên thật của trẻ em) */
 export const FIXTURE_STUDENT_NAME = 'Em A';
@@ -167,4 +172,85 @@ export const FIXTURE_PROGRESS_BY_LESSON: Readonly<
     lastPracticedAt: '2026-12-15T09:00:00.000Z',
     completed: true,
   },
+};
+
+// =========================================================================
+// DỮ LIỆU MẪU NHIỀU HỌC SINH CHO MÀN BÁO CÁO LUYỆN Ở NHÀ (S5)
+// Chỉ dùng tên giả ("Em A", "Em B", "Em C", "Em D")
+// =========================================================================
+
+export const FIXTURE_CLASS_SETTINGS: HomeClassSettings = {
+  classId: FIXTURE_CLASS_CODE,
+  homePracticeEnabled: true,
+};
+
+export const FIXTURE_CLASS_STUDENTS: readonly HomePracticeStudentRef[] = [
+  { id: 'stu-a', label: 'Em A' },
+  { id: 'stu-b', label: 'Em B' },
+  { id: 'stu-c', label: 'Em C' },
+  { id: 'stu-d', label: 'Em D' },
+] as const;
+
+/**
+ * Tiến độ giả của 4 học sinh cho màn Báo cáo luyện ở nhà:
+ * - Em A: luyện đều (nhiều bài, chuỗi 2 ngày 14–15/12, có vài từ yếu)
+ * - Em B: luyện ít, tỷ lệ thấp (1 bài, đúng 40%, sai trùng từ yếu với Em A)
+ * - Em C: luyện đều chuỗi 4 ngày liên tiếp (12–15/12), tỷ lệ cao (~92%)
+ * - Em D: chưa luyện ở nhà lần nào
+ */
+export const FIXTURE_PROGRESS_BY_STUDENT: Readonly<
+  Record<string, Readonly<Record<string, LessonProgress>>>
+> = {
+  'stu-a': FIXTURE_PROGRESS_BY_LESSON,
+  'stu-b': {
+    'lesson-thuc-an-02': {
+      lessonId: 'lesson-thuc-an-02',
+      attempts: [
+        { at: '2026-12-14T18:00:00.000Z', correct: 2, total: 5 },
+      ],
+      wrongWordIds: ['w-ta-3', 'w-ta-4', 'w-ta-2'],
+      lastPracticedAt: '2026-12-14T18:00:00.000Z',
+      completed: true,
+    },
+  },
+  'stu-c': {
+    'lesson-dong-vat-01': {
+      lessonId: 'lesson-dong-vat-01',
+      attempts: [
+        { at: '2026-12-15T08:45:00.000Z', correct: 5, total: 5 },
+      ],
+      wrongWordIds: [],
+      lastPracticedAt: '2026-12-15T08:45:00.000Z',
+      completed: true,
+    },
+    'lesson-thuc-an-02': {
+      lessonId: 'lesson-thuc-an-02',
+      attempts: [
+        { at: '2026-12-14T09:00:00.000Z', correct: 4, total: 5 },
+        { at: '2026-12-15T07:00:00.000Z', correct: 5, total: 5 },
+      ],
+      wrongWordIds: ['w-ta-3'],
+      lastPracticedAt: '2026-12-15T07:00:00.000Z',
+      completed: true,
+    },
+    'lesson-truong-hoc-03': {
+      lessonId: 'lesson-truong-hoc-03',
+      attempts: [
+        { at: '2026-12-13T10:00:00.000Z', correct: 4, total: 5 },
+      ],
+      wrongWordIds: ['w-lh-1'],
+      lastPracticedAt: '2026-12-13T10:00:00.000Z',
+      completed: true,
+    },
+    'lesson-du-lich-04': {
+      lessonId: 'lesson-du-lich-04',
+      attempts: [
+        { at: '2026-12-12T10:00:00.000Z', correct: 4, total: 4 },
+      ],
+      wrongWordIds: [],
+      lastPracticedAt: '2026-12-12T10:00:00.000Z',
+      completed: true,
+    },
+  },
+  'stu-d': {},
 };
