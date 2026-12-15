@@ -146,3 +146,90 @@ export interface TopicGroupBucket<T> {
   topicName: string;
   items: T[];
 }
+
+// =========================================================================
+// HỢP ĐỒNG BÁO CÁO LUYỆN Ở NHÀ CHO GIA SƯ (S5 -> S1)
+// =========================================================================
+
+/**
+ * Cài đặt bật/tắt Luyện ở nhà theo từng lớp học.
+ * Mặc định `homePracticeEnabled = true`; khi tắt, học sinh sẽ không thấy mục Luyện ở nhà.
+ */
+export interface HomeClassSettings {
+  /** Mã lớp học */
+  classId: string;
+  /** Bật/tắt chế độ Luyện ở nhà cho lớp này (mặc định true) */
+  homePracticeEnabled: boolean;
+}
+
+/** Thông tin định danh tối giản của một học sinh trong lớp (chỉ dùng tên gọi/biệt danh) */
+export interface HomePracticeStudentRef {
+  /** Mã học sinh */
+  id: string;
+  /** Tên gọi / biệt danh hiển thị */
+  label: string;
+}
+
+/** Tổng hợp kết quả luyện ở nhà của MỘT học sinh */
+export interface HomePracticeStudentSummary {
+  studentId: string;
+  /** Tên gọi hiển thị của học sinh */
+  label: string;
+  /** Số bài học đã có ít nhất 1 lượt luyện ở nhà */
+  practicedLessonCount: number;
+  /** Tổng số lượt luyện ở nhà qua tất cả các bài */
+  totalAttempts: number;
+  /** Tỷ lệ đúng tổng hợp (0–100, làm tròn 1 chữ số), null nếu chưa có lượt hợp lệ */
+  accuracyPercent: number | null;
+  /** Số ngày luyện liên tiếp (chuỗi ngày theo ngày lịch) */
+  streakDays: number;
+  /** Thời điểm luyện gần nhất (ISO-8601) hoặc null nếu chưa luyện */
+  lastPracticedAt: string | null;
+  /** Danh sách từ yếu nhất của riêng học sinh này */
+  weakWords: WeakWordDetail[];
+  /** true nếu học sinh đã luyện ở nhà ít nhất 1 lần */
+  hasPracticed: boolean;
+}
+
+/** Một từ yếu chung của cả lớp (xếp theo số học sinh sai giảm dần) */
+export interface HomeClassWeakWordRow {
+  wordId: string;
+  en: string;
+  vi: string;
+  /** Số học sinh trong lớp bị sai từ này */
+  studentCount: number;
+  /** Tỷ lệ % học sinh trong lớp bị sai từ này (0–100, làm tròn 1 chữ số) */
+  studentPercent: number;
+  /** Tổng số lần sai của cả lớp */
+  totalWrong: number;
+  /** Danh sách tên gọi các học sinh bị sai từ này */
+  studentLabels: string[];
+}
+
+/** Bản tổng hợp báo cáo luyện ở nhà của cả lớp dành cho gia sư */
+export interface HomePracticeClassReport {
+  /** Tổng số học sinh trong danh sách lớp */
+  totalStudents: number;
+  /** Số học sinh đã luyện ở nhà ít nhất 1 lần */
+  practicedStudentCount: number;
+  /** Tỷ lệ đúng trung bình của các học sinh đã có dữ liệu (0–100, làm tròn 1 chữ số), null nếu chưa ai luyện */
+  averageAccuracyPercent: number | null;
+  /** Bảng tổng hợp từng học sinh */
+  students: HomePracticeStudentSummary[];
+  /** Danh sách học sinh chưa luyện ở nhà */
+  unpracticedStudents: HomePracticeStudentSummary[];
+  /** Học sinh luyện nhiều nhất, null nếu chưa có học sinh nào luyện */
+  mostActiveStudent: HomePracticeStudentSummary | null;
+  /** Từ yếu chung của cả lớp, xếp theo số em sai giảm dần */
+  classWeakWords: HomeClassWeakWordRow[];
+}
+
+/** Tùy chọn cho hàm thuần buildHomePracticeReport */
+export interface BuildHomePracticeReportOptions {
+  /** Độ lệch múi giờ tính bằng phút so với UTC để tách ngày lịch (mặc định 0 = ngày ISO UTC; Việt Nam UTC+7 = 420) */
+  timezoneOffsetMinutes?: number;
+  /** Số từ yếu tối đa cho từng học sinh (mặc định 5) */
+  maxStudentWeakWords?: number;
+  /** Số từ yếu chung tối đa của cả lớp (mặc định 20) */
+  maxClassWeakWords?: number;
+}
