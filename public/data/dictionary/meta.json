@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T16:38:11.433Z",
+  "generatedAt": "2026-12-15T09:17:18.364Z",
   "levels": [
     "A1",
     "A2",
@@ -578,16 +578,16 @@
     ]
   },
   "sizes": {
-    "indexKB": 764.4,
+    "indexKB": 764.6,
     "indexGzipKB": 232,
     "levelsCount": 6,
-    "levelsTotalKB": 6536.8,
-    "levelsTotalGzipKB": 1561.9,
+    "levelsTotalKB": 6540.4,
+    "levelsTotalGzipKB": 1563.2,
     "shardsCount": 25,
     "shardsTotalKB": 1811.3,
     "shardsTotalGzipKB": 439.9,
-    "totalKB": 7301.2,
-    "totalGzipKB": 1793.9
+    "totalKB": 7305,
+    "totalGzipKB": 1795.2
   },
   "levelFiles": {
     "A1": {
@@ -605,26 +605,26 @@
     "B1": {
       "file": "levels/b1.json",
       "count": 2074,
-      "kb": 1827.5,
-      "gzipKb": 450.8
+      "kb": 1828.3,
+      "gzipKb": 451.1
     },
     "B2": {
       "file": "levels/b2.json",
       "count": 2342,
-      "kb": 1699.6,
-      "gzipKb": 415.3
+      "kb": 1700.2,
+      "gzipKb": 415.5
     },
     "C1": {
       "file": "levels/c1.json",
       "count": 869,
-      "kb": 607.7,
-      "gzipKb": 140.9
+      "kb": 608.7,
+      "gzipKb": 141.2
     },
     "C2": {
       "file": "levels/c2.json",
       "count": 821,
-      "kb": 578,
-      "gzipKb": 136.2
+      "kb": 579.3,
+      "gzipKb": 136.7
     }
   },
   "shards": {

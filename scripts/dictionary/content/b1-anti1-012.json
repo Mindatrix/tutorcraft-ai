@@ -3,7 +3,7 @@
     "id": "viwikt-windscreen",
     "word": "windscreen",
     "action": "keep-meaning-add-example",
-    "ipa": "/ˈwɪndskriːn/",
+    "ipa": "/ˈwɪndskɹin/",
     "senses": [
       {
         "partOfSpeech": "noun",
@@ -26,7 +26,8 @@
         "exampleEn": "During our summer trip to the coast, my older brother took a beginner windsurfing lesson.",
         "exampleVi": "Trong chuyến du lịch biển mùa hè, anh trai tôi đã tham gia một buổi học lướt ván buồm cho người mới bắt đầu."
       }
-    ]
+    ],
+    "ipa": "/ˈwɪndˌsɝfɪŋ/"
   },
   {
     "id": "viwikt-wither",

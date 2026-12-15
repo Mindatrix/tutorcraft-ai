@@ -53,8 +53,8 @@
         "partOfSpeech": "adjective",
         "vietnamese": "Không được nghe thấy; không được lắng nghe",
         "englishDef": "",
-        "exampleEn": "Her cries went unheard.",
-        "exampleVi": "Tiếng kêu của cô ấy không ai nghe thấy."
+        "exampleEn": "Her quiet warnings about the coming storm went unheard by the busy crowd.",
+        "exampleVi": "Những lời cảnh báo nhỏ nhẹ của cô về cơn bão sắp tới không được đám đông bận rộn lắng nghe."
       }
     ]
   },
@@ -346,11 +346,11 @@
         "exampleVi": "Việc chia nhóm học sinh dựa trên độ tuổi."
       },
       {
-        "partOfSpeech": "verb",
+        "partOfSpeech": "noun",
         "vietnamese": "Nhóm được sắp xếp",
         "englishDef": "",
-        "exampleEn": "",
-        "exampleVi": ""
+        "exampleEn": "Each small grouping of chairs formed a circle for the class discussion.",
+        "exampleVi": "Mỗi nhóm ghế nhỏ được xếp thành vòng tròn cho buổi thảo luận lớp."
       }
     ]
   },
@@ -371,8 +371,8 @@
         "partOfSpeech": "noun",
         "vietnamese": "Sự nổi tiếng",
         "englishDef": "",
-        "exampleEn": "He enjoyed his celebrity.",
-        "exampleVi": "Anh ấy tận hưởng sự nổi tiếng của mình."
+        "exampleEn": "He enjoyed his sudden celebrity after winning the national music contest.",
+        "exampleVi": "Anh ấy tận hưởng sự nổi tiếng bất ngờ sau khi thắng cuộc thi âm nhạc toàn quốc."
       }
     ]
   },
@@ -391,10 +391,10 @@
       },
       {
         "partOfSpeech": "verb",
-        "vietnamese": "Xem nhẹ, đánh giá thấp",
+        "vietnamese": "Đánh giá thấp, coi nhẹ",
         "englishDef": "",
-        "exampleEn": "Don't minimize his effort.",
-        "exampleVi": "Đừng xem nhẹ nỗ lực của anh ấy."
+        "exampleEn": "Please do not minimize the effort our team put into this project.",
+        "exampleVi": "Xin đừng đánh giá thấp công sức mà cả nhóm đã bỏ ra cho dự án này."
       }
     ]
   },
@@ -571,8 +571,8 @@
         "partOfSpeech": "noun",
         "vietnamese": "Cái kim (khâu, tiêm)",
         "englishDef": "",
-        "exampleEn": "She threaded the needle.",
-        "exampleVi": "Cô ấy xỏ chỉ vào kim."
+        "exampleEn": "She carefully threaded the thin silver needle before mending the torn shirt.",
+        "exampleVi": "Cô ấy cẩn thận xỏ chỉ vào chiếc kim bạc mảnh trước khi khâu lại chiếc áo rách."
       },
       {
         "partOfSpeech": "noun",
@@ -593,8 +593,8 @@
         "partOfSpeech": "noun",
         "vietnamese": "Sự hoảng sợ",
         "englishDef": "",
-        "exampleEn": "She screamed in fright.",
-        "exampleVi": "Cô ấy hét lên vì hoảng sợ."
+        "exampleEn": "She let out a loud scream in fright when the lights suddenly went out.",
+        "exampleVi": "Cô ấy hét lên vì hoảng sợ khi đèn đột ngột tắt."
       }
     ]
   },
@@ -689,8 +689,8 @@
         "partOfSpeech": "adjective",
         "vietnamese": "Tuyệt vời, thần tiên",
         "englishDef": "",
-        "exampleEn": "The cake tastes heavenly.",
-        "exampleVi": "Chiếc bánh ngon tuyệt."
+        "exampleEn": "The warm cinnamon cake from the neighborhood bakery tastes heavenly.",
+        "exampleVi": "Chiếc bánh quế nóng hổi từ tiệm bánh gần nhà ngon tuyệt vời."
       },
       {
         "partOfSpeech": "adjective",
@@ -992,8 +992,8 @@
         "partOfSpeech": "noun",
         "vietnamese": "Quan cai trị (La Mã)",
         "englishDef": "",
-        "exampleEn": "",
-        "exampleVi": ""
+        "exampleEn": "The ancient Roman prefect oversaw tax collection and public order across the province.",
+        "exampleVi": "Vị quan cai trị La Mã cổ đại phụ trách thu thuế và giữ trật tự công cộng trong toàn tỉnh."
       }
     ]
   },
@@ -1333,8 +1333,8 @@
         "partOfSpeech": "adjective",
         "vietnamese": "Trầm tư, đăm chiêu",
         "englishDef": "",
-        "exampleEn": "She looked thoughtful.",
-        "exampleVi": "Cô ấy trông có vẻ trầm tư."
+        "exampleEn": "She looked thoughtful as she stared out at the quiet evening rain.",
+        "exampleVi": "Cô ấy trông có vẻ trầm tư khi nhìn ra cơn mưa chiều tĩnh lặng."
       }
     ]
   },
@@ -1667,8 +1667,8 @@
         "partOfSpeech": "adverb",
         "vietnamese": "Thành miếng nhỏ, mịn (finely chopped)",
         "englishDef": "",
-        "exampleEn": "Chop the onions finely.",
-        "exampleVi": "Hãy thái hành thật nhỏ."
+        "exampleEn": "Chop the fresh onions finely before adding them to the simmering soup.",
+        "exampleVi": "Hãy thái hành tươi thật nhỏ trước khi cho vào nồi súp đang sôi liu riu."
       },
       {
         "partOfSpeech": "adverb",
@@ -1822,8 +1822,8 @@
         "partOfSpeech": "adverb",
         "vietnamese": "Một cách tổng thể",
         "englishDef": "",
-        "exampleEn": "",
-        "exampleVi": ""
+        "exampleEn": "We need to evaluate the school curriculum globally rather than by isolated tests.",
+        "exampleVi": "Chúng ta cần đánh giá chương trình học một cách tổng thể thay vì qua từng bài kiểm tra rời rạc."
       }
     ]
   },
@@ -1855,7 +1855,8 @@
         "exampleEn": "They talked animatedly about the match.",
         "exampleVi": "Họ nói chuyện sôi nổi về trận đấu."
       }
-    ]
+    ],
+    "ipa": "/ˈænəˌmeɪtɪdli/"
   },
   {
     "id": "viwikt-primitively",
@@ -1870,7 +1871,8 @@
         "exampleEn": "The tools were made primitively.",
         "exampleVi": "Những dụng cụ được làm một cách thô sơ."
       }
-    ]
+    ],
+    "ipa": "/ˈpɹɪmətɪvli/"
   },
   {
     "id": "viwikt-intellect",
@@ -1889,8 +1891,8 @@
         "partOfSpeech": "noun",
         "vietnamese": "Người có trí tuệ",
         "englishDef": "",
-        "exampleEn": "",
-        "exampleVi": ""
+        "exampleEn": "Historians still admire her as one of the leading intellects of the nineteenth century.",
+        "exampleVi": "Các nhà sử học vẫn ngưỡng mộ bà như một trong những trí thức hàng đầu của thế kỷ 19."
       }
     ]
   },
@@ -1911,8 +1913,8 @@
         "partOfSpeech": "adjective",
         "vietnamese": "Ngoan ngoãn, phục tùng",
         "englishDef": "",
-        "exampleEn": "",
-        "exampleVi": ""
+        "exampleEn": "The usually stubborn puppy became surprisingly compliant after a short morning walk.",
+        "exampleVi": "Chú cún vốn bướng bỉnh bỗng trở nên ngoan ngoãn bất ngờ sau chuyến đi dạo buổi sáng."
       }
     ]
   },
@@ -2230,15 +2232,15 @@
         "partOfSpeech": "verb",
         "vietnamese": "Gặm, nhấm",
         "englishDef": "",
-        "exampleEn": "The dog gnawed a bone.",
-        "exampleVi": "Con chó gặm một khúc xương."
+        "exampleEn": "The stray dog happily gnawed a large bone under the shade tree.",
+        "exampleVi": "Chú chó đi lạc vui vẻ gặm một khúc xương lớn dưới bóng cây mát."
       },
       {
         "partOfSpeech": "verb",
         "vietnamese": "Day dứt, giày vò",
         "englishDef": "",
-        "exampleEn": "Guilt gnawed at him.",
-        "exampleVi": "Cảm giác tội lỗi giày vò anh ấy."
+        "exampleEn": "Guilt gnawed at him for days after he broke his promise to a friend.",
+        "exampleVi": "Cảm giác tội lỗi day dứt anh ấy nhiều ngày sau khi thất hứa với bạn."
       }
     ]
   },
@@ -2337,7 +2339,8 @@
         "exampleEn": "He repeated the words meaninglessly.",
         "exampleVi": "Anh ấy lặp lại những lời đó một cách vô nghĩa."
       }
-    ]
+    ],
+    "ipa": "/ˈminɪŋləsli/"
   },
   {
     "id": "viwikt-peacock",
@@ -2386,8 +2389,8 @@
         "partOfSpeech": "adjective",
         "vietnamese": "Không thuyết phục",
         "englishDef": "",
-        "exampleEn": "His excuse was unconvincing.",
-        "exampleVi": "Lời bào chữa của anh ta không thuyết phục."
+        "exampleEn": "His last-minute excuse for missing the team rehearsal sounded unconvincing.",
+        "exampleVi": "Lời bào chữa phút chót của anh ấy cho việc vắng buổi tập nhóm nghe không thuyết phục."
       }
     ]
   },
@@ -2467,8 +2470,8 @@
         "partOfSpeech": "adjective",
         "vietnamese": "Thuộc hai bờ Đại Tây Dương",
         "englishDef": "",
-        "exampleEn": "",
-        "exampleVi": ""
+        "exampleEn": "Universities in Boston and London launched a transatlantic research exchange program.",
+        "exampleVi": "Các trường đại học ở Boston và London đã khởi động chương trình trao đổi nghiên cứu xuyên Đại Tây Dương."
       }
     ]
   },
@@ -2772,10 +2775,11 @@
         "partOfSpeech": "adjective",
         "vietnamese": "Thuộc nước bọt",
         "englishDef": "",
-        "exampleEn": "Salivary glands produce saliva.",
-        "exampleVi": "Tuyến nước bọt tạo ra nước bọt."
+        "exampleEn": "Healthy salivary glands produce enough saliva to help digest food smoothly.",
+        "exampleVi": "Tuyến nước bọt khỏe mạnh tiết đủ nước bọt giúp tiêu hóa thức ăn thuận lợi."
       }
-    ]
+    ],
+    "ipa": "/ˈsæləˌvɛɹi/"
   },
   {
     "id": "viwikt-unadulterated",
@@ -2794,8 +2798,8 @@
         "partOfSpeech": "adjective",
         "vietnamese": "Hoàn toàn (nhấn mạnh)",
         "englishDef": "",
-        "exampleEn": "That's unadulterated nonsense.",
-        "exampleVi": "Đó là điều vô lý hoàn toàn."
+        "exampleEn": "That rumor about closing the neighborhood library is unadulterated nonsense.",
+        "exampleVi": "Tin đồn đóng cửa thư viện khu phố đó hoàn toàn là điều vô lý."
       }
     ]
   },
@@ -2822,7 +2826,7 @@
     "senses": [
       {
         "partOfSpeech": "noun",
-        "vietnamese": "(Cổ) Lưu huỳnh (fire and brimstone: lửa và diêm sinh)",
+        "vietnamese": "Lưu huỳnh, diêm sinh (từ cổ; hay gặp trong cụm fire and brimstone)",
         "englishDef": "",
         "exampleEn": "The preacher spoke of fire and brimstone.",
         "exampleVi": "Vị mục sư nói về lửa và diêm sinh."
@@ -2876,8 +2880,8 @@
         "partOfSpeech": "noun",
         "vietnamese": "Sự ký gửi",
         "englishDef": "",
-        "exampleEn": "",
-        "exampleVi": ""
+        "exampleEn": "The local craft shop sells handmade ceramic bowls on consignment for neighborhood artists.",
+        "exampleVi": "Cửa hàng thủ công địa phương bán bát gốm làm tay theo hình thức ký gửi cho các nghệ nhân trong vùng."
       }
     ]
   },
@@ -2920,10 +2924,11 @@
         "partOfSpeech": "adverb",
         "vietnamese": "Một cách hảo tâm, vì mục đích từ thiện",
         "englishDef": "",
-        "exampleEn": "He gave money philanthropically.",
-        "exampleVi": "Ông ấy cho tiền vì mục đích từ thiện."
+        "exampleEn": "The retired doctor donated a large share of her savings philanthropically.",
+        "exampleVi": "Nữ bác sĩ nghỉ hưu đã quyên góp một phần lớn tiền tiết kiệm vì mục đích từ thiện."
       }
-    ]
+    ],
+    "ipa": "/ˌfɪlənˈθɹɑpɪkli/"
   },
   {
     "id": "viwikt-cinematographer",
@@ -2950,15 +2955,15 @@
         "partOfSpeech": "verb",
         "vietnamese": "Né sang bên",
         "englishDef": "",
-        "exampleEn": "He side-stepped the tackle.",
-        "exampleVi": "Anh ấy né cú xoạc bóng."
+        "exampleEn": "The quick striker managed to side-step the defender near the penalty box.",
+        "exampleVi": "Tiền đạo nhanh nhẹn đã kịp né sang bên để vượt qua hậu vệ gần vòng cấm."
       },
       {
-        "partOfSpeech": "noun",
+        "partOfSpeech": "verb",
         "vietnamese": "Lảng tránh (vấn đề, câu hỏi)",
         "englishDef": "",
-        "exampleEn": "He side-stepped the question.",
-        "exampleVi": "Anh ấy lảng tránh câu hỏi."
+        "exampleEn": "During the press conference, the speaker tried to side-step the tough budget question.",
+        "exampleVi": "Trong buổi họp báo, diễn giả cố lảng tránh câu hỏi khó về ngân sách."
       }
     ]
   },
@@ -2990,7 +2995,8 @@
         "exampleEn": "This word is used colloquially.",
         "exampleVi": "Từ này được dùng theo cách nói thông tục."
       }
-    ]
+    ],
+    "ipa": "/kəˈloʊkwiəli/"
   },
   {
     "id": "viwikt-disparage",
@@ -3054,8 +3060,8 @@
         "partOfSpeech": "adverb",
         "vietnamese": "Một cách dồi dào",
         "englishDef": "",
-        "exampleEn": "Flowers grow abundantly here.",
-        "exampleVi": "Hoa mọc dồi dào ở đây."
+        "exampleEn": "Wildflowers grow abundantly along the sunny hillside every spring.",
+        "exampleVi": "Hoa dại mọc dồi dào dọc theo sườn đồi đầy nắng mỗi mùa xuân."
       },
       {
         "partOfSpeech": "adverb",
@@ -3079,7 +3085,8 @@
         "exampleEn": "Genomic research has grown quickly.",
         "exampleVi": "Nghiên cứu bộ gen đã phát triển nhanh."
       }
-    ]
+    ],
+    "ipa": "/dʒɪˈnoʊmɪk/"
   },
   {
     "id": "viwikt-consternation",
@@ -3143,8 +3150,8 @@
         "partOfSpeech": "verb",
         "vietnamese": "Kéo lên, nâng lên",
         "englishDef": "",
-        "exampleEn": "They hoisted the flag.",
-        "exampleVi": "Họ kéo cờ lên."
+        "exampleEn": "The sailors worked together to hoist the heavy white sail in the wind.",
+        "exampleVi": "Các thủy thủ cùng nhau kéo cánh buồm trắng nặng lên trước gió."
       },
       {
         "partOfSpeech": "noun",
@@ -3325,7 +3332,8 @@
         "exampleEn": "The house was unnervingly quiet.",
         "exampleVi": "Ngôi nhà yên lặng đến mức đáng lo."
       }
-    ]
+    ],
+    "ipa": "/ʌnˈnɝvɪŋli/"
   },
   {
     "id": "viwikt-engender",
@@ -3486,8 +3494,8 @@
         "partOfSpeech": "noun",
         "vietnamese": "Ghế bô",
         "englishDef": "",
-        "exampleEn": "",
-        "exampleVi": ""
+        "exampleEn": "The nurse placed a portable commode beside the elderly patient's hospital bed.",
+        "exampleVi": "Y tá đặt một chiếc ghế bô di động cạnh giường bệnh của bệnh nhân cao tuổi."
       }
     ]
   },
@@ -3501,8 +3509,8 @@
         "partOfSpeech": "adverb",
         "vietnamese": "Ngay lập tức, tức thì",
         "englishDef": "",
-        "exampleEn": "The message arrived instantaneously.",
-        "exampleVi": "Tin nhắn đến ngay lập tức."
+        "exampleEn": "The emergency alert message arrived on every phone almost instantaneously.",
+        "exampleVi": "Tin nhắn cảnh báo khẩn cấp đến mọi điện thoại gần như ngay lập tức."
       }
     ]
   },
