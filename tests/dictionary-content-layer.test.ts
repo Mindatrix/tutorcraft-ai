@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 import {
@@ -458,4 +459,52 @@ test('D05B regression: 8.352 muc trong levels/*.json khong con loi IPA US, thieu
   }
 
   assert.deepEqual(violations, []);
+});
+
+test('D05C ipaUk: quy tac chuan hoa normalizeUkIpa, ghi de tu lop noi dung, tuong thich nguoc va 0 ipa_invalid_chars', () => {
+  const cjsRequire = createRequire(__filename);
+  const mod = cjsRequire(
+    path.resolve(process.cwd(), 'scripts/dictionary/build-static-dictionary.mjs'),
+  ) as {
+    normalizeUkIpa: (raw: string) => string;
+  };
+
+  // 1. Quy tắc chuẩn hóa ipaUk
+  assert.equal(mod.normalizeUkIpa('[əˈbʌv]'), '/əˈbʌv/');
+  assert.equal(mod.normalizeUkIpa('/bɔ:l/'), '/bɔːl/');
+  assert.equal(mod.normalizeUkIpa('  / ˈbɒrəʊ /  '), '/ˈbɒrəʊ/');
+  assert.equal(mod.normalizeUkIpa('/ə-bŭvʹ/'), '');
+  assert.equal(mod.normalizeUkIpa('/äm/'), '');
+  assert.equal(mod.normalizeUkIpa('/bôl/'), '');
+  assert.equal(mod.normalizeUkIpa('/byo͞oʹtĭ-fəl/'), '');
+
+  // 2. Lớp nội dung ghi đè ipaUk mà không làm hỏng ipa US
+  const storeById = loadAllStoreEntriesById();
+  const above = storeById.get('viwikt-above');
+  assert.ok(above);
+  assert.equal(above.ipaUk, '/əˈbʌv/');
+  assert.equal(above.ipa, '/əˈbʌv/');
+
+  const borrow = storeById.get('viwikt-borrow');
+  assert.ok(borrow);
+  assert.equal(borrow.ipaUk, '/ˈbɒrəʊ/');
+  assert.ok(borrow.ipa.startsWith('/') && borrow.ipa.endsWith('/'));
+
+  const gorge = storeById.get('viwikt-gorge');
+  assert.ok(gorge);
+  assert.equal(gorge.ipaUk, '/ɡɔːdʒ/');
+
+  // 3. Tương thích ngược: mục không có ipaUk trong lớp nội dung vẫn giữ ipaUk hợp lệ từ Wiktionary
+  const boot = storeById.get('viwikt-boot');
+  assert.ok(boot);
+  assert.equal(boot.ipaUk, '/buːt/');
+
+  // 4. Toàn bộ 8.352 mục trong levels/*.json không còn ipaUk chứa ký tự lạ ngoài bảng IPA
+  const invalidUk: string[] = [];
+  for (const entry of storeById.values()) {
+    if (entry.ipaUk && !mod.normalizeUkIpa(entry.ipaUk)) {
+      invalidUk.push(`${entry.id}: ${entry.ipaUk}`);
+    }
+  }
+  assert.deepEqual(invalidUk, []);
 });
