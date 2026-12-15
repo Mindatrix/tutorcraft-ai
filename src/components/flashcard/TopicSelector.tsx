@@ -166,14 +166,14 @@ export default function TopicSelector({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm chủ đề (gõ không dấu, vd: dong vat, ielts, bi dong)..."
-            className="min-h-[44px] w-full border border-black/25 bg-white pl-9 pr-9 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+            className="min-h-[44px] w-full border border-black/25 bg-white pl-9 pr-11 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Xóa từ khóa tìm chủ đề"
-              className="absolute right-1 top-1/2 inline-flex min-h-[36px] min-w-[36px] -translate-y-1/2 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+              className="absolute right-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -450,14 +450,14 @@ export default function TopicSelector({
               {tags.map((t, idx) => (
                 <span
                   key={`${t}-${idx}`}
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#005BB5]/35 bg-white pl-3 pr-1.5 text-xs font-semibold text-[#1D1D1F]"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#005BB5]/35 bg-white pl-3 pr-1 text-xs font-semibold text-[#1D1D1F]"
                 >
                   <span>{t}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveTag(idx)}
                     aria-label={`Xóa thẻ phụ ${t}`}
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -506,7 +506,7 @@ export default function TopicSelector({
                   type="button"
                   disabled={alreadyAdded}
                   onClick={() => handleAddTag(st)}
-                  className="min-h-[36px] rounded-full border border-black/15 bg-white px-2.5 text-xs font-medium text-[#1D1D1F] hover:bg-[#EAEAEF] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+                  className="min-h-[44px] rounded-full border border-black/15 bg-white px-3 text-xs font-medium text-[#1D1D1F] hover:bg-[#EAEAEF] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
                 >
                   + {st}
                 </button>

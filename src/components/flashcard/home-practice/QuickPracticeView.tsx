@@ -304,7 +304,7 @@ export default function QuickPracticeView() {
                   onClick={() =>
                     startNewRound(direction, finishedResult.wrongWordIds)
                   }
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#B45309] px-5 text-xs font-bold text-white hover:bg-[#92400E]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#92400E] px-5 text-xs font-bold text-white hover:bg-[#78350F]"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -410,7 +410,7 @@ export default function QuickPracticeView() {
                       type="button"
                       disabled={hasAnsweredCurrent}
                       onClick={() => handleSelectChoice(choice.wordId)}
-                      className={`flex min-h-[52px] w-full items-center justify-between gap-2 border px-4 py-3 text-left text-sm font-bold transition ${btnClass}`}
+                      className={`flex min-h-[52px] min-w-0 w-full items-center justify-between gap-2 border px-4 py-3 text-left text-sm font-bold transition ${btnClass}`}
                     >
                       <span className="break-words">{choice.text}</span>
                       {hasAnsweredCurrent && choice.isCorrect && (

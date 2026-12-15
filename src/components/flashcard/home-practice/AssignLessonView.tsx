@@ -242,7 +242,8 @@ export default function AssignLessonView() {
             href="/flashcard-demo/bao-cao-o-nha"
             className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-black/20 bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
           >
-            Xem báo cáo ở nhà
+            <span className="hidden sm:inline">Xem báo cáo ở nhà</span>
+            <span className="sm:hidden">Báo cáo</span>
           </Link>
         </div>
       </header>
