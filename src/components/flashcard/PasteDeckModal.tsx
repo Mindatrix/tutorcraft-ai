@@ -20,6 +20,12 @@ import {
   type PastePreviewRow,
 } from './paste-import';
 import type { EditableCardInput, FlashcardRepository } from './repository';
+import TopicSelector from './TopicSelector';
+import {
+  loadCustomTopics,
+  validateDeckTopicAndTags,
+  type Topic,
+} from './topics';
 import type { CefrLevel, DeckSummary } from './types';
 
 const CEFR_LEVELS: CefrLevel[] = [
@@ -55,6 +61,11 @@ export default function PasteDeckModal({
   );
   const [deckTitle, setDeckTitle] = useState('');
   const [deckLevel, setDeckLevel] = useState<CefrLevel>('A2');
+  const [topicId, setTopicId] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [customTopics, setCustomTopics] = useState<Topic[]>(() =>
+    loadCustomTopics(),
+  );
   const [targetDeckId, setTargetDeckId] = useState<string>(
     defaultTargetDeckId ?? existingDecks[0]?.deck.id ?? '',
   );
@@ -190,6 +201,11 @@ export default function PasteDeckModal({
     }
 
     if (targetMode === 'new') {
+      const topicCheck = validateDeckTopicAndTags({ topicId, tags });
+      if (!topicCheck.ok) {
+        setSubmitError(topicCheck.error);
+        return;
+      }
       const trimmedTitle = deckTitle.trim();
       if (!trimmedTitle) {
         setSubmitError('Vui lòng nhập tên bộ thẻ.');
@@ -221,6 +237,8 @@ export default function PasteDeckModal({
         description: `Tạo nhanh từ danh sách dán (${selectedValidRows.length} thẻ).`,
         folderId: null,
         level: deckLevel,
+        topicId: topicCheck.topicId,
+        tags: topicCheck.tags,
       });
 
       const cards: EditableCardInput[] = selectedValidRows.map((r) => ({
@@ -238,6 +256,8 @@ export default function PasteDeckModal({
         title: trimmedTitle,
         description: created.description,
         folderId: null,
+        topicId: topicCheck.topicId,
+        tags: topicCheck.tags,
         level: deckLevel,
         visibility: 'private',
         status: 'published',
@@ -414,7 +434,21 @@ export default function PasteDeckModal({
             </div>
 
             {targetMode === 'new' ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+              <div className="space-y-3">
+                <TopicSelector
+                  topicId={topicId}
+                  onChangeTopicId={(id) => {
+                    setTopicId(id);
+                    setSubmitError(null);
+                  }}
+                  tags={tags}
+                  onChangeTags={setTags}
+                  customTopics={customTopics}
+                  onCustomTopicsChange={setCustomTopics}
+                  compact
+                  idPrefix="paste-topic"
+                />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 <div className="sm:col-span-8">
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <label
@@ -463,6 +497,7 @@ export default function PasteDeckModal({
                     ))}
                   </select>
                 </div>
+              </div>
               </div>
             ) : (
               <div>
@@ -794,7 +829,11 @@ export default function PasteDeckModal({
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={selectedValidRows.length === 0}
+              disabled={
+                selectedValidRows.length === 0 ||
+                (targetMode === 'new' &&
+                  !validateDeckTopicAndTags({ topicId, tags }).ok)
+              }
               className="inline-flex min-h-[44px] items-center rounded-full bg-[#005BB5] px-5 text-xs font-semibold text-white hover:bg-[#004A94] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
             >
               {targetMode === 'new'

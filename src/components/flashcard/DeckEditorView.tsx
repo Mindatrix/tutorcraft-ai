@@ -26,6 +26,12 @@ import {
 import BulkImportPanel from './BulkImportPanel';
 import type { ParsedBulkCard } from './bulk-import';
 import ImagePickerPanel from './ImagePickerPanel';
+import TopicSelector from './TopicSelector';
+import {
+  loadCustomTopics,
+  validateDeckTopicAndTags,
+  type Topic,
+} from './topics';
 import {
   checkFlashcardStorageHealth,
   createMockFlashcardRepository,
@@ -95,6 +101,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     title: string;
     description: string;
     folderId: string | null;
+    topicId: string;
+    tags: string[];
     level: CefrLevel;
     visibility: DeckVisibility;
     status: DeckStatus;
@@ -103,11 +111,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
 
   const [notFound, setNotFound] = useState(false);
   const [folders, setFolders] = useState<DeckFolder[]>([]);
+  const [customTopics, setCustomTopics] = useState<Topic[]>([]);
 
   // Metadata bộ thẻ
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [folderId, setFolderId] = useState<string | null>(null);
+  const [topicId, setTopicId] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   const [level, setLevel] = useState<CefrLevel>('A2');
   const [visibility, setVisibility] = useState<DeckVisibility>('private');
   const [status, setStatus] = useState<DeckStatus>('draft');
@@ -146,6 +157,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
       const repo = createMockFlashcardRepository();
       repoRef.current = repo;
       setFolders(repo.listFolders());
+      setCustomTopics(loadCustomTopics());
 
       const deck = repo.getDeckById(deckId);
       if (!deck) {
@@ -157,6 +169,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
       setTitle(deck.title);
       setDescription(deck.description);
       setFolderId(deck.folderId);
+      setTopicId(deck.topicId ?? '');
+      setTags(deck.tags ?? []);
       setLevel(deck.level);
       setVisibility(deck.visibility);
       setStatus(deck.status);
@@ -210,6 +224,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
       title: string;
       description: string;
       folderId: string | null;
+      topicId: string;
+      tags: string[];
       level: CefrLevel;
       visibility: DeckVisibility;
       status: DeckStatus;
@@ -217,11 +233,21 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     }) => {
       const repo = repoRef.current;
       if (!repo) return;
+      const topicCheck = validateDeckTopicAndTags({
+        topicId: nextPayload.topicId,
+        tags: nextPayload.tags,
+      });
+      if (!topicCheck.ok) {
+        setSaveState('idle');
+        return;
+      }
       const res = repo.saveDeckWithWords({
         deckId,
         title: nextPayload.title,
         description: nextPayload.description,
         folderId: nextPayload.folderId,
+        topicId: topicCheck.topicId,
+        tags: topicCheck.tags,
         level: nextPayload.level,
         visibility: nextPayload.visibility,
         status: nextPayload.status,
@@ -264,6 +290,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
       title,
       description,
       folderId,
+      topicId,
+      tags,
       level,
       visibility,
       status,
@@ -275,8 +303,12 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
       return;
     }
     latestPayloadRef.current = payload;
+    const topicCheck = validateDeckTopicAndTags({ topicId, tags });
+    if (!topicCheck.ok) {
+      return;
+    }
     isDirtyRef.current = true;
-    setSaveState('saving');
+    queueMicrotask(() => setSaveState('saving'));
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
       persistNow(payload);
@@ -291,6 +323,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
     title,
     description,
     folderId,
+    topicId,
+    tags,
     level,
     visibility,
     status,
@@ -323,6 +357,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         title,
         description,
         folderId,
+        topicId,
+        tags,
         level,
         visibility,
         status,
@@ -531,14 +567,15 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
 
             <button
               type="button"
+              disabled={!validateDeckTopicAndTags({ topicId, tags }).ok}
               onClick={handleToggleStatus}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-transform duration-150 active:scale-95 sm:text-sm ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-transform duration-150 active:scale-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A] sm:text-sm ${
                 status === 'draft'
-                  ? 'bg-[#0071E3] text-white hover:bg-[#0076DF] active:bg-[#005BB5]'
+                  ? 'bg-[#005BB5] text-white hover:bg-[#004A94]'
                   : 'border border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
               }`}
             >
-              {status === 'draft' ? 'Hoàn tất bộ thẻ' : 'Chuyển về nháp'}
+              {status === 'draft' ? 'Lưu & Hoàn tất' : 'Chuyển về nháp'}
             </button>
           </div>
         </div>
@@ -616,6 +653,38 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               />
               <span>Thử trạng thái lỗi tìm ảnh</span>
             </label>
+          </div>
+
+          {/* Ô Chủ đề chính (Bắt buộc) + Thẻ phụ đặt ở đầu biểu mẫu */}
+          <div className="mb-5 space-y-2">
+            <TopicSelector
+              topicId={topicId}
+              onChangeTopicId={setTopicId}
+              tags={tags}
+              onChangeTags={setTags}
+              customTopics={customTopics}
+              onCustomTopicsChange={setCustomTopics}
+              idPrefix="editor-topic"
+            />
+            {!validateDeckTopicAndTags({ topicId, tags }).ok && (
+              <p
+                role="alert"
+                className="flex items-center gap-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#991B1B]"
+              >
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {
+                    (
+                      validateDeckTopicAndTags({ topicId, tags }) as {
+                        ok: false;
+                        error: string;
+                      }
+                    ).error
+                  }{' '}
+                  (Chưa lưu thay đổi khi chưa chọn chủ đề.)
+                </span>
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
