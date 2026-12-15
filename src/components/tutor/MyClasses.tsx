@@ -178,6 +178,31 @@ function ConfirmButton({ label, confirm, onConfirm, disabled, danger = false }: 
   );
 }
 
+/** An on/off switch with its label (role="switch", 44px tall). */
+function Switch({ label, hint, on, disabled, onChange }: { label: string; hint: string; on: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      disabled={disabled}
+      onClick={() => onChange(!on)}
+      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-slate-600 px-3 py-2 text-left hover:border-amber-300 disabled:opacity-60"
+    >
+      <span className="min-w-0">
+        <span className="block text-sm font-bold text-slate-100">{label}</span>
+        <span className="block text-xs text-slate-300">{hint}</span>
+      </span>
+      <span className="flex shrink-0 items-center gap-2">
+        <span className="text-xs font-bold text-slate-200">{on ? 'Bật' : 'Tắt'}</span>
+        <span aria-hidden className={`relative h-6 w-11 rounded-full transition-colors ${on ? 'bg-emerald-500' : 'bg-slate-600'}`}>
+          <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${on ? 'translate-x-5' : 'translate-x-0.5'}`} />
+        </span>
+      </span>
+    </button>
+  );
+}
+
 const plain = 'min-h-11 rounded-lg border border-slate-500 px-3 text-sm font-bold text-slate-100 hover:border-amber-300 disabled:opacity-60';
 
 function ClassPanel({ cls, onClass, onCards }: { cls: PublicClass; onClass: (c: PublicClass) => void; onCards: (c: Cards) => void }) {
@@ -244,6 +269,28 @@ function ClassPanel({ cls, onClass, onCards }: { cls: PublicClass; onClass: (c: 
       setNote(done);
     }, false);
 
+  /**
+   * The class's two switches for students (S1): "Luyện ở nhà" and the name list at sign-in. Before
+   * the server's database is updated for them, the server says it is busy: the tutor gets a plain
+   * explanation instead.
+   */
+  const setting = (action: 'home-practice' | 'roster', on: boolean) =>
+    act(async () => {
+      try {
+        if (action === 'home-practice') {
+          const b = await post<{ homePracticeEnabled: boolean }>(base, { action, enabled: on });
+          onClass({ ...cls, homePracticeEnabled: b.homePracticeEnabled });
+          setNote(b.homePracticeEnabled ? 'Đã bật Luyện ở nhà cho lớp.' : 'Đã tắt Luyện ở nhà cho lớp.');
+        } else {
+          const b = await post<{ class: PublicClass }>(base, { action, visible: on });
+          onClass(b.class);
+          setNote(b.class.rosterVisible ? 'Học sinh chọn tên từ danh sách khi đăng nhập.' : 'Học sinh tự gõ tên khi đăng nhập.');
+        }
+      } catch (e) {
+        throw new Error(`Chưa đổi được cài đặt này (${(e as Error).message}). Nếu vẫn lỗi, có thể máy chủ chưa được cập nhật cho tính năng mới.`);
+      }
+    }, false);
+
   const studentAction = (s: PublicStudent, action: 'reset-pin' | 'unlock' | 'sign-out', done?: string) =>
     act(async () => {
       const b = await post<{ pin?: NewPin }>(`${base}/students/${encodeURIComponent(s.id)}`, { action });
@@ -286,6 +333,25 @@ function ClassPanel({ cls, onClass, onCards }: { cls: PublicClass; onClass: (c: 
           <ConfirmButton danger disabled={busy} label="Lưu trữ lớp" confirm="Bấm lần nữa: học sinh không vào được" onConfirm={() => classAction('archive', 'Đã lưu trữ lớp.')} />
         )}
       </div>
+
+      {!archived && (
+        <div className="space-y-2" role="group" aria-label="Cài đặt cho học sinh của lớp">
+          <Switch
+            label="Luyện ở nhà"
+            hint="Học sinh luyện lại các bài đã học trên máy ở nhà."
+            on={cls.homePracticeEnabled !== false}
+            disabled={busy}
+            onChange={(v) => setting('home-practice', v)}
+          />
+          <Switch
+            label="Cho học sinh chọn tên từ danh sách"
+            hint="Tắt thì học sinh tự gõ tên khi đăng nhập."
+            on={cls.rosterVisible !== false}
+            disabled={busy}
+            onChange={(v) => setting('roster', v)}
+          />
+        </div>
+      )}
 
       {note && <p role="status" className="text-sm font-bold text-emerald-300">{note}</p>}
       {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}

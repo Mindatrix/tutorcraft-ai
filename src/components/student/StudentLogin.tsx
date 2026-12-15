@@ -3,18 +3,20 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { load, save } from '../../client/storage';
+import { cleanCode, cleanPin, CODE_LEN, filterNicknames, needsSearch, PIN_LEN, pinReady, rosterStep, type RosterStep } from './loginFlow';
 
-// Student sign-in (step A 07/12, step B 08/12/2026): class code + nickname + PIN, all given by the
-// tutor. The server answers one message for a wrong code, name or PIN, so this page never says which
-// part was wrong. Only the class code is remembered on this device (never the name or the PIN).
-// Playing by battle code (/student) needs no account and is unchanged.
+// Student sign-in (step A 07/12, step B 08/12, S1 B3 16/12/2026) in three steps:
+//   1. the class code; the page then asks for the class's name list (GET /api/student/class-roster),
+//   2. the student taps their nickname, or types it when there is no list (tutor turned it off,
+//      archived class, too many tries, no network),
+//   3. the PIN: 4 digits (an old 6-digit PIN still works), hidden unless the student shows it.
+// The server answers one message for a wrong code, name or PIN, so this page never says which part
+// was wrong. No name is shown before a class code the server knows. Only the class code is
+// remembered on this device (never the name or the PIN). Playing by battle code (/student) needs no
+// account and is unchanged.
 
-const CODE_LEN = 6;
-// New PINs have 4 digits; a 6-digit PIN handed out before 16/12/2026 still signs in.
-const PIN_LEN = 4;
-const LEGACY_PIN_LEN = 6;
 export const CLASS_CODE_KEY = 'tc:class-code';
 
 /** Why the student was sent back here (set by the "của em" page). */
@@ -26,8 +28,6 @@ const REASONS: Record<string, string> = {
   bye: 'Em đã đăng xuất. Hẹn gặp lại!',
 };
 
-const cleanCode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LEN);
-
 const noop = () => () => {};
 
 export default function StudentLogin(props: { initialCode?: string; reason?: string }) {
@@ -37,12 +37,23 @@ export default function StudentLogin(props: { initialCode?: string; reason?: str
   return <LoginForm {...props} />;
 }
 
+type Step = 'code' | 'name' | 'pin';
+
+// Fixed colours (not theme tokens): the card is light in both OS colour schemes.
+const field =
+  'w-full min-h-12 border-2 border-[#1b1448] bg-white px-3 text-lg text-[#1b1448] placeholder:text-slate-500 focus:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
+const back = 'inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#3b2f8f] underline-offset-2 hover:underline';
+
 function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; reason?: string }) {
   const router = useRouter();
   // The link's ?code= wins; else the class code this device used last time.
   const [code, setCode] = useState(() => cleanCode(initialCode || String(load<unknown>(CLASS_CODE_KEY, '') ?? '')));
+  const [step, setStep] = useState<Step>('code');
+  const [roster, setRoster] = useState<RosterStep | null>(null);
+  const [query, setQuery] = useState('');
   const [name, setName] = useState('');
   const [pin, setPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const info = REASONS[reason] ?? null;
@@ -59,19 +70,58 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
     };
   }, [router]);
 
-  const submit = async (e: React.FormEvent) => {
+  const toStep = (next: Step) => {
+    setError(null);
+    setStep(next);
+  };
+
+  /** Step 1 → 2: ask for the name list of this class code. */
+  const submitCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (code.length !== CODE_LEN) return setError(`Mã lớp gồm ${CODE_LEN} ký tự.`);
-    if (!name.trim()) return setError('Nhập tên gọi thầy/cô đặt cho em.');
-    if (!new RegExp(`^(\\d{${PIN_LEN}}|\\d{${LEGACY_PIN_LEN}})$`).test(pin)) return setError(`PIN gồm ${PIN_LEN} chữ số.`);
+    setBusy(true);
+    setError(null);
+    let status: number | null = null;
+    let body: unknown = null;
+    try {
+      const res = await fetch(`/api/student/class-roster?code=${encodeURIComponent(code)}`, { cache: 'no-store' });
+      status = res.status;
+      body = await res.json().catch(() => null);
+    } catch {
+      status = null;
+    } finally {
+      setBusy(false);
+    }
+    const next = rosterStep(status, body);
+    if (next.kind === 'bad-code') return setError(next.message);
+    setRoster(next);
+    setQuery('');
+    setName('');
+    toStep('name');
+  };
+
+  /** Step 2 → 3 with a name tapped or typed. */
+  const pickName = (picked: string) => {
+    const n = picked.trim();
+    if (!n) return setError('Nhập tên gọi thầy/cô đặt cho em.');
+    setName(n);
+    setPin('');
+    setShowPin(false);
+    toStep('pin');
+  };
+
+  /** Step 3: sign in. */
+  const submitPin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pinReady(pin)) return setError(`PIN gồm ${PIN_LEN} chữ số.`);
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/student/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, name: name.trim(), pin }) });
-      const body = await res.json().catch(() => ({}));
+      const res = await fetch('/api/student/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, name, pin }) });
+      const b = await res.json().catch(() => ({}));
       if (!res.ok) {
         setPin('');
-        setError(body.error ?? 'Chưa đăng nhập được, thử lại nhé.');
+        setError(b.error ?? 'Chưa đăng nhập được, thử lại nhé.');
         return;
       }
       save(CLASS_CODE_KEY, code);
@@ -83,81 +133,179 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
     }
   };
 
-  const field = 'w-full min-h-12 border-2 border-[#1b1448] bg-white px-3 text-lg text-[#1b1448] placeholder:text-slate-400 focus:bg-amber-50 focus:outline-none';
+  const errorBox = error && (
+    <p role="alert" className="border-l-4 border-rose-600 bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800">
+      {error}
+    </p>
+  );
+  const shown = roster?.kind === 'list' ? filterNicknames(roster.nicknames, query) : [];
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#0b0b2e] px-4 py-8 text-white">
+    <main className="relative isolate min-h-screen overflow-x-hidden bg-[#0b0b2e] px-4 py-8 text-white">
       <div aria-hidden className="tc-aurora" />
       <div aria-hidden className="tc-grid" />
-      <div className="mx-auto w-full max-w-sm space-y-5">
+      <div className="mx-auto w-full max-w-sm min-w-0 space-y-5">
         <Link href="/student" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-amber-200 hover:text-amber-100">
           <ArrowLeft size={16} aria-hidden /> Góc học sinh
         </Link>
-        <section aria-labelledby="login-title" className="tc-ticket px-6 py-6 text-left shadow-[6px_6px_0_rgb(0_0_0/.35)]">
-          <p className="text-sm font-extrabold tracking-[0.2em] text-rose-500">🎒 LỚP CỦA EM</p>
+        <section aria-labelledby="login-title" className="tc-ticket min-w-0 px-5 py-6 text-left text-[#1b1448] shadow-[6px_6px_0_rgb(0_0_0/.35)] sm:px-6">
+          <p className="text-sm font-extrabold tracking-[0.2em] text-rose-700">🎒 LỚP CỦA EM</p>
           <h1 id="login-title" className="font-display text-2xl font-extrabold leading-tight">Đăng nhập lớp</h1>
-          <p className="mt-1 text-sm text-slate-600">Mã lớp, tên gọi và PIN do thầy/cô đưa cho em.</p>
-          {info && <p role="status" className="mt-3 border-l-4 border-sky-500 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-800">{info}</p>}
-          <form onSubmit={submit} className="mt-4 space-y-3" noValidate>
-            <div className="space-y-1">
-              <label htmlFor="st-code" className="text-sm font-bold">Mã lớp</label>
-              <input
-                id="st-code"
-                value={code}
-                onChange={(e) => {
-                  setCode(cleanCode(e.target.value));
-                  setError(null);
-                }}
-                placeholder="VD: K7Q2XM"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                className={`${field} text-center font-mono font-black tracking-[0.3em] placeholder:font-sans placeholder:tracking-normal placeholder:text-base`}
-              />
+          <p className="mt-1 text-sm text-slate-700">
+            Bước {step === 'code' ? 1 : step === 'name' ? 2 : 3}/3 · {step === 'code' ? 'Mã lớp' : step === 'name' ? 'Tên của em' : 'PIN'}
+          </p>
+          {info && step === 'code' && <p role="status" className="mt-3 border-l-4 border-sky-600 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-900">{info}</p>}
+
+          {step === 'code' && (
+            <form onSubmit={submitCode} className="mt-4 space-y-3" noValidate>
+              <div className="space-y-1">
+                <label htmlFor="st-code" className="text-sm font-bold">Mã lớp (thầy/cô đưa cho em)</label>
+                <input
+                  id="st-code"
+                  value={code}
+                  onChange={(e) => {
+                    setCode(cleanCode(e.target.value));
+                    setError(null);
+                  }}
+                  placeholder="VD: K7Q2XM"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  className={`${field} text-center font-mono font-black tracking-[0.3em] placeholder:font-sans placeholder:tracking-normal placeholder:text-base`}
+                />
+              </div>
+              {errorBox}
+              <button type="submit" disabled={busy} className="tc-sticker min-h-11 w-full disabled:opacity-60">
+                {busy ? 'Đang tìm lớp…' : 'Tiếp'}
+              </button>
+            </form>
+          )}
+
+          {step === 'name' && roster && (
+            <div className="mt-4 space-y-3">
+              <button type="button" className={back} onClick={() => toStep('code')}>
+                <ArrowLeft size={16} aria-hidden /> Đổi mã lớp <span className="font-mono">{code}</span>
+              </button>
+              {roster.kind === 'list' ? (
+                <>
+                  <p className="text-base font-bold">
+                    {roster.className ? `${roster.className}: ` : ''}em là ai?
+                  </p>
+                  {needsSearch(roster.nicknames.length) && (
+                    <div className="space-y-1">
+                      <label htmlFor="st-find" className="text-sm font-bold">Tìm nhanh tên em</label>
+                      <input
+                        id="st-find"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value.slice(0, 30))}
+                        placeholder="Gõ vài chữ, không cần dấu"
+                        autoComplete="off"
+                        spellCheck={false}
+                        className={field}
+                      />
+                    </div>
+                  )}
+                  {shown.length ? (
+                    <ul className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2" aria-label="Danh sách tên trong lớp">
+                      {shown.map((n) => (
+                        <li key={n} className="min-w-0">
+                          <button
+                            type="button"
+                            onClick={() => pickName(n)}
+                            className="flex min-h-12 w-full items-center justify-center break-words border-2 border-[#1b1448] bg-white px-2 py-2 text-center text-base font-bold text-[#1b1448] shadow-[3px_3px_0_#1b1448] hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                          >
+                            <span className="min-w-0 break-words">{n}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p role="status" className="text-sm font-bold text-slate-700">Không thấy tên nào khớp. Em thử gõ khác nhé.</p>
+                  )}
+                  <button type="button" className={back} onClick={() => setRoster({ kind: 'type', note: null })}>
+                    Không thấy tên em? Gõ tên
+                  </button>
+                </>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    pickName(name);
+                  }}
+                  className="space-y-3"
+                  noValidate
+                >
+                  {roster.kind === 'type' && roster.note && (
+                    <p role="status" className="border-l-4 border-sky-600 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-900">{roster.note}</p>
+                  )}
+                  <div className="space-y-1">
+                    <label htmlFor="st-name" className="text-sm font-bold">Tên gọi thầy/cô đặt cho em</label>
+                    <input
+                      id="st-name"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value.slice(0, 30));
+                        setError(null);
+                      }}
+                      placeholder="VD: Minh Anh"
+                      autoComplete="off"
+                      spellCheck={false}
+                      className={field}
+                    />
+                  </div>
+                  {errorBox}
+                  <button type="submit" className="tc-sticker min-h-11 w-full">Tiếp</button>
+                </form>
+              )}
             </div>
-            <div className="space-y-1">
-              <label htmlFor="st-name" className="text-sm font-bold">Tên gọi</label>
-              <input
-                id="st-name"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value.slice(0, 30));
-                  setError(null);
-                }}
-                placeholder="VD: Minh Anh"
-                autoComplete="off"
-                spellCheck={false}
-                className={field}
-              />
-            </div>
-            <div className="space-y-1">
-              <label htmlFor="st-pin" className="text-sm font-bold">PIN</label>
-              <input
-                id="st-pin"
-                type="password"
-                value={pin}
-                onChange={(e) => {
-                  setPin(e.target.value.replace(/\D/g, '').slice(0, LEGACY_PIN_LEN));
-                  setError(null);
-                }}
-                placeholder={`${PIN_LEN} chữ số`}
-                inputMode="numeric"
-                autoComplete="off"
-                className={`${field} text-center font-mono tracking-[0.4em] placeholder:font-sans placeholder:tracking-normal placeholder:text-base`}
-              />
-            </div>
-            {error && (
-              <p role="alert" className="border-l-4 border-rose-500 bg-rose-50 px-3 py-2 text-sm font-bold text-rose-700">
-                {error}
+          )}
+
+          {step === 'pin' && (
+            <form onSubmit={submitPin} className="mt-4 space-y-3" noValidate>
+              <button type="button" className={back} onClick={() => toStep('name')}>
+                <ArrowLeft size={16} aria-hidden /> Chọn lại tên
+              </button>
+              <p className="break-words text-base">
+                Em là <span className="font-extrabold">{name}</span> · lớp <span className="font-mono font-bold">{code}</span>
               </p>
-            )}
-            <button type="submit" disabled={busy} className="tc-sticker w-full disabled:opacity-60">
-              {busy ? 'Đang vào…' : 'Vào lớp'}
-            </button>
-            <p className="text-center text-sm text-slate-600">Quên PIN? Nhờ thầy/cô cấp lại.</p>
-          </form>
+              <div className="space-y-1">
+                <label htmlFor="st-pin" className="text-sm font-bold">PIN ({PIN_LEN} chữ số)</label>
+                <div className="flex min-w-0 gap-2">
+                  <input
+                    id="st-pin"
+                    type={showPin ? 'text' : 'password'}
+                    value={pin}
+                    onChange={(e) => {
+                      setPin(cleanPin(e.target.value));
+                      setError(null);
+                    }}
+                    placeholder={`${PIN_LEN} chữ số`}
+                    inputMode="numeric"
+                    autoComplete="off"
+                    autoFocus
+                    className={`${field} min-w-0 flex-1 text-center font-mono tracking-[0.4em] placeholder:font-sans placeholder:tracking-normal placeholder:text-base`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPin((v) => !v)}
+                    aria-pressed={showPin}
+                    aria-controls="st-pin"
+                    aria-label={showPin ? 'Ẩn PIN' : 'Hiện PIN'}
+                    className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center border-2 border-[#1b1448] bg-white text-[#1b1448] hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  >
+                    {showPin ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
+                  </button>
+                </div>
+              </div>
+              {errorBox}
+              <button type="submit" disabled={busy} className="tc-sticker min-h-11 w-full disabled:opacity-60">
+                {busy ? 'Đang vào…' : 'Vào lớp'}
+              </button>
+              <p className="text-center text-sm text-slate-700">Quên PIN? Nhờ thầy/cô cấp lại.</p>
+            </form>
+          )}
         </section>
-        <p className="text-center text-sm text-slate-300">
+        <p className="text-center text-sm text-slate-200">
           Chỉ có mã trận?{' '}
           <Link href="/student" className="font-bold text-amber-200 underline hover:text-amber-100">
             Vào trận không cần đăng nhập

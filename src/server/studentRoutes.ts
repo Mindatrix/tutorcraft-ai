@@ -302,7 +302,8 @@ export function studentRoutes(deps: RouteDeps = defaultDeps) {
       try {
         const res = await accounts.roster(raw);
         if (!res.ok) return json({ error: 'Mã lớp chưa đúng. Em kiểm tra lại nhé!' }, 404);
-        if (!res.enabled) return json({ enabled: false });
+        // An archived class says so, so the page can tell the student before they type a PIN.
+        if (!res.enabled) return json(res.reason === 'archived' ? { enabled: false, archived: true } : { enabled: false });
         return json({ enabled: true, className: res.className, nicknames: res.nicknames });
       } catch (e) {
         return errorResponse(e);

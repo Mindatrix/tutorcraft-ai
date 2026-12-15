@@ -370,7 +370,7 @@ test('roster: the tutor hides it ({ enabled: false }), only for own class; archi
   assert.equal(list.classes.find((c) => c.id === s.clsA.id)?.rosterVisible, true);
 
   await s.accounts.setArchived(TUTOR_A, s.clsA2.id, true);
-  assert.deepEqual(await (await roster(s, s.clsA2.code)).json(), { enabled: false });
+  assert.deepEqual(await (await roster(s, s.clsA2.code)).json(), { enabled: false, archived: true });
 });
 
 test('roster: limited per IP and class code', async () => {
