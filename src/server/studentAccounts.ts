@@ -509,6 +509,10 @@ export function createStudentAccounts(deps: { store: StudentAccountStore; now?: 
 
   return {
     // ------------------------------------------------------------------------------- classes
+    /** The class if this tutor owns it, else AccountError 404 (lessons and home practice use it). */
+    async ownedClass(tutorId: string, classId: unknown): Promise<PublicClass> {
+      return publicClass(await ownClass(tutorId, classId));
+    },
     async createClass(tutorId: string, rawName: unknown): Promise<PublicClass> {
       const name = cleanClassName(rawName);
       if ((await activeCount(tutorId)) >= MAX_CLASSES_PER_TUTOR) throw new AccountError(409, classLimit);

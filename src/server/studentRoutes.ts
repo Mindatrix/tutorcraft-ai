@@ -21,6 +21,8 @@ import {
 } from './studentAccounts';
 import { SupabaseStudentAccountStore } from './studentAccountsDb';
 import { accountKey, resultsByStudent, type AccountResultRow } from './studentLink';
+import type { HomePracticeSwitch } from './lessonStore';
+import { SupabaseHomePracticeSwitch } from './lessonStoreDb';
 
 // The HTTP side of student accounts (app/api/classes/*, app/api/student/*). Handlers take their
 // dependencies, so the tests run them without a database or a browser. A PIN is only ever in the
@@ -35,6 +37,8 @@ export interface RouteDeps {
   ensureProfile?(tutor: Tutor): Promise<void>;
   /** Stored results (battle_results) under these account keys, from this tutor's battles only. */
   accountResults?(keys: string[], tutorId: string): Promise<AccountResultRow[]>;
+  /** The classes' "Luyện ở nhà" switch; null (or absent) when no database is configured. */
+  homePractice?(): HomePracticeSwitch | null;
   now?(): number;
 }
 
@@ -95,6 +99,10 @@ export const defaultDeps: RouteDeps = {
   limit: async (key, max, windowMs) => (await rateLimitShared(key, max, windowMs)).ok,
   ensureProfile: ensureTutorProfile,
   accountResults: (keys, tutorId) => accountResultsFrom(serverSupabase(), keys, tutorId),
+  homePractice: () => {
+    const db = serverSupabase();
+    return db ? new SupabaseHomePracticeSwitch(db) : null;
+  },
 };
 
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
@@ -168,11 +176,23 @@ export function classRoutes(deps: RouteDeps = defaultDeps) {
       await deps.ensureProfile?.(tutor);
       return json({ class: await a.createClass(tutor.id, b.name) }, 201);
     }),
-    /** POST /api/classes/[id] { action: 'new-code' | 'archive' | 'restore' }. */
+    /**
+     * POST /api/classes/[id] { action: 'new-code' | 'archive' | 'restore' }, or
+     * { action: 'home-practice', enabled: boolean } to switch "Luyện ở nhà" on or off for the class.
+     */
     update: tutorRoute(
       deps,
       async (tutor, a, req, p) => {
         const b = await body(req);
+        if (b?.action === 'home-practice') {
+          if (typeof b.enabled !== 'boolean') return json({ error: 'Thiếu trạng thái bật/tắt luyện ở nhà.' }, 400);
+          const cls = await a.ownedClass(tutor.id, p.id);
+          const sw = deps.homePractice?.();
+          if (!sw) return json({ error: 'Chưa cấu hình máy chủ.' }, 503);
+          const enabled = await sw.set(cls.id, b.enabled);
+          if (enabled === null) return json({ error: 'Không tìm thấy lớp hoặc học sinh của bạn.' }, 404);
+          return json({ classId: cls.id, homePracticeEnabled: enabled });
+        }
         if (b?.action === 'new-code') return json({ class: await a.changeClassCode(tutor.id, p.id) });
         if (b?.action === 'archive' || b?.action === 'restore') return json({ class: await a.setArchived(tutor.id, p.id, b.action === 'archive') });
         return json({ error: 'Thao tác không hợp lệ.' }, 400);
