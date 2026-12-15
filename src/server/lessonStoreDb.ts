@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { serverSupabase } from './supabase-server';
 import type { LessonSnapshotSettings, LessonWordSnapshot } from '../components/flashcard/home-practice/types';
 import {
   LessonStoreError,
@@ -9,6 +10,7 @@ import {
   type LessonPatch,
   type LessonRow,
   type LessonStore,
+  type LessonStores,
   type NewLesson,
   type NewLessonAttempt,
   type TopicStore,
@@ -263,4 +265,14 @@ export class SupabaseHomePracticeSwitch implements HomePracticeSwitch {
     if (error) fail('home practice set', error);
     return data ? (data as Row).home_practice_enabled === true : null;
   }
+}
+
+let shared: LessonStores | null = null;
+/** The Supabase stores, or null when no database is configured (the routes then answer 503). */
+export function lessonStores(): LessonStores | null {
+  if (shared) return shared;
+  const db = serverSupabase();
+  if (!db) return null;
+  shared = { lessons: new SupabaseLessonStore(db), topics: new SupabaseTopicStore(db), homePractice: new SupabaseHomePracticeSwitch(db) };
+  return shared;
 }

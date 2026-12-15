@@ -104,8 +104,8 @@ async function scenario(store: StudentAccountStore, A: string, B: string) {
   check(isOk(again), 'đăng xuất mọi thiết bị: PIN vẫn dùng được');
 
   if (again.ok) {
-    const weak = await accounts.changePin(again.cookie, fresh.pin, '123456', '123456');
-    check(!weak.ok && weak.kind === 'invalid', 'học sinh đổi PIN: từ chối PIN yếu 123456');
+    const weak = await accounts.changePin(again.cookie, fresh.pin, '1234', '1234');
+    check(!weak.ok && weak.kind === 'invalid', 'học sinh đổi PIN: từ chối PIN yếu 1234');
     const own = await accounts.changePin(again.cookie, fresh.pin, '730146', '730146');
     check(own.ok && (await accounts.me(own.cookie)).ok, 'học sinh đổi PIN: máy này vẫn đăng nhập');
   }

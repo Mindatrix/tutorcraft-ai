@@ -19,7 +19,7 @@ const UNIQUE = '23505';
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export function classOf(r: Record<string, unknown>): ClassRow {
-  return { id: String(r.id), tutorId: String(r.tutor_id), name: String(r.name), code: String(r.code), createdAt: ms(r.created_at) ?? 0, archivedAt: ms(r.archived_at) };
+  return { id: String(r.id), tutorId: String(r.tutor_id), name: String(r.name), code: String(r.code), createdAt: ms(r.created_at) ?? 0, archivedAt: ms(r.archived_at), rosterVisible: r.roster_visible !== false };
 }
 
 export function studentOf(r: Record<string, unknown>): StudentRow {
@@ -78,6 +78,8 @@ export class SupabaseStudentAccountStore implements StudentAccountStore {
     const row: Record<string, unknown> = {};
     if (patch.code !== undefined) row.code = patch.code;
     if (patch.archivedAt !== undefined) row.archived_at = iso(patch.archivedAt);
+    // classes.roster_visible comes with 20261217_class_roster_visible.sql; only this toggle writes it.
+    if (patch.rosterVisible !== undefined) row.roster_visible = patch.rosterVisible;
     const { data, error } = await this.db.from('classes').update(row).eq('id', id).select('*').maybeSingle();
     if (error?.code === UNIQUE) return 'taken' as const;
     fail(error);

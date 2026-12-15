@@ -115,7 +115,7 @@ export const HELP_TOPICS: HelpTopic[] = [
     steps: [
       'Em đăng nhập, ở trang của em bấm “Đổi PIN”.',
       'Nhập PIN cũ, rồi PIN mới hai lần → “Lưu PIN mới”.',
-      'PIN dễ đoán (như 111111, 123456) bị từ chối. Nhập sai PIN cũ cũng tính vào số lần sai.',
+      'PIN gồm 4 chữ số (PIN 6 số cũ vẫn đăng nhập được). PIN dễ đoán (như 1111, 1234) bị từ chối. Nhập sai PIN cũ cũng tính vào số lần sai.',
       'Đổi xong, các máy khác của em bị đăng xuất.',
     ],
     link: { href: '/student/login', label: 'Xem trang đăng nhập học sinh' },

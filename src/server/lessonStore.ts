@@ -133,6 +133,13 @@ export function toLessonSnapshot(row: LessonRow): LessonSnapshot {
   };
 }
 
+/** The stores the lesson routes use; null from the factory when no database is configured. */
+export interface LessonStores {
+  lessons: LessonStore;
+  topics: TopicStore;
+  homePractice: HomePracticeSwitch;
+}
+
 /** A tutor's own topics (table `topics`). Built-in topics live in topics.ts, not here. */
 export interface TopicStore {
   /** The tutor's own topics, oldest first. */

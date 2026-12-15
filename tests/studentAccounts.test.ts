@@ -9,6 +9,7 @@ import {
   FAIL_MEMORY_MS,
   hashPin,
   isWeakPin,
+  validLoginPin,
   LOCK_STEPS,
   lockedMessage,
   LOCKED_FOREVER_MESSAGE,
@@ -85,10 +86,11 @@ test('weak PINs: refused, and never handed out', () => {
   for (const p of ['000000', '111111', '999999', '123456', '654321', '234567', '987654', '012345', '121212', '123123', '112233', '123321', '12345', 'abcdef', '']) {
     assert.equal(isWeakPin(p), true, p);
   }
-  for (const p of ['482913', '730146', '205817', '019284']) assert.equal(isWeakPin(p), false, p);
+  for (const p of ['0000', '1111', '1234', '4321', '0123', '9876', '1212', '1122', '2580', '6969', '123', '12345']) assert.equal(isWeakPin(p), true, p);
+  for (const p of ['482913', '7301', '205817', '019284', '7301', '4829', '0582']) assert.equal(isWeakPin(p), false, p);
   for (let i = 0; i < 2000; i += 1) {
     const p = newPin();
-    assert.match(p, /^\d{6}$/);
+    assert.match(p, /^\d{4}$/);
     assert.equal(isWeakPin(p), false, p);
   }
 });
@@ -99,7 +101,11 @@ test('class codes: alphabet without look-alikes, typed codes cleaned', () => {
   assert.equal(normalizeClassCode('K7Q2X'), null);
   assert.equal(normalizeClassCode('K7Q2X0'), null, '0 is not in the alphabet');
   assert.equal(normalizeClassCode(42), null);
-  assert.equal(validPin('012345'), true);
+  assert.equal(validPin('0123'), true);
+  assert.equal(validPin('012345'), false, 'new PINs have 4 digits');
+  assert.equal(validLoginPin('012345'), true, 'an old 6-digit PIN still signs in');
+  assert.equal(validLoginPin('0123'), true);
+  assert.equal(validLoginPin('01234'), false);
   assert.equal(validPin(123456), false);
 });
 
@@ -287,21 +293,21 @@ test('student changes PIN: weak ones refused, a wrong old PIN counts, other devi
   const there = signedIn(await accounts.login(cls.code, 'Minh Anh', pins[0].pin));
   const old = pins[0].pin;
 
-  for (const weak of ['111111', '123456', '654321', '000000', '121212']) {
+  for (const weak of ['1111', '1234', '4321', '0000', '1212']) {
     const r = await accounts.changePin(here.cookie, old, weak, weak);
     assert.ok(!r.ok && r.kind === 'invalid', weak);
   }
-  const mismatch = await accounts.changePin(here.cookie, old, '730146', '730147');
+  const mismatch = await accounts.changePin(here.cookie, old, '7301', '7302');
   assert.ok(!mismatch.ok && mismatch.kind === 'invalid');
-  assert.deepEqual(await accounts.changePin(here.cookie, wrong(old), '730146', '730146'), { ok: false, kind: 'wrong_old' });
+  assert.deepEqual(await accounts.changePin(here.cookie, wrong(old), '7301', '7301'), { ok: false, kind: 'wrong_old' });
   assert.equal((await store.studentById(pins[0].id))!.failedAttempts, 1, 'a wrong old PIN counts toward the lock');
 
-  const done = await accounts.changePin(here.cookie, old, '730146', '730146');
+  const done = await accounts.changePin(here.cookie, old, '7301', '7301');
   assert.ok(done.ok);
   assert.ok((await accounts.me(done.cookie)).ok, 'this device stays signed in (new cookie)');
   assert.deepEqual(await accounts.me(there.cookie), { ok: false, reason: 'signed_out' });
-  assert.ok(!(await accounts.login(cls.code, 'Minh Anh', old)).ok || old === '730146');
-  signedIn(await accounts.login(cls.code, 'Minh Anh', '730146'));
+  assert.ok(!(await accounts.login(cls.code, 'Minh Anh', old)).ok || old === '7301');
+  signedIn(await accounts.login(cls.code, 'Minh Anh', '7301'));
   assert.equal((await store.studentById(pins[0].id))!.failedAttempts, 0);
 });
 
@@ -309,10 +315,10 @@ test('student changes PIN: 5 wrong old PINs lock the account', async () => {
   const { accounts } = setup();
   const { cls, pins } = await classWithStudents(accounts);
   const here = signedIn(await accounts.login(cls.code, 'Bống', pins[1].pin));
-  for (let i = 0; i < 4; i += 1) assert.deepEqual(await accounts.changePin(here.cookie, wrong(pins[1].pin), '730146', '730146'), { ok: false, kind: 'wrong_old' });
-  const fifth = await accounts.changePin(here.cookie, wrong(pins[1].pin), '730146', '730146');
+  for (let i = 0; i < 4; i += 1) assert.deepEqual(await accounts.changePin(here.cookie, wrong(pins[1].pin), '7301', '7301'), { ok: false, kind: 'wrong_old' });
+  const fifth = await accounts.changePin(here.cookie, wrong(pins[1].pin), '7301', '7301');
   assert.ok(!fifth.ok && fifth.kind === 'locked');
-  const locked = await accounts.changePin(here.cookie, pins[1].pin, '730146', '730146');
+  const locked = await accounts.changePin(here.cookie, pins[1].pin, '7301', '7301');
   assert.ok(!locked.ok && locked.kind === 'locked', 'even the right old PIN waits');
 });
 
@@ -482,7 +488,7 @@ test('route me / pin / logout: reasons, a fresh cookie after a new PIN', async (
   assert.equal((await (await me(value)).json()).me.nickname, 'Bống');
   assert.deepEqual(await (await r.me(new Request('https://tutorcraft.test/api/student/me'))).json(), { me: null });
 
-  const changed = await r.changePin(post('https://tutorcraft.test/api/student/pin', { old: pins[1].pin, pin: '730146', again: '730146' }, { cookie: value }));
+  const changed = await r.changePin(post('https://tutorcraft.test/api/student/pin', { old: pins[1].pin, pin: '7301', again: '7301' }, { cookie: value }));
   assert.equal(changed.status, 200);
   const fresh = changed.headers.get('set-cookie')!.split(';')[0];
   assert.ok((await (await me(fresh)).json()).me);
@@ -491,7 +497,7 @@ test('route me / pin / logout: reasons, a fresh cookie after a new PIN', async (
   assert.equal(body.reason, 'signed_out');
   assert.match(stale.headers.get('set-cookie')!, /Max-Age=0/);
 
-  const weak = await r.changePin(post('https://tutorcraft.test/api/student/pin', { old: '730146', pin: '123456', again: '123456' }, { cookie: fresh }));
+  const weak = await r.changePin(post('https://tutorcraft.test/api/student/pin', { old: '7301', pin: '1234', again: '1234' }, { cookie: fresh }));
   assert.equal(weak.status, 400);
   assert.equal((await r.changePin(post('https://tutorcraft.test/api/student/pin', {}, {}))).status, 401);
 
@@ -532,7 +538,7 @@ test('route classes: tutor only, own classes only, rate limits on PIN and lock a
   assert.equal((await act(A, 'nope')).status, 400);
   const reset = await act(A, 'reset-pin');
   assert.equal(reset.status, 200);
-  assert.match((await reset.json()).pin.pin, /^\d{6}$/);
+  assert.match((await reset.json()).pin.pin, /^\d{4}$/);
   assert.equal((await act(A, 'unlock')).status, 200);
   assert.equal((await act(A, 'sign-out')).status, 200);
   assert.equal((await (await act(A, 'rename', { name: 'Na B' })).json()).student.nickname, 'Na B');

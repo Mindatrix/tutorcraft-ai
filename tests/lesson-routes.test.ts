@@ -260,7 +260,7 @@ test('lessons list: newest first, archived filter, switch state, own class only'
 
 // ---------- PATCH / DELETE /api/classes/[id]/lessons/[lid] ----------
 
-test('lessons patch: title, topic (server name) and settings change; words and game do not', async () => {
+test('lessons patch: title, topic (server name), game and settings change; words do not', async () => {
   const s = await setup();
   const { data } = await createLesson(s);
   const id = String(data.lesson?.id);
@@ -279,7 +279,14 @@ test('lessons patch: title, topic (server name) and settings change; words and g
   const w = await patch({ words: words(1) });
   assert.equal(w.status, 400);
   assert.match(((await w.json()) as { error: string }).error, /Không đổi được danh sách từ/);
-  assert.equal((await patch({ game: 'tug' })).status, 400);
+  // The game may change (owner, 16/12/2026), checked against the games that are on.
+  const game = await patch({ game: 'tug' });
+  assert.equal(game.status, 200);
+  assert.equal(((await game.json()) as { lesson: { game: string } }).lesson.game, 'tug_of_war');
+  assert.equal((await patch({ game: 'kayak_rush' })).status, 200);
+  const badGame = await patch({ game: 'chess' });
+  assert.equal(badGame.status, 400);
+  assert.match(((await badGame.json()) as { error: string }).error, /Game của bài không hợp lệ/);
   assert.equal((await patch({ topicId: 'chua-phan-loai' })).status, 400);
   assert.equal((await patch({ topicId: 'khong-co' })).status, 400);
   assert.equal((await patch({})).status, 400);

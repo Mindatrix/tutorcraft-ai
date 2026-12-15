@@ -21,7 +21,9 @@ import { open, seal, sessionKey } from './crypto';
 //  - a new PIN or "sign out everywhere" ends every session of that student (session_version).
 
 // ------------------------------------------------------------------------------------------ rules
-export const PIN_LENGTH = 6;
+export const PIN_LENGTH = 4;
+/** PINs handed out before 16/12/2026 had 6 digits: they still sign in; every new PIN has 4 (owner). */
+export const LEGACY_PIN_LENGTH = 6;
 /** Failures that lock, and for how long (Infinity: until the tutor unlocks). Same as the SQL. */
 export const LOCK_STEPS: readonly { at: number; ms: number }[] = [
   { at: 5, ms: 15 * 60_000 },
@@ -71,22 +73,32 @@ export function normalizeClassCode(raw: unknown): string | null {
   return c.length === CLASS_CODE_LENGTH && [...c].every((ch) => CODE_ALPHABET.includes(ch)) ? c : null;
 }
 
+/** A PIN as it is set now (4 digits). */
 export function validPin(raw: unknown): raw is string {
   return typeof raw === 'string' && new RegExp(`^\\d{${PIN_LENGTH}}$`).test(raw);
 }
 
-const COMMON_WEAK = new Set(['112233', '123321', '147258', '159357', '159753', '789456', '852456', '010203', '102030']);
-/** Easy to guess: one digit repeated, a run up or down, a short block repeated, a few common ones. */
+/** A PIN that may sign in: 4 digits, or 6 for a PIN handed out before the change. */
+export function validLoginPin(raw: unknown): raw is string {
+  return validPin(raw) || (typeof raw === 'string' && new RegExp(`^\\d{${LEGACY_PIN_LENGTH}}$`).test(raw));
+}
+
+const COMMON_WEAK = new Set([
+  '112233', '123321', '147258', '159357', '159753', '789456', '852456', '010203', '102030',
+  '1122', '1133', '2580', '0852', '1004', '2000', '1999', '6969', '1001', '2001', '7777',
+]);
+/** Easy to guess (4 or 6 digits): one digit repeated, a run up or down, a short block repeated, common ones. */
 export function isWeakPin(pin: string): boolean {
-  if (!validPin(pin)) return true;
+  if (!validLoginPin(pin)) return true;
   const d = [...pin].map(Number);
   const steps = d.slice(1).map((x, i) => x - d[i]);
   if (steps.every((s) => s === 0) || steps.every((s) => s === 1) || steps.every((s) => s === -1)) return true;
-  if (pin === pin.slice(0, 2).repeat(3) || pin === pin.slice(0, 3).repeat(2)) return true;
+  const n = pin.length;
+  if (pin === pin.slice(0, n / 2).repeat(2) || (n === 6 && pin === pin.slice(0, 2).repeat(3))) return true;
   return COMMON_WEAK.has(pin);
 }
 
-/** A new PIN: 6 digits from the system's secure random source, never a weak one. */
+/** A new PIN: 4 digits from the system's secure random source, never a weak one. */
 export function newPin(): string {
   for (;;) {
     const pin = String(randomInt(0, 10 ** PIN_LENGTH)).padStart(PIN_LENGTH, '0');
@@ -146,6 +158,8 @@ export interface ClassRow {
   code: string;
   createdAt: number;
   archivedAt: number | null;
+  /** Students may pick their name from the class list at sign-in (classes.roster_visible; absent = on). */
+  rosterVisible?: boolean;
 }
 
 export interface StudentRow {
@@ -181,6 +195,7 @@ export function nextFailure(prev: FailState, now: number): FailState {
 export interface ClassPatch {
   code?: string;
   archivedAt?: number | null;
+  rosterVisible?: boolean;
 }
 
 export interface StudentAccountStore {
@@ -379,7 +394,11 @@ export interface PublicClass {
   code: string;
   createdAt: number;
   archivedAt: number | null;
+  rosterVisible: boolean;
 }
+
+/** The sign-in name list for a class code: nicknames only (no ids), or off when the tutor hid it. */
+export type RosterResult = { ok: true; enabled: true; className: string; nicknames: string[] } | { ok: true; enabled: false } | { ok: false };
 export interface PublicStudent {
   id: string;
   nickname: string;
@@ -437,7 +456,7 @@ export function memoryGhostLock(): GhostLock {
   };
 }
 
-const publicClass = (c: ClassRow): PublicClass => ({ id: c.id, name: c.name, code: c.code, createdAt: c.createdAt, archivedAt: c.archivedAt });
+const publicClass = (c: ClassRow): PublicClass => ({ id: c.id, name: c.name, code: c.code, createdAt: c.createdAt, archivedAt: c.archivedAt, rosterVisible: c.rosterVisible !== false });
 
 function cleanClassName(raw: unknown): string {
   const name = typeof raw === 'string' ? raw.normalize('NFC').trim().replace(/\s+/g, ' ').slice(0, CLASS_NAME_MAX) : '';
@@ -551,6 +570,30 @@ export function createStudentAccounts(deps: { store: StudentAccountStore; now?: 
       return publicClass(next);
     },
 
+    /** Show or hide the class's name list at sign-in (students then type their name). */
+    async setRosterVisible(tutorId: string, classId: unknown, visible: boolean): Promise<PublicClass> {
+      const c = await ownClass(tutorId, classId);
+      const next = await store.updateClass(c.id, { rosterVisible: visible });
+      if (!next || next === 'taken') throw new AccountError(404, NOT_FOUND);
+      return publicClass(next);
+    },
+
+    /**
+     * The names to pick from at sign-in, only for a class code that exists. An archived class or
+     * one whose tutor hid the list answers { enabled: false } and the page asks for a typed name.
+     */
+    async roster(rawCode: unknown): Promise<RosterResult> {
+      const code = normalizeClassCode(rawCode);
+      const c = code ? await store.classByCode(code) : null;
+      if (!c) return { ok: false };
+      if (c.archivedAt !== null || c.rosterVisible === false) return { ok: true, enabled: false };
+      const nicknames = (await store.studentsOf(c.id))
+        .filter((s) => s.classId === c.id)
+        .map((s) => s.nickname)
+        .sort((a, b) => a.localeCompare(b, 'vi'));
+      return { ok: true, enabled: true, className: c.name, nicknames };
+    },
+
     async listStudents(tutorId: string, classId: unknown): Promise<{ class: PublicClass; students: PublicStudent[] }> {
       const c = await ownClass(tutorId, classId);
       const at = now();
@@ -633,7 +676,7 @@ export function createStudentAccounts(deps: { store: StudentAccountStore; now?: 
     async login(rawCode: unknown, rawName: unknown, rawPin: unknown): Promise<LoginResult> {
       const code = normalizeClassCode(rawCode);
       const key = nameKey(rawName);
-      const pin = validPin(rawPin) ? rawPin : '';
+      const pin = validLoginPin(rawPin) ? rawPin : '';
       const c = code ? await store.classByCode(code) : null;
       const s = c && key ? await store.studentByName(c.id, key) : null;
       const at = now();
@@ -673,8 +716,8 @@ export function createStudentAccounts(deps: { store: StudentAccountStore; now?: 
       if (lockedNow(s, at)) return { ok: false, kind: 'locked', until: s.lockedUntil! };
       if (!validPin(rawNew)) return { ok: false, kind: 'invalid', message: `PIN mới gồm ${PIN_LENGTH} chữ số.` };
       if (rawNew !== rawAgain) return { ok: false, kind: 'invalid', message: 'Hai lần nhập PIN mới chưa giống nhau.' };
-      if (isWeakPin(rawNew)) return { ok: false, kind: 'invalid', message: 'PIN này dễ đoán quá (như 111111, 123456). Em chọn số khác nhé!' };
-      if (!(validPin(oldPin) && (await verifyPin(oldPin, s.pinHash)))) {
+      if (isWeakPin(rawNew)) return { ok: false, kind: 'invalid', message: 'PIN này dễ đoán quá (như 1111, 1234). Em chọn số khác nhé!' };
+      if (!(validLoginPin(oldPin) && (await verifyPin(oldPin, s.pinHash)))) {
         const f = await store.recordFailure(s.id, at);
         return lockedNow(f, at) ? { ok: false, kind: 'locked', until: f.lockedUntil! } : { ok: false, kind: 'wrong_old' };
       }
