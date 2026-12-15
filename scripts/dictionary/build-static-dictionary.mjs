@@ -799,6 +799,7 @@ async function main() {
     dir: "scripts/dictionary/content",
     files: [],
     appliedCount: 0,
+    addedCount: 0,
     rewriteCount: 0,
     keepMeaningAddExampleCount: 0,
     flaggedRemoveCount: 0,
@@ -808,6 +809,7 @@ async function main() {
   const flaggedRemoveWordKeys = new Set();
   const seenContentIds = new Map(); // id -> filename
   const VALID_CONTENT_ACTIONS = new Set([
+    "add",
     "rewrite",
     "keep-meaning-add-example",
     "flag-remove",
@@ -841,6 +843,87 @@ async function main() {
           );
         }
         seenContentIds.set(id, fileName);
+
+        if (action === "add") {
+          const word = String(item.word || "").trim();
+          const lvl = String(item.level || "").trim();
+          if (!word || !TARGET_LEVELS.has(lvl)) {
+            throw new Error(
+              `Mục add "${id}" trong ${fileName} thiếu word hoặc level hợp lệ (A1-C2).`
+            );
+          }
+          const outKey = normKey(word);
+          if (seenOutputWords.has(outKey) || seenOutputIds.has(id) || mockEntryWords.has(outKey)) {
+            throw new Error(
+              `Mục add "${id}" ("${word}") trong ${fileName} bị trùng với mục đã có trong kho.`
+            );
+          }
+          if (!Array.isArray(item.senses) || item.senses.length === 0) {
+            throw new Error(
+              `Mục add "${id}" trong ${fileName} phải có ít nhất 1 nét nghĩa trong senses.`
+            );
+          }
+          const nextSenses = item.senses.map((s, idx) => ({
+            id: `${toSafeSlug(word)}-c-${idx + 1}`,
+            partOfSpeech: mapToAppPartOfSpeech(s.partOfSpeech, word),
+            vietnamese: String(s.vietnamese || "").trim(),
+            englishDef: String(s.englishDef || "").trim(),
+            exampleEn: String(s.exampleEn || "").trim(),
+            exampleVi: String(s.exampleVi || "").trim(),
+          }));
+          const rawIpa = typeof item.ipa === "string" && item.ipa.trim() ? formatIpa(item.ipa) : "";
+          const rawIpaUk =
+            typeof item.ipaUk === "string" && item.ipaUk.trim() ? normalizeUkIpa(item.ipaUk) : "";
+          const newEntry = {
+            id,
+            word,
+            ipa: rawIpa,
+            ...(rawIpaUk ? { ipaUk: rawIpaUk } : {}),
+            level: lvl,
+            senses: nextSenses,
+            source: {
+              name: String(item.source?.name || "TutorCraft (tự soạn)"),
+              license: String(
+                item.source?.license || "Nội bộ dự án (tự soạn, chờ gia sư duyệt)"
+              ),
+              reviewStatus: "draft",
+            },
+            contentOrigin: "ai-rewrite",
+          };
+
+          seenOutputWords.add(outKey);
+          seenOutputIds.add(id);
+          entryById.set(id, newEntry);
+          stats[lvl].total++;
+          stats[lvl].included++;
+          if (newEntry.ipa || newEntry.ipaUk) stats[lvl].withIpa++;
+          if (newEntry.ipa) stats[lvl].withIpaUs++;
+          if (newEntry.ipaUk) stats[lvl].withIpaUk++;
+          if (newEntry.senses.some((s) => s.exampleEn)) stats[lvl].withExample++;
+
+          const levelKey = lvl.toLowerCase();
+          entriesByLevel.get(levelKey).push(newEntry);
+          if (lvl === "A1" || lvl === "A2") {
+            const shardKey = getShardKey(word);
+            if (!entriesByA1A2Shard.has(shardKey)) entriesByA1A2Shard.set(shardKey, []);
+            entriesByA1A2Shard.get(shardKey).push(newEntry);
+          }
+          const primary = newEntry.senses[0];
+          const newTuple = [
+            newEntry.word,
+            newEntry.level,
+            primary?.partOfSpeech || "phrase",
+            primary?.vietnamese || "",
+            newEntry.ipa || "",
+            levelKey,
+          ];
+          indexTuples.push(newTuple);
+          indexTupleByWord.set(outKey, newTuple);
+
+          contentLayerStats.appliedCount++;
+          contentLayerStats.addedCount++;
+          continue;
+        }
 
         const targetEntry = entryById.get(id);
         if (!targetEntry) {
