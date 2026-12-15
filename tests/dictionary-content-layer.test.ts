@@ -25,6 +25,7 @@ const FLAGGED_REMOVE_PATH = path.resolve(
 );
 
 const VALID_ACTIONS = new Set([
+  'add',
   'rewrite',
   'keep-meaning-add-example',
   'flag-remove',
@@ -43,6 +44,7 @@ interface ContentItemInput {
   id: string;
   word: string;
   action: string;
+  level?: string;
   ipa?: string;
   senses?: ContentSenseInput[];
 }
@@ -365,9 +367,14 @@ test('D03A/D05 content layer: ap dung dung len 3 muc mau (reality, ward, pine) v
     'meta.excludedReasons["content-flag-remove"] phải khớp số mục flag-remove',
   );
 
-  // Kiểm tra số mục từng cấp giảm đúng sau khi loại 5 mục flag-remove
-  // (A1/A2/B1 giữ nguyên; B2 -2: gook, iceman; C1 -2: chauffer, untangled; C2 -1: ravish)
-  const expectedLevelCounts = [
+  // Kiểm tra số mục từng cấp sau khi loại 5 mục flag-remove và cộng các mục action=add
+  const addedByLevel = new Map<string, number>();
+  for (const item of allContentItems) {
+    if (item.action === 'add' && item.level) {
+      addedByLevel.set(item.level, (addedByLevel.get(item.level) ?? 0) + 1);
+    }
+  }
+  const baseLevelCounts = [
     ['A1', 1035],
     ['A2', 1211],
     ['B1', 2074],
@@ -375,7 +382,8 @@ test('D03A/D05 content layer: ap dung dung len 3 muc mau (reality, ward, pine) v
     ['C1', 869],
     ['C2', 821],
   ] as const;
-  for (const [lv, expectedCount] of expectedLevelCounts) {
+  for (const [lv, baseCount] of baseLevelCounts) {
+    const expectedCount = baseCount + (addedByLevel.get(lv) ?? 0);
     const levelPayload = JSON.parse(
       fs.readFileSync(path.join(LEVELS_DIR, `${lv.toLowerCase()}.json`), 'utf8'),
     ) as DictionaryLevelPayload;
@@ -405,9 +413,16 @@ test('D03A/D05 content layer: ap dung dung len 3 muc mau (reality, ward, pine) v
   }
 });
 
-test('D05B regression: 8.352 muc trong levels/*.json khong con loi IPA US, thieu vi du, cau cut hay nghia dan chieu', () => {
+test('D05B regression: toan bo muc trong levels/*.json khong con loi IPA US, thieu vi du, cau cut hay nghia dan chieu', () => {
   const storeById = loadAllStoreEntriesById();
-  assert.equal(storeById.size, 8352, 'Tổng số mục trong levels/*.json phải giữ nguyên 8.352');
+  const addedCount = loadAllContentFiles()
+    .flatMap((f) => f.items)
+    .filter((x) => x.action === 'add').length;
+  assert.equal(
+    storeById.size,
+    8352 + addedCount,
+    `Tổng số mục trong levels/*.json phải bằng ${8352 + addedCount}`,
+  );
 
   const mockWords = new Set(MOCK_DICTIONARY_ENTRIES.map((m) => m.word.toLowerCase()));
   const violations: string[] = [];

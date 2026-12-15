@@ -219,8 +219,8 @@ test('D01 benchmark: bo 30 truy van chuan + xep hang + goi y toi da 8 + khong fa
 
     // --- B. Các truy vấn cụm chưa có trong kho (không bịa nghĩa, không rơi về apple/book/weather) ---
     const missingPhrases = [
-      'put up with',
-      'come across',
+      'brush up on',
+      'do away with',
     ];
 
     const forbiddenFallback = new Set(['apple', 'book', 'weather']);
@@ -239,11 +239,11 @@ test('D01 benchmark: bo 30 truy van chuan + xep hang + goi y toi da 8 + khong fa
       );
     }
 
-    // Kiểm tra cụ thể cụm thiếu dạng quá khứ "came across" trả về từ thành phần "come" (từ came) và "across"
-    const cameAcrossRes = await lookupWithStaticData('came across', { indexItems: index.items });
-    assert.equal(cameAcrossRes.status, 'not_found');
-    const cameWords = (cameAcrossRes.componentMatches ?? []).map((c) => c.suggestion.word.toLowerCase());
-    assert.ok(cameWords.includes('come') && cameWords.includes('across'));
+    // Kiểm tra cụ thể cụm thiếu dạng quá khứ "brushed up on" trả về từ thành phần "brush" (từ brushed) và "up"
+    const brushedUpRes = await lookupWithStaticData('brushed up on', { indexItems: index.items });
+    assert.equal(brushedUpRes.status, 'not_found');
+    const brushedWords = (brushedUpRes.componentMatches ?? []).map((c) => c.suggestion.word.toLowerCase());
+    assert.ok(brushedWords.includes('brush') && brushedWords.includes('up'));
   } finally {
     globalThis.fetch = originalFetch;
   }
