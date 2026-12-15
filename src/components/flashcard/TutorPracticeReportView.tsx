@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import {
   buildTutorClassReport,
+  formatTutorClassReportCsv,
   formatTutorClassReportTxt,
   type RawStudentReportFile,
 } from './practice-storage';
@@ -75,6 +76,7 @@ export default function TutorPracticeReportView() {
   );
 
   const reportTxt = useMemo(() => formatTutorClassReportTxt(report), [report]);
+  const reportCsv = useMemo(() => formatTutorClassReportCsv(report), [report]);
 
   const handleSelectFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
@@ -139,6 +141,19 @@ export default function TutorPracticeReportView() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `bao-cao-luyen-tap-${stamp}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadCsv = () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([reportCsv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bao-cao-luyen-tap-${stamp}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -210,6 +225,15 @@ export default function TutorPracticeReportView() {
               >
                 <Copy className="h-4 w-4" aria-hidden="true" />
                 <span>Chép báo cáo</span>
+              </button>
+              <button
+                type="button"
+                disabled={report.validStudentCount === 0}
+                onClick={handleDownloadCsv}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-ink/25 bg-white px-4 text-xs font-semibold text-ink hover:bg-paper disabled:cursor-not-allowed disabled:border-black/15 disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>Tải .csv</span>
               </button>
               <button
                 type="button"
@@ -371,7 +395,7 @@ export default function TutorPracticeReportView() {
                     <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
                       <th className="px-3 py-2.5 font-bold">Nhãn học sinh</th>
                       <th className="px-3 py-2.5 font-bold">
-                        Thuộc / Học / Chưa
+                        Đã học (Thuộc / Học)
                       </th>
                       <th className="px-3 py-2.5 font-bold">Tỷ lệ đúng</th>
                       <th className="px-3 py-2.5 font-bold">Luyện gần nhất</th>
@@ -381,17 +405,29 @@ export default function TutorPracticeReportView() {
                     {report.students.map((st, idx) => (
                       <tr key={`${st.label}-${idx}`} className="bg-white">
                         <td className="px-3 py-2.5 font-bold text-ink">
-                          <span className="block">{st.label}</span>
-                          <span className="block text-[11px] font-normal text-[#515154]">
+                          <span className="flex flex-wrap items-center gap-1.5 break-words">
+                            <span>{st.label}</span>
+                            {!st.hasPracticed && (
+                              <span className="inline-block rounded-full border border-[#B45309]/40 bg-[#FFF7E0] px-2 py-0.5 text-[11px] font-semibold text-[#92400E]">
+                                Chưa luyện
+                              </span>
+                            )}
+                          </span>
+                          <span className="block break-all text-[11px] font-normal text-[#515154]">
                             {st.fileName}
                           </span>
                         </td>
                         <td className="px-3 py-2.5 tabular-nums text-[#1D1D1F]">
-                          <span className="font-bold text-[#14532D]">
-                            {st.masteredCount}
+                          <span className="font-bold text-[#1D1D1F]">
+                            {st.studiedCount}
                           </span>{' '}
-                          / <span className="font-bold">{st.learningCount}</span>{' '}
-                          / <span>{st.unlearnedCount}</span>
+                          <span className="text-[#515154]">
+                            (
+                            <span className="font-semibold text-[#14532D]">
+                              {st.masteredCount}
+                            </span>{' '}
+                            / {st.learningCount})
+                          </span>
                         </td>
                         <td className="px-3 py-2.5 font-bold tabular-nums text-ink">
                           {st.accuracyPercent !== null
@@ -399,7 +435,9 @@ export default function TutorPracticeReportView() {
                             : 'Chưa có'}
                         </td>
                         <td className="px-3 py-2.5 tabular-nums text-[#515154]">
-                          {formatShortDate(st.lastPracticedAt)}
+                          {st.lastPracticedAt
+                            ? formatShortDate(st.lastPracticedAt)
+                            : 'Chưa luyện'}
                         </td>
                       </tr>
                     ))}
@@ -408,13 +446,14 @@ export default function TutorPracticeReportView() {
               </div>
             </section>
 
-            {/* 2. Bảng Từ yếu nhất cả lớp (dùng gopClassWeakWords) */}
+            {/* 2. Bảng Từ yếu nhất cả nhóm (xếp theo số em sai) */}
             <section
-              aria-label="Từ yếu nhất cả lớp"
+              aria-label="Từ yếu nhất cả nhóm"
               className="border border-ink/15 bg-white p-4 sm:p-6"
             >
               <h2 className="text-base font-bold text-ink">
-                2. Từ yếu nhất cả lớp ({report.weakWords.length} từ)
+                2. Từ yếu nhất cả nhóm ({report.weakWords.length} từ · xếp theo
+                số em sai)
               </h2>
               {report.weakWords.length === 0 ? (
                 <p className="mt-2 text-sm text-[#515154]">
@@ -464,6 +503,37 @@ export default function TutorPracticeReportView() {
                     </tbody>
                   </table>
                 </div>
+              )}
+            </section>
+
+            {/* 3. Học sinh chưa luyện */}
+            <section
+              aria-label="Học sinh chưa luyện"
+              className="border border-ink/15 bg-white p-4 sm:p-6"
+            >
+              <h2 className="text-base font-bold text-ink">
+                3. Học sinh chưa luyện ({report.unpracticedStudents.length} em)
+              </h2>
+              {report.unpracticedStudents.length === 0 ? (
+                <p className="mt-2 text-sm text-[#14532D]">
+                  Tất cả học sinh trong danh sách đều đã có dữ liệu luyện tập.
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {report.unpracticedStudents.map((st, idx) => (
+                    <li
+                      key={`${st.label}-unpracticed-${idx}`}
+                      className="flex flex-wrap items-center justify-between gap-2 border border-[#B45309]/35 bg-[#FFF7E0] px-3.5 py-2.5 text-xs text-[#1D1D1F]"
+                    >
+                      <span className="font-bold text-[#92400E]">
+                        {st.label}
+                      </span>
+                      <span className="break-all text-[#515154]">
+                        {st.fileName}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               )}
             </section>
           </div>

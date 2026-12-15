@@ -4,9 +4,11 @@ import {
   buildTutorClassReport,
   createEmptyPracticeStore,
   exportPracticeJson,
+  formatTutorClassReportCsv,
   formatTutorClassReportTxt,
   hasPracticeImportBackup,
   importPracticeData,
+  loadPracticeStore,
   MAX_STUDENT_LABEL_LENGTH,
   parseAndValidatePracticeExport,
   PRACTICE_STORAGE_KEY,
@@ -190,4 +192,159 @@ test('D2: buildTutorClassReport gộp nhiều học sinh, phân biệt nhãn tr�
   assert.match(txt, /Bé Bo \(#1\)/);
   assert.match(txt, /glacier/);
   assert.match(txt, /hong\.json/);
+});
+
+test('D2: chế độ gộp giữ mức thuộc cao hơn và không làm hỏng dữ liệu cũ thiếu trường tùy chọn', () => {
+  const mem = createMemoryStorage();
+  // Giả lập dữ liệu cũ trong localStorage (chưa có trường tùy chọn lastReviewSyncDayByWord)
+  const legacyRaw = JSON.stringify({
+    version: 1,
+    decks: {
+      d1: {
+        w1: {
+          wordId: 'w1',
+          level: 3,
+          mastered: false,
+          wrongCount: 1,
+          unknownCount: 0,
+          lastPracticedAt: '2026-12-01T08:00:00.000Z',
+        },
+        w2: {
+          wordId: 'w2',
+          level: 1,
+          mastered: false,
+          wrongCount: 2,
+          unknownCount: 1,
+          lastPracticedAt: '2026-12-01T08:05:00.000Z',
+        },
+      },
+    },
+    history: [
+      {
+        id: 'old-h1',
+        deckId: 'd1',
+        startedAt: '2026-12-01T08:00:00.000Z',
+        finishedAt: '2026-12-01T08:05:00.000Z',
+        durationMs: 30_000,
+        totalTurns: 5,
+        correctCount: 4,
+        wrongCount: 1,
+        unknownCount: 0,
+        closeCount: 0,
+        maxStreak: 3,
+        wordCount: 2,
+      },
+    ],
+    settings: {
+      roundSize: 6,
+      direction: 'en-vi',
+      starredOnly: false,
+      enabledTypes: {
+        choice_meaning: true,
+        choice_reverse: true,
+        listen_choice: true,
+        typing: true,
+        fill_blank: true,
+      },
+    },
+  });
+  mem.setItem(PRACTICE_STORAGE_KEY, legacyRaw);
+
+  const loaded = loadPracticeStore(mem);
+  assert.equal(loaded.corrupted, false);
+  assert.equal(loaded.store.decks['d1']?.w1.level, 3);
+
+  // Dữ liệu mới hơn: w1 mức thấp hơn (giữ mức 3 cũ), w2 mức cao hơn (lên mức 4 mastered), thêm w3 mới
+  const incoming = createEmptyPracticeStore();
+  incoming.decks['d1'] = {
+    w1: {
+      wordId: 'w1',
+      level: 1,
+      mastered: false,
+      wrongCount: 0,
+      unknownCount: 0,
+      lastPracticedAt: '2026-12-05T08:00:00.000Z',
+    },
+    w2: {
+      wordId: 'w2',
+      level: 4,
+      mastered: true,
+      wrongCount: 0,
+      unknownCount: 0,
+      lastPracticedAt: '2026-12-05T08:10:00.000Z',
+    },
+    w3: {
+      wordId: 'w3',
+      level: 2,
+      mastered: false,
+      wrongCount: 0,
+      unknownCount: 0,
+      lastPracticedAt: '2026-12-05T08:15:00.000Z',
+    },
+  };
+
+  const parsed = parseAndValidatePracticeExport(
+    exportPracticeJson(incoming, { studentName: 'An' }),
+  );
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+
+  const merged = importPracticeData(loaded.store, parsed.payload, 'merge', mem);
+  assert.equal(merged.ok, true);
+  assert.equal(merged.store.decks['d1']?.w1.level, 3);
+  assert.equal(merged.store.decks['d1']?.w2.level, 4);
+  assert.equal(merged.store.decks['d1']?.w2.mastered, true);
+  assert.equal(merged.store.decks['d1']?.w3.level, 2);
+  assert.equal(merged.store.history.length, 1);
+  assert.equal(merged.store.history[0].id, 'old-h1');
+});
+
+test('D2: báo cáo gia sư xếp từ yếu theo số em sai, liệt kê học sinh chưa luyện và xuất CSV chuẩn', () => {
+  // HS1: sai w_many (1 lần) và w_heavy (5 lần)
+  const s1 = createEmptyPracticeStore();
+  s1.decks['d1'] = {
+    w_many: { wordId: 'w_many', level: 1, mastered: false, wrongCount: 1, unknownCount: 0, lastPracticedAt: '2026-12-12T08:00:00.000Z' },
+    w_heavy: { wordId: 'w_heavy', level: 0, mastered: false, wrongCount: 5, unknownCount: 0, lastPracticedAt: '2026-12-12T08:01:00.000Z' },
+  };
+  // HS2: sai w_many (1 lần)
+  const s2 = createEmptyPracticeStore();
+  s2.decks['d1'] = {
+    w_many: { wordId: 'w_many', level: 1, mastered: false, wrongCount: 1, unknownCount: 0, lastPracticedAt: '2026-12-12T09:00:00.000Z' },
+  };
+  // HS3: chưa luyện gì (decks trống, history trống)
+  const s3 = createEmptyPracticeStore();
+
+  const report = buildTutorClassReport(
+    [
+      { fileName: 'hs1.json', rawText: exportPracticeJson(s1, { studentName: '=An, "Nho"' }) },
+      { fileName: 'hs2.json', rawText: exportPracticeJson(s2, { studentName: 'Bình' }) },
+      { fileName: 'hs3.json', rawText: exportPracticeJson(s3, { studentName: 'Chi' }) },
+    ],
+    {
+      wordsById: new Map([
+        ['w_many', { english: 'orbit', vietnamese: 'quỹ đạo' }],
+        ['w_heavy', { english: 'nebula', vietnamese: 'tinh vân' }],
+      ]),
+    },
+  );
+
+  assert.equal(report.validStudentCount, 3);
+  // w_many có 2 em sai -> phải đứng trên w_heavy (chỉ 1 em sai dù 5 lần)
+  assert.equal(report.weakWords[0].wordId, 'w_many');
+  assert.equal(report.weakWords[0].studentCount, 2);
+  assert.equal(report.weakWords[1].wordId, 'w_heavy');
+  assert.equal(report.weakWords[1].studentCount, 1);
+
+  // Học sinh chưa luyện
+  assert.equal(report.unpracticedStudents.length, 1);
+  assert.equal(report.unpracticedStudents[0].label, 'Chi');
+  assert.equal(report.unpracticedStudents[0].hasPracticed, false);
+  assert.equal(report.unpracticedStudents[0].studiedCount, 0);
+
+  // CSV có UTF-8 BOM, chống formula injection ('=An...) và đầy đủ dữ liệu
+  const csv = formatTutorClassReportCsv(report);
+  assert.ok(csv.startsWith('\uFEFF'));
+  assert.match(csv, /"'=An, ""Nho"""/);
+  assert.match(csv, /orbit,quỹ đạo/);
+  assert.match(csv, /Chưa luyện,Chi,hs3\.json/);
 });
