@@ -24,6 +24,7 @@ export const LESSON_GAME_OPTIONS = [
   { id: 'tug', label: 'Kéo co' },
   { id: 'climb', label: 'Leo núi' },
   { id: 'boss', label: 'Đấu Boss' },
+  { id: 'kayak', label: 'Đua thuyền' },
 ] as const;
 
 export type LessonGameId = (typeof LESSON_GAME_OPTIONS)[number]['id'];

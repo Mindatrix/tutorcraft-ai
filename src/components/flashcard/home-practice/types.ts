@@ -49,7 +49,7 @@ export interface LessonSnapshot {
   topicName: string;
   /** Danh sách từ đầy đủ tại thời điểm học (gia sư sửa bộ gốc không làm mất bài cũ) */
   words: LessonWordSnapshot[];
-  /** Mã game đã chơi trên lớp (vd: 'fishing', 'tug', 'climb', 'boss', 'practice') */
+  /** Mã game đã chơi trên lớp (vd: 'fishing', 'tug', 'climb', 'boss', 'kayak', 'practice') */
   gameId: string;
   /** Thời điểm học trên lớp (chuỗi ISO-8601) */
   taughtAt: string;

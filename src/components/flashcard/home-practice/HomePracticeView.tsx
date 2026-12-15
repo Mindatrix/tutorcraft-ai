@@ -182,7 +182,7 @@ export default function HomePracticeView() {
             </div>
           </div>
 
-          <span className="shrink-0 rounded-full border border-black/15 bg-[#F5F5F7] px-3 py-1 text-xs font-bold text-[#1D1D1F]">
+          <span className="max-w-[120px] shrink-0 truncate rounded-full border border-black/15 bg-[#F5F5F7] px-3 py-1 text-xs font-bold text-[#1D1D1F] sm:max-w-none">
             Lớp {FIXTURE_CLASS_CODE}
           </span>
         </div>
@@ -384,14 +384,14 @@ export default function HomePracticeView() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Tìm bài học theo tên hoặc chủ đề"
                 placeholder="Tìm bài hoặc chủ đề (vd: dong vat)..."
-                className="min-h-[44px] w-full rounded-full border border-black/25 bg-white pl-9 pr-9 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+                className="min-h-[44px] w-full rounded-full border border-black/25 bg-white pl-9 pr-11 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Xóa từ khóa tìm bài"
-                  className="absolute right-1 top-1/2 inline-flex min-h-[36px] min-w-[36px] -translate-y-1/2 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+                  className="absolute right-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>

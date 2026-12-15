@@ -224,7 +224,7 @@ export default function HomePracticeReportView() {
           aria-label="Tổng quan lớp"
           className="grid grid-cols-2 gap-3 sm:grid-cols-4"
         >
-          <div className="border border-black/15 bg-white p-3.5">
+          <div className="min-w-0 border border-black/15 bg-white p-3.5">
             <p className="text-xs font-semibold text-[#515154]">
               Đã luyện ở nhà
             </p>
@@ -232,7 +232,7 @@ export default function HomePracticeReportView() {
               {report.practicedStudentCount}/{report.totalStudents}
             </p>
           </div>
-          <div className="border border-black/15 bg-white p-3.5">
+          <div className="min-w-0 border border-black/15 bg-white p-3.5">
             <p className="text-xs font-semibold text-[#515154]">
               Tỷ lệ đúng TB
             </p>
@@ -242,7 +242,7 @@ export default function HomePracticeReportView() {
                 : 'Chưa có'}
             </p>
           </div>
-          <div className="border border-black/15 bg-white p-3.5">
+          <div className="min-w-0 border border-black/15 bg-white p-3.5">
             <p className="text-xs font-semibold text-[#515154]">
               Chưa luyện ở nhà
             </p>
@@ -250,7 +250,7 @@ export default function HomePracticeReportView() {
               {report.unpracticedStudents.length} em
             </p>
           </div>
-          <div className="border border-black/15 bg-white p-3.5">
+          <div className="min-w-0 border border-black/15 bg-white p-3.5">
             <p className="flex items-center gap-1 text-xs font-semibold text-[#515154]">
               <Award className="h-3.5 w-3.5 text-[#005BB5]" aria-hidden="true" />
               <span>Luyện nhiều nhất</span>
@@ -292,7 +292,7 @@ export default function HomePracticeReportView() {
                   setSortKey(next);
                   setSortDir(next === 'label' ? 'asc' : 'desc');
                 }}
-                className="min-h-[44px] border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:text-xs sm:font-semibold"
+                className="min-h-[44px] max-w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
               >
                 <option value="practicedLessonCount">Số bài đã luyện</option>
                 <option value="accuracyPercent">Tỷ lệ đúng</option>

@@ -111,10 +111,23 @@ test('S6a: kiểm tra thiếu chủ đề, chủ đề không hợp lệ, game k
   assert.equal(noClass.ok, false);
   assert.ok(noClass.errors.classId);
 
-  // Mọi gameId trong LESSON_GAME_OPTIONS đều hợp lệ
+  // Mọi gameId trong LESSON_GAME_OPTIONS đều hợp lệ (bao gồm kayak - Đua thuyền)
+  const kayakOption = LESSON_GAME_OPTIONS.find((g) => g.id === 'kayak');
+  assert.ok(kayakOption);
+  assert.equal(kayakOption.label, 'Đua thuyền');
   for (const g of LESSON_GAME_OPTIONS) {
     assert.equal(validateLessonDraft(makeValidDraft({ gameId: g.id })).ok, true);
   }
+
+  // Tạo snapshot với gameId = 'kayak', tuần tự hóa lưu/đọc lại JSON không lỗi
+  const kayakSnap = buildLessonSnapshot(
+    makeValidDraft({ gameId: 'kayak' }),
+    NOW,
+    () => 'lesson-kayak-01',
+  );
+  assert.equal(kayakSnap.gameId, 'kayak');
+  const roundTripped = JSON.parse(JSON.stringify(kayakSnap)) as typeof kayakSnap;
+  assert.deepEqual(roundTripped, kayakSnap);
 });
 
 test('S6a: buildLessonSnapshot chụp đúng words, topicName, giữ bất biến khi sửa nguồn và ném lỗi khi không hợp lệ', () => {
