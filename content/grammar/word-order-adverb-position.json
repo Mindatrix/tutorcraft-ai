@@ -1,0 +1,150 @@
+{
+  "id": "word-order-adverb-position",
+  "title_vi": "Vị trí trạng từ, trật tự từ trong câu và lỗi hay gặp của học sinh Việt",
+  "title_en": "Word order & adverb position",
+  "group": "sentences",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Trật tự chuẩn cuối câu: Chủ ngữ + Động từ + Tân ngữ + Cách thức (Manner) + Nơi chốn (Place) + Thời gian (Time)\nTrạng từ tần suất (always / usually / often / sometimes / never): đứng TRƯỚC động từ thường, đứng SAU to be và SAU trợ động từ đầu tiên (will / have / can).",
+    "negative": "Không chèn trạng từ vào GIỮA động từ và tân ngữ trực tiếp (không viết: I like very much coffee).",
+    "question": "Mẹo nhớ thứ tự cuối câu: M - P - T (Manner -> Place -> Time: làm thế nào -> ở đâu -> khi nào)."
+  },
+  "usage": [
+    "QUY TẮC SỐ 1 (lỗi hay gặp nhất của học sinh Việt): KHÔNG bao giờ tách động từ và tân ngữ trực tiếp bằng trạng từ. Tiếng Việt nói \"Tôi thích rất nhiều trà sen\" nhưng tiếng Anh phải đặt tân ngữ liền ngay sau động từ: I like lotus tea very much (KHÔNG viết I like very much lotus tea).",
+    "Vị trí trạng từ tần suất (always, usually, often, sometimes, rarely, never) và also / already / still: đứng TRƯỚC động từ thường (She always checks her notes), SAU to be (He is never late), và GIỮA trợ động từ với động từ chính (We have already packed).",
+    "Khi cuối câu có nhiều trạng ngữ, xếp theo thứ tự Cách thức (how) -> Nơi chốn (where) -> Thời gian (when): The choir sang beautifully in the courtyard last night.",
+    "Cụm trạng ngữ chỉ thời gian (yesterday, every morning, last week) cũng có thể đặt ĐẦU câu để nhấn mạnh mốc thời gian: Every Sunday morning, we walk to the flower market."
+  ],
+  "signals": [
+    "Động từ + Tân ngữ luôn đi liền nhau thành một khối (speak English well, drink tea every morning)",
+    "Trạng từ tần suất + V thường | be + trạng từ tần suất | trợ động từ + trạng từ tần suất + V chính",
+    "Thứ tự cuối câu: Cách thức -> Nơi chốn -> Thời gian (quietly at the library this afternoon)"
+  ],
+  "exam_traps": [
+    "Chèn very much / well / fast / fluently vào giữa động từ và tân ngữ: viết sai \"She speaks fluently French\" -> đúng là \"She speaks French fluently\".",
+    "Đặt trạng từ tần suất sai chỗ với to be hoặc trợ động từ: viết sai \"He never is late\" hoặc \"I always have wanted\" -> đúng là \"He is never late\", \"I have always wanted\".",
+    "Đặt Thời gian trước Nơi chốn ở cuối câu: viết sai \"We went yesterday to the pier\" -> tự nhiên hơn là \"We went to the pier yesterday\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "My grandfather likes very much roasted peanuts.",
+      "right": "My grandfather likes roasted peanuts very much.",
+      "note": "Tân ngữ roasted peanuts phải đứng liền ngay sau động từ likes; very much đặt cuối câu."
+    },
+    {
+      "wrong": "Lan always is cheerful during morning practice.",
+      "right": "Lan is always cheerful during morning practice.",
+      "note": "Trạng từ tần suất (always) đứng SAU động từ to be (is)."
+    },
+    {
+      "wrong": "We walked every morning along the canal last summer.",
+      "right": "We walked along the canal every morning last summer.",
+      "note": "Nơi chốn (along the canal) đứng trước thời gian (every morning last summer)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The students rehearsed the folk song quietly in the music room after lunch.",
+      "vi": "Các học sinh tập bài dân ca khe khẽ trong phòng âm nhạc sau bữa trưa."
+    },
+    {
+      "en": "Our neighborhood ferry is rarely delayed even when the river wind picks up.",
+      "vi": "Chuyến phà khu phố tôi hiếm khi bị trễ ngay cả khi gió sông thổi mạnh."
+    },
+    {
+      "en": "Minh has already repaired the wooden bench and swept the front steps.",
+      "vi": "Minh đã sửa xong chiếc ghế gỗ và quét sạch bậc thềm trước nhà rồi."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Chọn câu có trật tự từ ĐÚNG.",
+      "options": [
+        "Hoa speaks very clearly English during class presentations.",
+        "Hoa speaks English very clearly during class presentations.",
+        "Hoa very clearly speaks English during class presentations.",
+        "Hoa speaks during class presentations English very clearly."
+      ],
+      "answerIndex": 1,
+      "explanation": "Giữ động từ + tân ngữ liền nhau (speaks English), sau đó đến cách thức (very clearly) rồi thời gian."
+    },
+    {
+      "question": "Chọn câu đặt trạng từ tần suất ĐÚNG vị trí.",
+      "options": [
+        "The corner bakery never is out of warm buns before eight.",
+        "The corner bakery is out of never warm buns before eight.",
+        "The corner bakery is never out of warm buns before eight.",
+        "Never the corner bakery is out of warm buns before eight."
+      ],
+      "answerIndex": 2,
+      "explanation": "Trạng từ tần suất never đứng ngay SAU động từ to be (is)."
+    },
+    {
+      "question": "The hikers arrived ___.",
+      "options": [
+        "safely at the mountain hut before dusk",
+        "before dusk safely at the mountain hut",
+        "at the mountain hut safely before dusk",
+        "safely before dusk at the mountain hut"
+      ],
+      "answerIndex": 0,
+      "explanation": "Thứ tự chuẩn M-P-T: cách thức (safely) -> nơi chốn (at the mountain hut) -> thời gian (before dusk)."
+    },
+    {
+      "question": "We ___ visited that pottery village twice since last autumn.",
+      "options": [
+        "already have",
+        "have visited already",
+        "visited already have",
+        "have already"
+      ],
+      "answerIndex": 3,
+      "explanation": "Already đứng giữa trợ động từ (have) và phân từ hai (visited)."
+    },
+    {
+      "question": "Chọn câu sửa đúng cho: \"I enjoy very much cycling along the bay.\"",
+      "options": [
+        "I very much cycling enjoy along the bay.",
+        "I enjoy cycling along the bay very much.",
+        "I enjoy along the bay very much cycling.",
+        "Very much I enjoy cycling along the bay."
+      ],
+      "answerIndex": 1,
+      "explanation": "Đặt cụm tân ngữ cycling along the bay ngay sau enjoy, rồi mới đặt very much ở cuối câu."
+    }
+  ],
+  "related": [
+    "yes-no-questions-auxiliaries",
+    "indirect-embedded-questions",
+    "present-simple"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
