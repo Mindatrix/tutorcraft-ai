@@ -22,6 +22,7 @@ import { FIXTURE_CLASS_CODE } from './fixtures';
 import { createRoomDataSource, FIXTURE_CLASS_ROOMS } from './room-data-source';
 import {
   getDuelGameLabel,
+  getRoomCancelReasonMessage,
   type ClassRoomSummary,
   type RoomApiError,
   type RoomStatus,
@@ -437,6 +438,23 @@ export default function ClassRoomsView() {
                         >
                           {statusMeta.label}
                         </span>
+                        {r.status === 'finished' && (
+                          <span className="mt-1 block text-[11px] font-semibold text-[#14532D]">
+                            {r.winnerSeat === 1
+                              ? `Thắng: ${p1?.nickname ?? 'Ghế 1'}`
+                              : r.winnerSeat === 2
+                                ? `Thắng: ${p2?.nickname ?? 'Ghế 2'}`
+                                : r.winnerSeat === null
+                                  ? 'Hòa'
+                                  : ''}
+                          </span>
+                        )}
+                        {(r.status === 'cancelled' || r.status === 'expired') &&
+                          r.cancelReason && (
+                            <span className="mt-1 block text-[11px] text-[#991B1B]">
+                              {getRoomCancelReasonMessage(r.cancelReason)}
+                            </span>
+                          )}
                       </td>
                       <td className="px-3 py-3 tabular-nums text-[#515154]">
                         {formatTimeVi(r.finishedAt ?? r.createdAt)}

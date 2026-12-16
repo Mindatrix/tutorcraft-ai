@@ -16,6 +16,7 @@ import {
   type DuelGameId,
   type QueueState,
   type RoomApiError,
+  type RoomCancelReason,
   type RoomDataResult,
   type RoomOutcome,
   type RoomPlayer,
@@ -84,6 +85,49 @@ export function computeDuelOutcome(
 export function computeQueueRemainingSec(waitedSec: number): number {
   if (!Number.isFinite(waitedSec) || waitedSec <= 0) return QUEUE_WAIT_BOT_SEC;
   return Math.max(0, QUEUE_WAIT_BOT_SEC - Math.floor(waitedSec));
+}
+
+/**
+ * Phòng chỉ đủ dữ liệu để bắt đầu câu hỏi khi server đã trả cả `words` lẫn `seed`
+ * (cả hai người chơi đã bấm Sẵn sàng).
+ */
+export function isRoomReadyToPlay(room: RoomState | null | undefined): boolean {
+  if (!room) return false;
+  return (
+    room.words.length > 0 &&
+    typeof room.seed === 'string' &&
+    room.seed.trim().length > 0
+  );
+}
+
+/**
+ * Nhịp hỏi lại GET /api/student/rooms/[rid] khi chờ đối thủ bấm Sẵn sàng
+ * hoặc chờ server phát `words` + `seed`.
+ */
+export function computeNextReadyPollDelayMs(
+  status: RoomStatus,
+  readyToPlay: boolean,
+): number | null {
+  if (readyToPlay) return null;
+  if (status === 'waiting' || status === 'ready' || status === 'playing') {
+    return ROOM_PROGRESS_POLL_INTERVAL_MS;
+  }
+  return null;
+}
+
+/**
+ * Nhịp hỏi lại GET /api/student/rooms/[rid] sau khi mình nộp bài nhưng
+ * server trả `pending: true, outcome: null` (đối thủ hoặc Bạn Máy chưa xong).
+ */
+export function computeNextResultPollDelayMs(
+  pending: boolean,
+  status: RoomStatus,
+): number | null {
+  if (!pending) return null;
+  if (status === 'finished' || status === 'cancelled' || status === 'expired') {
+    return null;
+  }
+  return ROOM_PROGRESS_POLL_INTERVAL_MS;
 }
 
 /**
@@ -375,7 +419,7 @@ export function createDemoRoomDataSource(
       const botProg = computeBotProgressAtElapsed(
         elapsedSec,
         room.state.questionCount,
-        room.state.seed,
+        room.state.seed ?? room.state.id,
       );
       room.state.players[1].answered = botProg.answered;
       room.state.players[1].correct = botProg.correct;
@@ -617,7 +661,7 @@ export function createDemoRoomDataSource(
       const finalBot = computeBotProgressAtElapsed(
         DUEL_MAX_DURATION_SEC,
         room.state.questionCount,
-        room.state.seed,
+        room.state.seed ?? room.state.id,
       );
       room.state.players[1].answered = finalBot.answered;
       room.state.players[1].correct = finalBot.correct;
@@ -850,7 +894,29 @@ function mapApiRoomPlayer(raw: unknown, fallbackSeat: 1 | 2): RoomPlayer {
         ? Math.max(0, Math.floor(o.correct))
         : 0,
     finished: Boolean(o.finished ?? o.finishedAt),
+    away: Boolean(o.away),
   };
+}
+
+function parseRoomOutcome(raw: unknown): RoomOutcome | null {
+  if (raw === 'win' || raw === 'lose' || raw === 'draw') return raw;
+  return null;
+}
+
+function parseWinnerSeat(raw: unknown): 1 | 2 | null {
+  if (raw === 1 || raw === 2) return raw;
+  return null;
+}
+
+function parseCancelReason(raw: unknown): RoomCancelReason | null {
+  if (
+    raw === 'not-ready' ||
+    raw === 'left' ||
+    raw === 'class-match-open'
+  ) {
+    return raw;
+  }
+  return null;
 }
 
 function mapApiRoomState(raw: unknown): RoomState | null {
@@ -904,13 +970,17 @@ function mapApiRoomState(raw: unknown): RoomState | null {
     status,
     hasBot: Boolean(o.hasBot ?? orderedPlayers.some((p) => p.isBot)),
     questionCount,
-    seed: typeof o.seed === 'string' ? o.seed : id,
+    seed: typeof o.seed === 'string' && o.seed.trim() ? o.seed.trim() : null,
     words,
     players: orderedPlayers,
     startsAt: typeof o.startsAt === 'string' ? o.startsAt : null,
     endsAt: typeof o.endsAt === 'string' ? o.endsAt : null,
     serverNow:
       typeof o.serverNow === 'string' ? o.serverNow : new Date(0).toISOString(),
+    outcome: parseRoomOutcome(o.outcome),
+    winnerSeat: parseWinnerSeat(o.winnerSeat),
+    endReason: typeof o.endReason === 'string' ? o.endReason : null,
+    cancelReason: parseCancelReason(o.cancelReason),
   };
 }
 
@@ -959,6 +1029,8 @@ function mapApiClassRoomSummary(raw: unknown): ClassRoomSummary | null {
       typeof o.questionCount === 'number' && Number.isFinite(o.questionCount)
         ? Math.max(0, Math.floor(o.questionCount))
         : DUEL_MAX_QUESTIONS,
+    winnerSeat: parseWinnerSeat(o.winnerSeat),
+    cancelReason: parseCancelReason(o.cancelReason),
     createdAt:
       typeof o.createdAt === 'string' ? o.createdAt : new Date(0).toISOString(),
     finishedAt: typeof o.finishedAt === 'string' ? o.finishedAt : null,
@@ -1242,18 +1314,23 @@ export function createApiRoomDataSource(options?: {
           typeof meObj.correct === 'number' ? meObj.correct : payload.correct;
         const oppCorrect =
           typeof oppObj.correct === 'number' ? oppObj.correct : 0;
-        const outcome: RoomOutcome =
-          body?.outcome === 'win' ||
-          body?.outcome === 'lose' ||
-          body?.outcome === 'draw'
-            ? body.outcome
-            : computeDuelOutcome(meCorrect, oppCorrect);
+        const parsedOutcome = parseRoomOutcome(body?.outcome);
+        const isPending =
+          body?.pending === true ||
+          body?.outcome === null ||
+          (parsedOutcome === null && body?.pending !== false);
+        // Tuyệt đối không tự đoán thắng/thua khi đối thủ chưa nộp xong (pending: true / outcome: null)
+        const outcome: RoomOutcome | null = isPending ? null : parsedOutcome;
 
         return {
           ok: true,
           data: {
             roomId: typeof body?.roomId === 'string' ? body.roomId : roomId,
             outcome,
+            pending: isPending,
+            winnerSeat: parseWinnerSeat(body?.winnerSeat),
+            endReason:
+              typeof body?.endReason === 'string' ? body.endReason : null,
             me: {
               nickname:
                 typeof meObj.nickname === 'string' && meObj.nickname.trim()
@@ -1281,9 +1358,7 @@ export function createApiRoomDataSource(options?: {
                 typeof oppObj.total === 'number' ? oppObj.total : payload.total,
             },
             finishedAt:
-              typeof body?.finishedAt === 'string'
-                ? body.finishedAt
-                : new Date(0).toISOString(),
+              typeof body?.finishedAt === 'string' ? body.finishedAt : null,
           },
         };
       } catch {

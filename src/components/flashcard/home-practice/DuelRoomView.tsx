@@ -37,8 +37,11 @@ import {
   computeDuelQuestionCount,
   computeNextProgressPollDelayMs,
   computeNextQueuePollDelayMs,
+  computeNextReadyPollDelayMs,
+  computeNextResultPollDelayMs,
   computeQueueRemainingSec,
   createRoomDataSource,
+  isRoomReadyToPlay,
   type RoomDataSource,
 } from './room-data-source';
 import {
@@ -46,16 +49,18 @@ import {
   DUEL_MAX_DURATION_SEC,
   DUEL_MAX_QUESTIONS,
   getDuelGameLabel,
+  getRoomCancelReasonMessage,
   QUEUE_WAIT_BOT_SEC,
   READY_COUNTDOWN_SEC,
   type DuelGameId,
   type RoomApiError,
+  type RoomCancelReason,
   type RoomResult,
   type RoomState,
 } from './room-types';
 import type { LessonSnapshot, LessonWordSnapshot } from './types';
 
-type ScreenPhase = 'pick' | 'queue' | 'ready' | 'playing' | 'result';
+type ScreenPhase = 'pick' | 'queue' | 'ready' | 'playing' | 'result' | 'cancelled';
 type DemoPreset = 'bot_3s' | 'bot_20s' | 'human_3s';
 
 function makeSeededRng(seed: string): () => number {
@@ -109,6 +114,8 @@ export default function DuelRoomView() {
 
   const [phase, setPhase] = useState<ScreenPhase>('pick');
   const [roomError, setRoomError] = useState<RoomApiError | null>(null);
+  const [cancelReason, setCancelReason] = useState<RoomCancelReason | null>(null);
+  const [waitingForRoomStart, setWaitingForRoomStart] = useState(false);
   const [waitedSec, setWaitedSec] = useState(0);
   const [room, setRoom] = useState<RoomState | null>(null);
   const [countdownSec, setCountdownSec] = useState<number | null>(null);
@@ -225,7 +232,14 @@ export default function DuelRoomView() {
         setRoomError(rRes.error);
         return;
       }
+      if (rRes.data.status === 'cancelled' || rRes.data.status === 'expired') {
+        setRoom(rRes.data);
+        setCancelReason(rRes.data.cancelReason ?? null);
+        setPhase('cancelled');
+        return;
+      }
       setRoom(rRes.data);
+      setWaitingForRoomStart(false);
       setCountdownSec(null);
       setPhase('ready');
       return;
@@ -273,7 +287,17 @@ export default function DuelRoomView() {
               setPhase('pick');
               return;
             }
+            if (
+              rRes.data.status === 'cancelled' ||
+              rRes.data.status === 'expired'
+            ) {
+              setRoom(rRes.data);
+              setCancelReason(rRes.data.cancelReason ?? null);
+              setPhase('cancelled');
+              return;
+            }
             setRoom(rRes.data);
+            setWaitingForRoomStart(false);
             setCountdownSec(null);
             setPhase('ready');
             return;
@@ -300,16 +324,121 @@ export default function DuelRoomView() {
       setRoom(null);
       return;
     }
-    setRoom(res.data);
-    setCountdownSec(READY_COUNTDOWN_SEC);
+    const nextRoom = res.data;
+    setRoom(nextRoom);
+    if (nextRoom.status === 'cancelled' || nextRoom.status === 'expired') {
+      setCancelReason(nextRoom.cancelReason ?? null);
+      setWaitingForRoomStart(false);
+      setCountdownSec(null);
+      setPhase('cancelled');
+      return;
+    }
+    if (isRoomReadyToPlay(nextRoom)) {
+      setWaitingForRoomStart(false);
+      setCountdownSec(READY_COUNTDOWN_SEC);
+    } else {
+      // Server chỉ trả words + seed khi cả hai đã sẵn sàng -> tiếp tục hỏi GET room
+      setWaitingForRoomStart(true);
+      setCountdownSec(null);
+    }
   };
 
-  // Đếm ngược 3 giây ở màn Sẵn sàng rồi vào trận
+  const handleRefreshReadyRoom = async () => {
+    const ds = dsRef.current;
+    const activeRoom = roomRef.current;
+    if (!ds || !activeRoom) return;
+    setRoomError(null);
+    const rRes = await ds.getRoom(activeRoom.id);
+    if (!rRes.ok) {
+      setRoomError(rRes.error);
+      return;
+    }
+    const nextRoom = rRes.data;
+    setRoom(nextRoom);
+    if (nextRoom.status === 'cancelled' || nextRoom.status === 'expired') {
+      setCancelReason(nextRoom.cancelReason ?? null);
+      setWaitingForRoomStart(false);
+      setCountdownSec(null);
+      setPhase('cancelled');
+      return;
+    }
+    if (isRoomReadyToPlay(nextRoom)) {
+      setWaitingForRoomStart(false);
+      setCountdownSec(READY_COUNTDOWN_SEC);
+    }
+  };
+
+  // Sau khi bấm Sẵn sàng, nếu server chưa phát words + seed (hoặc đối thủ chưa sẵn sàng),
+  // hỏi lại GET /api/student/rooms/[rid] mỗi 1,8 giây cho tới khi có đủ words + seed
+  useEffect(() => {
+    if (phase !== 'ready' || !waitingForRoomStart) return;
+    const activeRoom = roomRef.current;
+    if (!activeRoom) return;
+    const delayMs = computeNextReadyPollDelayMs(
+      activeRoom.status,
+      isRoomReadyToPlay(activeRoom),
+    );
+    if (delayMs === null) return;
+
+    let cancelled = false;
+    let timerId: number | null = null;
+
+    const scheduleNext = (ms: number | null) => {
+      if (cancelled || ms === null) return;
+      timerId = window.setTimeout(() => {
+        const ds = dsRef.current;
+        const cur = roomRef.current;
+        if (cancelled || !ds || !cur) return;
+        void ds.getRoom(cur.id).then((rRes) => {
+          if (cancelled) return;
+          if (!rRes.ok) {
+            setRoomError(rRes.error);
+            return;
+          }
+          const nextRoom = rRes.data;
+          setRoom(nextRoom);
+          if (
+            nextRoom.status === 'cancelled' ||
+            nextRoom.status === 'expired'
+          ) {
+            setCancelReason(nextRoom.cancelReason ?? null);
+            setWaitingForRoomStart(false);
+            setCountdownSec(null);
+            setPhase('cancelled');
+            return;
+          }
+          if (isRoomReadyToPlay(nextRoom)) {
+            setWaitingForRoomStart(false);
+            setCountdownSec(READY_COUNTDOWN_SEC);
+            return;
+          }
+          scheduleNext(
+            computeNextReadyPollDelayMs(nextRoom.status, false),
+          );
+        });
+      }, ms);
+    };
+
+    scheduleNext(delayMs);
+    return () => {
+      cancelled = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [phase, waitingForRoomStart]);
+
+  // Đếm ngược 3 giây ở màn Sẵn sàng rồi vào trận (chỉ khi có đủ words + seed thật)
   useEffect(() => {
     if (phase !== 'ready' || countdownSec === null) return;
     if (countdownSec <= 0) {
       const activeRoom = roomRef.current;
       if (!activeRoom || !selectedLesson) return;
+      if (!isRoomReadyToPlay(activeRoom) || activeRoom.seed === null) {
+        queueMicrotask(() => {
+          setCountdownSec(null);
+          setWaitingForRoomStart(true);
+        });
+        return;
+      }
       const qs = buildQuickPracticeQuestions(
         { ...selectedLesson, words: activeRoom.words },
         makeSeededRng(activeRoom.seed),
@@ -392,6 +521,78 @@ export default function DuelRoomView() {
     setPhase('result');
   };
 
+  // Khi đối thủ (hoặc Bạn Máy) chưa nộp xong (pending: true / outcome: null):
+  // hỏi lại GET /api/student/rooms/[rid] mỗi 1,8 giây cho tới khi status = 'finished'
+  const isResultPending = Boolean(
+    phase === 'result' && result && (result.pending || result.outcome === null),
+  );
+  useEffect(() => {
+    if (!isResultPending) return;
+    const activeRoom = roomRef.current;
+    if (!activeRoom) return;
+    const initialDelay = computeNextResultPollDelayMs(true, activeRoom.status);
+    if (initialDelay === null) return;
+
+    let cancelled = false;
+    let timerId: number | null = null;
+
+    const scheduleNext = (ms: number | null) => {
+      if (cancelled || ms === null) return;
+      timerId = window.setTimeout(() => {
+        const ds = dsRef.current;
+        const cur = roomRef.current;
+        if (cancelled || !ds || !cur) return;
+        void ds.getRoom(cur.id).then((rRes) => {
+          if (cancelled) return;
+          if (!rRes.ok) {
+            scheduleNext(computeNextResultPollDelayMs(true, cur.status));
+            return;
+          }
+          const nextRoom = rRes.data;
+          setRoom(nextRoom);
+          if (
+            nextRoom.status === 'cancelled' ||
+            nextRoom.status === 'expired'
+          ) {
+            setCancelReason(nextRoom.cancelReason ?? null);
+            setPhase('cancelled');
+            return;
+          }
+          if (nextRoom.status === 'finished' && nextRoom.outcome) {
+            const opp = nextRoom.players[1];
+            const finalOutcome = nextRoom.outcome;
+            setResult((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    outcome: finalOutcome,
+                    pending: false,
+                    winnerSeat: nextRoom.winnerSeat ?? null,
+                    endReason: nextRoom.endReason ?? null,
+                    opponent: {
+                      ...prev.opponent,
+                      nickname: opp?.nickname ?? prev.opponent.nickname,
+                      isBot: opp?.isBot ?? prev.opponent.isBot,
+                      correct: opp?.correct ?? prev.opponent.correct,
+                    },
+                    finishedAt: nextRoom.endsAt ?? prev.finishedAt,
+                  }
+                : prev,
+            );
+            return;
+          }
+          scheduleNext(computeNextResultPollDelayMs(true, nextRoom.status));
+        });
+      }, ms);
+    };
+
+    scheduleNext(initialDelay);
+    return () => {
+      cancelled = true;
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [isResultPending]);
+
   const currentQuestion = questions[currentIdx] ?? null;
   const pickedWordId = currentQuestion
     ? answersByQid[currentQuestion.id]
@@ -431,6 +632,8 @@ export default function DuelRoomView() {
     }
     setRoom(null);
     setResult(null);
+    setCancelReason(null);
+    setWaitingForRoomStart(false);
     setCountdownSec(null);
     setPhase('pick');
   };
@@ -809,15 +1012,22 @@ export default function DuelRoomView() {
                     </div>
                   </div>
 
-                  <span
-                    className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${
-                      p.ready
-                        ? 'border-[#1B7A43]/40 bg-[#EAF6EE] text-[#14532D]'
-                        : 'border-black/20 bg-white text-[#515154]'
-                    }`}
-                  >
-                    {p.ready ? 'Đã sẵn sàng' : 'Chưa sẵn sàng'}
-                  </span>
+                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                    {p.away && !p.isMe && (
+                      <span className="rounded-full border border-[#B45309]/40 bg-[#FFF7E0] px-2.5 py-1 text-xs font-bold text-[#92400E]">
+                        Mất kết nối
+                      </span>
+                    )}
+                    <span
+                      className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${
+                        p.ready
+                          ? 'border-[#1B7A43]/40 bg-[#EAF6EE] text-[#14532D]'
+                          : 'border-black/20 bg-white text-[#515154]'
+                      }`}
+                    >
+                      {p.ready ? 'Đã sẵn sàng' : 'Chưa sẵn sàng'}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -830,6 +1040,35 @@ export default function DuelRoomView() {
                 <p className="mt-1 text-4xl font-extrabold tabular-nums text-[#005BB5]">
                   {countdownSec}
                 </p>
+              </div>
+            ) : waitingForRoomStart ? (
+              <div className="space-y-3 py-3 text-center">
+                <Loader2
+                  className="mx-auto h-7 w-7 animate-spin text-[#005BB5]"
+                  aria-hidden="true"
+                />
+                <p className="text-sm font-bold text-[#1D1D1F]">
+                  {room.status === 'waiting'
+                    ? 'Đang chờ bạn bấm Sẵn sàng...'
+                    : 'Đang chuẩn bị câu hỏi...'}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleRefreshReadyRoom()}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#005BB5]/40 bg-[#EEF5FF] px-5 text-xs font-bold text-[#004A94] hover:bg-[#E0EEFF]"
+                  >
+                    <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                    <span>Thử lại</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleLeaveRoom()}
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-black/25 bg-white px-5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                  >
+                    Rời phòng
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="flex flex-wrap justify-center gap-2.5">
@@ -909,6 +1148,11 @@ export default function DuelRoomView() {
                         {oppPlayer.nickname}
                         {oppPlayer.isBot ? ' (Máy)' : ''}
                       </span>
+                      {oppPlayer.away && (
+                        <span className="rounded-full border border-[#B45309]/40 bg-[#FFF7E0] px-2 py-0.5 text-[11px] font-bold text-[#92400E]">
+                          Mất kết nối
+                        </span>
+                      )}
                     </span>
                     <span className="tabular-nums text-[#515154]">
                       {oppProgress.correct}/{totalQ} đúng
@@ -999,28 +1243,91 @@ export default function DuelRoomView() {
           </section>
         )}
 
-        {/* MÀN 5: KẾT QUẢ TRẬN ĐẤU */}
+        {/* MÀN PHÒNG BỊ HỦY (cancelReason: not-ready | left | class-match-open) */}
+        {phase === 'cancelled' && (
+          <section
+            role="status"
+            aria-label="Phòng đã bị hủy"
+            className="space-y-4 border border-[#B42318]/35 bg-white p-6 text-center"
+          >
+            <AlertTriangle
+              className="mx-auto h-10 w-10 text-[#991B1B]"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-extrabold text-[#1D1D1F]">
+              Phòng chơi đã kết thúc
+            </h1>
+            <p className="text-sm font-semibold text-[#3A3A3C]">
+              {getRoomCancelReasonMessage(cancelReason)}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setRoom(null);
+                  setResult(null);
+                  setCancelReason(null);
+                  setWaitingForRoomStart(false);
+                  setCountdownSec(null);
+                  setPhase('pick');
+                }}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-xs font-bold text-white hover:bg-[#004A94]"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Chọn bài khác</span>
+              </button>
+              <Link
+                href={backHomeHref}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <span>Về bài</span>
+              </Link>
+            </div>
+          </section>
+        )}
+
+        {/* MÀN 5: KẾT QUẢ TRẬN ĐẤU (hoặc CHỜ ĐỐI THỦ / BẠN MÁY NỘP BÀI) */}
         {phase === 'result' && result && (
           <section
             aria-label="Kết quả đấu 1-1"
             className="space-y-5 border border-black/15 bg-white p-5 sm:p-7"
           >
-            <div className="space-y-2 text-center">
-              <Trophy
-                className="mx-auto h-10 w-10 text-[#005BB5]"
-                aria-hidden="true"
-              />
-              <h1 className="text-2xl font-extrabold text-[#1D1D1F]">
-                {result.outcome === 'win'
-                  ? 'Em đã thắng!'
-                  : result.outcome === 'lose'
-                    ? 'Em thua sát nút — cố lên nhé!'
-                    : 'Hai bên hòa nhau!'}
-              </h1>
-              <p className="text-xs font-semibold text-[#14532D]">
-                Kết quả đã được tính vào tiến độ Bài đã học của em.
-              </p>
-            </div>
+            {result.pending || result.outcome === null ? (
+              <div className="space-y-3 text-center">
+                <Loader2
+                  className="mx-auto h-10 w-10 animate-spin text-[#005BB5]"
+                  aria-hidden="true"
+                />
+                <h1 className="text-xl font-extrabold text-[#1D1D1F]">
+                  {result.opponent.isBot || room?.hasBot
+                    ? 'Bạn Máy đang làm nốt...'
+                    : 'Đang chờ bạn nộp bài...'}
+                </h1>
+                <p className="text-xs font-semibold text-[#515154]">
+                  {result.opponent.isBot || room?.hasBot
+                    ? 'Bạn Máy sẽ hoàn thành theo nhịp riêng (tối đa khoảng 2,5 phút). Em có thể chờ xem kết quả hoặc rời phòng ngay mà không bị phạt.'
+                    : 'Hệ thống sẽ tự cập nhật thắng/thua ngay khi bạn nộp bài xong.'}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2 text-center">
+                <Trophy
+                  className="mx-auto h-10 w-10 text-[#005BB5]"
+                  aria-hidden="true"
+                />
+                <h1 className="text-2xl font-extrabold text-[#1D1D1F]">
+                  {result.outcome === 'win'
+                    ? 'Em đã thắng!'
+                    : result.outcome === 'lose'
+                      ? 'Em thua sát nút — cố lên nhé!'
+                      : 'Hai bên hòa nhau!'}
+                </h1>
+                <p className="text-xs font-semibold text-[#14532D]">
+                  Kết quả đã được tính vào tiến độ Bài đã học của em.
+                </p>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3 text-center">
               <div className="border border-black/15 bg-[#F5F5F7] p-4">
@@ -1039,7 +1346,9 @@ export default function DuelRoomView() {
                   <span>{result.opponent.nickname}</span>
                 </p>
                 <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#1D1D1F]">
-                  {result.opponent.correct}/{result.opponent.total}
+                  {result.pending || result.outcome === null
+                    ? 'Đang làm...'
+                    : `${result.opponent.correct}/${result.opponent.total}`}
                 </p>
               </div>
             </div>
@@ -1074,18 +1383,31 @@ export default function DuelRoomView() {
             )}
 
             <div className="flex flex-wrap justify-center gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setResult(null);
-                  setRoom(null);
-                  setPhase('pick');
-                }}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-xs font-bold text-white hover:bg-[#004A94]"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Đấu lại</span>
-              </button>
+              {result.pending || result.outcome === null ? (
+                <button
+                  type="button"
+                  onClick={() => void handleLeaveRoom()}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                >
+                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                  <span>Rời phòng (không bị phạt)</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResult(null);
+                    setRoom(null);
+                    setCancelReason(null);
+                    setWaitingForRoomStart(false);
+                    setPhase('pick');
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-xs font-bold text-white hover:bg-[#004A94]"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>Đấu lại</span>
+                </button>
+              )}
               {result.me.wrongWordIds.length > 0 && (
                 <Link
                   href={`/flashcard-demo/luyen-nhanh?lessonId=${encodeURIComponent(selectedLessonId)}&mode=weak${isApiMode ? '&source=api' : ''}`}
