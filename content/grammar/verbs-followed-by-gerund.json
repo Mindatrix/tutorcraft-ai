@@ -1,0 +1,151 @@
+{
+  "id": "verbs-followed-by-gerund",
+  "title_vi": "Động từ theo sau bởi V-ing và giới từ + V-ing",
+  "title_en": "Verbs + V-ing & prepositions + V-ing",
+  "group": "verb-patterns",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + V (enjoy / avoid / finish / mind / keep / practice / suggest / miss / consider / risk) + V-ing\nS + V / tính từ + giới từ (in / on / at / of / for / about / without / before / after) + V-ing",
+    "negative": "S + V + not + V-ing\nS + trợ động từ phủ định + V + V-ing",
+    "question": "Do / Does / Did + S + mind / enjoy + V-ing?"
+  },
+  "usage": [
+    "Một nhóm động từ chỉ sở thích, thói quen, sự tránh né hoặc hoàn tất luôn theo sau bởi danh động từ (V-ing): enjoy, avoid, finish, mind, keep, practice, suggest, miss, admit, deny, consider, imagine, risk.",
+    "SAU MỌI GIỚI TỪ (in, on, at, of, for, about, without, before, after, by, instead of) động từ luôn chia dạng V-ing: She left without saying goodbye. He is fond of sketching birds.",
+    "Cẩn thận với những cụm có từ \"to\" nhưng \"to\" là GIỚI TỪ nên vẫn đi với V-ing: look forward to, be used to, get used to, be committed to, object to: I look forward to seeing my cousins next month.",
+    "Danh động từ V-ing cũng có thể làm chủ ngữ đầu câu (và chia động từ số ít): Cycling along the river calms my mind."
+  ],
+  "signals": [
+    "Các động từ quen thuộc: enjoy, avoid, finish, mind, keep, practice, suggest, give up, put off",
+    "Giới từ đứng ngay trước chỗ trống (interested in, good at, thank you for, instead of, without)",
+    "Các cụm to là giới từ: look forward to + V-ing, be/get used to + V-ing"
+  ],
+  "exam_traps": [
+    "Thấy \"to\" trong look forward to hoặc be used to liền chia động từ nguyên mẫu: viết sai \"I look forward to meet you\" -> đúng là \"I look forward to meeting you\".",
+    "Dùng to V sau enjoy, avoid, mind, finish, practice, suggest: tất cả các động từ này bắt buộc đi với V-ing.",
+    "Dùng V nguyên mẫu sau giới từ (without, before, after, by): phải đổi sang V-ing (by practicing, without checking)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I enjoy to read mystery stories before bed.",
+      "right": "I enjoy reading mystery stories before bed.",
+      "note": "Sau enjoy luôn dùng V-ing, không dùng to V."
+    },
+    {
+      "wrong": "We look forward to visit the lantern workshop this Saturday.",
+      "right": "We look forward to visiting the lantern workshop this Saturday.",
+      "note": "Trong look forward to, từ to là giới từ nên động từ phía sau phải thêm -ing."
+    },
+    {
+      "wrong": "He improved his pronunciation by listen to short podcasts daily.",
+      "right": "He improved his pronunciation by listening to short podcasts daily.",
+      "note": "Sau giới từ by bắt buộc dùng V-ing (listening)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Minh avoids riding on the main avenue during evening rush hour.",
+      "vi": "Minh tránh đạp xe trên đại lộ chính vào giờ cao điểm buổi tối."
+    },
+    {
+      "en": "Thank you for helping me carry those heavy flowerpots up the stairs.",
+      "vi": "Cảm ơn bạn đã giúp tôi khiêng những chậu hoa nặng đó lên cầu thang."
+    },
+    {
+      "en": "Our choir is looking forward to performing at the autumn garden concert.",
+      "vi": "Đội hợp xướng của chúng tôi rất mong chờ buổi biểu diễn ở hòa nhạc vườn mùa thu."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Would you mind ___ the curtains slightly so the glare doesn't hit the screen?",
+      "options": [
+        "to pull",
+        "pulling",
+        "pull",
+        "pulled"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sau mind luôn dùng V-ing (pulling)."
+    },
+    {
+      "question": "She left the workshop without ___ off the desk lamp.",
+      "options": [
+        "turn",
+        "to turn",
+        "turning",
+        "turned"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau giới từ without động từ bắt buộc chia dạng V-ing (turning)."
+    },
+    {
+      "question": "We are really looking forward to ___ our grandparents during the harvest holiday.",
+      "options": [
+        "visiting",
+        "visit",
+        "visited",
+        "visits"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cụm look forward to + V-ing (visiting)."
+    },
+    {
+      "question": "You should keep ___ your violin scales for ten minutes every morning.",
+      "options": [
+        "to practice",
+        "practice",
+        "practiced",
+        "practicing"
+      ],
+      "answerIndex": 3,
+      "explanation": "Keep + V-ing diễn tả tiếp tục duy trì một hành động."
+    },
+    {
+      "question": "Chọn câu viết đúng ngữ pháp.",
+      "options": [
+        "He finished to paint the wooden fence before noon.",
+        "He finished painting the wooden fence before noon.",
+        "He finished paint the wooden fence before noon.",
+        "He finished painted the wooden fence before noon."
+      ],
+      "answerIndex": 1,
+      "explanation": "Finish luôn đi với V-ing (finished painting)."
+    }
+  ],
+  "related": [
+    "verbs-followed-by-to-infinitive",
+    "gerund-vs-infinitive-meaning",
+    "bare-infinitive-patterns"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

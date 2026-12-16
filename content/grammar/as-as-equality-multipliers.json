@@ -1,0 +1,150 @@
+{
+  "id": "as-as-equality-multipliers",
+  "title_vi": "So sánh bằng (as...as, not as...as) và so sánh gấp nhiều lần (twice as...as)",
+  "title_en": "Comparisons of equality & multipliers",
+  "group": "adjectives",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "So sánh bằng: S + V + as + tính từ / trạng từ (nguyên mẫu) + as + N / đại từ\nSo sánh danh từ: the same + danh từ + as\nSo sánh gấp nhiều lần: S + V + half / twice / three times + as + adj/adv/much/many + as + ...",
+    "negative": "S + trợ động từ phủ định + as / so + tính từ / trạng từ + as + ...",
+    "question": "Is + S + as + tính từ + as + ...?"
+  },
+  "usage": [
+    "Dùng as + tính từ/trạng từ nguyên mẫu + as để nói hai đối tượng ngang bằng nhau: This canvas bag is as sturdy as the leather one.",
+    "Dùng not as ... as (hoặc not so ... as) để nói A không bằng B (tương đương B hơn A): Today's ferry wasn't as crowded as yesterday's.",
+    "Dùng số lần (half, twice, three times, four times) đứng NGAY TRƯỚC as ... as để diễn tả tỷ lệ gấp nhiều lần — KHÔNG dùng với so sánh hơn (more ... than): The new reading room is twice as spacious as the old one.",
+    "Dùng as many + danh từ đếm được số nhiều + as và as much + danh từ không đếm được + as để so sánh số lượng: She packed half as much luggage as her brother."
+  ],
+  "signals": [
+    "Cặp từ as ... as hoặc not as/so ... as",
+    "Từ chỉ tỷ lệ: half, twice, three times, four times đứng ngay trước as ... as",
+    "Cụm the same + danh từ (height, age, price, size) + as"
+  ],
+  "exam_traps": [
+    "Dùng \"twice more ... than\" thay vì \"twice as ... as\": trong tiếng Anh chuẩn luôn viết \"twice as expensive as\" hoặc \"three times as fast as\".",
+    "Chia tính từ ở dạng so sánh hơn bên trong as ... as: viết sai \"as taller as\" -> phải giữ nguyên mẫu \"as tall as\".",
+    "Nhầm the same ... as với the same ... like: sau the same luôn đi với AS, không đi với like hay than."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "This wooden bridge is twice longer than the old footbridge.",
+      "right": "This wooden bridge is twice as long as the old footbridge.",
+      "note": "So sánh gấp nhiều lần dùng twice / three times + as + tính từ nguyên mẫu + as."
+    },
+    {
+      "wrong": "My cousin has the same backpack like mine.",
+      "right": "My cousin has the same backpack as mine.",
+      "note": "Cấu trúc chuẩn là the same + danh từ + as (không dùng like)."
+    },
+    {
+      "wrong": "He didn't run as faster as he did in last month's race.",
+      "right": "He didn't run as fast as he did in last month's race.",
+      "note": "Giữa as ... as luôn dùng tính từ hoặc trạng từ nguyên dạng (fast)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The morning train is not as noisy as the evening freight express.",
+      "vi": "Chuyến tàu sáng không ồn bằng tàu chở hàng buổi tối."
+    },
+    {
+      "en": "Our new community garden produces twice as many herbs as it did last spring.",
+      "vi": "Khu vườn cộng đồng mới của chúng tôi cho sản lượng rau thơm gấp đôi mùa xuân năm ngoái."
+    },
+    {
+      "en": "This bamboo basket is almost the same weight as my sketchbook.",
+      "vi": "Chiếc giỏ tre này nặng gần bằng cuốn sổ phác họa của tôi."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The renovated library holds three times ___ books as the old building.",
+      "options": [
+        "more",
+        "as many",
+        "as much",
+        "so many"
+      ],
+      "answerIndex": 1,
+      "explanation": "So sánh gấp nhiều lần với danh từ đếm được số nhiều (books) dùng three times as many ... as."
+    },
+    {
+      "question": "Today's coastal breeze is not ___ yesterday's gale.",
+      "options": [
+        "as stronger as",
+        "stronger as",
+        "as strong as",
+        "the same strong as"
+      ],
+      "answerIndex": 2,
+      "explanation": "So sánh không bằng dùng not as + tính từ nguyên mẫu (strong) + as."
+    },
+    {
+      "question": "Does this thermos keep tea hot for the same length of time ___ that steel flask?",
+      "options": [
+        "as",
+        "like",
+        "than",
+        "with"
+      ],
+      "answerIndex": 0,
+      "explanation": "The same + danh từ luôn đi kèm as."
+    },
+    {
+      "question": "Because we took the shortcut, the walk took only half ___ time as before.",
+      "options": [
+        "as many",
+        "more",
+        "so much",
+        "as much"
+      ],
+      "answerIndex": 3,
+      "explanation": "Time là danh từ không đếm được nên dùng half as much time as."
+    },
+    {
+      "question": "Chọn câu viết lại đúng cho: \"The cedar table costs twice the price of the pine one.\"",
+      "options": [
+        "The cedar table is twice more expensive than the pine one.",
+        "The cedar table is twice as expensive as the pine one.",
+        "The cedar table is as twice expensive as the pine one.",
+        "The cedar table is twice expensive as the pine one."
+      ],
+      "answerIndex": 1,
+      "explanation": "Trật tự chuẩn của so sánh gấp đôi là twice + as + tính từ + as."
+    }
+  ],
+  "related": [
+    "comparatives-and-superlatives",
+    "double-comparatives",
+    "comparison-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

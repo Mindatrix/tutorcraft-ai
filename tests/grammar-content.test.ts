@@ -202,3 +202,47 @@ test('ngữ pháp đợt 5: đủ 14 điểm động từ khuyết thiếu (8) v
   assert.equal(modalsCount, 8);
   assert.equal(reportedCount, 6);
 });
+
+test('ngữ pháp đợt 6: đủ 15 điểm dạng động từ (5), so sánh (4), mạo từ & lượng từ (6), tổng kho >= 67, đồng bộ nhãn CEFR', () => {
+  const batch6Ids = [
+    'verbs-followed-by-gerund',
+    'verbs-followed-by-to-infinitive',
+    'gerund-vs-infinitive-meaning',
+    'to-infinitive-purpose-adjectives',
+    'bare-infinitive-patterns',
+    'comparatives-and-superlatives',
+    'as-as-equality-multipliers',
+    'double-comparatives',
+    'comparison-common-mistakes',
+    'articles-a-an-the',
+    'zero-article',
+    'few-a-few-little-a-little',
+    'some-any-no-much-many',
+    'each-every-all-both-either-neither',
+    'enough-and-too',
+  ];
+
+  assert.ok(GRAMMAR_TOPICS.length >= 67, 'Kho ngữ pháp phải có ít nhất 67 chủ điểm (52 cũ + 15 đợt 6)');
+  assert.equal(new Set(GRAMMAR_TOPICS.map((t) => t.id)).size, GRAMMAR_TOPICS.length);
+
+  const byId = new Map(GRAMMAR_TOPICS.map((t) => [t.id, t]));
+  const counts: Record<string, number> = { 'verb-patterns': 0, adjectives: 0, nouns: 0 };
+
+  for (const id of batch6Ids) {
+    const topic = byId.get(id);
+    assert.ok(topic, `Thiếu chủ điểm đợt 6: ${id}`);
+    assert.equal(topic.reviewStatus, 'draft');
+    assert.equal(topic.examples.length, 3);
+    assert.equal(topic.quick_check.length, 5);
+    assert.ok(!topic.exams.includes('THPT'), `${id} không được gán nhãn THPT`);
+    assert.ok(topic.exams.includes('IELTS') && topic.exams.includes('VSTEP'), `${id} phải dùng bộ nhãn CEFR đồng bộ`);
+    for (const ex of topic.examples) {
+      assert.ok(ex.en.trim().length > 0 && ex.vi.trim().length > 0, `${id} có ví dụ rỗng`);
+    }
+    if (topic.group in counts) counts[topic.group] += 1;
+  }
+
+  assert.equal(counts['verb-patterns'], 5);
+  assert.equal(counts.adjectives, 4);
+  assert.equal(counts.nouns, 6);
+});
