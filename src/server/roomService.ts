@@ -69,6 +69,8 @@ export type QueueView =
 
 export interface RoomPlayerView {
   seat: Seat;
+  /** This seat is the student asking. */
+  isMe: boolean;
   nickname: string;
   isBot: boolean;
   ready: boolean;
@@ -80,6 +82,10 @@ export interface RoomPlayerView {
 
 export interface RoomView {
   id: string;
+  classId: string;
+  lessonId: string;
+  createdAt: number;
+  finishedAt: number | null;
   game: RoomGame;
   status: RoomStatus;
   hasBot: boolean;
@@ -99,6 +105,7 @@ export interface RoomView {
 
 /** What the route saves in lesson_attempts once the student's result is in (source 'room'). */
 export interface RoomAttempt {
+  roomId: string;
   lessonId: string;
   studentId: string;
   source: 'room';
@@ -166,10 +173,16 @@ export function createRoomService(deps: RoomDeps) {
     }
   }
 
-  async function save(rw: RoomWithPlayers, changed: RoomPlayer[] = rw.players): Promise<void> {
-    await store.saveRoom(rw.room);
-    for (const p of changed) await store.savePlayer(p);
-    if (!isOpen(rw.room.status)) await release(rw);
+  /**
+   * Writes the room only if it is still in `from` (another request may have moved it meanwhile).
+   * Saved: its queue entries are let go once it is closed. Lost: the room as it now is.
+   */
+  async function commit(rw: RoomWithPlayers, from: RoomStatus): Promise<RoomWithPlayers> {
+    if (await store.saveRoom(rw.room, { from })) {
+      if (!isOpen(rw.room.status)) await release(rw);
+      return rw;
+    }
+    return (await store.getRoom(rw.room.id)) ?? rw;
   }
 
   /** The bot's seat brought up to `at` (answers so far, done when its plan is over). */
@@ -190,15 +203,23 @@ export function createRoomService(deps: RoomDeps) {
     rw.room = { ...moveRoom(rw.room, 'finished', at), winnerSeat: out.winnerSeat, endReason: out.reason };
   }
 
-  /** Applies what time has done to the room (cancel, start, bot moves, end); saves when changed. */
+  /**
+   * Applies what time has done to the room (cancel, start, bot moves, end). Writes the room only
+   * if no other request moved it first, and the bot's seat (only the server writes it).
+   */
   async function advance(rw: RoomWithPlayers, at: number): Promise<RoomWithPlayers> {
     if (!isOpen(rw.room.status)) return rw;
-    const before = JSON.stringify(rw);
+    const from = rw.room.status;
+    const roomBefore = JSON.stringify(rw.room);
+    const playersBefore = rw.players.map((p) => JSON.stringify(p));
     const r = rw.room;
     if (at > r.expiresAt) {
       rw.room = moveRoom(r, 'expired', at);
     } else if (r.status === 'waiting' && at > r.createdAt + READY_WAIT_MS) {
       rw.room = { ...moveRoom(r, 'cancelled', at), cancelReason: 'not-ready' };
+    } else if (r.status === 'waiting' && rw.players.every((p) => p.readyAt !== null)) {
+      // Both pressed "ready" at the same moment: each request saw the other not ready yet.
+      rw.room = moveRoom(r, 'ready', at);
     } else if (r.status === 'ready') {
       if (await deps.classMatchOpen(r.classId)) rw.room = { ...moveRoom(r, 'cancelled', at), cancelReason: 'class-match-open' };
       else if (r.startedAt !== null && at >= r.startedAt) rw.room = moveRoom(r, 'playing', at);
@@ -211,7 +232,11 @@ export function createRoomService(deps: RoomDeps) {
       else if (timeUp) finishRoom(rw, at, true);
       else if (rw.players.every((p) => p.finishedAt !== null)) finishRoom(rw, at, false);
     }
-    if (JSON.stringify(rw) !== before) await save(rw);
+    if (JSON.stringify(rw.room) !== roomBefore) {
+      const now2 = await commit(rw, from);
+      if (now2 !== rw) return now2;
+    }
+    for (const [i, p] of rw.players.entries()) if (p.isBot && JSON.stringify(p) !== playersBefore[i]) await store.savePlayer(p);
     return rw;
   }
 
@@ -228,7 +253,7 @@ export function createRoomService(deps: RoomDeps) {
     if (isOpen(rw.room.status) && mine.leftAt === null) {
       const seen = { ...mine, lastSeenAt: at };
       rw.players = rw.players.map((p) => (p.seat === seen.seat ? seen : p));
-      await store.savePlayer(seen);
+      await store.savePlayer(seen, { fields: ['lastSeenAt'] });
     }
     const next = await advance(rw, at);
     return { rw: next, mine: next.players.find((p) => p.seat === mine.seat)! };
@@ -240,6 +265,10 @@ export function createRoomService(deps: RoomDeps) {
     const revealed = r.startedAt !== null;
     return {
       id: r.id,
+      classId: r.classId,
+      lessonId: r.lessonId,
+      createdAt: r.createdAt,
+      finishedAt: r.finishedAt,
       game: r.game,
       status: r.status,
       hasBot: r.hasBot,
@@ -247,6 +276,7 @@ export function createRoomService(deps: RoomDeps) {
       mySeat: mine.seat,
       players: rw.players.map((p) => ({
         seat: p.seat,
+        isMe: p.seat === mine.seat,
         nickname: p.nickname,
         isBot: p.isBot,
         ready: p.readyAt !== null,
@@ -285,6 +315,17 @@ export function createRoomService(deps: RoomDeps) {
 
   return {
     sweep,
+
+    /** The student's queue entry, as stored (the route loads its lesson for the bot room). */
+    async queueEntry(me: RoomMe): Promise<QueueEntry | null> {
+      return store.getQueue(me.studentId);
+    },
+
+    /** For the tutor: the class's open rooms and those of the last `sinceMs`, tidied first. */
+    async classRooms(classId: string, sinceMs: number, limit: number): Promise<RoomWithPlayers[]> {
+      await sweep(classId);
+      return store.listRooms(classId, now() - sinceMs, limit);
+    },
 
     /**
      * Joins the queue for a lesson and game. Pairs at once with the classmate waiting longest for
@@ -360,15 +401,15 @@ export function createRoomService(deps: RoomDeps) {
         throw new RoomError('bad-state', 409, 'Phòng không còn chờ sẵn sàng.');
       }
       if (await deps.classMatchOpen(rw.room.classId)) {
-        rw.room = { ...moveRoom(rw.room, 'cancelled', at), cancelReason: 'class-match-open' };
-        await save(rw, []);
+        await commit({ ...rw, room: { ...moveRoom(rw.room, 'cancelled', at), cancelReason: 'class-match-open' } }, 'waiting');
         throw new RoomError('class-match-open', 409, CLASS_MATCH_OPEN);
       }
-      const me2 = { ...mine, readyAt: mine.readyAt ?? at };
+      const me2 = { ...mine, readyAt: mine.readyAt ?? at, lastSeenAt: at };
+      await store.savePlayer(me2, { fields: ['readyAt', 'lastSeenAt'] });
       rw.players = rw.players.map((p) => (p.seat === me2.seat ? me2 : p));
-      if (rw.players.every((p) => p.readyAt !== null)) rw.room = moveRoom(rw.room, 'ready', at);
-      await save(rw, [me2]);
-      return view(rw, me2, at);
+      if (!rw.players.every((p) => p.readyAt !== null)) return view(rw, me2, at);
+      const after = await commit({ ...rw, room: moveRoom(rw.room, 'ready', at) }, 'waiting');
+      return view(after, after.players.find((p) => p.seat === me2.seat) ?? me2, at);
     },
 
     /** Live progress (answers so far). Only up, not after the end, not faster than 1.2 s an answer. */
@@ -380,9 +421,9 @@ export function createRoomService(deps: RoomDeps) {
         if (check.reason === 'not-playing' || check.reason === 'after-end') throw new RoomError('bad-state', 409, 'Trận không còn đang chơi.');
         throw new RoomError('bad-progress', 400, 'Tiến độ không hợp lệ.');
       }
-      const next = { ...mine, answered: body.answered as number, correct: body.correct as number };
+      const next = { ...mine, answered: body.answered as number, correct: body.correct as number, lastSeenAt: at };
       rw.players = rw.players.map((p) => (p.seat === next.seat ? next : p));
-      await save(rw, [next]);
+      await store.savePlayer(next, { fields: ['answered', 'correct', 'lastSeenAt'] });
       return view(rw, next, at);
     },
 
@@ -403,13 +444,19 @@ export function createRoomService(deps: RoomDeps) {
       const asOf = Math.min(at, r.endsAt ?? at);
       const sane = checkProgress({ ...r, status: 'playing' }, { answered: mine.answered, correct: mine.correct }, { answered: total, correct }, asOf);
       if (!sane.ok) throw new RoomError('bad-result', 400, 'Kết quả không khớp với trận.');
-      const done = { ...mine, answered: total, correct, wrongWordIds, finishedAt: at };
+      const done = { ...mine, answered: total, correct, wrongWordIds, finishedAt: at, lastSeenAt: at };
+      // Only one result per seat: a second request at the same moment finds it written and stops.
+      const first = await store.savePlayer(done, { fields: ['answered', 'correct', 'wrongWordIds', 'finishedAt', 'lastSeenAt'], unfinished: true });
+      if (!first) throw new RoomError('bad-state', 409, 'Em đã nộp kết quả rồi.');
       rw.players = rw.players.map((p) => (p.seat === done.seat ? done : p));
-      if (rw.room.status === 'playing' && rw.players.every((p) => p.finishedAt !== null)) finishRoom(rw, at, false);
-      await save(rw, [done]);
+      let after = rw;
+      if (rw.players.every((p) => p.finishedAt !== null)) {
+        finishRoom(rw, at, false);
+        after = await commit(rw, 'playing');
+      }
       return {
-        view: view(rw, done, at),
-        attempt: { lessonId: r.lessonId, studentId: me.studentId, source: 'room', correct, total, wrongWordIds, completed },
+        view: view(after, after.players.find((p) => p.seat === done.seat) ?? done, at),
+        attempt: { roomId: r.id, lessonId: r.lessonId, studentId: me.studentId, source: 'room', correct, total, wrongWordIds, completed },
       };
     },
 
@@ -420,11 +467,13 @@ export function createRoomService(deps: RoomDeps) {
       await store.removeQueue(me.studentId);
       if (!isOpen(rw.room.status)) return view(rw, mine, at);
       const gone = { ...mine, leftAt: at };
+      await store.savePlayer(gone, { fields: ['leftAt'] });
       rw.players = rw.players.map((p) => (p.seat === gone.seat ? gone : p));
-      if (rw.room.status === 'playing') finishRoom(rw, at, false);
+      const from = rw.room.status;
+      if (from === 'playing') finishRoom(rw, at, false);
       else rw.room = { ...moveRoom(rw.room, 'cancelled', at), cancelReason: 'left' };
-      await save(rw, [gone]);
-      return view(rw, gone, at);
+      const after = await commit(rw, from);
+      return view(after, after.players.find((p) => p.seat === gone.seat) ?? gone, at);
     },
   };
 }

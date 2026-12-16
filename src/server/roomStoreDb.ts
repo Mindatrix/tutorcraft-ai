@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { serverSupabase } from './supabase-server';
 import type { BotDifficulty, Room, RoomEndReason, RoomGame, RoomPlayer, RoomStatus, RoomWord, Seat } from './rooms';
-import { isStale, type QueueEntry, type RoomStore, type RoomWithPlayers } from './roomStore';
+import { isStale, type PlayerField, type QueueEntry, type RoomStore, type RoomWithPlayers } from './roomStore';
 import { MemoryRoomStore } from './roomStoreMemory';
 
 // 1-1 rooms and the match queue in Supabase (migration 20261218_rooms.sql, NOT applied yet). Service
@@ -137,6 +137,20 @@ export function playerRowOf(p: RoomPlayer): Row {
   };
 }
 
+/** The room_players column of each field a request may write on its own. */
+export const PLAYER_COLUMN: Record<PlayerField, string> = {
+  studentId: 'student_id',
+  nickname: 'nickname',
+  isBot: 'is_bot',
+  readyAt: 'ready_at',
+  lastSeenAt: 'last_seen_at',
+  leftAt: 'left_at',
+  answered: 'answered',
+  correct: 'correct',
+  wrongWordIds: 'wrong_word_ids',
+  finishedAt: 'finished_at',
+};
+
 export function queueOf(r: Row): QueueEntry {
   return {
     studentId: String(r.student_id),
@@ -256,26 +270,55 @@ export class SupabaseRoomStore implements RoomStore {
     return row ? this.getRoom(String(row.id)) : null;
   }
 
-  async saveRoom(room: Room): Promise<void> {
+  async saveRoom(room: Room, opts: { from?: RoomStatus } = {}): Promise<boolean> {
     const row = roomRowOf(room);
     delete row.id;
-    const { data, error } = await this.db.from('rooms').update(row).eq('id', room.id).select('id');
+    let q = this.db.from('rooms').update(row).eq('id', room.id);
+    if (opts.from !== undefined) q = q.eq('status', opts.from);
+    const { data, error } = await q.select('id');
     if (error) fail('rooms save', error);
-    if (!((data ?? []) as Row[]).length) throw new Error('room not found');
+    if (((data ?? []) as Row[]).length) return true;
+    if (opts.from === undefined || !(await this.getRoom(room.id))) throw new Error('room not found');
+    return false;
   }
 
-  async savePlayer(player: RoomPlayer): Promise<void> {
-    const row = playerRowOf(player);
-    delete row.room_id;
-    delete row.seat;
-    const { data, error } = await this.db
-      .from('room_players')
-      .update(row)
-      .eq('room_id', player.roomId)
-      .eq('seat', player.seat)
-      .select('room_id');
+  async savePlayer(player: RoomPlayer, opts: { fields?: readonly PlayerField[]; unfinished?: boolean } = {}): Promise<boolean> {
+    const full = playerRowOf(player);
+    const row: Row = {};
+    for (const f of opts.fields ?? (Object.keys(PLAYER_COLUMN) as PlayerField[])) row[PLAYER_COLUMN[f]] = full[PLAYER_COLUMN[f]];
+    let q = this.db.from('room_players').update(row).eq('room_id', player.roomId).eq('seat', player.seat);
+    if (opts.unfinished) q = q.is('finished_at', null);
+    const { data, error } = await q.select('room_id');
     if (error) fail('room players save', error);
-    if (!((data ?? []) as Row[]).length) throw new Error('player not found');
+    if (((data ?? []) as Row[]).length) return true;
+    if (opts.unfinished) {
+      const rw = await this.getRoom(player.roomId);
+      if (rw?.players.some((p) => p.seat === player.seat)) return false;
+    }
+    throw new Error('player not found');
+  }
+
+  async listRooms(classId: string, since: number, limit: number): Promise<RoomWithPlayers[]> {
+    if (!UUID.test(classId) || limit <= 0) return [];
+    const open = await this.db
+      .from('rooms')
+      .select(WITH_PLAYERS)
+      .eq('class_id', classId)
+      .in('status', OPEN)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (open.error) fail('rooms list open', open.error);
+    const recent = await this.db
+      .from('rooms')
+      .select(WITH_PLAYERS)
+      .eq('class_id', classId)
+      .gte('created_at', isoOf(since))
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (recent.error) fail('rooms list recent', recent.error);
+    const byId = new Map<string, RoomWithPlayers>();
+    for (const r of [...((open.data ?? []) as Row[]), ...((recent.data ?? []) as Row[])]) byId.set(String(r.id), roomWithPlayersOf(r));
+    return [...byId.values()].sort((x, y) => y.room.createdAt - x.room.createdAt).slice(0, limit);
   }
 
   async staleRooms(classId: string, now: number, limit: number): Promise<RoomWithPlayers[]> {

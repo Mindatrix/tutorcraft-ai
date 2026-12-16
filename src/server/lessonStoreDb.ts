@@ -102,6 +102,7 @@ export function attemptOf(r: Row): LessonAttemptRow {
     wrongWordIds: Array.isArray(r.wrong_word_ids) ? r.wrong_word_ids.map(String) : [],
     completed: r.completed === true,
     matchId: typeof r.match_id === 'string' ? r.match_id : null,
+    ...(typeof r.room_id === 'string' ? { roomId: r.room_id } : {}),
     createdAt: isoOf(r.created_at),
   };
 }
@@ -196,6 +197,7 @@ export class SupabaseLessonStore implements LessonStore {
         wrong_word_ids: input.wrongWordIds,
         completed: input.completed,
         match_id: input.matchId ?? null,
+        ...(input.roomId ? { room_id: input.roomId } : {}),
         created_at: this.iso(),
       })
       .select('*')

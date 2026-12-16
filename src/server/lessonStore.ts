@@ -52,6 +52,8 @@ export interface LessonAttemptRow {
   wrongWordIds: string[];
   completed: boolean;
   matchId: string | null;
+  /** The 1-1 room the attempt came from (source 'room'), else null. */
+  roomId?: string | null;
   createdAt: string;
 }
 
@@ -83,6 +85,7 @@ export interface NewLessonAttempt {
   wrongWordIds: string[];
   completed: boolean;
   matchId?: string | null;
+  roomId?: string | null;
 }
 
 export interface AttemptQuery {
