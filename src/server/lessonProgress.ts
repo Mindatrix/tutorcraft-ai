@@ -67,6 +67,44 @@ export interface StudentLessonResults {
   studentId: string;
   nickname: string;
   lessons: StudentLessonResult[];
+  /** Days in a row with practice (home or 1-1 room), Vietnam time; see practiceStreak. */
+  streakDays: number;
+  /** Days with practice in the last 30 days (Vietnam time, YYYY-MM-DD), newest first. */
+  practiceDates: string[];
+}
+
+/** Vietnam is UTC+7 all year (no daylight saving). */
+const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const PRACTICE_DATES_DAYS = 30;
+
+/** The Vietnam calendar day of a time, as YYYY-MM-DD. */
+export function vnDay(ms: number): string {
+  return new Date(ms + VN_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * From the times a student practised: the days with practice in the last 30 days (today
+ * included, Vietnam time, newest first; several attempts on one day count once) and the streak:
+ * days in a row with practice ending today, or ending yesterday when today has none yet (the
+ * streak is not lost before the day is over). No practice today or yesterday: 0.
+ */
+export function practiceStreak(times: readonly string[], now: number): { streakDays: number; practiceDates: string[] } {
+  const days = new Set<string>();
+  for (const t of times) {
+    const ms = Date.parse(t);
+    if (!Number.isNaN(ms) && ms <= now) days.add(vnDay(ms));
+  }
+  const today = vnDay(now);
+  const window = new Set(Array.from({ length: PRACTICE_DATES_DAYS }, (_, i) => vnDay(now - i * DAY_MS)));
+  const practiceDates = [...days].filter((d) => window.has(d)).sort().reverse();
+  let streakDays = 0;
+  let at = days.has(today) ? now : now - DAY_MS;
+  while (days.has(vnDay(at))) {
+    streakDays++;
+    at -= DAY_MS;
+  }
+  return { streakDays, practiceDates };
 }
 
 type ClassAttemptLike = AttemptLike & Pick<LessonAttemptRow, 'studentId'>;
@@ -79,6 +117,7 @@ export function lessonResultsByStudent(
   students: readonly { id: string; nickname: string }[],
   lessons: readonly LessonLike[],
   attempts: readonly ClassAttemptLike[],
+  now: number = Date.now(),
 ): StudentLessonResults[] {
   const byStudent = new Map<string, ClassAttemptLike[]>();
   for (const a of attempts) {
@@ -91,6 +130,10 @@ export function lessonResultsByStudent(
     return {
       studentId: s.id,
       nickname: s.nickname,
+      ...practiceStreak(
+        mine.map((a) => a.createdAt),
+        now,
+      ),
       lessons: lessons.map((l) => {
         const own = mine.filter((a) => a.lessonId === l.id);
         const p = computeLessonProgress(own, l);

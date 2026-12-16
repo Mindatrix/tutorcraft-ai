@@ -409,7 +409,10 @@ test('cookie: edited, expired, or a battle token never passes as a sign-in', asy
   const { accounts, advance } = setup();
   const { cls, pins } = await classWithStudents(accounts);
   const res = signedIn(await accounts.login(cls.code, 'Bống', pins[1].pin));
-  const flip = res.cookie.slice(0, -2) + (res.cookie.endsWith('A') ? 'B' : 'A') + res.cookie.slice(-1);
+  // Change the second-to-last character to a different one (the cookie is random: looking at the
+  // last character instead left it unchanged about once in 64 runs, and then it signed in).
+  const flip = res.cookie.slice(0, -2) + (res.cookie.at(-2) === 'A' ? 'B' : 'A') + res.cookie.slice(-1);
+  assert.notEqual(flip, res.cookie);
   assert.deepEqual(await accounts.me(flip), { ok: false, reason: 'expired' });
   assert.deepEqual(await accounts.me(42), { ok: false, reason: 'expired' });
   assert.deepEqual(await accounts.me(seal({ k: 'stu', s: pins[1].id, c: cls.id, v: 0, e: START + SESSION_MS }, sessionKey())), { ok: false, reason: 'expired' });
