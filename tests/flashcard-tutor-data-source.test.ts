@@ -7,6 +7,10 @@ import {
   createDemoTutorDataSource,
   createTutorHomePracticeDataSource,
 } from '../src/components/flashcard/home-practice/tutor-data-source';
+import {
+  CUSTOM_TOPICS_STORAGE_KEY,
+  type TopicStorageLike,
+} from '../src/components/flashcard/topics';
 
 function makeJsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -273,4 +277,136 @@ test('S8b: bản demo gia sư giữ nguyên hành vi cũ', async () => {
   const results = await demo.loadResults('LOP-5A-MAU');
   assert.equal(results.ok, true);
   if (results.ok) assert.equal(results.students.length, 4);
+});
+
+test('S8c: createTopic bản API gọi POST /api/topics + tải lại GET /api/topics, xử lý 400/401/409/429/503/mạng', async () => {
+  const calls: Array<{ method: string; url: string; creds?: RequestCredentials; body?: string }> = [];
+  const okDs = createApiTutorDataSource({
+    fetchImpl: async (input, init) => {
+      const method = init?.method ?? 'GET';
+      const url = String(input);
+      calls.push({
+        method,
+        url,
+        creds: init?.credentials,
+        body: typeof init?.body === 'string' ? init.body : undefined,
+      });
+      if (method === 'POST' && url === '/api/topics') {
+        return makeJsonResponse(
+          {
+            topic: {
+              id: 'custom-ab23cd45',
+              name: 'Sinh vật biển',
+              groupId: 'tu-vung-doi-song',
+              isCustom: true,
+            },
+          },
+          201,
+        );
+      }
+      if (method === 'GET' && url === '/api/topics') {
+        return makeJsonResponse({
+          topics: [
+            { id: 'dong-vat', name: 'Động vật', groupId: 'tu-vung-doi-song' },
+            {
+              id: 'custom-ab23cd45',
+              name: 'Sinh vật biển',
+              groupId: 'tu-vung-doi-song',
+              isCustom: true,
+            },
+          ],
+        });
+      }
+      return makeJsonResponse({}, 404);
+    },
+  });
+
+  const created = await okDs.createTopic({
+    name: '  Sinh vật biển  ',
+    groupId: 'tu-vung-doi-song',
+  });
+  assert.equal(created.ok, true);
+  if (created.ok) {
+    assert.equal(created.topic.id, 'custom-ab23cd45');
+    assert.equal(created.topic.name, 'Sinh vật biển');
+    assert.equal(created.customTopics?.length, 1);
+    assert.equal(created.customTopics?.[0].id, 'custom-ab23cd45');
+  }
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].method, 'POST');
+  assert.equal(calls[0].url, '/api/topics');
+  assert.equal(calls[0].creds, 'same-origin');
+  assert.deepEqual(JSON.parse(calls[0].body ?? '{}'), {
+    name: 'Sinh vật biển',
+    groupId: 'tu-vung-doi-song',
+  });
+  assert.equal(calls[1].method, 'GET');
+  assert.equal(calls[1].url, '/api/topics');
+
+  // 409 trùng tên kèm existing topic
+  const dupDs = createApiTutorDataSource({
+    fetchImpl: async () =>
+      makeJsonResponse(
+        {
+          error: 'Đã có chủ đề "Động vật".',
+          existing: { id: 'dong-vat', name: 'Động vật', groupId: 'tu-vung-doi-song' },
+        },
+        409,
+      ),
+  });
+  const dupRes = await dupDs.createTopic({
+    name: 'dong vat',
+    groupId: 'tu-vung-doi-song',
+  });
+  assert.equal(dupRes.ok, false);
+  if (!dupRes.ok) {
+    assert.equal(dupRes.error.code, 'archived');
+    assert.equal(dupRes.error.status, 409);
+    assert.equal(dupRes.existing?.id, 'dong-vat');
+  }
+
+  // Các mã lỗi 400, 401, 429, 503
+  const errCases: Array<[number, string]> = [
+    [400, 'bad_request'],
+    [401, 'unauthorized'],
+    [429, 'rate_limited'],
+    [503, 'server_unavailable'],
+  ];
+  for (const [status, code] of errCases) {
+    const res = await createApiTutorDataSource({
+      fetchImpl: async () =>
+        makeJsonResponse({ error: `Lỗi ${status}` }, status),
+    }).createTopic({ name: 'Test', groupId: 'on-thi' });
+    assert.equal(res.ok, false);
+    if (!res.ok) {
+      assert.equal(res.error.code, code);
+      assert.equal(res.error.status, status);
+    }
+  }
+
+  // Lỗi mạng
+  const netRes = await createApiTutorDataSource({
+    fetchImpl: async () => {
+      throw new Error('offline');
+    },
+  }).createTopic({ name: 'Test', groupId: 'on-thi' });
+  assert.equal(netRes.ok, false);
+  if (!netRes.ok) assert.equal(netRes.error.code, 'network_error');
+});
+
+test('S8c: createTopic bản demo vẫn lưu vào localStorage (tutorcraft_flashcard_topics_custom_v1)', async () => {
+  const map = new Map<string, string>();
+  const storage: TopicStorageLike = {
+    getItem: (k) => (map.has(k) ? (map.get(k) ?? null) : null),
+    setItem: (k, v) => {
+      map.set(k, v);
+    },
+  };
+  const demo = createDemoTutorDataSource({ storage });
+  const created = await demo.createTopic({
+    name: 'Khoa học vui',
+    groupId: 'tu-vung-doi-song',
+  });
+  assert.equal(created.ok, true);
+  assert.ok(map.get(CUSTOM_TOPICS_STORAGE_KEY)?.includes('Khoa học vui'));
 });

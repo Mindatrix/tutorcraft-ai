@@ -18,6 +18,14 @@ import {
   type TopicGroupId,
 } from './topics';
 
+export type CustomTopicCreateHandler = (input: {
+  name: string;
+  groupId: TopicGroupId;
+}) => Promise<
+  | { ok: true; topic: Topic; customTopics?: Topic[] }
+  | { ok: false; error: string; existing?: Topic; canRetry?: boolean }
+>;
+
 export interface TopicSelectorProps {
   /** Mã chủ đề đang chọn (rỗng = chưa chọn) */
   topicId: string;
@@ -28,6 +36,8 @@ export interface TopicSelectorProps {
   /** Danh sách chủ đề riêng hiện có */
   customTopics: readonly Topic[];
   onCustomTopicsChange?: (nextCustomTopics: Topic[]) => void;
+  /** Tùy chọn ghi đè hàm tạo chủ đề riêng (vd: gọi POST /api/topics ở chế độ ?source=api) */
+  onCreateCustomTopic?: CustomTopicCreateHandler;
   /** Bắt buộc chọn chủ đề trước khi lưu (mặc định true) */
   required?: boolean;
   /** Chế độ gọn cho modal hoặc bảng gán nhanh */
@@ -42,6 +52,7 @@ export default function TopicSelector({
   onChangeTags,
   customTopics,
   onCustomTopicsChange,
+  onCreateCustomTopic,
   required = true,
   compact = false,
   idPrefix = 'deck-topic',
@@ -52,7 +63,10 @@ export default function TopicSelector({
   const [newTopicName, setNewTopicName] = useState('');
   const [newTopicGroup, setNewTopicGroup] =
     useState<TopicGroupId>('tu-vung-doi-song');
+  const [creatingTopic, setCreatingTopic] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [createCanRetry, setCreateCanRetry] = useState(false);
+  const [conflictTopic, setConflictTopic] = useState<Topic | null>(null);
 
   const [tagInput, setTagInput] = useState('');
   const [tagNotice, setTagNotice] = useState<string | null>(null);
@@ -81,8 +95,41 @@ export default function TopicSelector({
     [newTopicName, allTopics],
   );
 
-  const handleCreateCustomTopic = () => {
+  const handleCreateCustomTopic = async () => {
+    if (creatingTopic) return;
     setCreateError(null);
+    setCreateCanRetry(false);
+    setConflictTopic(null);
+
+    if (onCreateCustomTopic) {
+      setCreatingTopic(true);
+      try {
+        const res = await onCreateCustomTopic({
+          name: newTopicName,
+          groupId: newTopicGroup,
+        });
+        if (!res.ok) {
+          setCreateError(res.error);
+          setCreateCanRetry(Boolean(res.canRetry));
+          setConflictTopic(res.existing ?? null);
+          return;
+        }
+        const nextList =
+          res.customTopics ??
+          (customTopics.some((t) => t.id === res.topic.id)
+            ? [...customTopics]
+            : [...customTopics, res.topic]);
+        onCustomTopicsChange?.(nextList);
+        onChangeTopicId(res.topic.id);
+        setNewTopicName('');
+        setShowCreateForm(false);
+        setSearchQuery('');
+      } finally {
+        setCreatingTopic(false);
+      }
+      return;
+    }
+
     const res = createCustomTopic({
       name: newTopicName,
       groupId: newTopicGroup,
@@ -397,32 +444,67 @@ export default function TopicSelector({
             )}
 
             {createError && (
-              <p
+              <div
                 role="alert"
-                className="border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#991B1B]"
+                className="space-y-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-2.5 text-xs font-semibold text-[#991B1B]"
               >
-                {createError}
-              </p>
+                <p>{createError}</p>
+                <div className="flex flex-wrap gap-2">
+                  {conflictTopic && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChangeTopicId(conflictTopic.id);
+                        setShowCreateForm(false);
+                        setNewTopicName('');
+                        setCreateError(null);
+                        setConflictTopic(null);
+                      }}
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#991B1B] bg-white px-3.5 text-xs font-bold text-[#991B1B] hover:bg-[#FEE2E2]"
+                    >
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Chọn &ldquo;{conflictTopic.name}&rdquo;</span>
+                    </button>
+                  )}
+                  {createCanRetry && (
+                    <button
+                      type="button"
+                      disabled={creatingTopic}
+                      onClick={() => void handleCreateCustomTopic()}
+                      className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+                    >
+                      {creatingTopic ? 'Đang thử lại...' : 'Thử lại'}
+                    </button>
+                  )}
+                </div>
+              </div>
             )}
 
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
+                disabled={creatingTopic}
                 onClick={() => {
                   setShowCreateForm(false);
                   setCreateError(null);
+                  setCreateCanRetry(false);
+                  setConflictTopic(null);
                 }}
-                className="min-h-[44px] rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+                className="min-h-[44px] rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF] disabled:opacity-60"
               >
                 Hủy
               </button>
               <button
                 type="button"
-                disabled={Boolean(suggestions.exactMatch) || !newTopicName.trim()}
-                onClick={handleCreateCustomTopic}
+                disabled={
+                  creatingTopic ||
+                  Boolean(suggestions.exactMatch) ||
+                  !newTopicName.trim()
+                }
+                onClick={() => void handleCreateCustomTopic()}
                 className="min-h-[44px] rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
               >
-                Lưu chủ đề riêng
+                {creatingTopic ? 'Đang lưu...' : 'Lưu chủ đề riêng'}
               </button>
             </div>
           </div>
