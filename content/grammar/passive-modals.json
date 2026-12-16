@@ -1,0 +1,142 @@
+{
+  "id": "passive-modals",
+  "title_vi": "Câu bị động với động từ khuyết thiếu",
+  "title_en": "Passive voice with modal verbs",
+  "group": "passive",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "Cambridge",
+    "GiuaKy",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Hiện tại/tương lai: S + modal (can / could / must / should / may / might / have to) + be + V3/ed\nQuá khứ: S + modal + have been + V3/ed",
+    "negative": "S + modal + not + be + V3/ed\nS + modal + not + have been + V3/ed",
+    "question": "Modal + S + be + V3/ed?\nModal + S + have been + V3/ed?"
+  },
+  "usage": [
+    "Nêu quy định, nghĩa vụ hoặc lời khuyên ở thể bị động: Helmets must be worn on all bicycles. Glass bottles should be sorted separately.",
+    "Diễn tả khả năng có thể làm được: This stain can be removed with warm water and baking soda.",
+    "Diễn tả suy đoán hoặc tiếc nuối về việc trong quá khứ (modal + have been + V3/ed): The keys might have been left on the counter."
+  ],
+  "signals": [
+    "can, could, may, might, must, should, ought to, have to, need to",
+    "Dạng quy định nơi công cộng (must be kept, should not be touched)",
+    "Cụm modal + have been + V3/ed cho suy đoán quá khứ"
+  ],
+  "exam_traps": [
+    "Quên be sau động từ khuyết thiếu: viết \"The form must submitted today\" thay vì \"The form must be submitted today\".",
+    "Nhầm must have been + V3/ed (chắc hẳn đã bị...) với must be + V3/ed (phải được...).",
+    "Thêm to sau modal cơ bản: viết \"can to be solved\" thay vì \"can be solved\" (chỉ have to / ought to / need to mới có to)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Mobile phones must turned off during the concert.",
+      "right": "Mobile phones must be turned off during the concert.",
+      "note": "Sau động từ khuyết thiếu ở thể bị động luôn phải có be trước V3/ed."
+    },
+    {
+      "wrong": "This door should not to be blocked.",
+      "right": "This door should not be blocked.",
+      "note": "Sau should không dùng to."
+    },
+    {
+      "wrong": "The parcel should have delivered yesterday.",
+      "right": "The parcel should have been delivered yesterday.",
+      "note": "Bị động quá khứ với modal cần đủ have been + V3/ed."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Library books must be returned within fourteen days of borrowing.",
+      "vi": "Sách thư viện phải được trả trong vòng mười bốn ngày kể từ lúc mượn."
+    },
+    {
+      "en": "The leaky faucet can be repaired in ten minutes with a simple wrench.",
+      "vi": "Vòi nước bị rò có thể được sửa trong mười phút chỉ với một chiếc cờ lê đơn giản."
+    },
+    {
+      "en": "That old postcard might have been tucked inside the photo album.",
+      "vi": "Tấm bưu thiếp cũ đó có thể đã bị kẹp vào trong cuốn album ảnh."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Fresh herbs should ___ in cool water right before cooking.",
+      "options": [
+        "be washed",
+        "washed",
+        "to be washed",
+        "being washed"
+      ],
+      "answerIndex": 0,
+      "explanation": "Bị động với động từ khuyết thiếu should có công thức should + be + V3/ed."
+    },
+    {
+      "question": "This wooden gate ___ locked after nine every evening.",
+      "options": [
+        "must kept",
+        "must being kept",
+        "must be kept",
+        "must to be kept"
+      ],
+      "answerIndex": 2,
+      "explanation": "Quy định ở thể bị động: must + be + V3/ed (kept)."
+    },
+    {
+      "question": "The fragile vases have to ___ carefully before the truck leaves.",
+      "options": [
+        "pack",
+        "be packed",
+        "packed",
+        "been packed"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sau have to dùng nguyên mẫu be + V3/ed cho nghĩa bị động."
+    },
+    {
+      "question": "The notice wasn't on the board; it may ___ taken down by mistake.",
+      "options": [
+        "be",
+        "has been",
+        "being",
+        "have been"
+      ],
+      "answerIndex": 3,
+      "explanation": "Suy đoán một việc có thể đã xảy ra trong quá khứ: may + have been + V3/ed."
+    },
+    {
+      "question": "Chọn câu bị động đúng.",
+      "options": [
+        "Can this jacket washed in cold water?",
+        "Can this jacket be wash in cold water?",
+        "Can this jacket be washed in cold water?",
+        "Can this jacket to be washed in cold water?"
+      ],
+      "answerIndex": 2,
+      "explanation": "Câu hỏi bị động với can: Can + S + be + V3/ed?"
+    }
+  ],
+  "related": [
+    "passive-present-past-simple",
+    "passive-future",
+    "passive-get"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

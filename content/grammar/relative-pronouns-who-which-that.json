@@ -1,0 +1,142 @@
+{
+  "id": "relative-pronouns-who-which-that",
+  "title_vi": "Đại từ quan hệ who, which, that",
+  "title_en": "Relative pronouns: who, which, that",
+  "group": "clauses",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "Cambridge",
+    "GiuaKy",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Danh từ chỉ người + who / that + V (hoặc S + V)\nDanh từ chỉ vật/sự việc + which / that + V (hoặc S + V)",
+    "negative": "Danh từ + who / which / that + trợ động từ phủ định + V",
+    "question": "Trợ động từ + S + V + danh từ + who / which / that + ...?"
+  },
+  "usage": [
+    "Dùng who để nối thêm thông tin về người: The baker who works at that shop wakes up at four.",
+    "Dùng which để nối thêm thông tin về vật, con vật hoặc sự việc: The notebook which lies on the desk belongs to Hoa.",
+    "Dùng that thay cho who hoặc which trong mệnh đề quan hệ xác định (không có dấu phẩy), nhất là sau so sánh nhất (the best, the first) hoặc các từ như everything, nothing, all."
+  ],
+  "signals": [
+    "Danh từ đứng ngay trước chỗ trống chỉ người (student, teacher, neighbor) hay chỉ vật (book, bus, recipe)",
+    "Động từ trong mệnh đề quan hệ chia theo danh từ đứng trước đại từ quan hệ",
+    "Từ khóa ưu tiên that: the only, the first, the best, all, everything, nothing"
+  ],
+  "exam_traps": [
+    "Lặp lại đại từ nhân xưng thừa ở cuối mệnh đề quan hệ: viết \"The girl who I met her yesterday\" thay vì \"The girl who I met yesterday\".",
+    "Dùng what thay cho which/that sau một danh từ: không viết \"The phone what I bought\", phải viết \"The phone which/that I bought\".",
+    "Chia sai số ít/số nhiều của động từ sau who/which/that: \"The students who live near the river walk to school\" (students số nhiều nên dùng live)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The bicycle who I borrowed belongs to my cousin.",
+      "right": "The bicycle which I borrowed belongs to my cousin.",
+      "note": "Bicycle là đồ vật nên dùng which hoặc that, không dùng who."
+    },
+    {
+      "wrong": "This is the song that I listened to it all morning.",
+      "right": "This is the song that I listened to all morning.",
+      "note": "That đã thay cho tân ngữ the song nên không lặp lại it."
+    },
+    {
+      "wrong": "She is the friend what helped me carry the boxes.",
+      "right": "She is the friend who helped me carry the boxes.",
+      "note": "Không dùng what làm đại từ quan hệ đứng sau danh từ."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The gardener who takes care of our courtyard grows jasmine and mint.",
+      "vi": "Người làm vườn chăm sóc sân nhà tôi trồng hoa nhài và bạc hà."
+    },
+    {
+      "en": "Please bring back the umbrella which I lent you last Thursday.",
+      "vi": "Bạn nhớ mang trả chiếc ô mà tôi đã cho bạn mượn thứ Năm tuần trước nhé."
+    },
+    {
+      "en": "That is the warmest sweater that I have ever knitted.",
+      "vi": "Đó là chiếc áo len ấm nhất mà tôi từng đan."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The mechanic ___ repaired my scooter refused to charge for the small bolt.",
+      "options": [
+        "which",
+        "who",
+        "what",
+        "where"
+      ],
+      "answerIndex": 1,
+      "explanation": "Danh từ đứng trước là The mechanic (chỉ người) làm chủ ngữ cho repaired nên dùng who."
+    },
+    {
+      "question": "I finally found the recipe ___ my aunt wrote on an old card.",
+      "options": [
+        "who",
+        "what",
+        "which",
+        "whom"
+      ],
+      "answerIndex": 2,
+      "explanation": "Danh từ the recipe chỉ vật nên dùng which (hoặc that)."
+    },
+    {
+      "question": "Everything ___ happened during the camp taught us to work calmly together.",
+      "options": [
+        "that",
+        "who",
+        "what",
+        "whom"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sau đại từ bất định Everything dùng that."
+    },
+    {
+      "question": "The children who ___ in this alley often play badminton before dinner.",
+      "options": [
+        "lives",
+        "living",
+        "is living",
+        "live"
+      ],
+      "answerIndex": 3,
+      "explanation": "Chủ ngữ The children là số nhiều nên động từ sau who chia là live."
+    },
+    {
+      "question": "Chọn câu viết đúng ngữ pháp.",
+      "options": [
+        "The movie which we watched it last night was funny.",
+        "The movie what we watched last night was funny.",
+        "The movie that we watched last night was funny.",
+        "The movie who we watched last night was funny."
+      ],
+      "answerIndex": 2,
+      "explanation": "Dùng that cho the movie và không lặp lại tân ngữ it."
+    }
+  ],
+  "related": [
+    "relative-whose-where-when",
+    "defining-relative-clauses",
+    "non-defining-relative-clauses"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
