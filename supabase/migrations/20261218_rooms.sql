@@ -47,7 +47,7 @@ create table if not exists public.rooms (
   cancel_reason  text check (cancel_reason in ('not-ready', 'left', 'class-match-open')),
   winner_seat    smallint check (winner_seat in (1, 2)),
   end_reason     text check (end_reason in ('score', 'disconnect', 'left', 'time')),
-  constraint rooms_bot_difficulty_check check (has_bot = (bot_difficulty is not null)),
+  constraint rooms_bot_flag_check check (has_bot = (bot_difficulty is not null)),
   constraint rooms_lesson_class_fkey foreign key (lesson_id, class_id)
     references public.lessons (id, class_id) on delete cascade
 );
