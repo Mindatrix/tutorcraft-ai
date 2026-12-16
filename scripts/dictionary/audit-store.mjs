@@ -220,6 +220,33 @@ export function auditEntry(entry) {
   if (ipaUk && !VALID_IPA_RE.test(ipaUk)) {
     addErr("ipa_invalid_chars", `IPA UK có ký tự lạ ngoài bảng IPA: ${ipaUk}`);
   }
+  senses.forEach((s, idx) => {
+    const sIpa = String(s?.ipa || "").trim();
+    if (sIpa) {
+      if (!(sIpa.startsWith("/") && sIpa.endsWith("/"))) {
+        addErr("ipa_no_slashes", `Nghĩa #${idx + 1} IPA không bọc trong dấu /.../: ${sIpa}`);
+      }
+      if (!VALID_IPA_RE.test(sIpa)) {
+        addErr("ipa_invalid_chars", `Nghĩa #${idx + 1} IPA có ký tự lạ ngoài bảng IPA: ${sIpa}`);
+      }
+      const sSuspicious = [];
+      if (/[ːɜ]/.test(sIpa)) sSuspicious.push("chứa ː hoặc ɜ");
+      if (/^\/?\./.test(sIpa)) sSuspicious.push("có dấu chấm ở đầu hoặc ngay sau /");
+      if (sIpa.includes("ɑɪ")) sSuspicious.push("chứa ɑɪ (nên là aɪ)");
+      if (sSuspicious.length > 0) {
+        addErr("ipa_us_suspicious", `Nghĩa #${idx + 1} IPA US đáng ngờ (${sSuspicious.join(", ")}): ${sIpa}`);
+      }
+    }
+    const sIpaUk = String(s?.ipaUk || "").trim();
+    if (sIpaUk) {
+      if (!(sIpaUk.startsWith("/") && sIpaUk.endsWith("/"))) {
+        addErr("ipa_no_slashes", `Nghĩa #${idx + 1} IPA UK không bọc trong dấu /.../: ${sIpaUk}`);
+      }
+      if (!VALID_IPA_RE.test(sIpaUk)) {
+        addErr("ipa_invalid_chars", `Nghĩa #${idx + 1} IPA UK có ký tự lạ ngoài bảng IPA: ${sIpaUk}`);
+      }
+    }
+  });
 
   // 3. VÍ DỤ
   let missingEnCount = 0;

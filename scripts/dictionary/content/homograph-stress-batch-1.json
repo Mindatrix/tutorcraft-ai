@@ -1,0 +1,453 @@
+[
+  {
+    "id": "viwikt-record",
+    "word": "record",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɹɛkɚd/", "ipaUk": "/ˈrekɔːd/" },
+      "verb": { "ipa": "/ɹɪˈkɔɹd/", "ipaUk": "/rɪˈkɔːd/" }
+    }
+  },
+  {
+    "id": "viwikt-present",
+    "word": "present",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈpɹɛzənt/", "ipaUk": "/ˈprezənt/" },
+      "adjective": { "ipa": "/ˈpɹɛzənt/", "ipaUk": "/ˈprezənt/" },
+      "verb": { "ipa": "/pɹɪˈzɛnt/", "ipaUk": "/prɪˈzent/" }
+    }
+  },
+  {
+    "id": "viwikt-object",
+    "word": "object",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɑbdʒɛkt/", "ipaUk": "/ˈɒbdʒɪkt/" },
+      "verb": { "ipa": "/əbˈdʒɛkt/", "ipaUk": "/əbˈdʒekt/" }
+    }
+  },
+  {
+    "id": "viwikt-permit",
+    "word": "permit",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈpɝmɪt/", "ipaUk": "/ˈpɜːmɪt/" },
+      "verb": { "ipa": "/pɚˈmɪt/", "ipaUk": "/pəˈmɪt/" }
+    }
+  },
+  {
+    "id": "viwikt-produce",
+    "word": "produce",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈpɹoʊdus/", "ipaUk": "/ˈprɒdjuːs/" },
+      "verb": { "ipa": "/pɹəˈdus/", "ipaUk": "/prəˈdjuːs/" }
+    }
+  },
+  {
+    "id": "viwikt-contract",
+    "word": "contract",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈkɑntɹækt/", "ipaUk": "/ˈkɒntrækt/" },
+      "verb": { "ipa": "/kənˈtɹækt/", "ipaUk": "/kənˈtrækt/" }
+    }
+  },
+  {
+    "id": "viwikt-refuse",
+    "word": "refuse",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɹɛfjus/", "ipaUk": "/ˈrefjuːs/" },
+      "verb": { "ipa": "/ɹɪˈfjuz/", "ipaUk": "/rɪˈfjuːz/" }
+    }
+  },
+  {
+    "id": "viwikt-increase",
+    "word": "increase",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɪnkɹis/", "ipaUk": "/ˈɪŋkriːs/" },
+      "verb": { "ipa": "/ɪnˈkɹis/", "ipaUk": "/ɪnˈkriːs/" }
+    }
+  },
+  {
+    "id": "viwikt-decrease",
+    "word": "decrease",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈdikɹis/", "ipaUk": "/ˈdiːkriːs/" },
+      "verb": { "ipa": "/dɪˈkɹis/", "ipaUk": "/dɪˈkriːs/" }
+    }
+  },
+  {
+    "id": "viwikt-import",
+    "word": "import",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɪmpɔɹt/", "ipaUk": "/ˈɪmpɔːt/" },
+      "verb": { "ipa": "/ɪmˈpɔɹt/", "ipaUk": "/ɪmˈpɔːt/" }
+    }
+  },
+  {
+    "id": "viwikt-export",
+    "word": "export",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɛkspɔɹt/", "ipaUk": "/ˈekspɔːt/" },
+      "verb": { "ipa": "/ɪkˈspɔɹt/", "ipaUk": "/ɪkˈspɔːt/" }
+    }
+  },
+  {
+    "id": "viwikt-project",
+    "word": "project",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈpɹɑdʒɛkt/", "ipaUk": "/ˈprɒdʒekt/" },
+      "verb": { "ipa": "/pɹəˈdʒɛkt/", "ipaUk": "/prəˈdʒekt/" }
+    }
+  },
+  {
+    "id": "viwikt-protest",
+    "word": "protest",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈpɹoʊtɛst/", "ipaUk": "/ˈprəʊtest/" },
+      "verb": { "ipa": "/pɹəˈtɛst/", "ipaUk": "/prəˈtest/" }
+    }
+  },
+  {
+    "id": "viwikt-progress",
+    "word": "progress",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈpɹɑɡɹɛs/", "ipaUk": "/ˈprəʊɡres/" },
+      "verb": { "ipa": "/pɹəˈɡɹɛs/", "ipaUk": "/prəˈɡres/" }
+    }
+  },
+  {
+    "id": "viwikt-conflict",
+    "word": "conflict",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈkɑnflɪkt/", "ipaUk": "/ˈkɒnflɪkt/" },
+      "verb": { "ipa": "/kənˈflɪkt/", "ipaUk": "/kənˈflɪkt/" }
+    }
+  },
+  {
+    "id": "viwikt-contest",
+    "word": "contest",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈkɑntɛst/", "ipaUk": "/ˈkɒntest/" },
+      "verb": { "ipa": "/kənˈtɛst/", "ipaUk": "/kənˈtest/" }
+    }
+  },
+  {
+    "id": "viwikt-contrast",
+    "word": "contrast",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈkɑntɹæst/", "ipaUk": "/ˈkɒntrɑːst/" },
+      "verb": { "ipa": "/kənˈtɹæst/", "ipaUk": "/kənˈtrɑːst/" }
+    }
+  },
+  {
+    "id": "viwikt-conduct",
+    "word": "conduct",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈkɑndʌkt/", "ipaUk": "/ˈkɒndʌkt/" },
+      "verb": { "ipa": "/kənˈdʌkt/", "ipaUk": "/kənˈdʌkt/" }
+    }
+  },
+  {
+    "id": "viwikt-suspect",
+    "word": "suspect",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈsʌspɛkt/", "ipaUk": "/ˈsʌspekt/" },
+      "verb": { "ipa": "/səˈspɛkt/", "ipaUk": "/səˈspekt/" }
+    }
+  },
+  {
+    "id": "viwikt-insult",
+    "word": "insult",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɪnsʌlt/", "ipaUk": "/ˈɪnsʌlt/" },
+      "verb": { "ipa": "/ɪnˈsʌlt/", "ipaUk": "/ɪnˈsʌlt/" }
+    }
+  },
+  {
+    "id": "viwikt-rebel",
+    "word": "rebel",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɹɛbəl/", "ipaUk": "/ˈrebəl/" },
+      "verb": { "ipa": "/ɹɪˈbɛl/", "ipaUk": "/rɪˈbel/" }
+    }
+  },
+  {
+    "id": "viwikt-refund",
+    "word": "refund",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɹifʌnd/", "ipaUk": "/ˈriːfʌnd/" },
+      "verb": { "ipa": "/ɹɪˈfʌnd/", "ipaUk": "/rɪˈfʌnd/" }
+    }
+  },
+  {
+    "id": "viwikt-reject",
+    "word": "reject",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɹidʒɛkt/", "ipaUk": "/ˈriːdʒekt/" },
+      "verb": { "ipa": "/ɹɪˈdʒɛkt/", "ipaUk": "/rɪˈdʒekt/" }
+    }
+  },
+  {
+    "id": "viwikt-survey",
+    "word": "survey",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈsɝveɪ/", "ipaUk": "/ˈsɜːveɪ/" },
+      "verb": { "ipa": "/sɚˈveɪ/", "ipaUk": "/səˈveɪ/" }
+    }
+  },
+  {
+    "id": "viwikt-transfer",
+    "word": "transfer",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈtɹænsfɝ/", "ipaUk": "/ˈtrænsfɜː/" },
+      "verb": { "ipa": "/tɹænsˈfɝ/", "ipaUk": "/trænsˈfɜː/" }
+    }
+  },
+  {
+    "id": "viwikt-transport",
+    "word": "transport",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈtɹænspɔɹt/", "ipaUk": "/ˈtrænspɔːt/" },
+      "verb": { "ipa": "/tɹænˈspɔɹt/", "ipaUk": "/trænˈspɔːt/" }
+    }
+  },
+  {
+    "id": "viwikt-update",
+    "word": "update",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈʌpdeɪt/", "ipaUk": "/ˈʌpdeɪt/" },
+      "verb": { "ipa": "/ʌpˈdeɪt/", "ipaUk": "/ʌpˈdeɪt/" }
+    }
+  },
+  {
+    "id": "viwikt-upgrade",
+    "word": "upgrade",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈʌpɡɹeɪd/", "ipaUk": "/ˈʌpɡreɪd/" },
+      "verb": { "ipa": "/ʌpˈɡɹeɪd/", "ipaUk": "/ʌpˈɡreɪd/" }
+    }
+  },
+  {
+    "id": "viwikt-attribute",
+    "word": "attribute",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈætɹɪbjut/", "ipaUk": "/ˈætrɪbjuːt/" },
+      "verb": { "ipa": "/əˈtɹɪbjut/", "ipaUk": "/əˈtrɪbjuːt/" }
+    }
+  },
+  {
+    "id": "viwikt-console",
+    "word": "console",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈkɑnsoʊl/", "ipaUk": "/ˈkɒnsəʊl/" },
+      "verb": { "ipa": "/kənˈsoʊl/", "ipaUk": "/kənˈsəʊl/" }
+    }
+  },
+  {
+    "id": "viwikt-convict",
+    "word": "convict",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈkɑnvɪkt/", "ipaUk": "/ˈkɒnvɪkt/" },
+      "verb": { "ipa": "/kənˈvɪkt/", "ipaUk": "/kənˈvɪkt/" }
+    }
+  },
+  {
+    "id": "viwikt-extract",
+    "word": "extract",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɛkstɹækt/", "ipaUk": "/ˈekstrækt/" },
+      "verb": { "ipa": "/ɪkˈstɹækt/", "ipaUk": "/ɪkˈstrækt/" }
+    }
+  },
+  {
+    "id": "viwikt-torment",
+    "word": "torment",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈtɔɹmɛnt/", "ipaUk": "/ˈtɔːment/" },
+      "verb": { "ipa": "/tɔɹˈmɛnt/", "ipaUk": "/tɔːˈment/" }
+    }
+  },
+  {
+    "id": "viwikt-content",
+    "word": "content",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈkɑntɛnt/", "ipaUk": "/ˈkɒntent/" },
+      "adjective": { "ipa": "/kənˈtɛnt/", "ipaUk": "/kənˈtent/" }
+    }
+  },
+  {
+    "id": "viwikt-perfect",
+    "word": "perfect",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "adjective": { "ipa": "/ˈpɝfɪkt/", "ipaUk": "/ˈpɜːfɪkt/" },
+      "verb": { "ipa": "/pɚˈfɛkt/", "ipaUk": "/pəˈfekt/" }
+    }
+  },
+  {
+    "id": "viwikt-discount",
+    "word": "discount",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈdɪskaʊnt/", "ipaUk": "/ˈdɪskaʊnt/" },
+      "verb": { "ipa": "/dɪsˈkaʊnt/", "ipaUk": "/dɪsˈkaʊnt/" }
+    }
+  },
+  {
+    "id": "viwikt-impact",
+    "word": "impact",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɪmpækt/", "ipaUk": "/ˈɪmpækt/" },
+      "verb": { "ipa": "/ɪmˈpækt/", "ipaUk": "/ɪmˈpækt/" }
+    }
+  },
+  {
+    "id": "viwikt-close",
+    "word": "close",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "adjective": { "ipa": "/kloʊs/", "ipaUk": "/kləʊs/" },
+      "verb": { "ipa": "/kloʊz/", "ipaUk": "/kləʊz/" }
+    }
+  },
+  {
+    "id": "viwikt-use",
+    "word": "use",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/jus/", "ipaUk": "/juːs/" },
+      "verb": { "ipa": "/juz/", "ipaUk": "/juːz/" }
+    }
+  },
+  {
+    "id": "viwikt-abuse",
+    "word": "abuse",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/əˈbjus/", "ipaUk": "/əˈbjuːs/" },
+      "verb": { "ipa": "/əˈbjuz/", "ipaUk": "/əˈbjuːz/" }
+    }
+  },
+  {
+    "id": "viwikt-excuse",
+    "word": "excuse",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ɪkˈskjus/", "ipaUk": "/ɪkˈskjuːs/" },
+      "verb": { "ipa": "/ɪkˈskjuz/", "ipaUk": "/ɪkˈskjuːz/" }
+    }
+  },
+  {
+    "id": "viwikt-live",
+    "word": "live",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "verb": { "ipa": "/lɪv/", "ipaUk": "/lɪv/" },
+      "adjective": { "ipa": "/laɪv/", "ipaUk": "/laɪv/" }
+    }
+  },
+  {
+    "id": "viwikt-graduate",
+    "word": "graduate",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɡɹædʒuət/", "ipaUk": "/ˈɡrædʒuət/" },
+      "verb": { "ipa": "/ˈɡɹædʒueɪt/", "ipaUk": "/ˈɡrædʒueɪt/" }
+    }
+  },
+  {
+    "id": "viwikt-separate",
+    "word": "separate",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "adjective": { "ipa": "/ˈsɛpɚət/", "ipaUk": "/ˈsepərət/" },
+      "verb": { "ipa": "/ˈsɛpəɹeɪt/", "ipaUk": "/ˈsepəreɪt/" }
+    }
+  },
+  {
+    "id": "viwikt-estimate",
+    "word": "estimate",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈɛstəmət/", "ipaUk": "/ˈestɪmət/" },
+      "verb": { "ipa": "/ˈɛstəmeɪt/", "ipaUk": "/ˈestɪmeɪt/" }
+    }
+  },
+  {
+    "id": "viwikt-moderate",
+    "word": "moderate",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "adjective": { "ipa": "/ˈmɑdɚət/", "ipaUk": "/ˈmɒdərət/" },
+      "verb": { "ipa": "/ˈmɑdəɹeɪt/", "ipaUk": "/ˈmɒdəreɪt/" }
+    }
+  },
+  {
+    "id": "viwikt-alternate",
+    "word": "alternate",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "adjective": { "ipa": "/ˈɔltɚnət/", "ipaUk": "/ɔːlˈtɜːnət/" },
+      "verb": { "ipa": "/ˈɔltɚneɪt/", "ipaUk": "/ˈɔːltəneɪt/" }
+    }
+  },
+  {
+    "id": "viwikt-delegate",
+    "word": "delegate",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "noun": { "ipa": "/ˈdɛləɡət/", "ipaUk": "/ˈdelɪɡət/" },
+      "verb": { "ipa": "/ˈdɛləɡeɪt/", "ipaUk": "/ˈdelɪɡeɪt/" }
+    }
+  },
+  {
+    "id": "viwikt-approximate",
+    "word": "approximate",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "adjective": { "ipa": "/əˈpɹɑksəmət/", "ipaUk": "/əˈprɒksɪmət/" },
+      "verb": { "ipa": "/əˈpɹɑksəmeɪt/", "ipaUk": "/əˈprɒksɪmeɪt/" }
+    }
+  },
+  {
+    "id": "viwikt-deliberate",
+    "word": "deliberate",
+    "action": "patch-ipa",
+    "ipaByPos": {
+      "adjective": { "ipa": "/dɪˈlɪbɚət/", "ipaUk": "/dɪˈlɪbərət/" },
+      "verb": { "ipa": "/dɪˈlɪbəɹeɪt/", "ipaUk": "/dɪˈlɪbəreɪt/" }
+    }
+  }
+]

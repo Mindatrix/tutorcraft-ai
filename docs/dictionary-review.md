@@ -1219,7 +1219,7 @@
 - **Từ:** `survey`
 - **Loại từ:** Danh từ
 - **Cấp:** A1
-- **IPA:** /sɚˈveɪ/
+- **IPA:** US: /ˈsɝveɪ/ | UK: /ˈsɜːveɪ/
 - **Nghĩa tiếng Việt:** Cuộc khảo sát, bảng thăm dò ý kiến.
 - **Ví dụ:** Our class completed a short survey about favorite school sports. — Lớp chúng tôi đã hoàn thành một khảo sát ngắn về các môn thể thao yêu thích ở trường.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)

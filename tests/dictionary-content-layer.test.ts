@@ -29,6 +29,7 @@ const VALID_ACTIONS = new Set([
   'rewrite',
   'keep-meaning-add-example',
   'flag-remove',
+  'patch-ipa',
 ]);
 const VALID_POS = new Set<string>(Object.keys(PART_OF_SPEECH_LABELS));
 
@@ -164,11 +165,13 @@ test('D03A content layer: schema hop le, khong trung id, moi id ton tai trong kh
         `${file}[${i}] (${item.id}) có action không hợp lệ: ${item.action}`,
       );
 
-      assert.ok(
-        !seenIds.has(item.id),
-        `Trùng id "${item.id}" giữa ${seenIds.get(item.id)} và ${file}`,
-      );
-      seenIds.set(item.id, file);
+      if (item.action !== 'patch-ipa') {
+        assert.ok(
+          !seenIds.has(item.id),
+          `Trùng id "${item.id}" giữa ${seenIds.get(item.id)} và ${file}`,
+        );
+        seenIds.set(item.id, file);
+      }
 
       if (item.action === 'flag-remove') {
         assert.ok(
@@ -191,7 +194,7 @@ test('D03A content layer: schema hop le, khong trung id, moi id ton tai trong kh
         );
       }
 
-      if (item.action !== 'flag-remove') {
+      if (item.action !== 'flag-remove' && item.action !== 'patch-ipa') {
         assert.ok(
           Array.isArray(item.senses) && item.senses.length > 0,
           `${file}[${i}] (${item.id}) phải có ít nhất 1 sense`,
@@ -353,7 +356,7 @@ test('D03A/D05 content layer: ap dung dung len 3 muc mau (reality, ward, pine) v
     };
   };
   const expectedAppliedCount = allContentItems.filter(
-    (x) => x.action !== 'flag-remove',
+    (x) => x.action !== 'flag-remove' && x.action !== 'patch-ipa',
   ).length;
   const expectedFlaggedCount = allFlaggedItems.length;
 
