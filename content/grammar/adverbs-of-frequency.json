@@ -1,0 +1,150 @@
+{
+  "id": "adverbs-of-frequency",
+  "title_vi": "Trạng từ tần suất và cụm chỉ tần suất (always, usually, rarely, once a week)",
+  "title_en": "Adverbs & expressions of frequency",
+  "group": "adjectives",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Thang tần suất (100% -> 0%): always -> usually -> often / frequently -> sometimes / occasionally -> rarely / seldom / hardly ever -> never\nCụm tần suất cụ thể (đứng CUỐI hoặc ĐẦU câu): every day / every other day / once a week / twice a month / three times a year",
+    "negative": "KHÔNG dùng phủ định kép với never, rarely, seldom, hardly ever (viết: He rarely skips lunch, KHÔNG viết: He doesn't rarely skip lunch).",
+    "question": "How often + do / does + S + V? | Do / Does + S + ever + V?"
+  },
+  "usage": [
+    "Trạng từ tần suất đơn (always, usually, often, sometimes, rarely, seldom, never) mô tả mức độ lặp lại chung chung của thói quen — đặt TRƯỚC động từ thường và SAU động từ to be / trợ động từ đầu tiên (xem thêm bài Vị trí trạng từ để nắm đủ trật tự câu).",
+    "Cụm chỉ tần suất cụ thể (once a week, twice a month, three times a year, every morning, every other day = cách ngày) luôn đặt ở CUỐI câu (hoặc đầu câu để nhấn mạnh), KHÔNG nhét vào giữa câu: We sweep the courtyard twice a week.",
+    "Ba trạng từ rarely, seldom và hardly ever đều mang nghĩa PHỦ ĐỊNH nhẹ (\"hiếm khi\") nên đi với động từ khẳng định (và câu hỏi đuôi khẳng định): That coastal train hardly ever arrives late.",
+    "Trong câu hỏi hoặc câu phủ định, dùng ever (đã từng / bao giờ) thay vì never: Does your cousin ever visit the lantern fair?"
+  ],
+  "signals": [
+    "Câu hỏi How often...? -> trả lời bằng trạng từ tần suất hoặc once/twice/three times + a + đơn vị thời gian",
+    "Động từ khẳng định đi kèm never / rarely / seldom / hardly ever",
+    "Once (1 lần), twice (2 lần), từ 3 trở lên dùng số + times (three times a month)"
+  ],
+  "exam_traps": [
+    "Dùng phủ định kép với never / hardly ever: viết sai \"She doesn't never drink soda\" hoặc \"He doesn't hardly ever miss class\" -> phải bỏ doesn't.",
+    "Viết \"two times a week\" hoặc \"one time a day\": tiếng Anh tự nhiên luôn dùng \"once a day\", \"twice a week\" (từ 3 trở lên mới dùng three times).",
+    "Đặt cụm tần suất (every day, twice a week) vào giữa chủ ngữ và động từ: viết sai \"I every day walk to school\" -> đúng là \"I walk to school every day\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "My grandfather doesn't never forget his afternoon walk.",
+      "right": "My grandfather never forgets his afternoon walk.",
+      "note": "Never đã mang nghĩa phủ định nên bỏ doesn't và chia động từ khẳng định forgets."
+    },
+    {
+      "wrong": "Hoa every weekend visits her aunt's flower garden.",
+      "right": "Hoa visits her aunt's flower garden every weekend.",
+      "note": "Cụm chỉ tần suất (every weekend, twice a month) đặt ở cuối câu (hoặc đầu câu kèm dấu phẩy)."
+    },
+    {
+      "wrong": "We water the orchids two times a week during dry months.",
+      "right": "We water the orchids twice a week during dry months.",
+      "note": "Dùng twice (thay vì two times) và once (thay vì one time) cho tự nhiên."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Our neighborhood choir meets twice a week at the cultural hall near the park.",
+      "vi": "Đội hợp xướng khu phố họp tập hai lần một tuần tại nhà văn hóa gần công viên."
+    },
+    {
+      "en": "Uncle Minh hardly ever takes the highway because he prefers quiet riverside lanes.",
+      "vi": "Chú Minh hầu như chẳng bao giờ đi đường cao tốc vì chú thích những con đường ven sông yên tĩnh."
+    },
+    {
+      "en": "Do you ever stop by the second-hand bookshop on your walk home from school?",
+      "vi": "Bạn có bao giờ ghé hiệu sách cũ trên đường đi bộ từ trường về nhà không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My sister ___ eats spicy chilies because they make her cough right away.",
+      "options": [
+        "doesn't never",
+        "hardly ever",
+        "not rarely",
+        "ever"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hardly ever (hầu như không bao giờ) đi với động từ khẳng định eats."
+    },
+    {
+      "question": "The mobile library van stops at our village square ___.",
+      "options": [
+        "one time a month",
+        "two times a month",
+        "twice a month",
+        "often a month"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cụm chuẩn chỉ \"hai lần một tháng\" là twice a month."
+    },
+    {
+      "question": "___ your uncle ever bake sesame rolls on Sunday mornings?",
+      "options": [
+        "Does",
+        "Is",
+        "Do",
+        "Has"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu hỏi thói quen hiện tại đơn với chủ ngữ số ít your uncle và động từ bake dùng Does."
+    },
+    {
+      "question": "We check the greenhouse thermometer ___—on Monday, Wednesday, and Friday.",
+      "options": [
+        "never",
+        "hardly ever",
+        "seldom",
+        "every other day"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cách một ngày một lần (thứ Hai, Tư, Sáu) diễn đạt bằng every other day."
+    },
+    {
+      "question": "Chọn câu dùng trạng từ tần suất ĐÚNG.",
+      "options": [
+        "He doesn't seldom complain about early morning shifts.",
+        "He seldom complains about early morning shifts.",
+        "He complains seldom about early morning shifts.",
+        "He once a week complains about early morning shifts."
+      ],
+      "answerIndex": 1,
+      "explanation": "Seldom mang nghĩa phủ định nhẹ nên đi với động từ khẳng định và đứng trước động từ thường (seldom complains)."
+    }
+  ],
+  "related": [
+    "word-order-adverb-position",
+    "present-simple",
+    "adverbs-of-manner"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
