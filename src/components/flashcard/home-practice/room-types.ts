@@ -63,6 +63,24 @@ export type RoomStatus =
   | 'cancelled'
   | 'expired';
 
+/** Lý do hủy phòng do server trả về */
+export type RoomCancelReason = 'not-ready' | 'left' | 'class-match-open';
+
+export function getRoomCancelReasonMessage(
+  reason: RoomCancelReason | string | null | undefined,
+): string {
+  switch (reason) {
+    case 'not-ready':
+      return 'Phòng đã hủy vì chưa đủ hai người bấm Sẵn sàng kịp giờ.';
+    case 'left':
+      return 'Phòng đã hủy vì có người rời khỏi phòng.';
+    case 'class-match-open':
+      return CLASS_MATCH_OPEN_MESSAGE;
+    default:
+      return 'Phòng chơi đã bị hủy.';
+  }
+}
+
 /** Mã lỗi phía phòng/hàng chờ (mục 4) */
 export type RoomErrorCode =
   | 'unauthorized'
@@ -116,6 +134,8 @@ export interface RoomPlayer {
   answered: number;
   correct: number;
   finished: boolean;
+  /** true nếu đối thủ đang mất kết nối tạm thời */
+  away?: boolean;
 }
 
 /** Trạng thái một phòng 1-1 (GET /api/student/rooms/[rid]) */
@@ -130,13 +150,22 @@ export interface RoomState {
   hasBot: boolean;
   /** Cố định 10 câu (hoặc ít hơn nếu bài có dưới 10 từ) */
   questionCount: number;
-  seed: string;
-  /** Ảnh chụp từ của bài (chỉ cung cấp khi phòng đã sẵn sàng/đang chơi) */
+  /** null cho tới khi cả hai đã sẵn sàng (server mới phát seed + words) */
+  seed: string | null;
+  /** Ảnh chụp từ của bài (rỗng/null cho tới khi cả hai đã sẵn sàng) */
   words: LessonWordSnapshot[];
   players: [RoomPlayer, RoomPlayer];
   startsAt: string | null;
   endsAt: string | null;
   serverNow: string;
+  /** Kết quả theo góc nhìn của học sinh đang xem (chỉ có khi status = 'finished') */
+  outcome?: RoomOutcome | null;
+  /** Ghế thắng (1 | 2), null nếu hòa hoặc chưa xong */
+  winnerSeat?: 1 | 2 | null;
+  /** Lý do kết thúc trận (nếu server gửi) */
+  endReason?: string | null;
+  /** Lý do hủy phòng ('not-ready' | 'left' | 'class-match-open') */
+  cancelReason?: RoomCancelReason | null;
 }
 
 export type RoomOutcome = 'win' | 'lose' | 'draw';
@@ -144,7 +173,12 @@ export type RoomOutcome = 'win' | 'lose' | 'draw';
 /** Kết quả sau khi nộp điểm phòng (POST /api/student/rooms/[rid]/result) */
 export interface RoomResult {
   roomId: string;
-  outcome: RoomOutcome;
+  /** null khi đối thủ chưa nộp xong (pending = true) — tuyệt đối không tự đoán */
+  outcome: RoomOutcome | null;
+  /** true nếu đối thủ (hoặc Bạn Máy) chưa hoàn thành */
+  pending?: boolean;
+  winnerSeat?: 1 | 2 | null;
+  endReason?: string | null;
   me: {
     nickname: string;
     correct: number;
@@ -157,7 +191,7 @@ export interface RoomResult {
     correct: number;
     total: number;
   };
-  finishedAt: string;
+  finishedAt: string | null;
 }
 
 /** Tóm tắt phòng dành cho màn "Phòng của lớp" của gia sư (GET /api/classes/[id]/rooms) */
@@ -171,6 +205,8 @@ export interface ClassRoomSummary {
   status: RoomStatus;
   hasBot: boolean;
   questionCount: number;
+  winnerSeat?: 1 | 2 | null;
+  cancelReason?: RoomCancelReason | null;
   createdAt: string;
   finishedAt: string | null;
   players: Array<{

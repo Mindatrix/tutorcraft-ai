@@ -7,10 +7,13 @@ import {
   computeDuelQuestionCount,
   computeNextProgressPollDelayMs,
   computeNextQueuePollDelayMs,
+  computeNextReadyPollDelayMs,
+  computeNextResultPollDelayMs,
   computeQueueRemainingSec,
   createApiRoomDataSource,
   createDemoRoomDataSource,
   createRoomDataSource,
+  isRoomReadyToPlay,
   QUEUE_POLL_INTERVAL_MS,
   ROOM_PROGRESS_POLL_INTERVAL_MS,
 } from '../src/components/flashcard/home-practice/room-data-source';
@@ -18,6 +21,7 @@ import {
   BOT_NICKNAME,
   CLASS_MATCH_OPEN_MESSAGE,
   DUEL_MAX_QUESTIONS,
+  getRoomCancelReasonMessage,
   normalizeDuelGameId,
   QUEUE_WAIT_BOT_SEC,
 } from '../src/components/flashcard/home-practice/room-types';
@@ -334,6 +338,10 @@ test('S2-UI-2: API RoomDataSource gọi đủ 9 endpoint đúng method, credenti
     if (url === '/api/student/rooms/room-abc-1/result' && method === 'POST') {
       return createJsonResponse(200, {
         roomId: 'room-abc-1',
+        outcome: 'win',
+        pending: false,
+        winnerSeat: 1,
+        endReason: 'all-finished',
         me: { nickname: 'Em A', correct: 2, total: 2, wrongWordIds: [] },
         opponent: { nickname: BOT_NICKNAME, isBot: true, correct: 1, total: 2 },
         finishedAt: '2026-12-16T09:01:00.000Z',
@@ -509,4 +517,334 @@ test('S2-UI-2: API RoomDataSource xử lý đủ mã lỗi 401/403/404/409/429/5
     assert.equal(netRes.error.code, 'network_error');
     assert.ok(netRes.error.message.length > 0);
   }
+});
+
+test('S2-UI-3: result pending (outcome: null) không tự đoán thắng/thua, poll GET room tới khi finished và hỗ trợ Bạn Máy chậm + leave', async () => {
+  let roomPolls = 0;
+  let leaveCalled = false;
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    const method = (init?.method ?? 'GET').toUpperCase();
+
+    if (url === '/api/student/rooms/room-p1/result' && method === 'POST') {
+      // Điểm em đang cao hơn đối thủ (5 vs 1) nhưng đối thủ chưa nộp xong -> pending: true, outcome: null
+      return createJsonResponse(200, {
+        roomId: 'room-p1',
+        outcome: null,
+        pending: true,
+        me: { nickname: 'Em A', correct: 5, total: 5, wrongWordIds: [] },
+        opponent: { nickname: BOT_NICKNAME, isBot: true, correct: 1, total: 5 },
+        finishedAt: null,
+      });
+    }
+    if (url === '/api/student/rooms/room-p1' && method === 'GET') {
+      roomPolls += 1;
+      if (roomPolls === 1) {
+        return createJsonResponse(200, {
+          id: 'room-p1',
+          lessonId: 'lesson-1',
+          game: 'tug_of_war',
+          status: 'playing',
+          hasBot: true,
+          seed: 'seed-p1',
+          words: [{ id: 'w1', en: 'cat', vi: 'con mèo' }],
+          outcome: null,
+          winnerSeat: null,
+          seats: [
+            { seat: 1, nickname: 'Em A', isMe: true, isBot: false, ready: true, correct: 5, answered: 5, finished: true },
+            { seat: 2, nickname: BOT_NICKNAME, isMe: false, isBot: true, ready: true, correct: 3, answered: 3, finished: false },
+          ],
+        });
+      }
+      return createJsonResponse(200, {
+        id: 'room-p1',
+        lessonId: 'lesson-1',
+        game: 'tug_of_war',
+        status: 'finished',
+        hasBot: true,
+        seed: 'seed-p1',
+        words: [{ id: 'w1', en: 'cat', vi: 'con mèo' }],
+        outcome: 'win',
+        winnerSeat: 1,
+        endReason: 'all-finished',
+        seats: [
+          { seat: 1, nickname: 'Em A', isMe: true, isBot: false, ready: true, correct: 5, answered: 5, finished: true },
+          { seat: 2, nickname: BOT_NICKNAME, isMe: false, isBot: true, ready: true, correct: 4, answered: 5, finished: true },
+        ],
+      });
+    }
+    if (url === '/api/student/rooms/room-p1/leave' && method === 'POST') {
+      leaveCalled = true;
+      return createJsonResponse(200, { ok: true });
+    }
+    return createJsonResponse(404, { error: 'Not found' });
+  };
+
+  const api = createApiRoomDataSource({ fetchImpl: mockFetch });
+  const pendingRes = await api.sendResult('room-p1', {
+    correct: 5,
+    total: 5,
+    wrongWordIds: [],
+    completed: true,
+  });
+  assert.equal(pendingRes.ok, true);
+  if (!pendingRes.ok) return;
+  assert.equal(pendingRes.data.pending, true);
+  assert.equal(pendingRes.data.outcome, null);
+  assert.equal(pendingRes.data.opponent.isBot, true);
+
+  // Vẫn đang chơi -> tiếp tục poll mỗi 1,8s
+  const poll1 = await api.getRoom('room-p1');
+  assert.equal(poll1.ok, true);
+  if (!poll1.ok) return;
+  assert.equal(poll1.data.status, 'playing');
+  assert.equal(poll1.data.outcome, null);
+  assert.equal(
+    computeNextResultPollDelayMs(true, poll1.data.status),
+    ROOM_PROGRESS_POLL_INTERVAL_MS,
+  );
+
+  // Lần poll sau -> finished với outcome, winnerSeat, endReason từ server
+  const poll2 = await api.getRoom('room-p1');
+  assert.equal(poll2.ok, true);
+  if (!poll2.ok) return;
+  assert.equal(poll2.data.status, 'finished');
+  assert.equal(poll2.data.outcome, 'win');
+  assert.equal(poll2.data.winnerSeat, 1);
+  assert.equal(poll2.data.endReason, 'all-finished');
+  assert.equal(computeNextResultPollDelayMs(true, poll2.data.status), null);
+
+  // Rời phòng khi Bạn Máy làm chậm không lỗi
+  const leaveRes = await api.leave('room-p1');
+  assert.equal(leaveRes.ok, true);
+  assert.equal(leaveCalled, true);
+});
+
+test('S2-UI-3: words & seed là null trước khi cả hai sẵn sàng, có giá trị sau ready; đọc away, cancelReason, queue và classRooms', async () => {
+  let afterReady = false;
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    const method = (init?.method ?? 'GET').toUpperCase();
+
+    if (url === '/api/student/queue' && method === 'GET') {
+      return createJsonResponse(200, {
+        state: 'waiting',
+        since: '2026-12-16T09:00:00.000Z',
+        waitedSec: 6,
+        lessonId: 'lesson-99',
+        game: 'kayak_rush',
+      });
+    }
+    if (url === '/api/student/rooms/room-w1' && method === 'GET') {
+      if (!afterReady) {
+        return createJsonResponse(200, {
+          id: 'room-w1',
+          lessonId: 'lesson-99',
+          game: 'kayak_rush',
+          status: 'waiting',
+          words: null,
+          seed: null,
+          seats: [
+            { seat: 1, nickname: 'Em A', isMe: true, isBot: false, ready: false, away: false },
+            { seat: 2, nickname: 'Em B', isMe: false, isBot: false, ready: false, away: true },
+          ],
+        });
+      }
+      return createJsonResponse(200, {
+        id: 'room-w1',
+        lessonId: 'lesson-99',
+        game: 'kayak_rush',
+        status: 'playing',
+        seed: 'real-seed-99',
+        words: [
+          { id: 'w1', en: 'river', vi: 'dòng sông' },
+          { id: 'w2', en: 'boat', vi: 'con thuyền' },
+        ],
+        seats: [
+          { seat: 1, nickname: 'Em A', isMe: true, isBot: false, ready: true, away: false },
+          { seat: 2, nickname: 'Em B', isMe: false, isBot: false, ready: true, away: false },
+        ],
+      });
+    }
+    if (url === '/api/student/rooms/room-w1/ready' && method === 'POST') {
+      afterReady = true;
+      // Server vừa chuyển playing nhưng chưa trả words/seed trong POST ready -> client phải GET lại
+      return createJsonResponse(200, {
+        id: 'room-w1',
+        lessonId: 'lesson-99',
+        game: 'kayak_rush',
+        status: 'playing',
+        words: null,
+        seed: null,
+        seats: [
+          { seat: 1, nickname: 'Em A', isMe: true, isBot: false, ready: true },
+          { seat: 2, nickname: 'Em B', isMe: false, isBot: false, ready: true },
+        ],
+      });
+    }
+    if (url === '/api/student/rooms/room-cancelled' && method === 'GET') {
+      return createJsonResponse(200, {
+        id: 'room-cancelled',
+        lessonId: 'lesson-99',
+        game: 'tug_of_war',
+        status: 'cancelled',
+        cancelReason: 'not-ready',
+        words: null,
+        seed: null,
+        seats: [],
+      });
+    }
+    if (url === '/api/classes/cls-5b/rooms' && method === 'GET') {
+      return createJsonResponse(200, {
+        rooms: [
+          {
+            id: 'room-done-5b',
+            lessonId: 'lesson-99',
+            lessonTitle: 'Du lịch sông nước',
+            topicName: 'Du lịch',
+            questionCount: 10,
+            game: 'kayak_rush',
+            status: 'finished',
+            winnerSeat: 2,
+            hasBot: false,
+            players: [
+              { seat: 1, nickname: 'Em A', isBot: false, correct: 7, answered: 10 },
+              { seat: 2, nickname: 'Em B', isBot: false, correct: 9, answered: 10 },
+            ],
+          },
+        ],
+      });
+    }
+    return createJsonResponse(404, { error: 'Not found' });
+  };
+
+  const api = createApiRoomDataSource({ fetchImpl: mockFetch });
+
+  // GET queue có thêm lessonId và game
+  const qRes = await api.getQueue();
+  assert.equal(qRes.ok, true);
+  if (qRes.ok && qRes.data.state === 'waiting') {
+    assert.equal(qRes.data.lessonId, 'lesson-99');
+    assert.equal(qRes.data.game, 'kayak_rush');
+  }
+
+  // Trước khi ready: words=[], seed=null (KHÔNG fallback thành room.id!), away=true
+  const beforeRes = await api.getRoom('room-w1');
+  assert.equal(beforeRes.ok, true);
+  if (!beforeRes.ok) return;
+  assert.equal(beforeRes.data.seed, null);
+  assert.equal(beforeRes.data.words.length, 0);
+  assert.equal(isRoomReadyToPlay(beforeRes.data), false);
+  assert.equal(beforeRes.data.players[1].away, true);
+
+  // Sau ready nhưng words/seed vẫn null -> cần poll tiếp
+  const readyRes = await api.ready('room-w1');
+  assert.equal(readyRes.ok, true);
+  if (!readyRes.ok) return;
+  assert.equal(readyRes.data.seed, null);
+  assert.equal(isRoomReadyToPlay(readyRes.data), false);
+  assert.equal(
+    computeNextReadyPollDelayMs(readyRes.data.status, false),
+    ROOM_PROGRESS_POLL_INTERVAL_MS,
+  );
+
+  // GET lại -> có words và seed thật -> sẵn sàng chơi
+  const afterRes = await api.getRoom('room-w1');
+  assert.equal(afterRes.ok, true);
+  if (!afterRes.ok) return;
+  assert.equal(afterRes.data.seed, 'real-seed-99');
+  assert.equal(afterRes.data.words.length, 2);
+  assert.equal(isRoomReadyToPlay(afterRes.data), true);
+  assert.equal(computeNextReadyPollDelayMs(afterRes.data.status, true), null);
+
+  // Phòng bị hủy có cancelReason và câu tiếng Việt rõ ràng
+  const cancelRes = await api.getRoom('room-cancelled');
+  assert.equal(cancelRes.ok, true);
+  if (cancelRes.ok) {
+    assert.equal(cancelRes.data.status, 'cancelled');
+    assert.equal(cancelRes.data.cancelReason, 'not-ready');
+  }
+  assert.ok(getRoomCancelReasonMessage('not-ready').includes('Sẵn sàng'));
+  assert.ok(getRoomCancelReasonMessage('left').includes('rời khỏi phòng'));
+  assert.equal(
+    getRoomCancelReasonMessage('class-match-open'),
+    CLASS_MATCH_OPEN_MESSAGE,
+  );
+
+  // Danh sách phòng của lớp đọc đủ topicName, questionCount, winnerSeat
+  const clsRooms = await api.listClassRooms('cls-5b');
+  assert.equal(clsRooms.ok, true);
+  if (clsRooms.ok) {
+    assert.equal(clsRooms.data[0].topicName, 'Du lịch');
+    assert.equal(clsRooms.data[0].questionCount, 10);
+    assert.equal(clsRooms.data[0].winnerSeat, 2);
+  }
+});
+
+test('S2-UI-3: mã lỗi chi tiết theo từng route (queue 400/403/404/409, progress 400/409, result 400/409, getRoom 404, 503)', async () => {
+  const apiWith = (status: number, body: unknown) =>
+    createApiRoomDataSource({
+      fetchImpl: async () => createJsonResponse(status, body),
+    });
+
+  // POST queue 400
+  const q400 = await apiWith(400, { error: 'Game không hợp lệ', code: 'bad-game' }).joinQueue({
+    lessonId: 'l1',
+    game: 'tug_of_war',
+  });
+  assert.equal(q400.ok, false);
+  if (!q400.ok) {
+    assert.equal(q400.error.status, 400);
+    assert.equal(q400.error.code, 'bad_request');
+    assert.equal(q400.error.message, 'Game không hợp lệ');
+  }
+
+  // POST progress 400 (tiến độ vô lý) và 409 (hết lượt chơi)
+  const p400 = await apiWith(400, { error: 'Tiến độ không hợp lệ' }).sendProgress('r1', {
+    answered: 99,
+    correct: 100,
+  });
+  assert.equal(p400.ok, false);
+  if (!p400.ok) assert.equal(p400.error.code, 'bad_request');
+
+  const p409 = await apiWith(409, { error: 'Trận đấu đã hết giờ', code: 'wrong-status' }).sendProgress('r1', {
+    answered: 5,
+    correct: 5,
+  });
+  assert.equal(p409.ok, false);
+  if (!p409.ok) assert.equal(p409.error.code, 'wrong-status');
+
+  // POST result 400 và 409 (đã nộp)
+  const r400 = await apiWith(400, { error: 'Tổng câu không khớp' }).sendResult('r1', {
+    correct: 1,
+    total: 0,
+    wrongWordIds: [],
+    completed: true,
+  });
+  assert.equal(r400.ok, false);
+  if (!r400.ok) assert.equal(r400.error.code, 'bad_request');
+
+  const r409 = await apiWith(409, { error: 'Em đã nộp kết quả phòng này rồi', code: 'already-submitted' }).sendResult('r1', {
+    correct: 5,
+    total: 5,
+    wrongWordIds: [],
+    completed: true,
+  });
+  assert.equal(r409.ok, false);
+  if (!r409.ok) {
+    assert.equal(r409.error.status, 409);
+    assert.equal(r409.error.message, 'Em đã nộp kết quả phòng này rồi');
+  }
+
+  // GET room 404 (không ngồi trong phòng) & 503 (không có database)
+  const g404 = await apiWith(404, { error: 'Em không thuộc phòng này' }).getRoom('r-other');
+  assert.equal(g404.ok, false);
+  if (!g404.ok) {
+    assert.equal(g404.error.code, 'not_found');
+    assert.equal(g404.error.message, 'Em không thuộc phòng này');
+  }
+
+  const g503 = await apiWith(503, { error: 'Chưa cấu hình cơ sở dữ liệu' }).getRoom('r1');
+  assert.equal(g503.ok, false);
+  if (!g503.ok) assert.equal(g503.error.code, 'server_unavailable');
 });
