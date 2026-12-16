@@ -223,7 +223,7 @@ export function classRoutes(deps: RouteDeps = defaultDeps) {
         const all = await store.listByClass(cls.id, { includeArchived: true });
         const attempts = await store.listAttempts({ classId: cls.id });
         lessons = all.map((l) => ({ id: l.id, title: l.title, topicName: l.topicName, archivedAt: l.archivedAt }));
-        lessonResults = lessonResultsByStudent(students, all, attempts);
+        lessonResults = lessonResultsByStudent(students, all, attempts, (deps.now ?? Date.now)());
       }
       return json({ students: resultsByStudent(students, rows), lessons, lessonResults });
     }),
