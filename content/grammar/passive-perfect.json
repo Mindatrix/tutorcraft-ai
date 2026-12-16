@@ -9,9 +9,16 @@
     "school"
   ],
   "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
     "Cambridge",
+    "Aptis",
+    "PTE",
     "GiuaKy",
-    "CuoiKy"
+    "CuoiKy",
+    "Vao10"
   ],
   "question_types": [
     "multiple-choice",

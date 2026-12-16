@@ -1,0 +1,146 @@
+{
+  "id": "conditional-inversion",
+  "title_vi": "Đảo ngữ trong câu điều kiện (Should / Were / Had)",
+  "title_en": "Conditional inversion (Should / Were / Had)",
+  "group": "conditionals",
+  "cefr": "C1",
+  "tracks": [
+    "cert"
+  ],
+  "exams": [
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Loại 1: Should + S + V, S + will / can + V (hoặc mệnh lệnh)\nLoại 2: Were + S + danh từ/tính từ (hoặc Were + S + to V), S + would + V\nLoại 3: Had + S + V3/ed, S + would + have + V3/ed",
+    "negative": "Should + S + not + V, ...\nWere + S + not + (to V), ...\nHad + S + not + V3/ed, ... (KHÔNG viết tắt Shouldn't / Weren't / Hadn't ở đầu câu)",
+    "question": "Không đảo ngữ dạng câu hỏi ở vế if; vẫn giữ vế điều kiện đảo ngữ rồi đặt câu hỏi ở vế chính nếu cần."
+  },
+  "usage": [
+    "Thay thế if trong văn viết trang trọng, thông báo, email công việc hoặc bài luận học thuật bằng cách đảo trợ động từ lên đầu câu.",
+    "Loại 1 dùng Should + S + V (nhấn mạnh sắc thái lịch sự \"nếu chẳng may / nếu có\"): Should you need a printed receipt, please ask at the counter.",
+    "Loại 2 dùng Were + S + ... (với động từ thường phải chuyển thành Were + S + to V): Were the museum to close early, visitors would receive a refund.",
+    "Loại 3 dùng Had + S + V3/ed (rất phổ biến trong văn viết C1): Had the crew checked the anchor sooner, the boat would not have drifted."
+  ],
+  "signals": [
+    "Đầu câu là Should / Were / Had + chủ ngữ nhưng CUỐI CÂU KHÔNG CÓ DẤU HỎI (?)",
+    "Không xuất hiện từ if trong vế điều kiện đã đảo ngữ",
+    "Khi phủ định, từ not đứng tách riêng sau chủ ngữ (Had he not called..., Were it not for...)"
+  ],
+  "exam_traps": [
+    "Viết tắt phủ định ở đầu câu đảo ngữ: TUYỆT ĐỐI KHÔNG viết \"Hadn't she left early...\" hay \"Weren't I busy...\" — phải tách not ra sau chủ ngữ: \"Had she not left early...\", \"Were I not busy...\".",
+    "Giữ lại if cùng lúc với đảo ngữ: viết sai \"If had I known\" -> đúng là \"Had I known\".",
+    "Quên to trước động từ thường ở đảo ngữ loại 2: viết sai \"Were he win the grant\" -> đúng là \"Were he to win the grant\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Hadn't they repaired the bridge, trucks would have taken a detour.",
+      "right": "Had they not repaired the bridge, trucks would have taken a detour.",
+      "note": "Trong đảo ngữ điều kiện, không gộp hadn't/weren't/shouldn't ở đầu câu; đặt not sau chủ ngữ."
+    },
+    {
+      "wrong": "Were she decide to move abroad, she would miss her family.",
+      "right": "Were she to decide to move abroad, she would miss her family.",
+      "note": "Đảo ngữ loại 2 với động từ thường phải dùng Were + S + to V."
+    },
+    {
+      "wrong": "Should you will have any questions, contact our front desk.",
+      "right": "Should you have any questions, contact our front desk.",
+      "note": "Sau Should + S là động từ nguyên mẫu (have), không thêm will."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Should the afternoon train be delayed, passengers will be notified by loudspeaker.",
+      "vi": "Nếu chuyến tàu chiều bị trễ, hành khách sẽ được thông báo qua loa phát thanh."
+    },
+    {
+      "en": "Were we to plant shade trees along this road, summer walks would feel far cooler.",
+      "vi": "Nếu chúng ta trồng cây bóng mát dọc con đường này, đi bộ mùa hè sẽ mát mẻ hơn nhiều."
+    },
+    {
+      "en": "Had the photographer not backed up his memory card, all the wedding portraits would have been lost.",
+      "vi": "Nếu nhiếp ảnh gia không sao lưu thẻ nhớ, toàn bộ ảnh cưới hẳn đã bị mất."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ you need extra chairs for the seminar, please tell the caretaker before nine.",
+      "options": [
+        "Had",
+        "Should",
+        "Were",
+        "Did"
+      ],
+      "answerIndex": 1,
+      "explanation": "Đảo ngữ điều kiện loại 1 kết hợp câu mệnh lệnh lịch sự dùng Should + S + V."
+    },
+    {
+      "question": "___ the ferry departed five minutes earlier, we would have missed it completely.",
+      "options": [
+        "Should",
+        "Were",
+        "Had",
+        "If had"
+      ],
+      "answerIndex": 2,
+      "explanation": "Vế chính dùng would have missed (loại 3) nên đảo ngữ vế điều kiện dùng Had + S + V3/ed."
+    },
+    {
+      "question": "Were the committee ___ the park hours, evening joggers would be delighted.",
+      "options": [
+        "to extend",
+        "extend",
+        "extended",
+        "extending"
+      ],
+      "answerIndex": 0,
+      "explanation": "Đảo ngữ điều kiện loại 2 với động từ thường có công thức Were + S + to V."
+    },
+    {
+      "question": "___ for her quick thinking, the kitchen grease fire would have spread.",
+      "options": [
+        "Had it not",
+        "If it wasn't",
+        "Hadn't it been",
+        "Had it not been"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cụm đảo ngữ loại 3 \"nếu không nhờ có...\" là Had it not been for + danh từ (không viết tắt Hadn't)."
+    },
+    {
+      "question": "Chọn câu đảo ngữ điều kiện viết đúng.",
+      "options": [
+        "Shouldn't the parcel arrive by Friday, call the local depot.",
+        "Should the parcel not arrive by Friday, call the local depot.",
+        "If should the parcel not arrive by Friday, call the local depot.",
+        "Were the parcel not arrive by Friday, call the local depot."
+      ],
+      "answerIndex": 1,
+      "explanation": "Đảo ngữ phủ định loại 1 tách not sau chủ ngữ: Should + S + not + V."
+    }
+  ],
+  "related": [
+    "first-conditional",
+    "second-conditional",
+    "third-conditional",
+    "implied-reduced-conditionals"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
