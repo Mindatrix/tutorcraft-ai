@@ -1,6 +1,20 @@
 # S2-B: chạy migration phòng chơi 1-1
 
-File: `supabase/migrations/20261218_rooms.sql`. Chưa áp. Chỉ chạy khi Đạt quyết định.
+**Đã áp trên Supabase thật ngày 16/12/2026 (đã đổi tên ràng buộc thành rooms_bot_flag_check để tránh trùng tên). Không chạy lại.**
+
+File: `supabase/migrations/20261218_rooms.sql` (bản trên repo khớp với bản đã chạy).
+
+**Kết quả kiểm tra đã đạt (16/12/2026, 24 dòng):**
+- Số cột: `match_queue` 7, `room_players` 12, `rooms` 19.
+- 2 policy: `rooms_tutor_read`, `room_players_tutor_read` (SELECT cho authenticated).
+- 2 hàm `room_pair`, `room_match_bot` là security definer, `search_path` rỗng; chỉ `service_role` gọi được.
+- `anon` không có quyền gì trên ba bảng.
+- 11 chỉ mục.
+- Bảng mới trống: 0 / 0 / 0.
+
+Lỗi gặp khi chạy bản đầu: ràng buộc đặt tên `rooms_bot_difficulty_check` trùng tên Postgres tự đặt cho `check` ở cột `bot_difficulty` (lỗi 42710). Test `tests/roomStoreDb.test.ts` giờ kiểm trùng tên ràng buộc và chỉ mục trong file.
+
+Phần dưới giữ lại để tham khảo (cách chạy, câu kiểm tra, hoàn tác).
 
 ## Migration này làm gì
 

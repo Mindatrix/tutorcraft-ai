@@ -550,3 +550,100 @@ test('supabase: roomService runs end to end on the Supabase store (pair, bot aft
   );
   assert.deepEqual(await svc.queueState(me(1)), { state: 'none' }, 'the queue lets go of a closed room');
 });
+
+// ---------- the migration's names (the first real run failed on a duplicate, 42710) ----------
+
+/** The items of each `create table` (columns and table constraints), split at top-level commas. */
+function tableItems(sql: string): { table: string; items: string[] }[] {
+  const clean = sql.replace(/--[^\n]*/g, '');
+  const out: { table: string; items: string[] }[] = [];
+  for (const m of clean.matchAll(/create table if not exists public\.([a-z_]+) \(/g)) {
+    let depth = 1;
+    let i = m.index! + m[0].length;
+    let cur = '';
+    const items: string[] = [];
+    for (; i < clean.length && depth > 0; i++) {
+      const ch = clean[i];
+      if (ch === '(') depth++;
+      if (ch === ')') depth--;
+      if ((ch === ',' && depth === 1) || depth === 0) {
+        items.push(cur.replace(/\s+/g, ' ').trim());
+        cur = '';
+      } else cur += ch;
+    }
+    out.push({ table: m[1], items: items.filter(Boolean) });
+  }
+  return out;
+}
+
+/**
+ * The constraint names Postgres gives each table: named ones as written; unnamed ones the way
+ * Postgres picks them (<table>_pkey, <table>_<col>_fkey, <table>_<cols>_key, and for a check
+ * <table>_<col>_check when it uses one column, else <table>_check).
+ */
+function constraintNames(table: string, items: string[]): { name: string; index: boolean }[] {
+  const cols = items.filter((s) => !/^(constraint|primary key|unique|check|foreign key)\b/.test(s)).map((s) => s.split(' ')[0]);
+  const checkName = (expr: string) => {
+    const used = cols.filter((c) => new RegExp(`\\b${c}\\b`).test(expr));
+    return used.length === 1 ? `${table}_${used[0]}_check` : `${table}_check`;
+  };
+  const checks = (s: string) => [...s.matchAll(/\bcheck \(/g)].map((m) => {
+    let depth = 0;
+    let j = m.index! + m[0].length - 1;
+    const start = j;
+    for (; j < s.length; j++) {
+      if (s[j] === '(') depth++;
+      if (s[j] === ')' && --depth === 0) break;
+    }
+    return s.slice(start, j + 1);
+  });
+  const names: { name: string; index: boolean }[] = [];
+  for (const s of items) {
+    const named = s.match(/^constraint ([a-z_0-9]+) (primary key|unique|check|foreign key)/);
+    if (named) {
+      names.push({ name: named[1], index: named[2] === 'primary key' || named[2] === 'unique' });
+      continue;
+    }
+    const cs = (list: string) => list.split(',').map((c) => c.trim()).join('_');
+    let m: RegExpMatchArray | null;
+    if ((m = s.match(/^primary key \(([^)]*)\)/))) names.push({ name: `${table}_pkey`, index: true });
+    else if ((m = s.match(/^unique \(([^)]*)\)/))) names.push({ name: `${table}_${cs(m[1])}_key`, index: true });
+    else if ((m = s.match(/^foreign key \(([^)]*)\)/))) names.push({ name: `${table}_${cs(m[1])}_fkey`, index: false });
+    else if (s.startsWith('check ')) names.push({ name: checkName(s), index: false });
+    else {
+      const col = s.split(' ')[0];
+      if (/\bprimary key\b/.test(s)) names.push({ name: `${table}_pkey`, index: true });
+      if (/\bunique\b/.test(s)) names.push({ name: `${table}_${col}_key`, index: true });
+      if (/\breferences\b/.test(s)) names.push({ name: `${table}_${col}_fkey`, index: false });
+      for (const expr of checks(s)) names.push({ name: checkName(expr), index: false });
+    }
+  }
+  return names;
+}
+
+const dupes = (list: string[]) => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
+
+function migrationNameClashes(sql: string): string[] {
+  const problems: string[] = [];
+  const indexNames: string[] = [...sql.replace(/--[^\n]*/g, '').matchAll(/create (?:unique )?index if not exists ([a-z_0-9]+)/g)].map((m) => m[1]);
+  for (const { table, items } of tableItems(sql)) {
+    const names = constraintNames(table, items);
+    for (const d of dupes(names.map((n) => n.name))) problems.push(`constraint ${d} twice in ${table}`);
+    indexNames.push(...names.filter((n) => n.index).map((n) => n.name));
+  }
+  for (const d of dupes(indexNames)) problems.push(`index ${d} twice`);
+  return problems;
+}
+
+test('migration 20261218_rooms.sql: no constraint name twice in a table, no index name twice', () => {
+  assert.deepEqual(tableItems(SQL).map((t) => t.table), ['rooms', 'room_players', 'match_queue']);
+  const rooms = constraintNames('rooms', tableItems(SQL)[0].items).map((n) => n.name);
+  for (const n of ['rooms_pkey', 'rooms_class_id_fkey', 'rooms_status_check', 'rooms_bot_difficulty_check', 'rooms_bot_flag_check', 'rooms_lesson_class_fkey']) {
+    assert.ok(rooms.includes(n), n);
+  }
+  assert.deepEqual(migrationNameClashes(SQL), []);
+  // The first version (as it failed with 42710 on the real database) is caught.
+  const first = SQL.replace('constraint rooms_bot_flag_check check', 'constraint rooms_bot_difficulty_check check');
+  assert.deepEqual(migrationNameClashes(first), ['constraint rooms_bot_difficulty_check twice in rooms']);
+  assert.deepEqual(migrationNameClashes(SQL + '\ncreate index if not exists rooms_pkey on public.rooms (id);'), ['index rooms_pkey twice']);
+});
