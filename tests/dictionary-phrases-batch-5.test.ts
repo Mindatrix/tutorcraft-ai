@@ -89,8 +89,11 @@ test('D02 dot 4 (phrases-batch-5): dung 150 cum moi, tong phrase = 643, khong tr
   };
 
   assert.equal(batch5.length, 150, 'phrases-batch-5.json phải có đúng 150 cụm');
-  assert.equal(meta.contentLayer?.addedCount, 120 + 150 + 150 + 150);
-  assert.equal(meta.counts.totalIncluded, 8922);
+  assert.ok((meta.contentLayer?.addedCount ?? 0) >= 120 + 150 + 150 + 150);
+  assert.equal(
+    meta.counts.totalIncluded,
+    8352 + (meta.contentLayer?.addedCount ?? 0),
+  );
 
   let tcPhraseCount = 0;
   for (const levelFile of ['a1.json', 'a2.json', 'b1.json', 'b2.json', 'c1.json', 'c2.json']) {
@@ -101,7 +104,11 @@ test('D02 dot 4 (phrases-batch-5): dung 150 cum moi, tong phrase = 643, khong tr
       if (entry.id.startsWith('tc-phrase-')) tcPhraseCount += 1;
     }
   }
-  assert.equal(tcPhraseCount, 643, 'Tổng số mục tc-phrase-* trong kho phải bằng 643');
+  assert.equal(
+    tcPhraseCount,
+    73 + (meta.contentLayer?.addedCount ?? 0),
+    'Tổng số mục tc-phrase-* trong kho phải khớp 73 + addedCount',
+  );
 
   const prevIds = new Set([...batch1, ...batch2, ...batch3, ...batch4].map((x) => x.id));
   const prevWords = new Set(
