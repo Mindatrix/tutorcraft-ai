@@ -410,3 +410,163 @@ test('S8c: createTopic bản demo vẫn lưu vào localStorage (tutorcraft_flash
   assert.equal(created.ok, true);
   assert.ok(map.get(CUSTOM_TOPICS_STORAGE_KEY)?.includes('Khoa học vui'));
 });
+
+test('S8d: loadResults đọc streakDays và practiceDates thật từ server (chuỗi 0, chuỗi dài, bỏ ngày, bản cũ thiếu trường, practiceDates rỗng)', async () => {
+  const mockFetch: typeof fetch = async (input) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url === '/api/classes/cls-s8d/results') {
+      return makeJsonResponse({
+        homePracticeEnabled: true,
+        lessons: [
+          {
+            id: 'l-1',
+            classId: 'cls-s8d',
+            title: 'Động vật',
+            topicId: 'dong-vat',
+            topicName: 'Động vật',
+            game: 'practice',
+            taughtAt: '2026-12-01T08:00:00.000Z',
+            words: [{ id: 'w1', en: 'cat', vi: 'con mèo' }],
+          },
+        ],
+        lessonResults: [
+          // 1) Chuỗi 0, practiceDates rỗng
+          {
+            studentId: 's-zero',
+            nickname: 'Em 0',
+            streakDays: 0,
+            practiceDates: [],
+            lessons: [],
+          },
+          // 2) Chuỗi dài 12 ngày (trước đây chỉ tính tối đa 1 vì chỉ có last.at)
+          {
+            studentId: 's-long',
+            nickname: 'Em Dài',
+            streakDays: 12,
+            practiceDates: [
+              '2026-12-16',
+              '2026-12-15',
+              '2026-12-14',
+              '2026-12-13',
+              '2026-12-12',
+              '2026-12-11',
+              '2026-12-10',
+              '2026-12-09',
+              '2026-12-08',
+              '2026-12-07',
+              '2026-12-06',
+              '2026-12-05',
+            ],
+            lessons: [
+              {
+                lessonId: 'l-1',
+                attempts: 4,
+                completed: true,
+                wrongWordIds: [],
+                last: {
+                  at: '2026-12-16T08:00:00.000Z',
+                  correct: 1,
+                  total: 1,
+                },
+              },
+            ],
+          },
+          // 3) Bỏ ngày giữa chừng (chuỗi 2, có thêm ngày cũ hơn)
+          {
+            studentId: 's-gap',
+            nickname: 'Em Bỏ Ngày',
+            streakDays: 2,
+            practiceDates: [
+              '2026-12-16',
+              '2026-12-15',
+              '2026-12-12',
+              '2026-12-11',
+            ],
+            lessons: [
+              {
+                lessonId: 'l-1',
+                attempts: 2,
+                completed: true,
+                wrongWordIds: ['w1'],
+                last: {
+                  at: '2026-12-16T07:00:00.000Z',
+                  correct: 0,
+                  total: 1,
+                },
+              },
+            ],
+          },
+          // 4) Bản server cũ: thiếu cả streakDays lẫn practiceDates -> fallback không lỗi
+          {
+            studentId: 's-legacy',
+            nickname: 'Em Bản Cũ',
+            lessons: [
+              {
+                lessonId: 'l-1',
+                attempts: 1,
+                completed: true,
+                wrongWordIds: [],
+                last: {
+                  at: '2026-12-16T06:00:00.000Z',
+                  correct: 1,
+                  total: 1,
+                },
+              },
+            ],
+          },
+          // 5) Chỉ có practiceDates (hôm nay chưa luyện -> đếm từ hôm qua = 3)
+          {
+            studentId: 's-dates-only',
+            nickname: 'Em Hôm Qua',
+            practiceDates: ['2026-12-15', '2026-12-14', '2026-12-13', '2026-12-10'],
+            lessons: [],
+          },
+        ],
+      });
+    }
+    return makeJsonResponse({ error: 'Not found' }, 404);
+  };
+
+  const api = createApiTutorDataSource({ fetchImpl: mockFetch });
+  const loaded = await api.loadResults('cls-s8d');
+  assert.equal(loaded.ok, true);
+  if (!loaded.ok) return;
+
+  const now = new Date('2026-12-16T10:00:00.000Z'); // 17:00 giờ VN (UTC+7)
+  const report = buildHomePracticeReport(
+    loaded.students,
+    loaded.lessons,
+    loaded.progressByStudent,
+    now,
+    { timezoneOffsetMinutes: 420 },
+  );
+
+  const byId = new Map(report.students.map((s) => [s.studentId, s]));
+
+  // 1) Chuỗi 0 + practiceDates rỗng
+  assert.equal(byId.get('s-zero')?.streakDays, 0);
+  assert.deepEqual(byId.get('s-zero')?.practiceDates, []);
+  assert.equal(byId.get('s-zero')?.hasPracticed, false);
+
+  // 2) Chuỗi dài 12 ngày từ server
+  assert.equal(byId.get('s-long')?.streakDays, 12);
+  assert.equal(byId.get('s-long')?.practiceDates?.length, 12);
+  assert.equal(byId.get('s-long')?.practiceDates?.[0], '2026-12-16');
+
+  // 3) Bỏ ngày giữa chừng
+  assert.equal(byId.get('s-gap')?.streakDays, 2);
+  assert.deepEqual(byId.get('s-gap')?.practiceDates, [
+    '2026-12-16',
+    '2026-12-15',
+    '2026-12-12',
+    '2026-12-11',
+  ]);
+
+  // 4) Bản cũ thiếu 2 trường -> fallback tính từ last.at = 1 ngày, không lỗi
+  assert.equal(byId.get('s-legacy')?.streakDays, 1);
+  assert.deepEqual(byId.get('s-legacy')?.practiceDates, ['2026-12-16']);
+
+  // 5) Chỉ có practiceDates (hôm nay chưa luyện, hôm qua + 2 ngày trước) -> 3 ngày
+  assert.equal(byId.get('s-dates-only')?.streakDays, 3);
+  assert.equal(byId.get('s-dates-only')?.hasPracticed, true);
+});

@@ -252,9 +252,13 @@ function mapApiCustomTopic(raw: unknown): Topic | null {
   return base;
 }
 
+const ISO_DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 /**
  * Ánh xạ `lessonResults` từ GET /api/classes/[id]/results sang cặp
  * `(students, progressByStudent)` để tái sử dụng trực tiếp `buildHomePracticeReport`.
+ * Đọc `streakDays` và `practiceDates` thật từ server nếu có; thiếu (bản cũ) thì để undefined
+ * để `buildHomePracticeReport` tự quay về cách tính cũ không lỗi.
  */
 export function mapApiClassLessonResults(
   rawLessonResults: unknown,
@@ -284,7 +288,34 @@ export function mapApiClassLessonResults(
           ? o.name.trim()
           : `Học sinh #${idx + 1}`;
 
-    students.push({ id: studentId, label });
+    const streakDays =
+      typeof o.streakDays === 'number' &&
+      Number.isFinite(o.streakDays) &&
+      o.streakDays >= 0
+        ? Math.floor(o.streakDays)
+        : undefined;
+
+    let practiceDates: string[] | undefined;
+    if (Array.isArray(o.practiceDates)) {
+      const seen = new Set<string>();
+      const cleaned: string[] = [];
+      for (const d of o.practiceDates) {
+        if (typeof d !== 'string') continue;
+        const trimmed = d.trim();
+        if (!ISO_DATE_KEY_RE.test(trimmed) || seen.has(trimmed)) continue;
+        seen.add(trimmed);
+        cleaned.push(trimmed);
+      }
+      practiceDates = cleaned;
+    }
+
+    const studentRef: HomePracticeStudentRef = {
+      id: studentId,
+      label,
+      ...(streakDays !== undefined ? { streakDays } : {}),
+      ...(practiceDates !== undefined ? { practiceDates } : {}),
+    };
+    students.push(studentRef);
     const byLesson: Record<string, LessonProgress> = {};
 
     if (Array.isArray(o.lessons)) {

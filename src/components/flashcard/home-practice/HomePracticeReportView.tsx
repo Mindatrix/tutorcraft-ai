@@ -30,6 +30,7 @@ import {
 import {
   buildHomePracticeReport,
   formatHomePracticeReportCsv,
+  toCalendarDayKey,
 } from './home-report';
 import {
   createTutorHomePracticeDataSource,
@@ -157,6 +158,7 @@ export default function HomePracticeReportView() {
             apiLessons,
             apiProgressByStudent,
             referenceNow,
+            { timezoneOffsetMinutes: 420 },
           )
         : buildHomePracticeReport(
             FIXTURE_CLASS_STUDENTS,
@@ -166,6 +168,19 @@ export default function HomePracticeReportView() {
           ),
     [isApiMode, apiStudents, apiLessons, apiProgressByStudent, referenceNow],
   );
+
+  // 7 ngày gần nhất (cũ -> mới) để chấm nhẹ vào ô "Chuỗi ngày" từ practiceDates
+  const recent7Days = useMemo(() => {
+    const baseMs = (isApiMode ? referenceNow : FIXTURE_NOW).getTime();
+    const tz = isApiMode ? 420 : 0;
+    const days: { key: string; shortLabel: string }[] = [];
+    for (let offset = 6; offset >= 0; offset -= 1) {
+      const key = toCalendarDayKey(baseMs - offset * 24 * 60 * 60 * 1000, tz);
+      const [, mm, dd] = key.split('-');
+      days.push({ key, shortLabel: `${dd}/${mm}` });
+    }
+    return days;
+  }, [isApiMode, referenceNow]);
 
   const selectedClassName = isApiMode
     ? (classes.find((c) => c.id === selectedClassId)?.name ?? 'Chưa chọn lớp')
@@ -660,7 +675,35 @@ export default function HomePracticeReportView() {
                       )}
                     </td>
                     <td className="px-3 py-2.5 font-bold tabular-nums text-[#1D1D1F]">
-                      {st.streakDays} ngày
+                      <div>{st.streakDays} ngày</div>
+                      {st.practiceDates && st.practiceDates.length > 0 && (
+                        <div className="mt-1 flex items-center gap-1">
+                          <span
+                            className="inline-flex items-center gap-0.5"
+                            aria-label={`Đã luyện ${st.practiceDates.length} ngày trong 30 ngày gần nhất`}
+                          >
+                            {recent7Days.map((day) => {
+                              const active = st.practiceDates?.includes(
+                                day.key,
+                              );
+                              return (
+                                <span
+                                  key={day.key}
+                                  title={`${day.shortLabel}: ${active ? 'Đã luyện' : 'Chưa luyện'}`}
+                                  className={`inline-block h-2.5 w-2.5 rounded-[2px] border ${
+                                    active
+                                      ? 'border-[#14532D] bg-[#1B7A43]'
+                                      : 'border-black/15 bg-[#E5E5EA]'
+                                  }`}
+                                />
+                              );
+                            })}
+                          </span>
+                          <span className="text-[11px] font-medium text-[#515154]">
+                            ({st.practiceDates.length}n/30n)
+                          </span>
+                        </div>
+                      )}
                     </td>
                     <td className="px-3 py-2.5 tabular-nums text-[#515154]">
                       {formatShortDateVi(st.lastPracticedAt)}

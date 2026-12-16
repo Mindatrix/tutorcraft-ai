@@ -87,6 +87,51 @@ export function computeCalendarStreak(
 }
 
 /**
+ * Tính chuỗi ngày luyện liên tiếp từ danh sách khóa ngày `YYYY-MM-DD` (mới nhất trước hoặc bất kỳ thứ tự nào).
+ * Quy tắc giống server: nếu hôm nay có luyện thì đếm ngược từ hôm nay; hôm nay chưa luyện thì đếm từ hôm qua.
+ */
+export function computeCalendarStreakFromDates(
+  dateKeys: readonly string[],
+  now: Date,
+  timezoneOffsetMinutes: number = 0,
+): number {
+  const nowMs = now.getTime();
+  if (!Number.isFinite(nowMs) || dateKeys.length === 0) return 0;
+
+  const todayKey = toCalendarDayKey(nowMs, timezoneOffsetMinutes);
+  const validDays = new Set<string>();
+  for (const raw of dateKeys) {
+    if (typeof raw !== 'string') continue;
+    const key = raw.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(key) && key <= todayKey) {
+      validDays.add(key);
+    }
+  }
+  if (validDays.size === 0) return 0;
+
+  const yesterdayMs = nowMs - MS_PER_DAY;
+  const yesterdayKey = toCalendarDayKey(yesterdayMs, timezoneOffsetMinutes);
+
+  let cursorMs: number;
+  if (validDays.has(todayKey)) {
+    cursorMs = nowMs;
+  } else if (validDays.has(yesterdayKey)) {
+    cursorMs = yesterdayMs;
+  } else {
+    return 0;
+  }
+
+  let streak = 0;
+  while (true) {
+    const key = toCalendarDayKey(cursorMs, timezoneOffsetMinutes);
+    if (!validDays.has(key)) break;
+    streak += 1;
+    cursorMs -= MS_PER_DAY;
+  }
+  return streak;
+}
+
+/**
  * Hàm thuần tổng hợp báo cáo luyện ở nhà cho gia sư.
  * - Không dùng Date.now() hay Math.random() (hoàn toàn bất biến với cùng đầu vào).
  * - Học sinh không có dữ liệu không gây lỗi, không NaN.
@@ -186,11 +231,29 @@ export function buildHomePracticeReport(
           ? Math.round((totalCorrect / totalQuestions) * 1000) / 10
           : null;
 
-      const streakDays = computeCalendarStreak(
-        activityTimestamps,
-        now,
-        tzOffset,
-      );
+      const practiceDates: string[] = Array.isArray(student.practiceDates)
+        ? [...student.practiceDates]
+        : Array.from(
+            new Set(
+              activityTimestamps
+                .map((iso) => safeParseMs(iso))
+                .filter((ms): ms is number => ms !== null)
+                .map((ms) => toCalendarDayKey(ms, tzOffset)),
+            ),
+          ).sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
+
+      const streakDays =
+        typeof student.streakDays === 'number' &&
+        Number.isFinite(student.streakDays) &&
+        student.streakDays >= 0
+          ? Math.floor(student.streakDays)
+          : Array.isArray(student.practiceDates)
+            ? computeCalendarStreakFromDates(
+                student.practiceDates,
+                now,
+                tzOffset,
+              )
+            : computeCalendarStreak(activityTimestamps, now, tzOffset);
 
       const weakWords = collectStudentWeakWords(
         lessons,
@@ -199,7 +262,11 @@ export function buildHomePracticeReport(
       );
 
       const hasPracticed =
-        practicedLessons.size > 0 || totalAttempts > 0 || latestIso !== null;
+        practicedLessons.size > 0 ||
+        totalAttempts > 0 ||
+        latestIso !== null ||
+        streakDays > 0 ||
+        practiceDates.length > 0;
 
       return {
         studentId: student.id,
@@ -208,6 +275,7 @@ export function buildHomePracticeReport(
         totalAttempts,
         accuracyPercent,
         streakDays,
+        practiceDates,
         lastPracticedAt: latestIso,
         weakWords,
         hasPracticed,

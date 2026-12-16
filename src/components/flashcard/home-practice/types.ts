@@ -168,6 +168,10 @@ export interface HomePracticeStudentRef {
   id: string;
   /** Tên gọi / biệt danh hiển thị */
   label: string;
+  /** Chuỗi ngày luyện liên tiếp do server tính (UTC+7, gồm cả luyện ở nhà và phòng 1-1) */
+  streakDays?: number;
+  /** Danh sách ngày đã luyện trong 30 ngày gần nhất (YYYY-MM-DD, mới nhất trước) */
+  practiceDates?: string[];
 }
 
 /** Tổng hợp kết quả luyện ở nhà của MỘT học sinh */
@@ -183,6 +187,8 @@ export interface HomePracticeStudentSummary {
   accuracyPercent: number | null;
   /** Số ngày luyện liên tiếp (chuỗi ngày theo ngày lịch) */
   streakDays: number;
+  /** Các ngày đã luyện trong 30 ngày gần nhất (YYYY-MM-DD, mới nhất trước) */
+  practiceDates?: string[];
   /** Thời điểm luyện gần nhất (ISO-8601) hoặc null nếu chưa luyện */
   lastPracticedAt: string | null;
   /** Danh sách từ yếu nhất của riêng học sinh này */
