@@ -1,16 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowUpDown,
   Award,
+  BookOpen,
   Download,
   Info,
+  LogIn,
+  RotateCcw,
   Users,
 } from 'lucide-react';
+import {
+  resolveHomePracticeSourceMode,
+  type HomePracticeDataError,
+} from './data-source';
 import {
   FIXTURE_CLASS_CODE,
   FIXTURE_CLASS_SETTINGS,
@@ -23,6 +31,15 @@ import {
   buildHomePracticeReport,
   formatHomePracticeReportCsv,
 } from './home-report';
+import {
+  createTutorHomePracticeDataSource,
+  type TutorClassItem,
+} from './tutor-data-source';
+import type {
+  HomePracticeStudentRef,
+  LessonProgress,
+  LessonSnapshot,
+} from './types';
 
 type SortKey =
   | 'label'
@@ -42,22 +59,117 @@ function formatShortDateVi(iso: string | null): string {
 }
 
 export default function HomePracticeReportView() {
+  const searchParams = useSearchParams();
+  const sourceMode = resolveHomePracticeSourceMode(searchParams.get('source'));
+  const isApiMode = sourceMode === 'api';
+
   const [homePracticeEnabled, setHomePracticeEnabled] = useState(
     FIXTURE_CLASS_SETTINGS.homePracticeEnabled,
   );
   const [sortKey, setSortKey] = useState<SortKey>('practicedLessonCount');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
+  const [classes, setClasses] = useState<TutorClassItem[]>([]);
+  const [selectedClassId, setSelectedClassId] = useState('');
+  const [classesLoading, setClassesLoading] = useState<boolean>(isApiMode);
+  const [classesError, setClassesError] =
+    useState<HomePracticeDataError | null>(null);
+
+  const [resultsLoading, setResultsLoading] = useState(false);
+  const [resultsError, setResultsError] =
+    useState<HomePracticeDataError | null>(null);
+  const [apiStudents, setApiStudents] = useState<HomePracticeStudentRef[]>([]);
+  const [apiLessons, setApiLessons] = useState<LessonSnapshot[]>([]);
+  const [apiProgressByStudent, setApiProgressByStudent] = useState<
+    Record<string, Record<string, LessonProgress>>
+  >({});
+  const [referenceNow, setReferenceNow] = useState<Date>(FIXTURE_NOW);
+  const [reloadTick, setReloadTick] = useState(0);
+
+  // Nạp danh sách lớp thật khi ?source=api
+  useEffect(() => {
+    if (!isApiMode) return;
+    let cancelled = false;
+    const ds = createTutorHomePracticeDataSource('api');
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setClassesLoading(true);
+      setClassesError(null);
+      void ds.loadClasses().then((res) => {
+        if (cancelled) return;
+        setClassesLoading(false);
+        if (!res.ok) {
+          setClassesError(res.error);
+          setClasses([]);
+          return;
+        }
+        setClasses(res.classes);
+        const firstActive =
+          res.classes.find((c) => c.archivedAt === null) ?? res.classes[0];
+        setSelectedClassId((prev) =>
+          prev && res.classes.some((c) => c.id === prev)
+            ? prev
+            : (firstActive?.id ?? ''),
+        );
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isApiMode, reloadTick]);
+
+  // Nạp báo cáo lớp thật khi chọn lớp ở chế độ ?source=api
+  useEffect(() => {
+    if (!isApiMode || !selectedClassId) return;
+    let cancelled = false;
+    const ds = createTutorHomePracticeDataSource('api');
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setResultsLoading(true);
+      setResultsError(null);
+      void ds.loadResults(selectedClassId).then((res) => {
+        if (cancelled) return;
+        setResultsLoading(false);
+        if (!res.ok) {
+          setResultsError(res.error);
+          setApiStudents([]);
+          setApiLessons([]);
+          setApiProgressByStudent({});
+          return;
+        }
+        setHomePracticeEnabled(res.homePracticeEnabled);
+        setApiStudents(res.students);
+        setApiLessons(res.lessons);
+        setApiProgressByStudent(res.progressByStudent);
+        setReferenceNow(new Date());
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isApiMode, selectedClassId, reloadTick]);
+
   const report = useMemo(
     () =>
-      buildHomePracticeReport(
-        FIXTURE_CLASS_STUDENTS,
-        FIXTURE_LESSONS,
-        FIXTURE_PROGRESS_BY_STUDENT,
-        FIXTURE_NOW,
-      ),
-    [],
+      isApiMode
+        ? buildHomePracticeReport(
+            apiStudents,
+            apiLessons,
+            apiProgressByStudent,
+            referenceNow,
+          )
+        : buildHomePracticeReport(
+            FIXTURE_CLASS_STUDENTS,
+            FIXTURE_LESSONS,
+            FIXTURE_PROGRESS_BY_STUDENT,
+            FIXTURE_NOW,
+          ),
+    [isApiMode, apiStudents, apiLessons, apiProgressByStudent, referenceNow],
   );
+
+  const selectedClassName = isApiMode
+    ? (classes.find((c) => c.id === selectedClassId)?.name ?? 'Chưa chọn lớp')
+    : `Lớp ${FIXTURE_CLASS_CODE}`;
 
   const sortedStudents = useMemo(() => {
     const dir = sortDir === 'asc' ? 1 : -1;
@@ -100,7 +212,7 @@ export default function HomePracticeReportView() {
 
   const handleDownloadCsv = () => {
     const csv = formatHomePracticeReportCsv(report);
-    const stamp = FIXTURE_NOW.toISOString().slice(0, 10);
+    const stamp = referenceNow.toISOString().slice(0, 10);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -130,15 +242,16 @@ export default function HomePracticeReportView() {
                 Báo cáo gia sư
               </p>
               <p className="truncate text-sm font-bold text-[#1D1D1F]">
-                Luyện ở nhà · Lớp {FIXTURE_CLASS_CODE}
+                Luyện ở nhà · {selectedClassName}
               </p>
             </div>
           </div>
 
           <button
             type="button"
+            disabled={isApiMode && (classesLoading || resultsLoading || report.totalStudents === 0)}
             onClick={handleDownloadCsv}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Tải .csv</span>
@@ -147,77 +260,229 @@ export default function HomePracticeReportView() {
       </header>
 
       <main className="mx-auto max-w-[1040px] space-y-5 px-3 py-5 sm:px-6 sm:py-7">
-        {/* Nhãn rõ dữ liệu mẫu */}
-        <div
-          role="status"
-          className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
-        >
-          <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
-            aria-hidden="true"
-          />
-          <p className="break-words">
-            <strong className="text-[#92400E]">
-              Dữ liệu mẫu — chưa nối máy chủ.
-            </strong>{' '}
-            Kết quả luyện ở nhà diễn ra trong phòng riêng và{' '}
-            <strong>không tính vào bảng xếp hạng trên lớp</strong>.
-          </p>
-        </div>
+        {/* Nhãn rõ dữ liệu mẫu (chỉ khi ở chế độ demo) */}
+        {!isApiMode && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
+          >
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+              aria-hidden="true"
+            />
+            <p className="break-words">
+              <strong className="text-[#92400E]">
+                Dữ liệu mẫu — chưa nối máy chủ.
+              </strong>{' '}
+              Kết quả luyện ở nhà diễn ra trong phòng riêng và{' '}
+              <strong>không tính vào bảng xếp hạng trên lớp</strong>.
+            </p>
+          </div>
+        )}
 
-        {/* Công tắc bật/tắt Luyện ở nhà cho lớp */}
-        <section
-          aria-label="Cài đặt luyện ở nhà cho lớp"
-          className="space-y-3 border border-black/15 bg-white p-4 sm:p-5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <h1 className="text-base font-bold text-[#1D1D1F] sm:text-lg">
-                Cho phép luyện ở nhà cho lớp này
-              </h1>
-              <p className="mt-0.5 text-xs text-[#515154]">
-                Mặc định bật. Gia sư có thể tắt bất cứ lúc nào cho từng lớp.
-              </p>
-            </div>
-
+        {/* Trạng thái tải / 401 / lỗi / chưa có lớp ở chế độ API */}
+        {isApiMode && classesLoading ? (
+          <section
+            role="status"
+            className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+          >
+            Đang tải danh sách lớp của gia sư...
+          </section>
+        ) : isApiMode && classesError?.code === 'unauthorized' ? (
+          <section
+            role="alert"
+            className="space-y-4 border border-[#005BB5]/35 bg-white p-6 text-center"
+          >
+            <LogIn
+              className="mx-auto h-8 w-8 text-[#005BB5]"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold text-[#1D1D1F]">
+              Gia sư cần đăng nhập trước
+            </h1>
+            <p className="mx-auto max-w-md text-sm text-[#515154]">
+              {classesError.message}
+            </p>
+            <Link
+              href="/tutor"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>Đăng nhập tại trang Gia sư</span>
+            </Link>
+          </section>
+        ) : isApiMode && classesError ? (
+          <section
+            role="alert"
+            className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
+          >
+            <AlertTriangle
+              className="mx-auto h-7 w-7 text-[#991B1B]"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-bold text-[#991B1B]">
+              {classesError.message}
+            </p>
             <button
               type="button"
-              role="switch"
-              aria-checked={homePracticeEnabled}
-              onClick={() => setHomePracticeEnabled((v) => !v)}
-              className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-bold transition ${
-                homePracticeEnabled
-                  ? 'border-[#1B7A43] bg-[#EAF6EE] text-[#14532D]'
-                  : 'border-[#B42318] bg-[#FEF2F2] text-[#991B1B]'
-              }`}
+              onClick={() => setReloadTick((n) => n + 1)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95"
             >
-              <span
-                className={`inline-block h-3 w-3 rounded-full ${
-                  homePracticeEnabled ? 'bg-[#14532D]' : 'bg-[#991B1B]'
-                }`}
-                aria-hidden="true"
-              />
-              <span>{homePracticeEnabled ? 'Đang bật' : 'Đang tắt'}</span>
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Thử lại</span>
             </button>
-          </div>
-
-          {!homePracticeEnabled && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
+          </section>
+        ) : isApiMode && classes.length === 0 ? (
+          <section className="space-y-4 border border-black/15 bg-white p-6 text-center">
+            <BookOpen
+              className="mx-auto h-8 w-8 text-[#005BB5]"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold text-[#1D1D1F]">
+              Chưa có lớp. Tạo lớp ở Lớp của tôi
+            </h1>
+            <p className="mx-auto max-w-md text-sm text-[#515154]">
+              Hãy tạo lớp học và thêm học sinh trước khi xem báo cáo luyện ở nhà.
+            </p>
+            <Link
+              href="/tutor/classes"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
             >
-              <AlertTriangle
-                className="mt-0.5 h-4 w-4 shrink-0"
-                aria-hidden="true"
-              />
-              <span>
-                Khi tắt, học sinh của lớp {FIXTURE_CLASS_CODE} sẽ không thấy
-                phần Luyện ở nhà trên thiết bị của các em. (Trạng thái hiện chỉ
-                thử trong bộ nhớ, chưa lưu máy chủ.)
-              </span>
-            </div>
-          )}
-        </section>
+              Mở Lớp của tôi
+            </Link>
+          </section>
+        ) : (
+          <>
+            {/* Chọn lớp (chế độ API) */}
+            {isApiMode && (
+              <section
+                aria-label="Chọn lớp xem báo cáo"
+                className="flex flex-col gap-3 border border-black/15 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+              >
+                <div className="min-w-0 flex-1">
+                  <label
+                    htmlFor="report-class-select"
+                    className="mb-1 block text-xs font-bold text-[#1D1D1F]"
+                  >
+                    Chọn lớp học
+                  </label>
+                  <select
+                    id="report-class-select"
+                    value={selectedClassId}
+                    onChange={(e) => setSelectedClassId(e.target.value)}
+                    className="min-h-[44px] w-full max-w-md border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                  >
+                    {classes.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                        {c.archivedAt !== null ? ' (Đã lưu trữ)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-bold ${
+                      homePracticeEnabled
+                        ? 'border-[#1B7A43] bg-[#EAF6EE] text-[#14532D]'
+                        : 'border-[#B42318] bg-[#FEF2F2] text-[#991B1B]'
+                    }`}
+                  >
+                    Luyện ở nhà: {homePracticeEnabled ? 'Đang bật' : 'Đang tắt'}
+                  </span>
+                  <Link
+                    href="/tutor/classes"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+                  >
+                    Đổi tại Lớp của tôi
+                  </Link>
+                </div>
+              </section>
+            )}
+
+            {/* Công tắc bật/tắt Luyện ở nhà (chỉ ở chế độ demo; API đổi ở Lớp của tôi) */}
+            {!isApiMode && (
+              <section
+                aria-label="Cài đặt luyện ở nhà cho lớp"
+                className="space-y-3 border border-black/15 bg-white p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <h1 className="text-base font-bold text-[#1D1D1F] sm:text-lg">
+                      Cho phép luyện ở nhà cho lớp này
+                    </h1>
+                    <p className="mt-0.5 text-xs text-[#515154]">
+                      Mặc định bật. Gia sư có thể tắt bất cứ lúc nào cho từng lớp.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={homePracticeEnabled}
+                    onClick={() => setHomePracticeEnabled((v) => !v)}
+                    className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-bold transition ${
+                      homePracticeEnabled
+                        ? 'border-[#1B7A43] bg-[#EAF6EE] text-[#14532D]'
+                        : 'border-[#B42318] bg-[#FEF2F2] text-[#991B1B]'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3 w-3 rounded-full ${
+                        homePracticeEnabled ? 'bg-[#14532D]' : 'bg-[#991B1B]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{homePracticeEnabled ? 'Đang bật' : 'Đang tắt'}</span>
+                  </button>
+                </div>
+
+                {!homePracticeEnabled && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
+                  >
+                    <AlertTriangle
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Khi tắt, học sinh của lớp {FIXTURE_CLASS_CODE} sẽ không
+                      thấy phần Luyện ở nhà trên thiết bị của các em. (Trạng
+                      thái hiện chỉ thử trong bộ nhớ, chưa lưu máy chủ.)
+                    </span>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {isApiMode && resultsLoading ? (
+              <section
+                role="status"
+                className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+              >
+                Đang tải báo cáo luyện ở nhà của {selectedClassName}...
+              </section>
+            ) : isApiMode && resultsError ? (
+              <section
+                role="alert"
+                className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
+              >
+                <p className="text-sm font-bold text-[#991B1B]">
+                  {resultsError.message}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setReloadTick((n) => n + 1)}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>Thử lại</span>
+                </button>
+              </section>
+            ) : (
+              <>
 
         {/* Thẻ tổng quan nhanh */}
         <section
@@ -500,6 +765,10 @@ export default function HomePracticeReportView() {
             </ul>
           )}
         </section>
+              </>
+            )}
+          </>
+        )}
       </main>
     </div>
   );

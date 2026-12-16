@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -10,12 +11,17 @@ import {
   CalendarClock,
   Check,
   Info,
+  LogIn,
   RotateCcw,
   Send,
 } from 'lucide-react';
 import { createMockFlashcardRepository } from '../repository';
 import TopicSelector from '../TopicSelector';
 import { loadCustomTopics, resolveTopicById, type Topic } from '../topics';
+import {
+  resolveHomePracticeSourceMode,
+  type HomePracticeDataError,
+} from './data-source';
 import {
   FIXTURE_CLASSES,
   FIXTURE_LESSONS,
@@ -31,7 +37,11 @@ import {
   validateLessonDraft,
   type LessonGameId,
 } from './lesson-draft';
-import type { LessonSnapshot } from './types';
+import {
+  createTutorHomePracticeDataSource,
+  type TutorClassItem,
+  type TutorLessonItem,
+} from './tutor-data-source';
 
 function formatDateVi(iso: string): string {
   const ms = Date.parse(iso);
@@ -43,6 +53,10 @@ function formatDateVi(iso: string): string {
 }
 
 export default function AssignLessonView() {
+  const searchParams = useSearchParams();
+  const sourceMode = resolveHomePracticeSourceMode(searchParams.get('source'));
+  const isApiMode = sourceMode === 'api';
+
   const seqRef = useRef(1);
   const [sourceDecks, setSourceDecks] = useState<readonly FixtureSourceDeck[]>(
     FIXTURE_SOURCE_DECKS,
@@ -52,10 +66,28 @@ export default function AssignLessonView() {
   >('fixtures');
   const [customTopics, setCustomTopics] = useState<Topic[]>([]);
 
+  const [classes, setClasses] = useState<TutorClassItem[]>(() =>
+    isApiMode
+      ? []
+      : FIXTURE_CLASSES.map((c) => ({
+          id: c.id,
+          name: c.name,
+          code: c.id,
+          studentCount: c.studentCount,
+          archivedAt: null,
+        })),
+  );
+  const [classesLoading, setClassesLoading] = useState<boolean>(isApiMode);
+  const [classesError, setClassesError] =
+    useState<HomePracticeDataError | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+
   const [selectedDeckId, setSelectedDeckId] = useState<string>(
     FIXTURE_SOURCE_DECKS[0]?.id ?? '',
   );
-  const [classId, setClassId] = useState<string>(FIXTURE_CLASSES[0]?.id ?? '');
+  const [classId, setClassId] = useState<string>(
+    isApiMode ? '' : (FIXTURE_CLASSES[0]?.id ?? ''),
+  );
   const [topicId, setTopicId] = useState<string>(
     FIXTURE_SOURCE_DECKS[0]?.topicId ?? '',
   );
@@ -64,13 +96,91 @@ export default function AssignLessonView() {
     (FIXTURE_SOURCE_DECKS[0]?.title ?? '').slice(0, MAX_LESSON_TITLE_LENGTH),
   );
 
-  // Bài đã giao chỉ giữ trong bộ nhớ phiên (chưa nối máy chủ)
-  const [assignedLessons, setAssignedLessons] = useState<LessonSnapshot[]>(() => [
-    ...FIXTURE_LESSONS,
-  ]);
+  // Bài đã giao (demo: giữ trong bộ nhớ phiên; api: tải từ GET /api/classes/[id]/lessons)
+  const [assignedLessons, setAssignedLessons] = useState<TutorLessonItem[]>(
+    () =>
+      isApiMode
+        ? []
+        : FIXTURE_LESSONS.map((l) => ({ ...l, archivedAt: null })),
+  );
+  const [lessonsLoading, setLessonsLoading] = useState(false);
+  const [lessonsError, setLessonsError] =
+    useState<HomePracticeDataError | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [archivingId, setArchivingId] = useState<string | null>(null);
+
   const [archivedIds, setArchivedIds] = useState<Set<string>>(() => new Set());
   const [showArchived, setShowArchived] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // Nạp lớp thật & chủ đề thật khi ở chế độ ?source=api
+  useEffect(() => {
+    if (!isApiMode) return;
+    let cancelled = false;
+    const ds = createTutorHomePracticeDataSource('api');
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setClassesLoading(true);
+      setClassesError(null);
+      void Promise.all([ds.loadClasses(), ds.loadTopics()]).then(
+        ([clsRes, topicRes]) => {
+          if (cancelled) return;
+          setClassesLoading(false);
+          if (!clsRes.ok) {
+            setClassesError(clsRes.error);
+            setClasses([]);
+            return;
+          }
+          setClasses(clsRes.classes);
+          const firstActive =
+            clsRes.classes.find((c) => c.archivedAt === null) ??
+            clsRes.classes[0];
+          setClassId((prev) =>
+            prev && clsRes.classes.some((c) => c.id === prev)
+              ? prev
+              : (firstActive?.id ?? ''),
+          );
+          if (topicRes.ok) {
+            setCustomTopics(topicRes.customTopics);
+          }
+        },
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isApiMode, reloadTick]);
+
+  // Nạp danh sách bài đã giao của lớp đang chọn khi ?source=api
+  useEffect(() => {
+    if (!isApiMode || !classId) return;
+    let cancelled = false;
+    const ds = createTutorHomePracticeDataSource('api');
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setLessonsLoading(true);
+      setLessonsError(null);
+      void ds.loadLessons(classId).then((res) => {
+        if (cancelled) return;
+        setLessonsLoading(false);
+        if (!res.ok) {
+          setLessonsError(res.error);
+          setAssignedLessons([]);
+          return;
+        }
+        setAssignedLessons(res.lessons);
+        setArchivedIds(
+          new Set(
+            res.lessons.filter((l) => l.archivedAt !== null).map((l) => l.id),
+          ),
+        );
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isApiMode, classId, reloadTick]);
 
   // Nạp bộ thẻ từ kho localStorage hiện có (nếu có) + chủ đề riêng sau khi hydrate
   useEffect(() => {
@@ -160,9 +270,31 @@ export default function AssignLessonView() {
     [draft, customTopics],
   );
 
-  const handleAssignSubmit = (e: React.FormEvent) => {
+  const handleAssignSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validation.ok) return;
+    if (!validation.ok || submitting) return;
+    setActionError(null);
+    setNotice(null);
+
+    if (isApiMode) {
+      setSubmitting(true);
+      const ds = createTutorHomePracticeDataSource('api');
+      const res = await ds.createLesson(classId, draft);
+      setSubmitting(false);
+      if (!res.ok) {
+        setActionError(res.error.message);
+        return;
+      }
+      setAssignedLessons((prev) => [res.lesson, ...prev]);
+      const className =
+        classes.find((c) => c.id === res.lesson.classId)?.name ??
+        res.lesson.classId;
+      setNotice(
+        `Đã giao bài "${res.lesson.title}" (${res.lesson.words.length} từ, chủ đề ${res.lesson.topicName}) cho ${className}.`,
+      );
+      return;
+    }
+
     const nextSeq = seqRef.current;
     seqRef.current += 1;
     const snapshot = buildLessonSnapshot(
@@ -171,16 +303,31 @@ export default function AssignLessonView() {
       () => `lesson-giao-${nextSeq}`,
       customTopics,
     );
-    setAssignedLessons((prev) => [snapshot, ...prev]);
+    setAssignedLessons((prev) => [{ ...snapshot, archivedAt: null }, ...prev]);
     const className =
-      FIXTURE_CLASSES.find((c) => c.id === snapshot.classId)?.name ??
-      snapshot.classId;
+      classes.find((c) => c.id === snapshot.classId)?.name ?? snapshot.classId;
     setNotice(
       `Đã giao bài "${snapshot.title}" (${snapshot.words.length} từ, chủ đề ${snapshot.topicName}) cho ${className} trong phiên hiện tại.`,
     );
   };
 
-  const handleArchive = (lessonId: string) => {
+  const handleArchive = async (lessonId: string) => {
+    setActionError(null);
+    if (isApiMode) {
+      setArchivingId(lessonId);
+      const ds = createTutorHomePracticeDataSource('api');
+      const res = await ds.archiveLesson(classId, lessonId);
+      setArchivingId(null);
+      if (!res.ok) {
+        setActionError(res.error.message);
+        return;
+      }
+      setAssignedLessons((prev) =>
+        prev.map((l) =>
+          l.id === lessonId ? { ...l, archivedAt: res.archivedAt } : l,
+        ),
+      );
+    }
     setArchivedIds((prev) => {
       const next = new Set(prev);
       next.add(lessonId);
@@ -212,8 +359,14 @@ export default function AssignLessonView() {
     ? archivedClassLessons
     : activeClassLessons;
 
-  const currentClassName =
-    FIXTURE_CLASSES.find((c) => c.id === classId)?.name ?? classId;
+  const selectedClass = useMemo(
+    () => classes.find((c) => c.id === classId) ?? null,
+    [classes, classId],
+  );
+  const currentClassName = selectedClass?.name ?? classId;
+  const reportHref = isApiMode
+    ? '/flashcard-demo/bao-cao-o-nha?source=api'
+    : '/flashcard-demo/bao-cao-o-nha';
 
   return (
     <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
@@ -239,7 +392,7 @@ export default function AssignLessonView() {
           </div>
 
           <Link
-            href="/flashcard-demo/bao-cao-o-nha"
+            href={reportHref}
             className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-black/20 bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
           >
             <span className="hidden sm:inline">Xem báo cáo ở nhà</span>
@@ -249,23 +402,99 @@ export default function AssignLessonView() {
       </header>
 
       <main className="mx-auto max-w-[1040px] space-y-6 px-3 py-5 sm:px-6 sm:py-7">
-        {/* Nhãn rõ dữ liệu mẫu */}
-        <div
-          role="status"
-          className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
-        >
-          <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
-            aria-hidden="true"
-          />
-          <p className="break-words">
-            <strong className="text-[#92400E]">
-              Dữ liệu mẫu — chưa nối máy chủ.
-            </strong>{' '}
-            Bài được giao sẽ tạo bản chụp từ vựng cố định (sửa bộ thẻ sau không
-            làm mất bài cũ) và hiển thị tạm trong phiên hiện tại.
-          </p>
-        </div>
+        {/* Nhãn rõ dữ liệu mẫu (chỉ khi ở chế độ demo) */}
+        {!isApiMode && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
+          >
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+              aria-hidden="true"
+            />
+            <p className="break-words">
+              <strong className="text-[#92400E]">
+                Dữ liệu mẫu — chưa nối máy chủ.
+              </strong>{' '}
+              Bài được giao sẽ tạo bản chụp từ vựng cố định (sửa bộ thẻ sau
+              không làm mất bài cũ) và hiển thị tạm trong phiên hiện tại.
+            </p>
+          </div>
+        )}
+
+        {/* Trạng thái tải / 401 / lỗi / chưa có lớp ở chế độ API */}
+        {isApiMode && classesLoading ? (
+          <section
+            role="status"
+            className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+          >
+            Đang tải danh sách lớp của gia sư...
+          </section>
+        ) : isApiMode && classesError?.code === 'unauthorized' ? (
+          <section
+            role="alert"
+            className="space-y-4 border border-[#005BB5]/35 bg-white p-6 text-center"
+          >
+            <LogIn
+              className="mx-auto h-8 w-8 text-[#005BB5]"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold text-[#1D1D1F]">
+              Gia sư cần đăng nhập trước
+            </h1>
+            <p className="mx-auto max-w-md text-sm text-[#515154]">
+              {classesError.message}
+            </p>
+            <Link
+              href="/tutor"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>Đăng nhập tại trang Gia sư</span>
+            </Link>
+          </section>
+        ) : isApiMode && classesError ? (
+          <section
+            role="alert"
+            className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
+          >
+            <AlertTriangle
+              className="mx-auto h-7 w-7 text-[#991B1B]"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-bold text-[#991B1B]">
+              {classesError.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReloadTick((n) => n + 1)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Thử lại</span>
+            </button>
+          </section>
+        ) : isApiMode && classes.length === 0 ? (
+          <section className="space-y-4 border border-black/15 bg-white p-6 text-center">
+            <BookOpen
+              className="mx-auto h-8 w-8 text-[#005BB5]"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold text-[#1D1D1F]">
+              Chưa có lớp. Tạo lớp ở Lớp của tôi
+            </h1>
+            <p className="mx-auto max-w-md text-sm text-[#515154]">
+              Hãy tạo ít nhất một lớp học rồi quay lại đây để giao bài cho lớp.
+            </p>
+            <Link
+              href="/tutor/classes"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+            >
+              Mở Lớp của tôi
+            </Link>
+          </section>
+        ) : (
+          <>
 
         {/* Biểu mẫu Giao bài */}
         <section
@@ -318,7 +547,7 @@ export default function AssignLessonView() {
                   htmlFor="assign-class-select"
                   className="mb-1 block text-xs font-bold text-[#1D1D1F]"
                 >
-                  Chọn lớp học (lớp mẫu)
+                  {isApiMode ? 'Chọn lớp học của gia sư' : 'Chọn lớp học (lớp mẫu)'}
                 </label>
                 <select
                   id="assign-class-select"
@@ -327,15 +556,25 @@ export default function AssignLessonView() {
                     setClassId(e.target.value);
                     setShowArchived(false);
                     setNotice(null);
+                    setActionError(null);
                   }}
                   className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
                 >
-                  {FIXTURE_CLASSES.map((c) => (
+                  {classes.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.name} ({c.studentCount} học sinh)
+                      {c.name}
+                      {c.archivedAt !== null ? ' (Đã lưu trữ)' : ''}
+                      {typeof c.studentCount === 'number'
+                        ? ` (${c.studentCount} học sinh)`
+                        : ''}
                     </option>
                   ))}
                 </select>
+                {selectedClass?.archivedAt !== null && selectedClass && (
+                  <p className="mt-1 text-xs font-semibold text-[#92400E]">
+                    Lớp này đã lưu trữ — máy chủ sẽ từ chối (409) nếu thêm bài mới.
+                  </p>
+                )}
                 {validation.errors.classId && (
                   <p className="mt-1 text-xs font-semibold text-[#991B1B]">
                     {validation.errors.classId}
@@ -488,6 +727,19 @@ export default function AssignLessonView() {
               )}
             </div>
 
+            {actionError && (
+              <p
+                role="alert"
+                className="flex items-start gap-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
+              >
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{actionError}</span>
+              </p>
+            )}
+
             {notice && (
               <p
                 role="status"
@@ -502,11 +754,11 @@ export default function AssignLessonView() {
             <div className="flex flex-wrap items-center justify-end gap-2">
               <button
                 type="submit"
-                disabled={!validation.ok}
+                disabled={!validation.ok || submitting}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-6 text-sm font-bold text-white hover:bg-[#004A94] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
-                <span>Giao bài</span>
+                <span>{submitting ? 'Đang giao bài...' : 'Giao bài'}</span>
               </button>
             </div>
           </form>
@@ -547,7 +799,26 @@ export default function AssignLessonView() {
             )}
           </div>
 
-          {visibleLessons.length === 0 ? (
+          {isApiMode && lessonsLoading ? (
+            <p className="py-5 text-center text-sm text-[#515154]">
+              Đang tải bài đã giao của lớp...
+            </p>
+          ) : isApiMode && lessonsError ? (
+            <div
+              role="alert"
+              className="space-y-2 border border-[#B42318]/40 bg-[#FEF2F2] p-4 text-center text-xs font-semibold text-[#991B1B]"
+            >
+              <p>{lessonsError.message}</p>
+              <button
+                type="button"
+                onClick={() => setReloadTick((n) => n + 1)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Thử lại</span>
+              </button>
+            </div>
+          ) : visibleLessons.length === 0 ? (
             <p className="border border-dashed border-black/20 bg-[#F5F5F7] p-5 text-center text-sm text-[#515154]">
               {showArchived
                 ? 'Chưa có bài nào trong mục lưu trữ.'
@@ -592,13 +863,18 @@ export default function AssignLessonView() {
                       {!isArchived ? (
                         <button
                           type="button"
-                          onClick={() => handleArchive(lesson.id)}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                          disabled={archivingId === lesson.id}
+                          onClick={() => void handleArchive(lesson.id)}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
                         >
                           <Archive className="h-4 w-4" aria-hidden="true" />
-                          <span>Lưu trữ</span>
+                          <span>
+                            {archivingId === lesson.id
+                              ? 'Đang lưu trữ...'
+                              : 'Lưu trữ'}
+                          </span>
                         </button>
-                      ) : (
+                      ) : !isApiMode ? (
                         <button
                           type="button"
                           onClick={() => handleRestore(lesson.id)}
@@ -607,6 +883,10 @@ export default function AssignLessonView() {
                           <RotateCcw className="h-4 w-4" aria-hidden="true" />
                           <span>Khôi phục</span>
                         </button>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full border border-black/15 bg-[#F5F5F7] px-3 py-1 text-xs font-semibold text-[#515154]">
+                          Đã lưu trữ
+                        </span>
                       )}
                     </div>
                   </li>
@@ -615,6 +895,8 @@ export default function AssignLessonView() {
             </ul>
           )}
         </section>
+          </>
+        )}
       </main>
     </div>
   );
