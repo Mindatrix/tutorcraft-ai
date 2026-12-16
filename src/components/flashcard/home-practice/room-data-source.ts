@@ -1,3 +1,4 @@
+import type { HomePracticeSourceMode } from './data-source';
 import {
   FIXTURE_CLASS_CODE,
   FIXTURE_LESSONS,
@@ -8,18 +9,26 @@ import {
   CLASS_MATCH_OPEN_MESSAGE,
   DUEL_MAX_DURATION_SEC,
   DUEL_MAX_QUESTIONS,
+  normalizeDuelGameId,
   QUEUE_WAIT_BOT_SEC,
   READY_COUNTDOWN_SEC,
   type ClassRoomSummary,
   type DuelGameId,
   type QueueState,
+  type RoomApiError,
   type RoomDataResult,
   type RoomOutcome,
   type RoomPlayer,
   type RoomResult,
   type RoomState,
+  type RoomStatus,
 } from './room-types';
-import type { LessonSnapshot } from './types';
+import type { LessonSnapshot, LessonWordSnapshot } from './types';
+
+/** Nhịp hỏi lại hàng chờ (2 giây/lần, tối đa 20 giây theo mục 4) */
+export const QUEUE_POLL_INTERVAL_MS = 2000;
+/** Nhịp hỏi lại tiến độ đối thủ trong trận (1,5–2 giây theo mục 4) */
+export const ROOM_PROGRESS_POLL_INTERVAL_MS = 1800;
 
 export interface RoomDataSource {
   joinQueue(input: {
@@ -75,6 +84,33 @@ export function computeDuelOutcome(
 export function computeQueueRemainingSec(waitedSec: number): number {
   if (!Number.isFinite(waitedSec) || waitedSec <= 0) return QUEUE_WAIT_BOT_SEC;
   return Math.max(0, QUEUE_WAIT_BOT_SEC - Math.floor(waitedSec));
+}
+
+/**
+ * Hàm thuần tính thời gian chờ lần hỏi hàng chờ tiếp theo (ms),
+ * trả về null nếu không cần hỏi tiếp (đã ghép, đã hủy hoặc quá ngưỡng an toàn).
+ */
+export function computeNextQueuePollDelayMs(
+  state: QueueState['state'],
+  waitedSec: number,
+  maxWaitSec: number = QUEUE_WAIT_BOT_SEC + 4,
+): number | null {
+  if (state !== 'waiting') return null;
+  if (!Number.isFinite(waitedSec) || waitedSec < 0) {
+    return QUEUE_POLL_INTERVAL_MS;
+  }
+  if (waitedSec > maxWaitSec) return null;
+  return QUEUE_POLL_INTERVAL_MS;
+}
+
+/**
+ * Hàm thuần tính thời gian chờ lần hỏi tiến độ đối thủ tiếp theo (ms).
+ * Chỉ hỏi khi phòng đang `playing`.
+ */
+export function computeNextProgressPollDelayMs(
+  status: RoomStatus,
+): number | null {
+  return status === 'playing' ? ROOM_PROGRESS_POLL_INTERVAL_MS : null;
 }
 
 function hashSeed(seed: string): () => number {
@@ -656,4 +692,666 @@ export function createDemoRoomDataSource(
       return { ok: true, data: matching };
     },
   };
+}
+
+// =========================================================================
+// BẢN API ROOM DATA SOURCE (THEO MỤC 4 docs/s2-phong-choi-thiet-ke.md)
+// =========================================================================
+
+const VALID_ROOM_STATUSES = new Set<RoomStatus>([
+  'waiting',
+  'ready',
+  'playing',
+  'finished',
+  'cancelled',
+  'expired',
+]);
+
+async function readRoomJsonSafe(
+  res: Response,
+): Promise<Record<string, unknown> | null> {
+  try {
+    const data = await res.json();
+    return data && typeof data === 'object' && !Array.isArray(data)
+      ? (data as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function mapRoomHttpError(
+  status: number,
+  body: Record<string, unknown> | null,
+): RoomApiError {
+  const serverMsg =
+    typeof body?.error === 'string' && body.error.trim()
+      ? body.error.trim()
+      : null;
+  const serverCode =
+    typeof body?.code === 'string' ? body.code.trim().toLowerCase() : '';
+
+  if (status === 401) {
+    return {
+      code: 'unauthorized',
+      status,
+      message:
+        serverMsg ?? 'Em hãy đăng nhập bằng mã lớp trước để Đấu với bạn nhé!',
+    };
+  }
+  if (status === 403) {
+    return {
+      code: 'forbidden',
+      status,
+      message: serverMsg ?? 'Thầy/cô đang tắt Luyện ở nhà cho lớp này.',
+    };
+  }
+  if (status === 404) {
+    return {
+      code: 'not_found',
+      status,
+      message: serverMsg ?? 'Không tìm thấy phòng chơi hoặc bài học này.',
+    };
+  }
+  if (status === 409) {
+    if (serverCode === 'class-match-open') {
+      return {
+        code: 'class-match-open',
+        status,
+        message: serverMsg ?? CLASS_MATCH_OPEN_MESSAGE,
+      };
+    }
+    if (serverCode === 'in-room') {
+      return {
+        code: 'in-room',
+        status,
+        message: serverMsg ?? 'Em đang ở một phòng khác.',
+      };
+    }
+    return {
+      code: 'wrong-status',
+      status,
+      message: serverMsg ?? 'Phòng không còn ở trạng thái hợp lệ.',
+    };
+  }
+  if (status === 429) {
+    return {
+      code: 'rate_limited',
+      status,
+      message: serverMsg ?? 'Em thao tác hơi nhanh. Đợi một chút rồi thử lại nhé!',
+    };
+  }
+  if (status === 400) {
+    return {
+      code: 'bad_request',
+      status,
+      message: serverMsg ?? 'Dữ liệu gửi lên chưa hợp lệ.',
+    };
+  }
+  return {
+    code: 'server_unavailable',
+    status,
+    message: serverMsg ?? 'Máy chủ chưa sẵn sàng hoặc đang bận, thử lại sau nhé!',
+  };
+}
+
+function mapApiRoomWords(raw: unknown): LessonWordSnapshot[] {
+  if (!Array.isArray(raw)) return [];
+  const out: LessonWordSnapshot[] = [];
+  raw.forEach((item, idx) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return;
+    const o = item as Record<string, unknown>;
+    const en = typeof o.en === 'string' ? o.en.trim() : '';
+    const vi = typeof o.vi === 'string' ? o.vi.trim() : '';
+    if (!en || !vi) return;
+    out.push({
+      id: typeof o.id === 'string' && o.id.trim() ? o.id.trim() : `w-${idx + 1}`,
+      en,
+      vi,
+      ...(typeof o.ipa === 'string' && o.ipa.trim() ? { ipa: o.ipa.trim() } : {}),
+      ...(typeof o.exampleEn === 'string' && o.exampleEn.trim()
+        ? { exampleEn: o.exampleEn.trim() }
+        : {}),
+    });
+  });
+  return out;
+}
+
+function mapApiRoomPlayer(raw: unknown, fallbackSeat: 1 | 2): RoomPlayer {
+  const o =
+    raw && typeof raw === 'object' && !Array.isArray(raw)
+      ? (raw as Record<string, unknown>)
+      : {};
+  const isBot = Boolean(o.isBot);
+  const seat: 1 | 2 = o.seat === 2 ? 2 : o.seat === 1 ? 1 : fallbackSeat;
+  return {
+    seat,
+    studentId:
+      isBot
+        ? null
+        : typeof o.studentId === 'string' && o.studentId.trim()
+          ? o.studentId.trim()
+          : null,
+    nickname:
+      typeof o.nickname === 'string' && o.nickname.trim()
+        ? o.nickname.trim()
+        : isBot
+          ? BOT_NICKNAME
+          : `Người chơi ${seat}`,
+    isBot,
+    isMe: Boolean(o.isMe),
+    ready: Boolean(o.ready ?? o.readyAt),
+    answered:
+      typeof o.answered === 'number' && Number.isFinite(o.answered)
+        ? Math.max(0, Math.floor(o.answered))
+        : 0,
+    correct:
+      typeof o.correct === 'number' && Number.isFinite(o.correct)
+        ? Math.max(0, Math.floor(o.correct))
+        : 0,
+    finished: Boolean(o.finished ?? o.finishedAt),
+  };
+}
+
+function mapApiRoomState(raw: unknown): RoomState | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const root = raw as Record<string, unknown>;
+  const o =
+    root.room && typeof root.room === 'object' && !Array.isArray(root.room)
+      ? (root.room as Record<string, unknown>)
+      : root;
+
+  const id = typeof o.id === 'string' ? o.id.trim() : '';
+  if (!id) return null;
+
+  const game = normalizeDuelGameId(o.game) ?? 'tug_of_war';
+  const rawStatus = typeof o.status === 'string' ? o.status : 'waiting';
+  const status: RoomStatus = VALID_ROOM_STATUSES.has(rawStatus as RoomStatus)
+    ? (rawStatus as RoomStatus)
+    : 'waiting';
+  const words = mapApiRoomWords(o.words);
+  const rawPlayers = Array.isArray(o.players)
+    ? o.players
+    : Array.isArray(o.seats)
+      ? o.seats
+      : [];
+  const p1 = mapApiRoomPlayer(rawPlayers[0], 1);
+  const p2 = mapApiRoomPlayer(rawPlayers[1], 2);
+  // Đảm bảo ghế của chính mình (isMe) nằm ở vị trí 0 cho UI
+  const orderedPlayers: [RoomPlayer, RoomPlayer] =
+    p2.isMe && !p1.isMe ? [p2, p1] : [p1, p2];
+
+  const questionCount =
+    typeof o.questionCount === 'number' && Number.isFinite(o.questionCount)
+      ? Math.max(0, Math.floor(o.questionCount))
+      : words.length > 0
+        ? computeDuelQuestionCount(words.length)
+        : DUEL_MAX_QUESTIONS;
+
+  return {
+    id,
+    classId: typeof o.classId === 'string' ? o.classId : '',
+    lessonId: typeof o.lessonId === 'string' ? o.lessonId : '',
+    lessonTitle:
+      typeof o.lessonTitle === 'string' && o.lessonTitle.trim()
+        ? o.lessonTitle.trim()
+        : 'Bài học 1-1',
+    topicName:
+      typeof o.topicName === 'string' && o.topicName.trim()
+        ? o.topicName.trim()
+        : 'Chưa phân loại',
+    game,
+    status,
+    hasBot: Boolean(o.hasBot ?? orderedPlayers.some((p) => p.isBot)),
+    questionCount,
+    seed: typeof o.seed === 'string' ? o.seed : id,
+    words,
+    players: orderedPlayers,
+    startsAt: typeof o.startsAt === 'string' ? o.startsAt : null,
+    endsAt: typeof o.endsAt === 'string' ? o.endsAt : null,
+    serverNow:
+      typeof o.serverNow === 'string' ? o.serverNow : new Date(0).toISOString(),
+  };
+}
+
+function mapApiClassRoomSummary(raw: unknown): ClassRoomSummary | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const o = raw as Record<string, unknown>;
+  const id = typeof o.id === 'string' ? o.id.trim() : '';
+  if (!id) return null;
+  const game = normalizeDuelGameId(o.game) ?? 'tug_of_war';
+  const rawStatus = typeof o.status === 'string' ? o.status : 'waiting';
+  const status: RoomStatus = VALID_ROOM_STATUSES.has(rawStatus as RoomStatus)
+    ? (rawStatus as RoomStatus)
+    : 'waiting';
+  const rawPlayers = Array.isArray(o.players)
+    ? o.players
+    : Array.isArray(o.seats)
+      ? o.seats
+      : [];
+  const players = rawPlayers.map((p, idx) => {
+    const mp = mapApiRoomPlayer(p, idx === 0 ? 1 : 2);
+    return {
+      seat: mp.seat,
+      nickname: mp.nickname,
+      isBot: mp.isBot,
+      correct: mp.correct,
+      answered: mp.answered,
+    };
+  });
+
+  return {
+    id,
+    classId: typeof o.classId === 'string' ? o.classId : '',
+    lessonId: typeof o.lessonId === 'string' ? o.lessonId : '',
+    lessonTitle:
+      typeof o.lessonTitle === 'string' && o.lessonTitle.trim()
+        ? o.lessonTitle.trim()
+        : 'Bài học 1-1',
+    topicName:
+      typeof o.topicName === 'string' && o.topicName.trim()
+        ? o.topicName.trim()
+        : 'Chưa phân loại',
+    game,
+    status,
+    hasBot: Boolean(o.hasBot ?? players.some((p) => p.isBot)),
+    questionCount:
+      typeof o.questionCount === 'number' && Number.isFinite(o.questionCount)
+        ? Math.max(0, Math.floor(o.questionCount))
+        : DUEL_MAX_QUESTIONS,
+    createdAt:
+      typeof o.createdAt === 'string' ? o.createdAt : new Date(0).toISOString(),
+    finishedAt: typeof o.finishedAt === 'string' ? o.finishedAt : null,
+    players,
+  };
+}
+
+export function createApiRoomDataSource(options?: {
+  fetchImpl?: typeof fetch;
+  baseUrl?: string;
+}): RoomDataSource {
+  const fetchFn = options?.fetchImpl ?? globalThis.fetch;
+  const base = (options?.baseUrl ?? '').replace(/\/+$/, '');
+
+  const networkError = (msg: string): RoomDataResult<never> => ({
+    ok: false,
+    error: { code: 'network_error', message: msg },
+  });
+
+  return {
+    async joinQueue(input) {
+      const normalizedGame = normalizeDuelGameId(input.game);
+      if (!normalizedGame) {
+        return {
+          ok: false,
+          error: {
+            code: 'bad_request',
+            status: 400,
+            message: 'Trò chơi 1-1 chưa được hỗ trợ.',
+          },
+        };
+      }
+      try {
+        const res = await fetchFn(`${base}/api/student/queue`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            lessonId: input.lessonId,
+            game: normalizedGame,
+          }),
+        });
+        const body = await readRoomJsonSafe(res);
+        if (!res.ok) {
+          return { ok: false, error: mapRoomHttpError(res.status, body) };
+        }
+        if (body?.state === 'matched' && typeof body.roomId === 'string') {
+          return {
+            ok: true,
+            data: {
+              state: 'matched',
+              roomId: body.roomId,
+              waitedSec:
+                typeof body.waitedSec === 'number' ? body.waitedSec : 0,
+            },
+          };
+        }
+        return {
+          ok: true,
+          data: {
+            state: 'waiting',
+            since:
+              typeof body?.since === 'string'
+                ? body.since
+                : new Date(0).toISOString(),
+            waitedSec:
+              typeof body?.waitedSec === 'number' ? body.waitedSec : 0,
+            lessonId: input.lessonId,
+            game: normalizedGame,
+          },
+        };
+      } catch {
+        return networkError(
+          'Không kết nối được máy chủ để vào hàng chờ. Em thử lại nhé!',
+        );
+      }
+    },
+
+    async cancelQueue() {
+      try {
+        const res = await fetchFn(`${base}/api/student/queue`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        });
+        const body = await readRoomJsonSafe(res);
+        if (!res.ok) {
+          return { ok: false, error: mapRoomHttpError(res.status, body) };
+        }
+        return {
+          ok: true,
+          data:
+            typeof body?.roomId === 'string'
+              ? { ok: true, roomId: body.roomId }
+              : { ok: true },
+        };
+      } catch {
+        return networkError('Không kết nối được máy chủ để hủy hàng chờ.');
+      }
+    },
+
+    async getQueue() {
+      try {
+        const res = await fetchFn(`${base}/api/student/queue`, {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        const body = await readRoomJsonSafe(res);
+        if (!res.ok) {
+          return { ok: false, error: mapRoomHttpError(res.status, body) };
+        }
+        const waitedSec =
+          typeof body?.waitedSec === 'number' && Number.isFinite(body.waitedSec)
+            ? Math.max(0, Math.floor(body.waitedSec))
+            : 0;
+        if (body?.state === 'matched' && typeof body.roomId === 'string') {
+          return {
+            ok: true,
+            data: { state: 'matched', roomId: body.roomId, waitedSec },
+          };
+        }
+        if (body?.state === 'waiting') {
+          return {
+            ok: true,
+            data: {
+              state: 'waiting',
+              since:
+                typeof body.since === 'string'
+                  ? body.since
+                  : new Date(0).toISOString(),
+              waitedSec,
+              lessonId:
+                typeof body.lessonId === 'string' ? body.lessonId : '',
+              game: normalizeDuelGameId(body.game) ?? 'tug_of_war',
+            },
+          };
+        }
+        return { ok: true, data: { state: 'none' } };
+      } catch {
+        return networkError('Mất kết nối khi đang chờ ghép cặp.');
+      }
+    },
+
+    async getRoom(roomId) {
+      try {
+        const res = await fetchFn(
+          `${base}/api/student/rooms/${encodeURIComponent(roomId)}`,
+          {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+          },
+        );
+        const body = await readRoomJsonSafe(res);
+        if (!res.ok) {
+          return { ok: false, error: mapRoomHttpError(res.status, body) };
+        }
+        const mapped = mapApiRoomState(body);
+        if (!mapped) {
+          return {
+            ok: false,
+            error: {
+              code: 'server_unavailable',
+              status: res.status,
+              message: 'Phản hồi thông tin phòng không đúng định dạng.',
+            },
+          };
+        }
+        return { ok: true, data: mapped };
+      } catch {
+        return networkError('Không kết nối được máy chủ để tải phòng chơi.');
+      }
+    },
+
+    async ready(roomId) {
+      try {
+        const res = await fetchFn(
+          `${base}/api/student/rooms/${encodeURIComponent(roomId)}/ready`,
+          {
+            method: 'POST',
+            credentials: 'same-origin',
+          },
+        );
+        const body = await readRoomJsonSafe(res);
+        if (!res.ok) {
+          return { ok: false, error: mapRoomHttpError(res.status, body) };
+        }
+        const mapped = mapApiRoomState(body);
+        if (!mapped) {
+          return {
+            ok: false,
+            error: {
+              code: 'server_unavailable',
+              status: res.status,
+              message: 'Phản hồi sẵn sàng từ máy chủ không đúng định dạng.',
+            },
+          };
+        }
+        return { ok: true, data: mapped };
+      } catch {
+        return networkError('Không kết nối được máy chủ khi bấm Sẵn sàng.');
+      }
+    },
+
+    async sendProgress(roomId, progress) {
+      try {
+        const res = await fetchFn(
+          `${base}/api/student/rooms/${encodeURIComponent(roomId)}/progress`,
+          {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              answered: progress.answered,
+              correct: progress.correct,
+            }),
+          },
+        );
+        const body = await readRoomJsonSafe(res);
+        if (!res.ok) {
+          return { ok: false, error: mapRoomHttpError(res.status, body) };
+        }
+        const opp =
+          body?.opponent &&
+          typeof body.opponent === 'object' &&
+          !Array.isArray(body.opponent)
+            ? (body.opponent as Record<string, unknown>)
+            : {};
+        return {
+          ok: true,
+          data: {
+            opponent: {
+              answered:
+                typeof opp.answered === 'number' && Number.isFinite(opp.answered)
+                  ? Math.max(0, Math.floor(opp.answered))
+                  : 0,
+              correct:
+                typeof opp.correct === 'number' && Number.isFinite(opp.correct)
+                  ? Math.max(0, Math.floor(opp.correct))
+                  : 0,
+              finished: Boolean(opp.finished),
+            },
+          },
+        };
+      } catch {
+        return networkError('Không đồng bộ được tiến độ trận đấu.');
+      }
+    },
+
+    async sendResult(roomId, payload) {
+      try {
+        const res = await fetchFn(
+          `${base}/api/student/rooms/${encodeURIComponent(roomId)}/result`,
+          {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              correct: payload.correct,
+              total: payload.total,
+              wrongWordIds: payload.wrongWordIds,
+              completed: payload.completed,
+            }),
+          },
+        );
+        const body = await readRoomJsonSafe(res);
+        if (!res.ok) {
+          return { ok: false, error: mapRoomHttpError(res.status, body) };
+        }
+        const meObj =
+          body?.me && typeof body.me === 'object' && !Array.isArray(body.me)
+            ? (body.me as Record<string, unknown>)
+            : {};
+        const oppObj =
+          body?.opponent &&
+          typeof body.opponent === 'object' &&
+          !Array.isArray(body.opponent)
+            ? (body.opponent as Record<string, unknown>)
+            : {};
+        const meCorrect =
+          typeof meObj.correct === 'number' ? meObj.correct : payload.correct;
+        const oppCorrect =
+          typeof oppObj.correct === 'number' ? oppObj.correct : 0;
+        const outcome: RoomOutcome =
+          body?.outcome === 'win' ||
+          body?.outcome === 'lose' ||
+          body?.outcome === 'draw'
+            ? body.outcome
+            : computeDuelOutcome(meCorrect, oppCorrect);
+
+        return {
+          ok: true,
+          data: {
+            roomId: typeof body?.roomId === 'string' ? body.roomId : roomId,
+            outcome,
+            me: {
+              nickname:
+                typeof meObj.nickname === 'string' && meObj.nickname.trim()
+                  ? meObj.nickname.trim()
+                  : 'Em',
+              correct: meCorrect,
+              total:
+                typeof meObj.total === 'number' ? meObj.total : payload.total,
+              wrongWordIds: Array.isArray(meObj.wrongWordIds)
+                ? meObj.wrongWordIds.filter(
+                    (w): w is string => typeof w === 'string',
+                  )
+                : payload.wrongWordIds,
+            },
+            opponent: {
+              nickname:
+                typeof oppObj.nickname === 'string' && oppObj.nickname.trim()
+                  ? oppObj.nickname.trim()
+                  : Boolean(oppObj.isBot)
+                    ? BOT_NICKNAME
+                    : 'Bạn cùng lớp',
+              isBot: Boolean(oppObj.isBot),
+              correct: oppCorrect,
+              total:
+                typeof oppObj.total === 'number' ? oppObj.total : payload.total,
+            },
+            finishedAt:
+              typeof body?.finishedAt === 'string'
+                ? body.finishedAt
+                : new Date(0).toISOString(),
+          },
+        };
+      } catch {
+        return networkError(
+          'Không kết nối được máy chủ để nộp kết quả trận đấu. Em hãy thử lại!',
+        );
+      }
+    },
+
+    async leave(roomId) {
+      try {
+        const res = await fetchFn(
+          `${base}/api/student/rooms/${encodeURIComponent(roomId)}/leave`,
+          {
+            method: 'POST',
+            credentials: 'same-origin',
+          },
+        );
+        const body = await readRoomJsonSafe(res);
+        if (!res.ok) {
+          return { ok: false, error: mapRoomHttpError(res.status, body) };
+        }
+        return { ok: true, data: { ok: true } };
+      } catch {
+        return networkError('Không kết nối được máy chủ khi rời phòng.');
+      }
+    },
+
+    async listClassRooms(classId) {
+      try {
+        const res = await fetchFn(
+          `${base}/api/classes/${encodeURIComponent(classId)}/rooms`,
+          {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+          },
+        );
+        const body = await readRoomJsonSafe(res);
+        if (!res.ok) {
+          return { ok: false, error: mapRoomHttpError(res.status, body) };
+        }
+        const rawList = Array.isArray(body?.rooms) ? body.rooms : [];
+        const rooms = rawList
+          .map(mapApiClassRoomSummary)
+          .filter((r): r is ClassRoomSummary => r !== null);
+        return { ok: true, data: rooms };
+      } catch {
+        return networkError(
+          'Không kết nối được máy chủ để tải danh sách phòng của lớp.',
+        );
+      }
+    },
+  };
+}
+
+export function createRoomDataSource(
+  mode: HomePracticeSourceMode,
+  options?: DemoRoomDataSourceOptions & {
+    fetchImpl?: typeof fetch;
+    baseUrl?: string;
+  },
+): RoomDataSource {
+  if (mode === 'api') {
+    return createApiRoomDataSource({
+      fetchImpl: options?.fetchImpl,
+      baseUrl: options?.baseUrl,
+    });
+  }
+  return createDemoRoomDataSource(options);
 }

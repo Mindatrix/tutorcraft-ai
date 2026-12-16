@@ -1,11 +1,35 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
-import { ArrowLeft, Bot, Info, Swords, User } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  BookOpen,
+  Bot,
+  Info,
+  LogIn,
+  RotateCcw,
+  Swords,
+  User,
+} from 'lucide-react';
+import {
+  resolveHomePracticeSourceMode,
+  type HomePracticeDataError,
+} from './data-source';
 import { FIXTURE_CLASS_CODE } from './fixtures';
-import { FIXTURE_CLASS_ROOMS } from './room-data-source';
-import { getDuelGameLabel, type RoomStatus } from './room-types';
+import { createRoomDataSource, FIXTURE_CLASS_ROOMS } from './room-data-source';
+import {
+  getDuelGameLabel,
+  type ClassRoomSummary,
+  type RoomApiError,
+  type RoomStatus,
+} from './room-types';
+import {
+  createTutorHomePracticeDataSource,
+  type TutorClassItem,
+} from './tutor-data-source';
 
 type FilterTab = 'all' | 'open' | 'finished';
 
@@ -48,11 +72,82 @@ function getStatusMeta(status: RoomStatus): { label: string; cls: string } {
 }
 
 export default function ClassRoomsView() {
+  const searchParams = useSearchParams();
+  const sourceMode = resolveHomePracticeSourceMode(searchParams.get('source'));
+  const isApiMode = sourceMode === 'api';
+
   const [filter, setFilter] = useState<FilterTab>('all');
+  const [classes, setClasses] = useState<TutorClassItem[]>([]);
+  const [selectedClassId, setSelectedClassId] = useState('');
+  const [classesLoading, setClassesLoading] = useState<boolean>(isApiMode);
+  const [classesError, setClassesError] =
+    useState<HomePracticeDataError | null>(null);
+
+  const [rooms, setRooms] = useState<readonly ClassRoomSummary[]>(
+    isApiMode ? [] : FIXTURE_CLASS_ROOMS,
+  );
+  const [roomsLoading, setRoomsLoading] = useState(false);
+  const [roomsError, setRoomsError] = useState<RoomApiError | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+
+  useEffect(() => {
+    if (!isApiMode) return;
+    let cancelled = false;
+    const tutorDs = createTutorHomePracticeDataSource('api');
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setClassesLoading(true);
+      setClassesError(null);
+      void tutorDs.loadClasses().then((res) => {
+        if (cancelled) return;
+        setClassesLoading(false);
+        if (!res.ok) {
+          setClassesError(res.error);
+          setClasses([]);
+          return;
+        }
+        setClasses(res.classes);
+        const firstActive =
+          res.classes.find((c) => c.archivedAt === null) ?? res.classes[0];
+        setSelectedClassId((prev) =>
+          prev && res.classes.some((c) => c.id === prev)
+            ? prev
+            : (firstActive?.id ?? ''),
+        );
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isApiMode, reloadTick]);
+
+  useEffect(() => {
+    if (!isApiMode || !selectedClassId) return;
+    let cancelled = false;
+    const roomDs = createRoomDataSource('api');
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setRoomsLoading(true);
+      setRoomsError(null);
+      void roomDs.listClassRooms(selectedClassId).then((res) => {
+        if (cancelled) return;
+        setRoomsLoading(false);
+        if (!res.ok) {
+          setRoomsError(res.error);
+          setRooms([]);
+          return;
+        }
+        setRooms(res.data);
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isApiMode, selectedClassId, reloadTick]);
 
   const filteredRooms = useMemo(() => {
     if (filter === 'open') {
-      return FIXTURE_CLASS_ROOMS.filter(
+      return rooms.filter(
         (r) =>
           r.status === 'waiting' ||
           r.status === 'ready' ||
@@ -60,18 +155,19 @@ export default function ClassRoomsView() {
       );
     }
     if (filter === 'finished') {
-      return FIXTURE_CLASS_ROOMS.filter((r) => r.status === 'finished');
+      return rooms.filter((r) => r.status === 'finished');
     }
-    return FIXTURE_CLASS_ROOMS;
-  }, [filter]);
+    return rooms;
+  }, [rooms, filter]);
 
-  const openCount = FIXTURE_CLASS_ROOMS.filter(
+  const openCount = rooms.filter(
     (r) =>
       r.status === 'waiting' || r.status === 'ready' || r.status === 'playing',
   ).length;
-  const finishedCount = FIXTURE_CLASS_ROOMS.filter(
-    (r) => r.status === 'finished',
-  ).length;
+  const finishedCount = rooms.filter((r) => r.status === 'finished').length;
+  const classTitle = isApiMode
+    ? (classes.find((c) => c.id === selectedClassId)?.name ?? 'Chưa chọn lớp')
+    : `Lớp ${FIXTURE_CLASS_CODE}`;
 
   return (
     <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
@@ -91,13 +187,17 @@ export default function ClassRoomsView() {
                 Gia sư · Phòng 1-1
               </p>
               <p className="truncate text-sm font-bold text-[#1D1D1F]">
-                Phòng của lớp {FIXTURE_CLASS_CODE}
+                Phòng của {classTitle}
               </p>
             </div>
           </div>
 
           <Link
-            href="/flashcard-demo/dau-voi-ban"
+            href={
+              isApiMode
+                ? '/flashcard-demo/dau-voi-ban?source=api'
+                : '/flashcard-demo/dau-voi-ban'
+            }
             className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#005BB5] px-3.5 text-xs font-bold text-white hover:bg-[#004A94]"
           >
             <Swords className="h-4 w-4" aria-hidden="true" />
@@ -108,56 +208,172 @@ export default function ClassRoomsView() {
       </header>
 
       <main className="mx-auto max-w-[1040px] space-y-5 px-3 py-5 sm:px-6 sm:py-7">
-        {/* Nhãn rõ dữ liệu mẫu */}
-        <div
-          role="status"
-          className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
-        >
-          <Info
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
-            aria-hidden="true"
-          />
-          <p className="break-words">
-            <strong className="text-[#92400E]">
-              Dữ liệu mẫu — chưa nối máy chủ.
-            </strong>{' '}
-            Bảng hiển thị các phòng 1-1 đang mở và vừa xong của lớp; phòng đấu
-            với máy luôn ghi rõ <strong>Bạn Máy (Bot)</strong>.
-          </p>
-        </div>
-
-        <section className="space-y-4 border border-black/15 bg-white p-4 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-base font-bold text-[#1D1D1F] sm:text-lg">
-              Danh sách phòng 1-1 của lớp ({filteredRooms.length})
-            </h1>
-
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  ['all', `Tất cả (${FIXTURE_CLASS_ROOMS.length})`],
-                  ['open', `Đang mở (${openCount})`],
-                  ['finished', `Vừa xong (${finishedCount})`],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  aria-pressed={filter === key}
-                  onClick={() => setFilter(key)}
-                  className={`min-h-[44px] rounded-full border px-3.5 text-xs font-bold ${
-                    filter === key
-                      ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                      : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+        {/* Nhãn rõ dữ liệu mẫu (chỉ khi không có ?source=api) */}
+        {!isApiMode && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
+          >
+            <Info
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+              aria-hidden="true"
+            />
+            <p className="break-words">
+              <strong className="text-[#92400E]">
+                Dữ liệu mẫu — chưa nối máy chủ.
+              </strong>{' '}
+              Bảng hiển thị các phòng 1-1 đang mở và vừa xong của lớp; phòng đấu
+              với máy luôn ghi rõ <strong>Bạn Máy (Bot)</strong>.
+            </p>
           </div>
+        )}
 
-          <div className="overflow-x-auto border border-black/10">
+        {isApiMode && classesLoading ? (
+          <section
+            role="status"
+            className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+          >
+            Đang tải danh sách lớp của gia sư...
+          </section>
+        ) : isApiMode && classesError?.code === 'unauthorized' ? (
+          <section
+            role="alert"
+            className="space-y-4 border border-[#005BB5]/35 bg-white p-6 text-center"
+          >
+            <LogIn
+              className="mx-auto h-8 w-8 text-[#005BB5]"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold text-[#1D1D1F]">
+              Gia sư cần đăng nhập trước
+            </h1>
+            <p className="text-sm text-[#515154]">{classesError.message}</p>
+            <Link
+              href="/tutor"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>Đăng nhập tại trang Gia sư</span>
+            </Link>
+          </section>
+        ) : isApiMode && classesError ? (
+          <section
+            role="alert"
+            className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
+          >
+            <AlertTriangle
+              className="mx-auto h-7 w-7 text-[#991B1B]"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-bold text-[#991B1B]">
+              {classesError.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => setReloadTick((n) => n + 1)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Thử lại</span>
+            </button>
+          </section>
+        ) : isApiMode && classes.length === 0 ? (
+          <section className="space-y-4 border border-black/15 bg-white p-6 text-center">
+            <BookOpen
+              className="mx-auto h-8 w-8 text-[#005BB5]"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold text-[#1D1D1F]">
+              Chưa có lớp. Tạo lớp ở Lớp của tôi
+            </h1>
+            <Link
+              href="/tutor/classes"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+            >
+              Mở Lớp của tôi
+            </Link>
+          </section>
+        ) : (
+          <>
+            {isApiMode && (
+              <section className="border border-black/15 bg-white p-4">
+                <label
+                  htmlFor="class-rooms-select"
+                  className="mb-1 block text-xs font-bold text-[#1D1D1F]"
+                >
+                  Chọn lớp học
+                </label>
+                <select
+                  id="class-rooms-select"
+                  value={selectedClassId}
+                  onChange={(e) => setSelectedClassId(e.target.value)}
+                  className="min-h-[44px] w-full max-w-md border border-black/25 bg-white px-3 text-base text-[#1D1D1F]"
+                >
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </section>
+            )}
+
+            <section className="space-y-4 border border-black/15 bg-white p-4 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-base font-bold text-[#1D1D1F] sm:text-lg">
+                  Danh sách phòng 1-1 của lớp ({filteredRooms.length})
+                </h1>
+
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      ['all', `Tất cả (${rooms.length})`],
+                      ['open', `Đang mở (${openCount})`],
+                      ['finished', `Vừa xong (${finishedCount})`],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={filter === key}
+                      onClick={() => setFilter(key)}
+                      className={`min-h-[44px] rounded-full border px-3.5 text-xs font-bold ${
+                        filter === key
+                          ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+                          : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {isApiMode && roomsLoading ? (
+                <p className="py-6 text-center text-sm text-[#515154]">
+                  Đang tải danh sách phòng của lớp...
+                </p>
+              ) : isApiMode && roomsError ? (
+                <div
+                  role="alert"
+                  className="space-y-2 border border-[#B42318]/40 bg-[#FEF2F2] p-4 text-center text-xs font-semibold text-[#991B1B]"
+                >
+                  <p>{roomsError.message}</p>
+                  <button
+                    type="button"
+                    onClick={() => setReloadTick((n) => n + 1)}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Thử lại</span>
+                  </button>
+                </div>
+              ) : filteredRooms.length === 0 ? (
+                <p className="py-6 text-center text-sm text-[#515154]">
+                  Chưa có phòng 1-1 nào trong mục này.
+                </p>
+              ) : (
+                <div className="overflow-x-auto border border-black/10">
             <table className="w-full min-w-[580px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
@@ -229,9 +445,12 @@ export default function ClassRoomsView() {
                   );
                 })}
               </tbody>
-            </table>
-          </div>
-        </section>
+                </table>
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </main>
     </div>
   );

@@ -37,6 +37,23 @@ export function getDuelGameLabel(game: DuelGameId): string {
   return DUEL_GAME_OPTIONS.find((g) => g.id === game)?.label ?? game;
 }
 
+const DUEL_GAME_ALIASES: Readonly<Record<string, DuelGameId>> = {
+  tug: 'tug_of_war',
+  tug_of_war: 'tug_of_war',
+  kayak: 'kayak_rush',
+  kayak_rush: 'kayak_rush',
+};
+
+/**
+ * Chuẩn hóa tên game 1-1 về mã dài của engine (`tug_of_war` | `kayak_rush`),
+ * khớp với `LESSON_GAME_ALIASES` trong src/server/lessons.ts.
+ */
+export function normalizeDuelGameId(raw: unknown): DuelGameId | null {
+  if (typeof raw !== 'string') return null;
+  const key = raw.trim().toLowerCase();
+  return Object.hasOwn(DUEL_GAME_ALIASES, key) ? DUEL_GAME_ALIASES[key] : null;
+}
+
 /** Vòng đời phòng 1-1 (mục 3) */
 export type RoomStatus =
   | 'waiting'

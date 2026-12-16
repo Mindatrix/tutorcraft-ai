@@ -445,7 +445,7 @@ export default function HomePracticeView() {
                       <span>Luyện nhanh</span>
                     </Link>
                     <Link
-                      href={`/flashcard-demo/dau-voi-ban?lessonId=${encodeURIComponent(lesson.id)}`}
+                      href={`/flashcard-demo/dau-voi-ban?lessonId=${encodeURIComponent(lesson.id)}${isApiMode ? '&source=api' : ''}`}
                       className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF]"
                     >
                       <Swords className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -594,7 +594,7 @@ export default function HomePracticeView() {
                               Luyện nhanh
                             </Link>
                             <Link
-                              href={`/flashcard-demo/dau-voi-ban?lessonId=${encodeURIComponent(lesson.id)}`}
+                              href={`/flashcard-demo/dau-voi-ban?lessonId=${encodeURIComponent(lesson.id)}${isApiMode ? '&source=api' : ''}`}
                               className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF]"
                             >
                               <Swords className="h-3.5 w-3.5" aria-hidden="true" />

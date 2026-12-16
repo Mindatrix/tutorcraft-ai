@@ -1,16 +1,24 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { resolveHomePracticeSourceMode } from '../src/components/flashcard/home-practice/data-source';
 import {
   computeBotProgressAtElapsed,
   computeDuelOutcome,
   computeDuelQuestionCount,
+  computeNextProgressPollDelayMs,
+  computeNextQueuePollDelayMs,
   computeQueueRemainingSec,
+  createApiRoomDataSource,
   createDemoRoomDataSource,
+  createRoomDataSource,
+  QUEUE_POLL_INTERVAL_MS,
+  ROOM_PROGRESS_POLL_INTERVAL_MS,
 } from '../src/components/flashcard/home-practice/room-data-source';
 import {
   BOT_NICKNAME,
   CLASS_MATCH_OPEN_MESSAGE,
   DUEL_MAX_QUESTIONS,
+  normalizeDuelGameId,
   QUEUE_WAIT_BOT_SEC,
 } from '../src/components/flashcard/home-practice/room-types';
 
@@ -165,5 +173,340 @@ test('S2-UI: giả lập lỗi 409 class-match-open, hủy hàng chờ và danh 
       botRoom.players.some((p) => p.isBot && p.nickname === BOT_NICKNAME),
       true,
     );
+  }
+});
+
+function createJsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+test('S2-UI-2: chọn nguồn theo URL (?source=api), chuẩn hóa mã game dài và nhịp polling thuần', async () => {
+  assert.equal(resolveHomePracticeSourceMode('api'), 'api');
+  assert.equal(resolveHomePracticeSourceMode('API'), 'api');
+  assert.equal(resolveHomePracticeSourceMode('demo'), 'demo');
+  assert.equal(resolveHomePracticeSourceMode(null), 'demo');
+  assert.equal(resolveHomePracticeSourceMode(undefined), 'demo');
+
+  let apiFetchCalled = false;
+  const demoDs = createRoomDataSource('demo');
+  const apiDs = createRoomDataSource('api', {
+    fetchImpl: async () => {
+      apiFetchCalled = true;
+      return createJsonResponse(200, { state: 'none' });
+    },
+  });
+  assert.equal(typeof demoDs.joinQueue, 'function');
+  const apiQ = await apiDs.getQueue();
+  assert.equal(apiFetchCalled, true);
+  assert.equal(apiQ.ok, true);
+
+  // Mã game dài của engine (khớp lessons.game)
+  assert.equal(normalizeDuelGameId('tug'), 'tug_of_war');
+  assert.equal(normalizeDuelGameId('tug_of_war'), 'tug_of_war');
+  assert.equal(normalizeDuelGameId('kayak'), 'kayak_rush');
+  assert.equal(normalizeDuelGameId('kayak_rush'), 'kayak_rush');
+  assert.equal(normalizeDuelGameId('fishing'), null);
+  assert.equal(normalizeDuelGameId(123), null);
+
+  // Nhịp polling hàng chờ: mỗi 2s, dừng khi matched/none hoặc vượt ngưỡng tối đa
+  assert.equal(QUEUE_POLL_INTERVAL_MS, 2000);
+  assert.equal(computeNextQueuePollDelayMs('waiting', 0), 2000);
+  assert.equal(computeNextQueuePollDelayMs('waiting', 20), 2000);
+  assert.equal(computeNextQueuePollDelayMs('waiting', 24), 2000);
+  assert.equal(computeNextQueuePollDelayMs('waiting', 25), null);
+  assert.equal(computeNextQueuePollDelayMs('matched', 2), null);
+  assert.equal(computeNextQueuePollDelayMs('none', 0), null);
+
+  // Nhịp polling tiến độ trong phòng: 1,5-2s khi playing, null ở các trạng thái khác
+  assert.ok(
+    ROOM_PROGRESS_POLL_INTERVAL_MS >= 1500 &&
+      ROOM_PROGRESS_POLL_INTERVAL_MS <= 2000,
+  );
+  assert.equal(
+    computeNextProgressPollDelayMs('playing'),
+    ROOM_PROGRESS_POLL_INTERVAL_MS,
+  );
+  assert.equal(computeNextProgressPollDelayMs('waiting'), null);
+  assert.equal(computeNextProgressPollDelayMs('ready'), null);
+  assert.equal(computeNextProgressPollDelayMs('finished'), null);
+  assert.equal(computeNextProgressPollDelayMs('cancelled'), null);
+  assert.equal(computeNextProgressPollDelayMs('expired'), null);
+});
+
+test('S2-UI-2: API RoomDataSource gọi đủ 9 endpoint đúng method, credentials và ánh xạ dữ liệu mục 4', async () => {
+  const calls: Array<{
+    url: string;
+    method: string;
+    credentials?: RequestCredentials;
+    body?: string;
+  }> = [];
+
+  const mockFetch: typeof fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    const method = (init?.method ?? 'GET').toUpperCase();
+    const body = typeof init?.body === 'string' ? init.body : undefined;
+    calls.push({ url, method, credentials: init?.credentials, body });
+
+    if (url === '/api/student/queue' && method === 'POST') {
+      return createJsonResponse(200, { state: 'waiting', waitedSec: 0 });
+    }
+    if (url === '/api/student/queue' && method === 'GET') {
+      return createJsonResponse(200, {
+        state: 'matched',
+        roomId: 'room-abc-1',
+      });
+    }
+    if (url === '/api/student/queue' && method === 'DELETE') {
+      return createJsonResponse(200, { ok: true });
+    }
+    if (url === '/api/student/rooms/room-abc-1' && method === 'GET') {
+      return createJsonResponse(200, {
+        id: 'room-abc-1',
+        lessonId: 'lesson-1',
+        lessonTitle: 'Động vật quanh em',
+        topicName: 'Động vật',
+        game: 'tug',
+        status: 'ready',
+        seed: 'seed-xyz',
+        questionCount: 2,
+        startsAt: '2026-12-16T09:00:05.000Z',
+        endsAt: '2026-12-16T09:02:35.000Z',
+        serverNow: '2026-12-16T09:00:02.000Z',
+        hasBot: true,
+        seats: [
+          {
+            id: 'stu-1',
+            nickname: 'Em A',
+            isMe: true,
+            isBot: false,
+            ready: true,
+            score: 0,
+          },
+          {
+            id: 'bot',
+            nickname: BOT_NICKNAME,
+            isMe: false,
+            isBot: true,
+            ready: true,
+            score: 0,
+          },
+        ],
+        words: [
+          { id: 'w1', en: 'cat', vi: 'con mèo' },
+          { id: 'w2', en: 'dog', vi: 'con chó' },
+        ],
+      });
+    }
+    if (url === '/api/student/rooms/room-abc-1/ready' && method === 'POST') {
+      return createJsonResponse(200, {
+        id: 'room-abc-1',
+        lessonId: 'lesson-1',
+        game: 'kayak_rush',
+        status: 'ready',
+        seed: 'seed-xyz',
+        startsAt: '2026-12-16T09:00:05.000Z',
+        endsAt: '2026-12-16T09:02:35.000Z',
+        serverNow: '2026-12-16T09:00:02.000Z',
+        players: [
+          { id: 'stu-1', nickname: 'Em A', isMe: true, isBot: false, ready: true },
+          {
+            id: 'bot',
+            nickname: BOT_NICKNAME,
+            isMe: false,
+            isBot: true,
+            ready: true,
+          },
+        ],
+        words: [
+          { id: 'w1', en: 'cat', vi: 'con mèo' },
+          { id: 'w2', en: 'dog', vi: 'con chó' },
+        ],
+      });
+    }
+    if (url === '/api/student/rooms/room-abc-1/progress' && method === 'POST') {
+      return createJsonResponse(200, {
+        opponent: { answered: 1, correct: 1, finished: false },
+      });
+    }
+    if (url === '/api/student/rooms/room-abc-1/result' && method === 'POST') {
+      return createJsonResponse(200, {
+        roomId: 'room-abc-1',
+        me: { nickname: 'Em A', correct: 2, total: 2, wrongWordIds: [] },
+        opponent: { nickname: BOT_NICKNAME, isBot: true, correct: 1, total: 2 },
+        finishedAt: '2026-12-16T09:01:00.000Z',
+      });
+    }
+    if (url === '/api/student/rooms/room-abc-1/leave' && method === 'POST') {
+      return createJsonResponse(200, { ok: true });
+    }
+    if (url === '/api/classes/cls-5a/rooms' && method === 'GET') {
+      return createJsonResponse(200, {
+        rooms: [
+          {
+            id: 'room-abc-1',
+            lessonId: 'lesson-1',
+            lessonTitle: 'Động vật quanh em',
+            game: 'kayak',
+            status: 'finished',
+            hasBot: true,
+            startedAt: '2026-12-16T09:00:05.000Z',
+            finishedAt: '2026-12-16T09:01:00.000Z',
+            players: [
+              { nickname: 'Em A', isBot: false, correct: 2, total: 2 },
+              { nickname: BOT_NICKNAME, isBot: true, correct: 1, total: 2 },
+            ],
+          },
+        ],
+      });
+    }
+    return createJsonResponse(404, { error: 'Not found' });
+  };
+
+  const api = createApiRoomDataSource({ fetchImpl: mockFetch });
+
+  const joinRes = await api.joinQueue({
+    lessonId: 'lesson-1',
+    game: 'tug_of_war',
+  });
+  assert.equal(joinRes.ok, true);
+  if (joinRes.ok) {
+    assert.equal(joinRes.data.state, 'waiting');
+    if (joinRes.data.state === 'waiting') {
+      assert.equal(joinRes.data.waitedSec, 0);
+      assert.equal(joinRes.data.lessonId, 'lesson-1');
+      assert.equal(joinRes.data.game, 'tug_of_war');
+    }
+  }
+
+  const getQRes = await api.getQueue();
+  assert.equal(getQRes.ok, true);
+  if (getQRes.ok) {
+    assert.equal(getQRes.data.state, 'matched');
+    if (getQRes.data.state === 'matched') {
+      assert.equal(getQRes.data.roomId, 'room-abc-1');
+    }
+  }
+
+  const cancelRes = await api.cancelQueue();
+  assert.equal(cancelRes.ok, true);
+
+  const roomRes = await api.getRoom('room-abc-1');
+  assert.equal(roomRes.ok, true);
+  if (roomRes.ok) {
+    assert.equal(roomRes.data.game, 'tug_of_war');
+    assert.equal(roomRes.data.players.length, 2);
+    assert.equal(roomRes.data.players[1].isBot, true);
+    assert.equal(roomRes.data.words.length, 2);
+  }
+
+  const readyRes = await api.ready('room-abc-1');
+  assert.equal(readyRes.ok, true);
+  if (readyRes.ok) {
+    assert.equal(readyRes.data.game, 'kayak_rush');
+    assert.equal(readyRes.data.questionCount, 2);
+  }
+
+  const progRes = await api.sendProgress('room-abc-1', {
+    answered: 1,
+    correct: 1,
+  });
+  assert.equal(progRes.ok, true);
+  if (progRes.ok) {
+    assert.deepEqual(progRes.data.opponent, {
+      answered: 1,
+      correct: 1,
+      finished: false,
+    });
+  }
+
+  const resultRes = await api.sendResult('room-abc-1', {
+    correct: 2,
+    total: 2,
+    wrongWordIds: [],
+    completed: true,
+  });
+  assert.equal(resultRes.ok, true);
+  if (resultRes.ok) {
+    assert.equal(resultRes.data.outcome, 'win');
+    assert.equal(resultRes.data.opponent.isBot, true);
+  }
+
+  const leaveRes = await api.leave('room-abc-1');
+  assert.equal(leaveRes.ok, true);
+
+  const classRoomsRes = await api.listClassRooms('cls-5a');
+  assert.equal(classRoomsRes.ok, true);
+  if (classRoomsRes.ok) {
+    assert.equal(classRoomsRes.data.length, 1);
+    assert.equal(classRoomsRes.data[0].game, 'kayak_rush');
+    assert.equal(classRoomsRes.data[0].hasBot, true);
+  }
+
+  // Kiểm tra tất cả 9 lời gọi đều gửi credentials: 'same-origin'
+  assert.equal(calls.length, 9);
+  for (const call of calls) {
+    assert.equal(call.credentials, 'same-origin');
+  }
+  assert.equal(
+    calls[0].body,
+    JSON.stringify({ lessonId: 'lesson-1', game: 'tug_of_war' }),
+  );
+});
+
+test('S2-UI-2: API RoomDataSource xử lý đủ mã lỗi 401/403/404/409/429/503 và lỗi mạng không crash', async () => {
+  const scenarios: Array<{
+    status: number;
+    body: unknown;
+    expectedCode: string;
+    expectedMessage?: string;
+  }> = [
+    { status: 401, body: { error: 'Unauthorized' }, expectedCode: 'unauthorized' },
+    { status: 403, body: { error: 'Forbidden' }, expectedCode: 'forbidden' },
+    { status: 404, body: { error: 'Not found' }, expectedCode: 'not_found' },
+    {
+      status: 409,
+      body: { code: 'class-match-open' },
+      expectedCode: 'class-match-open',
+      expectedMessage: CLASS_MATCH_OPEN_MESSAGE,
+    },
+    { status: 409, body: { code: 'in-room' }, expectedCode: 'in-room' },
+    { status: 409, body: { code: 'wrong-status' }, expectedCode: 'wrong-status' },
+    { status: 429, body: { error: 'Too many requests' }, expectedCode: 'rate_limited' },
+    { status: 503, body: { error: 'Unavailable' }, expectedCode: 'server_unavailable' },
+  ];
+
+  for (const sc of scenarios) {
+    const api = createApiRoomDataSource({
+      fetchImpl: async () => createJsonResponse(sc.status, sc.body),
+    });
+    const res = await api.joinQueue({
+      lessonId: 'lesson-1',
+      game: 'kayak_rush',
+    });
+    assert.equal(res.ok, false);
+    if (!res.ok) {
+      assert.equal(res.error.status, sc.status);
+      assert.equal(res.error.code, sc.expectedCode);
+      assert.ok(res.error.message.length > 0);
+      if (sc.expectedMessage) {
+        assert.equal(res.error.message, sc.expectedMessage);
+      }
+    }
+  }
+
+  // Lỗi mạng (fetch throw) -> network_error, không văng ngoại lệ
+  const netApi = createApiRoomDataSource({
+    fetchImpl: async () => {
+      throw new TypeError('Failed to fetch');
+    },
+  });
+  const netRes = await netApi.getRoom('room-1');
+  assert.equal(netRes.ok, false);
+  if (!netRes.ok) {
+    assert.equal(netRes.error.code, 'network_error');
+    assert.ok(netRes.error.message.length > 0);
   }
 });
