@@ -1,0 +1,150 @@
+{
+  "id": "modals-polite-requests",
+  "title_vi": "Đề nghị, yêu cầu và lời mời lịch sự với động từ khuyết thiếu",
+  "title_en": "Polite requests, offers & invitations",
+  "group": "modals",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "speaking",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Lời đề nghị giúp đỡ: Shall I / Can I / Would you like me to + V?\nLời mời: Would you like + to V / danh từ?",
+    "negative": "Từ chối lịch sự: I'm afraid I can't... / No, thank you, I'm fine.",
+    "question": "Yêu cầu lịch sự: Could / Would you + V (please)?\nXin phép: Could / May I + V?\nGợi ý cùng làm: Shall we + V?"
+  },
+  "usage": [
+    "Dùng Could you...? và Would you...? để nhờ vả lịch sự hơn hẳn Can you...? / Will you...?: Could you hold the elevator door for a second?",
+    "Dùng Would you like + danh từ / to V? cho lời mời nhã nhặn (thay vì Do you want...? nghe khá thẳng thừng): Would you like a cup of warm lotus tea?",
+    "Dùng Shall I...? khi đề nghị tự mình giúp đỡ, và Shall we...? khi rủ cùng làm một việc: Shall I carry that crate upstairs? Shall we meet by the bookshop at five?",
+    "Dùng Could I...? hoặc May I...? khi xin phép người lớn tuổi, thầy cô hoặc trong môi trường trang trọng."
+  ],
+  "signals": [
+    "Would you like + to V (mời/hỏi thích) khác với Do you like + V-ing (sở thích chung)",
+    "Shall chỉ đi với chủ ngữ I và we trong lời đề nghị hoặc rủ rê",
+    "Trả lời đồng ý lịch sự: Certainly / Of course / I'd love to / Yes, please"
+  ],
+  "exam_traps": [
+    "Dùng \"Would you like + V-ing\" khi mời: phải dùng \"Would you like to join us?\", không dùng \"Would you like joining us?\".",
+    "Dùng \"May you help me?\": may KHÔNG đi với chủ ngữ you trong câu nhờ vả; nhờ người khác phải dùng Could/Would you help me?",
+    "Dùng \"Shall you...?\" để nhờ vả: shall chỉ dùng với I hoặc we (Shall I / Shall we)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "May you pass me the wooden spoon, please?",
+      "right": "Could you pass me the wooden spoon, please?",
+      "note": "Không dùng May you để nhờ vả; dùng Could you hoặc Would you."
+    },
+    {
+      "wrong": "Would you like going to the night market with us?",
+      "right": "Would you like to go to the night market with us?",
+      "note": "Lời mời dùng Would you like + to V."
+    },
+    {
+      "wrong": "Shall you carry this basket for me?",
+      "right": "Could you carry this basket for me?",
+      "note": "Shall chỉ dùng với I/we để đề nghị giúp hoặc rủ rê, không dùng Shall you."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Could you lower the blinds slightly so the projector screen is clearer?",
+      "vi": "Bạn có thể hạ rèm xuống một chút để màn chiếu rõ hơn được không?"
+    },
+    {
+      "en": "Would you like to sample a slice of homemade banana cake?",
+      "vi": "Bạn có muốn nếm thử một lát bánh chuối nhà làm không?"
+    },
+    {
+      "en": "Shall I look after your backpack while you buy the ferry tickets?",
+      "vi": "Để mình trông ba lô giúp bạn trong lúc bạn đi mua vé phà nhé?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ you please confirm the delivery address before we seal the parcel?",
+      "options": [
+        "May",
+        "Could",
+        "Shall",
+        "Must"
+      ],
+      "answerIndex": 1,
+      "explanation": "Yêu cầu lịch sự với chủ ngữ you dùng Could you / Would you (không dùng May you hay Shall you)."
+    },
+    {
+      "question": "Would you like ___ our neighborhood clean-up walk this Saturday morning?",
+      "options": [
+        "joining",
+        "join",
+        "to join",
+        "joined"
+      ],
+      "answerIndex": 2,
+      "explanation": "Lời mời lịch sự theo mẫu Would you like + to V (to join)."
+    },
+    {
+      "question": "___ we stop at the herbal tea stall on our way back from the park?",
+      "options": [
+        "Shall",
+        "May",
+        "Would",
+        "Must"
+      ],
+      "answerIndex": 0,
+      "explanation": "Đưa gợi ý rủ cùng làm với chủ ngữ we dùng Shall we + V?"
+    },
+    {
+      "question": "___ I help you fold those folding chairs before locking the classroom?",
+      "options": [
+        "Would",
+        "Must",
+        "Need",
+        "Shall"
+      ],
+      "answerIndex": 3,
+      "explanation": "Đề nghị tự mình giúp đỡ dùng Shall I + V? (hoặc Can I...?)."
+    },
+    {
+      "question": "— \"Would you like another cup of jasmine tea?\" — \"___\"",
+      "options": [
+        "Yes, I like.",
+        "Yes, please, that would be lovely.",
+        "Yes, I do.",
+        "Of course I could."
+      ],
+      "answerIndex": 1,
+      "explanation": "Cách nhận lời mời lịch sự chuẩn là Yes, please (không trả lời Yes, I like / Yes, I do)."
+    }
+  ],
+  "related": [
+    "modals-ability",
+    "modals-permission-possibility",
+    "polite-conditional-requests"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

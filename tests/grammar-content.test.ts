@@ -158,3 +158,47 @@ test('ngữ pháp đợt 4: đủ 12 điểm câu điều kiện, tổng kho >= 
     }
   }
 });
+
+test('ngữ pháp đợt 5: đủ 14 điểm động từ khuyết thiếu (8) và câu tường thuật (6), tổng kho >= 52, không trùng id, đồng bộ nhãn CEFR', () => {
+  const batch5Ids = [
+    'modals-ability',
+    'modals-permission-possibility',
+    'modals-obligation-prohibition',
+    'modals-advice',
+    'modals-habits-preferences',
+    'modals-polite-requests',
+    'modals-deduction',
+    'modals-perfect',
+    'reported-statements-backshift',
+    'reported-time-place-changes',
+    'reported-questions',
+    'reported-commands-requests',
+    'reporting-verbs-patterns',
+    'impersonal-reporting-passive',
+  ];
+
+  assert.ok(GRAMMAR_TOPICS.length >= 52, 'Kho ngữ pháp phải có ít nhất 52 chủ điểm (38 cũ + 14 đợt 5)');
+  assert.equal(new Set(GRAMMAR_TOPICS.map((t) => t.id)).size, GRAMMAR_TOPICS.length);
+
+  const byId = new Map(GRAMMAR_TOPICS.map((t) => [t.id, t]));
+  let modalsCount = 0;
+  let reportedCount = 0;
+
+  for (const id of batch5Ids) {
+    const topic = byId.get(id);
+    assert.ok(topic, `Thiếu chủ điểm đợt 5: ${id}`);
+    assert.equal(topic.reviewStatus, 'draft');
+    assert.equal(topic.examples.length, 3);
+    assert.equal(topic.quick_check.length, 5);
+    assert.ok(!topic.exams.includes('THPT'), `${id} không được gán nhãn THPT`);
+    assert.ok(topic.exams.includes('IELTS') && topic.exams.includes('VSTEP'), `${id} phải dùng bộ nhãn CEFR đồng bộ`);
+    for (const ex of topic.examples) {
+      assert.ok(ex.en.trim().length > 0 && ex.vi.trim().length > 0, `${id} có ví dụ rỗng`);
+    }
+    if (topic.group === 'modals') modalsCount += 1;
+    if (topic.group === 'reported-speech') reportedCount += 1;
+  }
+
+  assert.equal(modalsCount, 8);
+  assert.equal(reportedCount, 6);
+});

@@ -1,0 +1,149 @@
+{
+  "id": "reported-time-place-changes",
+  "title_vi": "Đổi trạng từ thời gian, nơi chốn và đại từ trong câu tường thuật",
+  "title_en": "Time, place & pronoun shifts in reported speech",
+  "group": "reported-speech",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Thời gian: now -> then | today -> that day | tonight -> that night\nyesterday -> the day before / the previous day | tomorrow -> the next day / the following day\nlast week -> the week before | next week -> the following week | ... ago -> ... before\nNơi chốn & chỉ định: here -> there | this -> that | these -> those",
+    "negative": "Không giữ nguyên today / tomorrow / yesterday / here khi tường thuật lại ở một ngày hoặc địa điểm khác.",
+    "question": "Người tường thuật đang đứng ở đâu và vào ngày nào so với lúc câu gốc được nói?"
+  },
+  "usage": [
+    "Khi thuật lại lời nói ở một thời điểm hoặc địa điểm khác lúc câu gốc được nói, phải dịch chuyển các từ chỉ thời gian và nơi chốn cho hợp ngữ cảnh mới: \"I met her here yesterday\" -> He said he had met her there the day before.",
+    "Đổi đại từ chỉ định this/these sang that/those (hoặc the) khi vật đó không còn ở ngay trước mắt: \"This sketch looks bright\" -> She said that sketch looked bright.",
+    "Đổi đại từ nhân xưng và tính từ sở hữu dựa theo AI là người nói và AI là người nghe, chứ không đổi máy móc mọi ngôi I thành he.",
+    "Nếu tường thuật ngay trong cùng ngày và cùng địa điểm, có thể giữ nguyên today hoặc here trong giao tiếp tự nhiên, nhưng trong bài viết lại câu chuẩn luôn áp dụng bảng chuyển đổi đầy đủ."
+  ],
+  "signals": [
+    "Các cụm mốc tương đối xuất hiện trong dấu ngoặc kép: today, tomorrow, yesterday, now, ago, last/next + thời gian, here, this, these",
+    "Cụm đặc trưng của câu đã tường thuật: the day before, the following week, two days earlier, there, that day"
+  ],
+  "exam_traps": [
+    "Đổi thì đúng nhưng QUÊN đổi trạng từ thời gian ở cuối câu: viết sai \"She said she would leave tomorrow\" (trong bài chuyển câu chuẩn phải đổi thành the next day / the following day).",
+    "Đổi nhầm yesterday thành the next day, hoặc last week thành the following week (nhầm chiều quá khứ và tương lai).",
+    "Dùng thừa giới từ trước the next day / that day: viết \"on that day\" thì được, nhưng thường chỉ cần \"that day\" hoặc \"the following day\" trực tiếp."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "He told me he had bought those boots two days ago.",
+      "right": "He told me he had bought those boots two days before.",
+      "note": "Trong câu tường thuật, ago chuyển thành before (hoặc earlier)."
+    },
+    {
+      "wrong": "Lan said she would finish the poster tomorrow.",
+      "right": "Lan said she would finish the poster the next day.",
+      "note": "Tomorrow chuyển thành the next day hoặc the following day."
+    },
+    {
+      "wrong": "They said they had lived here for five years.",
+      "right": "They said they had lived there for five years.",
+      "note": "Khi tường thuật ở nơi khác, here chuyển thành there."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Nam said that he was heading to the coastal harbor the following morning.",
+      "vi": "Nam nói rằng sáng hôm sau cậu ấy sẽ đi ra cảng biển."
+    },
+    {
+      "en": "The shopkeeper told us that those ceramic teapots had arrived the week before.",
+      "vi": "Chủ cửa hàng nói với chúng tôi rằng mấy chiếc ấm trà gốm đó đã về từ tuần trước."
+    },
+    {
+      "en": "She mentioned that she had left her notebook there two hours earlier.",
+      "vi": "Cô ấy nhắc rằng cô ấy đã để quên cuốn sổ ở đó hai tiếng trước."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "\"We visited the botanical garden yesterday,\" they said. -> They said they had visited the botanical garden ___.",
+      "options": [
+        "the next day",
+        "the day before",
+        "that day",
+        "the following day"
+      ],
+      "answerIndex": 1,
+      "explanation": "Yesterday chuyển thành the day before (hoặc the previous day)."
+    },
+    {
+      "question": "\"I will return these reference books next Monday,\" Minh told me. -> Minh told me he would return ___ reference books the following Monday.",
+      "options": [
+        "this",
+        "that",
+        "those",
+        "these"
+      ],
+      "answerIndex": 2,
+      "explanation": "These (số nhiều) chuyển thành those trong câu tường thuật."
+    },
+    {
+      "question": "\"The train left ten minutes ago,\" the guard said. -> The guard said the train had left ten minutes ___.",
+      "options": [
+        "before",
+        "ago",
+        "then",
+        "later"
+      ],
+      "answerIndex": 0,
+      "explanation": "Ago trong câu trực tiếp chuyển thành before (hoặc earlier)."
+    },
+    {
+      "question": "\"I'm meeting my piano teacher tonight,\" Hoa said. -> Hoa said she was meeting her piano teacher ___.",
+      "options": [
+        "the night before",
+        "the next night",
+        "tonight",
+        "that night"
+      ],
+      "answerIndex": 3,
+      "explanation": "Tonight chuyển thành that night."
+    },
+    {
+      "question": "Chọn câu chuyển đúng cho: \"I feel much better here today,\" my cousin said.",
+      "options": [
+        "My cousin said he felt much better here today.",
+        "My cousin said he felt much better there that day.",
+        "My cousin said he felt much better there the day before.",
+        "My cousin said he feels much better there that day."
+      ],
+      "answerIndex": 1,
+      "explanation": "Đổi đủ cả 3 yếu tố: feel -> felt, here -> there, today -> that day."
+    }
+  ],
+  "related": [
+    "reported-statements-backshift",
+    "reported-questions",
+    "reported-commands-requests"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

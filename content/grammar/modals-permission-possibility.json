@@ -1,0 +1,150 @@
+{
+  "id": "modals-permission-possibility",
+  "title_vi": "Khả năng xảy ra và xin phép: may, might",
+  "title_en": "Modals of possibility & permission: may, might",
+  "group": "modals",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + may / might + V (hoặc be + V-ing cho việc đang xảy ra)",
+    "negative": "S + may not / might not (mightn't) + V",
+    "question": "Xin phép trang trọng: May I + V?\nHỏi khả năng: Do you think + S + might + V?"
+  },
+  "usage": [
+    "Diễn tả khả năng có thể xảy ra ở hiện tại hoặc tương lai (chưa chắc chắn): Take a light sweater; it might get chilly after sunset.",
+    "May và might đều chỉ khả năng tương đương nhau; might thường gợi cảm giác dè dặt hơn một chút so với may.",
+    "Dùng May I...? để xin phép một cách lịch sự, trang trọng (và You may... để cho phép trong quy định): May I borrow your compass for geometry class?",
+    "Phủ định may not / might not mang nghĩa \"có thể sẽ không...\": The parcel may not arrive before Monday."
+  ],
+  "signals": [
+    "Ngữ cảnh chưa chắc chắn (perhaps, maybe, I'm not sure, it's possible)",
+    "Câu hỏi xin phép lịch sự mở đầu bằng May I / May we",
+    "Động từ theo sau luôn ở dạng nguyên mẫu không to"
+  ],
+  "exam_traps": [
+    "Nhầm may be (động từ khuyết thiếu + be, tách 2 từ) với maybe (trạng từ = có lẽ, viết liền 1 từ): \"She may be late\" vs \"Maybe she is late\".",
+    "Dùng May he come? để hỏi khả năng: trong câu hỏi về khả năng xảy ra, tiếng Anh không dùng May đầu câu mà dùng Could/Do you think... might.",
+    "Viết tắt may not thành mayn't: dạng này hầu như không dùng trong tiếng Anh hiện đại; luôn viết đủ may not."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The museum maybe closed on national holidays.",
+      "right": "The museum may be closed on national holidays.",
+      "note": "Cần động từ may be (tách hai từ) làm vị ngữ; maybe là trạng từ đứng đầu câu."
+    },
+    {
+      "wrong": "He might comes to the evening rehearsal if he finishes early.",
+      "right": "He might come to the evening rehearsal if he finishes early.",
+      "note": "Sau might động từ phải để nguyên mẫu không thêm -s."
+    },
+    {
+      "wrong": "May I to open the curtains to let in more sunlight?",
+      "right": "May I open the curtains to let in more sunlight?",
+      "note": "Không dùng to sau may."
+    }
+  ],
+  "examples": [
+    {
+      "en": "We may visit the pottery village this Sunday if the roads stay dry.",
+      "vi": "Chủ nhật này chúng tôi có thể sẽ ghé làng gốm nếu đường khô ráo."
+    },
+    {
+      "en": "May I leave my raincoat on this wooden hook near the entrance?",
+      "vi": "Tôi có thể treo áo mưa lên chiếc móc gỗ gần lối vào này được không?"
+    },
+    {
+      "en": "Lan isn't answering her phone; she might be practicing piano right now.",
+      "vi": "Lan không nghe máy; có lẽ lúc này bạn ấy đang tập đàn piano."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Bring a spare pen because yours ___ run out of ink halfway through.",
+      "options": [
+        "might",
+        "maybe",
+        "must to",
+        "is might"
+      ],
+      "answerIndex": 0,
+      "explanation": "Khả năng chưa chắc chắn đi trước động từ nguyên mẫu run: dùng might."
+    },
+    {
+      "question": "___ I step out for two minutes to take an urgent phone call?",
+      "options": [
+        "Maybe",
+        "May",
+        "Mightn't",
+        "Will"
+      ],
+      "answerIndex": 1,
+      "explanation": "Xin phép lịch sự, trang trọng dùng May I + V?"
+    },
+    {
+      "question": "The ferry ___ on time today because of the low tide in the harbor.",
+      "options": [
+        "may not to leave",
+        "maybe not leave",
+        "may not leave",
+        "not may leave"
+      ],
+      "answerIndex": 2,
+      "explanation": "Phủ định của may là may not + V nguyên mẫu (may not leave)."
+    },
+    {
+      "question": "Don't knock too loudly; the baby ___ sleeping in the back room.",
+      "options": [
+        "maybe",
+        "might",
+        "may",
+        "may be"
+      ],
+      "answerIndex": 3,
+      "explanation": "Phỏng đoán hành động đang diễn ra (sleeping) cần may be + V-ing."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG giữa may be và maybe.",
+      "options": [
+        "Maybe the corner bakery is still open.",
+        "The corner bakery maybe still open.",
+        "May be the corner bakery is still open.",
+        "The corner bakery may is still open."
+      ],
+      "answerIndex": 0,
+      "explanation": "Maybe (viết liền) là trạng từ đứng đầu câu; may be (tách rời) là động từ."
+    }
+  ],
+  "related": [
+    "modals-ability",
+    "modals-deduction",
+    "modals-polite-requests"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
