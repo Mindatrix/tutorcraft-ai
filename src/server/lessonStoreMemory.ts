@@ -105,6 +105,7 @@ export class MemoryLessonStore implements LessonStore {
       wrongWordIds: [...input.wrongWordIds],
       completed: input.completed,
       matchId: input.matchId ?? null,
+      ...(input.roomId ? { roomId: input.roomId } : {}),
       createdAt: this.iso(),
     };
     this.attempts.push(row);

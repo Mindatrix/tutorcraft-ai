@@ -25,7 +25,7 @@ import { createRoomService, type RoomLesson, type RoomMe } from '../src/server/r
 
 type Row = Record<string, unknown>;
 type Result = { data: unknown; error: { message: string; code?: string } | null };
-type Filter = { col: string; op: 'eq' | 'neq' | 'is' | 'in'; val: unknown };
+type Filter = { col: string; op: 'eq' | 'neq' | 'is' | 'in' | 'gte'; val: unknown };
 type TableName = 'rooms' | 'room_players' | 'match_queue';
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
@@ -151,6 +151,10 @@ class FakeQuery {
     this.filters.push({ col, op: 'is', val });
     return this;
   }
+  gte(col: string, val: unknown) {
+    this.filters.push({ col, op: 'gte', val });
+    return this;
+  }
   in(col: string, val: unknown[]) {
     this.filters.push({ col, op: 'in', val });
     return this;
@@ -175,6 +179,7 @@ class FakeQuery {
     if (f.op === 'eq') return same(v, f.val);
     if (f.op === 'neq') return !same(v, f.val);
     if (f.op === 'is') return v === f.val || (f.val === null && v === undefined);
+    if (f.op === 'gte') return String(v) >= String(f.val);
     return (f.val as unknown[]).some((x) => same(v, x));
   }
 
@@ -439,6 +444,53 @@ for (const [name, make] of stores) {
     assert.equal(stale[0].players.length, 2);
     assert.equal((await store.staleRooms(CLASS, T0 + 31_000, 20)).length, 5);
     assert.equal((await store.staleRooms(CLASS2, T0 + 31_000, 20)).length, 1);
+  });
+}
+
+for (const [name, make] of stores) {
+  test(`${name}: guarded writes: room only from its status, a seat by field, one result per seat`, async () => {
+    const { store } = make();
+    await store.pairOrEnqueue(entry(1), pairBuild(entry(1)));
+    const { matched } = (await store.pairOrEnqueue(entry(2), pairBuild(entry(2)))) as { matched: RoomWithPlayers };
+    const id = matched.room.id;
+    assert.equal(await store.saveRoom({ ...matched.room, status: 'ready' }, { from: 'waiting' }), true);
+    assert.equal(await store.saveRoom({ ...matched.room, status: 'cancelled' }, { from: 'waiting' }), false, 'moved on: nothing written');
+    assert.equal((await store.getRoom(id))!.room.status, 'ready');
+    await assert.rejects(store.saveRoom(makeRoom(uid(77)), { from: 'waiting' }), /room not found/);
+
+    const seat2 = matched.players[1];
+    await store.savePlayer({ ...seat2, readyAt: T0 + 5 }, { fields: ['readyAt'] });
+    // A stale copy (no readyAt) writing its progress does not undo "ready".
+    await store.savePlayer({ ...seat2, answered: 2, correct: 1, lastSeenAt: T0 + 9 }, { fields: ['answered', 'correct', 'lastSeenAt'] });
+    const p = (await store.getRoom(id))!.players[1];
+    assert.deepEqual([p.readyAt, p.answered, p.correct, p.lastSeenAt], [T0 + 5, 2, 1, T0 + 9]);
+
+    const done = { ...p, finishedAt: T0 + 20, answered: 10, correct: 7 };
+    assert.equal(await store.savePlayer(done, { fields: ['finishedAt', 'answered', 'correct'], unfinished: true }), true);
+    assert.equal(await store.savePlayer({ ...done, correct: 9 }, { fields: ['correct'], unfinished: true }), false, 'a second result is refused');
+    assert.equal((await store.getRoom(id))!.players[1].correct, 7);
+    await assert.rejects(store.savePlayer({ ...done, roomId: uid(77) }, { unfinished: true }), /player not found/);
+  });
+
+  test(`${name}: listRooms: open rooms and recent ones of the class, newest first`, async () => {
+    const { store } = make();
+    const ids: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const a = entry(10 + 2 * i);
+      const b = entry(11 + 2 * i);
+      await store.pairOrEnqueue(a, pairBuild(a, { createdAt: T0 + i * 1000 }));
+      ids.push(((await store.pairOrEnqueue(b, pairBuild(b, { createdAt: T0 + i * 1000 }))) as { matched: RoomWithPlayers }).matched.room.id);
+    }
+    const old = (await store.getRoom(ids[0]))!.room;
+    await store.saveRoom({ ...old, status: 'finished', finishedAt: T0 + 100 });
+    const c = entry(40, { classId: CLASS2 });
+    const d = entry(41, { classId: CLASS2 });
+    await store.pairOrEnqueue(c, pairBuild(c));
+    await store.pairOrEnqueue(d, pairBuild(d));
+    assert.deepEqual((await store.listRooms(CLASS, T0, 10)).map((r) => r.room.id), [ids[2], ids[1], ids[0]]);
+    assert.deepEqual((await store.listRooms(CLASS, T0 + 500, 10)).map((r) => r.room.id), [ids[2], ids[1]], 'an old closed room drops out');
+    assert.equal((await store.listRooms(CLASS, T0, 1)).length, 1);
+    assert.equal((await store.listRooms(CLASS, T0, 10))[0].players.length, 2);
   });
 }
 

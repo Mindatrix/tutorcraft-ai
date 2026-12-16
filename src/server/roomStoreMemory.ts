@@ -1,7 +1,7 @@
 // In-memory RoomStore for tests (and local runs without Supabase). Rows are copied in and out.
 
-import { isOpen, type Room, type RoomPlayer } from './rooms';
-import { isStale, type QueueEntry, type RoomStore, type RoomWithPlayers } from './roomStore';
+import { isOpen, type Room, type RoomPlayer, type RoomStatus } from './rooms';
+import { isStale, type PlayerField, type QueueEntry, type RoomStore, type RoomWithPlayers } from './roomStore';
 
 const copyRoom = (r: RoomWithPlayers): RoomWithPlayers => structuredClone(r);
 
@@ -73,16 +73,30 @@ export class MemoryRoomStore implements RoomStore {
     return null;
   }
 
-  async saveRoom(room: Room): Promise<void> {
-    if (!this.rooms.has(room.id)) throw new Error('room not found');
+  async saveRoom(room: Room, opts: { from?: RoomStatus } = {}): Promise<boolean> {
+    const cur = this.rooms.get(room.id);
+    if (!cur) throw new Error('room not found');
+    if (opts.from !== undefined && cur.status !== opts.from) return false;
     this.rooms.set(room.id, structuredClone(room));
+    return true;
   }
 
-  async savePlayer(player: RoomPlayer): Promise<void> {
+  async savePlayer(player: RoomPlayer, opts: { fields?: readonly PlayerField[]; unfinished?: boolean } = {}): Promise<boolean> {
     const list = this.players.get(player.roomId);
     const i = list?.findIndex((p) => p.seat === player.seat) ?? -1;
     if (!list || i < 0) throw new Error('player not found');
-    list[i] = structuredClone(player);
+    if (opts.unfinished && list[i].finishedAt !== null) return false;
+    if (!opts.fields) list[i] = structuredClone(player);
+    else for (const f of opts.fields) (list[i] as unknown as Record<string, unknown>)[f] = structuredClone(player[f]);
+    return true;
+  }
+
+  async listRooms(classId: string, since: number, limit: number): Promise<RoomWithPlayers[]> {
+    return [...this.rooms.values()]
+      .filter((r) => r.classId === classId && (isOpen(r.status) || r.createdAt >= since))
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, limit)
+      .map((r) => this.withPlayers(r));
   }
 
   async staleRooms(classId: string, now: number, limit: number): Promise<RoomWithPlayers[]> {

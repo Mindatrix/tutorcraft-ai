@@ -322,7 +322,7 @@ test('a match with the bot: ready, countdown, progress checks, result, end when 
   const bad = s.svc.finish(s.me(1), roomId, { correct: 9, total: 10, wrongWordIds: ['w1', 'w2'], completed: true });
   await rejectsWith(bad, 'bad-result', 400); // 2 wrong words but 1 wrong answer
   const done = await s.svc.finish(s.me(1), roomId, { correct: 8, total: 10, wrongWordIds: ['w1', 'w2'], completed: true });
-  assert.deepEqual(done.attempt, { lessonId: 'L1', studentId: 's1', source: 'room', correct: 8, total: 10, wrongWordIds: ['w1', 'w2'], completed: true });
+  assert.deepEqual(done.attempt, { roomId, lessonId: 'L1', studentId: 's1', source: 'room', correct: 8, total: 10, wrongWordIds: ['w1', 'w2'], completed: true });
   await rejectsWith(s.svc.finish(s.me(1), roomId, { correct: 8, total: 10, wrongWordIds: [], completed: true }), 'bad-state', 409);
 
   // The student finished, stopped asking; the bot plays its plan to the end, then the room ends.
