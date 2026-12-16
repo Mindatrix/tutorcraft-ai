@@ -8,7 +8,12 @@
     "cert"
   ],
   "exams": [
-    "Cambridge"
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE"
   ],
   "question_types": [
     "multiple-choice",

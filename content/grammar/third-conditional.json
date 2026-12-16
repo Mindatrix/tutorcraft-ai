@@ -1,0 +1,149 @@
+{
+  "id": "third-conditional",
+  "title_vi": "Câu điều kiện loại 3",
+  "title_en": "Third conditional",
+  "group": "conditionals",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "If + S + had + V3/ed, S + would / could / might + have + V3/ed",
+    "negative": "If + S + hadn't + V3/ed, S + wouldn't / couldn't / might not + have + V3/ed",
+    "question": "Would / Could + S + have + V3/ed + if + S + had + V3/ed?"
+  },
+  "usage": [
+    "Diễn tả giả định trái với sự thật đã xảy ra trong QUÁ KHỨ (không thể thay đổi được nữa): If we had booked earlier, we would have found window seats.",
+    "Thể hiện sự tiếc nuối, nhẹ nhõm hoặc rút kinh nghiệm về một sự việc đã qua: If she hadn't checked the lock, the wind would have blown the gate open.",
+    "Dùng could have + V3/ed để nói về khả năng từng có, và might have + V3/ed khi kết quả giả định chưa chắc chắn hoàn toàn."
+  ],
+  "signals": [
+    "Các mốc quá khứ đã kết thúc (yesterday, last night, last summer, earlier)",
+    "Sự thật ngược lại đã xảy ra trong quá khứ (actually I missed it, we didn't know)",
+    "Vế if dùng quá khứ hoàn thành (had + V3/ed), vế chính dùng would/could/might + have + V3/ed"
+  ],
+  "exam_traps": [
+    "Đặt would have ngay trong mệnh đề if: viết sai \"If I would have known\" -> đúng là \"If I had known\".",
+    "Nhầm dạng rút gọn 'd: trong mệnh đề if, 'd là viết tắt của had (If I'd seen); trong vế chính, 'd là viết tắt của would (I'd have waved).",
+    "Thiếu have ở vế chính: viết \"we would arrived on time\" thay vì \"we would have arrived on time\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "If I would have left earlier, I would have caught the ferry.",
+      "right": "If I had left earlier, I would have caught the ferry.",
+      "note": "Mệnh đề if loại 3 dùng had + V3/ed, không dùng would have."
+    },
+    {
+      "wrong": "If they had followed the map, they wouldn't got lost.",
+      "right": "If they had followed the map, they wouldn't have gotten lost.",
+      "note": "Vế chính loại 3 bắt buộc có have đứng giữa wouldn't và V3/ed."
+    },
+    {
+      "wrong": "If she studied harder last term, she would have passed the quiz.",
+      "right": "If she had studied harder last term, she would have passed the quiz.",
+      "note": "Giả định trái với quá khứ (last term) phải dùng quá khứ hoàn thành had studied ở vế if."
+    }
+  ],
+  "examples": [
+    {
+      "en": "If we had checked the tide chart, we wouldn't have gotten stuck on the sandbar.",
+      "vi": "Nếu chúng tôi xem bảng thủy triều trước, chúng tôi đã không bị mắc kẹt trên bãi cát."
+    },
+    {
+      "en": "Minh could have finished the lantern on time if he hadn't run out of bamboo strips.",
+      "vi": "Minh đã có thể làm xong chiếc đèn lồng đúng hạn nếu cậu ấy không hết nan tre."
+    },
+    {
+      "en": "Would you have taken the night train if the tickets had been cheaper?",
+      "vi": "Bạn có đi chuyến tàu đêm nếu vé lúc đó rẻ hơn không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "If the gardener ___ the seedlings before the frost, they would have survived.",
+      "options": [
+        "covered",
+        "had covered",
+        "would cover",
+        "has covered"
+      ],
+      "answerIndex": 1,
+      "explanation": "Vế chính là would have survived (loại 3) nên vế if chia quá khứ hoàn thành: had covered."
+    },
+    {
+      "question": "We ___ the opening song if the bus hadn't stopped at three red lights.",
+      "options": [
+        "would hear",
+        "had heard",
+        "would have heard",
+        "will have heard"
+      ],
+      "answerIndex": 2,
+      "explanation": "Vế if dùng hadn't stopped (loại 3) nên vế chính dùng would have + V3/ed (would have heard)."
+    },
+    {
+      "question": "If Hoa ___ her spare key in her coat, she wouldn't have waited outside.",
+      "options": [
+        "had kept",
+        "kept",
+        "would have kept",
+        "keeps"
+      ],
+      "answerIndex": 0,
+      "explanation": "Giả định trái quá khứ dùng had + V3/ed (had kept) trong mệnh đề if."
+    },
+    {
+      "question": "They might have won the relay race if the baton ___ during the final lap.",
+      "options": [
+        "didn't drop",
+        "wasn't dropped",
+        "wouldn't drop",
+        "hadn't been dropped"
+      ],
+      "answerIndex": 3,
+      "explanation": "Kết hợp bị động và quá khứ hoàn thành trong mệnh đề if loại 3: hadn't been dropped."
+    },
+    {
+      "question": "Chọn câu viết lại đúng cho: \"I forgot my glasses, so I couldn't read the small signs.\"",
+      "options": [
+        "If I didn't forget my glasses, I could have read the small signs.",
+        "If I hadn't forgotten my glasses, I could have read the small signs.",
+        "If I hadn't forgotten my glasses, I could read the small signs yesterday.",
+        "If I wouldn't have forgotten my glasses, I could have read the small signs."
+      ],
+      "answerIndex": 1,
+      "explanation": "Cả nguyên nhân (forgot) và kết quả (couldn't read) đều ở quá khứ nên dùng loại 3 chuẩn: hadn't forgotten ... could have read."
+    }
+  ],
+  "related": [
+    "second-conditional",
+    "mixed-conditionals",
+    "conditional-inversion",
+    "past-perfect"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

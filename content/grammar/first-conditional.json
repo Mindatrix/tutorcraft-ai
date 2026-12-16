@@ -1,0 +1,151 @@
+{
+  "id": "first-conditional",
+  "title_vi": "Câu điều kiện loại 1",
+  "title_en": "First conditional",
+  "group": "conditionals",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "If + S + V (hiện tại đơn), S + will / can / may / might / should + V",
+    "negative": "If + S + don't / doesn't + V, S + won't + V",
+    "question": "Will + S + V + if + S + V (hiện tại đơn)?"
+  },
+  "usage": [
+    "Diễn tả một tình huống có thật, rất có thể xảy ra ở hiện tại hoặc tương lai: If we leave at seven, we will catch the early ferry.",
+    "Dùng để đưa ra lời hứa, cảnh báo hoặc kế hoạch phụ thuộc vào điều kiện: If you finish the slides tonight, I will proofread them for you.",
+    "Có thể thay will ở vế chính bằng can (khả năng), may/might (chưa chắc chắn), should/must (lời khuyên/bắt buộc) hoặc câu mệnh lệnh."
+  ],
+  "signals": [
+    "Ngữ cảnh tương lai có khả năng xảy ra thật (tomorrow, tonight, this weekend, next week)",
+    "Vế if chia hiện tại đơn, vế chính dùng will / can / may / should + V",
+    "Khác loại 0 ở chỗ nói về một dịp cụ thể sắp tới chứ không phải quy luật lúc nào cũng đúng"
+  ],
+  "exam_traps": [
+    "Đặt will trong mệnh đề if: viết sai \"If it will rain tomorrow, we will stay inside\" -> đúng là \"If it rains tomorrow, we will stay inside\".",
+    "Quên chia động từ nguyên mẫu sau will/can/might: viết \"she will goes\" thay vì \"she will go\".",
+    "Mệnh đề if vẫn có thể dùng hiện tại tiếp diễn hoặc hiện tại hoàn thành khi cần nhấn mạnh trạng thái: \"If you have finished lunch, we can head out.\""
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "If the train will arrive late, we will miss the museum tour.",
+      "right": "If the train arrives late, we will miss the museum tour.",
+      "note": "Mệnh đề if loại 1 chia hiện tại đơn, không dùng will."
+    },
+    {
+      "wrong": "If she doesn't hurries, she will miss the shuttle bus.",
+      "right": "If she doesn't hurry, she will miss the shuttle bus.",
+      "note": "Sau doesn't động từ phải để nguyên mẫu (hurry)."
+    },
+    {
+      "wrong": "We cancel the picnic if the wind gets too strong.",
+      "right": "We will cancel the picnic if the wind gets too strong.",
+      "note": "Dịp cụ thể trong tương lai nên dùng will cancel ở vế chính."
+    }
+  ],
+  "examples": [
+    {
+      "en": "If the sky clears up before noon, we will cycle around the lake.",
+      "vi": "Nếu trời quang trước trưa, chúng ta sẽ đạp xe quanh hồ."
+    },
+    {
+      "en": "You might feel dizzy if you skip breakfast before the morning run.",
+      "vi": "Bạn có thể thấy chóng mặt nếu bỏ bữa sáng trước buổi chạy bộ."
+    },
+    {
+      "en": "Will your brother join us if he finishes his shift early?",
+      "vi": "Anh trai bạn có đi cùng chúng ta nếu anh ấy tan ca sớm không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "If you ___ the parcel before three, it will reach Hue tomorrow.",
+      "options": [
+        "will mail",
+        "mailed",
+        "mail",
+        "mailing"
+      ],
+      "answerIndex": 2,
+      "explanation": "Mệnh đề if loại 1 chia hiện tại đơn (mail), không dùng will."
+    },
+    {
+      "question": "We ___ a table near the garden if it isn't too humid tonight.",
+      "options": [
+        "will book",
+        "booked",
+        "book",
+        "would book"
+      ],
+      "answerIndex": 0,
+      "explanation": "Kế hoạch tương lai có thể xảy ra (tonight): vế chính dùng will + V (will book)."
+    },
+    {
+      "question": "If Minh ___ his umbrella again, he can borrow my spare raincoat.",
+      "options": [
+        "forget",
+        "forgets",
+        "will forget",
+        "forgot"
+      ],
+      "answerIndex": 1,
+      "explanation": "Chủ ngữ số ít Minh ở hiện tại đơn chia là forgets."
+    },
+    {
+      "question": "If the bakery is already closed, we ___ fresh fruit at the corner stall instead.",
+      "options": [
+        "bought",
+        "buying",
+        "would buy",
+        "can buy"
+      ],
+      "answerIndex": 3,
+      "explanation": "Vế chính loại 1 có thể dùng can + V để nêu phương án thay thế."
+    },
+    {
+      "question": "Chọn câu điều kiện loại 1 viết đúng.",
+      "options": [
+        "If it will be foggy, the boat won't leave the pier.",
+        "If it is foggy, the boat won't leave the pier.",
+        "If it was foggy, the boat won't leave the pier.",
+        "If it is foggy, the boat doesn't leaving the pier."
+      ],
+      "answerIndex": 1,
+      "explanation": "Vế if chia hiện tại đơn (is), vế chính dùng won't + V (won't leave)."
+    }
+  ],
+  "related": [
+    "zero-conditional",
+    "second-conditional",
+    "conditional-conjunctions",
+    "future-simple"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

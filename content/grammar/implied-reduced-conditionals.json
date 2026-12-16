@@ -1,0 +1,150 @@
+{
+  "id": "implied-reduced-conditionals",
+  "title_vi": "Câu điều kiện rút gọn và điều kiện ẩn (without, but for, if so, what if)",
+  "title_en": "Reduced & implied conditionals",
+  "group": "conditionals",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Without / But for + danh từ / V-ing, S + would + V (hoặc would have + V3/ed)\nIf so / If not, S + V\nIf + tính từ / V3/ed (rút gọn cùng chủ ngữ): If necessary, If heated...\nSuppose / Supposing / What if + S + V (hiện tại hoặc quá khứ)?",
+    "negative": "If not, S + will / would + V\nWithout + danh từ, S + wouldn't + V",
+    "question": "What if + S + V (hiện tại đơn / quá khứ đơn)?"
+  },
+  "usage": [
+    "Without và But for + danh từ/V-ing thay cho cả mệnh đề \"nếu không có...\": Without your compass, we would have taken the wrong trail. (= If we hadn't had your compass...)",
+    "If so (nếu đúng vậy) và If not (nếu không) giúp rút gọn mệnh đề điều kiện thay vì lặp lại toàn bộ câu trước: Is the museum open on Tuesday? If so, let's go in the morning.",
+    "Rút gọn If + S + be thành If + tính từ / V3/ed khi hai vế cùng chủ ngữ hoặc mang nghĩa chung: If stored in a cool pantry, these beans stay fresh for a year. If possible, send the draft by noon.",
+    "Suppose / Supposing / What if mở đầu giả định tự nhiên trong giao tiếp: What if we moved the bookshelf next to the window?"
+  ],
+  "signals": [
+    "Without / But for đứng trước một cụm danh từ (không phải mệnh đề S + V)",
+    "Vế chính vẫn dùng would + V (hiện tại) hoặc would have + V3/ed (quá khứ) dù không có từ if",
+    "Các cụm rút gọn ngắn gọn: if possible, if necessary, if in doubt, if so, if not"
+  ],
+  "exam_traps": [
+    "Đặt cả mệnh đề (S + V) sau But for hoặc Without: viết sai \"But for she helped me\" -> phải chuyển thành cụm danh từ \"But for her help\".",
+    "Nhầm lẫn chủ ngữ khi rút gọn If + V3/ed: \"If washed in hot water, the wool sweater will shrink\" (chủ ngữ the wool sweater khớp với washed).",
+    "Quên chia thì giả định ở vế chính khi dùng Without / But for: phải dựa vào mốc thời gian để chọn would + V hay would have + V3/ed."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "But for he lent us a lantern, we couldn't have walked back.",
+      "right": "But for his lantern, we couldn't have walked back.",
+      "note": "Sau But for chỉ dùng cụm danh từ hoặc V-ing, không dùng mệnh đề S + V."
+    },
+    {
+      "wrong": "Are you free this Saturday? If yes, come over for lunch.",
+      "right": "Are you free this Saturday? If so, come over for lunch.",
+      "note": "Trong tiếng Anh tự nhiên, dạng rút gọn chuẩn của \"nếu đúng vậy\" là If so, không dùng If yes."
+    },
+    {
+      "wrong": "Without clean water, the village won't have survived last summer's drought.",
+      "right": "Without clean water, the village wouldn't have survived last summer's drought.",
+      "note": "Giả định trái quá khứ (last summer) phải dùng wouldn't have + V3/ed."
+    }
+  ],
+  "examples": [
+    {
+      "en": "But for the quick response of the neighbors, the garden shed would have burned down.",
+      "vi": "Nếu không nhờ phản ứng nhanh của hàng xóm, nhà kho ngoài vườn hẳn đã cháy rụi."
+    },
+    {
+      "en": "Do you already have a printed ticket? If not, you can scan the code at the gate.",
+      "vi": "Bạn đã có vé giấy chưa? Nếu chưa, bạn có thể quét mã ngay tại cổng."
+    },
+    {
+      "en": "If kept away from moisture, dried lotus seeds remain crisp for months.",
+      "vi": "Nếu được bảo quản tránh ẩm, hạt sen khô vẫn giòn suốt nhiều tháng."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ the ferry captain's warning, we would have sailed straight into the squall.",
+      "options": [
+        "Unless",
+        "But for",
+        "If not",
+        "Provided"
+      ],
+      "answerIndex": 1,
+      "explanation": "Trước cụm danh từ the ferry captain's warning (không có động từ chia thì) dùng But for (= Nếu không nhờ)."
+    },
+    {
+      "question": "Have all the guests confirmed their seats? ___, we should call the remaining three.",
+      "options": [
+        "If no",
+        "Without",
+        "If not",
+        "Unless"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cụm rút gọn \"nếu chưa / nếu không\" thay cho mệnh đề trước là If not."
+    },
+    {
+      "question": "If ___ gently with a damp cloth, the leather satchel will last for decades.",
+      "options": [
+        "wiped",
+        "wiping",
+        "wipe",
+        "to wipe"
+      ],
+      "answerIndex": 0,
+      "explanation": "Rút gọn mệnh đề bị động (If it is wiped) thành If + V3/ed (If wiped)."
+    },
+    {
+      "question": "Without our coach's steady encouragement, I ___ finished the half-marathon last month.",
+      "options": [
+        "won't have",
+        "didn't",
+        "wouldn't",
+        "wouldn't have"
+      ],
+      "answerIndex": 3,
+      "explanation": "Without + danh từ thay cho điều kiện loại 3 (last month) đi với wouldn't have + V3/ed."
+    },
+    {
+      "question": "___ we took the coastal road instead—would it add much time to the drive?",
+      "options": [
+        "But for",
+        "What if",
+        "If so",
+        "Without"
+      ],
+      "answerIndex": 1,
+      "explanation": "Đặt câu hỏi giả định gợi ý dùng What if + S + V2/ed."
+    }
+  ],
+  "related": [
+    "third-conditional",
+    "conditional-conjunctions",
+    "conditional-inversion",
+    "polite-conditional-requests"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

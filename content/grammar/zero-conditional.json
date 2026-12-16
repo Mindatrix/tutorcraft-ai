@@ -1,0 +1,151 @@
+{
+  "id": "zero-conditional",
+  "title_vi": "Câu điều kiện loại 0",
+  "title_en": "Zero conditional",
+  "group": "conditionals",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "If + S + V (hiện tại đơn), S + V (hiện tại đơn)\nĐảo vế: S + V (hiện tại đơn) + if + S + V (hiện tại đơn)",
+    "negative": "If + S + don't / doesn't + V, S + don't / doesn't + V",
+    "question": "What happens if + S + V (hiện tại đơn)?\nDo / Does + S + V + if + S + V?"
+  },
+  "usage": [
+    "Diễn tả sự thật khoa học hoặc quy luật tự nhiên luôn đúng: If you heat ice, it melts.",
+    "Diễn tả thói quen, phản ứng lặp đi lặp lại của một người hoặc sự vật: If I drink coffee after six, I stay awake all night.",
+    "Đưa ra chỉ dẫn hoặc quy tắc cố định (vế chính có thể dùng câu mệnh lệnh): If the red light flashes, press the reset button.",
+    "Trong câu điều kiện loại 0, có thể thay if bằng when mà nghĩa gần như không đổi: When water reaches 100 degrees, it boils."
+  ],
+  "signals": [
+    "Sự thật hiển nhiên, hiện tượng tự nhiên, quy tắc máy móc",
+    "Cả hai vế đều chia hiện tại đơn (không dùng will ở vế chính)",
+    "Có thể thay thế if bằng when hoặc whenever"
+  ],
+  "exam_traps": [
+    "Thêm will vào vế chính vì quen dịch \"thì sẽ\": trong sự thật hiển nhiên, viết \"If you mix blue and yellow, you get green\" thay vì \"you will get\".",
+    "Quên thêm -s/-es cho động từ ở ngôi thứ ba số ít trong một trong hai vế: \"If a plant gets no light, its leaves turn yellow.\"",
+    "Quên dấu phẩy khi mệnh đề if đứng đầu câu, hoặc thêm dấu phẩy thừa khi if đứng giữa câu."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "If you drop a glass cup on tile, it breaking.",
+      "right": "If you drop a glass cup on tile, it breaks.",
+      "note": "Vế chính của câu điều kiện loại 0 dùng hiện tại đơn; chủ ngữ it đi với breaks."
+    },
+    {
+      "wrong": "If my cat hear a plastic bag, she runs to the kitchen.",
+      "right": "If my cat hears a plastic bag, she runs to the kitchen.",
+      "note": "Chủ ngữ số ít my cat cần động từ thêm -s (hears)."
+    },
+    {
+      "wrong": "Iron rusts, if you leave it out in the rain.",
+      "right": "Iron rusts if you leave it out in the rain.",
+      "note": "Khi mệnh đề if đứng sau vế chính thì không đặt dấu phẩy trước if."
+    }
+  ],
+  "examples": [
+    {
+      "en": "If you freeze fresh ginger, it keeps its flavor for months.",
+      "vi": "Nếu bạn cấp đông gừng tươi, nó giữ được hương vị trong nhiều tháng."
+    },
+    {
+      "en": "My ears pop if the bus climbs up the steep mountain pass.",
+      "vi": "Tai tôi bị ù mỗi khi xe buýt leo lên con đèo dốc."
+    },
+    {
+      "en": "If the kettle whistles, turn off the gas stove right away.",
+      "vi": "Nếu ấm nước reo, hãy tắt bếp gas ngay lập tức."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "If you leave butter in direct sunlight, it ___ within minutes.",
+      "options": [
+        "melt",
+        "melts",
+        "melted",
+        "melting"
+      ],
+      "answerIndex": 1,
+      "explanation": "Quy luật tự nhiên luôn đúng (loại 0): vế chính chia hiện tại đơn, chủ ngữ it đi với melts."
+    },
+    {
+      "question": "Plants die quickly if they ___ enough water during dry weeks.",
+      "options": [
+        "doesn't get",
+        "didn't get",
+        "don't get",
+        "won't get"
+      ],
+      "answerIndex": 2,
+      "explanation": "Chủ ngữ số nhiều they ở hiện tại đơn phủ định dùng don't get."
+    },
+    {
+      "question": "If the library card ___ missing, report it to the front desk immediately.",
+      "options": [
+        "goes",
+        "go",
+        "went",
+        "will go"
+      ],
+      "answerIndex": 0,
+      "explanation": "Mệnh đề if loại 0 chia hiện tại đơn; the library card (số ít) đi với goes."
+    },
+    {
+      "question": "When heavy rain ___ for hours, the narrow alley floods.",
+      "options": [
+        "fall",
+        "fell",
+        "will fall",
+        "falls"
+      ],
+      "answerIndex": 3,
+      "explanation": "Thói quen/hiện tượng lặp lại: hiện tại đơn ở cả hai vế; heavy rain không đếm được nên dùng falls."
+    },
+    {
+      "question": "Chọn câu điều kiện loại 0 viết đúng.",
+      "options": [
+        "If you press this switch, the porch lamp turns on.",
+        "If you will press this switch, the porch lamp turns on.",
+        "If you press this switch, the porch lamp turning on.",
+        "The porch lamp turns on, if you press this switch."
+      ],
+      "answerIndex": 0,
+      "explanation": "Cả hai vế chia hiện tại đơn và có dấu phẩy khi mệnh đề if đứng trước."
+    }
+  ],
+  "related": [
+    "present-simple",
+    "first-conditional",
+    "conditional-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

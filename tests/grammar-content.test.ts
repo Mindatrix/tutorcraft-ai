@@ -80,7 +80,7 @@ test('chấm phần luyện: chỉ tính câu chọn đúng, câu bỏ trống k
   assert.equal(scoreQuickCheck(good, answers.map((a) => (a + 1) % 4)), 0);
 });
 
-test('ngữ pháp đợt 3: đủ 14 điểm câu bị động và mệnh đề quan hệ, không trùng id, đủ ví dụ và không gán nhãn đề thi THPT/IELTS', () => {
+test('ngữ pháp đợt 3: đủ 14 điểm câu bị động và mệnh đề quan hệ, không trùng id, đủ ví dụ và đồng bộ nhãn theo CEFR (không gán THPT)', () => {
   const batch3Ids = [
     'passive-present-past-simple',
     'passive-continuous',
@@ -111,7 +111,8 @@ test('ngữ pháp đợt 3: đủ 14 điểm câu bị động và mệnh đề 
     assert.equal(topic.reviewStatus, 'draft');
     assert.equal(topic.examples.length, 3);
     assert.equal(topic.quick_check.length, 5);
-    assert.ok(!topic.exams.includes('THPT') && !topic.exams.includes('IELTS'), `${id} không được gán nhãn THPT/IELTS`);
+    assert.ok(!topic.exams.includes('THPT'), `${id} không được gán nhãn THPT`);
+    assert.ok(topic.exams.includes('IELTS') && topic.exams.includes('VSTEP'), `${id} phải dùng bộ nhãn đồng bộ với 12 thì`);
     for (const ex of topic.examples) {
       assert.ok(ex.en.trim().length > 0 && ex.vi.trim().length > 0, `${id} có ví dụ rỗng`);
     }
@@ -121,4 +122,39 @@ test('ngữ pháp đợt 3: đủ 14 điểm câu bị động và mệnh đề 
 
   assert.equal(passiveCount, 8);
   assert.equal(clausesCount, 6);
+});
+
+test('ngữ pháp đợt 4: đủ 12 điểm câu điều kiện, tổng kho >= 38, không trùng id, đồng bộ nhãn CEFR (không gán THPT)', () => {
+  const batch4Ids = [
+    'zero-conditional',
+    'first-conditional',
+    'second-conditional',
+    'third-conditional',
+    'mixed-conditionals',
+    'conditional-conjunctions',
+    'wish-if-only',
+    'wish-would',
+    'conditional-inversion',
+    'implied-reduced-conditionals',
+    'polite-conditional-requests',
+    'conditional-common-mistakes',
+  ];
+
+  assert.ok(GRAMMAR_TOPICS.length >= 38, 'Kho ngữ pháp phải có ít nhất 38 chủ điểm (12 thì + 14 đợt 3 + 12 đợt 4)');
+  assert.equal(new Set(GRAMMAR_TOPICS.map((t) => t.id)).size, GRAMMAR_TOPICS.length);
+
+  const byId = new Map(GRAMMAR_TOPICS.map((t) => [t.id, t]));
+  for (const id of batch4Ids) {
+    const topic = byId.get(id);
+    assert.ok(topic, `Thiếu chủ điểm đợt 4: ${id}`);
+    assert.equal(topic.group, 'conditionals');
+    assert.equal(topic.reviewStatus, 'draft');
+    assert.equal(topic.examples.length, 3);
+    assert.equal(topic.quick_check.length, 5);
+    assert.ok(!topic.exams.includes('THPT'), `${id} không được gán nhãn THPT`);
+    assert.ok(topic.exams.includes('IELTS') && topic.exams.includes('VSTEP'), `${id} phải dùng bộ nhãn đồng bộ với 12 thì`);
+    for (const ex of topic.examples) {
+      assert.ok(ex.en.trim().length > 0 && ex.vi.trim().length > 0, `${id} có ví dụ rỗng`);
+    }
+  }
 });
