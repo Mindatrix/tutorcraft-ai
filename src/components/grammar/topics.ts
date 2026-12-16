@@ -1,4 +1,5 @@
 import { loadTopics } from './schema';
+import adjectiveVerbPrepositions from '../../../content/grammar/adjective-verb-prepositions.json';
 import articlesAAnThe from '../../../content/grammar/articles-a-an-the.json';
 import asAsEqualityMultipliers from '../../../content/grammar/as-as-equality-multipliers.json';
 import bareInfinitivePatterns from '../../../content/grammar/bare-infinitive-patterns.json';
@@ -8,6 +9,11 @@ import comparisonCommonMistakes from '../../../content/grammar/comparison-common
 import conditionalCommonMistakes from '../../../content/grammar/conditional-common-mistakes.json';
 import conditionalConjunctions from '../../../content/grammar/conditional-conjunctions.json';
 import conditionalInversion from '../../../content/grammar/conditional-inversion.json';
+import connectorsAdditionSequence from '../../../content/grammar/connectors-addition-sequence.json';
+import connectorsCauseEffect from '../../../content/grammar/connectors-cause-effect.json';
+import connectorsCommonMistakes from '../../../content/grammar/connectors-common-mistakes.json';
+import connectorsContrast from '../../../content/grammar/connectors-contrast.json';
+import connectorsPurposeTime from '../../../content/grammar/connectors-purpose-time.json';
 import definingRelativeClauses from '../../../content/grammar/defining-relative-clauses.json';
 import doubleComparatives from '../../../content/grammar/double-comparatives.json';
 import eachEveryAllBothEitherNeither from '../../../content/grammar/each-every-all-both-either-neither.json';
@@ -21,6 +27,7 @@ import futureSimple from '../../../content/grammar/future-simple.json';
 import gerundVsInfinitiveMeaning from '../../../content/grammar/gerund-vs-infinitive-meaning.json';
 import impersonalReportingPassive from '../../../content/grammar/impersonal-reporting-passive.json';
 import impliedReducedConditionals from '../../../content/grammar/implied-reduced-conditionals.json';
+import indirectEmbeddedQuestions from '../../../content/grammar/indirect-embedded-questions.json';
 import mixedConditionals from '../../../content/grammar/mixed-conditionals.json';
 import modalsAbility from '../../../content/grammar/modals-ability.json';
 import modalsAdvice from '../../../content/grammar/modals-advice.json';
@@ -43,10 +50,14 @@ import pastPerfectContinuous from '../../../content/grammar/past-perfect-continu
 import pastPerfect from '../../../content/grammar/past-perfect.json';
 import pastSimple from '../../../content/grammar/past-simple.json';
 import politeConditionalRequests from '../../../content/grammar/polite-conditional-requests.json';
+import prepositionsMovementDirection from '../../../content/grammar/prepositions-movement-direction.json';
+import prepositionsPlaceInOnAt from '../../../content/grammar/prepositions-place-in-on-at.json';
+import prepositionsTimeInOnAt from '../../../content/grammar/prepositions-time-in-on-at.json';
 import presentContinuous from '../../../content/grammar/present-continuous.json';
 import presentPerfectContinuous from '../../../content/grammar/present-perfect-continuous.json';
 import presentPerfect from '../../../content/grammar/present-perfect.json';
 import presentSimple from '../../../content/grammar/present-simple.json';
+import questionTags from '../../../content/grammar/question-tags.json';
 import reducedRelativeClauses from '../../../content/grammar/reduced-relative-clauses.json';
 import relativePrepositionWhomWhich from '../../../content/grammar/relative-preposition-whom-which.json';
 import relativePronounsWhoWhichThat from '../../../content/grammar/relative-pronouns-who-which-that.json';
@@ -58,12 +69,16 @@ import reportedTimePlaceChanges from '../../../content/grammar/reported-time-pla
 import reportingVerbsPatterns from '../../../content/grammar/reporting-verbs-patterns.json';
 import secondConditional from '../../../content/grammar/second-conditional.json';
 import someAnyNoMuchMany from '../../../content/grammar/some-any-no-much-many.json';
+import subjectVsObjectQuestions from '../../../content/grammar/subject-vs-object-questions.json';
 import thirdConditional from '../../../content/grammar/third-conditional.json';
 import toInfinitivePurposeAdjectives from '../../../content/grammar/to-infinitive-purpose-adjectives.json';
 import verbsFollowedByGerund from '../../../content/grammar/verbs-followed-by-gerund.json';
 import verbsFollowedByToInfinitive from '../../../content/grammar/verbs-followed-by-to-infinitive.json';
+import whQuestions from '../../../content/grammar/wh-questions.json';
 import wishIfOnly from '../../../content/grammar/wish-if-only.json';
 import wishWould from '../../../content/grammar/wish-would.json';
+import wordOrderAdverbPosition from '../../../content/grammar/word-order-adverb-position.json';
+import yesNoQuestionsAuxiliaries from '../../../content/grammar/yes-no-questions-auxiliaries.json';
 import zeroArticle from '../../../content/grammar/zero-article.json';
 import zeroConditional from '../../../content/grammar/zero-conditional.json';
 
@@ -127,6 +142,11 @@ export const GRAMMAR_TOPICS = loadTopics([
   nonDefiningRelativeClauses,
   reducedRelativeClauses,
   relativePrepositionWhomWhich,
+  connectorsContrast,
+  connectorsCauseEffect,
+  connectorsAdditionSequence,
+  connectorsPurposeTime,
+  connectorsCommonMistakes,
   articlesAAnThe,
   zeroArticle,
   fewAFewLittleALittle,
@@ -137,4 +157,14 @@ export const GRAMMAR_TOPICS = loadTopics([
   asAsEqualityMultipliers,
   doubleComparatives,
   comparisonCommonMistakes,
+  prepositionsTimeInOnAt,
+  prepositionsPlaceInOnAt,
+  prepositionsMovementDirection,
+  adjectiveVerbPrepositions,
+  yesNoQuestionsAuxiliaries,
+  whQuestions,
+  subjectVsObjectQuestions,
+  indirectEmbeddedQuestions,
+  questionTags,
+  wordOrderAdverbPosition,
 ]);

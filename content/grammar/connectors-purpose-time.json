@@ -1,0 +1,150 @@
+{
+  "id": "connectors-purpose-time",
+  "title_vi": "Từ nối mục đích và thời gian: so that, in order to, when/while/as soon as/until/before/after",
+  "title_en": "Purpose & time connectors",
+  "group": "clauses",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Mục đích + MỆNH ĐỀ: S + V + so that / in order that + S + can / could / will / would + V\nMục đích + ĐỘNG TỪ (cùng chủ ngữ): S + V + in order to / so as to / to + V\nThời gian chỉ tương lai: when / while / as soon as / until / before / after + S + V (HIỆN TẠI ĐƠN), S + will / can + V",
+    "negative": "in order not to / so as not to + V | so that + S + won't / wouldn't / can't / couldn't + V",
+    "question": "Mệnh đề mục đích có chủ ngữ riêng hay dùng chung chủ ngữ? Mệnh đề thời gian đang nói về tương lai (dùng hiện tại đơn) hay quá khứ?"
+  },
+  "usage": [
+    "Dùng so that (hoặc in order that) + MỆNH ĐỀ (thường kèm can/will cho hiện tại-tương lai, could/would cho quá khứ) để chỉ mục đích, đặc biệt khi HAI VẾ KHÁC CHỦ NGỮ: I spoke slowly so that the younger children could follow every step.",
+    "Dùng in order to / so as to / to + V khi hai vế CÙNG CHỦ NGỮ: She folded the paper tightly in order to keep the tea leaves dry.",
+    "Liên từ thời gian: when (khi), while (trong khi — thường đi với thì tiếp diễn), as soon as (ngay khi), until (cho đến khi), before (trước khi), after (sau khi).",
+    "QUY TẮC QUAN TRỌNG: trong mệnh đề thời gian chỉ TƯƠNG LAI (sau when, as soon as, until, before, after), KHÔNG DÙNG WILL — phải chia hiện tại đơn (hoặc hiện tại hoàn thành): I will text you as soon as the ferry docks."
+  ],
+  "signals": [
+    "So that + S + can / could / won't / wouldn't + V | In order to + V nguyên mẫu",
+    "While thường đi với hành động đang kéo dài (past continuous / present continuous)",
+    "As soon as / until / before / after + hiện tại đơn (dù vế chính dùng will)"
+  ],
+  "exam_traps": [
+    "Dùng will ngay sau when, as soon as, until, before, after: viết sai \"Wait here until the rain will stop\" -> đúng là \"Wait here until the rain stops\".",
+    "Dùng in order to trước một mệnh đề đầy đủ (S + V): viết sai \"in order to everyone can see\" -> phải đổi thành \"so that everyone can see\".",
+    "Lệch thì trong so that: vế chính quá khứ (spoke, left, packed) đi với could/would (không đi với can/will)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I will call you as soon as I will arrive at the train station.",
+      "right": "I will call you as soon as I arrive at the train station.",
+      "note": "Sau liên từ thời gian as soon as chỉ tương lai phải dùng hiện tại đơn (arrive), không dùng will."
+    },
+    {
+      "wrong": "He raised the lantern high in order to we could see the stepping stones.",
+      "right": "He raised the lantern high so that we could see the stepping stones.",
+      "note": "Khi phía sau là mệnh đề có chủ ngữ riêng (we could see), dùng so that thay vì in order to."
+    },
+    {
+      "wrong": "She packed an extra sweater so that she won't get cold on last night's bus.",
+      "right": "She packed an extra sweater so that she wouldn't get cold on last night's bus.",
+      "note": "Vế chính ở quá khứ (packed) nên vế so that dùng wouldn't (hoặc couldn't)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "We arrived twenty minutes early so that everyone could pick seats near the front.",
+      "vi": "Chúng tôi tới sớm hai mươi phút để mọi người có thể chọn ghế gần phía trước."
+    },
+    {
+      "en": "Please stay under the porch roof until the heavy shower passes.",
+      "vi": "Xin hãy đứng dưới mái hiên cho tới khi cơn mưa rào lớn tạnh hẳn."
+    },
+    {
+      "en": "While Uncle Tuan was tuning the guitar, Hoa arranged the lyrics sheets on the stand.",
+      "vi": "Trong lúc chú Tuấn đang lên dây đàn guitar, Hoa xếp các tờ lời bài hát lên giá."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "I will return your garden shears as soon as I ___ trimming the hibiscus hedge.",
+      "options": [
+        "will finish",
+        "finish",
+        "finished",
+        "am finishing"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sau as soon as chỉ tương lai dùng hiện tại đơn: finish."
+    },
+    {
+      "question": "My grandmother labeled every spice jar clearly ___ my cousin could find the cinnamon easily.",
+      "options": [
+        "in order to",
+        "so as to",
+        "so that",
+        "until"
+      ],
+      "answerIndex": 2,
+      "explanation": "Phía sau có mệnh đề riêng (my cousin could find...) chỉ mục đích -> dùng so that."
+    },
+    {
+      "question": "We woke up before sunrise ___ catch the first wooden boat to the floating market.",
+      "options": [
+        "in order to",
+        "so that",
+        "while",
+        "as soon as"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cùng chủ ngữ và đứng ngay trước động từ nguyên mẫu catch -> dùng in order to."
+    },
+    {
+      "question": "Do not open the clay oven door ___ the timer rings, or the loaf will sink.",
+      "options": [
+        "while",
+        "so that",
+        "as soon as",
+        "until"
+      ],
+      "answerIndex": 3,
+      "explanation": "Nghĩa \"đừng mở cửa lò cho đến khi đồng hồ reo\" dùng until."
+    },
+    {
+      "question": "___ I was rinsing the fresh spinach, the kettle started whistling loudly.",
+      "options": [
+        "So that",
+        "While",
+        "Until",
+        "In order to"
+      ],
+      "answerIndex": 1,
+      "explanation": "Đi với hành động đang diễn ra ở quá khứ tiếp diễn (was rinsing) dùng While."
+    }
+  ],
+  "related": [
+    "to-infinitive-purpose-adjectives",
+    "connectors-cause-effect",
+    "first-conditional"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
