@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Search,
   Sparkles,
+  Swords,
   Users,
   X,
   Zap,
@@ -443,6 +444,13 @@ export default function HomePracticeView() {
                       <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Luyện nhanh</span>
                     </Link>
+                    <Link
+                      href={`/flashcard-demo/dau-voi-ban?lessonId=${encodeURIComponent(lesson.id)}`}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF]"
+                    >
+                      <Swords className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>Đấu với bạn</span>
+                    </Link>
                     <button
                       type="button"
                       onClick={() =>
@@ -584,6 +592,13 @@ export default function HomePracticeView() {
                               className="inline-flex min-h-[44px] items-center rounded-full border border-[#1D1D1F] bg-white px-3.5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
                             >
                               Luyện nhanh
+                            </Link>
+                            <Link
+                              href={`/flashcard-demo/dau-voi-ban?lessonId=${encodeURIComponent(lesson.id)}`}
+                              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF]"
+                            >
+                              <Swords className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Đấu với bạn</span>
                             </Link>
                           </div>
                         </li>
