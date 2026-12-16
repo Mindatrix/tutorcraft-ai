@@ -1319,104 +1319,104 @@
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 31. belong to (A2)
-- **Từ:** `belong to`
-- **Loại từ:** Cụm từ
-- **Cấp:** A2
-- **IPA:** /bɪˈlɔŋ tu/
-- **Nghĩa tiếng Việt:** Thuộc về (ai); là thành viên của (tổ chức, nhóm).
-- **Ví dụ:** Does this blue water bottle on the bench belong to anyone here? — Bình nước màu xanh trên ghế đá này có thuộc về ai ở đây không?
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 32. bored (A2)
-- **Từ:** `bored`
-- **Loại từ:** Tính từ
-- **Cấp:** A2
-- **IPA:** /bɔɹd/
-- **Nghĩa tiếng Việt:** Cảm thấy chán, buồn chán
-- **Ví dụ:** The students felt bored during the long rainy afternoon indoors. — Các học sinh cảm thấy chán trong suốt buổi chiều mưa dài ở trong nhà.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 33. budget (A2)
-- **Từ:** `budget`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** /ˈbʌdʒɪt/
-- **Nghĩa tiếng Việt:** Ngân sách, khoản chi tiêu dự kiến.
-- **Ví dụ:** Our class made a careful budget for the summer camping trip. — Lớp chúng tôi đã lập một ngân sách cẩn thận cho chuyến cắm trại mùa hè.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 34. captain (A2)
-- **Từ:** `captain`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** /ˈkæptən/
-- **Nghĩa tiếng Việt:** đội trưởng (thể thao)
-- **Ví dụ:** Our friend became the captain of the school basketball team. — Bạn của chúng tôi đã trở thành đội trưởng đội bóng rổ của trường.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 35. carrot (A2)
-- **Từ:** `carrot`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** /ˈkær.ət/
-- **Nghĩa tiếng Việt:** Cây cà rốt; củ cà rốt.
-- **Ví dụ:** My mother cut a fresh carrot to put in the soup. — Mẹ tôi đã thái một củ cà rốt tươi để cho vào nồi súp.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 36. concern (A2)
-- **Từ:** `concern`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** /kənˈsɝn/
-- **Nghĩa tiếng Việt:** sự lo lắng, mối quan tâm
-- **Ví dụ:** Parents often share a concern about their children's sleep habits. — Cha mẹ thường có chung mối lo ngại về thói quen ngủ của con cái.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 37. crowd (A2)
-- **Từ:** `crowd`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** /kɹaʊd/
-- **Nghĩa tiếng Việt:** Đám đông.
-- **Ví dụ:** A large crowd gathered in the square to watch the fireworks. — Một đám đông lớn tụ tập ở quảng trường để xem pháo hoa.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 38. die (A2)
-- **Từ:** `die`
+### 31. adjust (A2)
+- **Từ:** `adjust`
 - **Loại từ:** Động từ
 - **Cấp:** A2
-- **IPA:** /daɪ/
-- **Nghĩa tiếng Việt:** chết, héo tàn
-- **Ví dụ:** Green plants will soon die if they do not get water. — Cây xanh sẽ sớm chết nếu chúng không được tưới nước.
+- **IPA:** /əˈdʒʌst/
+- **Nghĩa tiếng Việt:** Điều chỉnh, chỉnh lại.
+- **Ví dụ:** Please adjust your chair height before you start typing on the computer. — Hãy điều chỉnh độ cao ghế của bạn trước khi bắt đầu gõ máy tính.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 32. atom (A2)
+- **Từ:** `atom`
+- **Loại từ:** Danh từ
+- **Cấp:** A2
+- **IPA:** /ˈætəm/
+- **Nghĩa tiếng Việt:** Nguyên tử
+- **Ví dụ:** Our science teacher drew a simple picture of an oxygen atom. — Cô giáo khoa học của chúng tôi đã vẽ một hình minh họa đơn giản về nguyên tử oxy.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 33. awful (A2)
+- **Từ:** `awful`
+- **Loại từ:** Tính từ
+- **Cấp:** A2
+- **IPA:** /ˈɔ.fəl/
+- **Nghĩa tiếng Việt:** Tồi tệ, kinh khủng, rất dở.
+- **Ví dụ:** We stayed indoors all afternoon because the stormy weather was awful. — Chúng tôi ở trong nhà suốt buổi chiều vì thời tiết bão gió rất tệ.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 34. brand (A2)
+- **Từ:** `brand`
+- **Loại từ:** Danh từ
+- **Cấp:** A2
+- **IPA:** /bɹænd/
+- **Nghĩa tiếng Việt:** nhãn hiệu, thương hiệu
+- **Ví dụ:** Which brand of toothpaste does your family usually buy? — Gia đình bạn thường mua kem đánh răng của nhãn hiệu nào?
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 35. bug (A2)
+- **Từ:** `bug`
+- **Loại từ:** Danh từ
+- **Cấp:** A2
+- **IPA:** /bʌɡ/
+- **Nghĩa tiếng Việt:** Con bọ, côn trùng nhỏ
+- **Ví dụ:** A tiny green bug landed softly on the classroom window. — Một con bọ nhỏ màu xanh lá đã đậu nhẹ lên cửa sổ lớp học.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 36. bulb (A2)
+- **Từ:** `bulb`
+- **Loại từ:** Danh từ
+- **Cấp:** A2
+- **IPA:** /bʌlb/
+- **Nghĩa tiếng Việt:** Bóng đèn.
+- **Ví dụ:** Dad replaced the broken light bulb in the kitchen ceiling. — Bố đã thay bóng đèn bị hỏng trên trần nhà bếp.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 37. certainly (A2)
+- **Từ:** `certainly`
+- **Loại từ:** Trạng từ
+- **Cấp:** A2
+- **IPA:** /ˈsɝtənli/
+- **Nghĩa tiếng Việt:** Chắc, nhất định.
+- **Ví dụ:** a well conducted people's war will certainly be successful — một cuộc chiến tranh nhân dân có sự lãnh đạo đúng đắn nhất định sẽ thắng
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 38. developed (A2)
+- **Từ:** `developed`
+- **Loại từ:** Tính từ
+- **Cấp:** A2
+- **IPA:** /dɪˈvɛləpt/
+- **Nghĩa tiếng Việt:** phát triển, tiên tiến
+- **Ví dụ:** Clean public transport is very common in developed countries. — Phương tiện giao thông công cộng sạch rất phổ biến ở các quốc gia phát triển.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
@@ -1436,124 +1436,137 @@
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 40. dislike (A2)
-- **Từ:** `dislike`
+### 40. drugstore (A2)
+- **Từ:** `drugstore`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** /dɪˈslaɪk/
-- **Nghĩa tiếng Việt:** Sự không ưa, sự không thích, sự ghét.
-- **Ví dụ:** He has a strong dislike of waking up early on cold mornings. — Cậu ấy rất không thích việc phải thức dậy sớm vào những buổi sáng lạnh.
+- **IPA:** /ˈdɹʌɡˌstɔɹ/
+- **Nghĩa tiếng Việt:** Hiệu thuốc, cửa hàng dược phẩm (có bán nhiều hàng linh tinh khác).
+- **Ví dụ:** I walked to the corner drugstore to buy headache medicine and toothpaste. — Tôi đã đi bộ đến hiệu thuốc ở góc phố để mua thuốc đau đầu và kem đánh răng.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 41. exhibition (A2)
-- **Từ:** `exhibition`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** /ˌɛksəˈbɪʃən/
-- **Nghĩa tiếng Việt:** Cuộc triển lãm, buổi trưng bày
-- **Ví dụ:** Our art class visited a modern painting exhibition downtown yesterday. — Lớp mỹ thuật của chúng tôi đã đi xem một triển lãm tranh hiện đại ở trung tâm thành phố hôm qua.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 42. fairly (A2)
-- **Từ:** `fairly`
-- **Loại từ:** Trạng từ
-- **Cấp:** A2
-- **IPA:** /ˈfɛɹli/
-- **Nghĩa tiếng Việt:** khá, tương đối
-- **Ví dụ:** The English test this morning was fairly easy for most students. — Bài kiểm tra tiếng Anh sáng nay khá dễ đối với hầu hết học sinh.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 43. hardly (A2)
-- **Từ:** `hardly`
-- **Loại từ:** Trạng từ
-- **Cấp:** A2
-- **IPA:** /ˈhɑɹdli/
-- **Nghĩa tiếng Việt:** hầu như không
-- **Ví dụ:** I could hardly hear my friend talking in the noisy cafeteria. — Tôi hầu như không thể nghe thấy bạn mình nói chuyện trong căn tin ồn ào.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 44. have a chat (A2)
-- **Từ:** `have a chat`
-- **Loại từ:** Cụm từ
-- **Cấp:** A2
-- **IPA:** /hæv ə tʃæt/
-- **Nghĩa tiếng Việt:** Trò chuyện thân mật, tán gẫu.
-- **Ví dụ:** Let us meet for tea this afternoon and have a chat about college plans. — Chiều nay gặp nhau uống trà và trò chuyện về kế hoạch đại học nhé.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 45. kilogram (A2)
-- **Từ:** `kilogram`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** /ˈkɪləˌɡɹæm/
-- **Nghĩa tiếng Việt:** Kilôgam.
-- **Ví dụ:** Mother bought two kilograms of sweet red apples at the market. — Mẹ đã mua hai kilôgam táo đỏ ngọt ở chợ.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 46. least (A2)
-- **Từ:** `least`
+### 41. electric (A2)
+- **Từ:** `electric`
 - **Loại từ:** Tính từ
 - **Cấp:** A2
-- **IPA:** /list/
-- **Nghĩa tiếng Việt:** Tối thiểu, nhỏ nhất, ít nhất, kém nhất.
-- **Ví dụ:** Choose the route with the least traffic when riding to school. — Hãy chọn tuyến đường ít xe cộ nhất khi đạp xe đến trường.
+- **IPA:** /ɪˈlɛktɹɪk/
+- **Nghĩa tiếng Việt:** Điện, có điện, phát điện.
+- **Ví dụ:** My grandfather rides a quiet electric bicycle to the market. — Ông tôi đi chiếc xe đạp điện êm ái ra chợ.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 47. main reason (A2)
-- **Từ:** `main reason`
+### 42. endangered (A2)
+- **Từ:** `endangered`
+- **Loại từ:** Tính từ
+- **Cấp:** A2
+- **IPA:** /ɛnˈdeɪndʒɚd/
+- **Nghĩa tiếng Việt:** Có nguy cơ tuyệt chủng, bị đe dọa
+- **Ví dụ:** Sea turtles are endangered animals that need protection in clean oceans. — Rùa biển là loài động vật có nguy cơ tuyệt chủng cần được bảo vệ trong đại dương sạch.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 43. ever (A2)
+- **Từ:** `ever`
+- **Loại từ:** Trạng từ
+- **Cấp:** A2
+- **IPA:** US: /ˈɛvɚ/ | UK: /ˈɛvə/
+- **Nghĩa tiếng Việt:** Từng, bao giờ (dùng trong câu hỏi, phủ định)
+- **Ví dụ:** Have you ever tried cooking vegetable soup by yourself? — Bạn đã bao giờ thử tự mình nấu súp rau củ chưa?
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 44. final (A2)
+- **Từ:** `final`
+- **Loại từ:** Tính từ
+- **Cấp:** A2
+- **IPA:** US: /ˈfaɪnəl/ | UK: /ˈfaɪnl̩/
+- **Nghĩa tiếng Việt:** cuối cùng, sau cùng
+- **Ví dụ:** Today is the final day of our summer English camp. — Hôm nay là ngày cuối cùng của trại hè tiếng Anh của chúng tôi.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 45. interest (A2)
+- **Từ:** `interest`
+- **Loại từ:** Danh từ
+- **Cấp:** A2
+- **IPA:** /ˈɪn.trɪst/
+- **Nghĩa tiếng Việt:** Sự quan tâm, sự thích thú
+- **Ví dụ:** My little brother shows strong interest in building model airplanes. — Em trai tôi tỏ ra rất thích thú với việc lắp ráp mô hình máy bay.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 46. lamp (A2)
+- **Từ:** `lamp`
+- **Loại từ:** Danh từ
+- **Cấp:** A2
+- **IPA:** /læmp/
+- **Nghĩa tiếng Việt:** cái đèn
+- **Ví dụ:** I turn on my small desk lamp when I study at night. — Tôi bật chiếc đèn bàn nhỏ của mình lên khi học bài vào buổi tối.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 47. last (A2)
+- **Từ:** `last`
+- **Loại từ:** Tính từ
+- **Cấp:** A2
+- **IPA:** /ˈlæst/
+- **Nghĩa tiếng Việt:** Cuối cùng, sau cùng; vừa qua
+- **Ví dụ:** We watched a great comedy film last Friday evening at home. — Chúng tôi đã xem một bộ phim hài rất hay vào tối thứ Sáu tuần trước tại nhà.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 48. log out (A2)
+- **Từ:** `log out`
 - **Loại từ:** Cụm từ
 - **Cấp:** A2
-- **IPA:** /meɪn ˈɹizən/
-- **Nghĩa tiếng Việt:** Lý do chính, nguyên nhân quan trọng nhất của một việc.
-- **Ví dụ:** The main reason we chose this apartment is its quiet sunlit balcony. — Lý do chính chúng tôi chọn căn hộ này là ban công yên tĩnh đón nắng.
+- **IPA:** /lɔɡ aʊt/
+- **Nghĩa tiếng Việt:** Đăng xuất khỏi tài khoản, hệ thống.
+- **Ví dụ:** Always log out of your email account when using a shared library computer. — Hãy luôn đăng xuất khỏi tài khoản email khi dùng máy tính công cộng ở thư viện.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 48. make a reservation (A2)
-- **Từ:** `make a reservation`
-- **Loại từ:** Cụm từ
+### 49. male (A2)
+- **Từ:** `male`
+- **Loại từ:** Tính từ
 - **Cấp:** A2
-- **IPA:** /meɪk ə ˌɹɛzɚˈveɪʃən/
-- **Nghĩa tiếng Việt:** Đặt chỗ trước tại nhà hàng, khách sạn hoặc chuyến bay.
-- **Ví dụ:** We should make a reservation at the seafood restaurant before Friday evening. — Chúng ta nên đặt bàn trước ở nhà hàng hải sản trước tối thứ Sáu.
+- **IPA:** /meɪl/
+- **Nghĩa tiếng Việt:** Nam, thuộc giống đực
+- **Ví dụ:** Only male lions grow thick golden hair around their big heads. — Chỉ những con sư tử đực mới mọc bờm lông vàng dày quanh cái đầu lớn của chúng.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 49. military (A2)
+### 50. military (A2)
 - **Từ:** `military`
 - **Loại từ:** Tính từ
 - **Cấp:** A2
@@ -1566,124 +1579,98 @@
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 50. necessary (A2)
-- **Từ:** `necessary`
-- **Loại từ:** Tính từ
+### 51. pay by card (A2)
+- **Từ:** `pay by card`
+- **Loại từ:** Cụm từ
 - **Cấp:** A2
-- **IPA:** /ˈnɛsəˌsɛɹi/
-- **Nghĩa tiếng Việt:** cần thiết, thiết yếu
-- **Ví dụ:** A valid passport is necessary when you travel to another country. — Hộ chiếu còn hạn là điều cần thiết khi bạn đi du lịch sang nước khác.
+- **IPA:** /peɪ baɪ kɑɹd/
+- **Nghĩa tiếng Việt:** Thanh toán bằng thẻ ngân hàng hoặc thẻ tín dụng.
+- **Ví dụ:** Does the riverside bookshop let visitors pay by card for small notebooks? — Hiệu sách ven sông có cho khách thanh toán bằng thẻ khi mua sổ tay nhỏ không?
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 51. north (A2)
-- **Từ:** `north`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** US: /nɔɹθ/ | UK: /nɔːθ/
-- **Nghĩa tiếng Việt:** hướng bắc, miền bắc
-- **Ví dụ:** Many birds fly away from the cold north during the winter months. — Nhiều loài chim bay khỏi miền bắc lạnh giá vào những tháng mùa đông.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 52. occupation (A2)
-- **Từ:** `occupation`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** /ˌɑkjəˈpeɪʃən/
-- **Nghĩa tiếng Việt:** Nghề nghiệp, công việc
-- **Ví dụ:** Please write your full name and occupation on this school form. — Vui lòng viết họ tên đầy đủ và nghề nghiệp của bạn vào mẫu đơn trường học này.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 53. predict (A2)
-- **Từ:** `predict`
-- **Loại từ:** Động từ
-- **Cấp:** A2
-- **IPA:** /pɹɪˈdɪkt/
-- **Nghĩa tiếng Việt:** Nói trước; đoán trước, dự đoán, tiên tri.
-- **Ví dụ:** Weather scientists can accurately predict heavy storms before they reach the coast. — Các nhà khoa học thời tiết có thể dự đoán chính xác những cơn bão lớn trước khi chúng vào bờ.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 54. prevent (A2)
-- **Từ:** `prevent`
-- **Loại từ:** Động từ
-- **Cấp:** A2
-- **IPA:** /prɪ.ˈvɛnt/
-- **Nghĩa tiếng Việt:** Ngăn ngừa, ngăn chặn
-- **Ví dụ:** Washing your hands often helps prevent common colds during winter. — Rửa tay thường xuyên giúp ngăn ngừa cảm lạnh thông thường vào mùa đông.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 55. range (A2)
-- **Từ:** `range`
-- **Loại từ:** Danh từ
-- **Cấp:** A2
-- **IPA:** /ɹeɪndʒ/
-- **Nghĩa tiếng Việt:** phạm vi, loạt, sự đa dạng
-- **Ví dụ:** The local market offers a wide range of fresh tropical fruits. — Chợ địa phương có rất nhiều loại trái cây nhiệt đới tươi ngon.
-- **Nguồn:** Wiktionary (CC BY-SA 4.0)
-- [ ] Nghĩa đúng
-- [ ] Ví dụ đúng
-- [ ] Đã duyệt
-- **Ghi chú:** 
-
-### 56. sadly (A2)
-- **Từ:** `sadly`
+### 52. perfectly (A2)
+- **Từ:** `perfectly`
 - **Loại từ:** Trạng từ
 - **Cấp:** A2
-- **IPA:** /ˈsædli/
-- **Nghĩa tiếng Việt:** Buồn bã, buồn rầu, âu sầu.
-- **Ví dụ:** The little boy looked sadly out the window when rain canceled our picnic. — Cậu bé nhìn buồn bã ra ngoài cửa sổ khi cơn mưa làm hủy buổi dã ngoại của chúng tôi.
+- **IPA:** /ˈpɝfəktli/
+- **Nghĩa tiếng Việt:** Hoàn toàn, hoàn hảo.
+- **Ví dụ:** The new school uniform fits my younger sister perfectly this autumn semester. — Bộ đồng phục trường mới vừa vặn hoàn hảo với em gái tôi trong học kỳ mùa thu này.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 57. scream (A2)
-- **Từ:** `scream`
+### 53. print (A2)
+- **Từ:** `print`
 - **Loại từ:** Động từ
 - **Cấp:** A2
-- **IPA:** /skɹim/
-- **Nghĩa tiếng Việt:** Hét lên, la hét, kêu thét
-- **Ví dụ:** Excited fans began to scream when their favorite singer walked on stage. — Những người hâm mộ phấn khích bắt đầu reo hò la hét khi ca sĩ yêu thích bước lên sân khấu.
+- **IPA:** /pɹɪnt/
+- **Nghĩa tiếng Việt:** In, in ấn
+- **Ví dụ:** Could you please print two copies of our group science report? — Bạn có thể in giúp hai bản báo cáo khoa học của nhóm chúng ta không?
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 58. situation (A2)
-- **Từ:** `situation`
+### 54. symbol (A2)
+- **Từ:** `symbol`
 - **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** /ˌsɪtʃuˈeɪʃən/
-- **Nghĩa tiếng Việt:** Tình huống, hoàn cảnh, tình cảnh.
-- **Ví dụ:** We need to stay calm and think carefully in a difficult situation. — Chúng ta cần giữ bình tĩnh và suy nghĩ cẩn thận trong một tình huống khó khăn.
+- **IPA:** /ˈsɪmbəl/
+- **Nghĩa tiếng Việt:** Biểu tượng, vật tượng trưng.
+- **Ví dụ:** The red heart on a greeting card is a common symbol of love. — Hình trái tim đỏ trên tấm thiệp chúc mừng là biểu tượng phổ biến của tình yêu.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 59. warm up (A2)
+### 55. target (A2)
+- **Từ:** `target`
+- **Loại từ:** Danh từ
+- **Cấp:** A2
+- **IPA:** /ˈtɑɹɡət/
+- **Nghĩa tiếng Việt:** Mục tiêu, chỉ tiêu.
+- **Ví dụ:** My target this month is to learn thirty new English words each week. — Mục tiêu của tôi tháng này là học ba mươi từ tiếng Anh mới mỗi tuần.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 56. though (A2)
+- **Từ:** `though`
+- **Loại từ:** Liên từ
+- **Cấp:** A2
+- **IPA:** /ðoʊ/
+- **Nghĩa tiếng Việt:** Dù, dù cho, mặc dù, dẫu cho.
+- **Ví dụ:** Though the weather was cold, we walked to school together. — Mặc dù trời lạnh, chúng tôi vẫn đi bộ đến trường cùng nhau.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 57. turn around (A2)
+- **Từ:** `turn around`
+- **Loại từ:** Cụm từ
+- **Cấp:** A2
+- **IPA:** /tɝn əˈɹaʊnd/
+- **Nghĩa tiếng Việt:** Quay người lại, quay đầu lại; đảo ngược tình thế.
+- **Ví dụ:** He heard someone calling his name and quickly decided to turn around. — Cậu ấy nghe thấy ai đó gọi tên mình nên vội quay người lại.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 58. warm up (A2)
 - **Từ:** `warm up`
 - **Loại từ:** Cụm từ
 - **Cấp:** A2
@@ -1696,13 +1683,26 @@
 - [ ] Đã duyệt
 - **Ghi chú:** 
 
-### 60. wide (A2)
-- **Từ:** `wide`
-- **Loại từ:** Tính từ
+### 59. washing-up (A2)
+- **Từ:** `washing-up`
+- **Loại từ:** Danh từ
 - **Cấp:** A2
-- **IPA:** /waɪd/
-- **Nghĩa tiếng Việt:** Rộng, rộng lớn.
-- **Ví dụ:** There is a wide wooden bridge across the river near our village. — Có một cây cầu gỗ rộng bắc qua con sông gần làng chúng tôi.
+- **IPA:** /ˈwɑʃɪŋ ʌp/
+- **Nghĩa tiếng Việt:** Việc rửa bát đĩa (sau bữa ăn).
+- **Ví dụ:** After dinner, my brother and I always share the washing-up together. — Sau bữa tối, anh trai tôi và tôi luôn cùng nhau làm việc rửa bát đĩa.
+- **Nguồn:** Wiktionary (CC BY-SA 4.0)
+- [ ] Nghĩa đúng
+- [ ] Ví dụ đúng
+- [ ] Đã duyệt
+- **Ghi chú:** 
+
+### 60. watch out (A2)
+- **Từ:** `watch out`
+- **Loại từ:** Cụm từ
+- **Cấp:** A2
+- **IPA:** /wɑtʃ aʊt/
+- **Nghĩa tiếng Việt:** Coi chừng, cẩn thận!
+- **Ví dụ:** Watch out for cyclists coming down the hill around that sharp bend. — Coi chừng người đi xe đạp đổ dốc ở khúc cua gắt kia nhé.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
@@ -1713,7 +1713,7 @@
 
 ## Mục D · Báo cáo chất lượng tự động
 
-Phạm vi quét: toàn bộ **2401 mục từ** (47 từ A1 overrides + 23 từ mẫu + các mục tĩnh A1–A2 còn lại từ Wiktionary).
+Phạm vi quét: toàn bộ **2422 mục từ** (47 từ A1 overrides + 23 từ mẫu + các mục tĩnh A1–A2 còn lại từ Wiktionary).
 
 | Tiêu chí kiểm tra | Số lượng |
 |---|---:|
