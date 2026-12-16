@@ -16,6 +16,10 @@ export interface DictionarySourceMeta {
 export interface DictionarySense {
   id: string;
   partOfSpeech: PartOfSpeech;
+  /** Phiên âm IPA chuẩn Mỹ riêng cho nét nghĩa này (chỉ ghi khi khác IPA cấp mục từ) */
+  ipa?: string;
+  /** Phiên âm IPA chuẩn Anh riêng cho nét nghĩa này (chỉ ghi khi khác ipaUk cấp mục từ) */
+  ipaUk?: string;
   vietnamese: string;
   englishDef: string;
   exampleEn: string;

@@ -813,7 +813,30 @@ async function main() {
     "rewrite",
     "keep-meaning-add-example",
     "flag-remove",
+    "patch-ipa",
   ]);
+  const seenPatchIpaIds = new Set();
+  const pendingIpaPatches = [];
+
+  function attachOptionalSenseIpa(sense, rawIpa, rawIpaUk, entryIpa, entryIpaUk, id, fileName) {
+    if (typeof rawIpa === "string" && rawIpa.trim().length > 0) {
+      const normalized = formatIpa(rawIpa);
+      if (normalized && normalized !== entryIpa) {
+        sense.ipa = normalized;
+      }
+    }
+    if (typeof rawIpaUk === "string" && rawIpaUk.trim().length > 0) {
+      const normalizedUk = normalizeUkIpa(rawIpaUk);
+      if (!normalizedUk) {
+        throw new Error(
+          `Trường sense.ipaUk không hợp lệ cho "${id}" trong ${fileName}: "${rawIpaUk}"`
+        );
+      }
+      if (normalizedUk !== entryIpaUk) {
+        sense.ipaUk = normalizedUk;
+      }
+    }
+  }
 
   if (fs.existsSync(CONTENT_LAYER_DIR)) {
     const contentFiles = fs
@@ -836,6 +859,16 @@ async function main() {
           throw new Error(
             `Mục không hợp lệ trong ${fileName}: id="${id}", action="${action}"`
           );
+        }
+        if (action === "patch-ipa") {
+          if (seenPatchIpaIds.has(id)) {
+            throw new Error(
+              `Trùng id patch-ipa "${id}" trong ${fileName}`
+            );
+          }
+          seenPatchIpaIds.add(id);
+          pendingIpaPatches.push({ id, item, fileName });
+          continue;
         }
         if (seenContentIds.has(id)) {
           throw new Error(
@@ -980,6 +1013,17 @@ async function main() {
           }
           targetEntry.ipaUk = normalizedUk;
         }
+        item.senses.forEach((s, idx) => {
+          attachOptionalSenseIpa(
+            nextSenses[idx],
+            s.ipa,
+            s.ipaUk,
+            targetEntry.ipa || "",
+            targetEntry.ipaUk || "",
+            id,
+            fileName
+          );
+        });
         targetEntry.contentOrigin = "ai-rewrite";
         // Giữ nguyên source cũ và giữ reviewStatus là 'draft' chờ gia sư duyệt
         if (targetEntry.source) {
@@ -996,6 +1040,52 @@ async function main() {
         contentLayerStats.appliedCount++;
         if (action === "rewrite") contentLayerStats.rewriteCount++;
         else contentLayerStats.keepMeaningAddExampleCount++;
+      }
+    }
+
+    for (const { id, item, fileName } of pendingIpaPatches) {
+      const targetEntry = entryById.get(id);
+      if (!targetEntry) {
+        throw new Error(`Mục patch-ipa "${id}" trong ${fileName} không tồn tại trong kho từ điển.`);
+      }
+      const ipaByPos = item.ipaByPos && typeof item.ipaByPos === "object" ? item.ipaByPos : null;
+      if (!ipaByPos) {
+        throw new Error(`Mục patch-ipa "${id}" trong ${fileName} thiếu ipaByPos.`);
+      }
+      const firstPos = targetEntry.senses[0]?.partOfSpeech;
+      const primaryPosIpa = firstPos ? ipaByPos[firstPos] : null;
+      if (primaryPosIpa) {
+        if (typeof primaryPosIpa.ipa === "string" && primaryPosIpa.ipa.trim()) {
+          targetEntry.ipa = formatIpa(primaryPosIpa.ipa);
+        }
+        if (typeof primaryPosIpa.ipaUk === "string" && primaryPosIpa.ipaUk.trim()) {
+          const normalizedUk = normalizeUkIpa(primaryPosIpa.ipaUk);
+          if (!normalizedUk) {
+            throw new Error(
+              `Trường ipaUk không hợp lệ cho "${id}" (${firstPos}) trong ${fileName}: "${primaryPosIpa.ipaUk}"`
+            );
+          }
+          targetEntry.ipaUk = normalizedUk;
+        }
+      }
+      for (const sense of targetEntry.senses) {
+        delete sense.ipa;
+        delete sense.ipaUk;
+        const posIpa = ipaByPos[sense.partOfSpeech];
+        if (!posIpa) continue;
+        attachOptionalSenseIpa(
+          sense,
+          posIpa.ipa,
+          posIpa.ipaUk,
+          targetEntry.ipa || "",
+          targetEntry.ipaUk || "",
+          id,
+          fileName
+        );
+      }
+      const tuple = indexTupleByWord.get(normKey(targetEntry.word));
+      if (tuple) {
+        tuple[4] = targetEntry.ipa || "";
       }
     }
   }

@@ -159,9 +159,10 @@ test('D04C CMU IPA: chuan hoa mau (additional, point, purpose, similar, officer)
   }
 
   // 2. Homograph có IPA cũ hợp lệ (vd: present) KHÔNG bị tự ghi đè trong ipa-cmu.json
+  //    (IPA mặc định nay do homograph-stress-batch-1.json chuẩn hóa theo nghĩa đầu tiên: noun /ˈpɹɛzənt/)
   const present = byId.get('viwikt-present');
   assert.ok(present, 'Phải có viwikt-present trong kho');
-  assert.equal(present.ipa, '/pɹiˈzɛnt/');
+  assert.equal(present.ipa, '/ˈpɹɛzənt/');
   assert.equal(
     ipaCmu['viwikt-present'],
     undefined,

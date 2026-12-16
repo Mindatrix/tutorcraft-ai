@@ -1280,15 +1280,37 @@ export default function DictionaryView({
                   {viewState.entry.senses.map((sense, index) => {
                     const pos = PART_OF_SPEECH_LABELS[sense.partOfSpeech];
                     const exSpeakKey = `example-${sense.id}`;
+                    const senseIpaUs =
+                      sense.ipa && sense.ipa !== viewState.entry.ipa
+                        ? sense.ipa
+                        : undefined;
+                    const senseIpaUk =
+                      sense.ipaUk && sense.ipaUk !== viewState.entry.ipaUk
+                        ? sense.ipaUk
+                        : undefined;
                     return (
                       <div key={sense.id} className="py-6">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                           <span className="font-mono text-xs font-semibold text-[#6E6E73]">
                             {String(index + 1).padStart(2, '0')}
                           </span>
                           <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
                             {pos.vi} · {pos.en}
                           </span>
+                          {(senseIpaUs || senseIpaUk) && (
+                            <span
+                              className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-[#0071E3]/25 bg-[#F5F9FF] px-2 py-0.5 font-mono text-xs text-[#1D1D1F] dark:border-[#60A5FA]/35 dark:bg-[#1E293B] dark:text-[#F8FAFC]"
+                              aria-label={`Phiên âm riêng cho từ loại ${pos.vi}`}
+                            >
+                              {senseIpaUs && <span>US {senseIpaUs}</span>}
+                              {senseIpaUs && senseIpaUk && (
+                                <span aria-hidden="true" className="text-[#6E6E73] dark:text-[#94A3B8]">
+                                  ·
+                                </span>
+                              )}
+                              {senseIpaUk && <span>UK {senseIpaUk}</span>}
+                            </span>
+                          )}
                         </div>
 
                         <p className="mt-2 text-[20px] font-bold leading-snug text-[#1D1D1F] md:text-[22px]">
