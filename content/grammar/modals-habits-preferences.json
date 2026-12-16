@@ -1,0 +1,150 @@
+{
+  "id": "modals-habits-preferences",
+  "title_vi": "Thói quen quá khứ và sở thích: used to, would, would rather",
+  "title_en": "Past habits & preferences: used to, would, would rather",
+  "group": "modals",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Thói quen/trạng thái quá khứ: S + used to + V\nThói quen hành động quá khứ: S + would + V\nSở thích: S + would rather ('d rather) + V (than + V) / S1 + would rather + S2 + V2/ed",
+    "negative": "S + didn't use to + V\nS + would rather not + V",
+    "question": "Did + S + use to + V?\nWould you rather + V1 + or + V2?"
+  },
+  "usage": [
+    "Used to + V diễn tả thói quen HOẶC trạng thái từng có trong quá khứ nhưng nay không còn nữa: There used to be a bamboo bridge over this creek.",
+    "Would + V chỉ diễn tả HÀNH ĐỘNG lặp đi lặp lại trong quá khứ (thường kèm khung thời gian quá khứ), KHÔNG dùng cho trạng thái tĩnh (live, have, be, like): Every summer, our cousins would catch fireflies in the yard.",
+    "Would rather + V diễn tả thích làm việc A hơn việc B (so sánh bằng than, không dùng to): I'd rather walk along the canal than wait for a crowded bus.",
+    "Khi muốn người khác làm gì ở hiện tại/tương lai, dùng S1 + would rather + S2 + V2/ed: I'd rather you kept the window closed tonight."
+  ],
+  "signals": [
+    "Trạng thái quá khứ (be, live, have, own, love) -> chỉ dùng used to, không dùng would",
+    "So sánh sở thích với than -> would rather + V1 + than + V2",
+    "Phân biệt used to + V (đã từng) với be/get used to + V-ing/N (quen với việc gì)"
+  ],
+  "exam_traps": [
+    "Dùng would cho trạng thái quá khứ: viết sai \"My family would live in Hue\" -> đúng là \"My family used to live in Hue\".",
+    "Giữ chữ -d trong câu phủ định/nghi vấn của used to: viết \"Did you use to play?\" và \"I didn't use to like olives\" (bỏ -d sau did/didn't).",
+    "Nhầm used to + V với be used to + V-ing, hoặc thêm to sau would rather (viết sai \"I'd rather to stay home\")."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "When we were kids, we would own a small wooden boat.",
+      "right": "When we were kids, we used to own a small wooden boat.",
+      "note": "Own là động từ trạng thái nên dùng used to, không dùng would."
+    },
+    {
+      "wrong": "Did your father used to cycle to the factory?",
+      "right": "Did your father use to cycle to the factory?",
+      "note": "Đã có trợ động từ Did nên use to trở về nguyên mẫu (không -d)."
+    },
+    {
+      "wrong": "I would rather to drink ginger tea than iced coffee.",
+      "right": "I would rather drink ginger tea than iced coffee.",
+      "note": "Sau would rather là động từ nguyên mẫu không to."
+    }
+  ],
+  "examples": [
+    {
+      "en": "There used to be a row of tamarind trees along the old market square.",
+      "vi": "Trước đây từng có một hàng cây me dọc quảng trường chợ cũ."
+    },
+    {
+      "en": "On rainy afternoons, my grandmother would tell us folk tales while shelling peanuts.",
+      "vi": "Vào những buổi chiều mưa, bà ngoại tôi thường kể chuyện cổ tích trong lúc bóc lạc."
+    },
+    {
+      "en": "I'd rather take the slower coastal train than rush through airport security.",
+      "vi": "Tôi thà đi chuyến tàu ven biển chậm hơn còn hơn vội vã qua cửa an ninh sân bay."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Our neighborhood ___ very quiet before the new highway opened.",
+      "options": [
+        "would be",
+        "used to be",
+        "is used to be",
+        "use to be"
+      ],
+      "answerIndex": 1,
+      "explanation": "Be là động từ trạng thái quá khứ nên dùng used to be (không dùng would be)."
+    },
+    {
+      "question": "I'd rather ___ the shelves tonight than leave the room messy until Sunday.",
+      "options": [
+        "to tidy",
+        "tidying",
+        "tidy",
+        "tidied"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau would rather là động từ nguyên mẫu không to (tidy)."
+    },
+    {
+      "question": "Did your uncle ___ work at the harbor shipyard in the 1990s?",
+      "options": [
+        "use to",
+        "used to",
+        "would",
+        "using to"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu hỏi quá khứ với Did dùng use to (bỏ -d)."
+    },
+    {
+      "question": "I'd rather you ___ anyone about the surprise birthday picnic yet.",
+      "options": [
+        "don't tell",
+        "not tell",
+        "won't tell",
+        "didn't tell"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cấu trúc S1 + would rather + S2 (khác chủ ngữ) lùi về quá khứ đơn: didn't tell."
+    },
+    {
+      "question": "After living in Da Lat for a year, she is finally ___ waking up in cool mist.",
+      "options": [
+        "used to",
+        "use to",
+        "would rather",
+        "would"
+      ],
+      "answerIndex": 0,
+      "explanation": "Be used to + V-ing (waking up) mang nghĩa \"quen với việc gì\"."
+    }
+  ],
+  "related": [
+    "past-simple",
+    "modals-advice",
+    "wish-would"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

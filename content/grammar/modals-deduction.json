@@ -1,0 +1,148 @@
+{
+  "id": "modals-deduction",
+  "title_vi": "Suy đoán ở hiện tại và quá khứ (must, might, could, can't)",
+  "title_en": "Modals of deduction: present & past",
+  "group": "modals",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Hiện tại: S + must / may / might / could + V (hoặc be + V-ing)\nQuá khứ: S + must / may / might / could + have + V3/ed",
+    "negative": "Chắc chắn KHÔNG phải: S + can't / couldn't + V (hiện tại) hoặc can't / couldn't + have + V3/ed (quá khứ)\nCó thể không: S + may not / might not + V / have + V3/ed",
+    "question": "Could + S + be / have + V3/ed?"
+  },
+  "usage": [
+    "Dùng must khi có bằng chứng rõ ràng để suy đoán chắc chắn ĐÚNG (khoảng 90–100%): The lights are on and music is playing; they must be home. The streets are wet; it must have rained overnight.",
+    "Dùng can't (hoặc couldn't cho quá khứ) để suy đoán chắc chắn SAI / KHÔNG THỂ NÀO — KHÔNG dùng mustn't cho suy đoán: That can't be Minh's bike; his has a blue basket.",
+    "Dùng might / may / could khi suy đoán có khả năng nhưng chưa chắc chắn (khoảng 50%): She might have missed the early shuttle."
+  ],
+  "signals": [
+    "Câu luôn kèm một bằng chứng/dữ kiện ở vế trước hoặc sau (lights are on, streets are wet, he just ate)",
+    "Đối lập của must (chắc hẳn là) trong suy đoán là CAN'T (không thể nào là), không phải mustn't",
+    "Hiện tại dùng modal + V / be V-ing; quá khứ dùng modal + have + V3/ed"
+  ],
+  "exam_traps": [
+    "Dùng mustn't thay vì can't để phủ định suy đoán: viết sai \"He mustn't be hungry; he just ate two bowls\" -> đúng là \"He can't be hungry\".",
+    "Dùng can (khẳng định) thay vì could/might cho suy đoán một tình huống cụ thể: viết \"She could be at the library\", KHÔNG viết \"She can be at the library\" cho suy đoán lúc này.",
+    "Quên have + V3/ed khi suy đoán việc đã xảy ra trong quá khứ."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "That mustn't be Lan's umbrella; hers is dark green.",
+      "right": "That can't be Lan's umbrella; hers is dark green.",
+      "note": "Suy đoán chắc chắn không phải dùng can't, không dùng mustn't."
+    },
+    {
+      "wrong": "Nobody answered the door; they must went to the market.",
+      "right": "Nobody answered the door; they must have gone to the market.",
+      "note": "Suy đoán về hành động đã xảy ra trong quá khứ dùng must have + V3/ed."
+    },
+    {
+      "wrong": "Where is Tuan? He can be in the pottery studio.",
+      "right": "Where is Tuan? He might be in the pottery studio.",
+      "note": "Suy đoán cụ thể ở hiện tại dùng might/may/could, không dùng can khẳng định."
+    }
+  ],
+  "examples": [
+    {
+      "en": "You have been carrying those heavy crates all morning; your shoulders must ache.",
+      "vi": "Bạn khuân mấy thùng nặng đó suốt cả sáng rồi; vai bạn chắc hẳn mỏi lắm."
+    },
+    {
+      "en": "That can't be the postman at the gate because mail isn't delivered on Sundays.",
+      "vi": "Ngoài cổng không thể nào là bác đưa thư được vì Chủ nhật không phát thư."
+    },
+    {
+      "en": "The backyard bench is covered in dry leaves; a strong gust must have blown through last night.",
+      "vi": "Ghế đá sau vườn phủ đầy lá khô; chắc hẳn đêm qua có một đợt gió mạnh thổi qua."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "He just finished two large bowls of noodle soup—he ___ still be hungry.",
+      "options": [
+        "mustn't",
+        "can't",
+        "shouldn't",
+        "needn't"
+      ],
+      "answerIndex": 1,
+      "explanation": "Suy đoán chắc chắn không thể xảy ra ở hiện tại dùng can't (không dùng mustn't)."
+    },
+    {
+      "question": "The porch steps are soaking wet; it ___ heavily while we were asleep.",
+      "options": [
+        "must rain",
+        "can't have rained",
+        "must have rained",
+        "should rain"
+      ],
+      "answerIndex": 2,
+      "explanation": "Có bằng chứng rõ (porch steps are soaking wet) suy đoán việc đã xảy ra quá khứ -> must have + V3/ed."
+    },
+    {
+      "question": "I'm not certain why the shop is closed early; the owner ___ gone to the dentist.",
+      "options": [
+        "might have",
+        "must",
+        "can have",
+        "had better"
+      ],
+      "answerIndex": 0,
+      "explanation": "Suy đoán chưa chắc chắn (not certain) về việc đã qua dùng might have + V3/ed."
+    },
+    {
+      "question": "Hoa's bicycle isn't in the rack, so she ___ already left for choir practice.",
+      "options": [
+        "can't have",
+        "mustn't have",
+        "might not",
+        "must have"
+      ],
+      "answerIndex": 3,
+      "explanation": "Bằng chứng xe đạp không còn ở giá suy ra chắc hẳn bạn ấy đã đi rồi: must have left."
+    },
+    {
+      "question": "Chọn câu suy đoán viết đúng.",
+      "options": [
+        "You can't have seen Minh at the pier yesterday; he was in Hue all week.",
+        "You mustn't have seen Minh at the pier yesterday; he was in Hue all week.",
+        "You can't saw Minh at the pier yesterday; he was in Hue all week.",
+        "You mustn't see Minh at the pier yesterday; he was in Hue all week."
+      ],
+      "answerIndex": 0,
+      "explanation": "Suy đoán chắc chắn không thể xảy ra trong quá khứ dùng can't have + V3/ed."
+    }
+  ],
+  "related": [
+    "modals-permission-possibility",
+    "modals-obligation-prohibition",
+    "modals-perfect"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

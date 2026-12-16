@@ -1,0 +1,149 @@
+{
+  "id": "modals-advice",
+  "title_vi": "Lời khuyên và cảnh báo: should, ought to, had better",
+  "title_en": "Advice & warning: should, ought to, had better",
+  "group": "modals",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + should + V\nS + ought to + V\nS + had better ('d better) + V",
+    "negative": "S + shouldn't + V\nS + ought not to + V\nS + had better not + V",
+    "question": "Should + S + V?"
+  },
+  "usage": [
+    "Should là cách phổ biến nhất để đưa lời khuyên, gợi ý hoặc nhận xét điều gì nên làm: You should stretch for five minutes before jogging.",
+    "Ought to có nghĩa tương đương should (thiên về bổn phận hoặc lẽ phải, hơi trang trọng hơn): We ought to thank the volunteers who cleaned the hall.",
+    "Had better ('d better) diễn tả lời khuyên MẠNH hoặc lời CẢNH BÁO cho một tình huống cụ thể (nếu không làm sẽ có hậu quả xấu ngay): You'd better check your brakes before riding downhill."
+  ],
+  "signals": [
+    "Lời khuyên nhẹ nhàng, chung chung -> should / ought to",
+    "Lời nhắc khẩn cấp kèm hậu quả (or else, otherwise, before it's too late) -> had better",
+    "Chú ý vị trí từ not của had better: had better NOT + V (không viết hadn't better)"
+  ],
+  "exam_traps": [
+    "Thêm to sau had better: viết sai \"You had better to leave now\" -> đúng là \"You had better leave now\".",
+    "Đặt not sai vị trí ở had better: viết sai \"You hadn't better forget\" -> đúng là \"You had better not forget\".",
+    "Hiểu nhầm had better là thì quá khứ: dù có từ had, had better luôn nói về HIỆN TẠI hoặc TƯƠNG LAI gần."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "You had better to pack a warm jacket for the night bus.",
+      "right": "You had better pack a warm jacket for the night bus.",
+      "note": "Sau had better là động từ nguyên mẫu KHÔNG to."
+    },
+    {
+      "wrong": "We hadn't better stay out too late in this fog.",
+      "right": "We had better not stay out too late in this fog.",
+      "note": "Phủ định của had better là had better not + V."
+    },
+    {
+      "wrong": "Students ought check their spelling before handing in essays.",
+      "right": "Students ought to check their spelling before handing in essays.",
+      "note": "Ought luôn đi kèm to (ought to + V), khác với should (không to)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "You should soak the dried mushrooms in warm water for twenty minutes first.",
+      "vi": "Bạn nên ngâm nấm khô trong nước ấm hai mươi phút trước đã."
+    },
+    {
+      "en": "We ought to return the borrowed folding chairs to the neighbors before dusk.",
+      "vi": "Chúng ta nên trả lại những chiếc ghế xếp mượn của hàng xóm trước khi trời tối."
+    },
+    {
+      "en": "You'd better not leave your sketchbook on the bench; it looks like rain.",
+      "vi": "Tốt hơn hết là bạn đừng để sổ vẽ trên ghế đá; trời sắp mưa rồi."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Dark clouds are rolling in; we ___ close the balcony doors right now.",
+      "options": [
+        "had better to",
+        "had better",
+        "ought",
+        "should to"
+      ],
+      "answerIndex": 1,
+      "explanation": "Lời nhắc khẩn cấp tránh hậu quả ngay trước mắt dùng had better + V nguyên mẫu (không to)."
+    },
+    {
+      "question": "You ___ touch that iron kettle without a cloth—the handle is scorching hot.",
+      "options": [
+        "hadn't better",
+        "better not to",
+        "had better not",
+        "ought not"
+      ],
+      "answerIndex": 2,
+      "explanation": "Phủ định chuẩn là had better not + V (touch)."
+    },
+    {
+      "question": "Visitors ___ keep their voices low near the study booths.",
+      "options": [
+        "ought to",
+        "ought",
+        "should to",
+        "had better to"
+      ],
+      "answerIndex": 0,
+      "explanation": "Ought đi với to + V; should và had better không có to."
+    },
+    {
+      "question": "___ I bring anything to the potluck dinner at your uncle's house?",
+      "options": [
+        "Had better",
+        "Ought",
+        "Must to",
+        "Should"
+      ],
+      "answerIndex": 3,
+      "explanation": "Hỏi xin ý kiến/lời khuyên tự nhiên nhất dùng Should I + V?"
+    },
+    {
+      "question": "Chọn câu viết đúng ngữ pháp.",
+      "options": [
+        "He shoulds review his notes before the club debate.",
+        "He ought to review his notes before the club debate.",
+        "He had better to review his notes before the club debate.",
+        "He shouldn't to review his notes late at night."
+      ],
+      "answerIndex": 1,
+      "explanation": "Ought to + V nguyên mẫu (review) là cấu trúc chuẩn duy nhất trong bốn lựa chọn."
+    }
+  ],
+  "related": [
+    "modals-obligation-prohibition",
+    "modals-perfect",
+    "modals-habits-preferences"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
