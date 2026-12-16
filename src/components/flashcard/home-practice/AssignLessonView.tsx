@@ -664,6 +664,29 @@ export default function AssignLessonView() {
                 }}
                 customTopics={customTopics}
                 onCustomTopicsChange={setCustomTopics}
+                onCreateCustomTopic={
+                  isApiMode
+                    ? async (input) => {
+                        const ds = createTutorHomePracticeDataSource('api');
+                        const res = await ds.createTopic(input);
+                        if (!res.ok) {
+                          return {
+                            ok: false,
+                            error: res.error.message,
+                            existing: res.existing,
+                            canRetry:
+                              res.error.code !== 'bad_request' &&
+                              res.error.code !== 'archived',
+                          };
+                        }
+                        return {
+                          ok: true,
+                          topic: res.topic,
+                          customTopics: res.customTopics,
+                        };
+                      }
+                    : undefined
+                }
                 compact
                 idPrefix="assign-lesson-topic"
               />

@@ -1,4 +1,10 @@
-import { loadCustomTopics, type Topic, type TopicGroupId } from '../topics';
+import {
+  createCustomTopic as createLocalCustomTopic,
+  loadCustomTopics,
+  type Topic,
+  type TopicGroupId,
+  type TopicStorageLike,
+} from '../topics';
 import {
   mapApiLessonToSnapshot,
   type HomePracticeDataError,
@@ -39,6 +45,20 @@ export type LoadTutorTopicsResult =
   | { ok: true; mode: HomePracticeSourceMode; customTopics: Topic[] }
   | { ok: false; mode: HomePracticeSourceMode; error: HomePracticeDataError };
 
+export type CreateTutorTopicResult =
+  | {
+      ok: true;
+      mode: HomePracticeSourceMode;
+      topic: Topic;
+      customTopics?: Topic[];
+    }
+  | {
+      ok: false;
+      mode: HomePracticeSourceMode;
+      error: HomePracticeDataError;
+      existing?: Topic;
+    };
+
 export type LoadTutorLessonsResult =
   | {
       ok: true;
@@ -76,6 +96,10 @@ export interface TutorHomePracticeDataSource {
   readonly mode: HomePracticeSourceMode;
   loadClasses(): Promise<LoadTutorClassesResult>;
   loadTopics(): Promise<LoadTutorTopicsResult>;
+  createTopic(input: {
+    name: string;
+    groupId: TopicGroupId;
+  }): Promise<CreateTutorTopicResult>;
   loadLessons(classId: string): Promise<LoadTutorLessonsResult>;
   createLesson(
     classId: string,
@@ -207,15 +231,25 @@ function mapApiTutorLesson(raw: unknown): TutorLessonItem | null {
   };
 }
 
-function mapApiCustomTopic(raw: unknown): Topic | null {
+function mapApiAnyTopic(raw: unknown): Topic | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const o = raw as Record<string, unknown>;
-  if (o.isCustom !== true) return null;
   const id = typeof o.id === 'string' ? o.id.trim() : '';
   const name = typeof o.name === 'string' ? o.name.trim() : '';
   const groupId = o.groupId as TopicGroupId;
   if (!id || !name || !VALID_GROUPS.has(groupId)) return null;
-  return { id, name, groupId, isCustom: true };
+  return {
+    id,
+    name,
+    groupId,
+    ...(o.isCustom === true ? { isCustom: true } : {}),
+  };
+}
+
+function mapApiCustomTopic(raw: unknown): Topic | null {
+  const base = mapApiAnyTopic(raw);
+  if (!base || base.isCustom !== true) return null;
+  return base;
 }
 
 /**
@@ -329,6 +363,7 @@ export function mapApiClassLessonResults(
 
 export function createDemoTutorDataSource(options?: {
   now?: () => Date;
+  storage?: TopicStorageLike | null;
 }): TutorHomePracticeDataSource {
   const getNow = options?.now ?? (() => new Date());
   let seq = 1;
@@ -354,7 +389,31 @@ export function createDemoTutorDataSource(options?: {
       return {
         ok: true,
         mode: 'demo',
-        customTopics: loadCustomTopics(),
+        customTopics: loadCustomTopics(options?.storage),
+      };
+    },
+
+    async createTopic(input: {
+      name: string;
+      groupId: TopicGroupId;
+    }): Promise<CreateTutorTopicResult> {
+      const res = createLocalCustomTopic(input, options?.storage);
+      if (!res.ok) {
+        return {
+          ok: false,
+          mode: 'demo',
+          error: {
+            code: res.duplicate ? 'archived' : 'bad_request',
+            message: res.error,
+          },
+          existing: res.duplicate,
+        };
+      }
+      return {
+        ok: true,
+        mode: 'demo',
+        topic: res.topic,
+        customTopics: res.customTopics,
       };
     },
 
@@ -521,6 +580,64 @@ export function createApiTutorDataSource(options?: {
           error: {
             code: 'network_error',
             message: 'Không tải được danh sách chủ đề từ máy chủ.',
+          },
+        };
+      }
+    },
+
+    async createTopic(input: {
+      name: string;
+      groupId: TopicGroupId;
+    }): Promise<CreateTutorTopicResult> {
+      try {
+        const res = await fetchFn(`${base}/api/topics`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: input.name.trim(),
+            groupId: input.groupId,
+          }),
+        });
+        const body = await readJsonSafe(res);
+        if (!res.ok) {
+          const existing = mapApiAnyTopic(body?.existing) ?? undefined;
+          return {
+            ok: false,
+            mode: 'api',
+            error: mapTutorHttpError(res.status, body),
+            ...(existing ? { existing } : {}),
+          };
+        }
+        const created = mapApiCustomTopic(body?.topic);
+        if (!created) {
+          return {
+            ok: false,
+            mode: 'api',
+            error: {
+              code: 'invalid_response',
+              status: res.status,
+              message: 'Phản hồi tạo chủ đề từ máy chủ không đúng định dạng.',
+            },
+          };
+        }
+
+        // Lấy lại danh sách chủ đề mới nhất từ GET /api/topics
+        const refreshed = await this.loadTopics();
+        return {
+          ok: true,
+          mode: 'api',
+          topic: created,
+          ...(refreshed.ok ? { customTopics: refreshed.customTopics } : {}),
+        };
+      } catch {
+        return {
+          ok: false,
+          mode: 'api',
+          error: {
+            code: 'network_error',
+            message:
+              'Không kết nối được máy chủ để tạo chủ đề. Hãy kiểm tra mạng rồi thử lại.',
           },
         };
       }
@@ -748,6 +865,7 @@ export function createTutorHomePracticeDataSource(
     fetchImpl?: typeof fetch;
     baseUrl?: string;
     now?: () => Date;
+    storage?: TopicStorageLike | null;
   },
 ): TutorHomePracticeDataSource {
   if (mode === 'api') {
@@ -756,5 +874,8 @@ export function createTutorHomePracticeDataSource(
       baseUrl: options?.baseUrl,
     });
   }
-  return createDemoTutorDataSource({ now: options?.now });
+  return createDemoTutorDataSource({
+    now: options?.now,
+    storage: options?.storage,
+  });
 }
