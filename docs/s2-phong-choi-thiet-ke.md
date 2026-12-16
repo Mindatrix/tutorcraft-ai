@@ -83,6 +83,8 @@ create table match_queue (
 create index match_queue_pair_idx on match_queue (class_id, lesson_id, game, enqueued_at) where room_id is null;
 ```
 
+Mã game 1-1 = giá trị lessons.game đã chuẩn hóa (`tug_of_war`, `kayak_rush`). Giao diện dùng tên ngắn `tug`/`kayak` và đổi qua normalizeLessonGame.
+
 **Quyền truy cập**
 - **RLS** bật trên cả 3 bảng.
 - `authenticated` (gia sư): chỉ `select` phòng và người chơi thuộc lớp mình (`classes.tutor_id = auth.uid()`). Không được ghi.
