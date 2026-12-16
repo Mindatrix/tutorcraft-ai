@@ -1,0 +1,150 @@
+{
+  "id": "enough-and-too",
+  "title_vi": "Cấu trúc với enough và too",
+  "title_en": "Enough & too",
+  "group": "nouns",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Enough với tính từ/trạng từ: tính từ / trạng từ + ENOUGH + (for + O) + to V\nEnough với danh từ: ENOUGH + danh từ + (for + O) + to V\nToo với tính từ/trạng từ: TOO + tính từ / trạng từ + (for + O) + to V\nToo với danh từ: too many + N đếm được số nhiều | too much + N không đếm được",
+    "negative": "S + be + not + tính từ + enough + to V (không đủ... để...)",
+    "question": "Is + S + tính từ + enough + to V? / Do we have enough + danh từ + to V?"
+  },
+  "usage": [
+    "NHỚ VỊ TRÍ CỦA ENOUGH: đứng SAU tính từ/trạng từ (warm enough, fast enough), nhưng đứng TRƯỚC danh từ (enough chairs, enough flour).",
+    "Too + tính từ/trạng từ + (for someone) + to V mang nghĩa TIÊU CỰC (\"quá... đến nỗi KHÔNG THỂ làm gì\"): This wooden crate is too heavy for me to lift alone.",
+    "Phân biệt too (quá mức gây bất tiện/vấn đề) với very (rất, chỉ nhấn mạnh mức độ): \"The tea is very hot, which I love\" vs \"The tea is too hot to sip right now\".",
+    "Có thể chuyển đổi qua lại giữa too ... to và not + tính từ trái nghĩa + enough + to: The bridge is too narrow for buses to cross = The bridge is not wide enough for buses to cross."
+  ],
+  "signals": [
+    "Tính từ/trạng từ đứng TRƯỚC enough (tall enough, clearly enough)",
+    "Danh từ đứng SAU enough (enough time, enough volunteers)",
+    "Too + adj + to V luôn mang nghĩa phủ định ngầm (không thể làm được), KHÔNG thêm not trước to V"
+  ],
+  "exam_traps": [
+    "Đặt enough trước tính từ: viết sai \"enough strong\" -> đúng là \"strong enough\".",
+    "Lặp lại tân ngữ it/them ở cuối cấu trúc too ... to / enough ... to khi tân ngữ đó chính là chủ ngữ đầu câu: viết sai \"The soup is too hot to eat it\" -> phải bỏ it: \"The soup is too hot to eat\".",
+    "Nhầm too much / too many với too: không viết \"too much heavy\" (heavy là tính từ -> chỉ dùng \"too heavy\"); chỉ dùng too much/too many trước DANH TỪ (too much salt, too many boxes)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "This canvas tent isn't enough large for five campers.",
+      "right": "This canvas tent isn't large enough for five campers.",
+      "note": "Enough luôn đứng SAU tính từ (large enough)."
+    },
+    {
+      "wrong": "Those porcelain bowls are too fragile to pack them in a soft bag.",
+      "right": "Those porcelain bowls are too fragile to pack in a soft bag.",
+      "note": "Chủ ngữ đầu câu đã là Those porcelain bowls nên không lặp lại đại từ them sau pack."
+    },
+    {
+      "wrong": "Today's coastal wind is too much strong for kayaking.",
+      "right": "Today's coastal wind is too strong for kayaking.",
+      "note": "Trước tính từ (strong) chỉ dùng too, không dùng too much."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The morning light is bright enough to sketch without turning on the desk lamp.",
+      "vi": "Ánh sáng buổi sáng đủ rõ để phác họa mà không cần bật đèn bàn."
+    },
+    {
+      "en": "We didn't bring enough bamboo stakes to support all the climbing bean vines.",
+      "vi": "Chúng tôi đã không mang đủ cọc tre để chống hết các giàn đậu leo."
+    },
+    {
+      "en": "The stone steps were too slippery after the shower for anyone to run down.",
+      "vi": "Các bậc đá quá trơn sau cơn mưa rào nên không ai chạy xuống được."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Is the river water ___ for the kids to wade across safely?",
+      "options": [
+        "enough shallow",
+        "shallow enough",
+        "too shallow enough",
+        "enough of shallow"
+      ],
+      "answerIndex": 1,
+      "explanation": "Enough đứng SAU tính từ: shallow enough."
+    },
+    {
+      "question": "Do we have ___ to bake two trays of sesame biscuits this afternoon?",
+      "options": [
+        "flour enough",
+        "too flour",
+        "enough flour",
+        "many enough flour"
+      ],
+      "answerIndex": 2,
+      "explanation": "Enough đứng TRƯỚC danh từ: enough flour."
+    },
+    {
+      "question": "That shelf is ___ high for my little brother to reach without a sturdy stool.",
+      "options": [
+        "too",
+        "too much",
+        "enough",
+        "very"
+      ],
+      "answerIndex": 0,
+      "explanation": "Mẫu too + tính từ (high) + for O + to V diễn tả quá cao đến nỗi không với tới."
+    },
+    {
+      "question": "There was ___ noise near the construction site to record the interview clearly.",
+      "options": [
+        "too many",
+        "enough much",
+        "very many",
+        "too much"
+      ],
+      "answerIndex": 3,
+      "explanation": "Noise là danh từ không đếm được nên dùng too much noise."
+    },
+    {
+      "question": "Chọn câu viết lại đúng cho: \"The suitcase is too heavy for Lan to lift.\"",
+      "options": [
+        "The suitcase isn't enough light for Lan to lift it.",
+        "The suitcase isn't light enough for Lan to lift.",
+        "The suitcase isn't light enough for Lan to lift it.",
+        "The suitcase is light enough for Lan not to lift."
+      ],
+      "answerIndex": 1,
+      "explanation": "Too heavy = not light enough; bỏ đại từ thừa it ở cuối câu."
+    }
+  ],
+  "related": [
+    "to-infinitive-purpose-adjectives",
+    "few-a-few-little-a-little",
+    "some-any-no-much-many"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

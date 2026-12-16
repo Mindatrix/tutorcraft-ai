@@ -1,14 +1,24 @@
 import { loadTopics } from './schema';
+import articlesAAnThe from '../../../content/grammar/articles-a-an-the.json';
+import asAsEqualityMultipliers from '../../../content/grammar/as-as-equality-multipliers.json';
+import bareInfinitivePatterns from '../../../content/grammar/bare-infinitive-patterns.json';
 import causativeHaveGet from '../../../content/grammar/causative-have-get.json';
+import comparativesAndSuperlatives from '../../../content/grammar/comparatives-and-superlatives.json';
+import comparisonCommonMistakes from '../../../content/grammar/comparison-common-mistakes.json';
 import conditionalCommonMistakes from '../../../content/grammar/conditional-common-mistakes.json';
 import conditionalConjunctions from '../../../content/grammar/conditional-conjunctions.json';
 import conditionalInversion from '../../../content/grammar/conditional-inversion.json';
 import definingRelativeClauses from '../../../content/grammar/defining-relative-clauses.json';
+import doubleComparatives from '../../../content/grammar/double-comparatives.json';
+import eachEveryAllBothEitherNeither from '../../../content/grammar/each-every-all-both-either-neither.json';
+import enoughAndToo from '../../../content/grammar/enough-and-too.json';
+import fewAFewLittleALittle from '../../../content/grammar/few-a-few-little-a-little.json';
 import firstConditional from '../../../content/grammar/first-conditional.json';
 import futureContinuous from '../../../content/grammar/future-continuous.json';
 import futurePerfectContinuous from '../../../content/grammar/future-perfect-continuous.json';
 import futurePerfect from '../../../content/grammar/future-perfect.json';
 import futureSimple from '../../../content/grammar/future-simple.json';
+import gerundVsInfinitiveMeaning from '../../../content/grammar/gerund-vs-infinitive-meaning.json';
 import impersonalReportingPassive from '../../../content/grammar/impersonal-reporting-passive.json';
 import impliedReducedConditionals from '../../../content/grammar/implied-reduced-conditionals.json';
 import mixedConditionals from '../../../content/grammar/mixed-conditionals.json';
@@ -47,9 +57,14 @@ import reportedStatementsBackshift from '../../../content/grammar/reported-state
 import reportedTimePlaceChanges from '../../../content/grammar/reported-time-place-changes.json';
 import reportingVerbsPatterns from '../../../content/grammar/reporting-verbs-patterns.json';
 import secondConditional from '../../../content/grammar/second-conditional.json';
+import someAnyNoMuchMany from '../../../content/grammar/some-any-no-much-many.json';
 import thirdConditional from '../../../content/grammar/third-conditional.json';
+import toInfinitivePurposeAdjectives from '../../../content/grammar/to-infinitive-purpose-adjectives.json';
+import verbsFollowedByGerund from '../../../content/grammar/verbs-followed-by-gerund.json';
+import verbsFollowedByToInfinitive from '../../../content/grammar/verbs-followed-by-to-infinitive.json';
 import wishIfOnly from '../../../content/grammar/wish-if-only.json';
 import wishWould from '../../../content/grammar/wish-would.json';
+import zeroArticle from '../../../content/grammar/zero-article.json';
 import zeroConditional from '../../../content/grammar/zero-conditional.json';
 
 // Thêm chủ điểm: tạo content/grammar/<id>.json rồi thêm nó vào đây (test báo nếu quên). Thứ tự ở đây là
@@ -75,6 +90,11 @@ export const GRAMMAR_TOPICS = loadTopics([
   modalsPoliteRequests,
   modalsDeduction,
   modalsPerfect,
+  verbsFollowedByGerund,
+  verbsFollowedByToInfinitive,
+  gerundVsInfinitiveMeaning,
+  toInfinitivePurposeAdjectives,
+  bareInfinitivePatterns,
   passivePresentPastSimple,
   passiveContinuous,
   passivePerfect,
@@ -107,4 +127,14 @@ export const GRAMMAR_TOPICS = loadTopics([
   nonDefiningRelativeClauses,
   reducedRelativeClauses,
   relativePrepositionWhomWhich,
+  articlesAAnThe,
+  zeroArticle,
+  fewAFewLittleALittle,
+  someAnyNoMuchMany,
+  eachEveryAllBothEitherNeither,
+  enoughAndToo,
+  comparativesAndSuperlatives,
+  asAsEqualityMultipliers,
+  doubleComparatives,
+  comparisonCommonMistakes,
 ]);

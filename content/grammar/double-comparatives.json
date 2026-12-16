@@ -1,0 +1,149 @@
+{
+  "id": "double-comparatives",
+  "title_vi": "So sánh kép (the more... the more... và càng ngày càng)",
+  "title_en": "Double & repeated comparatives",
+  "group": "adjectives",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Đồng tiến (càng... càng...): The + so sánh hơn (+ N) + S + V, the + so sánh hơn (+ N) + S + V\nLũy tiến (càng ngày càng): tính từ ngắn-er and tính từ ngắn-er | more and more + tính từ dài / danh từ",
+    "negative": "The less + adj/adv + S + V, the less / the more + adj/adv + S + V\nless and less + tính từ dài / danh từ không đếm được",
+    "question": "Hai vế của The ..., the ... luôn bắt đầu bằng mạo từ THE + dạng so sánh hơn (không dùng so sánh nhất)."
+  },
+  "usage": [
+    "So sánh đồng tiến (The ..., the ...) diễn tả mối quan hệ nhân quả tăng hoặc giảm song song giữa hai yếu tố: The earlier we leave, the less traffic we face. The more carefully you proofread, the fewer typos remain.",
+    "Đưa cả tính từ/trạng từ/danh từ đi kèm lên ngay sau The + so sánh hơn: The more books she reads, the wider her vocabulary becomes.",
+    "Có thể rút gọn thành cụm ngắn quen thuộc trong giao tiếp: The sooner, the better (Càng sớm càng tốt); The more, the merrier (Càng đông càng vui).",
+    "So sánh lũy tiến diễn tả sự thay đổi liên tục theo thời gian (càng ngày càng): As autumn arrives, the evenings grow cooler and cooler. Local crafts are becoming more and more popular."
+  ],
+  "signals": [
+    "Đầu cả hai vế đều có The + so sánh hơn (The faster..., the more...)",
+    "Cặp and nối hai dạng so sánh hơn giống nhau (warmer and warmer, more and more crowded)",
+    "Động từ thường đi với so sánh lũy tiến: get, become, grow, turn"
+  ],
+  "exam_traps": [
+    "Quên mạo từ The ở vế thứ hai: viết sai \"The harder you practice, better you play\" -> phải có the ở cả hai vế: \"The harder you practice, the better you play\".",
+    "Đặt sai trật tự câu ở vế The ..., the ...: KHÔNG đảo trợ động từ như câu hỏi, giữ nguyên S + V sau cụm so sánh hơn (\"The higher we climbed, the cooler the air became\", KHÔNG viết \"the cooler became the air\").",
+    "Viết \"more popular and more popular\": với tính từ dài chỉ lặp từ more (\"more and more popular\")."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The more you practice speaking, more confident you will feel.",
+      "right": "The more you practice speaking, the more confident you will feel.",
+      "note": "Cả hai vế của so sánh đồng tiến đều bắt buộc có mạo từ the."
+    },
+    {
+      "wrong": "The lantern festival is getting more crowded and more crowded every year.",
+      "right": "The lantern festival is getting more and more crowded every year.",
+      "note": "Với tính từ dài, chỉ lặp lại more and more + tính từ."
+    },
+    {
+      "wrong": "The longest we waited at the dock, the colder the wind felt.",
+      "right": "The longer we waited at the dock, the colder the wind felt.",
+      "note": "So sánh đồng tiến luôn dùng so sánh HƠN (longer), không dùng so sánh nhất (longest)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The higher we hiked up the pine ridge, the clearer the bay looked below.",
+      "vi": "Chúng tôi càng leo lên cao trên sống núi thông, vịnh biển bên dưới trông càng rõ."
+    },
+    {
+      "en": "The more patiently you knead the dough, the softer the steamed buns turn out.",
+      "vi": "Bạn càng nhồi bột kiên nhẫn thì bánh bao hấp ra càng mềm."
+    },
+    {
+      "en": "Since the new bike lanes opened, cycling to school has become safer and safer.",
+      "vi": "Từ khi làn xe đạp mới mở, việc đạp xe đi học trở nên càng ngày càng an toàn."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The closer we got to the harbor, ___ the smell of roasted squid became.",
+      "options": [
+        "stronger",
+        "the stronger",
+        "the strongest",
+        "more strong"
+      ],
+      "answerIndex": 1,
+      "explanation": "Vế thứ hai của so sánh đồng tiến cần đủ the + so sánh hơn (the stronger)."
+    },
+    {
+      "question": "Because of the steep rise in fuel costs, electric bicycles are becoming ___.",
+      "options": [
+        "more common and more common",
+        "commoner and commoner",
+        "more and more common",
+        "most and most common"
+      ],
+      "answerIndex": 2,
+      "explanation": "So sánh lũy tiến với tính từ dài (common) dùng more and more + tính từ."
+    },
+    {
+      "question": "___ you organize your study notes, the easier it is to review before a quiz.",
+      "options": [
+        "The more neatly",
+        "More neatly",
+        "The most neatly",
+        "The neatlier"
+      ],
+      "answerIndex": 0,
+      "explanation": "Bổ nghĩa cho động từ organize dùng trạng từ neatly -> The more neatly."
+    },
+    {
+      "question": "The less sugar you add to the plum tea, ___ its natural tartness tastes.",
+      "options": [
+        "fresher",
+        "the freshest",
+        "more fresh",
+        "the fresher"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cấu trúc The less..., the + so sánh hơn (the fresher)."
+    },
+    {
+      "question": "Chọn câu so sánh kép viết đúng.",
+      "options": [
+        "The more books a village library owns, more children visit it.",
+        "The more books a village library owns, the more children visit it.",
+        "The most books a village library owns, the most children visit it.",
+        "More books a village library owns, the more children visit it."
+      ],
+      "answerIndex": 1,
+      "explanation": "Cả hai vế đều mở đầu bằng The + so sánh hơn (The more books..., the more children...)."
+    }
+  ],
+  "related": [
+    "comparatives-and-superlatives",
+    "as-as-equality-multipliers",
+    "comparison-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
