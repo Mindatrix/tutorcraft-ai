@@ -1,0 +1,144 @@
+{
+  "id": "passive-present-past-simple",
+  "title_vi": "Câu bị động thì hiện tại đơn và quá khứ đơn",
+  "title_en": "Passive voice: present & past simple",
+  "group": "passive",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "Cambridge",
+    "GiuaKy",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Hiện tại đơn: S + am / is / are + V3/ed\nQuá khứ đơn: S + was / were + V3/ed",
+    "negative": "Hiện tại đơn: S + am / is / are + not + V3/ed\nQuá khứ đơn: S + was / were + not + V3/ed",
+    "question": "Am / Is / Are + S + V3/ed?\nWas / Were + S + V3/ed?"
+  },
+  "usage": [
+    "Nhấn mạnh đối tượng chịu tác động thay vì người thực hiện hành động: This herbal tea is grown in Lam Dong.",
+    "Dùng khi không biết hoặc không cần nêu rõ ai làm: My bicycle was stolen outside the bakery last night.",
+    "Dùng để mô tả quy trình sản xuất hoặc sự kiện lịch sử: Rice paper is dried in the sun. The bridge was built in 1985.",
+    "Khi cần nêu tác nhân gây ra hành động, thêm by + tác nhân ở cuối câu: The song was written by a local musician."
+  ],
+  "signals": [
+    "Chủ ngữ là vật hoặc người chịu tác động (the letters, the bridge, the glass)",
+    "Có cụm by + người/tổ chức thực hiện hành động ở cuối câu",
+    "Các mốc thời gian hiện tại đơn (every day, usually) hoặc quá khứ đơn (yesterday, last year, in 2010)"
+  ],
+  "exam_traps": [
+    "Quên động từ to be trước V3/ed: viết nhầm \"The window broke by the ball\" thay vì \"The window was broken by the ball\".",
+    "Nhầm dạng quá khứ V2 với phân từ hai V3 ở động từ bất quy tắc: viết \"was wrote\" thay vì \"was written\".",
+    "Chia nhầm số ít/số nhiều của be theo danh từ đứng gần thay vì chủ ngữ chính: \"The boxes on the shelf were packed carefully\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "This bridge built in 1998.",
+      "right": "This bridge was built in 1998.",
+      "note": "Câu bị động luôn cần động từ to be (was/were) đi trước V3/ed."
+    },
+    {
+      "wrong": "English is speak in many countries.",
+      "right": "English is spoken in many countries.",
+      "note": "Sau am/is/are phải dùng phân từ hai (spoken), không dùng động từ nguyên mẫu."
+    },
+    {
+      "wrong": "The museum is closed by someone every Monday.",
+      "right": "The museum is closed every Monday.",
+      "note": "Bỏ by someone / by people khi tác nhân không cụ thể hoặc không quan trọng."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Fresh bread is baked at this corner shop every morning at five.",
+      "vi": "Bánh mì tươi được nướng tại cửa tiệm góc phố này vào năm giờ mỗi sáng."
+    },
+    {
+      "en": "The old wooden schoolhouse was repaired after the heavy storm.",
+      "vi": "Ngôi trường gỗ cũ đã được sửa chữa sau cơn bão lớn."
+    },
+    {
+      "en": "Were these ceramic bowls painted by hand?",
+      "vi": "Những chiếc bát gốm này có phải được vẽ bằng tay không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Coffee beans ___ in the central highlands every winter.",
+      "options": [
+        "harvest",
+        "are harvested",
+        "were harvesting",
+        "is harvested"
+      ],
+      "answerIndex": 1,
+      "explanation": "Chủ ngữ số nhiều Coffee beans chịu tác động ở hiện tại đơn (every winter) nên dùng are harvested."
+    },
+    {
+      "question": "The lost wallet ___ near the park bench yesterday afternoon.",
+      "options": [
+        "found",
+        "is found",
+        "was found",
+        "were found"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sự việc quá khứ (yesterday) với chủ ngữ số ít The lost wallet dùng bị động quá khứ đơn: was found."
+    },
+    {
+      "question": "These glass bottles ___ recycled after we rinse them.",
+      "options": [
+        "are",
+        "is",
+        "was",
+        "be"
+      ],
+      "answerIndex": 0,
+      "explanation": "Chủ ngữ số nhiều These glass bottles ở hiện tại đơn đi với are."
+    },
+    {
+      "question": "Chọn câu bị động viết đúng.",
+      "options": [
+        "The letter was wrote by my aunt.",
+        "The letter wrote by my aunt.",
+        "The letter were written by my aunt.",
+        "The letter was written by my aunt."
+      ],
+      "answerIndex": 3,
+      "explanation": "Phân từ hai của write là written; chủ ngữ số ít The letter đi với was."
+    },
+    {
+      "question": "___ the classroom windows cleaned before the guests arrived?",
+      "options": [
+        "Were",
+        "Was",
+        "Did",
+        "Are"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu hỏi bị động quá khứ đơn với chủ ngữ số nhiều the classroom windows bắt đầu bằng Were."
+    }
+  ],
+  "related": [
+    "present-simple",
+    "past-simple",
+    "passive-continuous",
+    "passive-modals"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

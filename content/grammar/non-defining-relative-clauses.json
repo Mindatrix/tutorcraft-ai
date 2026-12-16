@@ -1,0 +1,142 @@
+{
+  "id": "non-defining-relative-clauses",
+  "title_vi": "Mệnh đề quan hệ không xác định",
+  "title_en": "Non-defining relative clauses",
+  "group": "clauses",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "Cambridge",
+    "GiuaKy",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Danh từ đã xác định, + who / which / whose / where / when + ..., + V chính\nBổ nghĩa cho cả mệnh đề trước: Mệnh đề chính, which + V số ít",
+    "negative": "Danh từ đã xác định, + who / which + trợ động từ phủ định + ..., + V chính",
+    "question": "Trợ động từ + S + V + danh từ đã xác định, + who / which + ...?"
+  },
+  "usage": [
+    "Thêm thông tin phụ về một danh từ vốn đã xác định rõ (tên riêng, địa danh, hoặc đi kèm my/this/that): My uncle Hung, who teaches carpentry, built our study desk.",
+    "Luôn được ngăn cách bằng dấu phẩy; nếu bỏ mệnh đề này đi, câu chính vẫn giữ nguyên nghĩa đầy đủ và rõ ràng.",
+    "Dùng dấu phẩy + which (sentential relative clause) để nhận xét về toàn bộ mệnh đề đứng trước, và động từ sau which luôn chia số ít: The rain stopped before noon, which made everyone relieved."
+  ],
+  "signals": [
+    "Có dấu phẩy đứng ngay trước đại từ quan hệ (và một dấu phẩy đóng nếu nằm giữa câu)",
+    "Danh từ đứng trước là tên riêng (Hoi An, Ms. Lan), có tính từ sở hữu (my mother, our library) hoặc chỉ định từ (this bridge, that album)",
+    "Cụm \", which + V số ít\" ở cuối câu để bình luận cả sự việc phía trước"
+  ],
+  "exam_traps": [
+    "Dùng that sau dấu phẩy: TUYỆT ĐỐI KHÔNG dùng that trong mệnh đề quan hệ không xác định; phải dùng who hoặc which.",
+    "Lược bỏ đại từ quan hệ dù nó làm tân ngữ: trong mệnh đề không xác định, KHÔNG bao giờ được lược bỏ who/which.",
+    "Quên dấu phẩy đóng khi mệnh đề không xác định nằm giữa câu, hoặc chia động từ số nhiều sau \", which\" bổ nghĩa cho cả câu."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Da Lat, that is famous for pine hills, stays cool all year.",
+      "right": "Da Lat, which is famous for pine hills, stays cool all year.",
+      "note": "Không dùng that trong mệnh đề quan hệ không xác định (sau dấu phẩy)."
+    },
+    {
+      "wrong": "My aunt, we visited last Sunday, owns a flower stall.",
+      "right": "My aunt, who we visited last Sunday, owns a flower stall.",
+      "note": "Mệnh đề không xác định không cho phép lược bỏ đại từ quan hệ."
+    },
+    {
+      "wrong": "He arrived twenty minutes early, which were very helpful.",
+      "right": "He arrived twenty minutes early, which was very helpful.",
+      "note": "Which thay cho cả mệnh đề trước nên động từ phải chia số ít (was)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Ms. Thao, who runs the community bookshop, hosts a reading circle every Saturday.",
+      "vi": "Cô Thảo, người điều hành hiệu sách cộng đồng, tổ chức buổi đọc sách vào mỗi thứ Bảy."
+    },
+    {
+      "en": "Our school courtyard, which was paved last summer, now has six shaded benches.",
+      "vi": "Sân trường tôi, vốn được lát gạch mùa hè năm ngoái, nay có thêm sáu ghế đá có bóng mát."
+    },
+    {
+      "en": "The ferry departed right on schedule, which gave us extra time at the pier.",
+      "vi": "Chuyến phà rời bến đúng giờ, điều đó giúp chúng tôi có thêm thời gian ở cầu cảng."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My older brother, ___ works as a marine biologist, sent us shells from Phu Quoc.",
+      "options": [
+        "that",
+        "who",
+        "which",
+        "what"
+      ],
+      "answerIndex": 1,
+      "explanation": "Mệnh đề không xác định có dấu phẩy, bổ nghĩa cho người (My older brother): dùng who, không dùng that."
+    },
+    {
+      "question": "The choir finished the rehearsal early, ___ surprised the music teacher.",
+      "options": [
+        "that",
+        "what",
+        "which",
+        "who"
+      ],
+      "answerIndex": 2,
+      "explanation": "Bổ nghĩa cho cả mệnh đề trước sau dấu phẩy phải dùng which."
+    },
+    {
+      "question": "Hue, ___ sits along the Perfume River, is known for its peaceful gardens.",
+      "options": [
+        "which",
+        "that",
+        "where",
+        "whose"
+      ],
+      "answerIndex": 0,
+      "explanation": "Chỗ trống làm chủ ngữ cho động từ sits sau dấu phẩy nên dùng which (không dùng where hay that)."
+    },
+    {
+      "question": "Chọn câu có dấu phẩy và đại từ quan hệ ĐÚNG.",
+      "options": [
+        "This dictionary, that I borrowed from Linh, has clear notes.",
+        "This dictionary, I borrowed from Linh, has clear notes.",
+        "This dictionary which I borrowed from Linh, has clear notes.",
+        "This dictionary, which I borrowed from Linh, has clear notes."
+      ],
+      "answerIndex": 3,
+      "explanation": "Mệnh đề không xác định nằm giữa câu cần đủ hai dấu phẩy, dùng which và không lược bỏ đại từ."
+    },
+    {
+      "question": "Mr. Nam, ___ workshop is behind the post office, repairs vintage clocks.",
+      "options": [
+        "who",
+        "whose",
+        "which",
+        "that"
+      ],
+      "answerIndex": 1,
+      "explanation": "Trước danh từ workshop cần đại từ sở hữu whose trong mệnh đề không xác định."
+    }
+  ],
+  "related": [
+    "defining-relative-clauses",
+    "relative-pronouns-who-which-that",
+    "relative-preposition-whom-which"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

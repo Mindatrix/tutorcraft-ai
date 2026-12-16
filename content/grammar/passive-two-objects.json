@@ -1,0 +1,141 @@
+{
+  "id": "passive-two-objects",
+  "title_vi": "Câu bị động với động từ có hai tân ngữ",
+  "title_en": "Passive voice with two objects",
+  "group": "passive",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "Cambridge",
+    "GiuaKy",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Cách 1 (tân ngữ chỉ người lên đầu): Người + be + V3/ed + vật\nCách 2 (tân ngữ chỉ vật lên đầu): Vật + be + V3/ed + to / for + người",
+    "negative": "Người + be + not + V3/ed + vật\nVật + be + not + V3/ed + to / for + người",
+    "question": "Be + người + V3/ed + vật?\nBe + vật + V3/ed + to / for + người?"
+  },
+  "usage": [
+    "Các động từ như give, send, offer, show, teach, lend, tell, award có cả tân ngữ gián tiếp (người) và tân ngữ trực tiếp (vật), nên có thể viết hai dạng câu bị động.",
+    "Đưa tân ngữ chỉ người làm chủ ngữ là cách tự nhiên và phổ biến hơn trong tiếng Anh hằng ngày: Minh was offered a summer internship.",
+    "Đưa tân ngữ chỉ vật làm chủ ngữ khi muốn nhấn mạnh vật đó, và nhớ thêm giới từ to (give/send/show/lend/offer) hoặc for (buy/make/cook/book) trước người nhận: A warm scarf was knitted for the baby."
+  ],
+  "signals": [
+    "Nhóm động từ đi với to: give, send, offer, show, tell, teach, lend, hand, award, pay",
+    "Nhóm động từ đi với for: buy, make, cook, build, book, order, choose",
+    "Câu chủ động có cấu trúc S + V + người + vật"
+  ],
+  "exam_traps": [
+    "Quên giới từ to hoặc for khi đưa vật lên làm chủ ngữ: viết \"The prize was given Minh\" thay vì \"The prize was given to Minh\".",
+    "Dùng nhầm to thay cho for với nhóm động từ buy/make/cook: phải viết \"A cake was baked for her\", không viết \"baked to her\".",
+    "Thêm thừa giới từ to/for khi đã đưa người lên làm chủ ngữ: viết \"She was lent a map\", không viết \"She was lent to a map\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "A new tablet was awarded the top student.",
+      "right": "A new tablet was awarded to the top student.",
+      "note": "Khi đưa vật lên đầu câu, phải thêm giới từ to trước người nhận."
+    },
+    {
+      "wrong": "A birthday sweater was bought to my grandfather.",
+      "right": "A birthday sweater was bought for my grandfather.",
+      "note": "Động từ buy đi với giới từ for, không đi với to."
+    },
+    {
+      "wrong": "We were shown to the old photo collection.",
+      "right": "We were shown the old photo collection.",
+      "note": "Khi người (We) là chủ ngữ, giữ nguyên tân ngữ chỉ vật phía sau, không thêm to."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Each runner was handed a cold towel at the finish line.",
+      "vi": "Mỗi vận động viên chạy bộ được trao một chiếc khăn lạnh tại vạch đích."
+    },
+    {
+      "en": "A detailed map of the hiking trail was sent to every participant.",
+      "vi": "Một bản đồ chi tiết đường mòn leo núi đã được gửi tới từng người tham gia."
+    },
+    {
+      "en": "A wooden bookshelf was built for the neighborhood reading corner.",
+      "vi": "Một chiếc kệ sách bằng gỗ đã được đóng cho góc đọc sách của khu phố."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "A scholarship ___ to the student who designed the solar water filter.",
+      "options": [
+        "was awarded",
+        "awarded",
+        "was awarding",
+        "were awarded"
+      ],
+      "answerIndex": 0,
+      "explanation": "Chủ ngữ số ít A scholarship ở bị động quá khứ đơn: was awarded to + người nhận."
+    },
+    {
+      "question": "The visitors were ___ a short documentary before touring the pottery village.",
+      "options": [
+        "shown to",
+        "shown",
+        "showing",
+        "show"
+      ],
+      "answerIndex": 1,
+      "explanation": "Khi người (The visitors) làm chủ ngữ, dùng were shown + vật, không thêm giới từ to."
+    },
+    {
+      "question": "A fresh loaf of rye bread was baked ___ our elderly neighbor.",
+      "options": [
+        "to",
+        "at",
+        "for",
+        "with"
+      ],
+      "answerIndex": 2,
+      "explanation": "Động từ bake thuộc nhóm làm giúp/tặng ai nên đi với giới từ for."
+    },
+    {
+      "question": "Chuyển câu \"The coach gave the team clear instructions\" sang bị động (chọn câu đúng).",
+      "options": [
+        "Clear instructions were given the team by the coach.",
+        "The team was given to clear instructions by the coach.",
+        "Clear instructions was given to the team by the coach.",
+        "The team was given clear instructions by the coach."
+      ],
+      "answerIndex": 3,
+      "explanation": "Đưa The team lên làm chủ ngữ: The team was given clear instructions (không thêm to)."
+    },
+    {
+      "question": "Has the updated schedule been sent ___ all the volunteers yet?",
+      "options": [
+        "for",
+        "to",
+        "by",
+        "on"
+      ],
+      "answerIndex": 1,
+      "explanation": "Động từ send đi với giới từ to khi vật (the updated schedule) là chủ ngữ."
+    }
+  ],
+  "related": [
+    "passive-present-past-simple",
+    "passive-modals",
+    "causative-have-get"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

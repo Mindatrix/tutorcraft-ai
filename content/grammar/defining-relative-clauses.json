@@ -1,0 +1,142 @@
+{
+  "id": "defining-relative-clauses",
+  "title_vi": "Mệnh đề quan hệ xác định",
+  "title_en": "Defining relative clauses",
+  "group": "clauses",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "Cambridge",
+    "GiuaKy",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Danh từ + who / which / that / whose / where / when + mệnh đề (KHÔNG có dấu phẩy)\nLược bỏ đại từ khi làm tân ngữ: Danh từ + S + V",
+    "negative": "Danh từ + (who / which / that) + trợ động từ phủ định + V",
+    "question": "Trợ động từ + S + V + danh từ + (who / which / that) + ...?"
+  },
+  "usage": [
+    "Cung cấp thông tin thiết yếu để xác định rõ danh từ đứng trước là người nào, vật nào; nếu bỏ mệnh đề này đi thì câu mất nghĩa hoặc quá mơ hồ: The student who sits in the front row asked a great question.",
+    "Cho phép dùng that thay cho who/which trong văn phong tự nhiên: The map that you drew saved us twenty minutes.",
+    "Có thể lược bỏ who, which, that khi chúng đóng vai trò TÂN NGỮ (theo sau ngay là chủ ngữ + động từ): The shoes (that) I bought yesterday feel very light."
+  ],
+  "signals": [
+    "Không có dấu phẩy ngăn cách giữa danh từ và mệnh đề quan hệ",
+    "Danh từ đứng trước thường chung chung (the woman, the book, a person, the bus) cần mệnh đề sau để làm rõ",
+    "Khi thấy Danh từ + S + V liền nhau (the dish my mom cooked), đại từ quan hệ làm tân ngữ đã được lược bỏ"
+  ],
+  "exam_traps": [
+    "Lược bỏ nhầm đại từ quan hệ khi nó làm CHỦ NGỮ: không được viết \"The boy won the race is my classmate\", bắt buộc giữ who/that (\"The boy who won the race is my classmate\").",
+    "Thêm dấu phẩy sai chỗ trước mệnh đề quan hệ xác định, khiến nghĩa câu bị đổi.",
+    "Bỏ nhầm whose: không bao giờ được lược bỏ whose dù trong mệnh đề xác định."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The woman lives next door bakes wonderful banana bread.",
+      "right": "The woman who lives next door bakes wonderful banana bread.",
+      "note": "Who đóng vai trò chủ ngữ của lives nên không được lược bỏ."
+    },
+    {
+      "wrong": "The notebook, that you left on my chair, has a blue cover.",
+      "right": "The notebook that you left on my chair has a blue cover.",
+      "note": "Mệnh đề quan hệ xác định không dùng dấu phẩy."
+    },
+    {
+      "wrong": "The coat I wore it to the hills kept me warm.",
+      "right": "The coat I wore to the hills kept me warm.",
+      "note": "Khi đã lược bỏ which/that làm tân ngữ, vẫn không được thêm it vào sau động từ wore."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The bus that stops in front of the market goes straight to the harbor.",
+      "vi": "Chuyến xe buýt dừng trước chợ chạy thẳng ra bến cảng."
+    },
+    {
+      "en": "The dumplings we made this morning disappeared within ten minutes.",
+      "vi": "Mẻ bánh bao chúng tôi làm sáng nay đã hết sạch trong mười phút."
+    },
+    {
+      "en": "People who read for twenty minutes before bed often fall asleep faster.",
+      "vi": "Những người đọc sách hai mươi phút trước khi ngủ thường dễ chìm vào giấc ngủ hơn."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Trong câu nào có thể lược bỏ đại từ quan hệ trong ngoặc?",
+      "options": [
+        "The driver (who) drove us to the station was very polite.",
+        "The parcel (which) arrived this morning was slightly wet.",
+        "The dictionary (that) you recommended helped me a lot.",
+        "The neighbor (whose) dog barked last night apologized."
+      ],
+      "answerIndex": 2,
+      "explanation": "Trong câu C, that làm tân ngữ của recommended (theo sau là chủ ngữ you) nên lược bỏ được."
+    },
+    {
+      "question": "The bridge ___ connects the two islands was closed for inspection.",
+      "options": [
+        "that",
+        "whom",
+        "where",
+        "whose"
+      ],
+      "answerIndex": 0,
+      "explanation": "Mệnh đề xác định không có dấu phẩy, làm chủ ngữ cho connects và bổ nghĩa cho vật The bridge: dùng that (hoặc which)."
+    },
+    {
+      "question": "Is that the wooden guitar ___ your uncle built last winter?",
+      "options": [
+        "who",
+        "what",
+        "where",
+        "that"
+      ],
+      "answerIndex": 3,
+      "explanation": "Bổ nghĩa cho danh từ chỉ vật the wooden guitar trong mệnh đề xác định: dùng that (hoặc which, hoặc lược bỏ)."
+    },
+    {
+      "question": "Chọn câu viết đúng ngữ pháp.",
+      "options": [
+        "The girl won the spelling contest is in class 8B.",
+        "The girl who won the spelling contest is in class 8B.",
+        "The girl, that won the spelling contest, is in class 8B.",
+        "The girl who she won the spelling contest is in class 8B."
+      ],
+      "answerIndex": 1,
+      "explanation": "Who làm chủ ngữ cho won nên không được bỏ, không dùng dấu phẩy và không lặp she."
+    },
+    {
+      "question": "The trail ___ we followed led to a quiet bamboo grove.",
+      "options": [
+        "where",
+        "who",
+        "which",
+        "whose"
+      ],
+      "answerIndex": 2,
+      "explanation": "Động từ follow cần tân ngữ trực tiếp (follow a trail) nên dùng which (hoặc that / lược bỏ)."
+    }
+  ],
+  "related": [
+    "relative-pronouns-who-which-that",
+    "non-defining-relative-clauses",
+    "reduced-relative-clauses"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

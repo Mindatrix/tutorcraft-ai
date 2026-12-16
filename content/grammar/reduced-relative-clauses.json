@@ -1,0 +1,142 @@
+{
+  "id": "reduced-relative-clauses",
+  "title_vi": "Rút gọn mệnh đề quan hệ",
+  "title_en": "Reduced relative clauses",
+  "group": "clauses",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "Cambridge",
+    "GiuaKy",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Chủ động: Danh từ + V-ing (bỏ who/which/that + be/V chia thì)\nBị động: Danh từ + V3/ed (bỏ who/which/that + be)\nSau the first / last / only / so sánh nhất: Danh từ + to V (chủ động) hoặc to be V3/ed (bị động)",
+    "negative": "Danh từ + not + V-ing / not + to V",
+    "question": "Trợ động từ + S + V + danh từ + V-ing / V3/ed / to V?"
+  },
+  "usage": [
+    "Dùng V-ing (hiện tại phân từ) để rút gọn mệnh đề quan hệ mang nghĩa CHỦ ĐỘNG: Students waiting at the gate should step under the roof (= who are waiting).",
+    "Dùng V3/ed (quá khứ phân từ) để rút gọn mệnh đề quan hệ mang nghĩa BỊ ĐỘNG: The lanterns hung across the alley glow softly at dusk (= which are hung).",
+    "Dùng to V (hoặc to be V3/ed) sau the first, the second, the last, the only và so sánh nhất: Linh was the first runner to reach the hilltop."
+  ],
+  "signals": [
+    "Sau danh từ là chỗ trống chia động từ nhưng câu đã có một động từ chính chia thì ở phía sau",
+    "Xét xem danh từ đứng trước tự thực hiện hành động (V-ing) hay chịu tác động (V3/ed)",
+    "Các cụm the first, the second, the last, the only, the best đứng trước danh từ gợi ý dạng to V"
+  ],
+  "exam_traps": [
+    "Dùng động từ chia thì (V-s/V2) trong cụm rút gọn khiến câu có hai động từ chính không có từ nối: viết sai \"The letter sent yesterday arrived\" thì đúng, nhưng viết \"The boy sits near the window is my cousin\" là sai (phải là sitting).",
+    "Nhầm chủ động V-ing và bị động V3/ed: \"The bridge connecting two villages\" (chủ động: cây cầu nối hai làng), còn \"The bridge built in 1990\" (bị động: được xây năm 1990).",
+    "Dùng V-ing thay vì to V sau the first / the last / the only."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The man stands beside the ticket booth is our guide.",
+      "right": "The man standing beside the ticket booth is our guide.",
+      "note": "Câu đã có động từ chính is, nên động từ bổ nghĩa chủ động cho The man phải rút gọn thành standing."
+    },
+    {
+      "wrong": "All vegetables growing in this greenhouse are organic.",
+      "right": "All vegetables grown in this greenhouse are organic.",
+      "note": "Rau được trồng (bị động) nên rút gọn bằng quá khứ phân từ grown."
+    },
+    {
+      "wrong": "She was the last student leaving the science lab.",
+      "right": "She was the last student to leave the science lab.",
+      "note": "Sau the last + danh từ, rút gọn mệnh đề quan hệ dùng to V."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The cyclists riding along the river path waved at the fishermen.",
+      "vi": "Những người đi xe đạp dọc lối ven sông vẫy tay chào các bác đánh cá."
+    },
+    {
+      "en": "The honey jars packed in straw baskets arrived without a single crack.",
+      "vi": "Những hũ mật ong được đóng trong giỏ rơm đã tới nơi mà không nứt một vết nào."
+    },
+    {
+      "en": "Minh was the only volunteer to notice the loose bolt on the wooden ramp.",
+      "vi": "Minh là tình nguyện viên duy nhất nhận ra chiếc bu-lông lỏng trên đường dốc gỗ."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The wooden boat ___ near the pier belongs to an old fisherman.",
+      "options": [
+        "ties",
+        "tying",
+        "tied",
+        "to tie"
+      ],
+      "answerIndex": 2,
+      "explanation": "Chiếc thuyền được buộc gần cầu cảng (nghĩa bị động) nên rút gọn bằng V3/ed: tied."
+    },
+    {
+      "question": "Anyone ___ to join the weekend sketch club should sign the sheet by Friday.",
+      "options": [
+        "wishing",
+        "wished",
+        "wishes",
+        "wish"
+      ],
+      "answerIndex": 0,
+      "explanation": "Nghĩa chủ động (who wishes to join) rút gọn thành hiện tại phân từ wishing."
+    },
+    {
+      "question": "Hoa was the first person in our class ___ the riddle correctly.",
+      "options": [
+        "solving",
+        "to solve",
+        "solved",
+        "solves"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sau the first + danh từ, rút gọn mệnh đề quan hệ dùng to V (to solve)."
+    },
+    {
+      "question": "The notebooks ___ on the top shelf are reserved for new students.",
+      "options": [
+        "stacking",
+        "stack",
+        "to stack",
+        "stacked"
+      ],
+      "answerIndex": 3,
+      "explanation": "Những cuốn vở được xếp chồng (bị động: which are stacked) rút gọn thành stacked."
+    },
+    {
+      "question": "Chọn câu rút gọn mệnh đề quan hệ đúng.",
+      "options": [
+        "The path leads to the waterfall is shaded by tall ferns.",
+        "The path leading to the waterfall is shaded by tall ferns.",
+        "The path led to the waterfall is shaded by tall ferns.",
+        "The path to leading to the waterfall is shaded by tall ferns."
+      ],
+      "answerIndex": 1,
+      "explanation": "Con đường dẫn tới thác nước mang nghĩa chủ động (which leads), rút gọn thành leading."
+    }
+  ],
+  "related": [
+    "defining-relative-clauses",
+    "passive-present-past-simple",
+    "non-defining-relative-clauses"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

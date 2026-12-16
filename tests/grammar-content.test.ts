@@ -79,3 +79,46 @@ test('chấm phần luyện: chỉ tính câu chọn đúng, câu bỏ trống k
   assert.equal(scoreQuickCheck(good, [answers[0], undefined, answers[2]]), 2);
   assert.equal(scoreQuickCheck(good, answers.map((a) => (a + 1) % 4)), 0);
 });
+
+test('ngữ pháp đợt 3: đủ 14 điểm câu bị động và mệnh đề quan hệ, không trùng id, đủ ví dụ và không gán nhãn đề thi THPT/IELTS', () => {
+  const batch3Ids = [
+    'passive-present-past-simple',
+    'passive-continuous',
+    'passive-perfect',
+    'passive-future',
+    'passive-modals',
+    'passive-get',
+    'causative-have-get',
+    'passive-two-objects',
+    'relative-pronouns-who-which-that',
+    'relative-whose-where-when',
+    'defining-relative-clauses',
+    'non-defining-relative-clauses',
+    'reduced-relative-clauses',
+    'relative-preposition-whom-which',
+  ];
+
+  assert.ok(GRAMMAR_TOPICS.length >= 26, 'Kho ngữ pháp phải có ít nhất 26 chủ điểm (12 thì + 14 đợt 3)');
+  assert.equal(new Set(GRAMMAR_TOPICS.map((t) => t.id)).size, GRAMMAR_TOPICS.length);
+
+  const byId = new Map(GRAMMAR_TOPICS.map((t) => [t.id, t]));
+  let passiveCount = 0;
+  let clausesCount = 0;
+
+  for (const id of batch3Ids) {
+    const topic = byId.get(id);
+    assert.ok(topic, `Thiếu chủ điểm đợt 3: ${id}`);
+    assert.equal(topic.reviewStatus, 'draft');
+    assert.equal(topic.examples.length, 3);
+    assert.equal(topic.quick_check.length, 5);
+    assert.ok(!topic.exams.includes('THPT') && !topic.exams.includes('IELTS'), `${id} không được gán nhãn THPT/IELTS`);
+    for (const ex of topic.examples) {
+      assert.ok(ex.en.trim().length > 0 && ex.vi.trim().length > 0, `${id} có ví dụ rỗng`);
+    }
+    if (topic.group === 'passive') passiveCount += 1;
+    if (topic.group === 'clauses') clausesCount += 1;
+  }
+
+  assert.equal(passiveCount, 8);
+  assert.equal(clausesCount, 6);
+});
