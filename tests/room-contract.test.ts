@@ -19,6 +19,9 @@ import {
   startProgressSend,
   type ProgressSync,
 } from '../src/components/flashcard/home-practice/room-play';
+import { HIDDEN_TAB_WARNING } from '../src/components/flashcard/home-practice/room-tug';
+import { runRoomMatch, type RoomMatchEnv } from '../src/components/flashcard/home-practice/room-match-driver';
+import type { RoomResult, RoomState } from '../src/components/flashcard/home-practice/room-types';
 import { answerRoomTug, castRoomTug, continueRoomTug, resultWaitMs, roomTugGame, roomTugProgress, roomTugResult, startRoomTug, type RoomTugGame, type RoomTugPlay } from '../src/components/flashcard/home-practice/room-tug';
 import { answerRoomKayak, castRoomKayak, continueRoomKayak, roomKayakGame, roomKayakProgress, roomKayakResult, startRoomKayak, type RoomKayakGame } from '../src/components/flashcard/home-practice/room-kayak';
 
@@ -543,4 +546,204 @@ test('contract Q3: classmates still wait for each other (pending until both hand
   assert.deepEqual([first.pending, first.outcome], [true, null]);
   s.tick(20_000);
   assert.equal(ok(await s.a.getRoom(rid)).status, 'playing', 'no early end against a person');
+});
+
+// ------------------------------------------------------------------- S2-D PR 4b: through the hook
+
+/** A clock-driven stand-in for window's timers (the server's clock is the device's here). */
+function fakeTimers(now: () => number) {
+  let seq = 0;
+  const jobs = new Map<number, { at: number; fn: () => void; every: number | null }>();
+  const add = (fn: () => void, ms: number, every: number | null) => {
+    const id = ++seq;
+    jobs.set(id, { at: now() + ms, fn, every });
+    return id;
+  };
+  const env = (page: RoomMatchEnv['page'] = null): RoomMatchEnv => ({
+    now,
+    setTimeout: (fn, ms) => add(fn, ms, null),
+    clearTimeout: (id) => void jobs.delete(id),
+    setInterval: (fn, ms) => add(fn, ms, ms),
+    clearInterval: (id) => void jobs.delete(id),
+    page,
+  });
+  const runDue = () => {
+    for (const [id, j] of [...jobs]) {
+      if (!jobs.has(id) || j.at > now()) continue;
+      if (j.every === null) jobs.delete(id);
+      else j.at += j.every;
+      j.fn();
+    }
+  };
+  return { env, runDue, count: () => jobs.size };
+}
+
+const flush = async () => {
+  for (let i = 0; i < 30; i++) await new Promise((r) => setImmediate(r));
+};
+
+/** One device: the hook's refs and setters, as useRoomMatch passes them to runRoomMatch. */
+function hookDevice(env: RoomMatchEnv, ds: RoomDataSource, room: RoomState, game: RoomTugGame) {
+  const refs = {
+    play: { current: startRoomTug(game) },
+    sync: { current: initialProgressSync() },
+    offset: { current: 0 },
+    finishing: { current: false },
+  };
+  const seen = {
+    finished: null as RoomResult | null,
+    cancelled: null as RoomState | null,
+    error: null as string | null,
+    halted: null as string | null,
+    hiddenNote: false,
+    opp: { answered: 0, correct: 0 },
+  };
+  // setPlay, then the hook's effect: the timers read the new play, its progress is queued.
+  const setPlay = (update: (p: RoomTugPlay) => RoomTugPlay) => {
+    refs.play.current = update(refs.play.current);
+    refs.sync.current = queueProgress(refs.sync.current, roomTugProgress(game, refs.play.current));
+  };
+  const stop = runRoomMatch(env, {
+    ds,
+    roomId: room.id,
+    game,
+    startsAtMs: parseRoomTime(room.startsAt) ?? 0,
+    endsAtMs: parseRoomTime(room.endsAt) ?? 0,
+    refs,
+    handlers: () => ({
+      onFinished: (r) => (seen.finished = r),
+      onCancelled: (r) => (seen.cancelled = r),
+      onError: (e) => (seen.error = e.code),
+    }),
+    show: {
+      play: setPlay,
+      nowLocal: () => {},
+      offset: () => {},
+      oppProgress: (p) => (seen.opp = p),
+      netError: () => {},
+      halted: (m) => (seen.halted = m),
+      hiddenNote: (on) => (seen.hiddenNote = on),
+    },
+  });
+  return { refs, seen, setPlay, stop };
+}
+
+test('contract PR 4b: a whole Kéo co match through runRoomMatch (useRoomMatch\'s timers) on both devices', async () => {
+  const s = await setup();
+  const { rid } = await pairedAndReady(s);
+  const roomA = ok(await s.a.getRoom(rid));
+  const roomB = ok(await s.b.getRoom(rid));
+  const gA = roomTugGame(roomA.words, roomA.seed ?? '') as RoomTugGame;
+  const gB = roomTugGame(roomB.words, roomB.seed ?? '') as RoomTugGame;
+  const startsAt = parseRoomTime(roomA.startsAt) ?? 0;
+
+  const listeners = new Set<() => void>();
+  const page = {
+    visibilityState: 'visible',
+    title: 'Đấu với bạn',
+    addEventListener: (_: 'visibilitychange', fn: () => void) => void listeners.add(fn),
+    removeEventListener: (_: 'visibilitychange', fn: () => void) => void listeners.delete(fn),
+  };
+  const timers = fakeTimers(s.now);
+  const A = hookDevice(timers.env(page), s.a, roomA, gA);
+  const B = hookDevice(timers.env(), s.b, roomB, gB);
+  const rightB = new Set([0, 2, 3, 5, 6, 8]);
+  const answer = (d: typeof A, g: RoomTugGame, i: number, right: boolean) => {
+    const q = g.set.questions[i];
+    d.setPlay((p) => castRoomTug(g, p));
+    d.setPlay((p) => answerRoomTug(g, p, right ? q.correct_idx : (q.correct_idx + 1) % q.options.length));
+    d.setPlay((p) => continueRoomTug(g, p));
+  };
+
+  let asked = 0;
+  for (let step = 0; step < 400 && !(A.seen.finished && B.seen.finished); step++) {
+    s.tick(250);
+    timers.runDue();
+    await flush();
+    const since = s.now() - startsAt;
+    // A answers every 1.5 s, B half a second after A.
+    if (since > 0 && since % 1500 === 0 && asked < 10) answer(A, gA, asked, true);
+    if (since > 500 && since % 1500 === 500 && asked < 10) {
+      answer(B, gB, asked, rightB.has(asked));
+      asked++;
+    }
+    if (asked === 4 && since % 1500 === 1000) {
+      // Q4 on A: hiding the tab only warns; coming back clears it after a while.
+      page.visibilityState = 'hidden';
+      listeners.forEach((fn) => fn());
+      assert.equal(page.title, HIDDEN_TAB_WARNING);
+      assert.equal(A.seen.hiddenNote, true);
+      page.visibilityState = 'visible';
+      listeners.forEach((fn) => fn());
+      assert.equal(page.title, 'Đấu với bạn');
+    }
+  }
+
+  assert.equal(asked, 10);
+  assert.ok(A.refs.play.current.done && B.refs.play.current.done);
+  assert.equal(A.seen.hiddenNote, false, 'the note went away');
+  assert.ok(A.seen.opp.correct > 0 && B.seen.opp.correct > 0, 'each saw the other pull, by the progress the timers sent');
+  assert.equal(A.seen.halted, 'Em đã xong! Đang nộp kết quả…');
+  assert.deepEqual([A.seen.error, B.seen.error, A.seen.cancelled, B.seen.cancelled], [null, null, null, null]);
+  assert.ok(A.seen.finished && B.seen.finished, 'both handed in by themselves');
+  assert.deepEqual([A.seen.finished.pending, B.seen.finished.pending].sort(), [false, true], 'the first waits, the second ends it');
+  assert.equal(ok(await s.a.getRoom(rid)).outcome, 'win');
+  assert.equal(ok(await s.b.getRoom(rid)).outcome, 'lose');
+  const saved = await s.lessons.listAttempts({ lessonId: s.lessonId });
+  assert.deepEqual(saved.map((a) => a.correct).sort(), [10, 6].sort());
+
+  A.stop();
+  B.stop();
+  assert.equal(timers.count(), 0, 'stop clears every timer');
+  assert.equal(listeners.size, 0);
+});
+
+test('contract PR 4b: through runRoomMatch, time up hands in what was answered (both still there)', async () => {
+  const s = await setup();
+  const { rid } = await pairedAndReady(s);
+  const roomA = ok(await s.a.getRoom(rid));
+  const roomB = ok(await s.b.getRoom(rid));
+  const gA = roomTugGame(roomA.words, roomA.seed ?? '') as RoomTugGame;
+  const gB = roomTugGame(roomB.words, roomB.seed ?? '') as RoomTugGame;
+  const endsAt = parseRoomTime(roomA.endsAt) ?? 0;
+  const timers = fakeTimers(s.now);
+  // Neither answers; both pages stay open ("still here" every 1.8 s), so the server's time runs out.
+  const A = hookDevice(timers.env(), s.a, roomA, gA);
+  const B = hookDevice(timers.env(), s.b, roomB, gB);
+  for (let step = 0; step < 2000 && !(A.seen.finished && B.seen.finished); step++) {
+    s.tick(250);
+    timers.runDue();
+    await flush();
+  }
+  assert.ok(s.now() >= endsAt, 'not before the end');
+  assert.deepEqual([A.seen.halted, B.seen.halted], ['Hết giờ! Đang nộp kết quả…', 'Hết giờ! Đang nộp kết quả…']);
+  assert.deepEqual([A.seen.error, B.seen.error], [null, null]);
+  assert.ok(A.seen.finished && B.seen.finished);
+  assert.equal(ok(await s.a.getRoom(rid)).status, 'finished');
+  A.stop();
+  B.stop();
+  assert.equal(timers.count(), 0);
+});
+
+test('contract PR 4b: through runRoomMatch, the opponent away 60 s ends the match; the 409 shows the room', async () => {
+  const s = await setup();
+  const { rid } = await pairedAndReady(s);
+  const roomA = ok(await s.a.getRoom(rid));
+  const gA = roomTugGame(roomA.words, roomA.seed ?? '') as RoomTugGame;
+  const endsAt = parseRoomTime(roomA.endsAt) ?? 0;
+  const timers = fakeTimers(s.now);
+  const A = hookDevice(timers.env(), s.a, roomA, gA);
+  for (let step = 0; step < 2000 && !A.seen.finished && !A.seen.error; step++) {
+    s.tick(250);
+    timers.runDue();
+    await flush();
+  }
+  assert.ok(s.now() < endsAt, 'before the time is up');
+  assert.equal(A.seen.halted, null, 'not handed in: the room was read instead');
+  assert.equal(A.seen.error, null);
+  assert.ok(A.seen.finished);
+  assert.equal(A.seen.finished.pending, false);
+  assert.equal(A.seen.finished.outcome, 'win', 'B left the match');
+  A.stop();
+  assert.equal(timers.count(), 0);
 });
