@@ -61,3 +61,61 @@ export function rosterStep(status: number | null, body: unknown): RosterStep {
   if (b.enabled !== true || names.length === 0) return { kind: 'type', note: null };
   return { kind: 'list', className: typeof b.className === 'string' ? b.className : '', nicknames: names };
 }
+
+// ------------------------------------------------------------------------------ the messages
+
+/** Under the PIN box (owner 17/12/2026: new PINs have 4 digits, old 6-digit ones still work). */
+export const PIN_HINT = `PIN có ${PIN_LEN} chữ số. PIN cũ có ${LEGACY_PIN_LEN} chữ số vẫn dùng được.`;
+export const CODE_SHORT = `Mã lớp có ${CODE_LEN} chữ và số. Em xem lại tờ thầy/cô đưa nhé!`;
+
+/** Why the PIN cannot be sent yet (null: it can). Short, for a child. */
+export function pinProblem(pin: string): string | null {
+  if (pinReady(pin)) return null;
+  if (pin.length === 0) return 'Em nhập PIN nhé!';
+  if (pin.length < PIN_LEN) return `PIN có ${PIN_LEN} chữ số. Em nhập đủ nhé!`;
+  return `PIN có ${PIN_LEN} chữ số (PIN cũ có ${LEGACY_PIN_LEN} chữ số). Em xem lại nhé!`;
+}
+
+export const LOGIN_MESSAGES = {
+  /** 401: the server never says which of code, name or PIN was wrong, so neither does this page. */
+  wrong: 'Mã lớp, tên hoặc PIN chưa đúng. Em kiểm tra lại nhé!',
+  locked: 'Em nhập sai nhiều lần nên tài khoản tạm khoá. Đợi một lúc hoặc nhờ thầy/cô mở khoá nhé!',
+  archived: 'Lớp này đã được thầy/cô lưu trữ nên chưa vào được. Em hỏi thầy/cô nhé!',
+  closed: 'Lớp này chưa mở cho em vào. Em hỏi thầy/cô nhé!',
+  bad: 'Em kiểm tra lại mã lớp, tên và PIN nhé!',
+  busy: 'Máy chủ đang bận. Em thử lại sau ít phút nhé!',
+  offline: 'Mất mạng rồi. Em kiểm tra Wi-Fi hoặc 4G rồi thử lại nhé!',
+  other: 'Chưa vào được. Em thử lại nhé!',
+} as const;
+
+/** "Thử nhanh quá" with the wait: from Retry-After when the server sends one, else about a minute. */
+export function tooManyMessage(retryAfterSec: number | null): string {
+  if (retryAfterSec === null || !Number.isFinite(retryAfterSec) || retryAfterSec <= 0) return 'Em thử nhanh quá. Đợi khoảng 1 phút rồi thử lại nhé!';
+  if (retryAfterSec < 60) return `Em thử nhanh quá. Đợi ${Math.ceil(retryAfterSec)} giây rồi thử lại nhé!`;
+  return `Em thử nhanh quá. Đợi ${Math.ceil(retryAfterSec / 60)} phút rồi thử lại nhé!`;
+}
+
+/** Retry-After in seconds (a number of seconds or an HTTP date), else null. */
+export function retryAfterSeconds(header: string | null | undefined, nowMs: number): number | null {
+  if (!header) return null;
+  const n = Number(header.trim());
+  if (Number.isFinite(n)) return n > 0 ? n : null;
+  const at = Date.parse(header);
+  return Number.isFinite(at) && at > nowMs ? (at - nowMs) / 1000 : null;
+}
+
+/**
+ * The message for a failed POST /api/student/login: `status` is the HTTP status, or null when the
+ * request never got an answer. 423 keeps the server's text (it says how many minutes are left).
+ */
+export function loginErrorMessage(status: number | null, body: unknown, retryAfterSec: number | null = null): string {
+  const b = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+  if (status === null) return LOGIN_MESSAGES.offline;
+  if (status === 401) return LOGIN_MESSAGES.wrong;
+  if (status === 423) return typeof b.error === 'string' && b.error.trim() ? b.error.trim() : LOGIN_MESSAGES.locked;
+  if (status === 429) return tooManyMessage(retryAfterSec);
+  if (status === 403) return b.archived === true ? LOGIN_MESSAGES.archived : LOGIN_MESSAGES.closed;
+  if (status === 400) return LOGIN_MESSAGES.bad;
+  if (status >= 500) return LOGIN_MESSAGES.busy;
+  return LOGIN_MESSAGES.other;
+}

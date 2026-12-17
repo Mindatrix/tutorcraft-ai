@@ -5,13 +5,31 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { load, save } from '../../client/storage';
-import { cleanCode, cleanPin, CODE_LEN, filterNicknames, needsSearch, PIN_LEN, pinReady, rosterStep, type RosterStep } from './loginFlow';
+import {
+  cleanCode,
+  cleanPin,
+  CODE_LEN,
+  CODE_SHORT,
+  filterNicknames,
+  LOGIN_MESSAGES,
+  loginErrorMessage,
+  needsSearch,
+  PIN_HINT,
+  PIN_LEN,
+  pinProblem,
+  retryAfterSeconds,
+  rosterStep,
+  type RosterStep,
+} from './loginFlow';
 
 // Student sign-in (step A 07/12, step B 08/12, S1 B3 16/12/2026) in three steps:
 //   1. the class code; the page then asks for the class's name list (GET /api/student/class-roster),
 //   2. the student taps their nickname, or types it when there is no list (tutor turned it off,
 //      archived class, too many tries, no network),
 //   3. the PIN: 4 digits (an old 6-digit PIN still works), hidden unless the student shows it.
+// Messages for children, one per server answer (loginFlow.ts loginErrorMessage); G15 on phones:
+// 44 px targets, 16 px+ text in the boxes (no iOS zoom), fixed colours (light card in both OS
+// schemes), a visible focus ring, labels tied to their boxes, errors as role="alert".
 // The server answers one message for a wrong code, name or PIN, so this page never says which part
 // was wrong. No name is shown before a class code the server knows. Only the class code is
 // remembered on this device (never the name or the PIN). Playing by battle code (/student) needs no
@@ -42,7 +60,12 @@ type Step = 'code' | 'name' | 'pin';
 // Fixed colours (not theme tokens): the card is light in both OS colour schemes.
 const field =
   'w-full min-h-12 border-2 border-[#1b1448] bg-white px-3 text-lg text-[#1b1448] placeholder:text-slate-500 focus:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
-const back = 'inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#3b2f8f] underline-offset-2 hover:underline';
+const back =
+  'inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#3b2f8f] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
+/** The big yellow buttons: the shared sticker look plus a focus ring (the sticker has none). */
+const go =
+  'tc-sticker min-h-11 w-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fff7e0] disabled:opacity-60';
+const ERROR_ID = 'st-error';
 
 function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; reason?: string }) {
   const router = useRouter();
@@ -78,7 +101,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
   /** Step 1 → 2: ask for the name list of this class code. */
   const submitCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (code.length !== CODE_LEN) return setError(`Mã lớp gồm ${CODE_LEN} ký tự.`);
+    if (code.length !== CODE_LEN) return setError(CODE_SHORT);
     setBusy(true);
     setError(null);
     let status: number | null = null;
@@ -103,7 +126,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
   /** Step 2 → 3 with a name tapped or typed. */
   const pickName = (picked: string) => {
     const n = picked.trim();
-    if (!n) return setError('Nhập tên gọi thầy/cô đặt cho em.');
+    if (!n) return setError('Em gõ tên gọi thầy/cô đặt cho em nhé!');
     setName(n);
     setPin('');
     setShowPin(false);
@@ -113,7 +136,8 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
   /** Step 3: sign in. */
   const submitPin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pinReady(pin)) return setError(`PIN gồm ${PIN_LEN} chữ số.`);
+    const problem = pinProblem(pin);
+    if (problem) return setError(problem);
     setBusy(true);
     setError(null);
     try {
@@ -121,20 +145,20 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
       const b = await res.json().catch(() => ({}));
       if (!res.ok) {
         setPin('');
-        setError(b.error ?? 'Chưa đăng nhập được, thử lại nhé.');
+        setError(loginErrorMessage(res.status, b, retryAfterSeconds(res.headers.get('Retry-After'), Date.now())));
         return;
       }
       save(CLASS_CODE_KEY, code);
       router.replace('/student/me');
     } catch {
-      setError('Mất kết nối. Kiểm tra mạng rồi thử lại.');
+      setError(LOGIN_MESSAGES.offline);
     } finally {
       setBusy(false);
     }
   };
 
   const errorBox = error && (
-    <p role="alert" className="border-l-4 border-rose-600 bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800">
+    <p id={ERROR_ID} role="alert" className="border-l-4 border-rose-600 bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800">
       {error}
     </p>
   );
@@ -145,7 +169,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
       <div aria-hidden className="tc-aurora" />
       <div aria-hidden className="tc-grid" />
       <div className="mx-auto w-full max-w-sm min-w-0 space-y-5">
-        <Link href="/student" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-amber-200 hover:text-amber-100">
+        <Link href="/student" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-amber-200 hover:text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
           <ArrowLeft size={16} aria-hidden /> Góc học sinh
         </Link>
         <section aria-labelledby="login-title" className="tc-ticket min-w-0 px-5 py-6 text-left text-[#1b1448] shadow-[6px_6px_0_rgb(0_0_0/.35)] sm:px-6">
@@ -168,6 +192,9 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                     setError(null);
                   }}
                   placeholder="VD: K7Q2XM"
+                  enterKeyHint="next"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? ERROR_ID : undefined}
                   autoComplete="off"
                   autoCapitalize="characters"
                   spellCheck={false}
@@ -175,7 +202,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                 />
               </div>
               {errorBox}
-              <button type="submit" disabled={busy} className="tc-sticker min-h-11 w-full disabled:opacity-60">
+              <button type="submit" disabled={busy} className={go}>
                 {busy ? 'Đang tìm lớp…' : 'Tiếp'}
               </button>
             </form>
@@ -248,13 +275,19 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                         setError(null);
                       }}
                       placeholder="VD: Minh Anh"
+                      enterKeyHint="next"
+                      autoCapitalize="words"
+                      aria-invalid={error ? true : undefined}
+                      aria-describedby={error ? ERROR_ID : undefined}
                       autoComplete="off"
                       spellCheck={false}
                       className={field}
                     />
                   </div>
                   {errorBox}
-                  <button type="submit" className="tc-sticker min-h-11 w-full">Tiếp</button>
+                  <button type="submit" className={go}>
+                    Tiếp
+                  </button>
                 </form>
               )}
             </div>
@@ -269,7 +302,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                 Em là <span className="font-extrabold">{name}</span> · lớp <span className="font-mono font-bold">{code}</span>
               </p>
               <div className="space-y-1">
-                <label htmlFor="st-pin" className="text-sm font-bold">PIN ({PIN_LEN} chữ số)</label>
+                <label htmlFor="st-pin" className="text-sm font-bold">PIN của em ({PIN_LEN} chữ số)</label>
                 <div className="flex min-w-0 gap-2">
                   <input
                     id="st-pin"
@@ -279,8 +312,13 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                       setPin(cleanPin(e.target.value));
                       setError(null);
                     }}
+                    name="pin"
                     placeholder={`${PIN_LEN} chữ số`}
                     inputMode="numeric"
+                    pattern="[0-9]*"
+                    enterKeyHint="go"
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? `st-pin-hint ${ERROR_ID}` : 'st-pin-hint'}
                     autoComplete="off"
                     autoFocus
                     className={`${field} min-w-0 flex-1 text-center font-mono tracking-[0.4em] placeholder:font-sans placeholder:tracking-normal placeholder:text-base`}
@@ -296,9 +334,12 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                     {showPin ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
                   </button>
                 </div>
+                <p id="st-pin-hint" className="text-sm text-slate-700">
+                  {PIN_HINT}
+                </p>
               </div>
               {errorBox}
-              <button type="submit" disabled={busy} className="tc-sticker min-h-11 w-full disabled:opacity-60">
+              <button type="submit" disabled={busy} className={go}>
                 {busy ? 'Đang vào…' : 'Vào lớp'}
               </button>
               <p className="text-center text-sm text-slate-700">Quên PIN? Nhờ thầy/cô cấp lại.</p>
@@ -307,7 +348,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
         </section>
         <p className="text-center text-sm text-slate-200">
           Chỉ có mã trận?{' '}
-          <Link href="/student" className="font-bold text-amber-200 underline hover:text-amber-100">
+          <Link href="/student" className="inline-flex min-h-11 items-center font-bold text-amber-200 underline hover:text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
             Vào trận không cần đăng nhập
           </Link>
         </p>
