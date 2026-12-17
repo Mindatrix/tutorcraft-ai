@@ -840,34 +840,6 @@
     ]
   },
   {
-    "id": "viwikt-tear",
-    "word": "tear",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "Nước mắt, giọt lệ.",
-        "englishDef": "A drop of salty water that comes from your eye when you cry.",
-        "exampleEn": "A single tear rolled down her cheek when she said goodbye at the station.",
-        "exampleVi": "Một giọt nước mắt lăn dài trên má cô ấy khi cô nói lời tạm biệt ở nhà ga."
-      },
-      {
-        "partOfSpeech": "verb",
-        "vietnamese": "Xé, xé rách, làm rách.",
-        "englishDef": "To pull paper, cloth, or material apart into pieces or make a hole in it.",
-        "exampleEn": "Be careful not to tear the thin pages of this old dictionary.",
-        "exampleVi": "Hãy cẩn thận kẻo làm rách những trang giấy mỏng của cuốn từ điển cũ này."
-      },
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "Chỗ rách, vết rách.",
-        "englishDef": "A hole or split in cloth or paper caused by pulling.",
-        "exampleEn": "My mother sewed up the small tear on the pocket of my coat.",
-        "exampleVi": "Mẹ tôi đã khâu lại vết rách nhỏ trên túi áo khoác của tôi."
-      }
-    ]
-  },
-  {
     "id": "viwikt-third",
     "word": "third",
     "action": "rewrite",

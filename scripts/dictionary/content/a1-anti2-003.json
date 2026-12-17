@@ -455,27 +455,6 @@
     ]
   },
   {
-    "id": "viwikt-minute",
-    "word": "minute",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "phút (60 giây)",
-        "englishDef": "a unit of time equal to sixty seconds",
-        "exampleEn": "Our bus will arrive at the station in ten minutes.",
-        "exampleVi": "Xe buýt của chúng tôi sẽ đến trạm trong mười phút nữa."
-      },
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "một lát, một chút",
-        "englishDef": "a very short amount of time",
-        "exampleEn": "Please wait one minute while I get my school bag.",
-        "exampleVi": "Làm ơn đợi một chút trong khi tôi lấy cặp sách."
-      }
-    ]
-  },
-  {
     "id": "viwikt-miss",
     "word": "Miss",
     "action": "rewrite",

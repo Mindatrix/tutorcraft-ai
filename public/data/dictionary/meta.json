@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T11:32:50.733Z",
+  "generatedAt": "2026-12-17T10:04:21.989Z",
   "levels": [
     "A1",
     "A2",
@@ -194,6 +194,7 @@
       "c2-anti2-007.json",
       "c2-anti2-008.json",
       "homograph-stress-batch-1.json",
+      "homograph-stress-batch-2.json",
       "phrases-batch-2.json",
       "phrases-batch-3.json",
       "phrases-batch-4.json",
@@ -203,8 +204,8 @@
     ],
     "appliedCount": 8789,
     "addedCount": 690,
-    "rewriteCount": 5141,
-    "keepMeaningAddExampleCount": 2958,
+    "rewriteCount": 5142,
+    "keepMeaningAddExampleCount": 2957,
     "flaggedRemoveCount": 5
   },
   "excludedReasons": {
@@ -588,44 +589,44 @@
     "indexKB": 845.9,
     "indexGzipKB": 259.3,
     "levelsCount": 6,
-    "levelsTotalKB": 6996.1,
-    "levelsTotalGzipKB": 1673.4,
+    "levelsTotalKB": 7001.4,
+    "levelsTotalGzipKB": 1675.2,
     "shardsCount": 25,
-    "shardsTotalKB": 1909.5,
-    "shardsTotalGzipKB": 463.9,
-    "totalKB": 7842,
-    "totalGzipKB": 1932.7
+    "shardsTotalKB": 1912.1,
+    "shardsTotalGzipKB": 464.8,
+    "totalKB": 7847.3,
+    "totalGzipKB": 1934.5
   },
   "levelFiles": {
     "A1": {
       "file": "levels/a1.json",
       "count": 1035,
-      "kb": 794.1,
-      "gzipKb": 174.2
+      "kb": 796,
+      "gzipKb": 174.9
     },
     "A2": {
       "file": "levels/a2.json",
       "count": 1367,
-      "kb": 1128.1,
-      "gzipKb": 267
+      "kb": 1128.7,
+      "gzipKb": 267.3
     },
     "B1": {
       "file": "levels/b1.json",
       "count": 2354,
-      "kb": 2011.5,
-      "gzipKb": 494.6
+      "kb": 2012.1,
+      "gzipKb": 494.8
     },
     "B2": {
       "file": "levels/b2.json",
       "count": 2557,
-      "kb": 1846.3,
-      "gzipKb": 451.7
+      "kb": 1847.9,
+      "gzipKb": 452.2
     },
     "C1": {
       "file": "levels/c1.json",
       "count": 908,
-      "kb": 636.8,
-      "gzipKb": 149.1
+      "kb": 637.3,
+      "gzipKb": 149.2
     },
     "C2": {
       "file": "levels/c2.json",
@@ -652,8 +653,8 @@
     },
     "d": {
       "count": 119,
-      "kb": 95,
-      "gzipKb": 22.8
+      "kb": 95.5,
+      "gzipKb": 23
     },
     "e": {
       "count": 91,
@@ -672,8 +673,8 @@
     },
     "h": {
       "count": 98,
-      "kb": 77.8,
-      "gzipKb": 19
+      "kb": 78.3,
+      "gzipKb": 19.2
     },
     "i": {
       "count": 65,
@@ -692,13 +693,13 @@
     },
     "l": {
       "count": 87,
-      "kb": 74.1,
+      "kb": 74.2,
       "gzipKb": 18.4
     },
     "m": {
       "count": 119,
-      "kb": 92.7,
-      "gzipKb": 22.2
+      "kb": 93.1,
+      "gzipKb": 22.4
     },
     "n": {
       "count": 47,
@@ -727,13 +728,13 @@
     },
     "s": {
       "count": 300,
-      "kb": 236,
-      "gzipKb": 54.6
+      "kb": 236.5,
+      "gzipKb": 54.8
     },
     "t": {
       "count": 149,
-      "kb": 115.5,
-      "gzipKb": 27.4
+      "kb": 115.6,
+      "gzipKb": 27.5
     },
     "u": {
       "count": 35,
@@ -747,8 +748,8 @@
     },
     "w": {
       "count": 96,
-      "kb": 76.8,
-      "gzipKb": 18.4
+      "kb": 77.2,
+      "gzipKb": 18.6
     },
     "y": {
       "count": 13,

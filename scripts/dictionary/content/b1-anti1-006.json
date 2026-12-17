@@ -1317,34 +1317,6 @@
     ]
   },
   {
-    "id": "viwikt-bow",
-    "word": "bow",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "verb",
-        "vietnamese": "cúi đầu, cúi chào",
-        "englishDef": "To bend your head or upper body forward to show respect or greet someone.",
-        "exampleEn": "The musicians stood up and bowed politely to the cheering audience after the concert.",
-        "exampleVi": "Các nhạc công đứng dậy và cúi chào lịch sự trước khán giả đang cổ vũ sau buổi hòa nhạc."
-      },
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "cái nơ (buộc dây, ruy băng)",
-        "englishDef": "A decorative knot with two loops made from ribbon or string.",
-        "exampleEn": "She tied a bright blue ribbon into a neat bow on the gift box.",
-        "exampleVi": "Cô ấy thắt dải ruy băng xanh tươi thành một chiếc nơ gọn gàng trên hộp quà."
-      },
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "cây cung (bắn tên); vĩ kéo (đàn vi-ô-lông)",
-        "englishDef": "A curved piece of wood with a tight string used for archery or playing a violin.",
-        "exampleEn": "The young violinist carefully tightened the strings on his wooden bow before practicing.",
-        "exampleVi": "Nghệ sĩ vĩ cầm trẻ cẩn thận căng lại dây trên cây vĩ gỗ trước khi tập đàn."
-      }
-    ]
-  },
-  {
     "id": "viwikt-boxing",
     "word": "boxing",
     "action": "rewrite",

@@ -56,27 +56,6 @@
     ]
   },
   {
-    "id": "viwikt-combine",
-    "word": "combine",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "verb",
-        "vietnamese": "kết hợp, phối hợp",
-        "englishDef": "to join or mix two or more things together to form one",
-        "exampleEn": "In this recipe, you combine flour, eggs, and milk in a large bowl.",
-        "exampleVi": "Trong công thức này, bạn kết hợp bột mì, trứng và sữa trong một tô lớn."
-      },
-      {
-        "partOfSpeech": "verb",
-        "vietnamese": "hợp tác, cùng làm",
-        "englishDef": "to work together or unite for a shared purpose",
-        "exampleEn": "Two classes combined their efforts to organize a successful charity book fair.",
-        "exampleVi": "Hai lớp đã hợp tác cùng nhau để tổ chức một hội sách từ thiện thành công."
-      }
-    ]
-  },
-  {
     "id": "viwikt-comfort",
     "word": "comfort",
     "action": "rewrite",
