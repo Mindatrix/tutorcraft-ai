@@ -183,3 +183,104 @@ test('D02 dot 4 (phrases-batch-5): ca 150 cum tim thay truc tiep va qua bien the
     globalThis.fetch = originalFetch;
   }
 });
+
+const BATCH6_PATH = path.resolve(
+  process.cwd(),
+  'scripts/dictionary/content/phrases-batch-6.json',
+);
+const BATCH7_PATH = path.resolve(
+  process.cwd(),
+  'scripts/dictionary/content/phrases-batch-7.json',
+);
+
+test('D02 dot 6 (phrases-batch-7): dung 120 cum moi, khong trung id/tu, IPA & vi du hop le', () => {
+  const prevBatches = [
+    BATCH1_PATH,
+    BATCH2_PATH,
+    BATCH3_PATH,
+    BATCH4_PATH,
+    BATCH5_PATH,
+    BATCH6_PATH,
+  ].flatMap((p) => JSON.parse(fs.readFileSync(p, 'utf8')) as Array<{ id: string; word: string }>);
+  const batch7 = JSON.parse(fs.readFileSync(BATCH7_PATH, 'utf8')) as Batch5Item[];
+
+  assert.equal(batch7.length, 120, 'phrases-batch-7.json phải có đúng 120 cụm');
+
+  const prevIds = new Set(prevBatches.map((x) => x.id));
+  const prevWords = new Set(prevBatches.map((x) => x.word.toLowerCase()));
+  const seenIds = new Set<string>();
+  const seenWords = new Set<string>();
+
+  for (const item of batch7) {
+    assert.equal(item.action, 'add');
+    assert.ok(item.id.startsWith('tc-phrase-'), `ID phải theo chuẩn tc-phrase-*: ${item.id}`);
+    assert.ok(!prevIds.has(item.id), `Trùng ID với đợt trước: ${item.id}`);
+    assert.ok(!prevWords.has(item.word.toLowerCase()), `Trùng từ với đợt trước: ${item.word}`);
+    assert.ok(!seenIds.has(item.id), `Trùng ID trong batch 7: ${item.id}`);
+    assert.ok(!seenWords.has(item.word.toLowerCase()), `Trùng từ trong batch 7: ${item.word}`);
+    seenIds.add(item.id);
+    seenWords.add(item.word.toLowerCase());
+
+    assert.ok(
+      item.ipa.startsWith('/') && item.ipa.endsWith('/') && !/[ːɜ]/.test(item.ipa),
+      `IPA US của "${item.word}" phải hợp lệ: ${item.ipa}`,
+    );
+    assert.ok(item.senses.length >= 1, `"${item.word}" phải có ít nhất 1 nghĩa`);
+    for (const s of item.senses) {
+      assert.ok(s.vietnamese.trim().length > 0, `"${item.word}" thiếu nghĩa VI`);
+      assert.ok(s.exampleEn.trim().split(/\s+/).length >= 6, `Ví dụ của "${item.word}" phải >= 6 từ`);
+      assert.ok(s.exampleVi.trim().length > 0, `"${item.word}" thiếu dịch ví dụ VI`);
+    }
+  }
+});
+
+test('D02 dot 6 (phrases-batch-7): tra cuu 120 cum moi, bien the dong tu va 2 truong hop am tinh', async () => {
+  const index = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8')) as DictionaryIndexPayload;
+  const batch7 = JSON.parse(fs.readFileSync(BATCH7_PATH, 'utf8')) as Batch5Item[];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = createLocalDictFetch();
+
+  try {
+    for (const item of batch7) {
+      const res = await lookupWithStaticData(item.word, { indexItems: index.items });
+      assert.equal(res.status, 'found', `Không tìm thấy cụm "${item.word}"`);
+      assert.equal(res.entry.id, item.id);
+      assert.equal(res.entry.source.reviewStatus, 'draft');
+      assert.equal(res.entry.contentOrigin, 'ai-rewrite');
+    }
+
+    const variants: Array<[string, string]> = [
+      ['caught a bus', 'catch a bus'],
+      ['fell asleep', 'fall asleep'],
+      ['booked a hotel', 'book a hotel'],
+      ['broke the law', 'break the law'],
+      ['paved the way for', 'pave the way for'],
+      ['stood the test of time', 'stand the test of time'],
+      ['came under fire', 'come under fire'],
+    ];
+
+    for (const [query, expectedWord] of variants) {
+      const res = await lookupWithStaticData(query, { indexItems: index.items });
+      assert.equal(res.status, 'found', `Biến thể "${query}" phải khớp về "${expectedWord}"`);
+      assert.equal(res.entry.word.toLowerCase(), expectedWord);
+      assert.ok(res.matchedViaLemma, `Biến thể "${query}" phải gắn matchedViaLemma`);
+    }
+
+    // 2 trường hợp âm tính: cụm mới không được gợi ý sai cho truy vấn không liên quan
+    const neg1 = await lookupWithStaticData('ice cream cone', { indexItems: index.items });
+    assert.equal(neg1.status, 'not_found');
+    assert.ok(
+      !neg1.suggestions.some((s) => s.word.toLowerCase() === 'tip of the iceberg'),
+      '"tip of the iceberg" không được gợi ý sai cho "ice cream cone"',
+    );
+
+    const neg2 = await lookupWithStaticData('earphone jack', { indexItems: index.items });
+    assert.equal(neg2.status, 'not_found');
+    assert.ok(
+      !neg2.suggestions.some((s) => s.word.toLowerCase() === 'play it by ear'),
+      '"play it by ear" không được gợi ý sai cho "earphone jack"',
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
