@@ -207,13 +207,16 @@ test('tug room: "still here": the same numbers again after a quiet period, never
 
 // ------------------------------------------------------------------------------- the flag
 
-test('flag: roomGameScene is off by default; only Kéo co, only when on or opened with ?canh-game=1', () => {
+test('flag: roomGameScene is off by default; Kéo co and Đua thuyền (PR 3), only when on or opened with ?canh-game=1', () => {
   assert.equal(ROOM_FLAGS.roomGameScene, false);
   assert.equal(ROOM_GAME_SCENE_PARAM, 'canh-game');
   assert.equal(roomGameSceneOn('tug_of_war'), false);
   assert.equal(roomGameSceneOn('tug_of_war', false), false);
   assert.equal(roomGameSceneOn('tug_of_war', true), true);
-  assert.equal(roomGameSceneOn('kayak_rush', true), false, 'Đua thuyền waits for PR 3');
+  assert.equal(roomGameSceneOn('kayak_rush', true), true, 'Đua thuyền since PR 3');
+  assert.equal(roomGameSceneOn('kayak_rush'), false);
+  assert.equal(roomGameSceneOn('boss_raid', true), false);
+  assert.equal(roomGameSceneOn('river_fishing', true), false);
   assert.equal(roomGameSceneOn(null, true), false);
   assert.equal(roomGameSceneOn(undefined, true), false);
 });
@@ -222,9 +225,12 @@ test('flag off leaves DuelRoomView as it was: RoomGameHost is never imported up 
   const src = readFileSync('src/components/flashcard/home-practice/DuelRoomView.tsx', 'utf8');
   assert.doesNotMatch(src, /^import[^;]*RoomGameHost/m, 'no static import');
   assert.match(src, /dynamic\(\(\) => import\('\.\/RoomGameHost'\), \{ ssr: false \}\)/, 'loaded only when shown');
-  const uses = src.match(/<RoomGameHost\b/g) ?? [];
-  assert.equal(uses.length, 1);
-  assert.match(src, /\{phase === 'playing' && gameScene && room && \(\s*<RoomGameHost/, 'shown only with the flag');
+  assert.doesNotMatch(src, /^import[^;]*RoomKayakHost/m, 'no static import (PR 3)');
+  assert.match(src, /dynamic\(\(\) => import\('\.\/RoomKayakHost'\), \{ ssr: false \}\)/);
+  assert.match(src, /const SceneHost = room\?\.game === 'kayak_rush' \? RoomKayakHost : RoomGameHost;/, 'the host by game');
+  assert.equal((src.match(/<SceneHost\b/g) ?? []).length, 1);
+  assert.equal((src.match(/<Room(Game|Kayak)Host\b/g) ?? []).length, 0, 'only through SceneHost');
+  assert.match(src, /\{phase === 'playing' && gameScene && room && \(\s*<SceneHost/, 'shown only with the flag');
   assert.match(src, /\{phase === 'playing' && !gameScene && room && mePlayer && oppPlayer && currentQuestion && \(/, 'the cards without it');
   assert.match(src, /if \(phase !== 'playing' \|\| gameScene\) return;/, 'the card clock and progress run without it');
   assert.match(src, /const gameScene = roomGameSceneOn\(\s*room\?\.game,\s*searchParams\.get\(ROOM_GAME_SCENE_PARAM\) === '1',\s*\);/);
