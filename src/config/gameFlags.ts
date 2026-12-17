@@ -54,7 +54,7 @@ export function withPlayableGame<C extends { gameMode?: GameMode | null; scenari
 
 /**
  * The 1-1 room plays the real game scene instead of the question cards (S2-D, owner 17/12/2026).
- * Off by default: DuelRoomView keeps its cards. PR 2 brings Kéo co only; Đua thuyền comes in PR 3.
+ * Off by default: DuelRoomView keeps its cards. Kéo co (PR 2) and Đua thuyền (PR 3).
  */
 export const ROOM_FLAGS: Record<'roomGameScene', boolean> = {
   roomGameScene: false,
@@ -64,7 +64,7 @@ export const ROOM_FLAGS: Record<'roomGameScene', boolean> = {
 export const ROOM_GAME_SCENE_PARAM = 'canh-game';
 
 /** Games the room scene can play so far. */
-const ROOM_SCENE_GAMES: readonly string[] = ['tug_of_war'];
+const ROOM_SCENE_GAMES: readonly string[] = ['tug_of_war', 'kayak_rush'];
 
 /**
  * Does this room play the game scene? Only a game the scene can play, and only when the flag is on

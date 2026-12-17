@@ -64,6 +64,8 @@ import type { LessonSnapshot, LessonWordSnapshot } from './types';
 
 // S2-D PR 2: the game scene of the room, loaded only when roomGameSceneOn says so (flag off: never).
 const RoomGameHost = dynamic(() => import('./RoomGameHost'), { ssr: false });
+// S2-D PR 3: Đua thuyền's scene, the same way.
+const RoomKayakHost = dynamic(() => import('./RoomKayakHost'), { ssr: false });
 
 type ScreenPhase = 'pick' | 'queue' | 'ready' | 'playing' | 'result' | 'cancelled';
 type DemoPreset = 'bot_3s' | 'bot_20s' | 'human_3s';
@@ -129,6 +131,7 @@ export default function DuelRoomView() {
     room?.game,
     searchParams.get(ROOM_GAME_SCENE_PARAM) === '1',
   );
+  const SceneHost = room?.game === 'kayak_rush' ? RoomKayakHost : RoomGameHost;
 
   // Nạp bài thật khi ?source=api
   useEffect(() => {
@@ -1112,7 +1115,7 @@ export default function DuelRoomView() {
 
         {/* MÀN 4: TRONG TRẬN (ĐƠN GIẢN, KHÔNG ĐỤNG CẢNH GAME THẬT) */}
         {phase === 'playing' && gameScene && room && (
-          <RoomGameHost
+          <SceneHost
             room={room}
             dataSource={() => dsRef.current}
             onFinished={(res) => {

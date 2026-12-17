@@ -19,6 +19,7 @@ import {
   type ProgressSync,
 } from '../src/components/flashcard/home-practice/room-play';
 import { answerRoomTug, castRoomTug, continueRoomTug, resultWaitMs, roomTugGame, roomTugProgress, roomTugResult, startRoomTug, type RoomTugGame, type RoomTugPlay } from '../src/components/flashcard/home-practice/room-tug';
+import { answerRoomKayak, castRoomKayak, continueRoomKayak, roomKayakGame, roomKayakProgress, roomKayakResult, startRoomKayak, type RoomKayakGame } from '../src/components/flashcard/home-practice/room-kayak';
 
 // S2-D PR 1: the contract between the page's API data source (Anti 1's createApiRoomDataSource)
 // and the real room routes, on the in-memory stores through a fake fetch (no network, no
@@ -384,4 +385,61 @@ test('contract: a result sent too early (before 1.2 s an answer) is refused, and
   assert.ok(wait > 0);
   s.tick(wait);
   assert.equal(ok(await s.a.sendResult(rid, { correct: 5, total: 5, wrongWordIds: [], completed: false })).pending, true);
+});
+
+// ------------------------------------------------------------------- S2-D PR 3: Đua thuyền scene
+
+test('contract: a whole Đua thuyền match played by the scene logic on both devices, against the real routes', async () => {
+  const s = await setup();
+  ok(await s.a.joinQueue({ lessonId: s.lessonId, game: 'kayak_rush' }));
+  const m = ok(await s.b.joinQueue({ lessonId: s.lessonId, game: 'kayak_rush' }));
+  const rid = (m as { roomId: string }).roomId;
+  ok(await s.a.ready(rid));
+  const ready = ok(await s.b.ready(rid));
+  assert.equal(ready.game, 'kayak_rush');
+  const roomA = ok(await s.a.getRoom(rid));
+  const gA = roomKayakGame(roomA.words, roomA.seed ?? '') as RoomKayakGame;
+  const gB = roomKayakGame(ready.words, ready.seed ?? '') as RoomKayakGame;
+  assert.deepEqual(gA.set, gB.set, 'one course on both devices');
+  const clock = { startsAtMs: parseRoomTime(ready.startsAt) ?? 0, endsAtMs: parseRoomTime(ready.endsAt) ?? 0, offsetMs: 0 };
+  const rightA = new Set([0, 1, 2, 4, 7]);
+
+  type Side = { ds: RoomDataSource; g: RoomKayakGame; play: RoomTugPlay; sync: ProgressSync; right: (i: number) => boolean; seen: number };
+  const sides: Side[] = [
+    { ds: s.a, g: gA, play: startRoomKayak(gA), sync: initialProgressSync(), right: (i) => rightA.has(i), seen: 0 },
+    { ds: s.b, g: gB, play: startRoomKayak(gB), sync: initialProgressSync(), right: () => true, seen: 0 },
+  ];
+  s.tick(3000);
+  for (let i = 0; i < 10; i++) {
+    s.tick(1500);
+    for (const side of sides) {
+      let p = castRoomKayak(side.g, side.play);
+      const q = side.g.set.questions[i];
+      p = answerRoomKayak(side.g, p, side.right(i) ? q.correct_idx : (q.correct_idx + 1) % q.options.length);
+      side.play = continueRoomKayak(side.g, p);
+      side.sync = queueProgress(side.sync, roomKayakProgress(side.g, side.play));
+      const step = nextProgressStep(side.sync, s.now(), clock);
+      if (step.kind !== 'send') continue;
+      side.sync = startProgressSend(side.sync, s.now());
+      const res = await side.ds.sendProgress(rid, step.progress);
+      assert.ok(res.ok, `progress ${JSON.stringify(step.progress)}`);
+      // The other boat moves forward only.
+      assert.ok(res.data.opponent.correct >= side.seen);
+      side.seen = res.data.opponent.correct;
+      side.sync = onProgressResponse(side.sync, { ok: true }, s.now()).state;
+    }
+  }
+  assert.ok(sides.every((x) => x.play.done));
+  assert.ok(sides[0].seen > 0, "A sees B's boat move");
+  const resA = roomKayakResult(gA, sides[0].play);
+  const resB = roomKayakResult(gB, sides[1].play);
+  assert.deepEqual([resA.correct, resB.correct, resA.completed, resB.completed], [5, 10, true, true]);
+  assert.equal(ok(await s.a.sendResult(rid, resA)).pending, true);
+  const last = ok(await s.b.sendResult(rid, resB));
+  assert.deepEqual([last.pending, last.outcome], [false, 'win']);
+  const end = ok(await s.a.getRoom(rid));
+  assert.deepEqual([end.status, end.outcome, end.game], ['finished', 'lose', 'kayak_rush']);
+  const saved = await s.lessons.listAttempts({ lessonId: s.lessonId });
+  assert.deepEqual(saved.map((a) => a.wrongWordIds.length).sort(), [0, 5]);
+  assert.deepEqual(saved.find((a) => a.correct === 5)?.wrongWordIds, resA.wrongWordIds);
 });
