@@ -17,6 +17,7 @@ import {
   isOpen,
   isRoomGame,
   ROOM_GAMES,
+  matchMs,
   matchQuestionCount,
   moveRoom,
   pickBotDifficulty,
@@ -196,6 +197,20 @@ export function createRoomService(deps: RoomDeps) {
     return rw.players
       .filter((x) => x.isBot)
       .map((b) => ({ ...b, answered: p.answered, correct: p.correct, lastSeenAt: at, finishedAt: at - start >= total ? start + total : null }));
+  }
+
+  /**
+   * The bot crosses the line now (S2-D PR 4a, owner Q3 17/12/2026): once the student has handed
+   * in, a bot still playing gets the score its plan, fixed from the start (seed and difficulty),
+   * would have by the end of the match, so the result comes at once and is the same as waiting.
+   * Never anything random, never more than the match's time allows.
+   */
+  function botDoneNow(rw: RoomWithPlayers, at: number): RoomPlayer[] {
+    const r = rw.room;
+    if (!r.hasBot || !r.botDifficulty || r.startedAt === null) return [];
+    const schedule = botSchedule(r.seed, r.questionCount, r.botDifficulty);
+    const p = botProgressAt(schedule, (r.endsAt ?? r.startedAt + matchMs(r.questionCount)) - r.startedAt);
+    return rw.players.filter((x) => x.isBot && x.finishedAt === null).map((b) => ({ ...b, answered: p.answered, correct: p.correct, lastSeenAt: at, finishedAt: at }));
   }
 
   function finishRoom(rw: RoomWithPlayers, at: number, timeUp: boolean): void {
@@ -449,10 +464,15 @@ export function createRoomService(deps: RoomDeps) {
       const first = await store.savePlayer(done, { fields: ['answered', 'correct', 'wrongWordIds', 'finishedAt', 'lastSeenAt'], unfinished: true });
       if (!first) throw new RoomError('bad-state', 409, 'Em đã nộp kết quả rồi.');
       rw.players = rw.players.map((p) => (p.seat === done.seat ? done : p));
+      // Q3: against the bot, no waiting for its plan: it finishes now with its planned score.
+      const bots = botDoneNow(rw, at);
+      rw.players = rw.players.map((p) => bots.find((b) => b.seat === p.seat) ?? p);
       let after = rw;
       if (rw.players.every((p) => p.finishedAt !== null)) {
         finishRoom(rw, at, false);
         after = await commit(rw, 'playing');
+        // The bot's seat is written only if this request closed the room (else another did).
+        if (after === rw) for (const b of bots) await store.savePlayer(b);
       }
       return {
         view: view(after, after.players.find((p) => p.seat === done.seat) ?? done, at),

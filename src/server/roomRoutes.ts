@@ -345,6 +345,9 @@ export function roomRoutes(deps: RoomRouteDeps = defaultRoomDeps) {
         },
         finishedAt: iso(v.finishedAt ?? v.serverNow),
         saved,
+        // Added in S2-D PR 4a (the bot may end the match at once): who won and why, once finished.
+        winnerSeat: v.status === 'finished' ? v.winnerSeat : null,
+        endReason: v.status === 'finished' ? v.endReason : null,
       });
     }),
 
