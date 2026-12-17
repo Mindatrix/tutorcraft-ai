@@ -1,0 +1,150 @@
+{
+  "id": "participle-clauses",
+  "title_vi": "Mệnh đề phân từ rút gọn mệnh đề trạng ngữ (V-ing, V3/ed, Having + V3)",
+  "title_en": "Participle clauses (adverbial reduction)",
+  "group": "clauses",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Chủ động (đồng thời / nguyên nhân): V-ing ..., S + V\nBị động: V3/ed ..., S + V\nChủ động xảy ra trước: Having + V3/ed ..., S + V\nBị động xảy ra trước: Having been + V3/ed ..., S + V",
+    "negative": "Đặt NOT ngay trước phân từ:\nNot knowing the route, we asked a shopkeeper.\nNot having saved the draft, he had to retype it.",
+    "question": "Điều kiện bắt buộc: Hai vế phải có CÙNG CHỦ NGỮ (S của mệnh đề chính phải là chủ thể thực hiện hoặc chịu tác động của phân từ)."
+  },
+  "usage": [
+    "Rút gọn mệnh đề trạng ngữ chỉ thời gian, nguyên nhân hoặc kết quả khi hai vế có cùng chủ ngữ (khác với rút gọn mệnh đề quan hệ dùng để bổ nghĩa danh từ).",
+    "Dùng V-ing khi chủ ngữ tự thực hiện hành động (chủ động) và hai hành động diễn ra song song hoặc sát nhau.",
+    "Dùng V3/ed khi chủ ngữ chịu tác động (bị động): Built in 1920, the lighthouse still guides fishing boats.",
+    "Dùng Having + V3/ed (hoặc Having been + V3/ed ở bị động) để nhấn mạnh hành động thứ nhất đã hoàn tất trước hành động ở mệnh đề chính."
+  ],
+  "signals": [
+    "Đầu câu là V-ing / V3/ed / Having + V3/ed ..., theo sau bởi dấu phẩy và chủ ngữ chính",
+    "Phủ định mở đầu bằng Not + V-ing / Not having + V3",
+    "Đối chiếu chủ ngữ ngay sau dấu phẩy để xác định chủ động hay bị động"
+  ],
+  "exam_traps": [
+    "Lỗi phân từ lơ lửng (dangling participle) do khác chủ ngữ: viết sai \"Walking through the market, the lanterns looked bright\" (đèn lồng không thể đi bộ!) -> phải đổi chủ ngữ sau dấu phẩy thành người (Walking through the market, we saw bright lanterns).",
+    "Nhầm chủ động V-ing và bị động V3/ed: cần hỏi \"chủ ngữ sau dấu phẩy tự làm hay bị làm?\".",
+    "Đặt not sai vị trí: phải đặt not TRƯỚC V-ing / Having V3 (Not wanting to wake anyone...), không viết \"Wanting not...\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Driving along the coastal road, the sunset looked breathtaking.",
+      "right": "Driving along the coastal road, we admired the breathtaking sunset.",
+      "note": "Chủ ngữ sau dấu phẩy phải là người thực hiện hành động Driving (we), không phải the sunset."
+    },
+    {
+      "wrong": "Planting in rich river soil, the bamboo shoots grew very quickly.",
+      "right": "Planted in rich river soil, the bamboo shoots grew very quickly.",
+      "note": "Măng tre (bamboo shoots) được trồng -> mang nghĩa bị động, phải dùng V3/ed (Planted)."
+    },
+    {
+      "wrong": "Having finish all the lab measurements, Linh tidied up the glassware.",
+      "right": "Having finished all the lab measurements, Linh tidied up the glassware.",
+      "note": "Phân từ hoàn thành luôn có dạng Having + V3/ed (finished)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Feeling exhausted after the hike, the campers pitched their tents beside the creek.",
+      "vi": "Cảm thấy kiệt sức sau chặng leo núi, nhóm cắm trại dựng lều ngay bên bờ suối."
+    },
+    {
+      "en": "Having checked every bolt on the stage, the technician gave the thumbs-up.",
+      "vi": "Sau khi đã kiểm tra từng con ốc trên sân khấu, kỹ thuật viên ra hiệu sẵn sàng."
+    },
+    {
+      "en": "Written in plain everyday language, the handbook is easy for beginners to follow.",
+      "vi": "Được viết bằng ngôn ngữ đời thường dễ hiểu, cuốn sổ tay rất thuận tiện cho người mới học."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ from recycled cedar wood, these study desks are both sturdy and light.",
+      "options": [
+        "Making",
+        "Made",
+        "Having made",
+        "To make"
+      ],
+      "answerIndex": 1,
+      "explanation": "Chủ ngữ these study desks chịu tác động (được làm từ gỗ tuyết tùng tái chế) -> dùng phân từ bị động Made."
+    },
+    {
+      "question": "___ the bus schedule carefully, Nam avoided a forty-minute wait in the rain.",
+      "options": [
+        "Having checked",
+        "Checked",
+        "Having been checked",
+        "Check"
+      ],
+      "answerIndex": 0,
+      "explanation": "Nam chủ động kiểm tra lịch xe trước khi tránh được việc chờ -> dùng Having + V3/ed (Having checked)."
+    },
+    {
+      "question": "___ how to pronounce the town's name, the tourist pointed to it on her map.",
+      "options": [
+        "Didn't know",
+        "Knowing not",
+        "Not knowing",
+        "Not known"
+      ],
+      "answerIndex": 2,
+      "explanation": "Phủ định mệnh đề phân từ chủ động đặt Not ngay trước V-ing: Not knowing."
+    },
+    {
+      "question": "___ twice for safety defects, the electric ferry was finally cleared to carry passengers.",
+      "options": [
+        "Inspecting",
+        "Having inspected",
+        "To inspect",
+        "Having been inspected"
+      ],
+      "answerIndex": 3,
+      "explanation": "Chiếc phà được kiểm tra hai lần trước khi cấp phép (bị động xảy ra trước) -> Having been inspected."
+    },
+    {
+      "question": "Chọn câu dùng mệnh đề phân từ ĐÚNG (không mắc lỗi lệch chủ ngữ).",
+      "options": [
+        "Opening the balcony door, a cool breeze cooled the room.",
+        "Carrying two heavy bags of books, she struggled up the narrow stairs.",
+        "Reading the instructions twice, the lamp still refused to turn on.",
+        "Leaving the cafe in a rush, my notebook stayed on the table."
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu B có cùng chủ ngữ she (người mang túi cũng là người bước lên cầu thang); ba câu còn lại đều lệch chủ ngữ."
+    }
+  ],
+  "related": [
+    "reduced-relative-clauses",
+    "connectors-cause-effect",
+    "connectors-purpose-time"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}

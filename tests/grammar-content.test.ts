@@ -332,3 +332,39 @@ test('ngữ pháp đợt 8: đủ 14 điểm danh từ & đại từ (5), tính 
   assert.equal(counts.nouns, 5);
   assert.equal(counts.adjectives, 9);
 });
+
+test('ngữ pháp đợt 9: đủ 10 chủ điểm mới (tổng kho = 106), đồng bộ nhãn CEFR (không gán THPT) và related hợp lệ', () => {
+  const batch9Ids = [
+    'subject-verb-agreement',
+    'word-formation-word-form',
+    'phrasal-verbs-grammar',
+    'negative-restrictive-inversion',
+    'special-passive-make-let-perception-need',
+    'cleft-sentences-and-emphasis',
+    'subjunctive-mood',
+    'participle-clauses',
+    'grammar-collocations-make-do-take-have-get',
+    'noun-clauses-that-what-whether',
+  ];
+
+  assert.equal(GRAMMAR_TOPICS.length, 106, 'Kho ngữ pháp phải có đúng 106 chủ điểm (96 cũ + 10 đợt 9)');
+  assert.equal(new Set(GRAMMAR_TOPICS.map((t) => t.id)).size, GRAMMAR_TOPICS.length);
+
+  const byId = new Map(GRAMMAR_TOPICS.map((t) => [t.id, t]));
+  for (const id of batch9Ids) {
+    const topic = byId.get(id);
+    assert.ok(topic, `Thiếu chủ điểm đợt 9: ${id}`);
+    assert.equal(topic.reviewStatus, 'draft');
+    assert.equal(topic.examples.length, 3);
+    assert.equal(topic.quick_check.length, 5);
+    assert.ok(!topic.exams.includes('THPT'), `${id} không được gán nhãn THPT`);
+    assert.ok(topic.exams.includes('IELTS') && topic.exams.includes('VSTEP'), `${id} phải dùng bộ nhãn CEFR đồng bộ`);
+    for (const ex of topic.examples) {
+      assert.ok(ex.en.trim().length > 0 && ex.vi.trim().length > 0, `${id} có ví dụ rỗng`);
+    }
+  }
+
+  assert.ok(byId.get('negative-restrictive-inversion')?.related.includes('conditional-inversion'));
+  assert.ok(byId.get('special-passive-make-let-perception-need')?.related.includes('causative-have-get'));
+  assert.ok(byId.get('participle-clauses')?.related.includes('reduced-relative-clauses'));
+});
