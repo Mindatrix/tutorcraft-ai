@@ -603,6 +603,46 @@ test('supabase: roomService runs end to end on the Supabase store (pair, bot aft
   assert.deepEqual(await svc.queueState(me(1)), { state: 'none' }, 'the queue lets go of a closed room');
 });
 
+test('Q3 (S2-D PR 4a): the bot crosses the line when the student hands in, the same on both stores', async () => {
+  const run = async (store: RoomStore) => {
+    let t = T0;
+    let n = 0;
+    const svc = createRoomService({ store, classMatchOpen: async () => false, now: () => t, newId: () => uid(750 + ++n), newSeed: () => 'seed-q3' });
+    const me: RoomMe = { studentId: uid(31), nickname: 'Em 31', classId: CLASS };
+    const lesson: RoomLesson = { id: LESSON, classId: CLASS, words: words(10) };
+    await svc.enqueue(me, lesson, 'tug_of_war');
+    t += 20_000;
+    const q = (await svc.queueState(me, lesson)) as { state: string; roomId: string };
+    assert.equal(q.state, 'matched');
+    await svc.ready(me, q.roomId);
+    t += 3000 + 15_000;
+    const early = await svc.view(me, q.roomId);
+    assert.equal(early.status, 'playing');
+    assert.equal(early.players[1].finished, false, 'the bot is still on its plan');
+    const done = await svc.finish(me, q.roomId, { correct: 10, total: 10, wrongWordIds: [], completed: true });
+    return { done, rw: await store.getRoom(q.roomId) };
+  };
+  const pg = new FakePg();
+  const mem = await run(new MemoryRoomStore());
+  const db = await run(new SupabaseRoomStore(pg.db));
+  for (const { done, rw } of [mem, db]) {
+    assert.equal(done.view.status, 'finished');
+    assert.deepEqual([done.view.winnerSeat, done.view.endReason], [1, 'score']);
+    const bot = rw?.players.find((p) => p.isBot);
+    assert.ok(bot && bot.finishedAt === T0 + 38_000, 'the bot finished now');
+    assert.equal(bot.answered, 10, 'its whole plan');
+    assert.equal(rw?.room.status, 'finished');
+  }
+  const strip = (x: typeof mem) => ({ status: x.done.view.status, winner: x.done.view.winnerSeat, reason: x.done.view.endReason, players: x.done.view.players.map((p) => [p.seat, p.isBot, p.answered, p.correct, p.finished]) });
+  assert.deepEqual(strip(db), strip(mem), 'memory and Supabase agree');
+  assert.deepEqual(
+    pg.tables.rooms.map((r) => [r.status, r.winner_seat, r.end_reason]),
+    [['finished', 1, 'score']],
+  );
+  const botRow = pg.tables.room_players.find((r) => r.is_bot === true);
+  assert.ok(botRow && botRow.finished_at !== null, 'the bot row is written finished');
+});
+
 // ---------- the migration's names (the first real run failed on a duplicate, 42710) ----------
 
 /** The items of each `create table` (columns and table constraints), split at top-level commas. */

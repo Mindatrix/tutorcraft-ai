@@ -325,9 +325,11 @@ test('a match with the bot: ready, countdown, progress checks, result, end when 
   assert.deepEqual(done.attempt, { roomId, lessonId: 'L1', studentId: 's1', source: 'room', correct: 8, total: 10, wrongWordIds: ['w1', 'w2'], completed: true });
   await rejectsWith(s.svc.finish(s.me(1), roomId, { correct: 8, total: 10, wrongWordIds: [], completed: true }), 'bad-state', 409);
 
-  // The student finished, stopped asking; the bot plays its plan to the end, then the room ends.
+  // Q3 (S2-D PR 4a): the student handed in, so the bot crosses the line now with its planned
+  // score and the room ends at once (before: it played its plan out, then a sweep ended it).
+  assert.equal(done.view.status, 'finished');
   s.tick(ROOM_MATCH_MS);
-  assert.equal(await s.svc.sweep('c1'), 1);
+  assert.equal(await s.svc.sweep('c1'), 0, 'nothing left to tidy');
   const end = (await s.store.getRoom(roomId))!;
   assert.equal(end.room.status, 'finished');
   const bot = end.players.find((p) => p.isBot)!;

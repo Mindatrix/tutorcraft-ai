@@ -6,6 +6,7 @@ import { MemoryRoomStore } from '../src/server/roomStoreMemory';
 import { createRoomService } from '../src/server/roomService';
 import { roomRoutes, type RoomRouteDeps } from '../src/server/roomRoutes';
 import { roomQuestions as serverQuestions } from '../src/server/roomQuestions';
+import { botProgressAt, botSchedule } from '../src/server/rooms';
 import { roomQuestions } from '../src/engine/roomQuiz';
 import { createApiRoomDataSource, isRoomReadyToPlay, type RoomDataSource } from '../src/components/flashcard/home-practice/room-data-source';
 import {
@@ -193,7 +194,7 @@ test('contract: result is pending until the other hands in; polling the room the
   assert.equal((await s.lessons.listAttempts({ lessonId: s.lessonId })).length, 2);
 });
 
-test('contract: alone 20 s gives "Bạn Máy"; the result waits for the bot, polling shows the end', async () => {
+test('contract: alone 20 s gives "Bạn Máy"; since Q3 the result ends the match at once, polling agrees', async () => {
   const s = await setup();
   ok(await s.a.joinQueue({ lessonId: s.lessonId, game: 'kayak_rush' }));
   s.tick(20_000);
@@ -207,7 +208,8 @@ test('contract: alone 20 s gives "Bạn Máy"; the result waits for the bot, pol
   assert.ok(isRoomReadyToPlay(ready));
   s.tick(3000 + 13_000);
   const res = ok(await s.a.sendResult(rid, { correct: 10, total: 10, wrongWordIds: [], completed: true }));
-  assert.equal(res.pending, true);
+  assert.equal(res.pending, false, 'Q3: no waiting for the bot');
+  assert.equal(res.outcome, 'win', 'the bot is right at most 90%');
   assert.equal(res.opponent.isBot, true);
   s.tick(150_000);
   const end = ok(await s.a.getRoom(rid));
@@ -442,4 +444,103 @@ test('contract: a whole Đua thuyền match played by the scene logic on both de
   const saved = await s.lessons.listAttempts({ lessonId: s.lessonId });
   assert.deepEqual(saved.map((a) => a.wrongWordIds.length).sort(), [0, 5]);
   assert.deepEqual(saved.find((a) => a.correct === 5)?.wrongWordIds, resA.wrongWordIds);
+});
+
+// ------------------------------------------------------- S2-D PR 4a: the bot crosses the line (Q3)
+
+/** Alone 20 s, a room with "Bạn Máy", ready: the room as the page has it. */
+async function botRoom(s: Setup) {
+  ok(await s.a.joinQueue({ lessonId: s.lessonId, game: 'tug_of_war' }));
+  s.tick(20_000);
+  const q = ok(await s.a.getQueue());
+  const rid = (q as { roomId: string }).roomId;
+  const ready = ok(await s.a.ready(rid));
+  assert.equal(ready.hasBot, true);
+  const startsAt = parseRoomTime(ready.startsAt) ?? 0;
+  const endsAt = parseRoomTime(ready.endsAt) ?? 0;
+  // No attempt yet on the lesson: a medium bot; its plan is fixed by the room's seed.
+  const plan = botSchedule(ready.seed ?? '', ready.questionCount, 'medium');
+  return { rid, ready, startsAt, endsAt, plan, final: botProgressAt(plan, endsAt - startsAt) };
+}
+
+test('contract Q3: handing in before the bot gives the outcome at once, with the bot\'s planned score', async () => {
+  const s = await setup();
+  const { rid, startsAt, final } = await botRoom(s);
+  s.tick(3000 + 13_000);
+  const mid = ok(await s.a.getRoom(rid));
+  assert.equal(mid.players[1].finished, false, 'the bot is still racing');
+  const wrong = ['w3', 'w7'];
+  const res = ok(await s.a.sendResult(rid, { correct: 8, total: 10, wrongWordIds: wrong, completed: true }));
+  assert.equal(res.pending, false, 'no waiting for the bot');
+  const expected = 8 > final.correct ? 'win' : 8 < final.correct ? 'lose' : 'draw';
+  assert.equal(res.outcome, expected);
+  assert.equal(res.winnerSeat, expected === 'win' ? 1 : expected === 'lose' ? 2 : null);
+  assert.equal(res.endReason, 'score');
+  assert.deepEqual([res.opponent.isBot, res.opponent.correct, res.opponent.total], [true, final.correct, final.answered]);
+  assert.deepEqual(res.me, { nickname: 'Minh Anh', correct: 8, total: 10, wrongWordIds: wrong });
+  const end = ok(await s.a.getRoom(rid));
+  assert.deepEqual([end.status, end.outcome, end.players[1].finished], ['finished', expected, true]);
+  assert.ok(s.now() - startsAt < 20_000, 'well before the bot\'s plan would end');
+  const saved = await s.lessons.listAttempts({ lessonId: s.lessonId });
+  assert.equal(saved.length, 1, 'the student only, never the bot');
+  assert.deepEqual([saved[0].source, saved[0].roomId, saved[0].correct, saved[0].total, saved[0].wrongWordIds], ['room', rid, 8, 10, wrong]);
+});
+
+test('contract Q3: the early score equals what waiting for the bot gives (same plan, same outcome)', async () => {
+  const early = await setup();
+  const late = await setup();
+  const a = await botRoom(early);
+  const b = await botRoom(late);
+  early.tick(3000 + 13_000);
+  const now = ok(await early.a.sendResult(a.rid, { correct: 0, total: 10, wrongWordIds: [], completed: true }));
+  // The other world: hand in at the very end, after the bot's whole plan.
+  late.tick(3000 + (b.endsAt - b.startsAt));
+  const waited = ok(await late.a.sendResult(b.rid, { correct: 0, total: 10, wrongWordIds: [], completed: true }));
+  // Each world gives the bot its whole plan (its score at the match's end), early or not.
+  assert.deepEqual([now.opponent.correct, now.opponent.total], [a.final.correct, a.final.answered]);
+  assert.deepEqual([waited.opponent.correct, waited.opponent.total], [b.final.correct, b.final.answered]);
+  assert.equal(now.outcome, a.final.correct > 0 ? 'lose' : 'draw');
+  assert.equal(waited.outcome, b.final.correct > 0 ? 'lose' : 'draw');
+});
+
+test('contract Q3: without a result the bot keeps to its plan; away 60 s still loses', async () => {
+  const s = await setup();
+  const { rid, startsAt, plan } = await botRoom(s);
+  s.tick(3000 + 30_000);
+  const mid = ok(await s.a.getRoom(rid));
+  const at30 = botProgressAt(plan, s.now() - startsAt);
+  assert.equal(mid.status, 'playing');
+  assert.deepEqual([mid.players[1].answered, mid.players[1].correct], [at30.answered, at30.correct], 'not ahead of its plan');
+  s.tick(61_000);
+  const gone = ok(await s.a.getRoom(rid));
+  assert.deepEqual([gone.status, gone.outcome, gone.endReason, gone.winnerSeat], ['finished', 'lose', 'disconnect', 2]);
+  const late = await s.a.sendResult(rid, { correct: 5, total: 5, wrongWordIds: [], completed: false });
+  assert.equal(!late.ok && late.error.code, 'wrong-status');
+  assert.equal((await s.lessons.listAttempts({ lessonId: s.lessonId })).length, 0);
+});
+
+test('contract Q3: two results at the same moment (or again) save one attempt', async () => {
+  const s = await setup();
+  const { rid } = await botRoom(s);
+  s.tick(3000 + 13_000);
+  const body = { correct: 9, total: 10, wrongWordIds: ['w1'], completed: true };
+  const [x, y] = await Promise.all([s.a.sendResult(rid, body), s.a.sendResult(rid, body)]);
+  assert.equal([x, y].filter((r) => r.ok).length, 1);
+  const refused = [x, y].find((r) => !r.ok);
+  assert.equal(refused && !refused.ok && refused.error.code, 'wrong-status');
+  const again = await s.a.sendResult(rid, body);
+  assert.equal(!again.ok && again.error.code, 'wrong-status');
+  const saved = await s.lessons.listAttempts({ lessonId: s.lessonId });
+  assert.equal(saved.length, 1);
+  assert.equal(ok(await s.a.getRoom(rid)).status, 'finished');
+});
+
+test('contract Q3: classmates still wait for each other (pending until both hand in)', async () => {
+  const s = await setup();
+  const { rid } = await pairedAndReady(s);
+  s.tick(3000 + 13_000);
+  const first = ok(await s.a.sendResult(rid, { correct: 7, total: 10, wrongWordIds: [], completed: true }));
+  assert.deepEqual([first.pending, first.outcome], [true, null]);
+  s.tick(20_000);
+  assert.equal(ok(await s.a.getRoom(rid)).status, 'playing', 'no early end against a person');
 });
