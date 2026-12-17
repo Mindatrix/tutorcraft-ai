@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,6 +45,7 @@ import {
   isRoomReadyToPlay,
   type RoomDataSource,
 } from './room-data-source';
+import { ROOM_GAME_SCENE_PARAM, roomGameSceneOn } from '../../../config/gameFlags';
 import {
   DUEL_GAME_OPTIONS,
   DUEL_MAX_DURATION_SEC,
@@ -59,6 +61,9 @@ import {
   type RoomState,
 } from './room-types';
 import type { LessonSnapshot, LessonWordSnapshot } from './types';
+
+// S2-D PR 2: the game scene of the room, loaded only when roomGameSceneOn says so (flag off: never).
+const RoomGameHost = dynamic(() => import('./RoomGameHost'), { ssr: false });
 
 type ScreenPhase = 'pick' | 'queue' | 'ready' | 'playing' | 'result' | 'cancelled';
 type DemoPreset = 'bot_3s' | 'bot_20s' | 'human_3s';
@@ -119,6 +124,11 @@ export default function DuelRoomView() {
   const [waitedSec, setWaitedSec] = useState(0);
   const [room, setRoom] = useState<RoomState | null>(null);
   const [countdownSec, setCountdownSec] = useState<number | null>(null);
+  // S2-D PR 2: Kéo co plays the game scene when ROOM_FLAGS.roomGameScene is on (or ?canh-game=1).
+  const gameScene = roomGameSceneOn(
+    room?.game,
+    searchParams.get(ROOM_GAME_SCENE_PARAM) === '1',
+  );
 
   // Nạp bài thật khi ?source=api
   useEffect(() => {
@@ -463,7 +473,7 @@ export default function DuelRoomView() {
 
   // Trong trận: cập nhật đồng hồ & hỏi tiến độ đối thủ mỗi 1,8 giây (dọn sạch khi rời màn)
   useEffect(() => {
-    if (phase !== 'playing') return;
+    if (phase !== 'playing' || gameScene) return;
     let cancelled = false;
     const clockTimer = window.setInterval(() => {
       setRemainingMatchSec((s) => Math.max(0, s - 1));
@@ -490,7 +500,7 @@ export default function DuelRoomView() {
       window.clearInterval(clockTimer);
       if (pollTimer !== null) window.clearInterval(pollTimer);
     };
-  }, [phase]);
+  }, [phase, gameScene]);
 
   const finishMatch = async (
     finalAnswers: Readonly<Record<string, string>>,
@@ -1093,7 +1103,28 @@ export default function DuelRoomView() {
         )}
 
         {/* MÀN 4: TRONG TRẬN (ĐƠN GIẢN, KHÔNG ĐỤNG CẢNH GAME THẬT) */}
-        {phase === 'playing' && room && mePlayer && oppPlayer && currentQuestion && (
+        {phase === 'playing' && gameScene && room && (
+          <RoomGameHost
+            room={room}
+            dataSource={() => dsRef.current}
+            onFinished={(res) => {
+              setResult(res);
+              setPhase('result');
+            }}
+            onCancelled={(r) => {
+              setRoom(r);
+              setCancelReason(r.cancelReason ?? null);
+              setPhase('cancelled');
+            }}
+            onError={(err) => {
+              setRoomError(err);
+              setPhase('pick');
+            }}
+            onLeave={() => void handleLeaveRoom()}
+          />
+        )}
+
+        {phase === 'playing' && !gameScene && room && mePlayer && oppPlayer && currentQuestion && (
           <section
             aria-label="Đang đấu 1-1"
             className="space-y-4 border border-black/15 bg-white p-4 sm:p-6"

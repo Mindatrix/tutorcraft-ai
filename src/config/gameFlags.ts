@@ -49,3 +49,27 @@ export function withPlayableGame<C extends { gameMode?: GameMode | null; scenari
   if (!config.gameMode || isGameOn(config.gameMode)) return config;
   return { ...config, gameMode: undefined, scenarioKey: undefined };
 }
+
+// ------------------------------------------------------------------------------- 1-1 rooms
+
+/**
+ * The 1-1 room plays the real game scene instead of the question cards (S2-D, owner 17/12/2026).
+ * Off by default: DuelRoomView keeps its cards. PR 2 brings Kéo co only; Đua thuyền comes in PR 3.
+ */
+export const ROOM_FLAGS: Record<'roomGameScene', boolean> = {
+  roomGameScene: false,
+};
+
+/** The URL switch for trying the scene on a Preview while the flag is off: `?canh-game=1`. */
+export const ROOM_GAME_SCENE_PARAM = 'canh-game';
+
+/** Games the room scene can play so far. */
+const ROOM_SCENE_GAMES: readonly string[] = ['tug_of_war'];
+
+/**
+ * Does this room play the game scene? Only a game the scene can play, and only when the flag is on
+ * or the page was opened with `?canh-game=1` (`tryIt`).
+ */
+export function roomGameSceneOn(game: string | null | undefined, tryIt = false): boolean {
+  return (ROOM_FLAGS.roomGameScene || tryIt) && typeof game === 'string' && ROOM_SCENE_GAMES.includes(game);
+}

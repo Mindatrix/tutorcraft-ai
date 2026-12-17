@@ -154,6 +154,17 @@ export function queueProgress(s: ProgressSync, next: RoomProgress): ProgressSync
   return { ...s, pending: clean };
 }
 
+/**
+ * "Still here" (S2-D PR 2): with nothing new to send for a period, send the same numbers again, so
+ * the opponent's progress keeps coming and the server's 60 s away rule never fires while the
+ * student is thinking. nextProgressStep still holds it until the match has started.
+ */
+export function heartbeatProgress(s: ProgressSync, nowLocal: number): ProgressSync {
+  if (s.stopped || s.pending || s.inFlight) return s;
+  if (s.lastSentAt !== null && nowLocal - s.lastSentAt < ROOM_PROGRESS_PERIOD_MS) return s;
+  return { ...s, pending: { ...s.sent } };
+}
+
 export type ProgressStep =
   | { kind: 'send'; progress: RoomProgress }
   /** Nothing to do until local time `atMs` (schedule a timer). */
