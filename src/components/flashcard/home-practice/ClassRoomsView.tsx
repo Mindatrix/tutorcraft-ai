@@ -351,7 +351,11 @@ export default function ClassRoomsView() {
               </div>
 
               {isApiMode && roomsLoading ? (
-                <p className="py-6 text-center text-sm text-[#515154]">
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="py-6 text-center text-sm text-[#515154]"
+                >
                   Đang tải danh sách phòng của lớp...
                 </p>
               ) : isApiMode && roomsError ? (
@@ -451,7 +455,7 @@ export default function ClassRoomsView() {
                         )}
                         {(r.status === 'cancelled' || r.status === 'expired') &&
                           r.cancelReason && (
-                            <span className="mt-1 block text-[11px] text-[#991B1B]">
+                            <span className="mt-1 block max-w-[220px] break-words text-[11px] text-[#991B1B]">
                               {getRoomCancelReasonMessage(r.cancelReason)}
                             </span>
                           )}

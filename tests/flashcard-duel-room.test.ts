@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import { resolveHomePracticeSourceMode } from '../src/components/flashcard/home-practice/data-source';
 import {
@@ -847,4 +849,59 @@ test('S2-UI-3: mã lỗi chi tiết theo từng route (queue 400/403/404/409, pr
   const g503 = await apiWith(503, { error: 'Chưa cấu hình cơ sở dữ liệu' }).getRoom('r1');
   assert.equal(g503.ok, false);
   if (!g503.ok) assert.equal(g503.error.code, 'server_unavailable');
+});
+
+test('S7b: kiểm tra tĩnh G15 trên DuelRoomView, ClassRoomsView và HomePracticeReportView', () => {
+  const root = process.cwd();
+  const files = [
+    'src/components/flashcard/home-practice/DuelRoomView.tsx',
+    'src/components/flashcard/home-practice/ClassRoomsView.tsx',
+    'src/components/flashcard/home-practice/HomePracticeReportView.tsx',
+  ];
+
+  const forbiddenTokens = ['bg-background', 'text-background', 'text-foreground'];
+
+  for (const rel of files) {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    for (const token of forbiddenTokens) {
+      assert.equal(
+        src.includes(token),
+        false,
+        `${rel} không được dùng ${token}`,
+      );
+    }
+    // Mọi thẻ <select> phải dùng text-base (16px) để tránh iOS tự phóng to
+    const selects = src.match(/<select[\s\S]*?<\/select>/g) ?? [];
+    for (const sel of selects) {
+      assert.ok(
+        sel.includes('text-base'),
+        `${rel}: thẻ <select> phải có text-base (16px)`,
+      );
+      assert.ok(
+        sel.includes('min-h-[44px]'),
+        `${rel}: thẻ <select> phải có min-h-[44px]`,
+      );
+    }
+  }
+
+  // DuelRoomView: thông báo chờ đối thủ/chuẩn bị câu hỏi dùng role="status" + aria-live="polite"
+  const duelSrc = fs.readFileSync(
+    path.join(root, 'src/components/flashcard/home-practice/DuelRoomView.tsx'),
+    'utf8',
+  );
+  assert.ok(duelSrc.includes('aria-live="polite"'));
+  assert.ok(duelSrc.includes('Bạn Máy đang làm nốt...'));
+  assert.ok(duelSrc.includes('Đang chờ bạn nộp bài...'));
+  assert.ok(duelSrc.includes('Đang chuẩn bị câu hỏi...'));
+
+  // HomePracticeReportView: dải 7 ngày có flex-wrap và viền tương phản cao
+  const reportSrc = fs.readFileSync(
+    path.join(
+      root,
+      'src/components/flashcard/home-practice/HomePracticeReportView.tsx',
+    ),
+    'utf8',
+  );
+  assert.ok(reportSrc.includes('mt-1 flex flex-wrap items-center gap-1'));
+  assert.ok(reportSrc.includes('border-[#8E8E93] bg-[#F2F2F7]'));
 });
