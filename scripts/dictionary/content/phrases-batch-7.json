@@ -1,0 +1,1922 @@
+[
+  {
+    "id": "tc-phrase-ask-for-help",
+    "word": "ask for help",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/æsk fɔɹ hɛlp/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Nhờ ai đó giúp đỡ khi gặp khó khăn.",
+        "englishDef": "To request support or assistance from someone when you have a problem.",
+        "exampleEn": "Do not hesitate to ask for help if you cannot solve this math exercise.",
+        "exampleVi": "Đừng ngại nhờ giúp đỡ nếu bạn không giải được bài tập toán này."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-catch-a-bus",
+    "word": "catch a bus",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/kætʃ ə bʌs/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bắt xe buýt, đón xe buýt kịp giờ chạy.",
+        "englishDef": "To get on a bus before it leaves a stop.",
+        "exampleEn": "Linh leaves home at six thirty every morning to catch a bus to school.",
+        "exampleVi": "Linh rời nhà lúc sáu giờ ba mươi mỗi sáng để bắt xe buýt đến trường."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-catch-a-train",
+    "word": "catch a train",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/kætʃ ə tɹeɪn/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bắt tàu hỏa, lên tàu kịp chuyến.",
+        "englishDef": "To board a train before it departs from the station.",
+        "exampleEn": "We arrived at the station early to catch a train to Da Nang.",
+        "exampleVi": "Chúng tôi đến nhà ga sớm để bắt chuyến tàu đi Đà Nẵng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-change-ones-mind",
+    "word": "change one's mind",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/tʃeɪndʒ wʌnz maɪnd/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đổi ý, thay đổi quyết định ban đầu.",
+        "englishDef": "To make a different decision or form a new opinion about something.",
+        "exampleEn": "He wanted to buy a blue jacket, but he changed his mind and chose green.",
+        "exampleVi": "Cậu ấy định mua chiếc áo khoác xanh dương, nhưng đã đổi ý và chọn màu xanh lá."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-do-the-cooking",
+    "word": "do the cooking",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/du ðə ˈkʊkɪŋ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Nấu ăn, phụ trách việc bếp núc trong nhà.",
+        "englishDef": "To prepare meals for yourself or your family.",
+        "exampleEn": "On Sunday evenings, my dad usually does the cooking while I set the table.",
+        "exampleVi": "Vào tối Chủ nhật, bố tôi thường nấu ăn trong khi tôi dọn bàn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-fall-asleep",
+    "word": "fall asleep",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/fɔl əˈslip/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Ngủ thiếp đi, bắt đầu đi vào giấc ngủ.",
+        "englishDef": "To start sleeping after lying down or feeling tired.",
+        "exampleEn": "After a long walk in the park, the little boy fell asleep within five minutes.",
+        "exampleVi": "Sau một chuyến đi bộ dài trong công viên, cậu bé ngủ thiếp đi chỉ sau năm phút."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-get-dressed",
+    "word": "get dressed",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/ɡɛt dɹɛst/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Mặc quần áo vào để chuẩn bị ra ngoài.",
+        "englishDef": "To put on your clothes after waking up or bathing.",
+        "exampleEn": "Please get dressed quickly because the school van arrives in ten minutes.",
+        "exampleVi": "Làm ơn mặc quần áo nhanh lên vì xe đưa đón trường sẽ tới trong mười phút nữa."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-get-lost",
+    "word": "get lost",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/ɡɛt lɔst/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bị lạc đường, không biết mình đang ở đâu.",
+        "englishDef": "To lose your way and not know where you are.",
+        "exampleEn": "Keep a map on your phone so you do not get lost in the old quarter.",
+        "exampleVi": "Hãy lưu sẵn bản đồ trên điện thoại để bạn không bị lạc đường trong khu phố cổ."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-get-ready",
+    "word": "get ready",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/ɡɛt ˈɹɛdi/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Chuẩn bị sẵn sàng cho một việc sắp diễn ra.",
+        "englishDef": "To prepare yourself or your things for an activity or trip.",
+        "exampleEn": "Our class needs twenty minutes to get ready for the morning flag ceremony.",
+        "exampleVi": "Lớp tôi cần hai mươi phút để chuẩn bị sẵn sàng cho buổi chào cờ sáng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-go-shopping",
+    "word": "go shopping",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/ɡoʊ ˈʃɑpɪŋ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đi mua sắm quần áo, đồ dùng hoặc quà tặng.",
+        "englishDef": "To visit stores or markets to look at and buy things.",
+        "exampleEn": "My sister and I plan to go shopping for winter coats this Saturday afternoon.",
+        "exampleVi": "Chị tôi và tôi dự định đi mua sắm áo khoác mùa đông vào chiều thứ Bảy này."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-have-a-shower",
+    "word": "have a shower",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/hæv ə ˈʃaʊɚ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tắm vòi sen (Anh-Anh thường dùng have a shower; Anh-Mỹ hay nói take a shower).",
+        "englishDef": "To wash your body under a spray of water from a showerhead.",
+        "exampleEn": "I always have a shower right after football practice to feel fresh again.",
+        "exampleVi": "Tôi luôn tắm vòi sen ngay sau buổi tập bóng đá để cảm thấy sảng khoái trở lại."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-have-fun",
+    "word": "have fun",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/hæv fʌn/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Vui chơi thoải mái, tận hưởng khoảng thời gian vui vẻ.",
+        "englishDef": "To enjoy yourself and feel happy during an activity.",
+        "exampleEn": "The students had fun playing word games together during the English club meeting.",
+        "exampleVi": "Các học sinh đã rất vui khi chơi trò đố chữ cùng nhau trong buổi sinh hoạt câu lạc bộ tiếng Anh."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-make-a-phone-call",
+    "word": "make a phone call",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/meɪk ə foʊn kɔl/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Gọi điện cho ai đó.",
+        "englishDef": "To dial a number and speak to someone by telephone.",
+        "exampleEn": "Please step outside the library if you need to make a phone call.",
+        "exampleVi": "Xin vui lòng bước ra ngoài thư viện nếu bạn cần gọi điện thoại."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-order-food",
+    "word": "order food",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/ˈɔɹdɚ fud/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Gọi món ăn tại quán hoặc đặt đồ ăn giao tận nơi.",
+        "englishDef": "To ask for meals at a restaurant or request food delivery.",
+        "exampleEn": "Because it rained heavily, we decided to order food from a noodle shop nearby.",
+        "exampleVi": "Vì trời mưa to, chúng tôi quyết định đặt đồ ăn từ một quán mì gần nhà."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-pay-the-bill",
+    "word": "pay the bill",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/peɪ ðə bɪl/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Thanh toán hóa đơn (ở nhà hàng Anh-Mỹ còn dùng pay the check).",
+        "englishDef": "To give money for a meal, service, or monthly utility charge.",
+        "exampleEn": "My uncle offered to pay the bill after our family finished dinner together.",
+        "exampleVi": "Chú tôi đã ngỏ ý thanh toán hóa đơn sau khi gia đình tôi ăn tối xong."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-save-money",
+    "word": "save money",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/seɪv ˈmʌni/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tiết kiệm tiền, để dành tiền cho mục đích sau này.",
+        "englishDef": "To keep money instead of spending it, or spend less than usual.",
+        "exampleEn": "Cooking lunch at home helps university students save money every month.",
+        "exampleVi": "Tự nấu bữa trưa ở nhà giúp sinh viên đại học tiết kiệm tiền mỗi tháng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-send-a-message",
+    "word": "send a message",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/sɛnd ə ˈmɛsɪdʒ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Gửi tin nhắn văn bản hoặc lời nhắn cho ai đó.",
+        "englishDef": "To write and deliver a short note by phone, chat app, or email.",
+        "exampleEn": "Send a message to your parents as soon as the tour bus reaches the hotel.",
+        "exampleVi": "Hãy gửi tin nhắn cho bố mẹ ngay khi xe du lịch đến khách sạn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-stay-healthy",
+    "word": "stay healthy",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/steɪ ˈhɛlθi/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Giữ gìn sức khỏe, duy trì thể trạng khỏe mạnh.",
+        "englishDef": "To keep your body strong and free from illness through good habits.",
+        "exampleEn": "Drinking plenty of water and walking daily help older people stay healthy.",
+        "exampleVi": "Uống đủ nước và đi bộ mỗi ngày giúp người lớn tuổi giữ gìn sức khỏe."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-take-medicine",
+    "word": "take medicine",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/teɪk ˈmɛdəsən/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Uống thuốc theo hướng dẫn để chữa bệnh.",
+        "englishDef": "To swallow pills or liquid prescribed to treat an illness or pain.",
+        "exampleEn": "The nurse reminded him to take medicine twice a day after eating meals.",
+        "exampleVi": "Y tá nhắc cậu ấy uống thuốc hai lần một ngày sau bữa ăn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-wash-ones-hands",
+    "word": "wash one's hands",
+    "action": "add",
+    "level": "A2",
+    "ipa": "/wɑʃ wʌnz hændz/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Rửa tay sạch bằng nước và xà phòng.",
+        "englishDef": "To clean your hands with soap and water to remove dirt and germs.",
+        "exampleEn": "Children should always wash their hands with soap before sitting down for lunch.",
+        "exampleVi": "Trẻ em nên luôn rửa tay bằng xà phòng trước khi ngồi vào bàn ăn trưa."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-ask-out",
+    "word": "ask out",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/æsk aʊt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Mời ai đó đi chơi riêng hoặc hẹn hò.",
+        "englishDef": "To invite someone to go to a restaurant, movie, or event as a date.",
+        "exampleEn": "After weeks of chatting after class, he finally asked her out for coffee.",
+        "exampleVi": "Sau nhiều tuần trò chuyện sau giờ học, cuối cùng cậu ấy cũng mời cô đi uống cà phê."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-be-allergic-to",
+    "word": "be allergic to",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/bi əˈlɝdʒɪk tu/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bị dị ứng với một loại thức ăn, thuốc hoặc chất nào đó.",
+        "englishDef": "To have an unpleasant physical reaction after eating or touching a substance.",
+        "exampleEn": "My younger brother is allergic to peanuts, so we always check food labels carefully.",
+        "exampleVi": "Em trai tôi bị dị ứng với đậu phộng nên chúng tôi luôn kiểm tra kỹ nhãn thực phẩm."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-be-fed-up-with",
+    "word": "be fed up with",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/bi fɛd ʌp wɪð/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Chán ngấy, phát ngán vì điều gì đó lặp đi lặp lại gây bực mình.",
+        "englishDef": "To feel annoyed and tired of an unpleasant situation that continues too long.",
+        "exampleEn": "Commuters are fed up with waiting forty minutes for delayed trains every rainy morning.",
+        "exampleVi": "Người đi làm đã chán ngấy việc phải chờ bốn mươi phút vì tàu trễ mỗi sáng trời mưa."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-be-jealous-of",
+    "word": "be jealous of",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/bi ˈdʒɛləs ʌv/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Ghen tị, đố kỵ với điều mà người khác có.",
+        "englishDef": "To feel unhappy or angry because someone else has something you want.",
+        "exampleEn": "Instead of being jealous of her classmate's high score, Mai asked for study tips.",
+        "exampleVi": "Thay vì ghen tị với điểm cao của bạn cùng lớp, Mai đã hỏi xin bí quyết học tập."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-be-short-of",
+    "word": "be short of",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/bi ʃɔɹt ʌv/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Thiếu hụt, không có đủ thứ gì đó cần thiết.",
+        "englishDef": "To not have enough of something such as time, money, or staff.",
+        "exampleEn": "Our volunteer club is short of chairs for the community book swap this weekend.",
+        "exampleVi": "Câu lạc bộ tình nguyện của chúng tôi đang thiếu ghế cho buổi trao đổi sách cuối tuần này."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-book-a-hotel",
+    "word": "book a hotel",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/bʊk ə hoʊˈtɛl/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đặt trước phòng khách sạn cho chuyến đi.",
+        "englishDef": "To reserve a room at a hotel before you travel.",
+        "exampleEn": "We should book a hotel near the beach early because rooms fill up fast in July.",
+        "exampleVi": "Chúng ta nên đặt phòng khách sạn gần biển sớm vì tháng Bảy hết phòng rất nhanh."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-borrow-money",
+    "word": "borrow money",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ˈbɑɹoʊ ˈmʌni/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Vay hoặc mượn tiền và hứa sẽ trả lại sau.",
+        "englishDef": "To receive money from a person or bank with a promise to pay it back.",
+        "exampleEn": "They decided to borrow money from the bank to open a small neighborhood bakery.",
+        "exampleVi": "Họ quyết định vay tiền ngân hàng để mở một tiệm bánh nhỏ trong khu phố."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-break-the-law",
+    "word": "break the law",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/bɹeɪk ðə lɔ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Vi phạm pháp luật, làm điều bị luật pháp cấm.",
+        "englishDef": "To do something illegal that goes against official rules of a country.",
+        "exampleEn": "Drivers who ignore red traffic lights break the law and put pedestrians in danger.",
+        "exampleVi": "Người lái xe vượt đèn đỏ là vi phạm pháp luật và gây nguy hiểm cho người đi bộ."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-cancel-a-booking",
+    "word": "cancel a booking",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ˈkænsəl ə ˈbʊkɪŋ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Hủy đặt chỗ, hủy lịch đã đặt trước (khách sạn, vé, bàn ăn).",
+        "englishDef": "To inform a service that you will not use a room, ticket, or seat you reserved.",
+        "exampleEn": "Guests can cancel a booking without any fee up to twenty-four hours before arrival.",
+        "exampleVi": "Khách có thể hủy đặt phòng miễn phí trước giờ nhận phòng tối đa hai mươi bốn tiếng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-care-for",
+    "word": "care for",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/kɛɹ fɔɹ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Chăm sóc ai đó; thích hoặc muốn dùng thứ gì (thường dùng trong câu hỏi lịch sự).",
+        "englishDef": "To look after someone who needs help, or to like or want something politely.",
+        "exampleEn": "Volunteers visit the center twice a week to help care for elderly residents.",
+        "exampleVi": "Các tình nguyện viên đến trung tâm hai lần mỗi tuần để phụ chăm sóc người cao tuổi."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-click-on-a-link",
+    "word": "click on a link",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/klɪk ɑn ə lɪŋk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Nhấn chuột hoặc chạm vào một đường liên kết trên mạng.",
+        "englishDef": "To press a highlighted web address or button to open another page.",
+        "exampleEn": "Always check the sender's email address before you click on a link in a message.",
+        "exampleVi": "Hãy luôn kiểm tra địa chỉ người gửi trước khi nhấn vào đường liên kết trong tin nhắn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-comment-on",
+    "word": "comment on",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ˈkɑmɛnt ɑn/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bình luận, đưa ra nhận xét về một sự việc hay bài viết.",
+        "englishDef": "To express an opinion or write a remark about a topic or event.",
+        "exampleEn": "The coach refused to comment on the referee's decision until he watched the replay.",
+        "exampleVi": "Huấn luyện viên từ chối bình luận về quyết định của trọng tài cho đến khi xem lại băng ghi hình."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-compare-with",
+    "word": "compare with",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/kəmˈpɛɹ wɪð/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "So sánh cái này với cái khác để thấy điểm giống và khác nhau.",
+        "englishDef": "To examine two or more things together to see how they are similar or different.",
+        "exampleEn": "Students were asked to compare life in a mountain village with life in a big city.",
+        "exampleVi": "Học sinh được yêu cầu so sánh cuộc sống ở làng miền núi với cuộc sống ở thành phố lớn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-connect-to-the-internet",
+    "word": "connect to the internet",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/kəˈnɛkt tu ði ˈɪntɚnɛt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Kết nối thiết bị với mạng internet.",
+        "englishDef": "To link a phone, tablet, or computer to an online network.",
+        "exampleEn": "You can connect to the internet for free in the study lounge using your student ID.",
+        "exampleVi": "Bạn có thể kết nối internet miễn phí tại phòng tự học bằng mã số sinh viên của mình."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-cut-down-trees",
+    "word": "cut down trees",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/kʌt daʊn tɹiz/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đốn hạ, chặt phá cây xanh.",
+        "englishDef": "To chop through the trunks of trees so they fall to the ground.",
+        "exampleEn": "Local residents protested when builders planned to cut down trees along the riverside.",
+        "exampleVi": "Người dân địa phương đã phản đối khi đơn vị thi công định chặt cây dọc bờ sông."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-download-an-app",
+    "word": "download an app",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ˈdaʊnloʊd ən æp/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tải một ứng dụng về thiết bị di động hoặc máy tính.",
+        "englishDef": "To copy and install a software application onto your device from the internet.",
+        "exampleEn": "Before boarding the bus, download an app that shows live arrival times for every route.",
+        "exampleVi": "Trước khi lên xe buýt, hãy tải ứng dụng hiển thị giờ xe đến trực tiếp của từng tuyến."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-eat-a-balanced-diet",
+    "word": "eat a balanced diet",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/it ə ˈbælənst ˈdaɪət/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Ăn uống cân bằng, đủ các nhóm chất dinh dưỡng.",
+        "englishDef": "To eat the right variety and amounts of healthy foods every day.",
+        "exampleEn": "Teenagers need to eat a balanced diet with fresh vegetables, protein, and whole grains.",
+        "exampleVi": "Thanh thiếu niên cần ăn uống cân bằng với rau tươi, chất đạm và ngũ cốc nguyên hạt."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-escape-from",
+    "word": "escape from",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɪˈskeɪp fɹʌm/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Trốn thoát khỏi nơi nguy hiểm hoặc thoát khỏi sự ồn ào, căng thẳng.",
+        "englishDef": "To get away safely from a place, danger, or stressful routine.",
+        "exampleEn": "Many families travel to the countryside on weekends to escape from city noise.",
+        "exampleVi": "Nhiều gia đình về vùng quê vào cuối tuần để thoát khỏi tiếng ồn thành phố."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-feel-sick",
+    "word": "feel sick",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/fil sɪk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Cảm thấy buồn nôn (Anh-Anh thường mang nghĩa này) hoặc thấy trong người bị ốm (Anh-Mỹ).",
+        "englishDef": "To feel as if you are going to vomit, or to feel unwell.",
+        "exampleEn": "Sitting in the back seat on winding mountain roads often makes me feel sick.",
+        "exampleVi": "Ngồi ghế sau trên những con đường núi quanh co thường khiến tôi cảm thấy buồn nôn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-fill-up",
+    "word": "fill up",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/fɪl ʌp/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đổ đầy (bình xăng, chai nước) hoặc làm cho không gian kín chỗ.",
+        "englishDef": "To make a container, fuel tank, or room completely full.",
+        "exampleEn": "We stopped at a station outside town to fill up the motorbike before the long drive.",
+        "exampleVi": "Chúng tôi dừng ở trạm xăng ngoại ô để đổ đầy bình xe máy trước chặng đường dài."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-follow-a-recipe",
+    "word": "follow a recipe",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ˈfɑloʊ ə ˈɹɛsəpi/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Làm theo đúng các bước trong công thức nấu ăn.",
+        "englishDef": "To prepare a dish by carefully doing each step written in cooking instructions.",
+        "exampleEn": "Even beginners can bake soft banana bread if they follow a recipe step by step.",
+        "exampleVi": "Ngay cả người mới học nấu ăn cũng có thể nướng bánh chuối mềm nếu làm theo từng bước công thức."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-get-a-degree",
+    "word": "get a degree",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɡɛt ə dɪˈɡɹi/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Lấy bằng đại học hoặc bằng sau đại học sau khi hoàn thành khóa học.",
+        "englishDef": "To earn an official university qualification after completing a program of study.",
+        "exampleEn": "She studied hard for four years to get a degree in environmental engineering.",
+        "exampleVi": "Cô ấy đã học tập chăm chỉ suốt bốn năm để lấy bằng kỹ sư môi trường."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-get-a-haircut",
+    "word": "get a haircut",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɡɛt ə ˈhɛɹkʌt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đi cắt tóc ở tiệm.",
+        "englishDef": "To have a barber or stylist cut and shape your hair.",
+        "exampleEn": "Nam plans to get a haircut before taking his graduation photos next Monday.",
+        "exampleVi": "Nam dự định đi cắt tóc trước khi chụp ảnh kỷ yếu vào thứ Hai tới."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-get-fired",
+    "word": "get fired",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɡɛt ˈfaɪɚd/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bị sa thải khỏi công việc (Anh-Anh thân mật còn dùng get sacked).",
+        "englishDef": "To lose your job because your employer decides to dismiss you.",
+        "exampleEn": "He worried he might get fired after missing three important client meetings in a row.",
+        "exampleVi": "Anh ấy lo mình có thể bị sa thải sau khi bỏ lỡ ba cuộc họp khách hàng quan trọng liên tiếp."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-get-stuck-in-traffic",
+    "word": "get stuck in traffic",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɡɛt stʌk ɪn ˈtɹæfɪk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bị kẹt xe, mắc kẹt giữa dòng xe cộ đông đúc.",
+        "englishDef": "To be unable to move forward quickly on a road because there are too many vehicles.",
+        "exampleEn": "Leave fifteen minutes early so you do not get stuck in traffic near the bridge.",
+        "exampleVi": "Hãy đi sớm mười lăm phút để bạn không bị kẹt xe gần khu vực cầu."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-give-a-hand",
+    "word": "give a hand",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɡɪv ə hænd/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Giúp một tay, phụ giúp ai đó làm việc gì.",
+        "englishDef": "To help someone carry, fix, or finish a task.",
+        "exampleEn": "Could you give me a hand carrying these heavy boxes of textbooks upstairs?",
+        "exampleVi": "Bạn có thể giúp tôi một tay khiêng mấy thùng sách giáo khoa nặng này lên lầu không?"
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-go-on-strike",
+    "word": "go on strike",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɡoʊ ɑn stɹaɪk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đình công, ngừng làm việc tập thể để đòi quyền lợi.",
+        "englishDef": "To stop working together as a group of employees to protest pay or working conditions.",
+        "exampleEn": "Factory workers threatened to go on strike unless safety equipment was upgraded.",
+        "exampleVi": "Công nhân nhà máy tuyên bố sẽ đình công nếu trang thiết bị an toàn không được nâng cấp."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-go-on-vacation",
+    "word": "go on vacation",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɡoʊ ɑn veɪˈkeɪʃən/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đi nghỉ mát, đi du lịch dài ngày (Anh-Anh thường dùng go on holiday).",
+        "englishDef": "To travel away from home for rest and enjoyment during time off work or school.",
+        "exampleEn": "Our family saves up all year to go on vacation together every summer.",
+        "exampleVi": "Gia đình tôi tiết kiệm cả năm để cùng nhau đi nghỉ mát vào mỗi mùa hè."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-go-through-security",
+    "word": "go through security",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɡoʊ θɹu sɪˈkjʊɹəti/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đi qua cửa kiểm tra an ninh (ở sân bay hoặc tòa nhà).",
+        "englishDef": "To pass through the official check where bags and passengers are scanned for safety.",
+        "exampleEn": "Passengers must empty their water bottles before they go through security at the airport.",
+        "exampleVi": "Hành khách phải đổ hết nước trong chai trước khi qua cửa kiểm tra an ninh ở sân bay."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-have-a-headache",
+    "word": "have a headache",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/hæv ə ˈhɛdeɪk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bị đau đầu, nhức đầu.",
+        "englishDef": "To feel a continuous pain inside your head.",
+        "exampleEn": "Staring at a bright screen without breaks often makes me have a headache by evening.",
+        "exampleVi": "Nhìn màn hình sáng liên tục không nghỉ thường khiến tôi bị đau đầu vào buổi tối."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-hear-from",
+    "word": "hear from",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/hɪɹ fɹʌm/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Nhận được tin tức, thư từ hoặc cuộc gọi từ ai đó.",
+        "englishDef": "To receive a message, letter, email, or phone call from someone.",
+        "exampleEn": "It was wonderful to hear from my former teacher after she moved to Hue.",
+        "exampleVi": "Thật tuyệt khi nhận được tin tức từ cô giáo cũ sau khi cô chuyển vào Huế."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-in-a-hurry",
+    "word": "in a hurry",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɪn ə ˈhɝi/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đang vội vàng, gấp gáp vì không có nhiều thời gian.",
+        "englishDef": "Moving or acting quickly because you do not have much time.",
+        "exampleEn": "I left my umbrella on the chair because I was in a hurry to catch the ferry.",
+        "exampleVi": "Tôi để quên ô trên ghế vì đang vội vàng cho kịp chuyến phà."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-in-the-middle-of",
+    "word": "in the middle of",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɪn ðə ˈmɪdəl ʌv/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Ở chính giữa (nơi chốn, thời gian); đang dở tay làm một việc gì.",
+        "englishDef": "At the center of a place or period, or currently busy doing an activity.",
+        "exampleEn": "Sorry I missed your call; I was in the middle of preparing dinner for guests.",
+        "exampleVi": "Xin lỗi tôi đã nhỡ cuộc gọi của bạn; lúc đó tôi đang dở tay nấu bữa tối cho khách."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-keep-a-diary",
+    "word": "keep a diary",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/kip ə ˈdaɪɚi/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Viết nhật ký đều đặn để ghi lại suy nghĩ và sự việc hằng ngày.",
+        "englishDef": "To write regularly in a personal notebook about your daily experiences and feelings.",
+        "exampleEn": "Writing five sentences a night to keep a diary in English improved her vocabulary steadily.",
+        "exampleVi": "Viết năm câu mỗi tối để giữ thói quen viết nhật ký bằng tiếng Anh giúp vốn từ của cô tăng đều."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-laugh-at",
+    "word": "laugh at",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/læf æt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Cười nhạo, chế giễu ai đó hoặc cười trước một chuyện hài hước.",
+        "englishDef": "To make fun of someone unkindly, or to laugh because something is funny.",
+        "exampleEn": "Good classmates encourage each other and never laugh at someone for mispronouncing a word.",
+        "exampleVi": "Bạn cùng lớp tốt luôn động viên nhau và không bao giờ cười nhạo ai khi phát âm sai."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-look-like",
+    "word": "look like",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/lʊk laɪk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Trông giống với ai/cái gì; có vẻ như sắp xảy ra điều gì.",
+        "englishDef": "To have a similar appearance to someone or something, or seem likely to happen.",
+        "exampleEn": "Those dark clouds over the harbor look like we are going to have a heavy storm.",
+        "exampleVi": "Những đám mây đen phía bến cảng trông như thể chúng ta sắp có một cơn mưa lớn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-lose-ones-temper",
+    "word": "lose one's temper",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/luz wʌnz ˈtɛmpɚ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Mất bình tĩnh, nổi nóng đột ngột.",
+        "englishDef": "To suddenly become very angry and stop speaking calmly.",
+        "exampleEn": "Even when customers complained loudly, the shop manager stayed polite and never lost his temper.",
+        "exampleVi": "Ngay cả khi khách phàn nàn gay gắt, quản lý cửa hàng vẫn lịch sự và không hề nổi nóng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-on-the-way",
+    "word": "on the way",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɑn ðə weɪ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đang trên đường đi tới; sắp xảy ra hoặc sắp xuất hiện.",
+        "englishDef": "Currently traveling toward a place, or about to arrive soon.",
+        "exampleEn": "Could you pick up a loaf of bread on the way home from the office?",
+        "exampleVi": "Bạn có thể mua giúp một ổ bánh mì trên đường từ văn phòng về nhà không?"
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-plant-trees",
+    "word": "plant trees",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/plænt tɹiz/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Trồng cây xanh để phủ xanh môi trường và tạo bóng mát.",
+        "englishDef": "To put young trees into the ground so they can grow.",
+        "exampleEn": "Hundreds of students gathered at the hillside park to plant trees for Earth Day.",
+        "exampleVi": "Hàng trăm học sinh tập trung tại công viên sườn đồi để trồng cây nhân Ngày Trái Đất."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-prevent-pollution",
+    "word": "prevent pollution",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/pɹɪˈvɛnt pəˈluʃən/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Ngăn ngừa ô nhiễm không khí, nguồn nước hoặc đất đai.",
+        "englishDef": "To take action that stops harmful waste from damaging air, water, or land.",
+        "exampleEn": "Sorting household waste properly is a simple habit that helps prevent pollution in local rivers.",
+        "exampleVi": "Phân loại rác sinh hoạt đúng cách là thói quen đơn giản giúp ngăn ngừa ô nhiễm sông ngòi địa phương."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-reset-a-password",
+    "word": "reset a password",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɹiˈsɛt ə ˈpæswɝd/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đặt lại mật khẩu mới cho tài khoản trực tuyến.",
+        "englishDef": "To create a new secret code for an account when you forget the old one.",
+        "exampleEn": "If you cannot sign in to the learning portal, click the button to reset a password.",
+        "exampleVi": "Nếu bạn không đăng nhập được vào cổng học tập, hãy nhấn nút để đặt lại mật khẩu."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-run-a-fever",
+    "word": "run a fever",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ɹʌn ə ˈfivɚ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bị sốt, thân nhiệt tăng cao hơn mức bình thường.",
+        "englishDef": "To have a body temperature that is higher than normal because of illness.",
+        "exampleEn": "My daughter started to run a fever last night, so she stayed home from school today.",
+        "exampleVi": "Con gái tôi bắt đầu bị sốt tối qua nên hôm nay cháu nghỉ học ở nhà."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-see-a-doctor",
+    "word": "see a doctor",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/si ə ˈdɑktɚ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đi khám bác sĩ khi có vấn đề về sức khỏe.",
+        "englishDef": "To visit a medical professional for an examination and treatment.",
+        "exampleEn": "If your cough lasts longer than a week, you should see a doctor right away.",
+        "exampleVi": "Nếu cơn ho của bạn kéo dài hơn một tuần, bạn nên đi khám bác sĩ ngay."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-share-a-file",
+    "word": "share a file",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ʃɛɹ ə faɪl/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Chia sẻ tệp tài liệu, hình ảnh hoặc dữ liệu qua mạng.",
+        "englishDef": "To send or give others access to a digital document on a computer or cloud drive.",
+        "exampleEn": "Could you share a file with our study group so everyone can edit the slides?",
+        "exampleVi": "Bạn có thể chia sẻ tệp tài liệu với nhóm học để mọi người cùng chỉnh trang chiếu không?"
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-study-abroad",
+    "word": "study abroad",
+    "action": "add",
+    "level": "B1",
+    "ipa": "/ˈstʌdi əˈbɹɔd/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Du học, theo học tại một trường ở nước ngoài.",
+        "englishDef": "To attend a school or university in a foreign country.",
+        "exampleEn": "Applying for a scholarship gave Huy the chance to study abroad for one academic year.",
+        "exampleVi": "Xin học bổng đã mang lại cho Huy cơ hội đi du học trong một năm học."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-adapt-to",
+    "word": "adapt to",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/əˈdæpt tu/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Thích nghi, điều chỉnh bản thân cho phù hợp với hoàn cảnh mới.",
+        "englishDef": "To gradually change your habits or methods to suit a new environment or situation.",
+        "exampleEn": "First-year students usually need a few weeks to adapt to independent university life.",
+        "exampleVi": "Sinh viên năm nhất thường cần vài tuần để thích nghi với cuộc sống đại học tự lập."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-aim-for",
+    "word": "aim for",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/eɪm fɔɹ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Nhắm tới, đặt mục tiêu đạt được một kết quả cụ thể.",
+        "englishDef": "To set a specific goal and work steadily toward achieving it.",
+        "exampleEn": "With three months of steady practice, Lan aims for a higher band score in writing.",
+        "exampleVi": "Với ba tháng luyện tập đều đặn, Lan đặt mục tiêu đạt điểm viết cao hơn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-at-the-expense-of",
+    "word": "at the expense of",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/æt ði ɪkˈspɛns ʌv/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đánh đổi bằng, đạt được cái này nhưng gây tổn hại cho cái khác.",
+        "englishDef": "In a way that harms or sacrifices one thing in order to gain another.",
+        "exampleEn": "Rapid factory expansion should never happen at the expense of clean drinking water.",
+        "exampleVi": "Việc mở rộng nhà máy nhanh chóng không bao giờ nên đánh đổi bằng nguồn nước uống sạch."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-be-prone-to",
+    "word": "be prone to",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/bi pɹoʊn tu/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Dễ mắc phải, có xu hướng dễ bị tác động xấu nào đó.",
+        "englishDef": "To be likely to suffer from or experience something unpleasant.",
+        "exampleEn": "Low-lying coastal districts are prone to seasonal flooding whenever heavy tides arrive.",
+        "exampleVi": "Các quận ven biển vùng trũng dễ bị ngập lụt theo mùa mỗi khi triều cường dâng cao."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-break-the-silence",
+    "word": "break the silence",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/bɹeɪk ðə ˈsaɪləns/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Phá vỡ sự im lặng, bắt đầu lên tiếng sau khoảng thời gian im ắng.",
+        "englishDef": "To speak or make a sound after a long quiet or awkward pause.",
+        "exampleEn": "Nobody spoke for a minute until the team captain broke the silence with a practical idea.",
+        "exampleVi": "Không ai nói gì suốt một phút cho tới khi đội trưởng phá vỡ sự im lặng bằng một ý tưởng thiết thực."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-bring-to-light",
+    "word": "bring to light",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/bɹɪŋ tu laɪt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đưa ra ánh sáng, phát hiện và công khai sự thật trước đó bị che giấu.",
+        "englishDef": "To uncover and make public facts that were previously hidden or unknown.",
+        "exampleEn": "The independent audit brought to light several accounting errors from two years earlier.",
+        "exampleVi": "Cuộc kiểm toán độc lập đã đưa ra ánh sáng nhiều sai sót kế toán từ hai năm trước."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-build-a-career",
+    "word": "build a career",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/bɪld ə kəˈɹɪɹ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Xây dựng sự nghiệp lâu dài trong một lĩnh vực nghề nghiệp.",
+        "englishDef": "To develop skills and experience over time to succeed in a chosen profession.",
+        "exampleEn": "Many young graduates start with internships to build a career in renewable energy.",
+        "exampleVi": "Nhiều sinh viên mới tốt nghiệp bắt đầu bằng kỳ thực tập để xây dựng sự nghiệp trong ngành năng lượng tái tạo."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-burn-out",
+    "word": "burn out",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/bɝn aʊt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Kiệt sức cả thể chất lẫn tinh thần do làm việc quá tải kéo dài.",
+        "englishDef": "To become completely exhausted from working too hard without enough rest.",
+        "exampleEn": "Nurses who work double shifts for months can burn out if hospitals do not hire more staff.",
+        "exampleVi": "Y tá làm tăng ca liên tục nhiều tháng rất dễ kiệt sức nếu bệnh viện không tuyển thêm nhân lực."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-climate-crisis",
+    "word": "climate crisis",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ˈklaɪmət ˈkɹaɪsɪs/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Khủng hoảng khí hậu do biến đổi khí hậu toàn cầu gây ra.",
+        "englishDef": "The urgent global threat caused by rising temperatures and extreme weather patterns.",
+        "exampleEn": "Youth delegates met in Hanoi to discuss local solutions to the global climate crisis.",
+        "exampleVi": "Các đại biểu thanh niên gặp nhau tại Hà Nội để bàn giải pháp địa phương cho khủng hoảng khí hậu toàn cầu."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-come-to-terms-with",
+    "word": "come to terms with",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/kʌm tu tɝmz wɪð/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Dần chấp nhận một sự thật khó khăn hoặc mất mát trong cuộc sống.",
+        "englishDef": "To gradually accept a painful, disappointing, or difficult reality.",
+        "exampleEn": "It took the athlete several months to come to terms with missing the championship due to injury.",
+        "exampleVi": "Vận động viên phải mất vài tháng để chấp nhận việc lỡ giải vô địch vì chấn thương."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-comply-with",
+    "word": "comply with",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/kəmˈplaɪ wɪð/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tuân thủ đúng quy định, tiêu chuẩn hoặc yêu cầu chính thức.",
+        "englishDef": "To obey an official rule, standard, or legal requirement.",
+        "exampleEn": "All food suppliers must comply with strict hygiene standards before selling to schools.",
+        "exampleVi": "Mọi nhà cung cấp thực phẩm phải tuân thủ nghiêm ngặt tiêu chuẩn vệ sinh trước khi bán cho trường học."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-conduct-an-experiment",
+    "word": "conduct an experiment",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/kənˈdʌkt ən ɪkˈspɛɹəmənt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tiến hành thí nghiệm khoa học để kiểm chứng một giả thuyết.",
+        "englishDef": "To perform a structured scientific test to discover or verify a result.",
+        "exampleEn": "Biology students will conduct an experiment to see how light affects seed germination.",
+        "exampleVi": "Học sinh môn sinh học sẽ tiến hành thí nghiệm xem ánh sáng ảnh hưởng thế nào đến sự nảy mầm."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-cut-out",
+    "word": "cut out",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/kʌt aʊt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Cắt bỏ hoàn toàn (món ăn, thói quen xấu); cắt rời một hình ra khỏi giấy.",
+        "englishDef": "To stop eating or doing something completely, or to remove a shape with scissors.",
+        "exampleEn": "His doctor advised him to cut out sugary soft drinks to protect his dental health.",
+        "exampleVi": "Bác sĩ khuyên cậu ấy cắt bỏ hoàn toàn nước ngọt có đường để bảo vệ sức khỏe răng miệng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-digital-divide",
+    "word": "digital divide",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ˈdɪdʒətəl dɪˈvaɪd/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Khoảng cách số giữa nhóm có và không có điều kiện tiếp cận công nghệ, internet.",
+        "englishDef": "The gap between people who have reliable access to modern technology and those who do not.",
+        "exampleEn": "Community computer libraries help narrow the digital divide for students in remote areas.",
+        "exampleVi": "Các thư viện máy tính cộng đồng giúp thu hẹp khoảng cách số cho học sinh vùng sâu vùng xa."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-draw-on",
+    "word": "draw on",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/dɹɔ ɑn/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tận dụng, vận dụng kiến thức, kinh nghiệm hoặc nguồn lực sẵn có.",
+        "englishDef": "To use your past experience, knowledge, or available resources to help with a task.",
+        "exampleEn": "In her lecture, the architect drew on twenty years of experience designing green schools.",
+        "exampleVi": "Trong bài giảng của mình, kiến trúc sư đã vận dụng hai mươi năm kinh nghiệm thiết kế trường học xanh."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-face-the-music",
+    "word": "face the music",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/feɪs ðə ˈmjuzɪk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Dũng cảm đối mặt với hậu quả hoặc lời phê bình do sai lầm của mình gây ra.",
+        "englishDef": "To accept criticism or unpleasant consequences for a mistake you made.",
+        "exampleEn": "After forgetting to back up the project slides, he had to face the music in front of the team.",
+        "exampleVi": "Sau khi quên sao lưu bài thuyết trình của nhóm, cậu ấy buộc phải đối mặt hậu quả trước cả đội."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-fall-short-of",
+    "word": "fall short of",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/fɔl ʃɔɹt ʌv/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Không đạt được mức kỳ vọng, tiêu chuẩn hoặc mục tiêu đề ra.",
+        "englishDef": "To fail to reach an expected level, standard, or target.",
+        "exampleEn": "Although ticket sales rose in April, they still fell short of the festival's fundraising target.",
+        "exampleVi": "Dù lượng vé bán tăng trong tháng Tư, kết quả vẫn chưa đạt mục tiêu gây quỹ của lễ hội."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-get-the-wrong-end-of-the-stick",
+    "word": "get the wrong end of the stick",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ɡɛt ðə ɹɔŋ ɛnd ʌv ðə stɪk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Hiểu nhầm hoàn toàn ý người khác hoặc tình huống (rất thông dụng trong Anh-Anh).",
+        "englishDef": "To completely misunderstand what someone means or what is happening.",
+        "exampleEn": "I think you got the wrong end of the stick; we are moving the meeting time, not canceling it.",
+        "exampleVi": "Tôi nghĩ bạn hiểu nhầm ý rồi; chúng tôi chỉ dời giờ họp chứ không hề hủy cuộc họp."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-give-priority-to",
+    "word": "give priority to",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ɡɪv pɹaɪˈɔɹəti tu/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Dành sự ưu tiên hàng đầu cho một việc hoặc đối tượng nào đó.",
+        "englishDef": "To treat one task or group as more important and handle it before others.",
+        "exampleEn": "During peak hours, hospitals give priority to emergency patients who need urgent care.",
+        "exampleVi": "Trong giờ cao điểm, bệnh viện ưu tiên trước cho các bệnh nhân cấp cứu cần chăm sóc khẩn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-hand-over",
+    "word": "hand over",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/hænd ˈoʊvɚ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bàn giao trách nhiệm, công việc hoặc trao lại vật gì cho người khác.",
+        "englishDef": "To give control, responsibility, or an object to another person.",
+        "exampleEn": "Before retiring, the chief editor will hand over daily operations to her deputy.",
+        "exampleVi": "Trước khi nghỉ hưu, tổng biên tập sẽ bàn giao công việc điều hành hằng ngày cho cấp phó."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-in-accordance-with",
+    "word": "in accordance with",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ɪn əˈkɔɹdəns wɪð/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Phù hợp với, theo đúng quy định, luật lệ hoặc nguyện vọng.",
+        "englishDef": "Following a rule, law, agreement, or formal instruction.",
+        "exampleEn": "All exam papers were graded in accordance with the published scoring rubric.",
+        "exampleVi": "Mọi bài thi đều được chấm điểm theo đúng thang tiêu chí đã công bố."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-in-the-wake-of",
+    "word": "in the wake of",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ɪn ðə weɪk ʌv/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Ngay sau và là hệ quả trực tiếp của một biến cố lớn.",
+        "englishDef": "Happening immediately after and often as a direct result of a major event.",
+        "exampleEn": "In the wake of the severe storm, volunteers organized food deliveries for isolated villages.",
+        "exampleVi": "Ngay sau cơn bão lớn, các tình nguyện viên đã tổ chức chuyển lương thực tới những bản làng bị cô lập."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-keep-pace-with",
+    "word": "keep pace with",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/kip peɪs wɪð/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Theo kịp tốc độ phát triển, thay đổi hoặc tiến độ của ai/cái gì.",
+        "englishDef": "To move, improve, or change at the same speed as someone or something else.",
+        "exampleEn": "Teachers attend annual workshops to keep pace with new digital tools in education.",
+        "exampleVi": "Giáo viên tham gia các buổi tập huấn hằng năm để theo kịp những công cụ số mới trong giáo dục."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-lay-off",
+    "word": "lay off",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/leɪ ɔf/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Cho nhân viên nghỉ việc do công ty cắt giảm nhân sự (Anh-Anh thường dùng make redundant).",
+        "englishDef": "To end employees' jobs because a company has less work or money, not because of poor performance.",
+        "exampleEn": "The electronics maker had to lay off fifty workers after orders dropped sharply.",
+        "exampleVi": "Hãng sản xuất điện tử buộc phải cắt giảm năm mươi nhân viên sau khi đơn hàng giảm mạnh."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-make-the-most-of",
+    "word": "make the most of",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/meɪk ðə moʊst ʌv/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tận dụng tối đa cơ hội, thời gian hoặc nguồn lực đang có.",
+        "englishDef": "To use a situation, chance, or resource as effectively as possible.",
+        "exampleEn": "Students should make the most of free speaking clubs to practice English outside class.",
+        "exampleVi": "Học sinh nên tận dụng tối đa các câu lạc bộ nói miễn phí để luyện tiếng Anh ngoài giờ học."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-mental-health",
+    "word": "mental health",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ˈmɛntəl hɛlθ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Sức khỏe tinh thần, trạng thái cân bằng cảm xúc và tâm lý.",
+        "englishDef": "A person's emotional and psychological well-being.",
+        "exampleEn": "Regular exercise and supportive friendships play a major role in protecting mental health.",
+        "exampleVi": "Tập thể dục đều đặn và những tình bạn gắn bó đóng vai trò lớn trong việc bảo vệ sức khỏe tinh thần."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-on-the-verge-of",
+    "word": "on the verge of",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ɑn ðə vɝdʒ ʌv/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Trên bờ vực, sắp sửa bước vào một trạng thái hoặc sự kiện nào đó.",
+        "englishDef": "Very close to experiencing something or starting to do something.",
+        "exampleEn": "Conservation groups stepped in when the rare wetland bird was on the verge of disappearing.",
+        "exampleVi": "Các tổ chức bảo tồn đã vào cuộc khi loài chim đất ngập nước quý hiếm đứng trên bờ vực biến mất."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-out-of-the-woods",
+    "word": "out of the woods",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/aʊt ʌv ðə wʊdz/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Thoát khỏi giai đoạn nguy hiểm hoặc khó khăn nghiêm trọng nhất.",
+        "englishDef": "No longer in serious danger or facing the worst part of a difficult problem.",
+        "exampleEn": "The patient is recovering well, though doctors say she is not completely out of the woods yet.",
+        "exampleVi": "Bệnh nhân đang hồi phục tốt, nhưng bác sĩ nói cô ấy vẫn chưa hoàn toàn qua khỏi giai đoạn nguy hiểm."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-play-it-by-ear",
+    "word": "play it by ear",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/pleɪ ɪt baɪ ɪɹ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tùy cơ ứng biến, xử lý theo tình hình thực tế thay vì lên kế hoạch cứng nhắc.",
+        "englishDef": "To decide what to do as a situation develops rather than following a fixed plan.",
+        "exampleEn": "Because mountain weather changes quickly, we decided to play it by ear after breakfast.",
+        "exampleVi": "Vì thời tiết vùng núi thay đổi nhanh, chúng tôi quyết định tùy cơ ứng biến sau bữa sáng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-put-into-practice",
+    "word": "put into practice",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/pʊt ˈɪntu ˈpɹæktɪs/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đưa lý thuyết, ý tưởng hoặc kỹ năng vào áp dụng trong thực tế.",
+        "englishDef": "To actually use a plan, method, or idea in real situations rather than only talking about it.",
+        "exampleEn": "The workshop helped trainees put into practice what they had read in the safety manual.",
+        "exampleVi": "Buổi thực hành giúp học viên áp dụng vào thực tế những gì đã đọc trong sổ tay an toàn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-remote-work",
+    "word": "remote work",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ɹɪˈmoʊt wɝk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Làm việc từ xa, thực hiện công việc ở nhà hoặc ngoài văn phòng qua internet.",
+        "englishDef": "A work arrangement where employees do their jobs from home or another place outside the office.",
+        "exampleEn": "Flexible remote work allows parents to save commuting hours while meeting project deadlines.",
+        "exampleVi": "Hình thức làm việc từ xa linh hoạt giúp phụ huynh tiết kiệm thời gian đi lại mà vẫn đảm bảo tiến độ dự án."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-rule-of-thumb",
+    "word": "rule of thumb",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ɹul ʌv θʌm/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Quy tắc kinh nghiệm, nguyên tắc ước lượng nhanh dựa trên thực tế.",
+        "englishDef": "A practical, rough guideline based on experience rather than exact calculation.",
+        "exampleEn": "As a rule of thumb, allow two hours at the airport before an international flight.",
+        "exampleVi": "Theo kinh nghiệm chung, hãy có mặt ở sân bay trước hai tiếng đối với chuyến bay quốc tế."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-run-smoothly",
+    "word": "run smoothly",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ɹʌn ˈsmuðli/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Vận hành trơn tru, diễn ra suôn sẻ không gặp trục trặc.",
+        "englishDef": "To operate or continue steadily without technical issues or delays.",
+        "exampleEn": "Clear checklists helped the school science fair run smoothly from opening to closing.",
+        "exampleVi": "Các bảng kiểm rõ ràng đã giúp hội chợ khoa học của trường diễn ra suôn sẻ từ lúc khai mạc đến bế mạc."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-set-a-precedent",
+    "word": "set a precedent",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/sɛt ə ˈpɹɛsədənt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tạo ra tiền lệ để các trường hợp tương tự về sau làm theo.",
+        "englishDef": "To establish an example or decision that guides how future similar cases are handled.",
+        "exampleEn": "The city's car-free Sunday program set a precedent that several neighboring towns soon followed.",
+        "exampleVi": "Chương trình Chủ nhật không xe hơi của thành phố đã tạo tiền lệ để nhiều thị trấn lân cận sớm học theo."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-shed-light-on",
+    "word": "shed light on",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ʃɛd laɪt ɑn/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Làm sáng tỏ, cung cấp thêm thông tin giúp hiểu rõ một vấn đề.",
+        "englishDef": "To provide new evidence or explanation that makes a complex issue easier to understand.",
+        "exampleEn": "Ancient pottery discovered near the river shed light on how early trading villages lived.",
+        "exampleVi": "Đồ gốm cổ tìm thấy gần bờ sông đã làm sáng tỏ đời sống của các làng buôn bán xưa."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-single-use-plastic",
+    "word": "single-use plastic",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/ˈsɪŋɡəl jus ˈplæstɪk/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Nhựa dùng một lần rồi bỏ (như ống hút, cốc nhựa, túi nilon mỏng).",
+        "englishDef": "Plastic items designed to be used once and then thrown away.",
+        "exampleEn": "Cafes on campus offer a small discount to customers who avoid single-use plastic cups.",
+        "exampleVi": "Các quán cà phê trong khuôn viên trường giảm giá nhẹ cho khách không dùng cốc nhựa một lần."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-take-for-granted",
+    "word": "take for granted",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/teɪk fɔɹ ˈɡɹæntəd/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Coi điều gì là hiển nhiên mà không trân trọng; mặc nhiên cho là đúng.",
+        "englishDef": "To fail to appreciate something valuable because you expect it always to be there.",
+        "exampleEn": "People often take clean tap water for granted until a summer drought hits their region.",
+        "exampleVi": "Người ta thường coi nước máy sạch là điều hiển nhiên cho đến khi hạn hán mùa hè ập tới."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-think-outside-the-box",
+    "word": "think outside the box",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/θɪŋk aʊtˈsaɪd ðə bɑks/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tư duy sáng tạo, thoát khỏi lối mòn quen thuộc để tìm giải pháp mới.",
+        "englishDef": "To think creatively and consider unusual ideas instead of standard routines.",
+        "exampleEn": "Our design teacher encourages teams to think outside the box when building low-cost water filters.",
+        "exampleVi": "Giáo viên thiết kế khuyến khích các nhóm tư duy vượt khuôn khổ khi chế tạo bộ lọc nước chi phí thấp."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-turn-a-blind-eye-to",
+    "word": "turn a blind eye to",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/tɝn ə blaɪnd aɪ tu/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Cố tình làm ngơ, nhắm mắt bỏ qua một sai phạm dù biết rõ.",
+        "englishDef": "To deliberately ignore bad behavior or a rule violation that you know is happening.",
+        "exampleEn": "Inspectors cannot turn a blind eye to factories dumping untreated water into public canals.",
+        "exampleVi": "Thanh tra không thể làm ngơ trước các nhà máy xả nước chưa qua xử lý ra kênh rạch công cộng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-work-life-balance",
+    "word": "work-life balance",
+    "action": "add",
+    "level": "B2",
+    "ipa": "/wɝk laɪf ˈbæləns/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Sự cân bằng hài hòa giữa công việc và đời sống cá nhân, gia đình.",
+        "englishDef": "A healthy division of time and energy between your job and personal life.",
+        "exampleEn": "Setting clear evening hours without work emails helped her improve her work-life balance.",
+        "exampleVi": "Đặt khung giờ buổi tối không kiểm tra email công việc giúp cô cải thiện cân bằng công việc và cuộc sống."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-adhere-to",
+    "word": "adhere to",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/ædˈhɪɹ tu/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tuân thủ nghiêm ngặt một nguyên tắc, quy định hoặc cam kết.",
+        "englishDef": "To follow a rule, standard, or ethical principle closely without making exceptions.",
+        "exampleEn": "Clinical researchers must adhere to strict privacy guidelines throughout every stage of a study.",
+        "exampleVi": "Các nhà nghiên cứu lâm sàng phải tuân thủ nghiêm ngặt quy định bảo mật ở mọi giai đoạn nghiên cứu."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-bear-the-brunt-of",
+    "word": "bear the brunt of",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/bɛɹ ðə bɹʌnt ʌv/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Gánh chịu phần hậu quả nặng nề nhất của một biến cố hoặc chính sách.",
+        "englishDef": "To suffer the worst or most direct impact of an unpleasant event or crisis.",
+        "exampleEn": "Small coastal fishing communities often bear the brunt of stronger tropical storms.",
+        "exampleVi": "Các cộng đồng ngư dân ven biển quy mô nhỏ thường gánh chịu hậu quả nặng nề nhất từ bão nhiệt đới."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-by-the-same-token",
+    "word": "by the same token",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/baɪ ðə seɪm ˈtoʊkən/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tương tự như vậy, xét theo cùng một lý lẽ hay nguyên tắc.",
+        "englishDef": "For the same reason or in a similar way to what was just stated.",
+        "exampleEn": "Clear deadlines keep students focused; by the same token, timely feedback keeps them motivated.",
+        "exampleVi": "Hạn nộp rõ ràng giúp học sinh tập trung; tương tự như vậy, phản hồi kịp thời giúp các em giữ động lực."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-come-under-fire",
+    "word": "come under fire",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/kʌm ˈʌndɚ ˈfaɪɚ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Hứng chịu làn sóng chỉ trích gay gắt từ dư luận hoặc giới chuyên môn.",
+        "englishDef": "To be strongly criticized by the public, media, or experts for a decision or action.",
+        "exampleEn": "The software company came under fire after updating its privacy policy without notifying users.",
+        "exampleVi": "Công ty phần mềm hứng chịu chỉ trích gay gắt sau khi thay đổi chính sách bảo mật mà không báo người dùng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-double-edged-sword",
+    "word": "double-edged sword",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/ˈdʌbəl ɛdʒd sɔɹd/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Con dao hai lưỡi, điều vừa mang lại lợi ích vừa tiềm ẩn tác hại.",
+        "englishDef": "Something that brings clear advantages while also carrying serious risks or drawbacks.",
+        "exampleEn": "Automated translation tools are a double-edged sword: they save time but can weaken active learning.",
+        "exampleVi": "Công cụ dịch tự động là con dao hai lưỡi: chúng tiết kiệm thời gian nhưng có thể làm giảm khả năng tự học."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-exacerbate-the-problem",
+    "word": "exacerbate the problem",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/ɪɡˈzæsɚbeɪt ðə ˈpɹɑbləm/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Làm trầm trọng thêm một vấn đề vốn đã khó khăn.",
+        "englishDef": "To make an existing difficult situation or issue significantly worse.",
+        "exampleEn": "Cutting bus routes during winter would only exacerbate the problem of morning road congestion.",
+        "exampleVi": "Cắt giảm các tuyến xe buýt vào mùa đông sẽ chỉ làm trầm trọng thêm tình trạng ùn tắc buổi sáng."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-far-reaching-consequences",
+    "word": "far-reaching consequences",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/fɑɹ ˈɹitʃɪŋ ˈkɑnsəkwɛnsəz/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Những hệ lụy sâu rộng, tác động lâu dài lên nhiều lĩnh vực.",
+        "englishDef": "Major long-term effects that influence many people, areas, or future events.",
+        "exampleEn": "Underinvesting in primary education can have far-reaching consequences for a nation's workforce.",
+        "exampleVi": "Đầu tư thiếu hụt cho giáo dục tiểu học có thể gây ra những hệ lụy sâu rộng đối với lực lượng lao động."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-food-for-thought",
+    "word": "food for thought",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/fud fɔɹ θɔt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Điều đáng để suy ngẫm nghiêm túc và cân nhắc kỹ lưỡng.",
+        "englishDef": "An idea or piece of information worth thinking about carefully.",
+        "exampleEn": "The documentary on urban green roofs gave our city planners plenty of food for thought.",
+        "exampleVi": "Bộ phim tài liệu về mái nhà phủ xanh đô thị đã mang lại nhiều điều đáng suy ngẫm cho các nhà quy hoạch."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-in-the-grand-scheme-of-things",
+    "word": "in the grand scheme of things",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/ɪn ðə ɡɹænd skim ʌv θɪŋz/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Xét trong bức tranh tổng thể lớn hơn, khi nhìn mọi việc một cách bao quát.",
+        "englishDef": "When considering the whole situation or long-term picture rather than small details.",
+        "exampleEn": "Missing one quiz feels stressful today, but in the grand scheme of things it is a minor setback.",
+        "exampleVi": "Bỏ lỡ một bài kiểm tra nhỏ hôm nay nghe rất căng thẳng, nhưng xét tổng thể đó chỉ là trở ngại nhỏ."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-mitigate-risks",
+    "word": "mitigate risks",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/ˈmɪtəɡeɪt ɹɪsks/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Giảm thiểu rủi ro, hạn chế mức độ thiệt hại có thể xảy ra.",
+        "englishDef": "To take practical steps that reduce the likelihood or severity of potential harm.",
+        "exampleEn": "Diversifying crop varieties helps Mekong Delta farmers mitigate risks from saltwater intrusion.",
+        "exampleVi": "Đa dạng hóa giống cây trồng giúp nông dân Đồng bằng sông Cửu Long giảm thiểu rủi ro xâm nhập mặn."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-nip-in-the-bud",
+    "word": "nip in the bud",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/nɪp ɪn ðə bʌd/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Dập tắt từ trong trứng nước, ngăn chặn vấn đề ngay từ khi mới manh nha.",
+        "englishDef": "To stop a bad habit or growing problem at an early stage before it becomes serious.",
+        "exampleEn": "Open weekly check-ins allow project leaders to nip small misunderstandings in the bud.",
+        "exampleVi": "Các buổi trao đổi cởi mở hằng tuần giúp trưởng nhóm dập tắt những hiểu lầm nhỏ ngay từ đầu."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-on-the-grounds-that",
+    "word": "on the grounds that",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/ɑn ðə ɡɹaʊndz ðæt/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Với lý do, dựa trên căn cứ chính thức rằng.",
+        "englishDef": "For the stated reason or formal justification that something is true.",
+        "exampleEn": "The committee rejected the proposal on the grounds that it lacked reliable environmental data.",
+        "exampleVi": "Ủy ban đã bác bỏ đề xuất với lý do thiếu dữ liệu môi trường đáng tin cậy."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-pave-the-way-for",
+    "word": "pave the way for",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/peɪv ðə weɪ fɔɹ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Mở đường, tạo tiền đề thuận lợi cho một bước tiến hoặc sự kiện sau đó.",
+        "englishDef": "To create the conditions that make a future achievement or development possible.",
+        "exampleEn": "Lower battery costs have paved the way for wider adoption of electric public buses.",
+        "exampleVi": "Chi phí pin giảm đã mở đường cho việc sử dụng rộng rãi hơn xe buýt công cộng chạy điện."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-stand-the-test-of-time",
+    "word": "stand the test of time",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/stænd ðə tɛst ʌv taɪm/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Vượt qua thử thách của thời gian, vẫn giữ nguyên giá trị lâu bền.",
+        "englishDef": "To remain useful, respected, or admired for a very long period.",
+        "exampleEn": "Well-crafted folk stories stand the test of time because each generation still learns from them.",
+        "exampleVi": "Những câu chuyện dân gian giàu giá trị luôn bền vững với thời gian vì thế hệ nào cũng học được bài học từ đó."
+      }
+    ]
+  },
+  {
+    "id": "tc-phrase-tip-of-the-iceberg",
+    "word": "tip of the iceberg",
+    "action": "add",
+    "level": "C1",
+    "ipa": "/tɪp ʌv ði ˈaɪsbɝɡ/",
+    "senses": [
+      {
+        "partOfSpeech": "phrase",
+        "vietnamese": "Phần nổi của tảng băng chìm, chỉ là một phần nhỏ lộ ra của vấn đề lớn hơn nhiều.",
+        "englishDef": "Only a small visible part of a much larger hidden problem or situation.",
+        "exampleEn": "Reported online scams are merely the tip of the iceberg, since many victims stay silent.",
+        "exampleVi": "Số vụ lừa đảo trực tuyến được trình báo chỉ là phần nổi của tảng băng chìm vì nhiều nạn nhân im lặng."
+      }
+    ]
+  }
+]

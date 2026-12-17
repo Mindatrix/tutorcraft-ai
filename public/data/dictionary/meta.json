@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T10:04:21.989Z",
+  "generatedAt": "2026-12-17T10:20:57.682Z",
   "levels": [
     "A1",
     "A2",
@@ -28,44 +28,44 @@
       "withExample": 754
     },
     "A2": {
-      "total": 1417,
-      "included": 1367,
+      "total": 1437,
+      "included": 1387,
       "excluded": 49,
       "manualOverride": 0,
-      "withIpa": 1072,
-      "withIpaUs": 935,
+      "withIpa": 1092,
+      "withIpaUs": 955,
       "withIpaUk": 98,
-      "withExample": 910
+      "withExample": 930
     },
     "B1": {
-      "total": 2446,
-      "included": 2354,
+      "total": 2491,
+      "included": 2399,
       "excluded": 91,
       "manualOverride": 0,
-      "withIpa": 1585,
-      "withIpaUs": 1453,
+      "withIpa": 1630,
+      "withIpaUs": 1498,
       "withIpaUk": 91,
-      "withExample": 1454
+      "withExample": 1499
     },
     "B2": {
-      "total": 2649,
-      "included": 2557,
+      "total": 2689,
+      "included": 2597,
       "excluded": 92,
       "manualOverride": 0,
-      "withIpa": 1220,
-      "withIpaUs": 1141,
+      "withIpa": 1260,
+      "withIpaUs": 1181,
       "withIpaUk": 71,
-      "withExample": 1200
+      "withExample": 1240
     },
     "C1": {
-      "total": 953,
-      "included": 908,
+      "total": 968,
+      "included": 923,
       "excluded": 44,
       "manualOverride": 0,
-      "withIpa": 277,
-      "withIpaUs": 257,
+      "withIpa": 292,
+      "withIpaUs": 272,
       "withIpaUk": 10,
-      "withExample": 335
+      "withExample": 350
     },
     "C2": {
       "total": 876,
@@ -77,10 +77,10 @@
       "withIpaUk": 14,
       "withExample": 221
     },
-    "totalCandidates": 9416,
-    "totalIncluded": 9042,
+    "totalCandidates": 9536,
+    "totalIncluded": 9162,
     "totalExcluded": 368,
-    "multiWordCount": 801,
+    "multiWordCount": 921,
     "singleWordCount": 8241
   },
   "phrasesBatch1": {
@@ -200,10 +200,11 @@
       "phrases-batch-4.json",
       "phrases-batch-5.json",
       "phrases-batch-6.json",
+      "phrases-batch-7.json",
       "review-200.json"
     ],
-    "appliedCount": 8789,
-    "addedCount": 690,
+    "appliedCount": 8909,
+    "addedCount": 810,
     "rewriteCount": 5142,
     "keepMeaningAddExampleCount": 2957,
     "flaggedRemoveCount": 5
@@ -586,16 +587,16 @@
     ]
   },
   "sizes": {
-    "indexKB": 845.9,
-    "indexGzipKB": 259.3,
+    "indexKB": 862.1,
+    "indexGzipKB": 264.6,
     "levelsCount": 6,
-    "levelsTotalKB": 7001.4,
-    "levelsTotalGzipKB": 1675.2,
+    "levelsTotalKB": 7087,
+    "levelsTotalGzipKB": 1696.3,
     "shardsCount": 25,
-    "shardsTotalKB": 1912.1,
-    "shardsTotalGzipKB": 464.8,
-    "totalKB": 7847.3,
-    "totalGzipKB": 1934.5
+    "shardsTotalKB": 1925,
+    "shardsTotalGzipKB": 467.8,
+    "totalKB": 7949.1,
+    "totalGzipKB": 1961
   },
   "levelFiles": {
     "A1": {
@@ -606,27 +607,27 @@
     },
     "A2": {
       "file": "levels/a2.json",
-      "count": 1367,
-      "kb": 1128.7,
-      "gzipKb": 267.3
+      "count": 1387,
+      "kb": 1141.7,
+      "gzipKb": 270.2
     },
     "B1": {
       "file": "levels/b1.json",
-      "count": 2354,
-      "kb": 2012.1,
-      "gzipKb": 494.8
+      "count": 2399,
+      "kb": 2043.4,
+      "gzipKb": 502.4
     },
     "B2": {
       "file": "levels/b2.json",
-      "count": 2557,
-      "kb": 1847.9,
-      "gzipKb": 452.2
+      "count": 2597,
+      "kb": 1877.6,
+      "gzipKb": 459.6
     },
     "C1": {
       "file": "levels/c1.json",
-      "count": 908,
-      "kb": 637.3,
-      "gzipKb": 149.2
+      "count": 923,
+      "kb": 648.9,
+      "gzipKb": 152.4
     },
     "C2": {
       "file": "levels/c2.json",
@@ -637,9 +638,9 @@
   },
   "shards": {
     "a": {
-      "count": 152,
-      "kb": 125.7,
-      "gzipKb": 30.3
+      "count": 153,
+      "kb": 126.3,
+      "gzipKb": 30.5
     },
     "b": {
       "count": 171,
@@ -647,14 +648,14 @@
       "gzipKb": 31.4
     },
     "c": {
-      "count": 220,
-      "kb": 179.7,
-      "gzipKb": 42.7
+      "count": 223,
+      "kb": 181.6,
+      "gzipKb": 43.1
     },
     "d": {
-      "count": 119,
-      "kb": 95.5,
-      "gzipKb": 23
+      "count": 120,
+      "kb": 96.1,
+      "gzipKb": 23.1
     },
     "e": {
       "count": 91,
@@ -662,19 +663,19 @@
       "gzipKb": 16.9
     },
     "f": {
-      "count": 133,
-      "kb": 112.1,
-      "gzipKb": 27
+      "count": 134,
+      "kb": 112.7,
+      "gzipKb": 27.2
     },
     "g": {
-      "count": 79,
-      "kb": 59.1,
-      "gzipKb": 14.5
+      "count": 83,
+      "kb": 61.7,
+      "gzipKb": 15
     },
     "h": {
-      "count": 98,
-      "kb": 78.3,
-      "gzipKb": 19.2
+      "count": 100,
+      "kb": 79.7,
+      "gzipKb": 19.5
     },
     "i": {
       "count": 65,
@@ -697,9 +698,9 @@
       "gzipKb": 18.4
     },
     "m": {
-      "count": 119,
-      "kb": 93.1,
-      "gzipKb": 22.4
+      "count": 120,
+      "kb": 93.8,
+      "gzipKb": 22.5
     },
     "n": {
       "count": 47,
@@ -707,14 +708,14 @@
       "gzipKb": 9.6
     },
     "o": {
-      "count": 43,
-      "kb": 39.6,
-      "gzipKb": 10.5
+      "count": 44,
+      "kb": 40.3,
+      "gzipKb": 10.7
     },
     "p": {
-      "count": 170,
-      "kb": 140.8,
-      "gzipKb": 33.6
+      "count": 171,
+      "kb": 141.5,
+      "gzipKb": 33.8
     },
     "q": {
       "count": 12,
@@ -727,14 +728,14 @@
       "gzipKb": 21.9
     },
     "s": {
-      "count": 300,
-      "kb": 236.5,
-      "gzipKb": 54.8
+      "count": 303,
+      "kb": 238.5,
+      "gzipKb": 55.2
     },
     "t": {
-      "count": 149,
-      "kb": 115.6,
-      "gzipKb": 27.5
+      "count": 150,
+      "kb": 116.3,
+      "gzipKb": 27.6
     },
     "u": {
       "count": 35,
@@ -747,9 +748,9 @@
       "gzipKb": 3.9
     },
     "w": {
-      "count": 96,
-      "kb": 77.2,
-      "gzipKb": 18.6
+      "count": 97,
+      "kb": 77.9,
+      "gzipKb": 18.8
     },
     "y": {
       "count": 13,
