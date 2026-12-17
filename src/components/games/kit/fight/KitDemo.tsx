@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import dynamic from 'next/dynamic';
 import {
   DEFAULT_SECONDS,
   KO_HOLD_MS,
@@ -68,13 +69,18 @@ interface BestRow {
 
 const noop = () => () => {};
 
+// Võ Đài Từ Vựng (PR 2, 18/12/2026): tried here only, from the one button under the lobby's rules.
+const ArenaFight = dynamic(() => import('../../arena/ArenaFight'), { ssr: false });
+
 export default function KitDemo() {
   const client = useSyncExternalStore(noop, () => true, () => false);
+  const [arena, setArena] = useState(false);
   if (!client) return null;
-  return <KitDemoGame />;
+  if (arena) return <ArenaFight onExit={() => setArena(false)} />;
+  return <KitDemoGame onArena={() => setArena(true)} />;
 }
 
-function KitDemoGame() {
+function KitDemoGame({ onArena }: { onArena: () => void }) {
   const [s, setS] = useState<KitState>(() => kitStart(2, readLastHero(window.localStorage) ?? HEROES[0].id));
   const [gallery, setGallery] = useState(false);
   const lv = DEMO_LEVELS.find((l) => l.id === s.level) ?? DEMO_LEVELS[1];
@@ -336,6 +342,11 @@ function KitDemoGame() {
               }}
               onGallery={() => setGallery(true)}
               rules={DEMO_RULES}
+              extra={
+                <button type="button" onClick={onArena} className="min-h-11 w-full rounded-2xl bg-amber-300 px-3 text-sm font-black text-slate-950 outline-none ring-2 ring-amber-100 focus-visible:ring-white" data-try-arena>
+                  Thử Võ Đài Từ Vựng
+                </button>
+              }
               board={board}
               onStart={start}
               lite={fx.lite}
