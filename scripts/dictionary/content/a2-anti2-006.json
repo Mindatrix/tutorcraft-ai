@@ -1499,34 +1499,6 @@
     ]
   },
   {
-    "id": "viwikt-lead",
-    "word": "lead",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "verb",
-        "vietnamese": "Dẫn dắt, dẫn đầu, chỉ huy",
-        "englishDef": "to show the way or be in charge of a group",
-        "exampleEn": "A friendly guide will lead our group through the nature park.",
-        "exampleVi": "Một hướng dẫn viên thân thiện sẽ dẫn nhóm của chúng tôi đi qua công viên thiên nhiên."
-      },
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "Vị trí dẫn đầu",
-        "englishDef": "the first place or winning position in a race or game",
-        "exampleEn": "Our school basketball team took an early lead in the match.",
-        "exampleVi": "Đội bóng rổ trường chúng tôi đã sớm giành vị trí dẫn đầu trong trận đấu."
-      },
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "Kim loại chì; ngòi bút chì",
-        "englishDef": "a heavy soft gray metal, or the writing part of pencils",
-        "exampleEn": "Be careful not to break the thin lead inside your pencil.",
-        "exampleVi": "Hãy cẩn thận đừng làm gãy phần ngòi chì mảnh bên trong bút chì của bạn."
-      }
-    ]
-  },
-  {
     "id": "viwikt-leather",
     "word": "leather",
     "action": "rewrite",

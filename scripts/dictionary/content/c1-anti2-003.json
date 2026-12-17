@@ -1092,20 +1092,6 @@
     ]
   },
   {
-    "id": "viwikt-recess",
-    "word": "recess",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "Giờ ra chơi ở trường; kỳ nghỉ giữa phiên họp; hốc tường.",
-        "englishDef": "a short break between school classes or court sessions, or a small wall alcove",
-        "exampleEn": "Children rushed into the sunny courtyard as soon as the recess bell rang.",
-        "exampleVi": "Bọn trẻ ùa ra sân trường đầy nắng ngay khi tiếng chuông giờ ra chơi vang lên."
-      }
-    ]
-  },
-  {
     "id": "viwikt-remedial",
     "word": "remedial",
     "action": "rewrite",

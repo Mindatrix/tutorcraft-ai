@@ -879,27 +879,6 @@
     ]
   },
   {
-    "id": "viwikt-subject",
-    "word": "subject",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "môn học",
-        "englishDef": "an area of knowledge taught at school",
-        "exampleEn": "History is my favorite school subject this year.",
-        "exampleVi": "Lịch sử là môn học yêu thích của tôi ở trường năm nay."
-      },
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "chủ đề, đề tài",
-        "englishDef": "a topic that people talk or write about",
-        "exampleEn": "Let us choose an interesting subject for our talk.",
-        "exampleVi": "Chúng ta hãy chọn một chủ đề thú vị cho bài nói của mình."
-      }
-    ]
-  },
-  {
     "id": "viwikt-subway",
     "word": "subway",
     "action": "rewrite",
@@ -1715,20 +1694,6 @@
         "englishDef": "strong determination to do something",
         "exampleEn": "With a strong will, you can learn anything well.",
         "exampleVi": "Với một ý chí mạnh mẽ, bạn có thể học tốt bất cứ điều gì."
-      }
-    ]
-  },
-  {
-    "id": "viwikt-wind",
-    "word": "wind",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "gió",
-        "englishDef": "moving air outside",
-        "exampleEn": "A cool evening wind blew gently through open windows.",
-        "exampleVi": "Một làn gió buổi tối mát mẻ thổi nhẹ qua các cửa sổ mở."
       }
     ]
   },

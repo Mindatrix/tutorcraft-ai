@@ -1470,20 +1470,6 @@
     ]
   },
   {
-    "id": "viwikt-desert",
-    "word": "desert",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "sa mạc",
-        "englishDef": "a large dry area of land covered with sand and few plants",
-        "exampleEn": "Camels can walk across the hot desert for many days.",
-        "exampleVi": "Lạc đà có thể đi bộ băng qua sa mạc nóng bức trong nhiều ngày."
-      }
-    ]
-  },
-  {
     "id": "viwikt-destroy",
     "word": "destroy",
     "action": "keep-meaning-add-example",

@@ -625,20 +625,6 @@
     ]
   },
   {
-    "id": "viwikt-digest",
-    "word": "digest",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "verb",
-        "vietnamese": "Tiêu hóa thức ăn; nghiền ngẫm, tiếp thu kiến thức.",
-        "englishDef": "To break down food inside the stomach, or take time to understand new information.",
-        "exampleEn": "Take short breaks between chapters so your brain has time to digest new concepts.",
-        "exampleVi": "Hãy nghỉ ngắn giữa các chương để não bộ có thời gian tiếp thu các khái niệm mới."
-      }
-    ]
-  },
-  {
     "id": "viwikt-dip",
     "word": "dip",
     "action": "rewrite",

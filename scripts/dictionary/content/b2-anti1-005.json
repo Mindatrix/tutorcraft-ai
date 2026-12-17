@@ -1527,19 +1527,5 @@
         "exampleVi": "Nếu một mệnh đề đúng, mệnh đề đảo của nó không đương nhiên đúng trong hình học."
       }
     ]
-  },
-  {
-    "id": "viwikt-convert",
-    "word": "convert",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "verb",
-        "vietnamese": "Chuyển đổi, biến đổi (đơn vị, định dạng, công năng).",
-        "englishDef": "To change something from one form, system, unit, or purpose into another.",
-        "exampleEn": "Use this simple formula to convert Celsius temperatures into Fahrenheit degrees accurately.",
-        "exampleVi": "Dùng công thức đơn giản này để chuyển đổi chính xác nhiệt độ C sang độ F."
-      }
-    ]
   }
 ]

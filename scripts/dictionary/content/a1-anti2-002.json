@@ -1681,20 +1681,6 @@
     ]
   },
   {
-    "id": "viwikt-house",
-    "word": "house",
-    "action": "rewrite",
-    "senses": [
-      {
-        "partOfSpeech": "noun",
-        "vietnamese": "Ngôi nhà, căn nhà",
-        "englishDef": "a building where a person or family lives",
-        "exampleEn": "My grandparents live in a small wooden house near the hills.",
-        "exampleVi": "Ông bà tôi sống trong một ngôi nhà gỗ nhỏ gần những ngọn đồi."
-      }
-    ]
-  },
-  {
     "id": "viwikt-hurry",
     "word": "hurry",
     "action": "rewrite",
