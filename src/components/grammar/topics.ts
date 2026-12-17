@@ -9,6 +9,7 @@ import adverbsOfManner from '../../../content/grammar/adverbs-of-manner.json';
 import articlesAAnThe from '../../../content/grammar/articles-a-an-the.json';
 import asAsEqualityMultipliers from '../../../content/grammar/as-as-equality-multipliers.json';
 import bareInfinitivePatterns from '../../../content/grammar/bare-infinitive-patterns.json';
+import beGoingToAndFuturePlans from '../../../content/grammar/be-going-to-and-future-plans.json';
 import causativeHaveGet from '../../../content/grammar/causative-have-get.json';
 import cleftSentencesAndEmphasis from '../../../content/grammar/cleft-sentences-and-emphasis.json';
 import comparativesAndSuperlatives from '../../../content/grammar/comparatives-and-superlatives.json';
@@ -27,6 +28,7 @@ import definingRelativeClauses from '../../../content/grammar/defining-relative-
 import demonstrativesAndOneOnes from '../../../content/grammar/demonstratives-and-one-ones.json';
 import doubleComparatives from '../../../content/grammar/double-comparatives.json';
 import eachEveryAllBothEitherNeither from '../../../content/grammar/each-every-all-both-either-neither.json';
+import ellipsisAndSubstitution from '../../../content/grammar/ellipsis-and-substitution.json';
 import enoughAndToo from '../../../content/grammar/enough-and-too.json';
 import fewAFewLittleALittle from '../../../content/grammar/few-a-few-little-a-little.json';
 import firstConditional from '../../../content/grammar/first-conditional.json';
@@ -36,6 +38,9 @@ import futurePerfect from '../../../content/grammar/future-perfect.json';
 import futureSimple from '../../../content/grammar/future-simple.json';
 import gerundVsInfinitiveMeaning from '../../../content/grammar/gerund-vs-infinitive-meaning.json';
 import grammarCollocationsMakeDoTakeHaveGet from '../../../content/grammar/grammar-collocations-make-do-take-have-get.json';
+import haveGotAndHave from '../../../content/grammar/have-got-and-have.json';
+import hedgingCautiousLanguage from '../../../content/grammar/hedging-cautious-language.json';
+import imperatives from '../../../content/grammar/imperatives.json';
 import impersonalReportingPassive from '../../../content/grammar/impersonal-reporting-passive.json';
 import impliedReducedConditionals from '../../../content/grammar/implied-reduced-conditionals.json';
 import indirectEmbeddedQuestions from '../../../content/grammar/indirect-embedded-questions.json';
@@ -49,6 +54,7 @@ import modalsPerfect from '../../../content/grammar/modals-perfect.json';
 import modalsPermissionPossibility from '../../../content/grammar/modals-permission-possibility.json';
 import modalsPoliteRequests from '../../../content/grammar/modals-polite-requests.json';
 import negativeRestrictiveInversion from '../../../content/grammar/negative-restrictive-inversion.json';
+import nominalisationAcademicStyle from '../../../content/grammar/nominalisation-academic-style.json';
 import nominalizedAdjectivesAndMistakes from '../../../content/grammar/nominalized-adjectives-and-mistakes.json';
 import nonDefiningRelativeClauses from '../../../content/grammar/non-defining-relative-clauses.json';
 import nounClausesThatWhatWhether from '../../../content/grammar/noun-clauses-that-what-whether.json';
@@ -87,14 +93,18 @@ import reportedStatementsBackshift from '../../../content/grammar/reported-state
 import reportedTimePlaceChanges from '../../../content/grammar/reported-time-place-changes.json';
 import reportingVerbsPatterns from '../../../content/grammar/reporting-verbs-patterns.json';
 import secondConditional from '../../../content/grammar/second-conditional.json';
+import soNeitherNorAgreement from '../../../content/grammar/so-neither-nor-agreement.json';
 import someAnyNoMuchMany from '../../../content/grammar/some-any-no-much-many.json';
 import specialPassiveMakeLetPerceptionNeed from '../../../content/grammar/special-passive-make-let-perception-need.json';
 import stillYetAlreadyJustEverNever from '../../../content/grammar/still-yet-already-just-ever-never.json';
 import subjectVerbAgreement from '../../../content/grammar/subject-verb-agreement.json';
 import subjectVsObjectQuestions from '../../../content/grammar/subject-vs-object-questions.json';
 import subjunctiveMood from '../../../content/grammar/subjunctive-mood.json';
+import thereIsThereAre from '../../../content/grammar/there-is-there-are.json';
 import thirdConditional from '../../../content/grammar/third-conditional.json';
 import toInfinitivePurposeAdjectives from '../../../content/grammar/to-infinitive-purpose-adjectives.json';
+import usedToBeUsedToGetUsedTo from '../../../content/grammar/used-to-be-used-to-get-used-to.json';
+import verbToBePresent from '../../../content/grammar/verb-to-be-present.json';
 import verbsFollowedByGerund from '../../../content/grammar/verbs-followed-by-gerund.json';
 import verbsFollowedByToInfinitive from '../../../content/grammar/verbs-followed-by-to-infinitive.json';
 import whQuestions from '../../../content/grammar/wh-questions.json';
@@ -109,6 +119,7 @@ import zeroConditional from '../../../content/grammar/zero-conditional.json';
 // Thêm chủ điểm: tạo content/grammar/<id>.json rồi thêm nó vào đây (test báo nếu quên). Thứ tự ở đây là
 // thứ tự trong từng nhóm. Cả file này chỉ tải khi học sinh mở tab Ngữ pháp.
 export const GRAMMAR_TOPICS = loadTopics([
+  verbToBePresent,
   presentSimple,
   presentContinuous,
   pastSimple,
@@ -118,6 +129,7 @@ export const GRAMMAR_TOPICS = loadTopics([
   pastPerfect,
   pastPerfectContinuous,
   futureSimple,
+  beGoingToAndFuturePlans,
   futureContinuous,
   futurePerfect,
   futurePerfectContinuous,
@@ -129,12 +141,15 @@ export const GRAMMAR_TOPICS = loadTopics([
   modalsPoliteRequests,
   modalsDeduction,
   modalsPerfect,
+  hedgingCautiousLanguage,
+  haveGotAndHave,
   verbsFollowedByGerund,
   verbsFollowedByToInfinitive,
   gerundVsInfinitiveMeaning,
   toInfinitivePurposeAdjectives,
   bareInfinitivePatterns,
   grammarCollocationsMakeDoTakeHaveGet,
+  usedToBeUsedToGetUsedTo,
   passivePresentPastSimple,
   passiveContinuous,
   passivePerfect,
@@ -187,6 +202,7 @@ export const GRAMMAR_TOPICS = loadTopics([
   someAnyNoMuchMany,
   eachEveryAllBothEitherNeither,
   enoughAndToo,
+  nominalisationAcademicStyle,
   adjectiveOrder,
   adjectivesEdVsIng,
   compoundAdjectives,
@@ -206,6 +222,8 @@ export const GRAMMAR_TOPICS = loadTopics([
   prepositionsMovementDirection,
   adjectiveVerbPrepositions,
   phrasalVerbsGrammar,
+  thereIsThereAre,
+  imperatives,
   yesNoQuestionsAuxiliaries,
   whQuestions,
   subjectVsObjectQuestions,
@@ -215,4 +233,6 @@ export const GRAMMAR_TOPICS = loadTopics([
   subjectVerbAgreement,
   cleftSentencesAndEmphasis,
   negativeRestrictiveInversion,
+  soNeitherNorAgreement,
+  ellipsisAndSubstitution,
 ]);
