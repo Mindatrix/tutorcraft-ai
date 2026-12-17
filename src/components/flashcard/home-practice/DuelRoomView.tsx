@@ -54,6 +54,7 @@ import {
   getRoomCancelReasonMessage,
   QUEUE_WAIT_BOT_SEC,
   READY_COUNTDOWN_SEC,
+  resolveDuelInitialSelection,
   type DuelGameId,
   type RoomApiError,
   type RoomCancelReason,
@@ -93,6 +94,7 @@ function formatClockMmSs(sec: number): string {
 export default function DuelRoomView() {
   const searchParams = useSearchParams();
   const initialLessonId = searchParams.get('lessonId') ?? '';
+  const initialGameParam = searchParams.get('game');
   const sourceMode = resolveHomePracticeSourceMode(searchParams.get('source'));
   const isApiMode = sourceMode === 'api';
   const backHomeHref = isApiMode
@@ -110,12 +112,16 @@ export default function DuelRoomView() {
     useState<HomePracticeDataError | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
 
-  const [selectedLessonId, setSelectedLessonId] = useState<string>(() => {
-    if (isApiMode) return initialLessonId;
-    const found = FIXTURE_LESSONS.find((l) => l.id === initialLessonId);
-    return found ? found.id : (FIXTURE_LESSONS[0]?.id ?? '');
-  });
-  const [selectedGame, setSelectedGame] = useState<DuelGameId>('tug_of_war');
+  const initialSelection = resolveDuelInitialSelection(
+    isApiMode ? [] : FIXTURE_LESSONS,
+    { lessonId: initialLessonId, game: initialGameParam },
+  );
+  const [selectedLessonId, setSelectedLessonId] = useState<string>(
+    initialSelection.lessonId,
+  );
+  const [selectedGame, setSelectedGame] = useState<DuelGameId>(
+    initialSelection.game,
+  );
   const [demoPreset, setDemoPreset] = useState<DemoPreset>('bot_3s');
   const [simulateClassMatch, setSimulateClassMatch] = useState(false);
 
@@ -151,16 +157,21 @@ export default function DuelRoomView() {
           return;
         }
         setLessons(res.lessons);
+        const resolved = resolveDuelInitialSelection(res.lessons, {
+          lessonId: initialLessonId,
+          game: initialGameParam,
+        });
         setSelectedLessonId((prev) => {
           if (prev && res.lessons.some((l) => l.id === prev)) return prev;
-          return res.lessons[0]?.id ?? '';
+          return resolved.lessonId;
         });
+        setSelectedGame(resolved.game);
       });
     });
     return () => {
       cancelled = true;
     };
-  }, [isApiMode, reloadTick]);
+  }, [isApiMode, reloadTick, initialLessonId, initialGameParam]);
 
   // Trong trận đơn giản
   const [questions, setQuestions] = useState<QuickPracticeQuestion[]>([]);

@@ -21,11 +21,14 @@ import {
 } from '../src/components/flashcard/home-practice/room-data-source';
 import {
   BOT_NICKNAME,
+  buildDuelRoomHref,
+  canShowDuelButton,
   CLASS_MATCH_OPEN_MESSAGE,
   DUEL_MAX_QUESTIONS,
   getRoomCancelReasonMessage,
   normalizeDuelGameId,
   QUEUE_WAIT_BOT_SEC,
+  resolveDuelInitialSelection,
 } from '../src/components/flashcard/home-practice/room-types';
 
 test('S2-UI: số câu tối đa 10, đếm ngược hàng chờ 20 giây và thắng/thua/hòa', () => {
@@ -904,4 +907,83 @@ test('S7b: kiểm tra tĩnh G15 trên DuelRoomView, ClassRoomsView và HomePract
   );
   assert.ok(reportSrc.includes('mt-1 flex flex-wrap items-center gap-1'));
   assert.ok(reportSrc.includes('border-[#8E8E93] bg-[#F2F2F7]'));
+});
+
+test('S2-UI-4: hiện/ẩn nút Đấu với bạn theo game (Kéo co/Đua thuyền) và source=api, tạo URL và chọn sẵn bài/game', () => {
+  // Chỉ hiện khi source=api VÀ game là Kéo co hoặc Đua thuyền (tên ngắn lẫn dài)
+  assert.equal(canShowDuelButton('api', 'tug'), true);
+  assert.equal(canShowDuelButton('api', 'tug_of_war'), true);
+  assert.equal(canShowDuelButton('api', 'kayak'), true);
+  assert.equal(canShowDuelButton('api', 'kayak_rush'), true);
+
+  // Chế độ demo: KHÔNG hiện kể cả khi game là Kéo co / Đua thuyền
+  assert.equal(canShowDuelButton('demo', 'tug_of_war'), false);
+  assert.equal(canShowDuelButton('demo', 'kayak_rush'), false);
+  assert.equal(buildDuelRoomHref('lesson-1', 'tug_of_war', 'demo'), null);
+
+  // Game khác (Leo núi, Câu cá, Boss, Luyện tập...): KHÔNG hiện
+  for (const other of [
+    'climb',
+    'mountain_climb',
+    'fishing',
+    'river_fishing',
+    'boss',
+    'boss_raid',
+    'practice',
+    '',
+    null,
+    undefined,
+  ]) {
+    assert.equal(canShowDuelButton('api', other), false);
+    assert.equal(buildDuelRoomHref('lesson-1', other, 'api'), null);
+  }
+
+  // Tạo URL đúng tham số lessonId, game chuẩn hóa và source=api
+  assert.equal(
+    buildDuelRoomHref('lesson-keo-co', 'tug', 'api'),
+    '/flashcard-demo/dau-voi-ban?lessonId=lesson-keo-co&game=tug_of_war&source=api',
+  );
+  assert.equal(
+    buildDuelRoomHref('lesson-dua-thuyen', 'kayak_rush', 'api'),
+    '/flashcard-demo/dau-voi-ban?lessonId=lesson-dua-thuyen&game=kayak_rush&source=api',
+  );
+  assert.equal(buildDuelRoomHref('   ', 'tug_of_war', 'api'), null);
+
+  // resolveDuelInitialSelection: chọn sẵn bài & game từ URL
+  const sampleLessons = [
+    { id: 'l-1', gameId: 'practice' },
+    { id: 'l-2', gameId: 'kayak_rush' },
+    { id: 'l-3', gameId: 'tug_of_war' },
+  ];
+  assert.deepEqual(
+    resolveDuelInitialSelection(sampleLessons, {
+      lessonId: 'l-2',
+      game: 'kayak',
+    }),
+    { lessonId: 'l-2', game: 'kayak_rush' },
+  );
+  // Thiếu ?game -> lấy theo gameId của bài đã chọn
+  assert.deepEqual(
+    resolveDuelInitialSelection(sampleLessons, { lessonId: 'l-2' }),
+    { lessonId: 'l-2', game: 'kayak_rush' },
+  );
+  // lessonId không khớp -> lấy bài đầu, mặc định tug_of_war
+  assert.deepEqual(
+    resolveDuelInitialSelection(sampleLessons, { lessonId: 'khong-co' }),
+    { lessonId: 'l-1', game: 'tug_of_war' },
+  );
+
+  // Kiểm tra tĩnh G15 trên HomePracticeView.tsx
+  const homeSrc = fs.readFileSync(
+    path.join(
+      process.cwd(),
+      'src/components/flashcard/home-practice/HomePracticeView.tsx',
+    ),
+    'utf8',
+  );
+  for (const token of ['bg-background', 'text-background', 'text-foreground']) {
+    assert.equal(homeSrc.includes(token), false);
+  }
+  assert.ok(homeSrc.includes('buildDuelRoomHref'));
+  assert.ok(homeSrc.includes('focus-visible:ring-2'));
 });

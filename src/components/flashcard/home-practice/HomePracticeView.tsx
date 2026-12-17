@@ -33,6 +33,7 @@ import {
   FIXTURE_STUDENT_NAME,
 } from './fixtures';
 import { clearDemoHomeProgress } from './quick-practice';
+import { buildDuelRoomHref } from './room-types';
 import {
   buildHomeSuggestions,
   getLatestAccuracyPercent,
@@ -439,18 +440,32 @@ export default function HomePracticeView() {
                         lesson.id,
                         sug.kind === 'weak-words',
                       )}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#005BB5] px-3.5 text-xs font-bold text-white hover:bg-[#004A94]"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#005BB5] px-3.5 text-xs font-bold text-white hover:bg-[#004A94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
                     >
                       <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Luyện nhanh</span>
                     </Link>
-                    <Link
-                      href={`/flashcard-demo/dau-voi-ban?lessonId=${encodeURIComponent(lesson.id)}${isApiMode ? '&source=api' : ''}`}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF]"
-                    >
-                      <Swords className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Đấu với bạn</span>
-                    </Link>
+                    {(() => {
+                      const duelHref = buildDuelRoomHref(
+                        lesson.id,
+                        lesson.gameId,
+                        sourceMode,
+                      );
+                      if (!duelHref) return null;
+                      return (
+                        <Link
+                          href={duelHref}
+                          aria-label={`Đấu với bạn bài ${lesson.title}`}
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
+                        >
+                          <Swords
+                            className="h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>Đấu với bạn</span>
+                        </Link>
+                      );
+                    })()}
                     <button
                       type="button"
                       onClick={() =>
@@ -589,17 +604,31 @@ export default function HomePracticeView() {
                             </span>
                             <Link
                               href={buildQuickPracticeHref(lesson.id, false)}
-                              className="inline-flex min-h-[44px] items-center rounded-full border border-[#1D1D1F] bg-white px-3.5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                              className="inline-flex min-h-[44px] items-center rounded-full border border-[#1D1D1F] bg-white px-3.5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
                             >
                               Luyện nhanh
                             </Link>
-                            <Link
-                              href={`/flashcard-demo/dau-voi-ban?lessonId=${encodeURIComponent(lesson.id)}${isApiMode ? '&source=api' : ''}`}
-                              className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF]"
-                            >
-                              <Swords className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Đấu với bạn</span>
-                            </Link>
+                            {(() => {
+                              const duelHref = buildDuelRoomHref(
+                                lesson.id,
+                                lesson.gameId,
+                                sourceMode,
+                              );
+                              if (!duelHref) return null;
+                              return (
+                                <Link
+                                  href={duelHref}
+                                  aria-label={`Đấu với bạn bài ${lesson.title}`}
+                                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
+                                >
+                                  <Swords
+                                    className="h-3.5 w-3.5 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span>Đấu với bạn</span>
+                                </Link>
+                              );
+                            })()}
                           </div>
                         </li>
                       );

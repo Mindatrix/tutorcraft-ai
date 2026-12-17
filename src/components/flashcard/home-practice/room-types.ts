@@ -54,6 +54,61 @@ export function normalizeDuelGameId(raw: unknown): DuelGameId | null {
   return Object.hasOwn(DUEL_GAME_ALIASES, key) ? DUEL_GAME_ALIASES[key] : null;
 }
 
+/**
+ * Quyết định Q5 (S2-UI-4): Chỉ hiện nút phụ "Đấu với bạn" ở màn "Bài của tôi"
+ * khi chạy chế độ API thật (`source === 'api'`) VÀ game của bài là Kéo co hoặc Đua thuyền.
+ */
+export function canShowDuelButton(
+  sourceMode: 'demo' | 'api',
+  gameId: unknown,
+): boolean {
+  return sourceMode === 'api' && normalizeDuelGameId(gameId) !== null;
+}
+
+/**
+ * Tạo đường dẫn mở màn Đấu với bạn (`/flashcard-demo/dau-voi-ban`) với `source=api`,
+ * chọn sẵn đúng bài (`lessonId`) và đúng game (`game`).
+ * Trả về `null` nếu không đủ điều kiện hiện nút.
+ */
+export function buildDuelRoomHref(
+  lessonId: string,
+  gameId: unknown,
+  sourceMode: 'demo' | 'api',
+): string | null {
+  if (sourceMode !== 'api') return null;
+  const trimmedId = lessonId.trim();
+  const duelGame = normalizeDuelGameId(gameId);
+  if (!trimmedId || !duelGame) return null;
+  const qs = new URLSearchParams({
+    lessonId: trimmedId,
+    game: duelGame,
+    source: 'api',
+  });
+  return `/flashcard-demo/dau-voi-ban?${qs.toString()}`;
+}
+
+/**
+ * Chọn sẵn bài và game khi mở màn Đấu với bạn từ tham số URL (`?lessonId=&game=`).
+ * - Ưu tiên `lessonId` trong URL nếu khớp danh sách bài của học sinh; không có thì lấy bài đầu.
+ * - Ưu tiên `game` hợp lệ trong URL; không có thì lấy `gameId` của bài đã chọn; mặc định `tug_of_war`.
+ */
+export function resolveDuelInitialSelection(
+  lessons: readonly { id: string; gameId?: unknown }[],
+  params: { lessonId?: string | null; game?: string | null },
+): { lessonId: string; game: DuelGameId } {
+  const requestedId = params.lessonId?.trim() ?? '';
+  const matched = requestedId
+    ? lessons.find((l) => l.id === requestedId)
+    : undefined;
+  const chosenLesson = matched ?? lessons[0];
+  const lessonId = chosenLesson ? chosenLesson.id : requestedId;
+  const game =
+    normalizeDuelGameId(params.game) ??
+    normalizeDuelGameId(chosenLesson?.gameId) ??
+    'tug_of_war';
+  return { lessonId, game };
+}
+
 /** Vòng đời phòng 1-1 (mục 3) */
 export type RoomStatus =
   | 'waiting'
