@@ -10,6 +10,7 @@ import articlesAAnThe from '../../../content/grammar/articles-a-an-the.json';
 import asAsEqualityMultipliers from '../../../content/grammar/as-as-equality-multipliers.json';
 import bareInfinitivePatterns from '../../../content/grammar/bare-infinitive-patterns.json';
 import causativeHaveGet from '../../../content/grammar/causative-have-get.json';
+import cleftSentencesAndEmphasis from '../../../content/grammar/cleft-sentences-and-emphasis.json';
 import comparativesAndSuperlatives from '../../../content/grammar/comparatives-and-superlatives.json';
 import comparisonCommonMistakes from '../../../content/grammar/comparison-common-mistakes.json';
 import compoundAdjectives from '../../../content/grammar/compound-adjectives.json';
@@ -34,6 +35,7 @@ import futurePerfectContinuous from '../../../content/grammar/future-perfect-con
 import futurePerfect from '../../../content/grammar/future-perfect.json';
 import futureSimple from '../../../content/grammar/future-simple.json';
 import gerundVsInfinitiveMeaning from '../../../content/grammar/gerund-vs-infinitive-meaning.json';
+import grammarCollocationsMakeDoTakeHaveGet from '../../../content/grammar/grammar-collocations-make-do-take-have-get.json';
 import impersonalReportingPassive from '../../../content/grammar/impersonal-reporting-passive.json';
 import impliedReducedConditionals from '../../../content/grammar/implied-reduced-conditionals.json';
 import indirectEmbeddedQuestions from '../../../content/grammar/indirect-embedded-questions.json';
@@ -46,8 +48,11 @@ import modalsObligationProhibition from '../../../content/grammar/modals-obligat
 import modalsPerfect from '../../../content/grammar/modals-perfect.json';
 import modalsPermissionPossibility from '../../../content/grammar/modals-permission-possibility.json';
 import modalsPoliteRequests from '../../../content/grammar/modals-polite-requests.json';
+import negativeRestrictiveInversion from '../../../content/grammar/negative-restrictive-inversion.json';
 import nominalizedAdjectivesAndMistakes from '../../../content/grammar/nominalized-adjectives-and-mistakes.json';
 import nonDefiningRelativeClauses from '../../../content/grammar/non-defining-relative-clauses.json';
+import nounClausesThatWhatWhether from '../../../content/grammar/noun-clauses-that-what-whether.json';
+import participleClauses from '../../../content/grammar/participle-clauses.json';
 import passiveContinuous from '../../../content/grammar/passive-continuous.json';
 import passiveFuture from '../../../content/grammar/passive-future.json';
 import passiveGet from '../../../content/grammar/passive-get.json';
@@ -60,6 +65,7 @@ import pastPerfectContinuous from '../../../content/grammar/past-perfect-continu
 import pastPerfect from '../../../content/grammar/past-perfect.json';
 import pastSimple from '../../../content/grammar/past-simple.json';
 import personalPossessiveReflexivePronouns from '../../../content/grammar/personal-possessive-reflexive-pronouns.json';
+import phrasalVerbsGrammar from '../../../content/grammar/phrasal-verbs-grammar.json';
 import pluralNouns from '../../../content/grammar/plural-nouns.json';
 import politeConditionalRequests from '../../../content/grammar/polite-conditional-requests.json';
 import possessiveSAndOf from '../../../content/grammar/possessive-s-and-of.json';
@@ -82,8 +88,11 @@ import reportedTimePlaceChanges from '../../../content/grammar/reported-time-pla
 import reportingVerbsPatterns from '../../../content/grammar/reporting-verbs-patterns.json';
 import secondConditional from '../../../content/grammar/second-conditional.json';
 import someAnyNoMuchMany from '../../../content/grammar/some-any-no-much-many.json';
+import specialPassiveMakeLetPerceptionNeed from '../../../content/grammar/special-passive-make-let-perception-need.json';
 import stillYetAlreadyJustEverNever from '../../../content/grammar/still-yet-already-just-ever-never.json';
+import subjectVerbAgreement from '../../../content/grammar/subject-verb-agreement.json';
 import subjectVsObjectQuestions from '../../../content/grammar/subject-vs-object-questions.json';
+import subjunctiveMood from '../../../content/grammar/subjunctive-mood.json';
 import thirdConditional from '../../../content/grammar/third-conditional.json';
 import toInfinitivePurposeAdjectives from '../../../content/grammar/to-infinitive-purpose-adjectives.json';
 import verbsFollowedByGerund from '../../../content/grammar/verbs-followed-by-gerund.json';
@@ -91,6 +100,7 @@ import verbsFollowedByToInfinitive from '../../../content/grammar/verbs-followed
 import whQuestions from '../../../content/grammar/wh-questions.json';
 import wishIfOnly from '../../../content/grammar/wish-if-only.json';
 import wishWould from '../../../content/grammar/wish-would.json';
+import wordFormationWordForm from '../../../content/grammar/word-formation-word-form.json';
 import wordOrderAdverbPosition from '../../../content/grammar/word-order-adverb-position.json';
 import yesNoQuestionsAuxiliaries from '../../../content/grammar/yes-no-questions-auxiliaries.json';
 import zeroArticle from '../../../content/grammar/zero-article.json';
@@ -124,6 +134,7 @@ export const GRAMMAR_TOPICS = loadTopics([
   gerundVsInfinitiveMeaning,
   toInfinitivePurposeAdjectives,
   bareInfinitivePatterns,
+  grammarCollocationsMakeDoTakeHaveGet,
   passivePresentPastSimple,
   passiveContinuous,
   passivePerfect,
@@ -132,6 +143,7 @@ export const GRAMMAR_TOPICS = loadTopics([
   passiveGet,
   causativeHaveGet,
   passiveTwoObjects,
+  specialPassiveMakeLetPerceptionNeed,
   zeroConditional,
   firstConditional,
   secondConditional,
@@ -144,6 +156,7 @@ export const GRAMMAR_TOPICS = loadTopics([
   impliedReducedConditionals,
   politeConditionalRequests,
   conditionalCommonMistakes,
+  subjunctiveMood,
   reportedStatementsBackshift,
   reportedTimePlaceChanges,
   reportedQuestions,
@@ -161,6 +174,8 @@ export const GRAMMAR_TOPICS = loadTopics([
   connectorsAdditionSequence,
   connectorsPurposeTime,
   connectorsCommonMistakes,
+  participleClauses,
+  nounClausesThatWhatWhether,
   pluralNouns,
   countableVsUncountableNouns,
   possessiveSAndOf,
@@ -185,14 +200,19 @@ export const GRAMMAR_TOPICS = loadTopics([
   asAsEqualityMultipliers,
   doubleComparatives,
   comparisonCommonMistakes,
+  wordFormationWordForm,
   prepositionsTimeInOnAt,
   prepositionsPlaceInOnAt,
   prepositionsMovementDirection,
   adjectiveVerbPrepositions,
+  phrasalVerbsGrammar,
   yesNoQuestionsAuxiliaries,
   whQuestions,
   subjectVsObjectQuestions,
   indirectEmbeddedQuestions,
   questionTags,
   wordOrderAdverbPosition,
+  subjectVerbAgreement,
+  cleftSentencesAndEmphasis,
+  negativeRestrictiveInversion,
 ]);

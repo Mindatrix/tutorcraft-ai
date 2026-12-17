@@ -1,0 +1,152 @@
+{
+  "id": "word-formation-word-form",
+  "title_vi": "Dạng từ: Vị trí từ loại và hậu tố / tiền tố cốt lõi (Word Form)",
+  "title_en": "Word formation and part-of-speech positions",
+  "group": "adjectives",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Danh từ (N): sau a/an/the, tính từ sở hữu, giới từ, tính từ\nTính từ (Adj): trước N; sau be, become, seem, feel, make + O\nTrạng từ (Adv): bổ nghĩa cho V, Adj, Adv khác hoặc cả câu\nĐộng từ (V): sau chủ ngữ, trợ động từ, to (nguyên mẫu)",
+    "negative": "Tiền tố phủ định thường gặp:\nun- (unfair), in-/im-/il-/ir- (incorrect, impolite, illegal, irregular)\ndis- (dishonest), mis- (misunderstand — làm sai lệch)",
+    "question": "Hậu tố nhận diện nhanh:\nN: -tion, -ment, -ness, -ity, -er/-or, -ist\nAdj: -ful, -less, -ous, -al, -ive, -able\nAdv: Adj + -ly | V: -ize/-ise, -ify, -en, -ate"
+  },
+  "usage": [
+    "Xác định từ loại cần điền dựa vào từ đứng ngay trước và ngay sau chỗ trống trước khi xét nghĩa.",
+    "Dùng danh từ sau mạo từ (a/an/the), tính từ sở hữu (my/their), lượng từ (many/much) hoặc giới từ (of/for/about).",
+    "Dùng tính từ trước danh từ để bổ nghĩa hoặc sau động từ nối (be, look, become, remain) và sau make/find + tân ngữ.",
+    "Dùng trạng từ để bổ nghĩa cho động từ thường, tính từ (extremely clear) hoặc đứng đầu câu trước dấu phẩy.",
+    "Chú ý tiền tố phủ định khi ngữ cảnh câu mang nghĩa trái ngược (unhappy, impossible, irresponsible)."
+  ],
+  "signals": [
+    "a/an/the + [Adj] + N (nếu sau chỗ trống đã có N thì thường điền Adj)",
+    "be / feel / seem / become + Adj (hoặc + Adv + Adj)",
+    "V thường + Adv (chỉ cách thức hành động)",
+    "Ngữ cảnh đối lập (but, however, unfortunately) gợi ý tiền tố phủ định"
+  ],
+  "exam_traps": [
+    "Thấy mạo từ a/an/the liền chọn ngay danh từ dù phía sau chỗ trống đã có danh từ chính: \"a ___ solution\" cần tính từ (practical), không phải danh từ.",
+    "Nhầm tính từ đuôi -ly (friendly, lively, daily, costly) là trạng từ để bổ nghĩa trực tiếp cho động từ thường.",
+    "Chọn nhầm danh từ chỉ vật và danh từ chỉ người (invention vs inventor, science vs scientist) do không đọc kỹ chủ ngữ."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The committee reached a success agreement after two hours.",
+      "right": "The committee reached a successful agreement after two hours.",
+      "note": "Trước danh từ agreement cần tính từ (successful), không dùng danh từ success."
+    },
+    {
+      "wrong": "She explained the safety rules very clear to the new hikers.",
+      "right": "She explained the safety rules very clearly to the new hikers.",
+      "note": "Bổ nghĩa cho động từ thường explained cần trạng từ clearly."
+    },
+    {
+      "wrong": "His behave during the science fair impressed all the judges.",
+      "right": "His behavior during the science fair impressed all the judges.",
+      "note": "Sau tính từ sở hữu His phải là danh từ (behavior), không dùng động từ behave."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Careful preparation gives young speakers much greater confidence on stage.",
+      "vi": "Sự chuẩn bị kỹ lưỡng mang lại cho các diễn giả trẻ sự tự tin lớn hơn nhiều trên sân khấu."
+    },
+    {
+      "en": "The instructions on the medicine bottle were printed clearly and accurately.",
+      "vi": "Hướng dẫn trên lọ thuốc được in rõ ràng và chính xác."
+    },
+    {
+      "en": "It would be irresponsible to leave campfire embers burning in dry grass.",
+      "vi": "Sẽ rất thiếu trách nhiệm nếu để than lửa trại còn cháy trên bãi cỏ khô."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Solar panels offer a ___ way to lower household electricity bills.",
+      "options": [
+        "rely",
+        "reliable",
+        "reliably",
+        "reliability"
+      ],
+      "answerIndex": 1,
+      "explanation": "Giữa mạo từ a và danh từ way cần một tính từ (reliable)."
+    },
+    {
+      "question": "The town's swift ___ to the flood warning kept every family safe.",
+      "options": [
+        "respond",
+        "responsive",
+        "response",
+        "responsively"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau sở hữu cách và tính từ swift cần một danh từ làm chủ ngữ (response)."
+    },
+    {
+      "question": "Although the puzzle looked complex, she solved it ___ in under three minutes.",
+      "options": [
+        "effortlessly",
+        "effortless",
+        "effort",
+        "efforts"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cần trạng từ bổ nghĩa cho động từ thường solved -> effortlessly."
+    },
+    {
+      "question": "New rules aim to ___ the process of renewing student bus passes.",
+      "options": [
+        "simple",
+        "simply",
+        "simplicity",
+        "simplify"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau aim to cần một động từ nguyên mẫu -> simplify (đơn giản hóa)."
+    },
+    {
+      "question": "Without proper tools, repairing a cracked bicycle frame is almost ___.",
+      "options": [
+        "possible",
+        "impossible",
+        "impossibly",
+        "possibility"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sau is almost cần tính từ; ngữ cảnh \"without proper tools\" đòi hỏi nghĩa phủ định -> impossible."
+    }
+  ],
+  "related": [
+    "adjectives-ed-vs-ing",
+    "adverbs-of-manner",
+    "compound-adjectives",
+    "nominalized-adjectives-and-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}
