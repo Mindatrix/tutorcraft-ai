@@ -677,7 +677,7 @@ export default function HomePracticeReportView() {
                     <td className="px-3 py-2.5 font-bold tabular-nums text-[#1D1D1F]">
                       <div>{st.streakDays} ngày</div>
                       {st.practiceDates && st.practiceDates.length > 0 && (
-                        <div className="mt-1 flex items-center gap-1">
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
                           <span
                             className="inline-flex items-center gap-0.5"
                             aria-label={`Đã luyện ${st.practiceDates.length} ngày trong 30 ngày gần nhất`}
@@ -690,10 +690,10 @@ export default function HomePracticeReportView() {
                                 <span
                                   key={day.key}
                                   title={`${day.shortLabel}: ${active ? 'Đã luyện' : 'Chưa luyện'}`}
-                                  className={`inline-block h-2.5 w-2.5 rounded-[2px] border ${
+                                  className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] border ${
                                     active
-                                      ? 'border-[#14532D] bg-[#1B7A43]'
-                                      : 'border-black/15 bg-[#E5E5EA]'
+                                      ? 'border-[#14532D] bg-[#14532D]'
+                                      : 'border-[#8E8E93] bg-[#F2F2F7]'
                                   }`}
                                 />
                               );
