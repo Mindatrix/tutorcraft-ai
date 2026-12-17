@@ -18,6 +18,7 @@ import {
   startProgressSend,
   type ProgressSync,
 } from '../src/components/flashcard/home-practice/room-play';
+import { answerRoomTug, castRoomTug, continueRoomTug, resultWaitMs, roomTugGame, roomTugProgress, roomTugResult, startRoomTug, type RoomTugGame, type RoomTugPlay } from '../src/components/flashcard/home-practice/room-tug';
 
 // S2-D PR 1: the contract between the page's API data source (Anti 1's createApiRoomDataSource)
 // and the real room routes, on the in-memory stores through a fake fetch (no network, no
@@ -309,4 +310,78 @@ test('contract: leaving before the start cancels for both; the queue can be canc
   assert.equal(seen.status, 'cancelled');
   const late = await s.a.ready(rid);
   assert.equal(!late.ok && late.error.code, 'wrong-status');
+});
+
+// ------------------------------------------------------------------- S2-D PR 2: Kéo co scene
+
+test('contract: a whole Kéo co match played by the scene logic on both devices, against the real routes', async () => {
+  const s = await setup();
+  const { rid, ready } = await pairedAndReady(s);
+  const roomB = ok(await s.a.getRoom(rid));
+  const gA = roomTugGame(roomB.words, roomB.seed ?? '') as RoomTugGame;
+  const gB = roomTugGame(ready.words, ready.seed ?? '') as RoomTugGame;
+  assert.deepEqual(gA.set, gB.set, 'one set on both devices');
+  const startsAt = parseRoomTime(ready.startsAt) ?? 0;
+  const endsAt = parseRoomTime(ready.endsAt) ?? 0;
+  const clock = { startsAtMs: startsAt, endsAtMs: endsAt, offsetMs: 0 };
+  const rightB = new Set([0, 2, 3, 5, 6, 8]);
+
+  type Side = { ds: RoomDataSource; g: RoomTugGame; play: RoomTugPlay; sync: ProgressSync; right: (i: number) => boolean };
+  const sides: Side[] = [
+    { ds: s.a, g: gA, play: startRoomTug(gA), sync: initialProgressSync(), right: () => true },
+    { ds: s.b, g: gB, play: startRoomTug(gB), sync: initialProgressSync(), right: (i) => rightB.has(i) },
+  ];
+  let lastOpp = { answered: 0, correct: 0, finished: false };
+  s.tick(3000);
+  for (let i = 0; i < 10; i++) {
+    s.tick(1500);
+    for (const side of sides) {
+      let p = castRoomTug(side.g, side.play);
+      const q = side.g.set.questions[i];
+      p = answerRoomTug(side.g, p, side.right(i) ? q.correct_idx : (q.correct_idx + 1) % q.options.length);
+      side.play = continueRoomTug(side.g, p);
+      side.sync = queueProgress(side.sync, roomTugProgress(side.g, side.play));
+      const step = nextProgressStep(side.sync, s.now(), clock);
+      if (step.kind !== 'send') continue;
+      side.sync = startProgressSend(side.sync, s.now());
+      const res = await side.ds.sendProgress(rid, step.progress);
+      assert.ok(res.ok, `progress ${JSON.stringify(step.progress)}`);
+      if (side.ds === s.b) lastOpp = res.data.opponent;
+      side.sync = onProgressResponse(side.sync, { ok: true }, s.now()).state;
+    }
+  }
+  assert.ok(lastOpp.correct > 0, 'B sees A pulling the rope');
+  assert.ok(sides.every((x) => x.play.done));
+
+  const resA = roomTugResult(gA, sides[0].play);
+  const resB = roomTugResult(gB, sides[1].play);
+  assert.deepEqual([resA.correct, resA.total, resA.completed], [10, 10, true]);
+  assert.equal(resB.correct, 6);
+  assert.equal(resultWaitMs(startsAt, 10, s.now()), 0, '15 s in: the result may go at once');
+  const first = ok(await s.a.sendResult(rid, resA));
+  assert.equal(first.pending, true);
+  const second = ok(await s.b.sendResult(rid, resB));
+  assert.deepEqual([second.pending, second.outcome], [false, 'lose']);
+  assert.equal(ok(await s.a.getRoom(rid)).outcome, 'win');
+  const saved = await s.lessons.listAttempts({ lessonId: s.lessonId });
+  assert.deepEqual(
+    saved.map((a) => [a.correct, a.wrongWordIds]).sort(),
+    [
+      [10, []],
+      [6, resB.wrongWordIds],
+    ].sort(),
+  );
+});
+
+test('contract: a result sent too early (before 1.2 s an answer) is refused, and resultWaitMs avoids it', async () => {
+  const s = await setup();
+  const { rid, ready } = await pairedAndReady(s);
+  const startsAt = parseRoomTime(ready.startsAt) ?? 0;
+  s.tick(3000 + 4000);
+  const early = await s.a.sendResult(rid, { correct: 5, total: 5, wrongWordIds: [], completed: false });
+  assert.equal(!early.ok && early.error.code, 'bad_request');
+  const wait = resultWaitMs(startsAt, 5, s.now());
+  assert.ok(wait > 0);
+  s.tick(wait);
+  assert.equal(ok(await s.a.sendResult(rid, { correct: 5, total: 5, wrongWordIds: [], completed: false })).pending, true);
 });
