@@ -1,0 +1,147 @@
+{
+  "id": "imperatives",
+  "title_vi": "Câu mệnh lệnh và lời rủ rê (Imperatives & Let's)",
+  "title_en": "Imperatives and Let's suggestions",
+  "group": "sentences",
+  "cefr": "A1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "Cambridge",
+    "Aptis",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "V (nguyên mẫu không to) + ...\nLịch sự hơn: Please + V ... HOẶC V ..., please.\nRủ rê cùng làm: Let's + V nguyên mẫu",
+    "negative": "Don't (Do not) + V nguyên mẫu + ...\nKhông dùng: Never + V nguyên mẫu\nRủ rê không làm: Let's not + V nguyên mẫu",
+    "question": "Câu mệnh lệnh không dùng chủ ngữ you đứng trước và không đặt dấu hỏi (nếu muốn hỏi lịch sự hơn hãy dùng Could you...?)."
+  },
+  "usage": [
+    "Đưa ra hướng dẫn, chỉ đường hoặc công thức nấu ăn (Turn left at the bridge; Boil the water for three minutes).",
+    "Nhắc nhở, cảnh báo an toàn hoặc quy tắc lớp học (Wear your helmet; Don't run on wet stairs).",
+    "Thêm please ở đầu hoặc cuối câu để lời yêu cầu mềm mại và lịch sự hơn.",
+    "Dùng Let's + V nguyên mẫu (và phủ định Let's not + V) để rủ người nghe cùng làm một việc."
+  ],
+  "signals": [
+    "Câu bắt đầu trực tiếp bằng động từ nguyên mẫu (Open, Listen, Turn, Check)",
+    "Biển báo và hướng dẫn dùng Don't / Do not / Never + V nguyên mẫu",
+    "Lời đề nghị cả nhóm cùng làm dùng Let's + V nguyên mẫu"
+  ],
+  "exam_traps": [
+    "Thêm to hoặc chia -s/-ing sau Don't hoặc Let's: viết sai \"Don't to touch\" hay \"Let's going\" -> phải dùng V nguyên mẫu (Don't touch, Let's go).",
+    "Dùng \"No + V\" thay cho \"Don't + V\" trong câu mệnh lệnh: viết sai \"No talk in the library\" -> đúng là \"Don't talk in the library\" (biển báo danh từ mới dùng No smoking / No parking).",
+    "Dùng \"Don't let's\" thay vì dạng phổ biến \"Let's not + V\" khi viết câu rủ rê phủ định."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Please to close the classroom windows before going home.",
+      "right": "Please close the classroom windows before going home.",
+      "note": "Câu mệnh lệnh dùng động từ nguyên mẫu không to (close)."
+    },
+    {
+      "wrong": "Don't forgetting your library card on Monday morning.",
+      "right": "Don't forget your library card on Monday morning.",
+      "note": "Sau Don't luôn là động từ nguyên mẫu (forget), không dùng V-ing."
+    },
+    {
+      "wrong": "Let's to pack some sandwiches for the boat trip.",
+      "right": "Let's pack some sandwiches for the boat trip.",
+      "note": "Sau Let's luôn dùng động từ nguyên mẫu không to (pack)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Walk two blocks past the post office and turn right at the green gate.",
+      "vi": "Đi bộ qua bưu điện hai dãy nhà rồi rẽ phải ở cổng màu xanh lá."
+    },
+    {
+      "en": "Please do not feed the pond fish because human snacks can harm them.",
+      "vi": "Xin đừng cho cá trong ao ăn vì đồ ăn vặt của người có thể gây hại cho chúng."
+    },
+    {
+      "en": "It is starting to drizzle, so let's not cycle up the slippery hill today.",
+      "vi": "Trời bắt đầu mưa phùn rồi, hôm nay chúng ta đừng đạp xe lên con dốc trơn nhé."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ your name clearly at the top of the answer sheet, please.",
+      "options": [
+        "Writing",
+        "Write",
+        "To write",
+        "Writes"
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu mệnh lệnh khẳng định bắt đầu bằng động từ nguyên mẫu không to (Write)."
+    },
+    {
+      "question": "___ the hot baking tray without oven mitts!",
+      "options": [
+        "Don't touch",
+        "Not touch",
+        "No touch",
+        "Doesn't touch"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu mệnh lệnh phủ định dùng Don't + động từ nguyên mẫu (Don't touch)."
+    },
+    {
+      "question": "The rain has stopped. Let's ___ to the park for a short walk.",
+      "options": [
+        "to go",
+        "going",
+        "go",
+        "went"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cấu trúc rủ rê là Let's + động từ nguyên mẫu không to (go)."
+    },
+    {
+      "question": "We have an early bus tomorrow, so ___ stay up past ten tonight.",
+      "options": [
+        "let's don't",
+        "not let's",
+        "don't to",
+        "let's not"
+      ],
+      "answerIndex": 3,
+      "explanation": "Phủ định của lời rủ rê dùng Let's not + động từ nguyên mẫu (let's not stay up)."
+    },
+    {
+      "question": "Chọn câu chỉ dẫn viết ĐÚNG ngữ pháp.",
+      "options": [
+        "Never leaving a candle burning when you sleep.",
+        "Please wait behind the yellow line until the train stops.",
+        "No run near the swimming pool edge.",
+        "You to turn off the fan before leaving."
+      ],
+      "answerIndex": 1,
+      "explanation": "Please + V nguyên mẫu (wait) là câu mệnh lệnh lịch sự đúng chuẩn; ba câu còn lại sai dạng động từ."
+    }
+  ],
+  "related": [
+    "bare-infinitive-patterns",
+    "reported-commands-requests",
+    "modals-polite-requests"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

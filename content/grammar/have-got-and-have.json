@@ -1,0 +1,147 @@
+{
+  "id": "have-got-and-have",
+  "title_vi": "Cấu trúc have và have got (sở hữu, gia đình, đặc điểm)",
+  "title_en": "Have and have got for possession",
+  "group": "verb-patterns",
+  "cefr": "A1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "Cambridge",
+    "Aptis",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "have: I/You/We/They have | He/She/It has\nhave got: I/You/We/They have got ('ve got) | He/She/It has got ('s got)",
+    "negative": "have: don't have / doesn't have\nhave got: haven't got / hasn't got (KHÔNG dùng don't have got)",
+    "question": "Do you have ...? / Does she have ...?\nHave you got ...? / Has she got ...?"
+  },
+  "usage": [
+    "Cả have và have got đều dùng để nói về sở hữu, người thân, đặc điểm ngoại hình và bệnh nhẹ (I have / have got two cousins; He has / has got a cold).",
+    "Khác biệt Anh-Anh và Anh-Mỹ: Anh-Anh giao tiếp dùng have got rất phổ biến; Anh-Mỹ ưa dùng have với trợ động từ do / does.",
+    "Trong quá khứ đơn và tương lai, KHÔNG dùng have got mà dùng had / didn't have / will have.",
+    "Với cụm hành động (have breakfast, have a shower, have a break, have fun), CHỈ dùng have, KHÔNG dùng have got."
+  ],
+  "signals": [
+    "Câu hỏi bắt đầu bằng Have/Has + S + got...? -> trả lời Yes, I have / No, she hasn't",
+    "Câu hỏi bắt đầu bằng Do/Does + S + have...? -> trả lời Yes, I do / No, she doesn't",
+    "Cụm hoạt động hằng ngày (breakfast, lunch, a shower, a rest) luôn dùng have (không thêm got)"
+  ],
+  "exam_traps": [
+    "Trộn lẫn hai cấu trúc: viết sai \"Do you have got a pen?\" hoặc \"I don't have got time\" -> chọn một trong hai: \"Do you have a pen?\" hoặc \"Have you got a pen?\".",
+    "Dùng have got cho hoạt động hằng ngày: viết sai \"I have got breakfast at seven\" -> đúng là \"I have breakfast at seven\".",
+    "Trả lời ngắn nhầm trợ động từ: \"Have you got a ruler?\" -> trả lời \"Yes, I have\" (KHÔNG nói \"Yes, I have got\")."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Does your brother have got a spare bicycle helmet?",
+      "right": "Does your brother have a spare bicycle helmet?",
+      "note": "Khi đã mượn trợ động từ Does thì chỉ dùng have (hoặc đổi thành Has your brother got...?)."
+    },
+    {
+      "wrong": "We usually have got lunch in the school canteen at noon.",
+      "right": "We usually have lunch in the school canteen at noon.",
+      "note": "Have lunch là hoạt động ăn uống, không dùng have got."
+    },
+    {
+      "wrong": "Has Mai got a library card? — Yes, she has got.",
+      "right": "Has Mai got a library card? — Yes, she has.",
+      "note": "Câu trả lời ngắn với have got chỉ giữ trợ động từ have/has, bỏ got."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Our classroom has got three large windows facing the lotus pond.",
+      "vi": "Phòng học của chúng tôi có ba khung cửa sổ lớn hướng ra ao sen."
+    },
+    {
+      "en": "I don't have a printer at home, so I print my science posters at the corner shop.",
+      "vi": "Tôi không có máy in ở nhà nên tôi in áp phích khoa học ở tiệm góc phố."
+    },
+    {
+      "en": "Have you got an extra pencil sharpener I could borrow for a minute?",
+      "vi": "Bạn có cái gọt bút chì dự phòng nào cho tôi mượn một lát không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My grandmother ___ a tiny herb garden on the sunny balcony.",
+      "options": [
+        "have got",
+        "has got",
+        "is got",
+        "does got"
+      ],
+      "answerIndex": 1,
+      "explanation": "Chủ ngữ ngôi thứ ba số ít (My grandmother) đi với has got."
+    },
+    {
+      "question": "___ your cousins have any pets at their house in the countryside?",
+      "options": [
+        "Do",
+        "Are",
+        "Have",
+        "Has"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu dùng have (không có got) với chủ ngữ số nhiều your cousins nên mượn trợ động từ Do."
+    },
+    {
+      "question": "Has Minh got a raincoat in his backpack? — No, he ___.",
+      "options": [
+        "doesn't",
+        "hasn't got",
+        "hasn't",
+        "isn't"
+      ],
+      "answerIndex": 2,
+      "explanation": "Câu trả lời ngắn với Has ... got chỉ dùng has/hasn't, không lặp lại got."
+    },
+    {
+      "question": "I ___ a headache earlier, so I drank warm water and rested.",
+      "options": [
+        "have got",
+        "had got",
+        "has",
+        "had"
+      ],
+      "answerIndex": 3,
+      "explanation": "Thì quá khứ đơn (earlier) chỉ dùng had, không dùng have got."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG ngữ pháp.",
+      "options": [
+        "She doesn't have got a younger sister.",
+        "They have got dinner together at seven every night.",
+        "We haven't got enough chairs for twenty guests.",
+        "Do you have got a map of the museum?"
+      ],
+      "answerIndex": 2,
+      "explanation": "We haven't got + danh từ đúng chuẩn; các câu còn lại trộn do/does với got hoặc dùng have got cho bữa ăn."
+    }
+  ],
+  "related": [
+    "present-simple",
+    "there-is-there-are",
+    "verb-to-be-present"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

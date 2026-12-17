@@ -347,7 +347,7 @@ test('ngữ pháp đợt 9: đủ 10 chủ điểm mới (tổng kho = 106), đ�
     'noun-clauses-that-what-whether',
   ];
 
-  assert.equal(GRAMMAR_TOPICS.length, 106, 'Kho ngữ pháp phải có đúng 106 chủ điểm (96 cũ + 10 đợt 9)');
+  assert.ok(GRAMMAR_TOPICS.length >= 106, 'Kho ngữ pháp phải có ít nhất 106 chủ điểm (96 cũ + 10 đợt 9 = 106)');
   assert.equal(new Set(GRAMMAR_TOPICS.map((t) => t.id)).size, GRAMMAR_TOPICS.length);
 
   const byId = new Map(GRAMMAR_TOPICS.map((t) => [t.id, t]));
@@ -367,4 +367,47 @@ test('ngữ pháp đợt 9: đủ 10 chủ điểm mới (tổng kho = 106), đ�
   assert.ok(byId.get('negative-restrictive-inversion')?.related.includes('conditional-inversion'));
   assert.ok(byId.get('special-passive-make-let-perception-need')?.related.includes('causative-have-get'));
   assert.ok(byId.get('participle-clauses')?.related.includes('reduced-relative-clauses'));
+});
+
+test('ngữ pháp đợt 10: đủ 10 chủ điểm mới (4 A1, 2 A2, 1 B2, 3 C1), tổng kho = 116, không gán THPT', () => {
+  const batch10Ids = [
+    'verb-to-be-present',
+    'there-is-there-are',
+    'imperatives',
+    'have-got-and-have',
+    'be-going-to-and-future-plans',
+    'so-neither-nor-agreement',
+    'used-to-be-used-to-get-used-to',
+    'nominalisation-academic-style',
+    'ellipsis-and-substitution',
+    'hedging-cautious-language',
+  ];
+
+  assert.equal(GRAMMAR_TOPICS.length, 116, 'Kho ngữ pháp phải có đúng 116 chủ điểm (106 cũ + 10 đợt 10)');
+  assert.equal(new Set(GRAMMAR_TOPICS.map((t) => t.id)).size, GRAMMAR_TOPICS.length);
+
+  const byId = new Map(GRAMMAR_TOPICS.map((t) => [t.id, t]));
+  const batch10Cefr: Record<string, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
+
+  for (const id of batch10Ids) {
+    const topic = byId.get(id);
+    assert.ok(topic, `Thiếu chủ điểm đợt 10: ${id}`);
+    assert.equal(topic.reviewStatus, 'draft');
+    assert.equal(topic.examples.length, 3);
+    assert.equal(topic.quick_check.length, 5);
+    assert.ok(!topic.exams.includes('THPT'), `${id} không được gán nhãn THPT`);
+    assert.ok(topic.exams.includes('IELTS') && topic.exams.includes('VSTEP'), `${id} phải dùng bộ nhãn CEFR đồng bộ`);
+    for (const ex of topic.examples) {
+      assert.ok(ex.en.trim().length > 0 && ex.vi.trim().length > 0, `${id} có ví dụ rỗng`);
+    }
+    if (topic.cefr in batch10Cefr) batch10Cefr[topic.cefr] += 1;
+  }
+
+  assert.deepEqual(batch10Cefr, { A1: 4, A2: 2, B1: 0, B2: 1, C1: 3 });
+
+  const totalCefr: Record<string, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0 };
+  for (const topic of GRAMMAR_TOPICS) {
+    if (topic.cefr in totalCefr) totalCefr[topic.cefr] += 1;
+  }
+  assert.deepEqual(totalCefr, { A1: 6, A2: 30, B1: 46, B2: 26, C1: 8 });
 });
