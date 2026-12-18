@@ -37,6 +37,8 @@ import {
   validateLessonDraft,
   type LessonGameId,
 } from './lesson-draft';
+// Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): the match's length, picked here only (not in the Studio yet).
+import { FIELD_MINUTE_CHOICES, FIELD_MINUTES_DEFAULT, FIELD_MINUTES_KEY } from './lesson-draft';
 import {
   createTutorHomePracticeDataSource,
   type TutorClassItem,
@@ -92,6 +94,7 @@ export default function AssignLessonView() {
     FIXTURE_SOURCE_DECKS[0]?.topicId ?? '',
   );
   const [gameId, setGameId] = useState<LessonGameId>('practice');
+  const [fieldMinutes, setFieldMinutes] = useState<number>(FIELD_MINUTES_DEFAULT);
   const [title, setTitle] = useState<string>(
     (FIXTURE_SOURCE_DECKS[0]?.title ?? '').slice(0, MAX_LESSON_TITLE_LENGTH),
   );
@@ -261,8 +264,9 @@ export default function AssignLessonView() {
       words: selectedWords,
       gameId,
       settings: { roundSize: 6, direction: 'en-vi' as const },
+      ...(gameId === 'chiemo' ? { settings: { roundSize: 6, direction: 'en-vi' as const, extra: { [FIELD_MINUTES_KEY]: fieldMinutes } } } : {}),
     }),
-    [classId, title, topicId, selectedWords, gameId],
+    [classId, title, topicId, selectedWords, gameId, fieldMinutes],
   );
 
   const validation = useMemo(
@@ -650,6 +654,28 @@ export default function AssignLessonView() {
                   >
                     {validation.errors.gameId}
                   </p>
+                )}
+                {gameId === 'chiemo' && (
+                  <div className="mt-2">
+                    <label
+                      htmlFor="assign-field-minutes"
+                      className="mb-1 block text-xs font-bold text-[#1D1D1F]"
+                    >
+                      Thời lượng trận
+                    </label>
+                    <select
+                      id="assign-field-minutes"
+                      value={fieldMinutes}
+                      onChange={(e) => setFieldMinutes(Number(e.target.value))}
+                      className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                    >
+                      {FIELD_MINUTE_CHOICES.map((m) => (
+                        <option key={m} value={m}>
+                          {m} phút
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 )}
               </div>
             </div>

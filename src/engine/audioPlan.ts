@@ -35,6 +35,8 @@ const MUSIC: Record<SoundPlace, Partial<Record<MusicMood, string>>> = {
   word_arena: {},
   // Quán Bánh Mì Từ Vựng plays its own synthesized tune too (banhmi/banhMiMusic.ts).
   banh_mi_shop: {},
+  // Cắm Cờ Đồng Làng plays its own synthesized tune too (chiemo/fieldClaimMusic.ts).
+  field_claim: {},
 };
 
 /** Music id for a place and mood (falls back to the calm track; null = silence). */
@@ -91,6 +93,7 @@ const AMBIENCE: Record<SoundPlace, { files: AmbienceLayer[]; synth: SynthAmbienc
   boss_raid: { files: [{ id: 'birds_wind', gain: 0.3 }], synth: 'wind' },
   word_arena: { files: [{ id: 'birds_wind', gain: 0.25 }], synth: 'wind' },
   banh_mi_shop: { files: [{ id: 'birds_wind', gain: 0.2 }], synth: 'wind' },
+  field_claim: { files: [{ id: 'birds_wind', gain: 0.35 }], synth: 'wind' },
 };
 
 export function ambienceFor(place: SoundPlace): { files: AmbienceLayer[]; synth: SynthAmbience | null } {
@@ -162,6 +165,7 @@ const SURFACE: Partial<Record<SoundPlace, Surface>> = {
   boss_raid: 'grass',
   word_arena: 'wood',
   banh_mi_shop: 'wood',
+  field_claim: 'grass',
 };
 export const surfaceFor = (place: SoundPlace): Surface => SURFACE[place] ?? 'stone';
 

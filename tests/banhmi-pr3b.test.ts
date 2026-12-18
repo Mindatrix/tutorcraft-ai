@@ -253,11 +253,11 @@ describe('PR 3b (4): flag off, the game shows nowhere', () => {
 describe('PR 3b (5): the game order', () => {
   it('Quán Bánh Mì comes after Võ Đài, at the end', () => {
     const ids = E.GAME_MODE_IDS;
-    assert.equal(ids[ids.length - 1], 'banh_mi_shop');
-    assert.equal(ids[ids.length - 2], 'word_arena');
-    assert.equal(ids[ids.length - 3], 'boss_raid');
+    assert.equal(ids[ids.length - 2], 'banh_mi_shop');
+    assert.equal(ids[ids.length - 3], 'word_arena');
+    assert.equal(ids[ids.length - 4], 'boss_raid');
     const homework = E.modesForScenario('homework');
-    assert.equal(homework[homework.length - 1], E.GameMode.BANH_MI_SHOP);
+    assert.equal(homework[homework.length - 2], E.GameMode.BANH_MI_SHOP);
   });
 });
 

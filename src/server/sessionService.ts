@@ -80,6 +80,23 @@ import { isGameOn } from '../config/gameFlags';
 // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): its own lines below, added only; the other games' lines are untouched.
 import { REVIEW_ID_STEP, isBanhMiGame } from '../engine';
 import { BANH_MI_QUESTIONS, banhMiPick, banhMiSeconds, banhMiStars } from '../engine/banhmi';
+// Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isFieldClaimGame } from '../engine/gameModes';
+import { fieldClaimCount, fieldClaimResult, fieldClaimStars } from '../engine/fieldclaim';
+import {
+  FIELD_CLAIM_AHEAD,
+  FIELD_CLAIM_MAX_LOG,
+  fieldClaimAnswered,
+  fieldClaimBattleMinutes,
+  fieldClaimCellOf,
+  fieldClaimQuestionSeconds,
+  fieldClaimQuestionSet,
+  fieldClaimStartAt,
+  fieldClaimTried,
+  fieldClaimTryAllowed,
+  fieldClaimTryBattle,
+  type FieldClaimOutcome,
+} from './fieldClaimSession';
 
 export class SessionError extends Error {
   constructor(public status: number, message: string) {
@@ -95,6 +112,8 @@ interface TokenPayload {
   arena?: 1;
   /** Quán Bánh Mì Từ Vựng tried with ?thu-banh-mi=1 while its flag is off (this session only). */
   banhMi?: 1;
+  /** Cắm Cờ Đồng Làng tried with ?thu-chiem-o=1 while its flag is off (this session only). */
+  fieldClaim?: 1;
 }
 
 export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -122,6 +141,11 @@ export interface SessionView {
   cast?: { awaitingCast: boolean; elapsedMs: number };
   /** Leo núi cả lớp: the class mountain (the core time's questions; "Thêm giờ" keeps it). */
   climbHeight?: number;
+  /**
+   * Cắm Cờ Đồng Làng: the server's match clock when this view was made (ms since the first question
+   * was served; `running` false before that). The device shows the time left from it, never its own.
+   */
+  fieldClock?: { elapsedMs: number; running: boolean };
 }
 
 /**
@@ -134,6 +158,8 @@ const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush', 'mountai
 CAST_FLOW_GAMES.add('word_arena');
 // Quán Bánh Mì Từ Vựng plays in steps too (the next item comes when the counter is ready).
 CAST_FLOW_GAMES.add('banh_mi_shop');
+// Cắm Cờ Đồng Làng plays in steps too (the next question comes when the field is ready).
+CAST_FLOW_GAMES.add('field_claim');
 
 export interface FinalizeResult {
   flagged: boolean;
@@ -155,6 +181,8 @@ export interface FinalizeResult {
   arena?: ArenaOutcome | null;
   /** Quán Bánh Mì Từ Vựng alone only: the shift of 12 items, from the server's own log (banhmi.ts). */
   banhMi?: BanhMiOutcome | null;
+  /** Cắm Cờ Đồng Làng alone only: the field against Bạn Máy, from the server's own log and clock (fieldclaim.ts). */
+  fieldClaim?: FieldClaimOutcome | null;
 }
 
 /** Quán Bánh Mì Từ Vựng's end, as stored with the score (won at 8 of 12; stars: 10–12 → 3, 8–9 → 2, 0–7 → 1). */
@@ -367,7 +395,9 @@ function classClimbHeight(ctx: BattleCtx, sched: ClassSchedule): number | null {
 export type RawAction =
   | { kind: 'answer'; questionId: unknown; chosenIdx?: unknown; response?: unknown }
   | { kind: 'pair'; questionId: unknown; left: unknown; right: unknown }
-  | { kind: 'cast'; skill: unknown };
+  | { kind: 'cast'; skill: unknown }
+  /** Cắm Cờ Đồng Làng: an answer with the cell the student aims at (optional; only that game reads it). */
+  | { kind: 'answer'; questionId: unknown; chosenIdx?: unknown; response?: unknown; cell?: unknown };
 
 /** `sessionId` seeds the per-student shuffle of matching cards and reorder chips. */
 export function contextFor(battle: LoadedBattle, variant: number | null, sessionId = ''): BattleCtx {
@@ -392,7 +422,36 @@ export function contextFor(battle: LoadedBattle, variant: number | null, session
     ...arena,
     // Quán Bánh Mì Từ Vựng: the shift's own 12 questions (by the session's seed) and the item time.
     ...(isBanhMiGame(battle.config.gameMode) ? banhMiCtx(battle, questions, variant, sessionId) : {}),
+    // Cắm Cờ Đồng Làng: the first questions by the session's seed and the match's rules (no clock yet: fieldClaimSessionCtx).
+    ...(isFieldClaimGame(battle.config.gameMode) ? fieldClaimCtx(battle, questions, variant, sessionId, FIELD_CLAIM_AHEAD) : {}),
   };
+}
+
+/**
+ * Cắm Cờ Đồng Làng's part of the context: the first `count` questions by the session's seed (never
+ * counted ahead for the whole match), the scaling on them, and the match's rules for Bạn Máy.
+ */
+function fieldClaimCtx(battle: LoadedBattle, questions: Question[], variant: number | null, sessionId: string, count: number): Pick<BattleCtx, 'questions' | 'scaling' | 'fieldClaim'> {
+  const seed = `${battle.id}:${variant ?? 0}:${sessionId}`;
+  const picked = fieldClaimQuestionSet(questions, seed, count);
+  const level = typeof battle.config.level === 'number' ? battle.config.level : 3;
+  return {
+    questions: picked,
+    scaling: computeScaling(battle.config, picked.length, picked),
+    fieldClaim: { seed, level, minutes: fieldClaimBattleMinutes(battle.config), seconds: fieldClaimQuestionSeconds(battle.config) },
+  };
+}
+
+/**
+ * Cắm Cờ Đồng Làng: the context of one session at server time `nowMs`. Its questions reach a few past
+ * the answers so far (the same ones every time: the seed's order), and the clock is the server's,
+ * from the session's start: past the end, the match is over with the field as it is.
+ */
+export function fieldClaimSessionCtx(battle: LoadedBattle, rec: Pick<SessionRecord, 'id' | 'variant' | 'log' | 'startedAt'>, nowMs: number): BattleCtx {
+  const base = contextFor(battle, rec.variant, rec.id);
+  const part = fieldClaimCtx(battle, buildVariant(battle.questions, battle.id, rec.variant), rec.variant, rec.id, fieldClaimAnswered(rec.log) + FIELD_CLAIM_AHEAD);
+  const startAt = fieldClaimStartAt(rec);
+  return { ...base, ...part, fieldClaim: { ...part.fieldClaim!, startAt: startAt ?? rec.startedAt, at: startAt === null ? 0 : Math.max(0, nowMs - startAt) } };
 }
 
 /** Quán Bánh Mì Từ Vựng's part of the context: 12 questions picked by seed, the scaling on them, the item time. */
@@ -439,6 +498,7 @@ export function createSessionService(deps: SessionDeps) {
       ...(sched ? { slot } : {}),
       ...(cast ? { cast } : {}),
       ...(sched && classClimbHeight(ctx, sched) !== null ? { climbHeight: classClimbHeight(ctx, sched)! } : {}),
+      ...(ctx.fieldClaim ? { fieldClock: { elapsedMs: ctx.fieldClaim.at ?? 0, running: fieldClaimStartAt(rec) !== null } } : {}),
     };
   };
 
@@ -529,6 +589,15 @@ export function createSessionService(deps: SessionDeps) {
       const tried = banhMiTryBattle(battle);
       return { store, rec, battle: tried, ctx: contextFor(tried, rec.variant, rec.id), sched, fromCache: !!hit };
     }
+    // Cắm Cờ Đồng Làng: a session marked as tried in its log stays the game, even once the flag is on;
+    // tried while off (?thu-chiem-o=1); or the battle's own game. The server's clock is in the context.
+    if (!sched && (fieldClaimTried(rec) || (p.fieldClaim && !isGameOn(GameMode.FIELD_CLAIM) && fieldClaimTryAllowed(battle)))) {
+      const tried = fieldClaimTryBattle(battle);
+      return { store, rec, battle: tried, ctx: fieldClaimSessionCtx(tried, rec, now()), sched, fromCache: !!hit };
+    }
+    if (!sched && isFieldClaimGame(battle.config.gameMode)) {
+      return { store, rec, battle, ctx: fieldClaimSessionCtx(battle, rec, now()), sched, fromCache: !!hit };
+    }
     return { store, rec, battle, ctx: contextFor(battle, rec.variant, rec.id), sched, fromCache: !!hit };
   }
 
@@ -542,6 +611,9 @@ export function createSessionService(deps: SessionDeps) {
   ) {
     refuseKicked(sched);
     if (rec.status !== 'active') throw new SessionError(409, 'Trận đấu đã kết thúc.');
+    // Cắm Cờ Đồng Làng: a match of up to 30 minutes keeps its own, larger limit (FIELD_CLAIM_MAX_LOG).
+    if (ctx.fieldClaim && rec.log.length >= FIELD_CLAIM_MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+    if (!ctx.fieldClaim)
     if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
 
     let entry: SessionLogEntry;
@@ -577,6 +649,9 @@ export function createSessionService(deps: SessionDeps) {
       if (!SKILL_IDS.includes(raw.skill as SkillId)) throw new SessionError(400, 'Kỹ năng không hợp lệ.');
       entry = { t: 'cast', skill: raw.skill as SkillId, at: now() };
     }
+    // Cắm Cờ Đồng Làng: the answer keeps the cell the student aimed at (checked again on every replay).
+    const aimed = ctx.fieldClaim && entry.t === 'answer' && 'cell' in raw ? fieldClaimCellOf(raw.cell) : undefined;
+    if (aimed !== undefined && entry.t === 'answer') entry = { ...entry, cell: aimed };
 
     const res = sched ? appendClassEntry(ctx, sched, rec.startedAt, rec.log, entry, at) : appendEntry(ctx, rec.startedAt, rec.log, entry);
     if (!res.ok) throw new SessionError(res.status, res.reason);
@@ -673,6 +748,21 @@ export function createSessionService(deps: SessionDeps) {
         const triedRb = rebuildSession(triedCtx, rec.startedAt, rec.log);
         return { token: triedToken, view: view(rec, triedCtx, triedRb.state, null, null, triedRb) };
       }
+      // Cắm Cờ Đồng Làng: tried while its flag is off (?thu-chiem-o=1, always 5 minutes, never a Boat
+      // Race, Đua thuyền or Câu cá battle), or a battle of the game once the flag is on. The server's
+      // clock starts with the first question served (fieldClaimStartAt).
+      const fieldTry = (input as { tryFieldClaim?: unknown }).tryFieldClaim === true && !isGameOn(GameMode.FIELD_CLAIM) && fieldClaimTryAllowed(battle);
+      if (fieldTry || isFieldClaimGame(battle.config.gameMode)) {
+        const played = fieldTry ? fieldClaimTryBattle(battle) : battle;
+        if (input.castFlow === true) rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt }];
+        // The log keeps the mark, so a retry or the server's sweep replays it as the game too.
+        if (fieldTry) rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt, fieldClaim: 1 }];
+        await deps.storeFor(battle.id).create(rec);
+        const fieldCtx = fieldClaimSessionCtx(played, rec, rec.startedAt);
+        const fieldToken = seal({ sid: rec.id, bid: battle.id, exp: now() + SESSION_TTL_MS, ...(fieldTry ? { fieldClaim: 1 as const } : {}) } satisfies TokenPayload);
+        const fieldRb = rebuildSession(fieldCtx, rec.startedAt, rec.log);
+        return { token: fieldToken, view: view(rec, fieldCtx, fieldRb.state, null, null, fieldRb) };
+      }
       await deps.storeFor(battle.id).create(rec);
       const ctx = contextFor(battle, variant, rec.id);
       const token = seal({ sid: rec.id, bid: battle.id, exp: now() + SESSION_TTL_MS } satisfies TokenPayload);
@@ -710,6 +800,9 @@ export function createSessionService(deps: SessionDeps) {
             if (fromCache) continue; // nothing to write: answer from the real row
             return view(rec, ctx, s, null, null, before);
           }
+          // Cắm Cờ Đồng Làng: its own, larger limit (FIELD_CLAIM_MAX_LOG), as in act.
+          if (ctx.fieldClaim && rec.log.length >= FIELD_CLAIM_MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+          if (!ctx.fieldClaim)
           if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
           entry = { t: 'ready', qid: q.id, at };
           const res = appendEntry(ctx, rec.startedAt, rec.log, entry);
@@ -774,6 +867,8 @@ export function createSessionService(deps: SessionDeps) {
       if (arenaTried(rec)) return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null, arena: true };
       // A session tried as Quán Bánh Mì says so too: the class match refuses it (banh-mi-no-class).
       if (banhMiTried(rec)) return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null, banhMi: true };
+      // A session tried as Cắm Cờ Đồng Làng says so too: the class match refuses it (chiem-o-no-class).
+      if (fieldClaimTried(rec)) return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null, fieldClaim: true };
       return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null };
     },
 
@@ -919,6 +1014,12 @@ export function createSessionService(deps: SessionDeps) {
       const tried = banhMiTryBattle(battle);
       return finalizeRecord(store, rec, tried, contextFor(tried, rec.variant, rec.id), sched);
     }
+    // Cắm Cờ Đồng Làng: scored by its rules with the server's clock on every path (the student's
+    // submit, a second one, the class match's end, the sweep), whatever context the caller built.
+    if (!sched && base.fieldClaim?.at === undefined && (fieldClaimTried(rec) || isFieldClaimGame(base.config.gameMode))) {
+      const played = fieldClaimTried(rec) ? fieldClaimTryBattle(battle) : battle;
+      return finalizeRecord(store, rec, played, fieldClaimSessionCtx(played, rec, now()), sched);
+    }
 
     // Class sessions are scored on the questions they were actually served.
     const r = replay(rec, base, sched, now());
@@ -934,6 +1035,9 @@ export function createSessionService(deps: SessionDeps) {
       // Quán Bánh Mì: the stored outcome keeps its shift part too.
       const storedBanhMi = (rec.result as { banhMi?: BanhMiOutcome } | null | undefined)?.banhMi;
       if (storedBanhMi) Object.assign(stored, { banhMi: storedBanhMi });
+      // Cắm Cờ Đồng Làng: the stored outcome keeps its field part too.
+      const storedField = (rec.result as { fieldClaim?: FieldClaimOutcome } | null | undefined)?.fieldClaim;
+      if (storedField) Object.assign(stored, { fieldClaim: storedField });
       // resultSaved: true = written · null = never stored (demo battle) · false = retry now.
       if (rec.resultSaved !== false || !rec.result) return { ...stored, saved: rec.resultSaved === true };
       const outcome = await deps.persistResult({ battle, rec, ctx, state, score: rec.result, hpRemaining: rec.result.hpRemaining, timings });
@@ -953,6 +1057,8 @@ export function createSessionService(deps: SessionDeps) {
     if (isArenaGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched) return finalizeArena(store, rec, battle, ctx, state, timings, base);
     // Quán Bánh Mì Từ Vựng alone: its own end from the server's shift state, then saved as every game.
     if (isBanhMiGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched) return finalizeBanhMi(store, rec, battle, ctx, state, timings, base);
+    // Cắm Cờ Đồng Làng alone: its own end from the server's field and clock, then saved as every game.
+    if (isFieldClaimGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched) return finalizeFieldClaim(store, rec, battle, ctx, state, timings, base);
 
     // Đại chiến Boss alone: the student's Boss. In a class match the Boss is the class's (the room).
     const raidGame = isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified';
@@ -1029,6 +1135,41 @@ export function createSessionService(deps: SessionDeps) {
     }
     if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
     return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race: null, banhMi };
+  }
+
+  /**
+   * Cắm Cờ Đồng Làng alone: the result from the server's own log and clock (fieldclaim.ts), stored as
+   * every game's. Scored on the questions actually answered (the context holds a few more, unasked).
+   */
+  async function finalizeFieldClaim(store: SessionStore, rec: SessionRecord, battle: LoadedBattle, ctx: BattleCtx, state: BattleState, timings: AnswerTiming[], base: BattleCtx): Promise<FinalizeResult> {
+    const f = state.fieldClaim;
+    const me = f ? fieldClaimCount(f, 0) : { cells: 0, fortresses: 0 };
+    const foe = f ? fieldClaimCount(f, 1) : { cells: 0, fortresses: 0 };
+    const fieldClaim: FieldClaimOutcome = {
+      result: (f && fieldClaimResult(f, 0)) ?? 'lost',
+      stars: (f && fieldClaimStars(f, 0)) ?? 1,
+      reason: f?.ending?.reason ?? 'time',
+      cells: { me: me.cells, foe: foe.cells },
+      forts: { me: me.fortresses, foe: foe.fortresses },
+      correct: f?.correct[0] ?? 0,
+      answered: f?.answered[0] ?? 0,
+      bestStreak: f?.best[0] ?? 0,
+      minutes: ctx.fieldClaim?.minutes ?? 10,
+    };
+    const asked = new Set(state.answers.map((a) => a.questionId));
+    const answeredQuestions = ctx.questions.filter((q) => asked.has(q.id));
+    // boss_defeated follows the field: the match won.
+    const score = scoreBattle(answeredQuestions, state.answers, ctx.config, DEFAULT_EXPECTED_ACCURACY, questGems(state.quests), fieldClaim.result === 'won');
+    const hpRemaining = state.hp;
+    const outcome = await deps.persistResult({ battle, rec, ctx: { ...ctx, questions: answeredQuestions }, state, score, hpRemaining, timings });
+    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race: null, ...{ fieldClaim } }, resultSaved: outcome === 'skipped' ? null : outcome };
+    if (!(await store.update(finished, rec.version))) {
+      const now2 = await store.get(rec.id);
+      if (now2?.status === 'finished') return finalizeRecord(store, now2, battle, base, null);
+      throw new SessionError(409, 'Kết quả đã được nộp.');
+    }
+    if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
+    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race: null, fieldClaim };
   }
 }
 

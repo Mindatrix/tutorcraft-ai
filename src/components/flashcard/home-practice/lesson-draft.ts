@@ -30,6 +30,8 @@ export const LESSON_GAME_OPTIONS = [
   ...arenaLessonOption(GAME_FLAGS.word_arena),
   // Quán Bánh Mì Từ Vựng (PR 3b): only while its flag is on; off by default.
   ...banhMiLessonOption(GAME_FLAGS.banh_mi_shop),
+  // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): only while its flag is on; off by default.
+  ...fieldClaimLessonOption(GAME_FLAGS.field_claim),
 ] as const;
 
 /** Võ Đài Từ Vựng's choice in "Giao bài": listed only when `on` (its game flag). */
@@ -40,6 +42,25 @@ export function arenaLessonOption(on: boolean): readonly { readonly id: 'arena';
 /** Quán Bánh Mì Từ Vựng's choice in "Giao bài": listed only when `on` (its game flag). */
 export function banhMiLessonOption(on: boolean): readonly { readonly id: 'banhmi'; readonly label: 'Quán Bánh Mì Từ Vựng' }[] {
   return on ? [{ id: 'banhmi', label: 'Quán Bánh Mì Từ Vựng' }] : [];
+}
+
+/** Cắm Cờ Đồng Làng's choice in "Giao bài": listed only when `on` (its game flag). */
+export function fieldClaimLessonOption(on: boolean): readonly { readonly id: 'chiemo'; readonly label: 'Cắm Cờ Đồng Làng' }[] {
+  return on ? [{ id: 'chiemo', label: 'Cắm Cờ Đồng Làng' }] : [];
+}
+
+/**
+ * Cắm Cờ Đồng Làng: the match's length the tutor picks in "Giao bài" (N1; not in the Studio yet),
+ * kept in the lesson's settings.extra under this key (no new column). 5/10/15/30, default 10.
+ */
+export const FIELD_MINUTES_KEY = 'fieldMinutes';
+export const FIELD_MINUTE_CHOICES = [5, 10, 15, 30] as const;
+export const FIELD_MINUTES_DEFAULT = 10;
+
+/** The length of a lesson's match: its saved choice, or 10 (lessons given before the choice existed). */
+export function lessonFieldMinutes(settings: LessonSnapshotSettings | null | undefined): number {
+  const v = settings?.extra?.[FIELD_MINUTES_KEY];
+  return typeof v === 'number' && (FIELD_MINUTE_CHOICES as readonly number[]).includes(v) ? v : FIELD_MINUTES_DEFAULT;
 }
 
 export type LessonGameId = (typeof LESSON_GAME_OPTIONS)[number]['id'];
@@ -133,6 +154,11 @@ export function validateLessonDraft(
 
   if (!draft.gameId || !ALLOWED_GAME_IDS.has(draft.gameId)) {
     errors.gameId = 'Trò chơi / chế độ luyện được chọn không hợp lệ.';
+  }
+  // Cắm Cờ Đồng Làng: a length the tutor set must be one of 5/10/15/30 minutes (missing = 10).
+  const fieldMinutes = draft.settings?.extra?.[FIELD_MINUTES_KEY];
+  if (!errors.gameId && draft.gameId === 'chiemo' && fieldMinutes !== undefined && !(FIELD_MINUTE_CHOICES as readonly unknown[]).includes(fieldMinutes)) {
+    errors.gameId = 'Thời lượng Cắm Cờ Đồng Làng phải là 5, 10, 15 hoặc 30 phút.';
   }
 
   return {

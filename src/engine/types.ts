@@ -28,6 +28,8 @@ export const GameMode = {
   WORD_ARENA: 'word_arena',
   // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026; after Võ Đài since PR 3b): 12 items = 4 customers × 3; right = the item goes into the bread (banhmi.ts).
   BANH_MI_SHOP: 'banh_mi_shop',
+  // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026; after Quán Bánh Mì): claim cells of a 6×6 field, one right answer at a time (fieldclaim.ts).
+  FIELD_CLAIM: 'field_claim',
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 
@@ -174,6 +176,8 @@ export interface BattleConfig {
   gameMode?: GameMode;
   /** Story scenario of that world (game_scenarios.id, e.g. "dino-01"): stages, characters, subtitles. */
   scenarioKey?: string;
+  /** Cắm Cờ Đồng Làng (Chiếm Ô): the match's length, 5/10/15/30 minutes. Missing or anything else = 10. */
+  fieldMinutes?: number;
 }
 
 export interface BattleScaling {

@@ -18,6 +18,9 @@ import { ARENA_QUESTIONS, arenaAnswer, arenaOver, arenaResult, arenaStart, type 
 // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): its own lines below, added only; the other games' lines are untouched.
 import { isBanhMiGame } from './gameModes';
 import { banhMiAnswer, banhMiOver, banhMiStart, type BanhMiState } from './banhmi';
+// Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isFieldClaimGame } from './gameModes';
+import { fieldClaimApply, fieldClaimBotMove, fieldClaimStart, fieldClaimTick, fieldClaimTurn, type FieldAnswer, type FieldClaimState } from './fieldclaim';
 
 // Pure battle state machine shared by every theme and scenario.
 // The UI only renders state and dispatches actions.
@@ -58,6 +61,23 @@ export interface BattleCtx {
   arenaSeconds?: number;
   /** Quán Bánh Mì Từ Vựng: seconds per item (banhMiSeconds of the cấp độ, set by the server). */
   banhMiSeconds?: number;
+  /** Cắm Cờ Đồng Làng (Chiếm Ô): the match's rules, set by the server (sessionService fieldClaimSessionCtx). */
+  fieldClaim?: FieldClaimCtx;
+}
+
+/**
+ * Cắm Cờ Đồng Làng (Chiếm Ô): what the server sets for one match. `seed` and `level` drive Bạn Máy,
+ * `minutes` the length (5/10/15/30), `seconds` the time per question. `startAt` is the server time
+ * the match's clock started (the first question served); `at` the server's clock (ms since then)
+ * when the session is read: past the end, the match is over.
+ */
+export interface FieldClaimCtx {
+  seed: string;
+  level?: number | null;
+  minutes: number;
+  seconds: number;
+  startAt?: number;
+  at?: number;
 }
 
 /** Class Boss: the student's and the boss's "out of HP" messages (owner, 06/12/2026). */
@@ -130,6 +150,10 @@ export interface BattleState {
   arena?: ArenaState;
   /** Quán Bánh Mì Từ Vựng: the shift so far (12 items), from the answers (banhmi.ts), worked out here with the score. */
   banhMi?: BanhMiState;
+  /** Cắm Cờ Đồng Làng (Chiếm Ô): the field so far (fieldclaim.ts), from the answers and their times. */
+  fieldClaim?: FieldClaimState;
+  /** Cắm Cờ Đồng Làng: the student's moves so far (right, wanted cell, ms since the start). */
+  fieldAnswers?: FieldAnswer[];
   revives?: number;
   /** Increments on every event so the UI can fire one SFX / animation per event. */
   event: { kind: BattleEvent; n: number; amount?: number; beats?: StoryBeat[] } | null;
@@ -144,7 +168,11 @@ export type BattleAction =
   | { type: 'NEXT' }
   | { type: 'CAST'; skill: SkillId }
   | { type: 'RESET' }
-  | { type: 'RESTORE'; state: BattleState };
+  | { type: 'RESTORE'; state: BattleState }
+  /** Cắm Cờ Đồng Làng: the answer just given becomes a move on the field (wanted `cell`, `at` ms since the start). */
+  | { type: 'FIELD_MOVE'; at: number; cell?: number }
+  /** Cắm Cờ Đồng Làng: the server's clock (ctx.fieldClaim.at) may have ended the match. */
+  | { type: 'FIELD_CLOCK' };
 
 /** Đại chiến Boss: the student's hits so far; alone, against a Boss of their own (class: the room's). */
 function raidOf(ctx: BattleCtx, answers: BattleState['answers']): RaidProgress {
@@ -223,6 +251,8 @@ export function initialBattleState(ctx: BattleCtx): BattleState {
     ...(isArenaGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { arena: arenaOf(ctx, []), ...(ctx.arenaSeconds ? { questionTime: ctx.arenaSeconds, timeLeft: ctx.arenaSeconds } : {}) } : {}),
     // Quán Bánh Mì Từ Vựng: an empty shift from the first screen, and the item time for the first question.
     ...(isBanhMiGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { banhMi: banhMiOf(ctx, []), ...(ctx.banhMiSeconds ? { questionTime: ctx.banhMiSeconds, timeLeft: ctx.banhMiSeconds } : {}) } : {}),
+    // Cắm Cờ Đồng Làng: the empty field from the first screen, and the time per question.
+    ...(isFieldClaimGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && ctx.fieldClaim ? { fieldClaim: fieldClaimStart({ teams: 2, minutes: ctx.fieldClaim.minutes }), fieldAnswers: [], questionTime: ctx.fieldClaim.seconds, timeLeft: ctx.fieldClaim.seconds } : {}),
   };
 }
 
@@ -285,6 +315,8 @@ function answer(s: BattleState, chosen: number, ctx: BattleCtx, grade?: Grade, r
   if (isArenaGame(ctx.config.gameMode)) return { ...told, hp: s.hp, arena: arenaOf(ctx, told.answers) };
   // Quán Bánh Mì Từ Vựng: only items are counted; the classic HP is left as it was (a wrong answer costs nothing).
   if (isBanhMiGame(ctx.config.gameMode)) return { ...told, hp: s.hp, banhMi: banhMiOf(ctx, told.answers) };
+  // Cắm Cờ Đồng Làng: the field moves on FIELD_MOVE (it needs the answer's time); the classic HP is left as it was.
+  if (isFieldClaimGame(ctx.config.gameMode)) return { ...told, hp: s.hp };
   return told;
 }
 
@@ -477,8 +509,14 @@ function next(s: BattleState, ctx: BattleCtx): BattleState {
     const won = s.banhMi.ending === 'won';
     return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
   }
+  // Cắm Cờ Đồng Làng alone: the field decides (time up, or a team left with its home only); a draw is no victory.
+  if (gamified && !ctx.keepPlaying && s.fieldClaim?.ending) return fieldClaimEnd(s);
   if (s.idx + 1 >= ctx.questions.length) {
     return { ...s, phase: 'result', outcome: 'victory', event: emit(s, 'victory') };
+  }
+  // Cắm Cờ Đồng Làng: every question has the match's time (fieldClaimSeconds), no Miracle Buff.
+  if (gamified && isFieldClaimGame(ctx.config.gameMode) && ctx.fieldClaim) {
+    return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.fieldClaim.seconds, timeLeft: ctx.fieldClaim.seconds, feedback: null };
   }
   // Võ Đài Từ Vựng: every question has the arena's time (arenaSeconds), no Miracle Buff.
   if (gamified && isArenaGame(ctx.config.gameMode) && ctx.arenaSeconds) {
@@ -563,9 +601,55 @@ export function battleReducer(ctx: BattleCtx) {
         return cast(s, a.skill, ctx);
       case 'RESET':
         return { ...initialBattleState(ctx), phase: 'playing' };
+      case 'FIELD_MOVE':
+        return fieldMove(s, a.at, a.cell, ctx);
+      case 'FIELD_CLOCK':
+        return fieldClock(s, ctx);
       case 'RESTORE':
         // Resume saved progress, but never past the end of this battle.
         return a.state.idx < ctx.questions.length ? { ...initialBattleState(ctx), ...a.state, casts: a.state.casts ?? [], event: null } : s;
     }
   };
+}
+
+// ------------------------------------------------------------- Cắm Cờ Đồng Làng (Chiếm Ô, PR 3)
+
+/** The match over: victory only when the student's team (0) won; a draw or a loss is a defeat screen. */
+function fieldClaimEnd(s: BattleState): BattleState {
+  const won = s.fieldClaim?.ending?.winner === 0;
+  return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
+}
+
+/**
+ * One turn on the field, exactly as fieldClaimPlay replays it: the clock first (an answer after the
+ * end moves nothing), then the student's move (team 0; a wanted cell against the rules is replaced
+ * by the server's own pick, fieldClaimTarget) and Bạn Máy's (team 1, by seed, one per answer). A
+ * right answer faster than a person can read is still right but plants nothing.
+ */
+function fieldMove(s: BattleState, at: number, cell: number | undefined, ctx: BattleCtx): BattleState {
+  const f = s.fieldClaim;
+  const fc = ctx.fieldClaim;
+  const q = ctx.questions[s.idx];
+  const rec = s.answers[s.answers.length - 1];
+  if (!f || !fc || !q || !rec || rec.questionId !== q.id || s.selected === null) return s;
+  const right = isAnswerCorrect(q, rec) && !raidTooFast(q, rec);
+  const t = Math.max(0, Number.isFinite(at) ? at : 0);
+  const wanted = Number.isInteger(cell) ? cell : undefined;
+  const fieldAnswers = [...(s.fieldAnswers ?? []), { right, at: t, ...(wanted === undefined ? {} : { cell: wanted }) }];
+  let next = fieldClaimTick(f, t);
+  if (!next.ending) {
+    const mine = fieldClaimApply(next, { team: 0, right, cell: wanted });
+    const bot = fieldClaimBotMove(mine, 1, fc.seed, fc.level);
+    next = fieldClaimTurn(next, [{ team: 0, right, cell: wanted }, bot], t);
+  }
+  return { ...s, fieldClaim: next, fieldAnswers };
+}
+
+/** The server's clock (ctx.fieldClaim.at) past the end: the match is over with the field as it is. */
+function fieldClock(s: BattleState, ctx: BattleCtx): BattleState {
+  const at = ctx.fieldClaim?.at;
+  if (s.phase !== 'playing' || !s.fieldClaim || typeof at !== 'number' || ctx.keepPlaying) return s;
+  const f = fieldClaimTick(s.fieldClaim, at);
+  if (!f.ending) return s;
+  return fieldClaimEnd({ ...s, fieldClaim: f, selected: s.selected });
 }
