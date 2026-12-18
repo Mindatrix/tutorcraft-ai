@@ -13,6 +13,7 @@ import { DEFAULT_CLIMBER } from '../games/climb/climbHero';
 import TugCardArt from '../games/tug/TugCardArt';
 import KayakCardArt from '../games/kayak/KayakCardArt';
 import BossCardArt from '../games/raid/BossCardArt';
+import ArenaCardArt from '../games/arena/ArenaCardArt';
 import { playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import { SLOGAN_LEAD } from '../../config/brand';
 import { isGameOn } from '../../config/gameFlags';
@@ -163,6 +164,8 @@ const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
 const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd', '#c4b5fd'];
 /** Drawn art for a game without a screenshot (Đại chiến Boss and Kéo co, 11/12/2026: the game kit's own pictures). */
 const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () => <BossCardArt />, tug_of_war: () => <TugCardArt wide />, kayak_rush: () => <KayakCardArt wide />, river_fishing: () => <FishingCardArt wide /> };
+// Võ Đài Từ Vựng (PR 3b): its card art, shown only once its flag is on (WORLDS_ON).
+WORLD_ART.word_arena = () => <ArenaCardArt />;
 
 /** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {

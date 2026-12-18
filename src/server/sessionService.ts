@@ -172,6 +172,11 @@ export function arenaTryBattle(battle: LoadedBattle): LoadedBattle {
   return { ...battle, config: { ...battle.config, gameMode: GameMode.WORD_ARENA, mode: 'gamified', scenarioKey: undefined } };
 }
 
+/** The session was tried as Võ Đài ("?thu-vo-dai=1"): its log says so, whatever the token (PR 3b). */
+export function arenaTried(rec: { log: readonly SessionLogEntry[] }): boolean {
+  return rec.log.some((e) => e.t === 'flow' && 'arena' in e && e.arena === 1);
+}
+
 /** 'skipped' = intentionally not stored (demo battle / no database). */
 export type PersistOutcome = boolean | 'skipped';
 
@@ -433,6 +438,11 @@ export function createSessionService(deps: SessionDeps) {
     if (!rec || rec.battleId !== p.bid) throw new SessionError(404, 'Không tìm thấy phiên đấu.');
     if (!battle) throw new SessionError(404, 'Đấu trường không còn tồn tại.');
     const sched = await scheduleFor(rec, battle);
+    // PR 3b: a session marked as tried in its log stays Võ Đài, even once the flag is on.
+    if (arenaTried(rec) && !sched) {
+      const tried = arenaTryBattle(battle);
+      return { store, rec, battle: tried, ctx: contextFor(tried, rec.variant, rec.id), sched, fromCache: !!hit };
+    }
     // Võ Đài Từ Vựng tried while off (?thu-vo-dai=1): the session plays the battle as Võ Đài.
     if (p.arena && !isGameOn(GameMode.WORD_ARENA) && !sched) {
       const tried = arenaTryBattle(battle);
@@ -560,6 +570,8 @@ export function createSessionService(deps: SessionDeps) {
       // Võ Đài Từ Vựng tried while its flag is off (?thu-vo-dai=1): this session only, never Boat Race.
       if ((input as { tryArena?: unknown }).tryArena === true && !isGameOn(GameMode.WORD_ARENA) && battle.config.scenario !== 'boat_race') {
         if (input.castFlow === true) rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt }];
+        // PR 3b: the log keeps the mark, so a retry or the server's sweep replays it as Võ Đài too.
+        rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt, arena: 1 }];
         await deps.storeFor(battle.id).create(rec);
         const tried = arenaTryBattle(battle);
         const triedCtx = contextFor(tried, variant, rec.id);
@@ -664,6 +676,8 @@ export function createSessionService(deps: SessionDeps) {
     /** Who the token belongs to (class matches use it to find the student's match player). */
     async student(token: unknown) {
       const { rec } = await resolve(token);
+      // A session tried as Võ Đài says so: the class match refuses it (no class mode yet, Q14).
+      if (arenaTried(rec)) return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null, arena: true };
       return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null };
     },
 
@@ -798,6 +812,12 @@ export function createSessionService(deps: SessionDeps) {
   /** Score from the server's own log and write it (once). Re-entrant: retries a failed save. */
   async function finalizeRecord(store: SessionStore, rec: SessionRecord, battle: LoadedBattle, base: BattleCtx, sched: ClassSchedule | null = null): Promise<FinalizeResult> {
     if (rec.status === 'flagged') return { flagged: true, reasons: rec.flags, score: null, hpRemaining: null, saved: false };
+    // PR 3b: a session tried as Võ Đài is scored by Võ Đài's rules on every path (the student's
+    // submit, a second submit, the retry sweep), whatever the token and the battle's own game.
+    if (arenaTried(rec) && !sched && !isArenaGame(base.config.gameMode)) {
+      const tried = arenaTryBattle(battle);
+      return finalizeRecord(store, rec, tried, contextFor(tried, rec.variant, rec.id), sched);
+    }
 
     // Class sessions are scored on the questions they were actually served.
     const r = replay(rec, base, sched, now());
@@ -807,6 +827,9 @@ export function createSessionService(deps: SessionDeps) {
       // Idempotent: a second submit returns the stored outcome instead of paying out twice —
       // but if the first write failed, this is the retry.
       const stored = { flagged: false, reasons: [], score: rec.result, hpRemaining: rec.result?.hpRemaining ?? null, race: rec.result?.race ?? null, climb: rec.result?.climb ?? null, tug: rec.result?.tug ?? null, raid: rec.result?.raid ?? null };
+      // Võ Đài: the stored outcome keeps its arena part (a second finalize answers the same).
+      const storedArena = (rec.result as { arena?: ArenaOutcome } | null | undefined)?.arena;
+      if (storedArena) Object.assign(stored, { arena: storedArena });
       // resultSaved: true = written · null = never stored (demo battle) · false = retry now.
       if (rec.resultSaved !== false || !rec.result) return { ...stored, saved: rec.resultSaved === true };
       const outcome = await deps.persistResult({ battle, rec, ctx, state, score: rec.result, hpRemaining: rec.result.hpRemaining, timings });

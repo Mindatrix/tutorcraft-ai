@@ -43,6 +43,8 @@ export type SessionLogEntry =
    * casts the line before each question. Sessions without it replay exactly as before.
    */
   | { t: 'flow'; flow: 'cast'; at: number }
+  /** The same, for a session tried as Võ Đài Từ Vựng ("?thu-vo-dai=1", PR 3b): its rules are kept in the log. */
+  | { t: 'flow'; flow: 'cast'; at: number; arena: 1 }
   /**
    * Cast flow: the student cast the line, so the server served question `qid` now. Its clock starts
    * here (never earlier than the usual FEEDBACK_MS after the last answer). Only the first one per
