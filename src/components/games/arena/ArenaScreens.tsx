@@ -20,6 +20,9 @@ import { arenaFoeOf } from './ArenaBattle';
 import { roundsLine } from './arenaFlow';
 import { ARENA_PLAY_WORDS as P, ARENA_RULES, ARENA_WORDS as W } from './arenaWords';
 
+/** The lobby's note while the class has a class match open (Võ Đài has no class mode yet, Q14). */
+export const ARENA_CLASS_NOTE = 'Lớp đang mở trận cả lớp. Võ Đài Từ Vựng chưa có trận cả lớp: bỏ chế độ thử Võ Đài để vào trận của lớp.';
+
 // Võ Đài Từ Vựng's lobby and result card in a real session (PR 3), on the kit like BossScreens.
 
 /** The arena behind the lobby and the result: the two fighters standing. */
@@ -58,6 +61,8 @@ export interface ArenaLobbyProps {
   onToggleMusic: () => void;
   muted: boolean;
   onToggleMute: () => void;
+  /** The class has a class match open: Võ Đài has none yet (Q14), so it is not offered here. */
+  classOpen?: boolean;
 }
 
 export function ArenaLobby(p: ArenaLobbyProps) {
@@ -81,10 +86,19 @@ export function ArenaLobby(p: ArenaLobbyProps) {
               if (isHeroId(id)) p.onHero(id);
             }}
             rules={ARENA_RULES}
-            extra={p.extra}
-            startLabel={P.start}
+            extra={
+              <>
+                {p.classOpen && (
+                  <p role="alert" className="rounded-xl bg-amber-950 px-3 py-2 text-sm font-bold text-amber-100 ring-1 ring-amber-400/60" data-arena-no-class>
+                    {ARENA_CLASS_NOTE}
+                  </p>
+                )}
+                {p.extra}
+              </>
+            }
+            startLabel={p.classOpen ? 'Chưa có trận lớp' : P.start}
             busy={p.busy}
-            onStart={p.onStart}
+            onStart={p.classOpen ? () => {} : p.onStart}
             lite={fx.lite}
             onLite={fx.setLite}
           />

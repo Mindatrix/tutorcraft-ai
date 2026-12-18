@@ -3,6 +3,7 @@ import {
   validateDeckTopicAndTags,
   type Topic,
 } from '../topics';
+import { GAME_FLAGS } from '../../../config/gameFlags';
 import type {
   LessonSnapshot,
   LessonSnapshotSettings,
@@ -25,7 +26,14 @@ export const LESSON_GAME_OPTIONS = [
   { id: 'climb', label: 'Leo núi' },
   { id: 'boss', label: 'Đấu Boss' },
   { id: 'kayak', label: 'Đua thuyền' },
+  // Võ Đài Từ Vựng (PR 3b): only while its flag is on (config/gameFlags); off by default.
+  ...arenaLessonOption(GAME_FLAGS.word_arena),
 ] as const;
+
+/** Võ Đài Từ Vựng's choice in "Giao bài": listed only when `on` (its game flag). */
+export function arenaLessonOption(on: boolean): readonly { readonly id: 'arena'; readonly label: 'Võ Đài Từ Vựng' }[] {
+  return on ? [{ id: 'arena', label: 'Võ Đài Từ Vựng' }] : [];
+}
 
 export type LessonGameId = (typeof LESSON_GAME_OPTIONS)[number]['id'];
 

@@ -1022,6 +1022,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         {/* Lobby */}
         {phase === 'lobby' && !autostart && arenaGame && (
           <ArenaLobby
+            classOpen={classOpen}
             level={{ id: config.level ?? 0, label: levelLabel(config.level).split(' · ')[0], note: levelLabel(config.level).split(' · ')[1] ?? 'Gia sư đã chọn' }}
             heroId={raidHero}
             onHero={pickRaidHero}
