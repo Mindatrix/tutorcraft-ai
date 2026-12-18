@@ -73,6 +73,8 @@ const noop = () => () => {};
 const ArenaFight = dynamic(() => import('../../arena/ArenaFight'), { ssr: false });
 // Quán Bánh Mì Từ Vựng (PR 2, 18/12/2026): tried here only, from its own button under Võ Đài's.
 const BanhMiShop = dynamic(() => import('../../banhmi/BanhMiShop'), { ssr: false });
+// Cắm Cờ Đồng Làng (Chiếm Ô, PR 2, 19/12/2026): tried here only, from its own button under Quán Bánh Mì's.
+const CamCoDongLang = dynamic(() => import('../../chiemo/CamCoDongLang'), { ssr: false });
 
 export default function KitDemo() {
   const client = useSyncExternalStore(noop, () => true, () => false);
@@ -87,6 +89,7 @@ export default function KitDemo() {
 function KitDemoGame({ onArena, onBanhMi }: { onArena: () => void; onBanhMi: () => void }) {
   const [s, setS] = useState<KitState>(() => kitStart(2, readLastHero(window.localStorage) ?? HEROES[0].id));
   const [gallery, setGallery] = useState(false);
+  const [fieldClaim, setFieldClaim] = useState(false);
   const lv = DEMO_LEVELS.find((l) => l.id === s.level) ?? DEMO_LEVELS[1];
   const cfg = lv.cfg;
   const seconds = cfg.seconds ?? DEFAULT_SECONDS;
@@ -232,6 +235,7 @@ function KitDemoGame({ onArena, onBanhMi }: { onArena: () => void; onBanhMi: () 
   const inFight = s.screen === 'countdown' || s.screen === 'play' || s.screen === 'ko';
   const corner = <CornerButtons music={sound.music} sfx={sound.sfx} onMusic={() => setMusicEnabled(!sound.music)} onSfx={() => setSfxEnabled(!sound.sfx)} onLeave={s.screen === 'lobby' ? undefined : () => setLeaving(true)} />;
 
+  if (fieldClaim) return <CamCoDongLang onExit={() => setFieldClaim(false)} />;
   return (
     <GameFrame
       bg="bg-[#69b043]"
@@ -353,6 +357,9 @@ function KitDemoGame({ onArena, onBanhMi }: { onArena: () => void; onBanhMi: () 
                 </button>
                 <button type="button" onClick={onBanhMi} className="min-h-11 w-full rounded-2xl bg-orange-200 px-3 text-base font-black text-slate-950 outline-none ring-2 ring-orange-50 focus-visible:ring-white" data-try-banh-mi>
                   Thử Quán Bánh Mì Từ Vựng
+                </button>
+                <button type="button" onClick={() => setFieldClaim(true)} className="min-h-11 w-full rounded-2xl bg-lime-200 px-3 text-base font-black text-slate-950 outline-none ring-2 ring-lime-50 focus-visible:ring-white" data-try-field-claim>
+                  Thử Cắm Cờ Đồng Làng
                 </button>
                 </div>
               }
