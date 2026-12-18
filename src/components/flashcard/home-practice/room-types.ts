@@ -1,4 +1,5 @@
 import type { LessonWordSnapshot } from './types';
+import { arenaRoomOn } from '../../../config/arenaRoom';
 
 /**
  * Hợp đồng kiểu dữ liệu phía giao diện cho S2: Phòng chơi 1-1 "Đấu với bạn".
@@ -14,7 +15,7 @@ export const CLASS_MATCH_OPEN_MESSAGE =
   'Lớp đang có trận cả lớp. Em vào trận với cả lớp nhé!' as const;
 
 /** Hai game 1-1 làm trước theo thiết kế S2 (mục 2) */
-export type DuelGameId = 'tug_of_war' | 'kayak_rush';
+export type DuelGameId = 'tug_of_war' | 'kayak_rush' | 'word_arena';
 
 export const DUEL_GAME_OPTIONS: readonly {
   id: DuelGameId;
@@ -31,7 +32,14 @@ export const DUEL_GAME_OPTIONS: readonly {
     label: 'Đua thuyền',
     shortDesc: 'Trả lời nhanh và đúng để chèo về đích trước',
   },
+  // Võ Đài Từ Vựng (PR 4): offered only while its room switch is on (config/arenaRoom.ts).
+  ...arenaDuelOption(arenaRoomOn()),
 ] as const;
+
+/** Võ Đài Từ Vựng's choice on the room page, only when `on` (its room switch). */
+export function arenaDuelOption(on: boolean): { id: DuelGameId; label: string; shortDesc: string }[] {
+  return on ? [{ id: 'word_arena', label: 'Võ Đài Từ Vựng', shortDesc: 'Trả lời đúng để ra đòn, đấu võ 1 đối 1' }] : [];
+}
 
 export function getDuelGameLabel(game: DuelGameId): string {
   return DUEL_GAME_OPTIONS.find((g) => g.id === game)?.label ?? game;
@@ -51,6 +59,8 @@ const DUEL_GAME_ALIASES: Readonly<Record<string, DuelGameId>> = {
 export function normalizeDuelGameId(raw: unknown): DuelGameId | null {
   if (typeof raw !== 'string') return null;
   const key = raw.trim().toLowerCase();
+  // Võ Đài Từ Vựng (PR 4): known only while its room switch is on (read at each call).
+  if ((key === 'arena' || key === 'word_arena') && arenaRoomOn()) return 'word_arena';
   return Object.hasOwn(DUEL_GAME_ALIASES, key) ? DUEL_GAME_ALIASES[key] : null;
 }
 

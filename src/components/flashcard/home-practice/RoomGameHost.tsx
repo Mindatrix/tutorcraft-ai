@@ -7,6 +7,7 @@
 // useRoomMatch's (one copy with Đua thuyền since PR 4b); this file only wires them to TugFight.
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
+import RoomArenaHost from './RoomArenaHost';
 import TugFight from '../../games/tug/TugFight';
 import { pickFoeHero, readLastHero, type HeroId } from '../../games/kit/fight/heroes/heroData';
 import type { AnswerPayload } from '../../AnswerPanel';
@@ -44,6 +45,8 @@ const noSubscribe = () => () => {};
 export default function RoomGameHost(props: RoomGameHostProps) {
   const { words, seed } = props.room;
   const game = useMemo(() => (seed ? roomTugGame(words, seed) : null), [words, seed]);
+  // Võ Đài Từ Vựng (PR 4): its own scene (shown only while its room switch is on, roomGameSceneOn).
+  if (props.room.game === 'word_arena') return <RoomArenaHost {...props} />;
   if (props.room.game !== 'tug_of_war' || !game) {
     return (
       <p role="alert" className="mx-auto max-w-md px-4 py-10 text-center text-sm text-[#515154]">

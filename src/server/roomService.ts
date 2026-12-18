@@ -16,6 +16,7 @@ import {
   isAway,
   isOpen,
   isRoomGame,
+  isRoomGameFor,
   ROOM_GAMES,
   matchMs,
   matchQuestionCount,
@@ -37,6 +38,7 @@ import {
   type RoomWord,
   type Seat,
 } from './rooms';
+import { roomGamesWithArena } from '../config/arenaRoom';
 import type { QueueEntry, RoomStore, RoomWithPlayers } from './roomStore';
 
 export interface RoomDeps {
@@ -48,6 +50,8 @@ export interface RoomDeps {
   now?(): number;
   newId?(): string;
   newSeed?(): string;
+  /** Võ Đài Từ Vựng in rooms (PR 4): tests may switch it on; the app reads config/arenaRoom.ts. */
+  arenaRoom?: boolean;
 }
 
 /** The signed-in student (from the session cookie, never from the request body). */
@@ -348,10 +352,10 @@ export function createRoomService(deps: RoomDeps) {
      */
     async enqueue(me: RoomMe, lesson: RoomLesson, game: unknown): Promise<QueueView> {
       // Short UI names (tug, kayak) become the lesson's engine id (tug_of_war, kayak_rush).
-      const gameId = normalizeLessonGame(game, ROOM_GAMES);
+      const gameId = normalizeLessonGame(game, roomGamesWithArena(ROOM_GAMES, deps.arenaRoom));
       const at = now();
       if (lesson.classId !== me.classId) throw new RoomError('lesson-not-found', 404, 'Không tìm thấy bài này.');
-      if (!isRoomGame(gameId)) throw new RoomError('bad-game', 400, 'Game này chưa có chế độ đấu 1-1.');
+      if (!isRoomGame(gameId) && !isRoomGameFor(gameId, deps.arenaRoom)) throw new RoomError('bad-game', 400, 'Game này chưa có chế độ đấu 1-1.');
       if (matchQuestionCount(lesson.words.length) === 0) throw new RoomError('bad-game', 400, 'Bài chưa có từ để đấu.');
       await refuseIfClassMatch(me.classId);
       await sweep(me.classId);

@@ -1,4 +1,5 @@
 import { GAME_MODE_IDS, modesForScenario, type GameMode, type ScenarioId } from '../engine';
+import { arenaRoomOn } from './arenaRoom';
 
 // Which games students and tutors can pick: Đua thuyền (kayak_rush), Câu cá (river_fishing) and
 // Leo núi (mountain_climb, 07/12/2026), Kéo co (tug_of_war, 09/12/2026), Đại chiến Boss (boss_raid, 09/12/2026).
@@ -82,5 +83,7 @@ const ROOM_SCENE_GAMES: readonly string[] = ['tug_of_war', 'kayak_rush'];
  * on (`flagOn`, ROOM_FLAGS.roomGameScene unless a test passes false).
  */
 export function roomGameSceneOn(game: string | null | undefined, flagOn: boolean = ROOM_FLAGS.roomGameScene): boolean {
+  // Võ Đài Từ Vựng (PR 4): its scene only while its own room switch is on too (config/arenaRoom.ts).
+  if (game === 'word_arena') return flagOn && arenaRoomOn();
   return flagOn && typeof game === 'string' && ROOM_SCENE_GAMES.includes(game);
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CircleHelp, LogOut } from 'lucide-react';
 import { ARENA_ROUNDS, arenaResult, arenaStart, type ArenaState } from '../../../engine/arena';
 import type { AnswerReveal, BattleState, PublicQuestion } from '../../../engine';
@@ -87,6 +87,13 @@ export interface ArenaBattleProps {
   music: boolean;
   onToggleMusic: () => void;
   onLeave: () => void;
+  /**
+   * A 1-1 room (PR 4): no intro (the room counts down), no end word guessed on the device (the
+   * outcome is the server's, on the room's result screen), a wrong answer costs nothing.
+   */
+  room?: { foeName: string; foeIsBot: boolean };
+  /** Lines under the scene (the room: names, time left). */
+  subtitles?: ReactNode;
 }
 
 interface Ending {
@@ -96,20 +103,20 @@ interface Ending {
 
 export default function ArenaBattle(p: ArenaBattleProps) {
   const answered = p.feedback?.state.answers.length ?? 0;
-  const dialogs = useGameDialogs('word_arena');
+  const dialogs = useGameDialogs('word_arena', !p.room);
   const step: KitStep = p.feedback ? 'reveal' : p.question ? 'question' : 'scene';
   const strike = useStrike(p.question?.index ?? -1);
   const fx = useFxLevel(true);
   const hero = heroById(p.heroId);
   const foe = heroById(arenaFoeOf(p.heroId));
-  const foeName = W.foe(foe?.name ?? 'Đối thủ');
+  const foeName = p.room ? p.room.foeName : W.foe(foe?.name ?? 'Đối thủ');
 
   const arena = p.state.arena ?? arenaStart(p.total);
   const prev = p.before?.arena ?? arena;
   const after = p.feedback?.state.arena ?? arena;
 
   // ---- the intro (a fresh match only)
-  const [intro, setIntro] = useState(() => (p.state.answers.length === 0 && !p.feedback ? 0 : INTRO_DONE));
+  const [intro, setIntro] = useState(() => (!p.room && p.state.answers.length === 0 && !p.feedback ? 0 : INTRO_DONE));
   const introOn = intro < INTRO_DONE;
   const paused = dialogs.open;
   useEffect(() => {
@@ -142,7 +149,7 @@ export default function ArenaBattle(p: ArenaBattleProps) {
   const kind = arenaRevealKind(timedOut, after);
   const tooFast = !!p.feedback && after.lastRight === true && !after.lastHit;
   const terms = { hit: tooFast ? P.tooFast : P.hit, miss: P.miss, timeout: P.timeout };
-  const revealText = !p.feedback ? null : P.line(kind, after, tooFast);
+  const revealText = !p.feedback ? null : p.room && kind !== 'hit' ? P.roomMiss(kind, p.room.foeIsBot) : P.line(kind, after, tooFast);
   const hit = p.feedback ? after.lastHit : null;
   const mark = p.feedback ? streakMarkReached(prev.streak, after.streak) : null;
   const blow: FightAct | null = hit ? { n: answered, target: hit.target, amount: hit.amount, strong: hit.strong || mark !== null, ko: hit.ko } : null;
@@ -195,7 +202,7 @@ export default function ArenaBattle(p: ArenaBattleProps) {
   const advance = () => {
     if (!p.tapFlow || !ready() || ending) return;
     if (step !== 'reveal') return;
-    if (lastOne) setEnding({ kind: after.ending === 'ko' ? 'ko' : 'out', down: false });
+    if (lastOne && !p.room) setEnding({ kind: after.ending === 'ko' ? 'ko' : 'out', down: false });
     else p.onContinue();
   };
   const tapScene = () => {
@@ -230,7 +237,7 @@ export default function ArenaBattle(p: ArenaBattleProps) {
       dialogs={
         <>
           {dialogs.guideOpen && dialogs.guide && <GuideDialog title={`Cách chơi ${W.title}`} guide={dialogs.guide} idPrefix="wa" onClose={() => dialogs.setGuideOpen(false)} />}
-          {dialogs.leaving && <LeaveDialog title={W.leaveTitle} body={P.leaveBody} idPrefix="wa" onStay={() => dialogs.setLeaving(false)} onLeave={p.onLeave} />}
+          {dialogs.leaving && <LeaveDialog title={W.leaveTitle} body={p.room ? P.roomLeave : P.leaveBody} idPrefix="wa" onStay={() => dialogs.setLeaving(false)} onLeave={p.onLeave} />}
         </>
       }
     >
@@ -293,6 +300,8 @@ export default function ArenaBattle(p: ArenaBattleProps) {
             </div>
 
             <div className="min-h-0 flex-1" />
+
+            {step === 'scene' && !introOn && !ending && p.subtitles && !p.castError && <div className="relative z-10 px-3 pb-3 text-white sm:mx-auto sm:w-full sm:max-w-xl sm:pb-6">{p.subtitles}</div>}
 
             {step === 'scene' && !introOn && !ending && p.castError && (
               <div className="relative z-10 space-y-2 px-3 pb-3 sm:mx-auto sm:w-full sm:max-w-xl sm:pb-6">
