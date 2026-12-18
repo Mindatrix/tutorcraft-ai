@@ -77,6 +77,9 @@ import { accountKey, isAccountKey } from './studentLink';
 import { GameMode, isArenaGame } from '../engine';
 import { ARENA_MIN_SECONDS, arenaResult, arenaSeconds, arenaStars, type ArenaResult } from '../engine/arena';
 import { isGameOn } from '../config/gameFlags';
+// Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { REVIEW_ID_STEP, isBanhMiGame } from '../engine';
+import { BANH_MI_QUESTIONS, banhMiPick, banhMiSeconds, banhMiStars } from '../engine/banhmi';
 
 export class SessionError extends Error {
   constructor(public status: number, message: string) {
@@ -90,6 +93,8 @@ interface TokenPayload {
   exp: number;
   /** Võ Đài Từ Vựng tried with ?thu-vo-dai=1 while its flag is off (this session only). */
   arena?: 1;
+  /** Quán Bánh Mì Từ Vựng tried with ?thu-banh-mi=1 while its flag is off (this session only). */
+  banhMi?: 1;
 }
 
 export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -127,6 +132,8 @@ export interface SessionView {
 const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush', 'mountain_climb', 'tug_of_war', 'boss_raid']);
 // Võ Đài Từ Vựng plays in steps too (the next question comes when the scene is ready).
 CAST_FLOW_GAMES.add('word_arena');
+// Quán Bánh Mì Từ Vựng plays in steps too (the next item comes when the counter is ready).
+CAST_FLOW_GAMES.add('banh_mi_shop');
 
 export interface FinalizeResult {
   flagged: boolean;
@@ -146,6 +153,53 @@ export interface FinalizeResult {
   raid?: RaidOutcome | null;
   /** Võ Đài Từ Vựng alone only: the 3 rounds against the computer, from the server's own log (arena.ts). */
   arena?: ArenaOutcome | null;
+  /** Quán Bánh Mì Từ Vựng alone only: the shift of 12 items, from the server's own log (banhmi.ts). */
+  banhMi?: BanhMiOutcome | null;
+}
+
+/** Quán Bánh Mì Từ Vựng's end, as stored with the score (won at 8 of 12; stars: 10–12 → 3, 8–9 → 2, 0–7 → 1). */
+export interface BanhMiOutcome {
+  won: boolean;
+  stars: 1 | 2 | 3;
+  correct: number;
+  answered: number;
+  bestStreak: number;
+}
+
+/** Quán Bánh Mì Từ Vựng: seconds per item by cấp độ (8/6/5, never under 5); a time set by hand wins. */
+export function banhMiQuestionSeconds(config: Pick<LoadedBattle['config'], 'level'> & { secondsPerQuestion?: unknown }): number {
+  const manual = typeof config.secondsPerQuestion === 'number' ? config.secondsPerQuestion : null;
+  return banhMiSeconds(config.level, manual);
+}
+
+/** A repeated question's id: the original's + REVIEW_ID_STEP × n, as class reviews do (originalQuestionId maps it back). */
+const BANH_MI_REPEAT_ID = REVIEW_ID_STEP;
+
+/**
+ * Quán Bánh Mì Từ Vựng: the shift's 12 questions, picked at random by `seed` from the battle's (Q4):
+ * 12 different ones when there are 12 or more; else every one once, then repeats (each repeat a copy
+ * with an id of its own, so it is graded and counted as one more item). Same seed, same 12.
+ */
+export function banhMiQuestionSet(questions: readonly Question[], seed: string): Question[] {
+  const byId = new Map(questions.map((q) => [String(q.id), q]));
+  const pick = banhMiPick(questions.map((q) => String(q.id)), seed);
+  const seen = new Map<string, number>();
+  return pick.order.slice(0, BANH_MI_QUESTIONS).map((id) => {
+    const q = byId.get(id)!;
+    const n = seen.get(id) ?? 0;
+    seen.set(id, n + 1);
+    return n === 0 ? q : { ...q, id: q.id + BANH_MI_REPEAT_ID * n };
+  });
+}
+
+/** `?thu-banh-mi=1` while the flag is off: the battle played as Quán Bánh Mì for that session only (Q11). */
+export function banhMiTryBattle(battle: LoadedBattle): LoadedBattle {
+  return { ...battle, config: { ...battle.config, gameMode: GameMode.BANH_MI_SHOP, mode: 'gamified', scenarioKey: undefined } };
+}
+
+/** Never tried as Quán Bánh Mì: a Boat Race, Đua thuyền or Câu cá battle (their own flow and class events). */
+export function banhMiTryAllowed(battle: Pick<LoadedBattle, 'config'>): boolean {
+  return battle.config.scenario !== 'boat_race' && battle.config.gameMode !== GameMode.KAYAK_RUSH_3D && battle.config.gameMode !== GameMode.RIVER_FISHING;
 }
 
 /** Võ Đài Từ Vựng's end, as stored with the score (stars as the kit's: 3 won ≥ 80 %, 2 won or ≥ 60 %, 1). */
@@ -327,7 +381,15 @@ export function contextFor(battle: LoadedBattle, variant: number | null, session
     ...tug,
     ...raid,
     ...arena,
+    // Quán Bánh Mì Từ Vựng: the shift's own 12 questions (by the session's seed) and the item time.
+    ...(isBanhMiGame(battle.config.gameMode) ? banhMiCtx(battle, questions, variant, sessionId) : {}),
   };
+}
+
+/** Quán Bánh Mì Từ Vựng's part of the context: 12 questions picked by seed, the scaling on them, the item time. */
+function banhMiCtx(battle: LoadedBattle, questions: Question[], variant: number | null, sessionId: string): Pick<BattleCtx, 'questions' | 'scaling' | 'banhMiSeconds'> {
+  const picked = banhMiQuestionSet(questions, `${battle.id}:${variant ?? 0}:${sessionId}`);
+  return { questions: picked, scaling: computeScaling(battle.config, picked.length, picked), banhMiSeconds: banhMiQuestionSeconds(battle.config) };
 }
 
 function clean(v: unknown, max: number, fallback: string): string {
@@ -446,6 +508,11 @@ export function createSessionService(deps: SessionDeps) {
     // Võ Đài Từ Vựng tried while off (?thu-vo-dai=1): the session plays the battle as Võ Đài.
     if (p.arena && !isGameOn(GameMode.WORD_ARENA) && !sched) {
       const tried = arenaTryBattle(battle);
+      return { store, rec, battle: tried, ctx: contextFor(tried, rec.variant, rec.id), sched, fromCache: !!hit };
+    }
+    // Quán Bánh Mì Từ Vựng tried while off (?thu-banh-mi=1): the session plays the battle as Quán Bánh Mì.
+    if (p.banhMi && !isGameOn(GameMode.BANH_MI_SHOP) && !sched && banhMiTryAllowed(battle)) {
+      const tried = banhMiTryBattle(battle);
       return { store, rec, battle: tried, ctx: contextFor(tried, rec.variant, rec.id), sched, fromCache: !!hit };
     }
     return { store, rec, battle, ctx: contextFor(battle, rec.variant, rec.id), sched, fromCache: !!hit };
@@ -576,6 +643,17 @@ export function createSessionService(deps: SessionDeps) {
         const tried = arenaTryBattle(battle);
         const triedCtx = contextFor(tried, variant, rec.id);
         const triedToken = seal({ sid: rec.id, bid: battle.id, exp: now() + SESSION_TTL_MS, arena: 1 } satisfies TokenPayload);
+        const triedRb = rebuildSession(triedCtx, rec.startedAt, rec.log);
+        return { token: triedToken, view: view(rec, triedCtx, triedRb.state, null, null, triedRb) };
+      }
+      // Quán Bánh Mì Từ Vựng tried while its flag is off (?thu-banh-mi=1): this session only; never a
+      // Boat Race, Đua thuyền or Câu cá battle.
+      if ((input as { tryBanhMi?: unknown }).tryBanhMi === true && !isGameOn(GameMode.BANH_MI_SHOP) && banhMiTryAllowed(battle)) {
+        if (input.castFlow === true) rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt }];
+        await deps.storeFor(battle.id).create(rec);
+        const tried = banhMiTryBattle(battle);
+        const triedCtx = contextFor(tried, variant, rec.id);
+        const triedToken = seal({ sid: rec.id, bid: battle.id, exp: now() + SESSION_TTL_MS, banhMi: 1 } satisfies TokenPayload);
         const triedRb = rebuildSession(triedCtx, rec.startedAt, rec.log);
         return { token: triedToken, view: view(rec, triedCtx, triedRb.state, null, null, triedRb) };
       }
@@ -830,6 +908,9 @@ export function createSessionService(deps: SessionDeps) {
       // Võ Đài: the stored outcome keeps its arena part (a second finalize answers the same).
       const storedArena = (rec.result as { arena?: ArenaOutcome } | null | undefined)?.arena;
       if (storedArena) Object.assign(stored, { arena: storedArena });
+      // Quán Bánh Mì: the stored outcome keeps its shift part too.
+      const storedBanhMi = (rec.result as { banhMi?: BanhMiOutcome } | null | undefined)?.banhMi;
+      if (storedBanhMi) Object.assign(stored, { banhMi: storedBanhMi });
       // resultSaved: true = written · null = never stored (demo battle) · false = retry now.
       if (rec.resultSaved !== false || !rec.result) return { ...stored, saved: rec.resultSaved === true };
       const outcome = await deps.persistResult({ battle, rec, ctx, state, score: rec.result, hpRemaining: rec.result.hpRemaining, timings });
@@ -847,6 +928,8 @@ export function createSessionService(deps: SessionDeps) {
 
     // Võ Đài Từ Vựng alone: its own end from the server's arena state, then saved as every game.
     if (isArenaGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched) return finalizeArena(store, rec, battle, ctx, state, timings, base);
+    // Quán Bánh Mì Từ Vựng alone: its own end from the server's shift state, then saved as every game.
+    if (isBanhMiGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched) return finalizeBanhMi(store, rec, battle, ctx, state, timings, base);
 
     // Đại chiến Boss alone: the student's Boss. In a class match the Boss is the class's (the room).
     const raidGame = isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified';
@@ -899,6 +982,30 @@ export function createSessionService(deps: SessionDeps) {
     }
     if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
     return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race: null, arena };
+  }
+
+  /** Quán Bánh Mì Từ Vựng alone: the result from the server's own log (banhmi.ts), stored as every game's. */
+  async function finalizeBanhMi(store: SessionStore, rec: SessionRecord, battle: LoadedBattle, ctx: BattleCtx, state: BattleState, timings: AnswerTiming[], base: BattleCtx): Promise<FinalizeResult> {
+    const b = state.banhMi;
+    const banhMi: BanhMiOutcome = {
+      won: b?.ending === 'won',
+      stars: (b && banhMiStars(b)) ?? 1,
+      correct: b?.correct ?? 0,
+      answered: b?.items.length ?? 0,
+      bestStreak: b?.best ?? 0,
+    };
+    // boss_defeated follows the shop: the shift won (8 right of 12 or more).
+    const score = scoreBattle(ctx.questions, state.answers, ctx.config, DEFAULT_EXPECTED_ACCURACY, questGems(state.quests), banhMi.won);
+    const hpRemaining = state.hp;
+    const outcome = await deps.persistResult({ battle, rec, ctx, state, score, hpRemaining, timings });
+    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race: null, ...{ banhMi } }, resultSaved: outcome === 'skipped' ? null : outcome };
+    if (!(await store.update(finished, rec.version))) {
+      const now2 = await store.get(rec.id);
+      if (now2?.status === 'finished') return finalizeRecord(store, now2, battle, base, null);
+      throw new SessionError(409, 'Kết quả đã được nộp.');
+    }
+    if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
+    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race: null, banhMi };
   }
 }
 

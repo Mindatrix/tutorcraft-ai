@@ -15,6 +15,9 @@ import { isClimbGame, isRaidGame, isTugGame } from './gameModes';
 import { isArenaGame } from './gameModes';
 import { raidTooFast } from './raid';
 import { ARENA_QUESTIONS, arenaAnswer, arenaOver, arenaResult, arenaStart, type ArenaState } from './arena';
+// Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isBanhMiGame } from './gameModes';
+import { banhMiAnswer, banhMiOver, banhMiStart, type BanhMiState } from './banhmi';
 
 // Pure battle state machine shared by every theme and scenario.
 // The UI only renders state and dispatches actions.
@@ -53,6 +56,8 @@ export interface BattleCtx {
   raidHp?: number;
   /** Võ Đài Từ Vựng: seconds per question (arenaSeconds of the cấp độ, set by the server). */
   arenaSeconds?: number;
+  /** Quán Bánh Mì Từ Vựng: seconds per item (banhMiSeconds of the cấp độ, set by the server). */
+  banhMiSeconds?: number;
 }
 
 /** Class Boss: the student's and the boss's "out of HP" messages (owner, 06/12/2026). */
@@ -123,6 +128,8 @@ export interface BattleState {
   raid?: RaidProgress;
   /** Võ Đài Từ Vựng: the 3 rounds so far, from the answers (arena.ts), worked out here with the score. */
   arena?: ArenaState;
+  /** Quán Bánh Mì Từ Vựng: the shift so far (12 items), from the answers (banhmi.ts), worked out here with the score. */
+  banhMi?: BanhMiState;
   revives?: number;
   /** Increments on every event so the UI can fire one SFX / animation per event. */
   event: { kind: BattleEvent; n: number; amount?: number; beats?: StoryBeat[] } | null;
@@ -162,6 +169,24 @@ function arenaOf(ctx: BattleCtx, answers: BattleState['answers']): ArenaState {
   return a;
 }
 
+/**
+ * Quán Bánh Mì Từ Vựng: the shift from the answers (each question once; the server's 12 questions).
+ * A right answer faster than a person can read still counts right but keeps the streak as it was.
+ */
+function banhMiOf(ctx: BattleCtx, answers: BattleState['answers']): BanhMiState {
+  const byId = new Map(ctx.questions.map((q) => [q.id, q]));
+  const seen = new Set<number>();
+  let b = banhMiStart();
+  for (const rec of answers) {
+    const q = byId.get(rec.questionId);
+    if (!q || seen.has(rec.questionId)) continue;
+    seen.add(rec.questionId);
+    const right = isAnswerCorrect(q, rec);
+    b = banhMiAnswer(b, right, { counts: !(right && raidTooFast(q, rec)) });
+  }
+  return b;
+}
+
 export function initialBattleState(ctx: BattleCtx): BattleState {
   const t = ctx.questions[0] ? questionTimeLimit(ctx.questions[0], ctx.config.level) : 45;
   return {
@@ -196,6 +221,8 @@ export function initialBattleState(ctx: BattleCtx): BattleState {
     ...(isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { raid: raidOf(ctx, []) } : {}),
     // Võ Đài Từ Vựng: both bars full from the first screen, and the arena's time for the first question.
     ...(isArenaGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { arena: arenaOf(ctx, []), ...(ctx.arenaSeconds ? { questionTime: ctx.arenaSeconds, timeLeft: ctx.arenaSeconds } : {}) } : {}),
+    // Quán Bánh Mì Từ Vựng: an empty shift from the first screen, and the item time for the first question.
+    ...(isBanhMiGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { banhMi: banhMiOf(ctx, []), ...(ctx.banhMiSeconds ? { questionTime: ctx.banhMiSeconds, timeLeft: ctx.banhMiSeconds } : {}) } : {}),
   };
 }
 
@@ -256,6 +283,8 @@ function answer(s: BattleState, chosen: number, ctx: BattleCtx, grade?: Grade, r
   if (isRaidGame(ctx.config.gameMode)) return { ...told, raid: raidOf(ctx, told.answers) };
   // Võ Đài Từ Vựng: the arena's own bars decide; the classic HP is left as it was (never a classic defeat).
   if (isArenaGame(ctx.config.gameMode)) return { ...told, hp: s.hp, arena: arenaOf(ctx, told.answers) };
+  // Quán Bánh Mì Từ Vựng: only items are counted; the classic HP is left as it was (a wrong answer costs nothing).
+  if (isBanhMiGame(ctx.config.gameMode)) return { ...told, hp: s.hp, banhMi: banhMiOf(ctx, told.answers) };
   return told;
 }
 
@@ -443,12 +472,22 @@ function next(s: BattleState, ctx: BattleCtx): BattleState {
     const won = arenaResult(s.arena) === 'won';
     return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
   }
+  // Quán Bánh Mì Từ Vựng alone: the 12th item ends the shift; 8 right or more = victory (banhmi.ts).
+  if (gamified && !ctx.keepPlaying && s.banhMi && banhMiOver(s.banhMi)) {
+    const won = s.banhMi.ending === 'won';
+    return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
+  }
   if (s.idx + 1 >= ctx.questions.length) {
     return { ...s, phase: 'result', outcome: 'victory', event: emit(s, 'victory') };
   }
   // Võ Đài Từ Vựng: every question has the arena's time (arenaSeconds), no Miracle Buff.
   if (gamified && isArenaGame(ctx.config.gameMode) && ctx.arenaSeconds) {
     return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.arenaSeconds, timeLeft: ctx.arenaSeconds, feedback: null };
+  }
+
+  // Quán Bánh Mì Từ Vựng: every item has the shop's time (banhMiSeconds), no Miracle Buff.
+  if (gamified && isBanhMiGame(ctx.config.gameMode) && ctx.banhMiSeconds) {
+    return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.banhMiSeconds, timeLeft: ctx.banhMiSeconds, feedback: null };
   }
 
   const idx = s.idx + 1;

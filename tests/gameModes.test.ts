@@ -12,8 +12,8 @@ import {
 } from '../src/engine';
 
 test('GameMode enum: Đua thuyền, Câu cá, Leo núi (07/12/2026), Kéo co and Đại chiến Boss (09/12/2026); old and deleted modes are gone', () => {
-  assert.deepEqual(Object.keys(GameMode), ['KAYAK_RUSH_3D', 'RIVER_FISHING', 'MOUNTAIN_CLIMB', 'TUG_OF_WAR', 'BOSS_RAID', 'WORD_ARENA']);
-  assert.equal(GAME_MODE_IDS.length, 6);
+  assert.deepEqual(Object.keys(GameMode), ['KAYAK_RUSH_3D', 'RIVER_FISHING', 'MOUNTAIN_CLIMB', 'TUG_OF_WAR', 'BANH_MI_SHOP', 'BOSS_RAID', 'WORD_ARENA']);
+  assert.equal(GAME_MODE_IDS.length, 7);
   const replaced = ['COSMIC_CARD_BATTLER', 'DINO_ISLAND_RUN_2D', 'AI_AGENT_WORLD_3D', 'cosmic_card', 'dino_island', 'ai_agent_world'];
   // Deleted on 06/12/2026 (owner): tests/droppedGames.test.ts checks their old battles still open.
   replaced.push('MULTIVERSE_PORTAL_RPG', 'SUMMER_CAMP_QUESTS', 'RIVER_SURVIVAL', 'DINO_JOURNEY', 'multiverse_portal', 'summer_camp', 'river_survival', 'dino_journey');
@@ -26,8 +26,8 @@ test('GameMode enum: Đua thuyền, Câu cá, Leo núi (07/12/2026), Kéo co and
 
 test('Kayak Rush is the Boat Race world; Câu cá, Leo núi, Kéo co and Đại chiến Boss run at home and in class', () => {
   assert.deepEqual(modesForScenario('boat_race'), [GameMode.KAYAK_RUSH_3D]);
-  assert.deepEqual(modesForScenario('homework'), [GameMode.RIVER_FISHING, GameMode.MOUNTAIN_CLIMB, GameMode.TUG_OF_WAR, GameMode.BOSS_RAID, GameMode.WORD_ARENA]);
-  assert.deepEqual(modesForScenario('in_class'), [GameMode.RIVER_FISHING, GameMode.MOUNTAIN_CLIMB, GameMode.TUG_OF_WAR, GameMode.BOSS_RAID, GameMode.WORD_ARENA]);
+  assert.deepEqual(modesForScenario('homework'), [GameMode.RIVER_FISHING, GameMode.MOUNTAIN_CLIMB, GameMode.TUG_OF_WAR, GameMode.BANH_MI_SHOP, GameMode.BOSS_RAID, GameMode.WORD_ARENA]);
+  assert.deepEqual(modesForScenario('in_class'), [GameMode.RIVER_FISHING, GameMode.MOUNTAIN_CLIMB, GameMode.TUG_OF_WAR, GameMode.BANH_MI_SHOP, GameMode.BOSS_RAID, GameMode.WORD_ARENA]);
   assert.equal(normalizeGameMode('river_fishing', 'boat_race'), GameMode.KAYAK_RUSH_3D);
   assert.equal(normalizeGameMode('kayak_rush', 'homework'), undefined, 'kayak needs the race engine');
   assert.equal(normalizeGameMode('river_fishing', 'in_class'), GameMode.RIVER_FISHING);

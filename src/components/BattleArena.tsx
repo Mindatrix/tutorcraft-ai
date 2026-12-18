@@ -96,6 +96,8 @@ import { TUG_RESULT, TUG_WORDS } from './games/tug/tugWords';
 import BossFight from './games/raid/BossFight';
 import ArenaBattle from './games/arena/ArenaBattle';
 import { ArenaLobby, ArenaResultCard } from './games/arena/ArenaScreens';
+import BanhMiBattle from './games/banhmi/BanhMiBattle';
+import { BanhMiLobby, BanhMiResultCard } from './games/banhmi/BanhMiScreens';
 import { BossLobby, BossResult, StormBackdrop } from './games/raid/BossScreens';
 import { heroById, pickFoeHero, readLastHero, saveLastHero, type HeroId } from './games/kit/fight/heroes/heroData';
 import RaidStage from './games/raid/RaidStage';
@@ -107,6 +109,7 @@ import { catches as fishCatches } from './games/fishingRules';
 import ReviewLaterList from './games/kit/ReviewLaterList';
 import { playableGame } from '../config/gameFlags';
 import { ARENA_TRY_PARAM, arenaTryAsked } from '../config/gameFlags';
+import { BANH_MI_TRY_PARAM, banhMiTryAsked } from '../config/gameFlags';
 import { trackQuestionStart, type QuestionStart } from './games/fishCatalog';
 import { reviewList, toggleIn, type ReviewItem } from './games/kit/studyTools';
 import { relabel, relabelBeat, relabelQuest, termsFor, type RelabelCtx } from '../config/gameTerms';
@@ -240,8 +243,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // default (config/gameFlags); "?thu-vo-dai=1" plays this one session as Võ Đài while it is off.
   const arenaTry = useSyncExternalStore(noSubscribe, () => arenaTryAsked(new URLSearchParams(window.location.search).get(ARENA_TRY_PARAM)) && !isRace, () => false);
   const arenaGame = (world === 'word_arena' && gamified) || arenaTry;
+  // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): alone, 12 items. Switched off by default (config/gameFlags);
+  // "?thu-banh-mi=1" plays this one session as Quán Bánh Mì while it is off (never a race, Đua thuyền or Câu cá).
+  const banhMiTry = useSyncExternalStore(noSubscribe, () => banhMiTryAsked(new URLSearchParams(window.location.search).get(BANH_MI_TRY_PARAM)) && !isRace && !arenaTry && world !== 'kayak_rush' && world !== 'river_fishing', () => false);
+  const banhMiGame = (world === 'banh_mi_shop' && gamified) || banhMiTry;
   /** A game played full screen in steps: "Ôn lại sau" is kept for its result screen. */
-  const stepGame = fishGame || kayakGame || climbGame || tugGame || raidGame || arenaGame;
+  const stepGame = fishGame || kayakGame || climbGame || tugGame || raidGame || arenaGame || banhMiGame;
   // Leo núi: the student's best climb of this mountain, on this device only (no account). Read again
   // at each start; written once the server has given the result (the effect below).
   const climbKey = climbBestKey(battle.id, variant);
@@ -607,7 +614,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     setNetError(null);
     setClassNote(null);
     try {
-      const res = await sessionApi.start({ battleId: battle.id, variant, nickname: playerName, avatar, studentKey: sid, castFlow: stepGame, tryArena: arenaTry && !toClass });
+      const res = await sessionApi.start({ battleId: battle.id, variant, nickname: playerName, avatar, studentKey: sid, castFlow: stepGame, tryArena: arenaTry && !toClass, tryBanhMi: banhMiTry && !toClass });
       let first = res.view;
       if (toClass) {
         const j = await joinClass(res.token, playerName);
@@ -810,7 +817,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const tugFull = tugGame && phase === 'playing' && !!display;
   const raidFull = raidGame && phase === 'playing' && !!display;
   const arenaFull = arenaGame && phase === 'playing' && !!display;
-  const fullScreen = fishFull || kayakFull || climbFull || tugFull || raidFull || arenaFull;
+  const banhMiFull = banhMiGame && phase === 'playing' && !!display;
+  const fullScreen = fishFull || kayakFull || climbFull || tugFull || raidFull || arenaFull || banhMiFull;
   // Leo núi: the server's climb, and whether it beat the best kept on this device.
   const climbDone = climbGame && final && !final.flagged ? (final.climb ?? null) : null;
   const climbRecord = !!climbDone && !classSession && isNewClimbBest(climbBest, climbDone);
@@ -1173,7 +1181,28 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onToggleMute={toggleMute}
           />
         )}
-        {phase === 'lobby' && !autostart && !raidGame && !tugGame && !kayakGame && !fishGame && !climbGame && !arenaGame && (
+        {phase === 'lobby' && !autostart && banhMiGame && (
+          <BanhMiLobby
+            level={{ id: config.level ?? 0, label: levelLabel(config.level).split(' · ')[0], note: levelLabel(config.level).split(' · ')[1] ?? 'Gia sư đã chọn' }}
+            heroId={raidHero}
+            onHero={pickRaidHero}
+            extra={
+              <div className="space-y-3 text-white [&_input]:text-base">
+                {lobbyNotes}
+                {lobbyIdentity}
+                {netError && <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100 ring-1 ring-rose-400/60">{netError}</p>}
+              </div>
+            }
+            busy={starting}
+            onStart={() => void start()}
+            onLeave={leave}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
+            muted={muted}
+            onToggleMute={toggleMute}
+          />
+        )}
+        {phase === 'lobby' && !autostart && !raidGame && !tugGame && !kayakGame && !fishGame && !climbGame && !arenaGame && !banhMiGame && (
           <div className={`border rounded-2xl p-6 space-y-5 ${card}`} data-lobby={lobbyGame ?? (gamified ? 'boss' : 'standard')}>
             {lobbyGame ? (
               <>
@@ -1375,6 +1404,23 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           );
         })()}
         {/* Câu cá alone (13/12/2026): the kit's result card first (stars, right answers, time) */}
+        {banhMiGame && phase === 'result' && display?.banhMi && !classSession && kitCard && (
+          <BanhMiResultCard
+            shift={display.banhMi}
+            timeMs={display.answers.reduce((t, a) => t + Math.max(0, a.timeMs || 0), 0)}
+            onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
+            onDetails={() => setKitCard(false)}
+            note={
+              finalError ? (
+                <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “Xem chi tiết” để nộp lại.</p>
+              ) : final?.flagged ? (
+                <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Kết quả không được ghi nhận. Bấm “Xem chi tiết” để xem lý do.</p>
+              ) : !final ? (
+                <p role="status" className="flex items-center justify-center gap-2 text-sm text-slate-200"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Máy chủ đang chấm điểm…</p>
+              ) : null
+            }
+          />
+        )}
         {arenaGame && phase === 'result' && display?.arena && !classSession && kitCard && (
           <ArenaResultCard
             heroId={raidHero}
@@ -1464,7 +1510,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             </div>
           );
         })()}
-        {!isRace && gamified && phase !== 'lobby' && display && !fishFull && !climbGame && !tugGame && !raidGame && !arenaGame && (() => {
+        {!isRace && gamified && phase !== 'lobby' && display && !fishFull && !climbGame && !tugGame && !raidGame && !arenaGame && !banhMiGame && (() => {
           const canvas2d = (
             <BattleCanvas
               boss={world && world !== 'kayak_rush' ? { ...boss, map_setting: GAME_MODES[world].fallbackMap } : boss}
@@ -1636,6 +1682,39 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           />
         )}
 
+        {banhMiFull && display && (
+          <BanhMiBattle
+            heroId={raidHero}
+            state={display}
+            question={question}
+            feedback={feedback}
+            total={view?.totalQuestions ?? battle.totalQuestions}
+            tapFlow={!!view?.cast}
+            casting={casting}
+            castError={castError && (castError.offline ? RAID_WORDS.hitError : castError.message)}
+            onCast={() => void castLine()}
+            onContinue={continueAfterReveal}
+            timeLeft={Math.min(timeLeft, display.questionTime + 30)}
+            freezeLeft={freezeLeft}
+            questionTime={ringTotal || display.questionTime}
+            pending={pending}
+            blurred={!focused}
+            onAnswer={(p) => void submit(p)}
+            onPair={(l, r) => void tryPair(l, r)}
+            reviewMarks={reviewMarks}
+            onToggleReview={(i) => setReviewMarks((m) => toggleIn(m, i))}
+            onCharge={setCharge}
+            onAdvance={setAdvance}
+            netError={netError}
+            onRetry={retry ? () => void submit(retry.payload, retry.questionId) : undefined}
+            halted={halted}
+            muted={muted}
+            onToggleMute={toggleMute}
+            music={musicOn}
+            onToggleMusic={toggleMusic}
+            onLeave={leave}
+          />
+        )}
         {arenaFull && display && (
           <ArenaBattle
             heroId={raidHero}
