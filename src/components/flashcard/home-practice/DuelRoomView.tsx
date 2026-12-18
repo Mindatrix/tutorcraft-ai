@@ -45,7 +45,7 @@ import {
   isRoomReadyToPlay,
   type RoomDataSource,
 } from './room-data-source';
-import { ROOM_GAME_SCENE_PARAM, roomGameSceneOn } from '../../../config/gameFlags';
+import { roomGameSceneOn } from '../../../config/gameFlags';
 import {
   DUEL_GAME_OPTIONS,
   DUEL_MAX_DURATION_SEC,
@@ -63,7 +63,8 @@ import {
 } from './room-types';
 import type { LessonSnapshot, LessonWordSnapshot } from './types';
 
-// S2-D PR 2: the game scene of the room, loaded only when roomGameSceneOn says so (flag off: never).
+// S2-D PR 2: the game scene of the room, loaded only when roomGameSceneOn says so (another game, or
+// the flag off: never).
 const RoomGameHost = dynamic(() => import('./RoomGameHost'), { ssr: false });
 // S2-D PR 3: Đua thuyền's scene, the same way.
 const RoomKayakHost = dynamic(() => import('./RoomKayakHost'), { ssr: false });
@@ -132,11 +133,9 @@ export default function DuelRoomView() {
   const [waitedSec, setWaitedSec] = useState(0);
   const [room, setRoom] = useState<RoomState | null>(null);
   const [countdownSec, setCountdownSec] = useState<number | null>(null);
-  // S2-D PR 2: Kéo co plays the game scene when ROOM_FLAGS.roomGameScene is on (or ?canh-game=1).
-  const gameScene = roomGameSceneOn(
-    room?.game,
-    searchParams.get(ROOM_GAME_SCENE_PARAM) === '1',
-  );
+  // S2-D: Kéo co and Đua thuyền play the game scene (ROOM_FLAGS.roomGameScene, on since PR 4b);
+  // any other game keeps the cards below.
+  const gameScene = roomGameSceneOn(room?.game);
   const SceneHost = room?.game === 'kayak_rush' ? RoomKayakHost : RoomGameHost;
 
   // Nạp bài thật khi ?source=api

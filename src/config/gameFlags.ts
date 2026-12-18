@@ -67,22 +67,20 @@ export function withPlayableGame<C extends { gameMode?: GameMode | null; scenari
 
 /**
  * The 1-1 room plays the real game scene instead of the question cards (S2-D, owner 17/12/2026).
- * Off by default: DuelRoomView keeps its cards. Kéo co (PR 2) and Đua thuyền (PR 3).
+ * On by default since PR 4b (Đạt tried it on Preview): Kéo co (PR 2) and Đua thuyền (PR 3); any
+ * other game keeps DuelRoomView's cards. Set it false to go back to the cards for every game.
  */
 export const ROOM_FLAGS: Record<'roomGameScene', boolean> = {
-  roomGameScene: false,
+  roomGameScene: true,
 };
-
-/** The URL switch for trying the scene on a Preview while the flag is off: `?canh-game=1`. */
-export const ROOM_GAME_SCENE_PARAM = 'canh-game';
 
 /** Games the room scene can play so far. */
 const ROOM_SCENE_GAMES: readonly string[] = ['tug_of_war', 'kayak_rush'];
 
 /**
- * Does this room play the game scene? Only a game the scene can play, and only when the flag is on
- * or the page was opened with `?canh-game=1` (`tryIt`).
+ * Does this room play the game scene? Only a game the scene can play, and only while the flag is
+ * on (`flagOn`, ROOM_FLAGS.roomGameScene unless a test passes false).
  */
-export function roomGameSceneOn(game: string | null | undefined, tryIt = false): boolean {
-  return (ROOM_FLAGS.roomGameScene || tryIt) && typeof game === 'string' && ROOM_SCENE_GAMES.includes(game);
+export function roomGameSceneOn(game: string | null | undefined, flagOn: boolean = ROOM_FLAGS.roomGameScene): boolean {
+  return flagOn && typeof game === 'string' && ROOM_SCENE_GAMES.includes(game);
 }

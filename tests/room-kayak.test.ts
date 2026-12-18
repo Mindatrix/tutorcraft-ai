@@ -21,7 +21,7 @@ import { roomTugGame } from '../src/components/flashcard/home-practice/room-tug'
 import type { RoomPlayer, RoomState } from '../src/components/flashcard/home-practice/room-types';
 import type { RoomTugPlay } from '../src/components/flashcard/home-practice/room-tug';
 
-// S2-D PR 3: Đua thuyền in a 1-1 room behind ROOM_FLAGS.roomGameScene (off by default): the pure
+// S2-D PR 3: Đua thuyền in a 1-1 room behind ROOM_FLAGS.roomGameScene (on by default since PR 4b): the pure
 // part (room-kayak.ts) question by question, and the host rendered statically.
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `w${i}`, en: `word ${i}`, vi: `từ ${i}` }));
@@ -131,10 +131,10 @@ test('kayak host: the bot shows as 🤖 Bạn Máy; a Kéo co room is not played
   assert.match(tug, /chưa chơi được bằng cảnh game/);
 });
 
-test('flag: both room games only when on (or ?canh-game=1); off, neither', () => {
+test('flag: both room games on by default (PR 4b); off, neither; other games never', () => {
   for (const g of ['tug_of_war', 'kayak_rush']) {
-    assert.equal(roomGameSceneOn(g), false, `${g} off`);
-    assert.equal(roomGameSceneOn(g, true), true, `${g} tried`);
+    assert.equal(roomGameSceneOn(g), true, `${g} on`);
+    assert.equal(roomGameSceneOn(g, false), false, `${g} off`);
   }
-  for (const g of ['boss_raid', 'river_fishing', 'mountain_climb', 'tug', 'kayak', '']) assert.equal(roomGameSceneOn(g, true), false, g);
+  for (const g of ['boss_raid', 'river_fishing', 'mountain_climb', 'tug', 'kayak', '']) assert.equal(roomGameSceneOn(g), false, g);
 });

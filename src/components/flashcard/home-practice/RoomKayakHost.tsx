@@ -1,6 +1,6 @@
 'use client';
 
-// Đua thuyền in a 1-1 room (S2-D PR 3, behind ROOM_FLAGS.roomGameScene, off by default).
+// Đua thuyền in a 1-1 room (S2-D PR 3; on by default since PR 4b, ROOM_FLAGS.roomGameScene).
 // DuelRoomView keeps the queue, ready, cancel and result screens; only "playing" is this.
 // KayakRace in its class look (bot: null): no intro, no end word on the device; Đội Xanh's boat is
 // mine, Đội Đỏ's the opponent's (room-kayak.ts). The timers are useRoomMatch's.

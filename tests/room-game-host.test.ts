@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ROOM_FLAGS, ROOM_GAME_SCENE_PARAM, roomGameSceneOn } from '../src/config/gameFlags';
+import { ROOM_FLAGS, roomGameSceneOn } from '../src/config/gameFlags';
 import { roomQuestions as serverQuestions } from '../src/server/roomQuestions';
 import RoomGameHost from '../src/components/flashcard/home-practice/RoomGameHost';
 import {
@@ -25,7 +25,7 @@ import {
 import { heartbeatProgress, initialProgressSync, ROOM_PROGRESS_PERIOD_MS, ROOM_SEND_SLACK_MS, startProgressSend, onProgressResponse } from '../src/components/flashcard/home-practice/room-play';
 import type { RoomPlayer, RoomState } from '../src/components/flashcard/home-practice/room-types';
 
-// S2-D PR 2: Kéo co in a 1-1 room behind ROOM_FLAGS.roomGameScene (off by default). The pure part
+// S2-D PR 2: Kéo co in a 1-1 room behind ROOM_FLAGS.roomGameScene (on by default since PR 4b). The pure part
 // (room-tug.ts) is played question by question here; the host is rendered statically; the flag
 // being off is checked to leave DuelRoomView as it was.
 
@@ -207,18 +207,18 @@ test('tug room: "still here": the same numbers again after a quiet period, never
 
 // ------------------------------------------------------------------------------- the flag
 
-test('flag: roomGameScene is off by default; Kéo co and Đua thuyền (PR 3), only when on or opened with ?canh-game=1', () => {
-  assert.equal(ROOM_FLAGS.roomGameScene, false);
-  assert.equal(ROOM_GAME_SCENE_PARAM, 'canh-game');
-  assert.equal(roomGameSceneOn('tug_of_war'), false);
-  assert.equal(roomGameSceneOn('tug_of_war', false), false);
+test('flag: roomGameScene is on by default (PR 4b); only Kéo co and Đua thuyền; off, neither', () => {
+  assert.equal(ROOM_FLAGS.roomGameScene, true);
+  assert.equal(roomGameSceneOn('tug_of_war'), true);
+  assert.equal(roomGameSceneOn('kayak_rush'), true, 'Đua thuyền since PR 3');
   assert.equal(roomGameSceneOn('tug_of_war', true), true);
-  assert.equal(roomGameSceneOn('kayak_rush', true), true, 'Đua thuyền since PR 3');
-  assert.equal(roomGameSceneOn('kayak_rush'), false);
-  assert.equal(roomGameSceneOn('boss_raid', true), false);
-  assert.equal(roomGameSceneOn('river_fishing', true), false);
-  assert.equal(roomGameSceneOn(null, true), false);
-  assert.equal(roomGameSceneOn(undefined, true), false);
+  assert.equal(roomGameSceneOn('tug_of_war', false), false, 'the flag can still be turned off');
+  assert.equal(roomGameSceneOn('kayak_rush', false), false);
+  assert.equal(roomGameSceneOn('boss_raid'), false);
+  assert.equal(roomGameSceneOn('river_fishing'), false);
+  assert.equal(roomGameSceneOn('mountain_climb'), false, 'Leo núi keeps the cards');
+  assert.equal(roomGameSceneOn(null), false);
+  assert.equal(roomGameSceneOn(undefined), false);
 });
 
 test('flag off leaves DuelRoomView as it was: RoomGameHost is never imported up front nor shown', () => {
@@ -233,7 +233,19 @@ test('flag off leaves DuelRoomView as it was: RoomGameHost is never imported up 
   assert.match(src, /\{phase === 'playing' && gameScene && room && \(\s*<SceneHost/, 'shown only with the flag');
   assert.match(src, /\{phase === 'playing' && !gameScene && room && mePlayer && oppPlayer && currentQuestion && \(/, 'the cards without it');
   assert.match(src, /if \(phase !== 'playing' \|\| gameScene\) return;/, 'the card clock and progress run without it');
-  assert.match(src, /const gameScene = roomGameSceneOn\(\s*room\?\.game,\s*searchParams\.get\(ROOM_GAME_SCENE_PARAM\) === '1',\s*\);/);
+  assert.match(src, /const gameScene = roomGameSceneOn\(room\?\.game\);/, 'no URL switch since PR 4b');
+  assert.doesNotMatch(src, /canh-game|ROOM_GAME_SCENE_PARAM/);
+});
+
+test('PR 4b: Kéo co and Đua thuyền share useRoomMatch; its timers are runRoomMatch, none in the hosts', () => {
+  for (const f of ['RoomGameHost.tsx', 'RoomKayakHost.tsx']) {
+    const src = readFileSync(`src/components/flashcard/home-practice/${f}`, 'utf8');
+    assert.match(src, /useRoomMatch\(room, game, \{ dataSource, onFinished, onCancelled, onError \}\)/, f);
+    assert.doesNotMatch(src, /setInterval|setTimeout|visibilitychange|sendProgress|sendResult/, `${f}: no timers of its own`);
+  }
+  const hook = readFileSync('src/components/flashcard/home-practice/useRoomMatch.ts', 'utf8');
+  assert.match(hook, /return runRoomMatch\(env, \{/);
+  assert.doesNotMatch(hook, /setInterval\(pump|sendProgress\(/, 'one copy of the timers');
 });
 
 // ------------------------------------------------------------------------------- the host
