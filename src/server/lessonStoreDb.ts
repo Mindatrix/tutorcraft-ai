@@ -88,7 +88,7 @@ export function lessonPatchOf(patch: LessonPatch, at: string): Row {
   return row;
 }
 
-const SOURCES: readonly LessonAttemptSource[] = ['home', 'class', 'room'];
+const SOURCES: readonly LessonAttemptSource[] = ['home', 'class', 'room', 'solo'];
 
 export function attemptOf(r: Row): LessonAttemptRow {
   return {
@@ -103,6 +103,7 @@ export function attemptOf(r: Row): LessonAttemptRow {
     completed: r.completed === true,
     matchId: typeof r.match_id === 'string' ? r.match_id : null,
     ...(typeof r.room_id === 'string' ? { roomId: r.room_id } : {}),
+    ...(typeof r.session_id === 'string' ? { sessionId: r.session_id } : {}),
     createdAt: isoOf(r.created_at),
   };
 }
@@ -198,10 +199,16 @@ export class SupabaseLessonStore implements LessonStore {
         completed: input.completed,
         match_id: input.matchId ?? null,
         ...(input.roomId ? { room_id: input.roomId } : {}),
+        ...(input.sessionId ? { session_id: input.sessionId } : {}),
         created_at: this.iso(),
       })
       .select('*')
       .single();
+    // Chơi một mình: 23505 = this session was saved already (unique session_id); return that row.
+    if (error && error.code === '23505' && input.sessionId) {
+      const again = await this.db.from('lesson_attempts').select('*').eq('session_id', input.sessionId).maybeSingle();
+      if (!again.error && again.data) return attemptOf(again.data as Row);
+    }
     if (error) fail('lesson attempts create', error);
     return attemptOf(data as Row);
   }

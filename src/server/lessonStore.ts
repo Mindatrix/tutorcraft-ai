@@ -13,7 +13,7 @@ import type {
 import type { CustomTopicRow } from './topicsServer';
 
 /** Where an attempt was played. S1 writes only 'home'; 'class' and 'room' come with S2. */
-export type LessonAttemptSource = 'home' | 'class' | 'room';
+export type LessonAttemptSource = 'home' | 'class' | 'room' | 'solo';
 
 /** One row of `lessons`. Times are ISO-8601 strings. */
 export interface LessonRow {
@@ -54,6 +54,8 @@ export interface LessonAttemptRow {
   matchId: string | null;
   /** The 1-1 room the attempt came from (source 'room'), else null. */
   roomId?: string | null;
+  /** Chơi một mình (source 'solo'): the server session it came from; one attempt per session. */
+  sessionId?: string | null;
   createdAt: string;
 }
 
@@ -86,6 +88,8 @@ export interface NewLessonAttempt {
   completed: boolean;
   matchId?: string | null;
   roomId?: string | null;
+  /** Chơi một mình: a second save of the same session returns the first attempt instead. */
+  sessionId?: string | null;
 }
 
 export interface AttemptQuery {

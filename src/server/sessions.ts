@@ -6,6 +6,9 @@ import { MemorySessionStore, SupabaseSessionStore, type SessionStore } from './s
 import { SupabaseMatchStore, timeOf } from './matchStore';
 import type { MatchTime } from '../engine';
 import { createSessionService, SessionError, type ClassClock, type SessionDeps } from './sessionService';
+// Chơi một mình từ Bài (PR S1): a lesson's hidden battle saves a lesson attempt instead, added only.
+import { persistSoloAttempt } from './soloLesson';
+import { lessonStores } from './lessonStoreDb';
 
 const demoStore = new MemorySessionStore();
 let dbStore: SupabaseSessionStore | null = null;
@@ -44,6 +47,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const persistResult: SessionDeps['persistResult'] = async ({ battle, rec, ctx, state, score, hpRemaining }) => {
   if (isDemoBattleId(battle.id)) return 'skipped';
+  // Chơi một mình: lesson_attempts (source 'solo') only, never battle_results or the weak matrix.
+  if (battle.soloLesson) return persistSoloAttempt(lessonStores()?.lessons ?? null, battle, rec, ctx, state);
   const db = serverSupabase();
   if (!db) return 'skipped';
 

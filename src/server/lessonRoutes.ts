@@ -17,6 +17,8 @@ import { checkAttemptRateLimit, validateAttemptInput, validateLessonInput, valid
 import { computeLessonProgress, computeProgressForLessons } from './lessonProgress';
 import { createCustomTopic, findLessonTopic, listTopicsForTutor, type CustomTopicRow, type RandomBytes } from './topicsServer';
 import { TOPIC_GROUPS } from '../components/flashcard/topics';
+// Chơi một mình từ Bài (PR S1): its own lines, added only.
+import { dbSoloBattles, openSoloBattle, soloBattleFromLesson, soloGameOf, SOLO_FEW_WORDS, SOLO_GAME_OFF, SOLO_NOT_SAVED, type SoloBattleStore } from './soloLesson';
 
 // The HTTP side of topics and lessons (Bài), S1 part B1 (owner, 16/12/2026):
 //   GET/POST    /api/topics                          built-in + the tutor's own topics; a new own topic
@@ -43,6 +45,8 @@ export interface LessonRouteDeps {
   /** Random source for custom topic ids (tests pass a fixed one). */
   random?: RandomBytes;
   now?(): number;
+  /** Chơi một mình: where a lesson's hidden battle is found or saved (tests pass a memory one). */
+  soloBattles?: SoloBattleStore;
 }
 
 export const defaultLessonDeps: LessonRouteDeps = {
@@ -382,6 +386,41 @@ export function studentLessonRoutes(deps: LessonRouteDeps = defaultLessonDeps) {
         { attempt: { at: saved.createdAt, correct: saved.correct, total: saved.total, completed: saved.completed }, progress: computeLessonProgress(all, lesson) },
         201,
       );
+    }),
+
+    /**
+     * POST /api/student/lessons/[lid]/solo (Chơi một mình, PR S1): the lesson's hidden battle,
+     * { battleId }. The page then plays it like any battle (BattleArena starts the session; the
+     * session route plays it as this student's account). 404/409/403 as for attempts; 409
+     * solo-game-off when the lesson's game has no solo play or its flag is off, solo-few-words under
+     * 4 usable words; 429 past 30 attempts an hour on this lesson (Q8: the same count as Luyện
+     * nhanh); 503 solo-not-saved when the battle could not be saved.
+     */
+    solo: studentRoute(deps, 'student-solo', 20, async ({ me, stores, params }) => {
+      const lesson = params.lid ? await stores.lessons.get(params.lid) : null;
+      if (!lesson || lesson.classId !== me.classId) return json(LESSON_NOT_FOUND, 404);
+      if (lesson.archivedAt !== null) return json(LESSON_ARCHIVED, 409);
+      if ((await stores.homePractice.get(me.classId)) === false) return json(HOME_OFF, 403);
+      if (!soloGameOf(lesson)) return json(SOLO_GAME_OFF, 409);
+      const draft = soloBattleFromLesson(lesson);
+      if (!draft) return json(SOLO_FEW_WORDS, 409);
+      const at = now();
+      const recent = await stores.lessons.listAttempts({
+        lessonId: lesson.id,
+        studentId: me.studentId,
+        since: new Date(at - ATTEMPT_WINDOW_MS).toISOString(),
+      });
+      const limit = checkAttemptRateLimit(recent.map((a) => a.createdAt), at);
+      if (!limit.ok) {
+        const retryAfterSec = Math.ceil(limit.retryAfterMs / 1000);
+        return Response.json(
+          { error: 'Em đã luyện bài này nhiều lần trong một giờ. Nghỉ một chút rồi luyện tiếp nhé!', retryAfterSec },
+          { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': String(retryAfterSec) } },
+        );
+      }
+      const battleId = await openSoloBattle(deps.soloBattles ?? dbSoloBattles, draft);
+      if (!battleId) return json(SOLO_NOT_SAVED, 503);
+      return json({ battleId, game: draft.config.gameMode });
     }),
   };
 }
