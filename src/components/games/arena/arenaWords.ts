@@ -33,6 +33,9 @@ export const ARENA_PLAY_WORDS = {
   continueCta: 'Câu tiếp',
   start: 'Lên võ đài',
   leaveBody: 'Trận này dừng lại. Những câu em đã trả lời vẫn được tính như một lần luyện.',
+  roomLeave: 'Rời phòng thì trận 1-1 này kết thúc ngay.',
+  roomMiss: (kind: 'miss' | 'timeout', foeIsBot: boolean): string =>
+    `${kind === 'timeout' ? 'Hết giờ.' : 'Chưa đúng.'} Trong phòng 1-1 câu sai không trừ máu em, chỉ câu đúng của ${foeIsBot ? 'Bạn Máy' : 'bạn'} mới đánh em.`,
   keep: (n: number) => (n > 0 ? `Chuỗi ${n} câu đúng vẫn giữ.` : 'Hiệp mới, cả hai bên đầy máu.'),
   roundsSpoken: (round: number, me: number, foe: number) => `Hiệp ${round}. Hiệp thắng: em ${me}, đối thủ ${foe}`,
   line: (kind: 'hit' | 'miss' | 'timeout', a: { lastHit: { amount: number; ko: boolean } | null; hp: { me: number; foe: number } }, tooFast: boolean): string => {

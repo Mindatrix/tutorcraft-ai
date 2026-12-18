@@ -8,6 +8,7 @@
 //     race bot's plan (race.ts), paced in real time, right at most 90% of the time.
 
 import { botPlan, botStepTimes, type BotStep } from '../engine/race';
+import { ARENA_ROOM_GAME, arenaRoomOn } from '../config/arenaRoom';
 import type { DifficultyLevel } from '../engine/types';
 
 // ------------------------------------------------------------------------------------ constants
@@ -36,9 +37,13 @@ export const RATE_LIMITS = {
 
 /** Games with a 1-1 mode in S2 (Kéo co, Đua thuyền). */
 export const ROOM_GAMES = ['tug_of_war', 'kayak_rush'] as const;
-export type RoomGame = (typeof ROOM_GAMES)[number];
+export type RoomGame = (typeof ROOM_GAMES)[number] | 'word_arena';
 export function isRoomGame(v: unknown): v is RoomGame {
   return typeof v === 'string' && (ROOM_GAMES as readonly string[]).includes(v);
+}
+/** Võ Đài Từ Vựng (PR 4): a room game too, only while its switch is on (config/arenaRoom.ts). */
+export function isRoomGameFor(v: unknown, arenaFlag?: boolean): v is RoomGame {
+  return isRoomGame(v) || (v === ARENA_ROOM_GAME && arenaRoomOn(arenaFlag));
 }
 
 export const BOT_NAME = 'Bạn Máy';
