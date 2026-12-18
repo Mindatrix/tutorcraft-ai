@@ -197,6 +197,15 @@ export function banhMiTryBattle(battle: LoadedBattle): LoadedBattle {
   return { ...battle, config: { ...battle.config, gameMode: GameMode.BANH_MI_SHOP, mode: 'gamified', scenarioKey: undefined } };
 }
 
+/**
+ * The session was tried as Quán Bánh Mì ("?thu-banh-mi=1"): its log says so, whatever the token
+ * (PR 3b). Every finalize (the student's, a second one, the server's retry sweep) then scores it by
+ * the shop's rules, and a second one answers the stored result without paying twice.
+ */
+export function banhMiTried(rec: { log: readonly SessionLogEntry[] }): boolean {
+  return rec.log.some((e) => e.t === 'flow' && 'banhMi' in e && e.banhMi === 1);
+}
+
 /** Never tried as Quán Bánh Mì: a Boat Race, Đua thuyền or Câu cá battle (their own flow and class events). */
 export function banhMiTryAllowed(battle: Pick<LoadedBattle, 'config'>): boolean {
   return battle.config.scenario !== 'boat_race' && battle.config.gameMode !== GameMode.KAYAK_RUSH_3D && battle.config.gameMode !== GameMode.RIVER_FISHING;
@@ -510,6 +519,11 @@ export function createSessionService(deps: SessionDeps) {
       const tried = arenaTryBattle(battle);
       return { store, rec, battle: tried, ctx: contextFor(tried, rec.variant, rec.id), sched, fromCache: !!hit };
     }
+    // PR 3b: a session marked as tried in its log stays Quán Bánh Mì, even once the flag is on.
+    if (banhMiTried(rec) && !sched) {
+      const tried = banhMiTryBattle(battle);
+      return { store, rec, battle: tried, ctx: contextFor(tried, rec.variant, rec.id), sched, fromCache: !!hit };
+    }
     // Quán Bánh Mì Từ Vựng tried while off (?thu-banh-mi=1): the session plays the battle as Quán Bánh Mì.
     if (p.banhMi && !isGameOn(GameMode.BANH_MI_SHOP) && !sched && banhMiTryAllowed(battle)) {
       const tried = banhMiTryBattle(battle);
@@ -650,6 +664,8 @@ export function createSessionService(deps: SessionDeps) {
       // Boat Race, Đua thuyền or Câu cá battle.
       if ((input as { tryBanhMi?: unknown }).tryBanhMi === true && !isGameOn(GameMode.BANH_MI_SHOP) && banhMiTryAllowed(battle)) {
         if (input.castFlow === true) rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt }];
+        // PR 3b: the log keeps the mark, so a retry or the server's sweep replays it as the shop too.
+        rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt, banhMi: 1 }];
         await deps.storeFor(battle.id).create(rec);
         const tried = banhMiTryBattle(battle);
         const triedCtx = contextFor(tried, variant, rec.id);
@@ -756,6 +772,8 @@ export function createSessionService(deps: SessionDeps) {
       const { rec } = await resolve(token);
       // A session tried as Võ Đài says so: the class match refuses it (no class mode yet, Q14).
       if (arenaTried(rec)) return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null, arena: true };
+      // A session tried as Quán Bánh Mì says so too: the class match refuses it (banh-mi-no-class).
+      if (banhMiTried(rec)) return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null, banhMi: true };
       return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null };
     },
 
@@ -894,6 +912,11 @@ export function createSessionService(deps: SessionDeps) {
     // submit, a second submit, the retry sweep), whatever the token and the battle's own game.
     if (arenaTried(rec) && !sched && !isArenaGame(base.config.gameMode)) {
       const tried = arenaTryBattle(battle);
+      return finalizeRecord(store, rec, tried, contextFor(tried, rec.variant, rec.id), sched);
+    }
+    // PR 3b: a session tried as Quán Bánh Mì is scored by the shop's rules on every path, likewise.
+    if (banhMiTried(rec) && !sched && !isBanhMiGame(base.config.gameMode)) {
+      const tried = banhMiTryBattle(battle);
       return finalizeRecord(store, rec, tried, contextFor(tried, rec.variant, rec.id), sched);
     }
 

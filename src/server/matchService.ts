@@ -68,6 +68,7 @@ import {
 } from '../engine';
 import type { LoadedBattle } from './battles';
 import { isArenaGame } from '../engine/gameModes';
+import { isBanhMiGame } from '../engine/gameModes';
 import { matchPublicKey, type Broadcaster, type MatchPublicKey } from './matchBroadcast';
 import { MatchStoreError, timeOf, type MatchRow, type MatchStore, type PlayerRow, type ScoreRow } from './matchStore';
 import type { RewardService } from './rewardService';
@@ -80,6 +81,8 @@ import { isAccountKey } from './studentLink';
 
 /** Võ Đài Từ Vựng has no class match yet (Q14, PR 3b): the reply's code and words. */
 export const ARENA_NO_CLASS = { code: 'arena-no-class', message: 'Võ Đài Từ Vựng chưa có trận cả lớp. Em chơi một mình nhé.' } as const;
+/** Quán Bánh Mì Từ Vựng has no class match (plan, PR 3b): the reply's code and words. */
+export const BANH_MI_NO_CLASS = { code: 'banh-mi-no-class', message: 'Quán Bánh Mì Từ Vựng chưa có trận cả lớp. Em mở quầy một mình nhé!' } as const;
 
 export class MatchError extends Error {
   /** Extra fields for the JSON reply (e.g. a suggested free look). */
@@ -96,6 +99,8 @@ export interface StudentSession {
   avatar: string;
   /** A session tried as Võ Đài Từ Vựng (PR 3b): no class match for it. */
   arena?: boolean;
+  /** A session tried as Quán Bánh Mì Từ Vựng (PR 3b): no class match for it. */
+  banhMi?: boolean;
 }
 
 export interface MatchDeps {
@@ -727,6 +732,8 @@ export function createMatchService(deps: MatchDeps) {
       if (open) return tutorView(await advance(open, at), at);
       // Võ Đài Từ Vựng: no class match yet (Q14), even with its flag on.
       if (isArenaGame(resolveGameMode(battle.config))) throw new MatchError(409, ARENA_NO_CLASS.message, { code: ARENA_NO_CLASS.code });
+      // Quán Bánh Mì Từ Vựng: no class match (plan), even with its flag on.
+      if (isBanhMiGame(resolveGameMode(battle.config))) throw new MatchError(409, BANH_MI_NO_CLASS.message, { code: BANH_MI_NO_CLASS.code });
       // A switched-off game (config/gameFlags) opens a room without a game.
       const game = playableMatchGame(resolveGameMode(battle.config));
       try {
@@ -862,6 +869,7 @@ export function createMatchService(deps: MatchDeps) {
       const recv = now(); // NTP t1: before any database work
       const sess = await deps.session(token);
       if (sess.arena) throw new MatchError(409, ARENA_NO_CLASS.message, { code: ARENA_NO_CLASS.code });
+      if (sess.banhMi) throw new MatchError(409, BANH_MI_NO_CLASS.message, { code: BANH_MI_NO_CLASS.code });
       const at = now();
       // The open match, else the latest one (so a latecomer hears "it is over", not "not open").
       const open = await store.forBattle(sess.battleId, true);

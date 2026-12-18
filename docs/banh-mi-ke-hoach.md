@@ -85,7 +85,7 @@ Khi máy bật giảm chuyển động thì thanh kiên nhẫn không nhấp nh�
 
 - Câu hỏi do phiên chơi trên máy chủ tạo và chấm, như 6 game đang có (`sessionService`, `battleReducer`). Không thêm bộ sinh câu hỏi.
 - Game lấy **12 câu** từ bộ câu hỏi đó. Bài có nhiều hơn 12 câu thì chọn **ngẫu nhiên 12 câu theo hạt giống (seed)** của phiên chơi, không lấy 12 câu đầu; cùng seed thì máy chủ và máy em ra cùng 12 câu. Bài có ít hơn thì xem Q4.
-- Bảng câu hỏi dùng `QuestionPanel`/`QuestionScreen` của kit: lớp vỏ là "phiếu gọi món", 4 nút là 4 "khay" (mỗi nút cao ít nhất 44 px).
+- Câu trắc nghiệm hiện trên 4 "khay" riêng của quán (PR 3b: chữ 16 px, mỗi khay cao ít nhất 44 px, lưới 2×2); các dạng câu khác vẫn dùng `QuestionScreen` của kit.
 
 ---
 
@@ -146,9 +146,9 @@ Thứ tự bắt buộc: 1 → 2 → 3 → 4. Mỗi PR để toàn bộ test cũ
 
 | PR | Nội dung | Code chính | Test |
 |---|---|---|---|
-| **1** | Luật thuần + bot + test (không có giao diện) | `src/engine/banhMi.ts`: `BANH_MI_QUESTIONS = 12`, `BANH_MI_CUSTOMERS = 4`, `BANH_MI_ITEMS_PER_CUSTOMER = 3`, `BANH_MI_WIN_RIGHT = 8`; `banhMiStep`, `banhMiProgress`, `banhMiOutcome`, `banhMiStars` (bọc `starsFor`), `banhMiSeconds(level)` (gọi `arenaSeconds`). Bot = `banhMiBotPlan` lấy từ `botPlan`: **máy tự chơi thay em** theo cấp độ, chỉ dùng cho test và trang thử kit, không phải đối thủ. `battleState.ts` thêm trường tuỳ chọn `banhMi?`. | `tests/banh-mi.test.ts`, khoảng 12–15 ca: chia 4 khách × 3 món; tim 3/2/1; ranh giới thắng 7/8 trên 12; ranh giới sao 9/10 trên 12; hết giờ như sai; câu quá nhanh; bot cùng seed cùng kết quả; `BattleState` của 6 game cũ không đổi. |
+| **1** | Luật thuần + bot + test (không có giao diện) | `src/engine/banhmi.ts`: `BANH_MI_QUESTIONS = 12`, `BANH_MI_CUSTOMERS = 4`, `BANH_MI_ITEMS_PER_CUSTOMER = 3`, `BANH_MI_WIN_RIGHT = 8`; `banhMiStep`, `banhMiProgress`, `banhMiOutcome`, `banhMiStars` (bọc `starsFor`), `banhMiSeconds(level)` (gọi `arenaSeconds`). Bot = `banhMiBotPlan` lấy từ `botPlan`: **máy tự chơi thay em** theo cấp độ, chỉ dùng cho test và trang thử kit, không phải đối thủ. `battleState.ts` thêm trường tuỳ chọn `banhMi?`. | `tests/banh-mi.test.ts`, khoảng 12–15 ca: chia 4 khách × 3 món; tim 3/2/1; ranh giới thắng 7/8 trên 12; ranh giới sao 9/10 trên 12; hết giờ như sai; câu quá nhanh; bot cùng seed cùng kết quả; `BattleState` của 6 game cũ không đổi. |
 | **2** | Giao diện trên trang thử kit (chưa có đường vào) | `src/components/games/banhmi/`: `BanhMiShop.tsx`, `banhMiScene.tsx`, `banhMiFigures.tsx` (người bán, 4 khách, nguyên liệu, các kiểu nhân), `banhMiWords.ts` (câu khen), `banhMiMusic.ts`, `BanhMiCardArt.tsx`. Chỉ thêm vào trang thử kit (`kitDemoEnabled`). | `tests/banh-mi-ui.test.ts` dựng tĩnh: phiếu, 4 khay, "món 1 trên 12", thanh kiên nhẫn hết chỉ đổi nét mặt, bánh dày theo số món đúng, màn khen có 4 câu, kết quả có sao, G15 (nút ≥ 44 px, không có lớp màu cấm). |
-| **3** | Đăng ký game, cờ TẮT | Thêm `GameMode` (Q1), `GAME_MODES`, `GAME_FLAGS` = `false`, `PLAY_CHOICES`, `LESSON_GAME_ALIASES`, `game_guides.json`, `audioPlan` (nếu cần), nhánh trong `BattleArena` và `sessionService` (lấy 12 câu, lưu tiến độ). Bật thử trên Preview khi cờ còn tắt (Q11). | `tests/banh-mi-pr3.test.ts`: cờ tắt thì không có đường vào; cờ bật thì vào được, chấm và lưu đúng; chọn 12 câu: bài nhiều hơn 12 câu thì chọn ngẫu nhiên theo seed (cùng seed cùng bộ, khác seed khác bộ, không trùng câu, không cố định 12 câu đầu), bài ít hơn 12 câu thì lặp lại cho đủ 12, ưu tiên từ sai. |
+| **3** | Đăng ký game, cờ TẮT | Thêm `GameMode` (Q1), `GAME_MODES`, `GAME_FLAGS` = `false`, `PLAY_CHOICES`, `LESSON_GAME_ALIASES`, `game_guides.json`, `audioPlan` (nếu cần), nhánh trong `BattleArena` và `sessionService` (lấy 12 câu, lưu tiến độ). Bật thử trên Preview khi cờ còn tắt (Q11). | `tests/banh-mi-pr3.test.ts`: cờ tắt thì không có đường vào; cờ bật thì vào được, chấm và lưu đúng; chọn 12 câu: bài nhiều hơn 12 câu thì chọn ngẫu nhiên theo seed (cùng seed cùng bộ, khác seed khác bộ, không trùng câu, không cố định 12 câu đầu), bài ít hơn 12 câu thì lặp lại theo seed cho đủ 12. |
 | **4** | Hoàn thiện | Trận lớp bị từ chối (`matchService`, `409`); Giao bài có lọc cờ (`lesson-draft`); thẻ trang chủ (`Landing` `WORLD_ART`); sửa gửi lại kết quả và `finalizeRecord`. | `tests/banh-mi-pr4.test.ts`: từ chối trận lớp; Giao bài ẩn khi cờ tắt; **test cô lập giữa các game** (7 game chạy cạnh nhau không ảnh hưởng nhau). |
 
 ---
@@ -159,7 +159,7 @@ Thứ tự bắt buộc: 1 → 2 → 3 → 4. Mỗi PR để toàn bộ test cũ
 
 | PR | File |
 |---|---|
-| 1 | `src/engine/banhMi.ts`, `tests/banh-mi.test.ts` |
+| 1 | `src/engine/banhmi.ts`, `tests/banh-mi.test.ts` |
 | 2 | `src/components/games/banhmi/*` (6 file ở trên), `tests/banh-mi-ui.test.ts` |
 | 3 | `tests/banh-mi-pr3.test.ts` |
 | 4 | `tests/banh-mi-pr4.test.ts` |
@@ -215,7 +215,7 @@ Không sửa file phòng 1-1 nào (`rooms.ts`, `roomService.ts`, `room-types.ts`
 1. **Q1: tên trong code.** Đề xuất: `banh_mi_shop`.
 2. **Q2: tên hiện cho học sinh.** Đề xuất: "Quán Bánh Mì Từ Vựng".
 3. **Q3: tên xe trong cảnh.** Đề xuất: "Xe Bánh Mì Nhà Mình" (không trùng tên quán thật).
-4. **Q4: bài có ít hơn 12 câu.** 12 câu = 4 khách × 3 món là cố định. Đề xuất: lặp lại câu đã có cho đủ 12, ưu tiên hỏi lại từ em vừa sai. Bài nhiều hơn 12 câu thì chọn ngẫu nhiên 12 câu theo seed của phiên chơi (đã chốt), không lấy 12 câu đầu.
+4. **Q4: bài có ít hơn 12 câu.** 12 câu = 4 khách × 3 món là cố định. Đã chốt (PR 3b): lặp lại câu đã có cho đủ 12, thứ tự lặp theo seed của phiên chơi; không ưu tiên từ em vừa sai. Bài nhiều hơn 12 câu thì chọn ngẫu nhiên 12 câu theo seed của phiên chơi (đã chốt), không lấy 12 câu đầu.
 5. **Q5: thời gian mỗi món.** Đề xuất: giữ 8/6/5 giây như Võ Đài cho cả 12 món, không đổi giữa các khách.
 6. **Q6: điều kiện thắng.** Đề xuất: đúng ít nhất 8 trên 12; 3 sao từ 10 trên 12 (theo `starsFor`); không đạt thì ghi "Hết ca", không ghi "thua".
 7. **Q7: sai thì sao.** Đề xuất: chỉ trống món, hiện đáp án đúng, không trừ gì khác.

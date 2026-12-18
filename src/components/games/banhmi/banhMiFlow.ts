@@ -26,6 +26,7 @@ import {
 } from '../../../engine/banhmi';
 import { arenaRng } from '../../../engine/arena';
 import type { DifficultyLevel } from '../../../engine/types';
+import type { PublicQuestion } from '../../../engine/session';
 import type { KitLevel } from '../kit/fight/LobbyScreen';
 import type { KitQuestion } from '../kit/fight/QuestionPanel';
 import { BANH_MI_WORDS as W } from './banhMiWords';
@@ -255,4 +256,9 @@ export function autoTray(seed: string, level: number, n: number, rightIdx: numbe
   if (options < 2 || plan[n % plan.length]) return rightIdx;
   const k = 1 + Math.floor(arenaRng(`${seed}:auto:${n}`)() * (options - 1));
   return (rightIdx + Math.min(options - 1, k)) % options;
+}
+
+/** The real game (PR 3b): a multiple-choice item goes on the shop's own four trays; other formats keep the kit's screen. */
+export function isTrayQuestion(q: Pick<PublicQuestion, 'type' | 'options'>): boolean {
+  return (q.type ?? 'mcq') === 'mcq' && (q.options?.length ?? 0) > 0;
 }
