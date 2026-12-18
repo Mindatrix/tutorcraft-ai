@@ -20,7 +20,7 @@ import { useElapsed, useFxLevel, useHeight } from '../kit/fight/useFightKit';
 import { useKitMusic } from '../kit/fight/kitMusic';
 import { HeroPortrait } from '../kit/fight/heroes';
 import type { HeroId } from '../kit/fight/heroes/heroData';
-import { CLOSING_MS, OPENING_MS, PRAISE_MS, shopLook } from './banhMiFlow';
+import { CLOSING_MS, OPENING_MS, PRAISE_MS, isTrayQuestion, shopLook } from './banhMiFlow';
 import { BANH_MI_CSS, BANH_MI_FLOOR, BANH_MI_GROUND, BANH_MI_SKY, BanhMiSun, Bread, Customer, ItemBadge, LanternGlow, PatienceBar, Steam, WaitingShape, banhMiLayers, type CustomerMood } from './banhMiScene';
 import { BANH_MI_SFX, BANH_MI_THEME } from './banhMiMusic';
 import { BANH_MI_CUSTOMER_NAMES, BANH_MI_PLAY_WORDS as P, BANH_MI_PRAISE, BANH_MI_WORDS as W } from './banhMiWords';
@@ -44,6 +44,66 @@ const introMs = (s: number) => (s === 0 ? OPENING_MS : BEAT_MS);
 export function banhMiRevealKind(timedOut: boolean, b: Pick<BanhMiState, 'lastRight'>): RevealKind {
   if (timedOut) return 'timeout';
   return b.lastRight ? 'hit' : 'miss';
+}
+
+/**
+ * The four trays of a multiple-choice item in the real game (PR 3b, G15): 16px words, each tray at
+ * least 48px high, two columns that wrap long words instead of overflowing at 360px, and fixed colours
+ * (dark brown on cream, white on emerald or rose) that keep ≥ 4.5:1 in light and dark mode alike.
+ */
+export function BanhMiTrays(p: {
+  question: PublicQuestion;
+  removed: readonly number[];
+  timeLeft: number;
+  streak: number;
+  pending: boolean;
+  reveal: AnswerReveal | null;
+  onPick: (i: number) => void;
+}) {
+  const options = p.question.options ?? [];
+  const graded = p.reveal !== null;
+  const right = graded ? p.reveal!.correctIdx : -1;
+  const chosen = graded ? p.reveal!.chosenIdx : -1;
+  return (
+    <div className="rounded-3xl bg-[#fff7ed] p-3 text-[#1c1917] ring-4 ring-[#7c4a2a] sm:p-4" data-banh-mi-trays>
+      <div className="flex items-center justify-between gap-2 text-base font-black text-[#7c2d12]">
+        <span>{W.kind}</span>
+        <span data-banh-mi-streak>
+          {P.streak}: {p.streak}
+        </span>
+        <span className="tabular-nums" aria-label={W.seconds(Math.max(0, Math.ceil(p.timeLeft)))} data-banh-mi-clock>
+          {W.seconds(graded ? 0 : Math.max(0, Math.ceil(p.timeLeft)))}
+        </span>
+      </div>
+      <p className="mt-2 break-words text-center text-xl font-black leading-snug sm:text-2xl" data-banh-mi-word>
+        {p.question.question}
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label={W.kind}>
+        {options.map((text, i) => {
+          if (p.removed.includes(i)) return <span key={i} aria-hidden />;
+          const isRight = graded && i === right;
+          const isWrongPick = graded && i === chosen && !isRight;
+          const tone = isRight ? 'bg-emerald-700 text-white ring-emerald-950' : isWrongPick ? 'bg-rose-700 text-white ring-rose-950' : 'bg-white text-[#1c1917] ring-[#c2410c]';
+          return (
+            <button
+              key={`${p.question.index}-${i}`}
+              type="button"
+              disabled={p.pending || graded}
+              onClick={() => p.onPick(i)}
+              aria-label={`${W.trayLabel(i + 1)}: ${text}`}
+              className={`flex min-h-12 min-w-0 items-center gap-2 rounded-2xl px-2.5 py-2 text-left text-base font-bold leading-snug ring-2 outline-none focus-visible:ring-4 focus-visible:ring-sky-700 disabled:cursor-default ${tone}`}
+              data-tray={i}
+            >
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#7c2d12] text-base font-black text-white" aria-hidden>
+                {i + 1}
+              </span>
+              <span className="min-w-0 break-words">{text}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export interface BanhMiBattleProps {
@@ -305,6 +365,17 @@ export default function BanhMiBattle(p: BanhMiBattleProps) {
                   netError={step === 'question' && !p.halted ? p.netError : null}
                   onRetry={p.onRetry}
                 >
+                  {isTrayQuestion(p.question) ? (
+                    <BanhMiTrays
+                      question={p.question}
+                      removed={p.state.removed}
+                      timeLeft={p.timeLeft}
+                      streak={shown.streak}
+                      pending={p.pending}
+                      reveal={step === 'reveal' ? (p.feedback?.reveal ?? null) : null}
+                      onPick={(i) => p.onAnswer({ chosenIdx: i })}
+                    />
+                  ) : (
                   <QuestionScreen
                     question={p.question}
                     state={p.state}
@@ -331,6 +402,7 @@ export default function BanhMiBattle(p: BanhMiBattleProps) {
                     onCharge={p.onCharge}
                     onAdvance={p.onAdvance}
                   />
+                  )}
                 </QuestionStep>
                 {step === 'reveal' && (
                   <StepFooter

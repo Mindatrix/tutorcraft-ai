@@ -14,6 +14,8 @@ import TugCardArt from '../games/tug/TugCardArt';
 import KayakCardArt from '../games/kayak/KayakCardArt';
 import BossCardArt from '../games/raid/BossCardArt';
 import ArenaCardArt from '../games/arena/ArenaCardArt';
+import BanhMiCardArt from '../games/banhmi/BanhMiCardArt';
+import BanhMiTryCard from '../games/banhmi/BanhMiTryCard';
 import { playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import { SLOGAN_LEAD } from '../../config/brand';
 import { isGameOn } from '../../config/gameFlags';
@@ -159,6 +161,8 @@ export function Games() {
 }
 
 const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing', 'mountain_climb', 'tug_of_war', 'boss_raid', 'word_arena'];
+// Quán Bánh Mì Từ Vựng (PR 3b): after Võ Đài; listed only once its flag is on (WORLDS_ON).
+WORLD_ORDER.push('banh_mi_shop');
 /** Games switched on in config/gameFlags. */
 const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
 const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd', '#c4b5fd'];
@@ -166,6 +170,8 @@ const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd', '#c4b5fd'];
 const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () => <BossCardArt />, tug_of_war: () => <TugCardArt wide />, kayak_rush: () => <KayakCardArt wide />, river_fishing: () => <FishingCardArt wide /> };
 // Võ Đài Từ Vựng (PR 3b): its card art, shown only once its flag is on (WORLDS_ON).
 WORLD_ART.word_arena = () => <ArenaCardArt />;
+// Quán Bánh Mì Từ Vựng (PR 3b): its card art, shown only once its flag is on (WORLDS_ON).
+WORLD_ART.banh_mi_shop = () => <BanhMiCardArt />;
 
 /** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {
@@ -219,6 +225,8 @@ export function Worlds() {
               </article>
             );
           })}
+          {/* Quán Bánh Mì Từ Vựng while its flag is off: only with ?thu-banh-mi=1 (PR 3b). */}
+          {!isGameOn('banh_mi_shop') && <BanhMiTryCard tone={WORLD_TONES[WORLD_ORDER.indexOf('banh_mi_shop') % WORLD_TONES.length]} />}
         </div>
       </div>
     </section>

@@ -22,13 +22,12 @@ export const GameMode = {
   MOUNTAIN_CLIMB: 'mountain_climb',
   // Kéo co (owner, 09/12/2026): a right answer pulls the rope toward your side (tug.ts).
   TUG_OF_WAR: 'tug_of_war',
-  // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): 12 items = 4 customers × 3; right = the item goes into the bread (banhmi.ts).
-  // Placed before Đại chiến Boss: the Võ Đài tests keep word_arena last, after boss_raid (order only, no meaning).
-  BANH_MI_SHOP: 'banh_mi_shop',
   // Đại chiến Boss (owner, 09/12/2026): right answers hit one friendly Boss; streaks hit harder (raid.ts).
   BOSS_RAID: 'boss_raid',
   // Võ Đài Từ Vựng (owner, 10/12/2026; PR 3 18/12/2026): one against one, 3 rounds, right = strike, wrong = struck (arena.ts).
   WORD_ARENA: 'word_arena',
+  // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026; after Võ Đài since PR 3b): 12 items = 4 customers × 3; right = the item goes into the bread (banhmi.ts).
+  BANH_MI_SHOP: 'banh_mi_shop',
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 
