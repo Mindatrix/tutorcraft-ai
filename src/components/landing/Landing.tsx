@@ -16,6 +16,8 @@ import BossCardArt from '../games/raid/BossCardArt';
 import ArenaCardArt from '../games/arena/ArenaCardArt';
 import BanhMiCardArt from '../games/banhmi/BanhMiCardArt';
 import BanhMiTryCard from '../games/banhmi/BanhMiTryCard';
+import FieldClaimCardArt from '../games/chiemo/FieldClaimCardArt';
+import FieldClaimTryCard from '../games/chiemo/FieldClaimTryCard';
 import { playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import { SLOGAN_LEAD } from '../../config/brand';
 import { isGameOn } from '../../config/gameFlags';
@@ -165,6 +167,9 @@ const WORLD_ORDER: GameMode[] = ['kayak_rush', 'river_fishing', 'mountain_climb'
 WORLD_ORDER.push('banh_mi_shop');
 /** Games switched on in config/gameFlags. */
 const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
+// Cắm Cờ Đồng Làng (Chiếm Ô PR 3): after Quán Bánh Mì, the last game; listed only once its flag is on.
+WORLD_ORDER.push('field_claim');
+if (isGameOn('field_claim')) WORLDS_ON.push('field_claim');
 const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd', '#c4b5fd'];
 /** Drawn art for a game without a screenshot (Đại chiến Boss and Kéo co, 11/12/2026: the game kit's own pictures). */
 const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () => <BossCardArt />, tug_of_war: () => <TugCardArt wide />, kayak_rush: () => <KayakCardArt wide />, river_fishing: () => <FishingCardArt wide /> };
@@ -172,6 +177,8 @@ const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () =>
 WORLD_ART.word_arena = () => <ArenaCardArt />;
 // Quán Bánh Mì Từ Vựng (PR 3b): its card art, shown only once its flag is on (WORLDS_ON).
 WORLD_ART.banh_mi_shop = () => <BanhMiCardArt />;
+// Cắm Cờ Đồng Làng (Chiếm Ô PR 3): its card art, shown only once its flag is on (WORLDS_ON).
+WORLD_ART.field_claim = () => <FieldClaimCardArt />;
 
 /** Art for a game without a screenshot: its icon on the game's colour. */
 function WorldPending({ icon, tone }: { icon: string; tone: string }) {
@@ -227,6 +234,8 @@ export function Worlds() {
           })}
           {/* Quán Bánh Mì Từ Vựng while its flag is off: only with ?thu-banh-mi=1 (PR 3b). */}
           {!isGameOn('banh_mi_shop') && <BanhMiTryCard tone={WORLD_TONES[WORLD_ORDER.indexOf('banh_mi_shop') % WORLD_TONES.length]} />}
+          {/* Cắm Cờ Đồng Làng while its flag is off: only with ?thu-chiem-o=1 (Chiếm Ô PR 3). */}
+          {!isGameOn('field_claim') && <FieldClaimTryCard tone={WORLD_TONES[WORLD_ORDER.indexOf('field_claim') % WORLD_TONES.length]} />}
         </div>
       </div>
     </section>

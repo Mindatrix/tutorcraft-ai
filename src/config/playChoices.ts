@@ -13,7 +13,7 @@ import { isGameOn } from './gameFlags';
 //   Làm bài thường   → scenario homework | in_class, no gameMode, standard (no game)
 // "Ở nhà / Trên lớp" (homework / in_class) is asked for the last three.
 
-export type PlayChoiceId = 'kayak' | 'fishing' | 'climb' | 'tug' | 'raid' | 'boss' | 'standard' | 'arena' | 'banhmi';
+export type PlayChoiceId = 'kayak' | 'fishing' | 'climb' | 'tug' | 'raid' | 'boss' | 'standard' | 'arena' | 'banhmi' | 'chiemo';
 export type PlayPlace = 'homework' | 'in_class';
 
 export interface PlayChoice {
@@ -41,6 +41,8 @@ export const PLAY_CHOICES: PlayChoice[] = [
   { id: 'arena', name: 'Võ Đài Từ Vựng', icon: '🥋', blurb: 'Đấu võ một đối một với máy: đúng thì ra đòn, sai thì bị đánh lại. Ba hiệp, đúng liền đánh mạnh hơn.', game: GameMode.WORD_ARENA, mode: 'gamified', asksPlace: false },
   // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): off in gameFlags.ts until Đạt has tried it (playChoicesOn leaves it out). Alone only.
   { id: 'banhmi', name: 'Quán Bánh Mì Từ Vựng', icon: '🥖', blurb: 'Đọc phiếu gọi món, chọn khay đúng để kẹp bánh cho khách. 4 khách, 12 món, sai không bị trừ gì.', game: GameMode.BANH_MI_SHOP, mode: 'gamified', asksPlace: false },
+  // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): off in gameFlags.ts until Đạt has tried it (playChoicesOn leaves it out). Alone only.
+  { id: 'chiemo', name: 'Cắm Cờ Đồng Làng', icon: '🚩', blurb: 'Chiếm ô từ vựng: trả lời đúng để cắm cờ lên ô cạnh đất nhà, đúng liền ba câu dựng pháo đài. Hết giờ, đội nhiều ô hơn thắng.', game: GameMode.FIELD_CLAIM, mode: 'gamified', asksPlace: false },
   { id: 'standard', name: 'Làm bài thường', icon: '📋', blurb: 'Bài kiểm tra gọn, không có game, không gây xao nhãng.', game: null, mode: 'standard', asksPlace: true },
 ];
 
@@ -72,6 +74,7 @@ export function choiceOf(s: { scenario: string; mode: ExamMode; gameMode?: GameM
   else if (s.gameMode === GameMode.BOSS_RAID) choice = 'raid';
   else if (s.gameMode === GameMode.WORD_ARENA) choice = 'arena';
   else if (s.gameMode === GameMode.BANH_MI_SHOP) choice = 'banhmi';
+  else if (s.gameMode === GameMode.FIELD_CLAIM) choice = 'chiemo';
   else choice = 'boss';
   // A game that is switched off is shown as the classic Boss battle (how it plays).
   const c = playChoice(choice);

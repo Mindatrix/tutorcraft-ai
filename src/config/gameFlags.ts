@@ -19,6 +19,8 @@ export const GAME_FLAGS: Record<GameMode, boolean> = {
   word_arena: false,
   // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): off until Đạt has tried it. Tried while off: ?thu-banh-mi=1.
   banh_mi_shop: false,
+  // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): off until Đạt has tried it. Tried while off: ?thu-chiem-o=1.
+  field_claim: false,
 };
 
 /** The URL switch for trying Võ Đài Từ Vựng on any practice battle while its flag is off (Q12). */
@@ -37,6 +39,14 @@ export const BANH_MI_TRY_PARAM = 'thu-banh-mi';
 
 /** Does this page ask to try Quán Bánh Mì (`?thu-banh-mi=1`)? Only while its flag is off. `flagOn` is for tests. */
 export function banhMiTryAsked(param: string | null | undefined, flagOn: boolean = GAME_FLAGS.banh_mi_shop): boolean {
+  return !flagOn && param === '1';
+}
+
+/** The URL switch for trying Cắm Cờ Đồng Làng (Chiếm Ô) on a practice battle while its flag is off. */
+export const FIELD_CLAIM_TRY_PARAM = 'thu-chiem-o';
+
+/** Does this page ask to try Cắm Cờ Đồng Làng (`?thu-chiem-o=1`)? Only while its flag is off. `flagOn` is for tests. */
+export function fieldClaimTryAsked(param: string | null | undefined, flagOn: boolean = GAME_FLAGS.field_claim): boolean {
   return !flagOn && param === '1';
 }
 

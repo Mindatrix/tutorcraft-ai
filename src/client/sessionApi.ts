@@ -20,6 +20,8 @@ export interface SessionView {
   cast?: { awaitingCast: boolean; elapsedMs: number };
   /** Leo núi cả lớp: the class mountain ("Thêm giờ" keeps it). */
   climbHeight?: number;
+  /** Cắm Cờ Đồng Làng: the server's match clock (ms since the first question; running once it started). */
+  fieldClock?: { elapsedMs: number; running: boolean };
 }
 
 export interface ActResponse {

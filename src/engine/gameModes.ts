@@ -171,6 +171,26 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     promptHint: 'a cheerful bánh mì cart at the corner of an alley early in the morning: every right answer puts one more filling into the bread',
     preview: null,
   },
+  // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): a 6×6 village field; a right answer plants a flag
+  // on a cell next to your land (fieldclaim.ts). The server keeps the field and the clock (5/10/15/30
+  // minutes). Alone against Bạn Máy only for now. Off in gameFlags.ts until Đạt has tried it.
+  [GameMode.FIELD_CLAIM]: {
+    id: GameMode.FIELD_CLAIM,
+    key: 'FIELD_CLAIM',
+    name: 'Field Claim',
+    nameVi: 'Cắm Cờ Đồng Làng',
+    genre: 'Chiếm ô từ vựng',
+    blurb: 'Trả lời đúng để cắm cờ lên ô cạnh đất nhà. Đúng liền ba câu thì dựng pháo đài. Hết giờ, đội nhiều ô hơn thắng.',
+    icon: '🚩',
+    status: 'replaced',
+    replaces: 'none',
+    scenarios: BOSS_SCENARIOS,
+    camera: 'side_2_5d',
+    fallbackMap: 'sky_arena',
+    hud: { boss: 'Bạn Máy', hero: 'Ô của em' },
+    promptHint: 'a sunny village rice field split into squares: every right answer plants one more flag on a square next to your land',
+    preview: null,
+  },
 };
 
 export const GAME_MODE_IDS = Object.values(GameMode) as GameMode[];
@@ -212,6 +232,11 @@ export function isArenaGame(game: unknown): boolean {
 /** Quán Bánh Mì Từ Vựng: 12 items of its own count, worked out on the server (banhmi.ts); no HP of the classic kind. */
 export function isBanhMiGame(game: unknown): boolean {
   return game === GameMode.BANH_MI_SHOP;
+}
+
+/** Cắm Cờ Đồng Làng (Chiếm Ô): the field and its clock are worked out on the server (fieldclaim.ts); no HP of the classic kind. */
+export function isFieldClaimGame(game: unknown): boolean {
+  return game === GameMode.FIELD_CLAIM;
 }
 
 export function isGameMode(value: unknown): value is GameMode {

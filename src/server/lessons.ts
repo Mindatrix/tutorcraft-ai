@@ -13,6 +13,9 @@ import type {
   LessonWordSnapshot,
 } from '../components/flashcard/home-practice/types';
 import { UNCLASSIFIED_TOPIC_ID } from '../components/flashcard/topics';
+// Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): the match's length kept in settings.extra (no new column).
+import { FIELD_MINUTES_KEY } from '../components/flashcard/home-practice/lesson-draft';
+import { FIELD_MINUTES } from '../engine/fieldclaim';
 
 export const LESSON_TITLE_MAX = 80;
 export const LESSON_TOPIC_NAME_MAX = 60;
@@ -49,6 +52,8 @@ export const LESSON_GAME_ALIASES: Readonly<Record<string, string>> = {
   arena: 'word_arena',
   // Quán Bánh Mì Từ Vựng (PR 3): accepted only while its flag is on (lessonGames).
   banhmi: 'banh_mi_shop',
+  // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): accepted only while its flag is on (lessonGames).
+  chiemo: 'field_claim',
 };
 
 /** Games a lesson may name: every game switched on in gameFlags.ts, plus 'practice'. */
@@ -257,6 +262,18 @@ function checkGame(raw: unknown, games: readonly string[], issues: FieldIssue[])
 }
 
 /** A new lesson from the tutor. `games` defaults to lessonGames(). */
+/**
+ * Cắm Cờ Đồng Làng (Chiếm Ô): the match's length, when the lesson sets one, is 5, 10, 15 or 30
+ * minutes (settings.extra.fieldMinutes). Missing = 10, read by lessonFieldMinutes.
+ */
+function checkFieldMinutes(settings: LessonSnapshotSettings | null, issues: FieldIssue[]): void {
+  const v = settings?.extra?.[FIELD_MINUTES_KEY];
+  if (v === undefined) return;
+  if (typeof v !== 'number' || !(FIELD_MINUTES as readonly number[]).includes(v)) {
+    issues.push({ field: `settings.extra.${FIELD_MINUTES_KEY}`, message: 'Thời lượng Cắm Cờ Đồng Làng phải là 5, 10, 15 hoặc 30 phút.' });
+  }
+}
+
 export function validateLessonInput(raw: unknown, games: readonly string[] = lessonGames()): Checked<LessonInput> {
   if (!isPlainObject(raw)) return { ok: false, issues: [{ field: '', message: 'Dữ liệu bài không hợp lệ.' }] };
   const issues: FieldIssue[] = [];
@@ -265,6 +282,7 @@ export function validateLessonInput(raw: unknown, games: readonly string[] = les
   const game = checkGame(raw.game, games, issues);
   const words = checkWords(raw.words, issues);
   const settings = checkSettings(raw.settings, issues);
+  checkFieldMinutes(settings, issues);
   if (issues.length || title === null || !topic || game === null || !words || !settings) {
     return { ok: false, issues };
   }
@@ -297,6 +315,7 @@ export function validateLessonPatch(raw: unknown, games: readonly string[] = les
   }
   if (raw.settings !== undefined) {
     const s = checkSettings(raw.settings, issues);
+    checkFieldMinutes(s, issues);
     if (s) out.settings = s;
   }
   if (issues.length) return { ok: false, issues };

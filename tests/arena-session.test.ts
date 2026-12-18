@@ -152,8 +152,8 @@ describe('Võ Đài (b): switched off, nothing is offered', () => {
   it('the name is "Võ Đài Từ Vựng", last in the list after Đại chiến Boss', () => {
     assert.equal(E.GAME_MODES[E.GameMode.WORD_ARENA].nameVi, 'Võ Đài Từ Vựng');
     const ids = Object.values(E.GameMode);
-    assert.equal(ids[ids.length - 2], 'word_arena');
-    assert.equal(ids[ids.length - 3], 'boss_raid');
+    assert.equal(ids[ids.length - 3], 'word_arena');
+    assert.equal(ids[ids.length - 4], 'boss_raid');
   });
 });
 
