@@ -89,6 +89,9 @@ export const BANH_MI_NO_CLASS = { code: 'banh-mi-no-class', message: 'Quán Bán
 /** Cắm Cờ Đồng Làng has no class match yet (team matches come in PR 5): the reply's code and words. */
 export const FIELD_CLAIM_NO_CLASS = { code: 'chiem-o-no-class', message: 'Cắm Cờ Đồng Làng chưa có trận cả lớp. Em chơi một mình với Bạn Máy nhé!' } as const;
 
+/** Chơi một mình từ Bài (PR S1): a lesson's hidden battle never opens a class match. */
+export const SOLO_NO_CLASS = { code: 'solo-no-class', message: 'Trận chơi một mình của Bài không mở được trận cả lớp.' } as const;
+
 export class MatchError extends Error {
   /** Extra fields for the JSON reply (e.g. a suggested free look). */
   constructor(public status: number, message: string, public extra?: Record<string, unknown>) {
@@ -733,6 +736,8 @@ export function createMatchService(deps: MatchDeps) {
       const length = matchLength(opts.minutes === undefined ? DEFAULT_MATCH_MINUTES : opts.minutes);
       if (!length) throw new MatchError(400, 'Độ dài trận chỉ được là 10, 20 hoặc 30 phút.');
       const battle = await deps.loadBattle(battleId);
+      // Chơi một mình: a hidden battle has no tutor (404 below anyway); refused by name all the same.
+      if (battle?.soloLesson) throw new MatchError(409, SOLO_NO_CLASS.message, { code: SOLO_NO_CLASS.code });
       if (!battle || !battle.tutorId || battle.tutorId !== tutorId) throw new MatchError(404, 'Không tìm thấy đấu trường của bạn.');
       const at = now();
       const open = await store.forBattle(battle.id);

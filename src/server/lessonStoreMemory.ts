@@ -94,6 +94,9 @@ export class MemoryLessonStore implements LessonStore {
     const l = this.lessons.get(input.lessonId);
     if (!l) throw new LessonStoreError('lesson-not-found');
     if (l.archivedAt !== null) throw new LessonStoreError('lesson-archived');
+    // Chơi một mình: one attempt per session, like the unique session_id in the database.
+    const same = input.sessionId ? this.attempts.find((a) => a.sessionId === input.sessionId) : undefined;
+    if (same) return structuredClone(same);
     const row: LessonAttemptRow = {
       id: this.newId(),
       lessonId: l.id,
@@ -106,6 +109,7 @@ export class MemoryLessonStore implements LessonStore {
       completed: input.completed,
       matchId: input.matchId ?? null,
       ...(input.roomId ? { roomId: input.roomId } : {}),
+      ...(input.sessionId ? { sessionId: input.sessionId } : {}),
       createdAt: this.iso(),
     };
     this.attempts.push(row);
