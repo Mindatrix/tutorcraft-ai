@@ -151,6 +151,26 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     promptHint: 'a friendly one-against-one sparring match on a wooden festival stage at sunset: every right answer lands a blow',
     preview: null,
   },
+  // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): a bánh mì cart at the corner of an alley; 12 items = 4
+  // customers × 3, a right answer puts the item into the bread, a wrong one leaves it empty (banhmi.ts).
+  // Alone only (no 1-1 room, no class match for now). Off in gameFlags.ts until Đạt has tried it.
+  [GameMode.BANH_MI_SHOP]: {
+    id: GameMode.BANH_MI_SHOP,
+    key: 'BANH_MI_SHOP',
+    name: 'Banh Mi Shop',
+    nameVi: 'Quán Bánh Mì Từ Vựng',
+    genre: 'Bán bánh mì',
+    blurb: 'Đọc phiếu gọi món, chọn khay đúng để kẹp bánh cho khách. 4 khách, 12 món, sai không bị trừ gì.',
+    icon: '🥖',
+    status: 'replaced',
+    replaces: 'none',
+    scenarios: BOSS_SCENARIOS,
+    camera: 'side_2_5d',
+    fallbackMap: 'sky_arena',
+    hud: { boss: 'Khách', hero: 'Món đúng' },
+    promptHint: 'a cheerful bánh mì cart at the corner of an alley early in the morning: every right answer puts one more filling into the bread',
+    preview: null,
+  },
 };
 
 export const GAME_MODE_IDS = Object.values(GameMode) as GameMode[];
@@ -187,6 +207,11 @@ export function isRaidGame(game: unknown): boolean {
 /** Võ Đài Từ Vựng: 3 rounds of its own bars, worked out on the server (arena.ts); no HP of the classic kind. */
 export function isArenaGame(game: unknown): boolean {
   return game === GameMode.WORD_ARENA;
+}
+
+/** Quán Bánh Mì Từ Vựng: 12 items of its own count, worked out on the server (banhmi.ts); no HP of the classic kind. */
+export function isBanhMiGame(game: unknown): boolean {
+  return game === GameMode.BANH_MI_SHOP;
 }
 
 export function isGameMode(value: unknown): value is GameMode {

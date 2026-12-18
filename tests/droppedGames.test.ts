@@ -21,8 +21,8 @@ const ON: GameMode[] = [GameMode.KAYAK_RUSH_3D, GameMode.RIVER_FISHING, GameMode
 
 test('only Đua thuyền, Câu cá, Leo núi, Kéo co and Đại chiến Boss are games now; the 4 deleted names are known, not games', () => {
   assert.deepEqual([...REMOVED_GAMES].sort(), REMOVED);
-  assert.deepEqual([...GAME_MODE_IDS].sort(), [...ON, GameMode.WORD_ARENA].sort());
-  assert.deepEqual(Object.keys(GAME_FLAGS).sort(), [...ON, GameMode.WORD_ARENA].sort());
+  assert.deepEqual([...GAME_MODE_IDS].sort(), [...ON, GameMode.WORD_ARENA, GameMode.BANH_MI_SHOP].sort());
+  assert.deepEqual(Object.keys(GAME_FLAGS).sort(), [...ON, GameMode.WORD_ARENA, GameMode.BANH_MI_SHOP].sort());
   assert.deepEqual(gamesOn().sort(), [...ON].sort());
   for (const g of REMOVED) {
     assert.equal(isRemovedGame(g), true, g);

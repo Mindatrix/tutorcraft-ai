@@ -58,3 +58,21 @@ export const BANH_MI_PRAISE: Record<'delighted' | 'happy' | 'cheer', readonly st
 
 /** The four customers' names (general, not real people). */
 export const BANH_MI_CUSTOMER_NAMES = ['Bà cụ', 'Chú xe ôm', 'Bạn học sinh', 'Cô nhân viên'] as const;
+
+/** Words of the real session (PR 3): the lesson's own questions, graded by the server. */
+export const BANH_MI_PLAY_WORDS = {
+  hit: 'Kẹp được món!',
+  tooFast: 'Đúng rồi!',
+  miss: 'Món này để trống',
+  timeout: 'Hết giờ',
+  line: (right: boolean, timedOut: boolean, item: number, total: number) =>
+    right ? `Món ${item} trên ${total} đã vào bánh.` : timedOut ? 'Hết giờ rồi, món này để trống. Sai không bị trừ gì cả.' : 'Không sao, món này để trống. Sai không bị trừ gì cả.',
+  tooFastLine: 'Đúng, nhưng em trả lời nhanh quá nên chuỗi giữ nguyên.',
+  continueCta: 'Món tiếp theo',
+  lastCta: 'Đóng quầy',
+  streak: 'Chuỗi đúng',
+  leaveBody: 'Ca này sẽ dừng lại và kết quả chưa được nộp.',
+  lobbySubtitle: 'Bán bánh mì bằng câu hỏi của bài này: đọc phiếu, chọn đáp án đúng để kẹp bánh cho khách.',
+  details: 'Xem chi tiết',
+  sending: 'Máy chủ đang chấm điểm…',
+} as const;

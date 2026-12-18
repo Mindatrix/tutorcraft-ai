@@ -196,6 +196,24 @@
     "Thời gian mỗi câu theo cấp độ: cấp độ 0–2 là 8 giây, 3–4 là 6 giây, từ cấp độ 5 là 5 giây.",
     "Trả lời quá nhanh, chưa kịp đọc câu thì đòn không tính."
    ]
+  },
+  "banh_mi_shop": {
+   "goal": "Bán bánh mì ở Xe Bánh Mì Nhà Mình bằng câu hỏi của bài. Mỗi ca có 4 khách, mỗi khách gọi 3 món: tất cả 12 món. Đúng thì nguyên liệu được kẹp vào bánh; sai hoặc hết giờ thì món đó để trống, không bị trừ gì. Đúng từ 8 món trở lên là đắt khách.",
+   "controls": [
+    "Chọn nhân vật ở sảnh rồi mở quầy. Sau khi đếm 3-2-1, phiếu gọi món tự hiện và đồng hồ chỉ bắt đầu chạy từ lúc đó.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để làm món tiếp theo.",
+    "Esc hoặc nút Thoát để dừng."
+   ],
+   "skills": [
+    "Gạch đáp án: bật lên rồi chạm vào đáp án để gạch hoặc bỏ gạch; lúc này chạm không nộp bài. Tắt nút để chọn đáp án.",
+    "Ôn lại sau: đánh dấu món đang làm, hoặc ngay ở màn đúng/sai. Cuối ca xem lại các câu đã đánh dấu kèm đáp án đúng và giải thích."
+   ],
+   "tips": [
+    "Đúng 10 món trở lên được 3 sao, 8–9 món được 2 sao.",
+    "Thời gian mỗi món theo cấp độ: cấp độ 0–2 là 8 giây, 3–4 là 6 giây, từ cấp độ 5 là 5 giây.",
+    "Thanh chờ trên đầu khách chỉ để vui: hết thanh khách chỉ ngáp, em không bị trừ gì."
+   ]
   }
  }
 }
