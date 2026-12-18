@@ -34,6 +34,8 @@ import {
 } from './fixtures';
 import { clearDemoHomeProgress } from './quick-practice';
 import { buildDuelRoomHref } from './room-types';
+// Chơi một mình từ Bài (PR S2): its own lines, added only.
+import { canPlaySolo, soloPlayHref, SOLO_BUTTON_LABEL } from './solo-types';
 import {
   buildHomeSuggestions,
   getLatestAccuracyPercent,
@@ -466,6 +468,17 @@ export default function HomePracticeView() {
                         </Link>
                       );
                     })()}
+                    {/* Chơi một mình (PR S2): 3 game một người, cờ bật, Bài ≥ 4 từ; còn lại giữ khung cũ */}
+                    {canPlaySolo(lesson, sourceMode) && soloPlayHref(lesson.id) ? (
+                      <Link
+                        href={soloPlayHref(lesson.id)!}
+                        aria-label={`${SOLO_BUTTON_LABEL} bài ${lesson.title}`}
+                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-3.5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
+                      >
+                        <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{SOLO_BUTTON_LABEL}</span>
+                      </Link>
+                    ) : (
                     <button
                       type="button"
                       onClick={() =>
@@ -479,6 +492,7 @@ export default function HomePracticeView() {
                       <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Chơi game (đấu máy)</span>
                     </button>
+                    )}
                     <button
                       type="button"
                       onClick={() =>
