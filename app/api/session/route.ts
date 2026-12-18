@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     if (!battleId) return Response.json({ error: 'Không tìm thấy đấu trường.' }, { status: 404 });
     // Signed in (tc_student) and joining their own tutor's open class match: play as the account.
     const account = isDemoBattleId(battleId) ? null : await linkedAccount(req, battleId, { accounts: studentAccounts, openMatch: (id) => matches().openWithTutor(id) });
-    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow, account });
+    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow, account, ...{ tryArena: body.tryArena } });
     return Response.json(res, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return sessionErrorResponse(e);

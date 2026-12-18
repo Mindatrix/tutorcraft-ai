@@ -73,6 +73,10 @@ import { open, seal } from './crypto';
 import type { LoadedBattle } from './battles';
 import type { SessionRecord, SessionStore } from './sessionStore';
 import { accountKey, isAccountKey } from './studentLink';
+// Võ Đài Từ Vựng (PR 3, 18/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { GameMode, isArenaGame } from '../engine';
+import { ARENA_MIN_SECONDS, arenaResult, arenaSeconds, arenaStars, type ArenaResult } from '../engine/arena';
+import { isGameOn } from '../config/gameFlags';
 
 export class SessionError extends Error {
   constructor(public status: number, message: string) {
@@ -84,6 +88,8 @@ interface TokenPayload {
   sid: string;
   bid: string;
   exp: number;
+  /** Võ Đài Từ Vựng tried with ?thu-vo-dai=1 while its flag is off (this session only). */
+  arena?: 1;
 }
 
 export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -119,6 +125,8 @@ export interface SessionView {
  * leo", owner 07/12/2026) and Kéo co ("Chạm để kéo", 09/12/2026).
  */
 const CAST_FLOW_GAMES = new Set<string>(['river_fishing', 'kayak_rush', 'mountain_climb', 'tug_of_war', 'boss_raid']);
+// Võ Đài Từ Vựng plays in steps too (the next question comes when the scene is ready).
+CAST_FLOW_GAMES.add('word_arena');
 
 export interface FinalizeResult {
   flagged: boolean;
@@ -136,6 +144,32 @@ export interface FinalizeResult {
   tug?: TugOutcome | null;
   /** Đại chiến Boss alone only: the student's Boss, down or got away (raid.ts). */
   raid?: RaidOutcome | null;
+  /** Võ Đài Từ Vựng alone only: the 3 rounds against the computer, from the server's own log (arena.ts). */
+  arena?: ArenaOutcome | null;
+}
+
+/** Võ Đài Từ Vựng's end, as stored with the score (stars as the kit's: 3 won ≥ 80 %, 2 won or ≥ 60 %, 1). */
+export interface ArenaOutcome {
+  result: ArenaResult;
+  stars: 1 | 2 | 3;
+  roundsWon: { me: number; foe: number };
+  bestStreak: number;
+  correct: number;
+  answered: number;
+}
+
+/**
+ * Võ Đài Từ Vựng: seconds per question. By cấp độ (arenaSeconds: 0–2 → 8, 3–4 → 6, 5 → 5); a time the
+ * tutor set by hand (`secondsPerQuestion`, when the battle carries one) wins; never under 5 s.
+ */
+export function arenaQuestionSeconds(config: Pick<LoadedBattle['config'], 'level'> & { secondsPerQuestion?: unknown }): number {
+  const manual = typeof config.secondsPerQuestion === 'number' ? config.secondsPerQuestion : null;
+  return Math.max(ARENA_MIN_SECONDS, arenaSeconds(config.level, manual));
+}
+
+/** `?thu-vo-dai=1` while the flag is off: the battle played as Võ Đài for that session only (Q12). */
+export function arenaTryBattle(battle: LoadedBattle): LoadedBattle {
+  return { ...battle, config: { ...battle.config, gameMode: GameMode.WORD_ARENA, mode: 'gamified', scenarioKey: undefined } };
 }
 
 /** 'skipped' = intentionally not stored (demo battle / no database). */
@@ -277,6 +311,8 @@ export function contextFor(battle: LoadedBattle, variant: number | null, session
     : {};
   // Đại chiến Boss alone: the student's Boss from the questions (11/12/2026: built for long streaks; a class match: the room's).
   const raid = isRaidGame(battle.config.gameMode) ? { raidHp: raidSoloHp(questions.length) } : {};
+  // Võ Đài Từ Vựng: the time per question by cấp độ, or the tutor's own (arenaQuestionSeconds).
+  const arena = isArenaGame(battle.config.gameMode) ? { arenaSeconds: arenaQuestionSeconds(battle.config) } : {};
   return {
     questions,
     config: battle.config,
@@ -285,6 +321,7 @@ export function contextFor(battle: LoadedBattle, variant: number | null, session
     seed: hashString(sessionId),
     ...tug,
     ...raid,
+    ...arena,
   };
 }
 
@@ -396,6 +433,11 @@ export function createSessionService(deps: SessionDeps) {
     if (!rec || rec.battleId !== p.bid) throw new SessionError(404, 'Không tìm thấy phiên đấu.');
     if (!battle) throw new SessionError(404, 'Đấu trường không còn tồn tại.');
     const sched = await scheduleFor(rec, battle);
+    // Võ Đài Từ Vựng tried while off (?thu-vo-dai=1): the session plays the battle as Võ Đài.
+    if (p.arena && !isGameOn(GameMode.WORD_ARENA) && !sched) {
+      const tried = arenaTryBattle(battle);
+      return { store, rec, battle: tried, ctx: contextFor(tried, rec.variant, rec.id), sched, fromCache: !!hit };
+    }
     return { store, rec, battle, ctx: contextFor(battle, rec.variant, rec.id), sched, fromCache: !!hit };
   }
 
@@ -515,6 +557,16 @@ export function createSessionService(deps: SessionDeps) {
       // Cast flow: asked for by the client, and only for a game that has it.
       const game = resolveGameMode(battle.config);
       if (input.castFlow === true && game && CAST_FLOW_GAMES.has(game)) rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt }];
+      // Võ Đài Từ Vựng tried while its flag is off (?thu-vo-dai=1): this session only, never Boat Race.
+      if ((input as { tryArena?: unknown }).tryArena === true && !isGameOn(GameMode.WORD_ARENA) && battle.config.scenario !== 'boat_race') {
+        if (input.castFlow === true) rec.log = [{ t: 'flow', flow: 'cast', at: rec.startedAt }];
+        await deps.storeFor(battle.id).create(rec);
+        const tried = arenaTryBattle(battle);
+        const triedCtx = contextFor(tried, variant, rec.id);
+        const triedToken = seal({ sid: rec.id, bid: battle.id, exp: now() + SESSION_TTL_MS, arena: 1 } satisfies TokenPayload);
+        const triedRb = rebuildSession(triedCtx, rec.startedAt, rec.log);
+        return { token: triedToken, view: view(rec, triedCtx, triedRb.state, null, null, triedRb) };
+      }
       await deps.storeFor(battle.id).create(rec);
       const ctx = contextFor(battle, variant, rec.id);
       const token = seal({ sid: rec.id, bid: battle.id, exp: now() + SESSION_TTL_MS } satisfies TokenPayload);
@@ -770,6 +822,9 @@ export function createSessionService(deps: SessionDeps) {
       return { flagged: true, reasons: verdict.reasons, score: null, hpRemaining: null, saved: false };
     }
 
+    // Võ Đài Từ Vựng alone: its own end from the server's arena state, then saved as every game.
+    if (isArenaGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched) return finalizeArena(store, rec, battle, ctx, state, timings, base);
+
     // Đại chiến Boss alone: the student's Boss. In a class match the Boss is the class's (the room).
     const raidGame = isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified';
     const raid = raidGame && !sched ? raidOutcome(state.raid ?? NO_RAID) : null;
@@ -795,6 +850,32 @@ export function createSessionService(deps: SessionDeps) {
     }
     if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
     return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race, climb, tug, raid };
+  }
+
+  /** Võ Đài Từ Vựng alone: the result from the server's own log (arena.ts), stored as every game's. */
+  async function finalizeArena(store: SessionStore, rec: SessionRecord, battle: LoadedBattle, ctx: BattleCtx, state: BattleState, timings: AnswerTiming[], base: BattleCtx): Promise<FinalizeResult> {
+    const a = state.arena;
+    const result: ArenaResult = (a && arenaResult(a)) ?? 'lost';
+    const arena: ArenaOutcome = {
+      result,
+      stars: (a && arenaStars(a)) ?? 1,
+      roundsWon: a ? { ...a.roundsWon } : { me: 0, foe: 0 },
+      bestStreak: a?.best ?? 0,
+      correct: a?.correct ?? 0,
+      answered: a?.answered ?? 0,
+    };
+    // boss_defeated follows the arena: the match won.
+    const score = scoreBattle(ctx.questions, state.answers, ctx.config, DEFAULT_EXPECTED_ACCURACY, questGems(state.quests), result === 'won');
+    const hpRemaining = state.hp;
+    const outcome = await deps.persistResult({ battle, rec, ctx, state, score, hpRemaining, timings });
+    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race: null, ...{ arena } }, resultSaved: outcome === 'skipped' ? null : outcome };
+    if (!(await store.update(finished, rec.version))) {
+      const now2 = await store.get(rec.id);
+      if (now2?.status === 'finished') return finalizeRecord(store, now2, battle, base, null);
+      throw new SessionError(409, 'Kết quả đã được nộp.');
+    }
+    if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
+    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race: null, arena };
   }
 }
 

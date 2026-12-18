@@ -24,6 +24,8 @@ export const GameMode = {
   TUG_OF_WAR: 'tug_of_war',
   // Đại chiến Boss (owner, 09/12/2026): right answers hit one friendly Boss; streaks hit harder (raid.ts).
   BOSS_RAID: 'boss_raid',
+  // Võ Đài Từ Vựng (owner, 10/12/2026; PR 3 18/12/2026): one against one, 3 rounds, right = strike, wrong = struck (arena.ts).
+  WORD_ARENA: 'word_arena',
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 

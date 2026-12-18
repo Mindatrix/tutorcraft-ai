@@ -22,3 +22,24 @@ export const ARENA_RULES = [
   'Đúng liền 3, 5, 8, 15 câu: đòn mạnh hơn. Chuỗi giữ qua hiệp.',
   'Đánh đủ 3 hiệp (hoặc hết 20 câu). Thắng nhiều hiệp hơn là thắng trận.',
 ];
+
+/** Words for a real session (PR 3): the lesson's own questions, the server's numbers. */
+export const ARENA_PLAY_WORDS = {
+  hit: 'Đúng rồi!',
+  tooFast: 'Đúng, nhưng nhanh quá',
+  miss: 'Chưa đúng',
+  timeout: 'Hết giờ',
+  streak: 'Chuỗi đúng',
+  continueCta: 'Câu tiếp',
+  start: 'Lên võ đài',
+  leaveBody: 'Trận này dừng lại. Những câu em đã trả lời vẫn được tính như một lần luyện.',
+  keep: (n: number) => (n > 0 ? `Chuỗi ${n} câu đúng vẫn giữ.` : 'Hiệp mới, cả hai bên đầy máu.'),
+  roundsSpoken: (round: number, me: number, foe: number) => `Hiệp ${round}. Hiệp thắng: em ${me}, đối thủ ${foe}`,
+  line: (kind: 'hit' | 'miss' | 'timeout', a: { lastHit: { amount: number; ko: boolean } | null; hp: { me: number; foe: number } }, tooFast: boolean): string => {
+    if (tooFast) return 'Em trả lời nhanh quá nên đòn này không tính. Đọc kỹ câu rồi hãy chọn nhé.';
+    const h = a.lastHit;
+    if (kind === 'hit') return h ? (h.ko ? `Em ra đòn ${h.amount}. Đối thủ đo ván!` : `Em ra đòn ${h.amount}. Đối thủ còn ${a.hp.foe} máu.`) : 'Đúng rồi!';
+    const lead = kind === 'timeout' ? 'Hết giờ, đối thủ ra đòn' : 'Đối thủ ra đòn';
+    return h ? (h.ko ? `${lead} ${h.amount}. Em thua hiệp này, cố lên hiệp sau!` : `${lead} ${h.amount}. Em còn ${a.hp.me} máu.`) : `${lead}.`;
+  },
+} as const;

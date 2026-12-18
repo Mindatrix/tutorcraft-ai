@@ -178,6 +178,24 @@
     "Trên lớp cả lớp chung một Bông Sấm lớn, máu theo số bạn đang chơi, nên lớp đông hay ít đều thắng được. Câu hỏi đến theo nhịp cả lớp, không cần chạm.",
     "Màn chung chỉ hiện máu Bông Sấm và tổng sát thương của cả lớp; sát thương của em chỉ em thấy. Trả lời quá nhanh, chưa kịp đọc thì đòn không tính."
    ]
+  },
+  "word_arena": {
+   "goal": "Đấu võ 1 đối 1 với máy bằng câu hỏi của bài. Trận có 3 hiệp, mỗi hiệp mỗi bên 100 máu. Câu đúng thì nhân vật của em ra đòn; sai hoặc hết giờ thì đối thủ đánh lại. Hạ đối thủ là thắng hiệp đó; thắng nhiều hiệp hơn là thắng trận.",
+   "controls": [
+    "Chọn nhân vật ở sảnh rồi lên võ đài. Sau khi đếm 3-2-1, câu hỏi tự hiện và đồng hồ chỉ bắt đầu chạy từ lúc đó.",
+    "Chọn đáp án bằng nút lớn, hoặc phím 1–4 / A–D trên máy tính.",
+    "Xem đúng sai và đáp án đúng, rồi chạm (Space / Enter) để tiếp tục.",
+    "Esc hoặc nút Thoát để dừng."
+   ],
+   "skills": [
+    "Gạch đáp án: bật lên rồi chạm vào đáp án để gạch hoặc bỏ gạch; lúc này chạm không nộp bài. Tắt nút để chọn đáp án.",
+    "Ôn lại sau: đánh dấu câu đang làm, hoặc ngay ở màn đúng/sai. Cuối trận xem lại các câu đã đánh dấu kèm đáp án đúng và giải thích."
+   ],
+   "tips": [
+    "Đúng liền 3, 5, 8, 15 câu thì đòn mạnh hơn. Chuỗi đúng giữ qua các hiệp, sai một câu thì chuỗi đếm lại từ đầu.",
+    "Thời gian mỗi câu theo cấp độ: cấp độ 0–2 là 8 giây, 3–4 là 6 giây, từ cấp độ 5 là 5 giây.",
+    "Trả lời quá nhanh, chưa kịp đọc câu thì đòn không tính."
+   ]
   }
  }
 }

@@ -11,6 +11,10 @@ import { tugSoloLine, tugProgress, type TugProgress } from './tug';
 import { raidProgress, raidSoloHp, type RaidProgress } from './raid';
 import type { BotStep } from './race';
 import { isClimbGame, isRaidGame, isTugGame } from './gameModes';
+// Võ Đài Từ Vựng (PR 3, 18/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isArenaGame } from './gameModes';
+import { raidTooFast } from './raid';
+import { ARENA_QUESTIONS, arenaAnswer, arenaOver, arenaResult, arenaStart, type ArenaState } from './arena';
 
 // Pure battle state machine shared by every theme and scenario.
 // The UI only renders state and dispatches actions.
@@ -47,6 +51,8 @@ export interface BattleCtx {
   tugLine?: number;
   /** Đại chiến Boss alone: the Boss's HP (raidSoloHp, set by the server). A class match has none. */
   raidHp?: number;
+  /** Võ Đài Từ Vựng: seconds per question (arenaSeconds of the cấp độ, set by the server). */
+  arenaSeconds?: number;
 }
 
 /** Class Boss: the student's and the boss's "out of HP" messages (owner, 06/12/2026). */
@@ -115,6 +121,8 @@ export interface BattleState {
   tug?: TugProgress;
   /** Đại chiến Boss: the student's hits and (alone) the Boss's HP (raid.ts). In class, own hits only. */
   raid?: RaidProgress;
+  /** Võ Đài Từ Vựng: the 3 rounds so far, from the answers (arena.ts), worked out here with the score. */
+  arena?: ArenaState;
   revives?: number;
   /** Increments on every event so the UI can fire one SFX / animation per event. */
   event: { kind: BattleEvent; n: number; amount?: number; beats?: StoryBeat[] } | null;
@@ -134,6 +142,24 @@ export type BattleAction =
 /** Đại chiến Boss: the student's hits so far; alone, against a Boss of their own (class: the room's). */
 function raidOf(ctx: BattleCtx, answers: BattleState['answers']): RaidProgress {
   return raidProgress(ctx.questions, answers, ctx.keepPlaying ? null : (ctx.raidHp ?? raidSoloHp(ctx.questions.length)));
+}
+
+/**
+ * Võ Đài Từ Vựng: the match from the answers (each question once). A right answer faster than a
+ * person can read is still right but strikes nothing (`counts: false`, as in Đại chiến Boss).
+ */
+function arenaOf(ctx: BattleCtx, answers: BattleState['answers']): ArenaState {
+  const byId = new Map(ctx.questions.map((q) => [q.id, q]));
+  const seen = new Set<number>();
+  let a = arenaStart(Math.min(ARENA_QUESTIONS, Math.max(1, ctx.questions.length)));
+  for (const rec of answers) {
+    const q = byId.get(rec.questionId);
+    if (!q || seen.has(rec.questionId)) continue;
+    seen.add(rec.questionId);
+    const right = isAnswerCorrect(q, rec);
+    a = arenaAnswer(a, right, { counts: !(right && raidTooFast(q, rec)) });
+  }
+  return a;
 }
 
 export function initialBattleState(ctx: BattleCtx): BattleState {
@@ -168,6 +194,8 @@ export function initialBattleState(ctx: BattleCtx): BattleState {
     event: null,
     // Đại chiến Boss: the Boss at full HP from the first screen.
     ...(isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { raid: raidOf(ctx, []) } : {}),
+    // Võ Đài Từ Vựng: both bars full from the first screen, and the arena's time for the first question.
+    ...(isArenaGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { arena: arenaOf(ctx, []), ...(ctx.arenaSeconds ? { questionTime: ctx.arenaSeconds, timeLeft: ctx.arenaSeconds } : {}) } : {}),
   };
 }
 
@@ -226,6 +254,8 @@ function answer(s: BattleState, chosen: number, ctx: BattleCtx, grade?: Grade, r
   if (isClimbGame(ctx.config.gameMode)) return { ...told, climb: climbProgress(ctx.questions, told.answers) };
   if (isTugGame(ctx.config.gameMode)) return { ...told, tug: tugProgress(ctx.questions, told.answers, ctx.keepPlaying ? null : (ctx.tugBot ?? null), ctx.tugLine ?? tugSoloLine(ctx.questions.length)) };
   if (isRaidGame(ctx.config.gameMode)) return { ...told, raid: raidOf(ctx, told.answers) };
+  // Võ Đài Từ Vựng: the arena's own bars decide; the classic HP is left as it was (never a classic defeat).
+  if (isArenaGame(ctx.config.gameMode)) return { ...told, hp: s.hp, arena: arenaOf(ctx, told.answers) };
   return told;
 }
 
@@ -408,8 +438,17 @@ function next(s: BattleState, ctx: BattleCtx): BattleState {
   if (gamified && !ctx.keepPlaying && s.raid?.down) {
     return { ...s, phase: 'result', outcome: 'victory', event: emit(s, 'victory') };
   }
+  // Võ Đài Từ Vựng alone: the third K.O. or the arena's last question ends it; won = victory (arena.ts).
+  if (gamified && !ctx.keepPlaying && s.arena && arenaOver(s.arena)) {
+    const won = arenaResult(s.arena) === 'won';
+    return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
+  }
   if (s.idx + 1 >= ctx.questions.length) {
     return { ...s, phase: 'result', outcome: 'victory', event: emit(s, 'victory') };
+  }
+  // Võ Đài Từ Vựng: every question has the arena's time (arenaSeconds), no Miracle Buff.
+  if (gamified && isArenaGame(ctx.config.gameMode) && ctx.arenaSeconds) {
+    return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.arenaSeconds, timeLeft: ctx.arenaSeconds, feedback: null };
   }
 
   const idx = s.idx + 1;
