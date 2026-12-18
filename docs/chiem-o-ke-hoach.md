@@ -146,7 +146,14 @@ Sảnh (chọn cấp độ, nhân vật, luật 3 dòng) → ghép đối thủ 
 
 ### Chống gian lận
 
-- Đáp án và kết quả câu do máy chủ chấm; luật "trả lời quá nhanh" có sẵn vẫn áp dụng.
+- Đáp án và kết quả câu do máy chủ chấm.
+- **Luật "trả lời quá nhanh" riêng cho Chiếm Ô (PR 3b, `fieldClaimVerdict` trong `src/server/fieldClaimSession.ts`).** Luật chung (`assessTimings`: cứ 3 câu quá nhanh là gắn cờ) dành cho trận ngắn; trận 10–30 phút có hàng trăm câu nên vài cú bấm vội rải rác sẽ bị gắn cờ oan. Chiếm Ô gắn cờ khi có MỘT trong các điều sau:
+  1. Có câu trả lời trước khi câu kịp hiện (giống luật chung).
+  2. Ít nhất **3** câu quá nhanh **và** chúng chiếm từ **30 %** số câu đã trả lời thật trở lên (câu hết giờ không tính vào mẫu số).
+  3. Một **cửa sổ trượt**: trong 10 câu liên tiếp bất kỳ có từ **6** câu quá nhanh trở lên (bắt kiểu chơi đàng hoàng rồi bấm bừa một đoạn).
+  4. Câu viết dài mà gõ nhanh hơn sức người (giống luật chung).
+  5. Từ 5 câu trở lên, trung bình dưới 1 giây một câu (giống luật chung).
+- Luật chung `assessTimings` KHÔNG đổi; 7 game khác vẫn dùng nó. Phiên Chiếm Ô bị gắn cờ thì không lưu kết quả, như mọi game.
 - Máy em không gửi bàn, không gửi số ô; chỉ gửi đáp án và ô nhắm.
 - Phiên thử khi cờ còn tắt (`?thu-chiem-o=1`) được ghi dấu trong nhật ký, giống PR 3b của Quán Bánh Mì. Nhờ đó lần chốt thứ hai và lượt quét gửi lại vẫn chấm theo luật Chiếm Ô, và không trả điểm hai lần.
 
@@ -186,11 +193,11 @@ Sảnh (chọn cấp độ, nhân vật, luật 3 dòng) → ghép đối thủ 
 
 Mỗi PR liệt kê **file dùng chung** cần Đạt cấp quyền riêng. File của riêng game (`src/engine/chiemo.ts`, `src/components/games/chiemo/*`, test mới) không cần hỏi.
 
-### PR docs (PR này)
+### PR docs: XONG
 
 `docs/chiem-o-ke-hoach.md`. Không có code.
 
-### PR 1: luật thuần, bot và test (không có giao diện)
+### PR 1: luật thuần, bot và test (không có giao diện): XONG (#135)
 
 - **File riêng:** `src/engine/chiemo.ts`:
   - bàn 6×6 và ô kề;
@@ -210,7 +217,7 @@ Mỗi PR liệt kê **file dùng chung** cần Đạt cấp quyền riêng. File
   - `BattleState` của 7 game kia không đổi.
 - **Rủi ro:** thấp. Chỉ thêm, chưa có đường vào.
 
-### PR 2: giao diện trên `/game-kit-demo`
+### PR 2: giao diện trên `/game-kit-demo`: XONG (#136)
 
 - **File riêng:** `src/components/games/chiemo/`:
   - `ChiemOBoard.tsx` (bàn SVG);
@@ -225,7 +232,20 @@ Mỗi PR liệt kê **file dùng chung** cần Đạt cấp quyền riêng. File
   - luồng sảnh → kết quả.
 - **Rủi ro:** G14 khung hình (36 ô cùng hiệu ứng), G15 màn nhỏ (xem phần f).
 
-### PR 3: đăng ký game sau cờ TẮT
+### PR 3: đăng ký game sau cờ TẮT: XONG (#137)
+
+**Các quyết định nhỏ của PR 3 (đã duyệt):**
+
+- Thời lượng gia sư chọn lưu trong `settings.extra.fieldMinutes` của Bài; trận đọc `config.fieldMinutes`, thiếu hoặc lạ thì 10 phút; chơi thử luôn 5 phút.
+- Đồng hồ trận chạy từ câu đầu tiên máy chủ phát (luồng cast: lần `ready` đầu), không tính sảnh.
+- Câu hỏi dựng dần theo seed của phiên: số câu đã trả lời cộng 3 câu đón trước; câu lặp lại là bản sao có id mới.
+- Câu đúng nhưng trả lời quá nhanh không cắm cờ ô nào.
+- Hoà mùa: kết quả lưu như thua, màn kết hiện chữ "Hoà mùa".
+- Nhật ký phiên Chiếm Ô giữ tới 2400 mục (game khác vẫn 200).
+- Sao và điểm chỉ tính trên các câu đã trả lời.
+- Trang chủ: thẻ game thêm SAU `WORLDS_ON`, chỉ khi cờ bật.
+- Trận lớp trả 409 `chiem-o-no-class`.
+- Sửa thêm `app/api/session/answer/route.ts` (1 dòng) và `src/server/matchService.ts` (add-only), Đạt duyệt khi làm.
 
 - **File dùng chung** (giống PR 3 của Quán Bánh Mì):
   - `src/engine/types.ts` (`GameMode`, thứ tự; thêm thời lượng trận tuỳ chọn vào cấu hình trận, mặc định 10 phút);
@@ -259,12 +279,18 @@ Mỗi PR liệt kê **file dùng chung** cần Đạt cấp quyền riêng. File
 
 ### PR 3b: hoàn thiện trước khi bật cờ
 
-- Trận lớp trả 409 `chiem-o-no-class` (`matchService.ts`).
-- Dấu thử trong nhật ký (`session.ts`, `sessionService.ts`).
-- Giao bài lọc theo cờ (`lesson-draft.ts`).
-- Thẻ trang chủ `ChiemOCardArt.tsx` (`Landing.tsx`, add-only).
+Đã làm sẵn ở PR 3: 409 trận lớp, dấu thử trong nhật ký, Giao bài lọc theo cờ, thẻ thử trên trang chủ.
+
+**Đã làm trong PR 3b:**
+
+- Luật "trả lời quá nhanh" theo tỉ lệ và cửa sổ trượt (xem mục Chống gian lận).
+- Test cô lập trong `tests/fieldclaim-session.test.ts`: một phiên Chiếm Ô chạy xen kẽ, cùng máy chủ và cùng kho phiên, với từng game trong 7 game kia và trận Đấu Boss. Kết quả và bàn cuối phải giống hệt lúc game đó chạy một mình. Cờ TẮT thì game không lộ ở trang chủ, Giao bài hay trận lớp.
+
+**Còn lại, chờ Đạt:**
+
+- **Đường vào trận từ Bài.** Hiện Bài chỉ có "Luyện nhanh" (thẻ trên máy em) và "Đấu với bạn" (phòng S2). Chưa có đường nào từ Bài vào phiên máy chủ (`sessionService`), nên `fieldMinutes` của Bài chưa tới được trận. Làm đường này cần sửa file ngoài danh sách được phép.
+- **Ván bỏ dở.** Chọn một trong các cách đã đề xuất (chốt khi em vào lại; hạn chót riêng; hàng quét riêng). Cách 2 và 3 phải sửa `sessionStore.ts`.
 - G15 đo thật ở 360/375/414, sáng và tối.
-- **Test:** `tests/chiemo-pr3b.test.ts`.
 
 ### PR 4 (tuỳ chọn): phòng 1-1 trên hạ tầng S2
 
