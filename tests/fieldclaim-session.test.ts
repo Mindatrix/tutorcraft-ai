@@ -438,3 +438,139 @@ describe('Chiếm Ô PR 3 (9): the device side (pure)', () => {
     }
   });
 });
+
+// ------------------------------------------------------------------------------------------ PR 3b
+
+import { assessTimings, type AnswerTiming } from '../src/engine/anticheat';
+import { FIELD_BURST_FAST, FIELD_BURST_WINDOW, FIELD_FAST_MIN, FIELD_FAST_SHARE, fieldClaimVerdict } from '../src/server/fieldClaimSession';
+import { playableMatchGame, withPlayableGame } from '../src/config/gameFlags';
+
+const t = (ms: number, timedOut = false): AnswerTiming => ({ questionId: 1, elapsedMs: ms, minPlausibleMs: 1500, timedOut });
+const slow = (n: number) => Array.from({ length: n }, () => t(4000));
+const quick = (n: number) => Array.from({ length: n }, () => t(600));
+
+describe('Chiếm Ô PR 3b (1): too fast by share or burst, not by 3 in a whole match', () => {
+  it('the rule\'s numbers', () => {
+    assert.deepEqual([FIELD_FAST_MIN, FIELD_FAST_SHARE, FIELD_BURST_WINDOW, FIELD_BURST_FAST], [3, 0.3, 10, 6]);
+  });
+
+  it('a long honest match with a few quick taps spread out: not flagged here (the short games\' rule would flag it)', () => {
+    const match: AnswerTiming[] = [];
+    for (let i = 0; i < 200; i++) match.push(i % 20 === 7 ? t(600) : t(4000));
+    assert.equal(fieldClaimVerdict(match).flagged, false, '10 quick of 200, never more than 1 in 10 in a row');
+    assert.equal(assessTimings(match).flagged, true, 'the shared rule is unchanged for every other game');
+  });
+
+  it('flagged at 3 or more AND 30 % or more of the real answers', () => {
+    assert.equal(fieldClaimVerdict([...quick(3), ...slow(7)]).flagged, true, '3 of 10 = 30 %');
+    assert.equal(fieldClaimVerdict([...quick(3), ...slow(8)]).flagged, false, '3 of 11 < 30 %, no burst');
+    assert.equal(fieldClaimVerdict([...quick(2), ...slow(2)]).flagged, false, '50 % but only 2');
+    assert.equal(fieldClaimVerdict([...quick(3), ...Array.from({ length: 20 }, () => t(0, true))]).flagged, true, 'time-outs do not water it down');
+  });
+
+  it('a burst: 6 in any 10 in a row, even inside a long honest match', () => {
+    const burst = [...slow(100), ...quick(3), t(4000), ...quick(3), ...slow(100)];
+    assert.equal(fieldClaimVerdict(burst).flagged, true);
+    assert.match(fieldClaimVerdict(burst).reasons.join(' '), /6 trong 10/);
+    const spread = [...slow(100), ...quick(3), ...slow(10), ...quick(2), ...slow(100)];
+    assert.equal(fieldClaimVerdict(spread).flagged, false, '5 quick, never 6 in 10 in a row');
+  });
+
+  it('answered before shown, or 5+ answers under 1 s on average: flagged as everywhere', () => {
+    assert.equal(fieldClaimVerdict([t(-5), ...slow(50)]).flagged, true);
+    assert.equal(fieldClaimVerdict(Array.from({ length: 5 }, () => ({ ...t(900), minPlausibleMs: 500 }))).flagged, true);
+  });
+
+  it('through the service: a 30-minute-long kind of match with a few honest quick taps is saved, not flagged', async () => {
+    const b = battle(E.GameMode.FIELD_CLAIM, { fieldMinutes: 30 });
+    const s = service(b);
+    const { token } = await startField(s, b, { id: 'sess-quick-taps' });
+    for (let i = 0; i < 60; i++) assert.ok(await step(s, b, token, false, { wait: i % 15 === 4 ? 1000 : 3500 }));
+    s.clock.t += 31 * 60_000;
+    const fin = await s.svc.finalize(token);
+    assert.equal(fin.flagged, false, JSON.stringify(fin));
+    assert.equal(fin.fieldClaim?.answered, 60);
+  });
+});
+
+/** One service and one store for several battles at once. */
+function sharedService(bs: LoadedBattle[]) {
+  const store = new MemorySessionStore();
+  const clock = { t: 9_000_000 };
+  const svc = createSessionService({
+    loadBattle: async (id) => bs.find((b) => b.id === id) ?? null,
+    storeFor: () => store,
+    persistResult: async () => true,
+    now: () => clock.t,
+  });
+  return { svc, clock, saved: [] as { bossDefeated: boolean; questions: number }[], store };
+}
+
+describe('Chiếm Ô PR 3b (2): a field_claim session side by side with every other game', () => {
+  const others: (E.GameMode | undefined)[] = [...E.GAME_MODE_IDS.filter((g) => g !== E.GameMode.FIELD_CLAIM), undefined];
+
+  for (const g of others) {
+    it(`${g ?? 'Đấu Boss (no game)'}: the same result alone and next to a Chiếm Ô match`, async () => {
+      const other = battle(g, { n: 15, id: `iso-${g ?? 'boss'}`, scenario: g === E.GameMode.KAYAK_RUSH_3D ? 'boat_race' : 'homework' });
+      const field = battle(E.GameMode.FIELD_CLAIM, { id: 'iso-field' });
+      const pattern = (i: number) => i % 3 !== 1;
+      const startOther = (s: Svc) => withIds([`iso-o-${g ?? 'boss'}`], () => s.svc.start({ battleId: other.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an', castFlow: true }));
+
+      // Side by side: one answer of the other game, then one of Chiếm Ô; the clock moves the field's steps.
+      const both = sharedService([other, field]);
+      const o1 = await startOther(both);
+      const f1 = await startField(both, field, { id: 'iso-f' });
+      const fieldDeltas: number[] = [];
+      for (let i = 0; i < 40; i++) {
+        const done = !(await step(both, other, o1.token, pattern(i)));
+        const before = both.clock.t;
+        await step(both, field, f1.token, pattern(i + 1));
+        fieldDeltas.push(both.clock.t - before);
+        if (done) break;
+      }
+      const sideBySide = { view: (await both.svc.current(o1.token)).state, fin: await both.svc.finalize(o1.token).catch((e: Error) => e.message) };
+
+      // Alone: the same answers at the same times, nothing else on the server.
+      const alone = sharedService([other]);
+      const o2 = await startOther(alone);
+      for (let i = 0; i < fieldDeltas.length; i++) {
+        await step(alone, other, o2.token, pattern(i));
+        alone.clock.t += fieldDeltas[i];
+      }
+      const lone = { view: (await alone.svc.current(o2.token)).state, fin: await alone.svc.finalize(o2.token).catch((e: Error) => e.message) };
+
+      assert.deepEqual(sideBySide, lone);
+      assert.equal(sideBySide.view.fieldClaim, undefined);
+      const fieldView = await both.svc.current(f1.token);
+      assert.ok(fieldView.state.fieldClaim, 'and the Chiếm Ô match kept its own field');
+    });
+  }
+});
+
+describe('Chiếm Ô PR 3b (3): flag off, the game shows nowhere', () => {
+  it('home: not in the list (WORLDS_ON keeps games switched on); its card only with ?thu-chiem-o=1', () => {
+    const landing = readFileSync('src/components/landing/Landing.tsx', 'utf8');
+    assert.match(landing, /if \(isGameOn\('field_claim'\)\) WORLDS_ON\.push\('field_claim'\);/);
+    assert.match(landing, /\{!isGameOn\('field_claim'\) && <FieldClaimTryCard /);
+    const card = readFileSync('src/components/games/chiemo/FieldClaimTryCard.tsx', 'utf8');
+    assert.match(card, /if \(!asked\) return null;/);
+    assert.equal(fieldClaimTryAsked(null), false);
+  });
+
+  it('Giao bài: not offered, and the server refuses a lesson that names it', () => {
+    assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'chiemo'));
+    const body = { title: 'Bài 1', topicId: 'gia-dinh', topicName: 'Gia đình', words: [{ id: 'a', en: 'cat', vi: 'mèo' }], settings: { roundSize: 10, direction: 'en-vi' } };
+    for (const game of ['chiemo', 'field_claim']) {
+      const made = validateLessonInput({ ...body, game });
+      assert.equal(made.ok, false, game);
+      assert.deepEqual(made.ok ? [] : made.issues.map((i) => i.field), ['game']);
+      assert.equal(validateLessonPatch({ game }).ok, false, game);
+    }
+  });
+
+  it('class match: a room never plays it, a saved battle with it plays the classic battle', () => {
+    assert.equal(playableMatchGame('field_claim'), null);
+    assert.equal(withPlayableGame({ gameMode: E.GameMode.FIELD_CLAIM, scenarioKey: 'x' }).gameMode, undefined);
+    assert.ok(!playChoicesOn().some((c) => c.game === E.GameMode.FIELD_CLAIM));
+  });
+});

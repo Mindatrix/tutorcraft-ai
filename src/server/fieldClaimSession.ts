@@ -9,6 +9,7 @@
 import { GameMode, REVIEW_ID_STEP, type Question } from '../engine';
 import { FIELD_TRY_MINUTES, fieldClaimMinutes, fieldClaimPick, fieldClaimSeconds } from '../engine/fieldclaim';
 import type { SessionLogEntry } from '../engine/session';
+import { LONG_ANSWER_WORDS, MS_PER_TYPED_WORD, type AnswerTiming, type TimingVerdict } from '../engine/anticheat';
 import type { LoadedBattle } from './battles';
 
 /** Questions served past the answers so far: the current one, the next, and one spare. */
@@ -111,4 +112,52 @@ export interface FieldClaimOutcome {
   answered: number;
   bestStreak: number;
   minutes: number;
+}
+
+// ------------------------------------------------------------------ anti-cheat for long matches (PR 3b)
+
+/** At least this many answers faster than a person can read… */
+export const FIELD_FAST_MIN = 3;
+/** …and they are at least this share of the match's real answers (not timed out). */
+export const FIELD_FAST_SHARE = 0.3;
+/** Or a burst: in any FIELD_BURST_WINDOW answers in a row, at least FIELD_BURST_FAST too fast. */
+export const FIELD_BURST_WINDOW = 10;
+export const FIELD_BURST_FAST = 6;
+
+/**
+ * The anti-cheat verdict for a Cắm Cờ Đồng Làng match (PR 3b). The shared rule (assessTimings)
+ * flags a session at 3 answers too fast, whatever its length: fair for a 12-question game, unfair
+ * for a 30-minute match of hundreds of answers where a few quick taps happen honestly. Here:
+ *  - an answer before its question was shown: flagged (as everywhere);
+ *  - a long written answer faster than it can be typed: flagged (as everywhere);
+ *  - too fast answers: flagged only when there are at least FIELD_FAST_MIN of them AND they make
+ *    FIELD_FAST_SHARE (30 %) or more of the real answers; OR a burst of FIELD_BURST_FAST in any
+ *    FIELD_BURST_WINDOW answers in a row (an auto-clicker for a minute, then normal play);
+ *  - 5 answers or more at under 1 s each on average: flagged (as everywhere).
+ * Only this game uses it; every other game keeps assessTimings unchanged.
+ */
+export function fieldClaimVerdict(timings: readonly AnswerTiming[]): TimingVerdict {
+  const real = timings.filter((t) => !t.timedOut);
+  const fast = real.map((t) => t.elapsedMs < t.minPlausibleMs);
+  const tooFast = fast.filter(Boolean).length;
+  const negative = real.filter((t) => t.elapsedMs < 0).length;
+  const reasons: string[] = [];
+  if (negative) reasons.push(`${negative} câu được trả lời trước khi câu hỏi kịp hiển thị.`);
+  if (tooFast >= FIELD_FAST_MIN && tooFast / Math.max(1, real.length) >= FIELD_FAST_SHARE) {
+    reasons.push(`${tooFast}/${real.length} câu trả lời nhanh hơn tốc độ đọc tối thiểu của con người.`);
+  } else {
+    let inWindow = 0;
+    let worst = 0;
+    for (let i = 0; i < fast.length; i++) {
+      if (fast[i]) inWindow++;
+      if (i >= FIELD_BURST_WINDOW && fast[i - FIELD_BURST_WINDOW]) inWindow--;
+      worst = Math.max(worst, inWindow);
+    }
+    if (worst >= FIELD_BURST_FAST) reasons.push(`${worst} trong ${FIELD_BURST_WINDOW} câu liền nhau được trả lời nhanh bất thường.`);
+  }
+  const pasted = real.filter((t) => (t.typedWords ?? 0) >= LONG_ANSWER_WORDS && t.elapsedMs < (t.typedWords ?? 0) * MS_PER_TYPED_WORD);
+  if (pasted.length) reasons.push(`${pasted.length} bài viết dài được nộp nhanh hơn tốc độ gõ phím (có thể đã dán sẵn).`);
+  const total = real.reduce((s, t) => s + Math.max(0, t.elapsedMs), 0);
+  if (real.length >= 5 && total < real.length * 1000) reasons.push(`Hoàn thành ${real.length} câu trong ${(total / 1000).toFixed(1)}s.`);
+  return { flagged: reasons.length > 0, suspicious: tooFast, answered: real.length, reasons };
 }

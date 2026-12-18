@@ -97,6 +97,8 @@ import {
   fieldClaimTryBattle,
   type FieldClaimOutcome,
 } from './fieldClaimSession';
+// Chiếm Ô PR 3b: the long match's own anti-cheat rule (fieldClaimVerdict), added only.
+import { fieldClaimVerdict } from './fieldClaimSession';
 
 export class SessionError extends Error {
   constructor(public status: number, message: string) {
@@ -1046,6 +1048,17 @@ export function createSessionService(deps: SessionDeps) {
     }
 
     if (state.phase !== 'result') throw new SessionError(409, 'Trận đấu chưa kết thúc.');
+
+    // Cắm Cờ Đồng Làng alone (PR 3b): a long match is judged by its own rule (share of too-fast answers
+    // or a burst, fieldClaimVerdict), never by the 3-answer rule of the short games; then its own end.
+    if (isFieldClaimGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched) {
+      const fieldVerdict = fieldClaimVerdict(timings);
+      if (fieldVerdict.flagged) {
+        await store.update({ ...rec, status: 'flagged', flags: fieldVerdict.reasons, resultSaved: null }, rec.version);
+        return { flagged: true, reasons: fieldVerdict.reasons, score: null, hpRemaining: null, saved: false };
+      }
+      return finalizeFieldClaim(store, rec, battle, ctx, state, timings, base);
+    }
 
     const verdict = assessTimings(timings);
     if (verdict.flagged) {
