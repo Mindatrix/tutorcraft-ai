@@ -131,6 +131,26 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     promptHint: 'a friendly fluffy storm-cloud creature called Bông Sấm that has gobbled up the lesson; every right answer makes it let go of a little thunder',
     preview: null,
   },
+  // Võ Đài Từ Vựng (owner, 10/12/2026; PR 3 18/12/2026): one against one on a wooden stage, 3 rounds of
+  // 100 HP; a right answer strikes, a wrong one is struck back (arena.ts). Alone against the computer
+  // for now (no class match, Q14). Off in gameFlags.ts until Đạt has tried it.
+  [GameMode.WORD_ARENA]: {
+    id: GameMode.WORD_ARENA,
+    key: 'WORD_ARENA',
+    name: 'Word Arena',
+    nameVi: 'Võ Đài Từ Vựng',
+    genre: 'Đấu võ 1 đối 1',
+    blurb: 'Đúng thì ra đòn, sai thì bị đánh lại. Ba hiệp, đúng liền đánh mạnh hơn.',
+    icon: '🥋',
+    status: 'replaced',
+    replaces: 'none',
+    scenarios: BOSS_SCENARIOS,
+    camera: 'side_2_5d',
+    fallbackMap: 'sky_arena',
+    hud: { boss: 'Đối thủ', hero: 'Sát thương' },
+    promptHint: 'a friendly one-against-one sparring match on a wooden festival stage at sunset: every right answer lands a blow',
+    preview: null,
+  },
 };
 
 export const GAME_MODE_IDS = Object.values(GameMode) as GameMode[];
@@ -162,6 +182,11 @@ export function isTugGame(game: unknown): boolean {
 /** Đại chiến Boss: the Boss's HP and the hits are worked out on the server (raid.ts), no HP of one's own. */
 export function isRaidGame(game: unknown): boolean {
   return game === GameMode.BOSS_RAID;
+}
+
+/** Võ Đài Từ Vựng: 3 rounds of its own bars, worked out on the server (arena.ts); no HP of the classic kind. */
+export function isArenaGame(game: unknown): boolean {
+  return game === GameMode.WORD_ARENA;
 }
 
 export function isGameMode(value: unknown): value is GameMode {

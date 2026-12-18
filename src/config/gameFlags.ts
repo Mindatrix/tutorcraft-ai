@@ -14,7 +14,20 @@ export const GAME_FLAGS: Record<GameMode, boolean> = {
   mountain_climb: true,
   tug_of_war: true,
   boss_raid: true,
+  // Võ Đài Từ Vựng (PR 3, 18/12/2026): off until Đạt has tried it. Tried while off: ?thu-vo-dai=1.
+  word_arena: false,
 };
+
+/** The URL switch for trying Võ Đài Từ Vựng on any practice battle while its flag is off (Q12). */
+export const ARENA_TRY_PARAM = 'thu-vo-dai';
+
+/**
+ * Does this page ask to try Võ Đài (`?thu-vo-dai=1`)? Only while the game's flag is off: once it is
+ * on, the battle's own game decides. `flagOn` is for tests.
+ */
+export function arenaTryAsked(param: string | null | undefined, flagOn: boolean = GAME_FLAGS.word_arena): boolean {
+  return !flagOn && param === '1';
+}
 
 export function isGameOn(game: GameMode | null | undefined): game is GameMode {
   return !!game && GAME_FLAGS[game] === true;

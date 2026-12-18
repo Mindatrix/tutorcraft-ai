@@ -45,6 +45,8 @@ export const LESSON_GAME_ALIASES: Readonly<Record<string, string>> = {
   climb: 'mountain_climb',
   tug: 'tug_of_war',
   boss: 'boss_raid',
+  // Võ Đài Từ Vựng (PR 3): accepted only while its flag is on (lessonGames).
+  arena: 'word_arena',
 };
 
 /** Games a lesson may name: every game switched on in gameFlags.ts, plus 'practice'. */
