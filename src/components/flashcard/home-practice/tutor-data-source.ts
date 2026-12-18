@@ -1,4 +1,5 @@
 import {
+  ALL_TOPIC_GROUPS,
   createCustomTopic as createLocalCustomTopic,
   loadCustomTopics,
   type Topic,
@@ -117,11 +118,9 @@ export interface TutorHomePracticeDataSource {
 // ÁNH XẠ DỮ LIỆU API PHÍA GIA SƯ
 // =========================================================================
 
-const VALID_GROUPS = new Set<TopicGroupId>([
-  'tu-vung-doi-song',
-  'on-thi',
-  'ngu-phap',
-]);
+const VALID_GROUPS = new Set<TopicGroupId>(
+  ALL_TOPIC_GROUPS.map((g) => g.id),
+);
 
 async function readJsonSafe(
   res: Response,

@@ -3,17 +3,18 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Check, Plus, Search, Tag, X } from 'lucide-react';
 import {
+  ALL_TOPIC_GROUPS,
   createCustomTopic,
   getAllTopics,
   MAX_DECK_TAGS,
   MAX_TAG_LENGTH,
   MAX_TOPIC_NAME_LENGTH,
   normalizeTopicSearch,
+  OFFICIAL_TOPIC_GROUPS,
   resolveTopicById,
   searchTopics,
   SUGGESTED_TAGS,
   suggestExistingTopics,
-  TOPIC_GROUPS,
   type Topic,
   type TopicGroupId,
 } from './topics';
@@ -62,7 +63,7 @@ export default function TopicSelector({
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [newTopicName, setNewTopicName] = useState('');
   const [newTopicGroup, setNewTopicGroup] =
-    useState<TopicGroupId>('tu-vung-doi-song');
+    useState<TopicGroupId>('doi-song');
   const [creatingTopic, setCreatingTopic] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [createCanRetry, setCreateCanRetry] = useState(false);
@@ -84,7 +85,7 @@ export default function TopicSelector({
   );
 
   const groupedTopics = useMemo(() => {
-    return TOPIC_GROUPS.map((g) => ({
+    return ALL_TOPIC_GROUPS.map((g) => ({
       group: g,
       items: filteredTopics.filter((t) => t.groupId === g.id),
     })).filter((entry) => entry.items.length > 0);
@@ -240,7 +241,7 @@ export default function TopicSelector({
           >
             Tất cả ({allTopics.length})
           </button>
-          {TOPIC_GROUPS.map((g) => (
+          {OFFICIAL_TOPIC_GROUPS.map((g) => (
             <button
               key={g.id}
               type="button"
@@ -371,7 +372,7 @@ export default function TopicSelector({
                   }
                   className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
                 >
-                  {TOPIC_GROUPS.map((g) => (
+                  {OFFICIAL_TOPIC_GROUPS.map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.name}
                     </option>

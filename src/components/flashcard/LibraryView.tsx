@@ -53,8 +53,8 @@ import {
   getAllTopics,
   isDeckUnclassified,
   loadCustomTopics,
+  ALL_TOPIC_GROUPS,
   resolveTopicById,
-  TOPIC_GROUPS,
   validateDeckTopicAndTags,
   type Topic,
 } from './topics';
@@ -1439,18 +1439,20 @@ export default function LibraryView() {
                 <option value="unclassified">
                   Chưa phân loại ({unclassifiedCount})
                 </option>
-                {TOPIC_GROUPS.map((g) => (
-                  <optgroup key={g.id} label={g.name}>
-                    {allTopics
-                      .filter((t) => t.groupId === g.id)
-                      .map((t) => (
+                {ALL_TOPIC_GROUPS.map((g) => {
+                  const items = allTopics.filter((t) => t.groupId === g.id);
+                  if (items.length === 0) return null;
+                  return (
+                    <optgroup key={g.id} label={g.name}>
+                      {items.map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.name}
                           {t.isCustom ? ' (Riêng)' : ''}
                         </option>
                       ))}
-                  </optgroup>
-                ))}
+                    </optgroup>
+                  );
+                })}
               </select>
 
               <select

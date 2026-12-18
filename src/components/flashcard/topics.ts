@@ -1,4 +1,39 @@
+import {
+  OFFICIAL_SUGGESTED_TAGS,
+  OFFICIAL_TOPICS,
+  OFFICIAL_TOPIC_GROUPS,
+  type TopicGroup,
+  type TopicGroupId,
+} from './topic-catalog';
 import type { CefrLevel, Deck } from './types';
+
+export {
+  CEFR_TAGS,
+  EXAM_TAGS,
+  getExamTagLabel,
+  getGrammarTopicGroupName,
+  GRAMMAR_TOPIC_GROUPS,
+  isOfficialExamOrCefrTag,
+  isOfficialTopicId,
+  LEGACY_TOPIC_GROUPS,
+  LISTENING_TOPIC_VI_REVIEW_KEYS,
+  LISTENING_TOPIC_VI_TO_ID,
+  OFFICIAL_SUGGESTED_TAGS,
+  OFFICIAL_TOPICS,
+  OFFICIAL_TOPIC_GROUPS,
+  resolveListeningTopicId,
+  resolveWritingPromptTopicId,
+  WRITING_OLD_LABEL_TO_TOPIC_ID,
+  WRITING_PROMPT_ID_OVERRIDES,
+  type CefrTagId,
+  type ExamTagId,
+  type GrammarTopicGroupId,
+  type LegacyTopicGroupId,
+  type OfficialTopicGroupId,
+  type OfficialTopicId,
+  type TopicGroup,
+  type TopicGroupId,
+} from './topic-catalog';
 
 export const UNCLASSIFIED_TOPIC_ID = 'chua-phan-loai' as const;
 export const UNCLASSIFIED_TOPIC_NAME = 'Chưa phân loại' as const;
@@ -10,13 +45,6 @@ export const CUSTOM_TOPICS_STORAGE_KEY =
 export const MAX_DECK_TAGS = 3;
 export const MAX_TOPIC_NAME_LENGTH = 60;
 export const MAX_TAG_LENGTH = 32;
-
-export type TopicGroupId = 'tu-vung-doi-song' | 'on-thi' | 'ngu-phap';
-
-export interface TopicGroup {
-  id: TopicGroupId;
-  name: string;
-}
 
 export interface Topic {
   id: string;
@@ -39,14 +67,25 @@ export interface TopicStorageLike {
   setItem(key: string, value: string): void;
 }
 
+/**
+ * Danh sách 3 nhóm cũ — giữ nguyên để không phá vỡ hợp đồng hiện tại của
+ * `src/server/lessonRoutes.ts` và `src/server/topicsServer.ts` (không đổi server ở bước này).
+ * Giao diện bộ chọn chủ đề dùng `OFFICIAL_TOPIC_GROUPS` (6 nhóm) và `OFFICIAL_TOPICS` (42 chủ đề).
+ */
 export const TOPIC_GROUPS: readonly TopicGroup[] = [
   { id: 'tu-vung-doi-song', name: 'Từ vựng đời sống' },
   { id: 'on-thi', name: 'Ôn thi' },
   { id: 'ngu-phap', name: 'Ngữ pháp' },
 ] as const;
 
+/** Toàn bộ nhóm hợp lệ gồm 6 nhóm chính thức + 3 nhóm cũ để đọc lại chủ đề riêng cũ */
+export const ALL_TOPIC_GROUPS: readonly TopicGroup[] = [
+  ...OFFICIAL_TOPIC_GROUPS,
+  ...TOPIC_GROUPS,
+] as const;
+
+/** Danh sách chủ đề cũ giữ tương thích cho server hiện tại; giao diện dùng OFFICIAL_TOPICS (42 chủ đề) */
 export const BUILT_IN_TOPICS: readonly Topic[] = [
-  // Nhóm: Từ vựng đời sống
   { id: 'gia-dinh', name: 'Gia đình', groupId: 'tu-vung-doi-song' },
   {
     id: 'ban-be-va-cac-moi-quan-he',
@@ -148,39 +187,26 @@ export const BUILT_IN_TOPICS: readonly Topic[] = [
     name: 'Truyền thông và tin tức',
     groupId: 'tu-vung-doi-song',
   },
-
-  // Nhóm: Ôn thi
   { id: 'on-thi-thpt', name: 'Ôn thi THPT', groupId: 'on-thi' },
   { id: 'on-thi-vao-lop-10', name: 'Ôn thi vào lớp 10', groupId: 'on-thi' },
   { id: 'on-ielts', name: 'Ôn IELTS', groupId: 'on-thi' },
   { id: 'on-toeic', name: 'Ôn TOEIC', groupId: 'on-thi' },
   { id: 'on-vstep', name: 'Ôn VSTEP', groupId: 'on-thi' },
-
-  // Nhóm: Ngữ pháp
   { id: 'thi-dong-tu', name: 'Thì động từ', groupId: 'ngu-phap' },
   { id: 'dieu-kien', name: 'Điều kiện', groupId: 'ngu-phap' },
   { id: 'bi-dong', name: 'Bị động', groupId: 'ngu-phap' },
   { id: 'menh-de-quan-he', name: 'Mệnh đề quan hệ', groupId: 'ngu-phap' },
   { id: 'cau-tuong-thuat', name: 'Câu tường thuật', groupId: 'ngu-phap' },
-  { id: 'dong-tu-khuyet-thieu', name: 'Động từ khuyết thiếu', groupId: 'ngu-phap' },
+  {
+    id: 'dong-tu-khuyet-thieu',
+    name: 'Động từ khuyết thiếu',
+    groupId: 'ngu-phap',
+  },
   { id: 'gioi-tu', name: 'Giới từ', groupId: 'ngu-phap' },
   { id: 'khac', name: 'Khác', groupId: 'ngu-phap' },
 ] as const;
 
-export const SUGGESTED_TAGS: readonly string[] = [
-  'A1',
-  'A2',
-  'B1',
-  'B2',
-  'C1',
-  'C2',
-  'IELTS',
-  'TOEIC',
-  'THPT',
-  'Lớp 10',
-  'Global Success',
-  'Unit 1',
-] as const;
+export const SUGGESTED_TAGS: readonly string[] = OFFICIAL_SUGGESTED_TAGS;
 
 export const CEFR_FILTER_OPTIONS: readonly CefrLevel[] = [
   'A1',
@@ -192,7 +218,9 @@ export const CEFR_FILTER_OPTIONS: readonly CefrLevel[] = [
   'Beginner',
 ] as const;
 
-const VALID_GROUP_IDS = new Set<TopicGroupId>(TOPIC_GROUPS.map((g) => g.id));
+const VALID_GROUP_IDS = new Set<TopicGroupId>(
+  ALL_TOPIC_GROUPS.map((g) => g.id),
+);
 
 /**
  * Chuẩn hóa chuỗi tiếng Việt không dấu, chữ thường, gộp khoảng trắng.
@@ -232,7 +260,7 @@ function resolveTopicStorage(
 
 export function getTopicGroupName(groupId: TopicGroupId | null): string | null {
   if (!groupId) return null;
-  return TOPIC_GROUPS.find((g) => g.id === groupId)?.name ?? null;
+  return ALL_TOPIC_GROUPS.find((g) => g.id === groupId)?.name ?? null;
 }
 
 /**
@@ -293,7 +321,7 @@ export function saveCustomTopics(
 
 export function getAllTopics(customTopics: readonly Topic[] = []): Topic[] {
   const map = new Map<string, Topic>();
-  for (const t of BUILT_IN_TOPICS) {
+  for (const t of OFFICIAL_TOPICS) {
     map.set(t.id, t);
   }
   for (const t of customTopics) {
@@ -325,7 +353,9 @@ export function resolveTopicById(
     };
   }
   const all = getAllTopics(customTopics);
-  const found = all.find((t) => t.id === tid);
+  const found =
+    all.find((t) => t.id === tid) ??
+    BUILT_IN_TOPICS.find((t) => t.id === tid);
   if (!found) {
     return {
       id: UNCLASSIFIED_TOPIC_ID,
