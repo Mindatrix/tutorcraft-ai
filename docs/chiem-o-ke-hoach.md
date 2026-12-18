@@ -91,7 +91,7 @@ Bốn đội lấy theo **4 nhân vật gốc** của kit (`kit/fight/heroes/`),
 - **Đánh ô đội khác**: lần 1 cờ đối thủ nghiêng, đất bắn, chữ tượng thanh của nhân vật (`hitWords`). Lần 2 cờ đổ và đổi màu.
 - **Dựng pháo đài** (chuỗi 3): chòi canh dựng lên, trống làng "tùng", khung hình phóng nhẹ (G07).
 - **Mốc chuỗi 3/5/8/15** (`STREAK_MARKS`, G06): huy hiệu chuỗi cạnh HUD; ở 8 và 15 có cánh diều bay qua bàn.
-- **Hiệp quyết định**: băng rôn "HIỆP QUYẾT ĐỊNH" và đồng hồ đổi màu khi không còn ô trống (phần d).
+- **Hiệp quyết định**: băng rôn "HIỆP QUYẾT ĐỊNH" và đồng hồ đổi màu khi vào 60 giây cuối (phần d).
 - **Kết trận** (G08): "HẾT GIỜ!", các ô đếm lần lượt theo đội (đếm nhanh, lite thì hiện ngay), rồi chữ to "ĐỒNG LÀNG CỦA EM!" khi thắng, "HOÀ MÙA" khi hoà, "MÙA SAU NHÉ" khi thua.
 - Giảm chuyển động (`prefers-reduced-motion`): chỉ đổi trạng thái ô, không bay, không rung.
 
@@ -150,11 +150,11 @@ Sảnh (chọn cấp độ, nhân vật, luật 3 dòng) → ghép đối thủ 
 - Máy em không gửi bàn, không gửi số ô; chỉ gửi đáp án và ô nhắm.
 - Phiên thử khi cờ còn tắt (`?thu-chiem-o=1`) được ghi dấu trong nhật ký, giống PR 3b của Quán Bánh Mì. Nhờ đó lần chốt thứ hai và lượt quét gửi lại vẫn chấm theo luật Chiếm Ô, và không trả điểm hai lần.
 
-### Thời lượng, hiệp quyết định và kết thúc (đã duyệt 18/12)
+### Thời lượng, hiệp quyết định và kết thúc (đã duyệt 18/12; hiệp quyết định ĐÃ DUYỆT 19/12, thay quyết định 18/12)
 
 - **Thời lượng**: gia sư chọn 5, 10, 15 hoặc 30 phút **ở Giao bài** (N1; Studio làm sau, cùng trận lớp ở PR 5). Bài giao trước đó tính 10 phút. Chơi thử (`?thu-chiem-o=1`, trang thử kit) luôn 5 phút (N2). **Mặc định 10, tối đa 30.** Giá trị khác bị máy chủ đưa về 10.
 - **Đồng hồ ở máy chủ**, tính từ lúc bắt đầu câu đầu tiên. Máy em chỉ hiện giờ.
-- **Hiệp quyết định**: khi bàn không còn ô trống, thời gian còn lại bị cắt xuống **tối đa 60 giây**. Nếu còn ít hơn 60 giây thì giữ nguyên. Hết hiệp thì đếm ô để phân thắng thua.
+- **Hiệp quyết định** (ĐÃ DUYỆT 19/12, thay quyết định 18/12): luôn là **60 giây cuối** của mỗi ván, dù bàn đã kín hay chưa. Ván 5 phút thì hiệp bắt đầu ở phút thứ 4; ván 30 phút thì ở phút thứ 29. Ván dài 60 giây trở xuống thì không có hiệp riêng. Bàn kín **không** còn làm cắt thời gian. Hết hiệp thì đếm ô để phân thắng thua.
 - **Xét thắng khi hết giờ** (kể cả hết hiệp quyết định):
   1. đội nhiều ô hơn thắng;
   2. bằng ô thì đội nhiều pháo đài hơn thắng;
@@ -251,7 +251,7 @@ Mỗi PR liệt kê **file dùng chung** cần Đạt cấp quyền riêng. File
   - ô gửi sai luật;
   - phát lại nhật ký ra cùng bàn;
   - hết giờ do máy chủ (5/10/15/30, mặc định 10, giá trị lạ về 10);
-  - hiệp quyết định cắt còn ≤ 60 giây; xét thắng ô → pháo đài → câu đúng → hoà;
+  - hiệp quyết định là 60 giây cuối (19/12); xét thắng ô → pháo đài → câu đúng → hoà;
   - phiên sống qua 35 phút; rớt mạng rồi vào lại thì chơi tiếp, giờ không được trả lại;
   - cờ tắt thì không có đường vào;
   - cô lập với 7 game kia.
@@ -322,11 +322,11 @@ Q1–Q19 đã được Đạt duyệt theo đề xuất ngày 18/12. Những câ
 | Q5 | Ô kề 4 hướng. | ĐÃ DUYỆT 18/12 |
 | Q6 ⚠ | Chuỗi đúng 3, 6, 9… biến **ô vừa chiếm** thành pháo đài; pháo đài cần 3 lần đánh mới hạ. | ĐÃ DUYỆT 18/12 |
 | Q7 | Ô lung lay tự lành sau 2 câu nếu không bị đánh tiếp. | ĐÃ DUYỆT 18/12 |
-| Q8 ⚠ | **Thay đổi:** thời lượng do gia sư chọn 5/10/15/30 phút, mặc định 10, đồng hồ ở máy chủ. Hết ô trống thì vào hiệp quyết định (còn tối đa 60 giây). Xét thắng: ô → pháo đài → câu đúng → hoà. Kết thúc sớm khi một đội chỉ còn ô nhà. Chi tiết ở phần (d). | ĐÃ DUYỆT 18/12 |
+| Q8 ⚠ | **Thay đổi:** thời lượng do gia sư chọn 5/10/15/30 phút, mặc định 10, đồng hồ ở máy chủ. Hiệp quyết định luôn là 60 giây cuối của ván (ĐÃ DUYỆT 19/12, thay "hết ô trống thì cắt còn 60 giây" của 18/12). Xét thắng: ô → pháo đài → câu đúng → hoà. Kết thúc sớm khi một đội chỉ còn ô nhà. Chi tiết ở phần (d). | ĐÃ DUYỆT 18/12 |
 | Q9 | Trả lời sai không mất gì, chỉ mất chuỗi. | ĐÃ DUYỆT 18/12 |
 | Q10 ⚠ | Mỗi câu 8/6/5 giây theo cấp độ, áp dụng cho mọi thời lượng (5–30 phút). | ĐÃ DUYỆT 18/12 |
 | Q11 | Bài ít từ thì lặp câu theo seed cho cả ván dài (10 phút có thể 80–100 câu), không ưu tiên từ sai. | ĐÃ DUYỆT 18/12 |
-| Q12 | Bạn Máy đi một nước sau mỗi câu của em (máy chủ phát lại chắc chắn). Khi em rớt mạng thì máy cũng đứng; đồng hồ vẫn chạy. | ĐÃ DUYỆT 18/12 |
+| Q12 | Bạn Máy đi một nước sau mỗi câu của em. Độ chính xác theo cấp độ là hằng số riêng `FIELD_BOT_ACCURACY`: cấp 4–5 là 75–80 %, các cấp thấp giảm cùng tỉ lệ (ĐÃ DUYỆT 19/12). Máy chủ phát lại chắc chắn. Khi em rớt mạng thì máy cũng đứng; đồng hồ vẫn chạy. | ĐÃ DUYỆT 18/12 |
 | Q13 | Sao: `starsFor` trên cả ván, thắng thì ít nhất 2 sao, 3 sao khi thắng và đúng ≥ 80%. | ĐÃ DUYỆT 18/12 |
 | Q14 ⚠ | Phòng 1-1 (PR 4) để sau khi bật cờ; hạn 10 phút của phòng chỉ là thời gian chờ ghép. | ĐÃ DUYỆT 18/12 |
 | Q15 ⚠ | Trận lớp (PR 5) để sau cùng, 2 đội trước; cho tới lúc đó trả 409 `chiem-o-no-class`. | ĐÃ DUYỆT 18/12 |
