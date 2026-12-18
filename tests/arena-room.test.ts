@@ -30,13 +30,13 @@ const BASE = 'https://tutorcraft.test';
 const lessonWords = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `w${i}`, en: ` word ${i} `, vi: `từ ${i}` }));
 const ctx = (params: Record<string, string>) => ({ params: Promise.resolve(params) });
 
-async function setup(arenaRoom: boolean) {
+async function setup(arenaRoom: boolean, seed?: string) {
   let t = START;
   const now = () => t;
   const accounts = createStudentAccounts({ store: new MemoryStudentAccountStore(), now });
   const lessons = new MemoryLessonStore({ now });
   const homePractice = new MemoryHomePracticeSwitch();
-  const svc = createRoomService({ store: new MemoryRoomStore(), classMatchOpen: async () => false, now, arenaRoom });
+  const svc = createRoomService({ store: new MemoryRoomStore(), classMatchOpen: async () => false, now, arenaRoom, ...(seed ? { newSeed: () => seed } : {}) });
   const deps: RoomRouteDeps = { accounts: () => accounts, tutor: async () => null, limit: async () => true, lessons: () => ({ lessons, homePractice }), rooms: () => svc, now };
   const r = roomRoutes(deps);
   const cls = await accounts.createClass(TUTOR, 'Lớp 3A');
@@ -269,7 +269,10 @@ describe('Võ Đài PR 4: the contract through runRoomMatch', () => {
   });
 
   it('a player and Bạn Máy: the bot is the computer, its progress hits the student, the bars agree with the server', async () => {
-    const s = await setup(true);
+    // A fixed seed: the bot's plan is drawn from it, and with a random one its 1-2 answers before the
+    // student hands in (about 7.5 s each) were all wrong about half the time. 'ban-may-3' gets its first
+    // answer right at every level, so its progress always hits the student before the end.
+    const s = await setup(true, 'ban-may-3');
     ok(await s.a.joinQueue({ lessonId: s.lessonId, game: 'word_arena' }));
     s.tick(20_000);
     const q = ok(await s.a.getQueue());
