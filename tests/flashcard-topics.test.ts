@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import {
   createMockFlashcardRepository,
@@ -10,23 +12,37 @@ import {
   type StorageLike,
 } from '../src/components/flashcard/repository';
 import {
-  BUILT_IN_TOPICS,
+  CEFR_TAGS,
   createCustomTopic,
   CUSTOM_TOPICS_STORAGE_KEY,
   deleteCustomTopic,
+  EXAM_TAGS,
   getAllTopics,
+  getExamTagLabel,
+  getGrammarTopicGroupName,
+  GRAMMAR_TOPIC_GROUPS,
   isDeckUnclassified,
+  isOfficialExamOrCefrTag,
+  isOfficialTopicId,
+  LISTENING_TOPIC_VI_TO_ID,
   loadCustomTopics,
   MAX_DECK_TAGS,
   normalizeDeckTags,
   normalizeTopicSearch,
+  OFFICIAL_TOPIC_GROUPS,
+  OFFICIAL_TOPICS,
+  resolveListeningTopicId,
   resolveTopicById,
+  resolveWritingPromptTopicId,
   searchTopics,
   suggestExistingTopics,
   UNCLASSIFIED_TOPIC_ID,
   UNCLASSIFIED_TOPIC_NAME,
   validateDeckTopicAndTags,
+  WRITING_OLD_LABEL_TO_TOPIC_ID,
+  WRITING_PROMPT_ID_OVERRIDES,
 } from '../src/components/flashcard/topics';
+import { WRITING_PROMPTS } from '../src/components/writing/prompts';
 
 function createMemoryStorage(): StorageLike {
   const map = new Map<string, string>();
@@ -54,16 +70,19 @@ test('D3: chuẩn hóa tiếng Việt không dấu và gợi ý chủ đề trá
   assert.equal(normalizeTopicSearch('  Ôn   thi   THPT '), 'on thi thpt');
   assert.equal(normalizeTopicSearch('Đồ uống'), 'do uong');
 
-  const suggestions = suggestExistingTopics('dong vat', BUILT_IN_TOPICS);
-  assert.equal(suggestions.exactMatch?.id, 'dong-vat');
-  assert.equal(suggestions.exactMatch?.name, 'Động vật');
+  const exactGiaDinh = suggestExistingTopics('gia dinh', OFFICIAL_TOPICS);
+  assert.equal(exactGiaDinh.exactMatch?.id, 'gia-dinh');
+  assert.equal(exactGiaDinh.exactMatch?.name, 'Gia đình');
 
-  const searchRes = searchTopics('dong vat', BUILT_IN_TOPICS);
+  const similarDongVat = suggestExistingTopics('dong vat', OFFICIAL_TOPICS);
+  assert.ok(similarDongVat.similar.some((t) => t.id === 'dong-vat'));
+
+  const searchRes = searchTopics('dong vat', OFFICIAL_TOPICS);
   assert.ok(searchRes.some((t) => t.id === 'dong-vat'));
 
-  const examSearch = searchTopics('on thi', BUILT_IN_TOPICS);
-  assert.ok(examSearch.some((t) => t.id === 'on-thi-thpt'));
-  assert.ok(examSearch.some((t) => t.id === 'on-ielts'));
+  const studySearch = searchTopics('hoc tap', OFFICIAL_TOPICS);
+  assert.ok(studySearch.some((t) => t.id === 'truong-hoc'));
+  assert.ok(studySearch.some((t) => t.id === 'hoc-ngoai-khoa'));
 });
 
 test('D3: bắt buộc chọn chủ đề khi lưu và giới hạn tối đa 3 thẻ phụ', () => {
@@ -102,7 +121,7 @@ test('D3: tạo chủ đề riêng lưu khóa localStorage mới, chặn trùng 
 
   // Không cho tạo trùng chủ đề có sẵn (không phân biệt dấu/hoa thường)
   const dupBuiltIn = createCustomTopic(
-    { name: 'dong vat', groupId: 'tu-vung-doi-song' },
+    { name: 'gia dinh', groupId: 'doi-song' },
     mem,
   );
   assert.equal(dupBuiltIn.ok, false);
@@ -314,4 +333,166 @@ test('D3: xuất/nhập file sao lưu JSON bảo toàn topicId & tags và nhập
     resolveTopicById(importedDeck.topicId, getAllTopics()).id,
     UNCLASSIFIED_TOPIC_ID,
   );
+});
+
+test('Danh sách chủ đề chính thức: đủ 42 chủ đề trong 6 nhóm, không trùng id, tìm không dấu hoạt động', () => {
+  assert.equal(OFFICIAL_TOPIC_GROUPS.length, 6);
+  assert.equal(OFFICIAL_TOPICS.length, 42);
+  assert.equal(getAllTopics().length, 42);
+
+  const validGroups = new Set<string>(OFFICIAL_TOPIC_GROUPS.map((g) => g.id));
+  const seenIds = new Set<string>();
+  for (const t of OFFICIAL_TOPICS) {
+    assert.equal(seenIds.has(t.id), false, `Trùng id chủ đề: ${t.id}`);
+    seenIds.add(t.id);
+    assert.equal(
+      validGroups.has(t.groupId),
+      true,
+      `Nhóm không hợp lệ ở ${t.id}: ${t.groupId}`,
+    );
+    assert.ok(t.name.trim().length > 0, `Thiếu tên hiển thị ở ${t.id}`);
+  }
+
+  // Tìm kiếm không dấu trên danh sách mới
+  assert.ok(searchTopics('chao hoi', OFFICIAL_TOPICS).some((t) => t.id === 'chao-hoi'));
+  assert.ok(searchTopics('an uong', OFFICIAL_TOPICS).some((t) => t.id === 'an-uong'));
+  assert.ok(searchTopics('thue nha', OFFICIAL_TOPICS).some((t) => t.id === 'thue-nha'));
+  assert.ok(
+    searchTopics('y kien', OFFICIAL_TOPICS).some((t) => t.id === 'y-kien-tranh-luan'),
+  );
+});
+
+test('Ánh xạ bài nghe (public/data/listening/lessons.json): mọi topicVi đều có chủ đề hợp lệ trong 42 chủ đề', () => {
+  const lessonsPath = path.join(
+    process.cwd(),
+    'public/data/listening/lessons.json',
+  );
+  const raw = JSON.parse(fs.readFileSync(lessonsPath, 'utf8'));
+  const lessons: Array<{ id?: string; topicVi?: string }> = Array.isArray(raw)
+    ? raw
+    : Array.isArray(raw.lessons)
+      ? raw.lessons
+      : [];
+  assert.ok(lessons.length >= 70, `Kỳ vọng >= 70 bài nghe, thực tế ${lessons.length}`);
+
+  const seenTopicVi = new Set<string>();
+  for (const lesson of lessons) {
+    assert.ok(
+      typeof lesson.topicVi === 'string' && lesson.topicVi.trim().length > 0,
+      `Bài nghe ${lesson.id} thiếu topicVi`,
+    );
+    seenTopicVi.add(lesson.topicVi);
+    const resolved = resolveListeningTopicId(lesson.topicVi);
+    assert.ok(
+      resolved !== null && isOfficialTopicId(resolved),
+      `topicVi "${lesson.topicVi}" không ánh xạ tới chủ đề hợp lệ`,
+    );
+  }
+  assert.equal(seenTopicVi.size, 68);
+
+  // Mọi giá trị trong bảng LISTENING_TOPIC_VI_TO_ID đều thuộc 42 chủ đề
+  for (const [k, id] of Object.entries(LISTENING_TOPIC_VI_TO_ID)) {
+    assert.equal(
+      isOfficialTopicId(id),
+      true,
+      `Bảng bài nghe "${k}" trỏ tới id không tồn tại: ${id}`,
+    );
+  }
+});
+
+test('Ánh xạ 32 đề viết (src/components/writing/prompts.ts): mọi đề đều có chủ đề hợp lệ và đúng ngoại lệ', () => {
+  assert.equal(WRITING_PROMPTS.length, 32);
+
+  for (const prompt of WRITING_PROMPTS) {
+    const resolved = resolveWritingPromptTopicId(prompt);
+    assert.ok(
+      resolved !== null && isOfficialTopicId(resolved),
+      `Đề viết ${prompt.id} (${prompt.topic}) không ánh xạ tới chủ đề hợp lệ`,
+    );
+  }
+
+  // Kiểm tra các ngoại lệ chính xác theo mục 3
+  assert.equal(
+    resolveWritingPromptTopicId({ id: 'beg-short-self-intro', topic: 'Đời sống' }),
+    'chao-hoi',
+  );
+  assert.equal(
+    resolveWritingPromptTopicId({ id: 'beg-short-favorite-food', topic: 'Sức khỏe' }),
+    'an-uong',
+  );
+  assert.equal(
+    resolveWritingPromptTopicId({ id: 'beg-long-my-weekend', topic: 'Đời sống' }),
+    'cuoi-tuan',
+  );
+  assert.equal(
+    resolveWritingPromptTopicId({ id: 'b1-short-online-learning', topic: 'Công nghệ' }),
+    'giao-duc-so',
+  );
+  assert.equal(
+    resolveWritingPromptTopicId({ id: 'b1-short-teamwork-school', topic: 'Trường học' }),
+    'lam-viec-nhom',
+  );
+  assert.equal(
+    resolveWritingPromptTopicId({ id: 'b2-short-ai-in-education', topic: 'Công nghệ' }),
+    'giao-duc-so',
+  );
+  assert.equal(
+    resolveWritingPromptTopicId({ id: 'b2-short-remote-work-culture', topic: 'Công việc' }),
+    'xu-huong-viec-lam',
+  );
+  assert.equal(
+    resolveWritingPromptTopicId({ id: 'c1-short-lifelong-learning', topic: 'Công việc' }),
+    'hoc-ngoai-khoa',
+  );
+  assert.equal(
+    resolveWritingPromptTopicId({ id: 'c1-short-minimalist-living', topic: 'Đời sống' }),
+    'triet-ly-song',
+  );
+  assert.equal(
+    resolveWritingPromptTopicId({
+      id: 'c1-long-public-transport-investment',
+      topic: 'Môi trường',
+    }),
+    'di-lai',
+  );
+
+  // Mọi id trong bảng ánh xạ đề viết đều thuộc 42 chủ đề
+  for (const id of [
+    ...Object.values(WRITING_OLD_LABEL_TO_TOPIC_ID),
+    ...Object.values(WRITING_PROMPT_ID_OVERRIDES),
+  ]) {
+    assert.equal(isOfficialTopicId(id), true, `id đề viết không tồn tại: ${id}`);
+  }
+});
+
+test('Nhóm ngữ pháp (11 nhóm khớp content/grammar/) và thẻ kỳ thi + CEFR (mục 4 & 5)', () => {
+  assert.equal(GRAMMAR_TOPIC_GROUPS.length, 11);
+
+  const grammarDir = path.join(process.cwd(), 'content/grammar');
+  const files = fs
+    .readdirSync(grammarDir)
+    .filter((f) => f.endsWith('.json'));
+  assert.ok(files.length >= 100);
+  for (const file of files) {
+    const data = JSON.parse(
+      fs.readFileSync(path.join(grammarDir, file), 'utf8'),
+    ) as { group?: string };
+    assert.ok(
+      getGrammarTopicGroupName(data.group) !== null,
+      `File ngữ pháp ${file} có nhóm chưa ánh xạ: ${data.group}`,
+    );
+  }
+
+  // Mục 5: thẻ kỳ thi + CEFR
+  assert.equal(EXAM_TAGS.length, 5);
+  assert.equal(CEFR_TAGS.length, 6);
+  assert.equal(getExamTagLabel('thpt'), 'THPT');
+  assert.equal(getExamTagLabel('vao-10'), 'Vào 10');
+  assert.equal(getExamTagLabel('ielts'), 'IELTS');
+  assert.equal(getExamTagLabel('toefl'), 'TOEFL');
+  assert.equal(getExamTagLabel('vstep'), 'VSTEP');
+  for (const tag of ['thpt', 'vao-10', 'Vào 10', 'ielts', 'toefl', 'vstep', 'a1', 'B2', 'c2']) {
+    assert.equal(isOfficialExamOrCefrTag(tag), true, `Thẻ hợp lệ bị từ chối: ${tag}`);
+  }
+  assert.equal(isOfficialExamOrCefrTag('khong-phai-the'), false);
 });

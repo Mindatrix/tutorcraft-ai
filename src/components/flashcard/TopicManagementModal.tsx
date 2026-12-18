@@ -10,11 +10,11 @@ import {
 } from 'lucide-react';
 import type { FlashcardRepository } from './repository';
 import {
+  ALL_TOPIC_GROUPS,
   deleteCustomTopic,
   getAllTopics,
   isDeckUnclassified,
   resolveTopicById,
-  TOPIC_GROUPS,
   type Topic,
 } from './topics';
 import type { DeckSummary } from './types';
@@ -154,7 +154,7 @@ export default function TopicManagementModal({
   };
 
   const renderTopicOptions = (excludeId?: string) =>
-    TOPIC_GROUPS.map((g) => {
+    ALL_TOPIC_GROUPS.map((g) => {
       const items = allTopics.filter(
         (t) => t.groupId === g.id && t.id !== excludeId,
       );
