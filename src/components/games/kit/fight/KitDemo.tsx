@@ -71,16 +71,20 @@ const noop = () => () => {};
 
 // Võ Đài Từ Vựng (PR 2, 18/12/2026): tried here only, from the one button under the lobby's rules.
 const ArenaFight = dynamic(() => import('../../arena/ArenaFight'), { ssr: false });
+// Quán Bánh Mì Từ Vựng (PR 2, 18/12/2026): tried here only, from its own button under Võ Đài's.
+const BanhMiShop = dynamic(() => import('../../banhmi/BanhMiShop'), { ssr: false });
 
 export default function KitDemo() {
   const client = useSyncExternalStore(noop, () => true, () => false);
   const [arena, setArena] = useState(false);
+  const [banhMi, setBanhMi] = useState(false);
   if (!client) return null;
   if (arena) return <ArenaFight onExit={() => setArena(false)} />;
-  return <KitDemoGame onArena={() => setArena(true)} />;
+  if (banhMi) return <BanhMiShop onExit={() => setBanhMi(false)} />;
+  return <KitDemoGame onArena={() => setArena(true)} onBanhMi={() => setBanhMi(true)} />;
 }
 
-function KitDemoGame({ onArena }: { onArena: () => void }) {
+function KitDemoGame({ onArena, onBanhMi }: { onArena: () => void; onBanhMi: () => void }) {
   const [s, setS] = useState<KitState>(() => kitStart(2, readLastHero(window.localStorage) ?? HEROES[0].id));
   const [gallery, setGallery] = useState(false);
   const lv = DEMO_LEVELS.find((l) => l.id === s.level) ?? DEMO_LEVELS[1];
@@ -343,9 +347,14 @@ function KitDemoGame({ onArena }: { onArena: () => void }) {
               onGallery={() => setGallery(true)}
               rules={DEMO_RULES}
               extra={
+                <div className="space-y-2">
                 <button type="button" onClick={onArena} className="min-h-11 w-full rounded-2xl bg-amber-300 px-3 text-sm font-black text-slate-950 outline-none ring-2 ring-amber-100 focus-visible:ring-white" data-try-arena>
                   Thử Võ Đài Từ Vựng
                 </button>
+                <button type="button" onClick={onBanhMi} className="min-h-11 w-full rounded-2xl bg-orange-200 px-3 text-base font-black text-slate-950 outline-none ring-2 ring-orange-50 focus-visible:ring-white" data-try-banh-mi>
+                  Thử Quán Bánh Mì Từ Vựng
+                </button>
+                </div>
               }
               board={board}
               onStart={start}
