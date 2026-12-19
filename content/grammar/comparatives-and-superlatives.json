@@ -1,0 +1,151 @@
+{
+  "id": "comparatives-and-superlatives",
+  "title_vi": "So sánh hơn và so sánh nhất của tính từ, trạng từ",
+  "title_en": "Comparatives & superlatives",
+  "group": "adjectives",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "So sánh hơn: ngắn + -er + than | more + dài + than\nSo sánh nhất: the + ngắn + -est | the most + dài\nBất quy tắc: good/well -> better -> the best | bad/badly -> worse -> the worst | far -> farther/further -> the farthest/furthest | little -> less -> the least",
+    "negative": "S + be + not + so sánh hơn + than...\nS + be + less + tính từ dài + than...",
+    "question": "Which + N + is + so sánh hơn / so sánh nhất?"
+  },
+  "usage": [
+    "Tính từ/trạng từ ngắn (1 âm tiết như tall, fast, cold; và tính từ 2 âm tiết tận cùng bằng -y như happy, busy, easy -> đổi y thành ier/iest) thêm -er / -est.",
+    "Tính từ dài (từ 2 âm tiết trở lên không tận cùng bằng -y như peaceful, comfortable, useful) và trạng từ đuôi -ly (carefully, quietly) dùng more ... than và the most ....",
+    "Nhấn mạnh mức độ so sánh hơn bằng much, a lot, far (hơn nhiều) hoặc a bit, slightly (hơn một chút) — KHÔNG dùng very trước so sánh hơn: This path is much quieter than the main road.",
+    "Trong so sánh nhất, dùng IN trước nơi chốn/nhóm (in the village, in our class) và OF trước khoảng thời gian/số lượng (of the three, of the year)."
+  ],
+  "signals": [
+    "Có từ than -> so sánh hơn",
+    "Có the đứng trước hoặc cụm of all / in the world / ever (hiện tại hoàn thành) -> so sánh nhất",
+    "Trạng từ nhấn mạnh so sánh hơn: much, far, a lot, slightly, a bit (không dùng very)"
+  ],
+  "exam_traps": [
+    "Nhầm very trước so sánh hơn: viết sai \"very faster\" -> đúng là \"much faster\" hoặc \"far faster\".",
+    "Gộp cả more lẫn -er (more taller) hoặc cả most lẫn -est (the most tallest).",
+    "Quên mạo từ the trước so sánh nhất, hoặc dùng so sánh nhất khi chỉ so sánh HAI đối tượng (giữa 2 vật phải dùng the + so sánh hơn: \"the taller of the two\")."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "This linen shirt is more cooler than the cotton one.",
+      "right": "This linen shirt is cooler than the cotton one.",
+      "note": "Cool là tính từ ngắn nên chỉ thêm -er, không ghép thêm more."
+    },
+    {
+      "wrong": "Today's breeze feels very stronger than yesterday's.",
+      "right": "Today's breeze feels much stronger than yesterday's.",
+      "note": "Không dùng very trước so sánh hơn; dùng much, far hoặc a lot."
+    },
+    {
+      "wrong": "That is best herbal tea in the whole town.",
+      "right": "That is the best herbal tea in the whole town.",
+      "note": "So sánh nhất luôn cần mạo từ the (the best)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The hillside trail is slightly steeper than the riverside path, yet the view is wider.",
+      "vi": "Đường mòn sườn đồi hơi dốc hơn lối ven sông một chút, nhưng tầm nhìn lại thoáng hơn."
+    },
+    {
+      "en": "Ms. Hoa speaks more clearly than anyone else in our reading circle.",
+      "vi": "Cô Hoa nói rõ ràng hơn bất kỳ ai khác trong nhóm đọc sách của chúng tôi."
+    },
+    {
+      "en": "October is the most pleasant month of the year to cycle around the lake.",
+      "vi": "Tháng Mười là tháng dễ chịu nhất trong năm để đạp xe quanh hồ."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Walking across the footbridge is ___ faster than waiting for the crowded shuttle.",
+      "options": [
+        "very",
+        "much",
+        "more",
+        "most"
+      ],
+      "answerIndex": 1,
+      "explanation": "Nhấn mạnh mức độ của so sánh hơn (faster) dùng much / far / a lot, không dùng very hay more."
+    },
+    {
+      "question": "Of all the pottery stalls in the village, Uncle Nam's is the ___.",
+      "options": [
+        "more busy",
+        "most busiest",
+        "busiest",
+        "busier"
+      ],
+      "answerIndex": 2,
+      "explanation": "Busy kết thúc bằng -y nên so sánh nhất đổi y thành iest: the busiest."
+    },
+    {
+      "question": "She folded the origami cranes ___ than anyone else at the workshop.",
+      "options": [
+        "more neatly",
+        "neatlier",
+        "most neatly",
+        "more neat"
+      ],
+      "answerIndex": 0,
+      "explanation": "Bổ nghĩa cho động từ folded cần trạng từ đuôi -ly (neatly), so sánh hơn dùng more neatly."
+    },
+    {
+      "question": "This winter's fog is much ___ than what we saw last December.",
+      "options": [
+        "badder",
+        "more bad",
+        "worst",
+        "worse"
+      ],
+      "answerIndex": 3,
+      "explanation": "Dạng so sánh hơn bất quy tắc của bad là worse."
+    },
+    {
+      "question": "Between the two ceramic kettles, the blue one is the ___.",
+      "options": [
+        "heaviest",
+        "heavier",
+        "more heavy",
+        "most heavy"
+      ],
+      "answerIndex": 1,
+      "explanation": "Khi so sánh đúng HAI đối tượng (the two...), dùng the + so sánh hơn (the heavier)."
+    }
+  ],
+  "related": [
+    "as-as-equality-multipliers",
+    "double-comparatives",
+    "comparison-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

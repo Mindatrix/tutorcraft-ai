@@ -1,0 +1,150 @@
+{
+  "id": "phrasal-verbs-grammar",
+  "title_vi": "Ngữ pháp Phrasal Verbs: Tách / không tách tân ngữ và vị trí đại từ",
+  "title_en": "Phrasal verbs grammar: separable vs inseparable",
+  "group": "prepositions",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Tách được (tân ngữ là danh từ): turn off the light HOẶC turn the light off\nTách được (tân ngữ là đại từ): turn IT off (BẮT BUỘC đặt đại từ ở giữa)\nKhông tách được: look after the cat / look after IT (tân ngữ luôn đứng sau)\n3 thành phần (V + tiểu từ + giới từ): look forward to + N/V-ing (KHÔNG tách)",
+    "negative": "don't / didn't + V + (tân ngữ) + tiểu từ\nVí dụ: Don't put it off until tomorrow.",
+    "question": "Did you turn it off? / Who is looking after them?"
+  },
+  "usage": [
+    "Cụm động từ tách được (turn off, pick up, put off, fill in, throw away): danh từ đặt giữa hay cuối đều đúng, nhưng cụm danh từ dài nên đặt ở cuối.",
+    "QUY TẮC VÀNG với đại từ tân ngữ (it, them, him, her, me, us): ở cụm động từ tách được, đại từ BẮT BUỘC đứng giữa động từ và tiểu từ (pick it up, KHÔNG nói pick up it).",
+    "Cụm động từ không tách được (look after, look for, run into, get over): cả danh từ lẫn đại từ đều đứng sau giới từ (look after him).",
+    "Cụm động từ 3 từ (put up with, run out of, catch up with, look forward to) luôn không tách và theo sau bởi danh từ hoặc V-ing.",
+    "Cụm động từ nội động từ (wake up, break down, take off, show up) không cần tân ngữ theo sau."
+  ],
+  "signals": [
+    "Tân ngữ là đại từ it / them / him / her đứng cạnh cụm động từ tách được",
+    "Cụm 3 thành phần (V + adv + prep) không bao giờ tách tân ngữ vào giữa",
+    "Giới từ cuối cụm 3 từ (to trong look forward to) đi với V-ing, không đi với V nguyên mẫu"
+  ],
+  "exam_traps": [
+    "Đặt đại từ sau tiểu từ ở cụm động từ tách được: viết sai \"turn off it\" hoặc \"put on them\" -> phải là \"turn it off\", \"put them on\".",
+    "Tách sai cụm động từ không tách được: viết sai \"look the baby after\" -> phải là \"look after the baby\".",
+    "Dùng động từ nguyên mẫu sau \"look forward to\" vì thấy từ \"to\": đúng phải là V-ing (look forward to hearing from you)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Your shoes are muddy; please take off them outside the door.",
+      "right": "Your shoes are muddy; please take them off outside the door.",
+      "note": "Take off là cụm tách được; khi tân ngữ là đại từ (them), bắt buộc đặt giữa take và off."
+    },
+    {
+      "wrong": "My neighbor kindly looked our garden after while we were away.",
+      "right": "My neighbor kindly looked after our garden while we were away.",
+      "note": "Look after là cụm không tách được; tân ngữ luôn đứng sau after."
+    },
+    {
+      "wrong": "We are looking forward to meet the guest speaker tomorrow.",
+      "right": "We are looking forward to meeting the guest speaker tomorrow.",
+      "note": "To trong look forward to là giới từ nên theo sau bởi V-ing (meeting)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Here is the registration slip; please fill it in before Friday afternoon.",
+      "vi": "Đây là phiếu đăng ký; vui lòng điền vào trước chiều thứ Sáu."
+    },
+    {
+      "en": "I ran into my former chess coach while buying fruit at the corner market.",
+      "vi": "Tôi tình cờ gặp lại huấn luyện viên cờ vua cũ khi đang mua trái cây ở chợ góc phố."
+    },
+    {
+      "en": "Our old delivery van broke down twice last winter, so we finally replaced it.",
+      "vi": "Chiếc xe tải giao hàng cũ của chúng tôi hỏng máy hai lần mùa đông trước nên cuối cùng chúng tôi đã thay mới."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "That desk lamp has been on all morning; could you ___?",
+      "options": [
+        "turn off it",
+        "turn it off",
+        "it turn off",
+        "turning off it"
+      ],
+      "answerIndex": 1,
+      "explanation": "Turn off là cụm động từ tách được; đại từ it phải đứng giữa turn và off."
+    },
+    {
+      "question": "When our aunt traveled for work, my older sister ___ the two puppies.",
+      "options": [
+        "looked after",
+        "looked them after",
+        "after looked",
+        "looking after"
+      ],
+      "answerIndex": 0,
+      "explanation": "Look after là cụm không tách được, tân ngữ đứng ngay sau after."
+    },
+    {
+      "question": "We cannot ___ this noise from the construction site much longer.",
+      "options": [
+        "put it up with",
+        "put with up",
+        "put up with",
+        "put up it with"
+      ],
+      "answerIndex": 2,
+      "explanation": "Put up with là cụm động từ 3 thành phần, không tách và giữ nguyên trật tự."
+    },
+    {
+      "question": "All the sixth-graders are looking forward to ___ the botanical garden.",
+      "options": [
+        "visit",
+        "visited",
+        "be visited",
+        "visiting"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau giới từ to trong look forward to phải dùng V-ing (visiting)."
+    },
+    {
+      "question": "Chọn câu đặt vị trí tân ngữ ĐÚNG với phrasal verb.",
+      "options": [
+        "She picked up it from the wet pavement.",
+        "He gave the plan up before trying it once.",
+        "They ran the old friend into at the station.",
+        "Please throw away them in the blue bin."
+      ],
+      "answerIndex": 1,
+      "explanation": "Give up là cụm tách được nên danh từ the plan đặt giữa (give the plan up) là đúng; các câu còn lại đặt sai đại từ hoặc tách cụm không tách được."
+    }
+  ],
+  "related": [
+    "adjective-verb-prepositions",
+    "prepositions-movement-direction",
+    "word-order-adverb-position"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}

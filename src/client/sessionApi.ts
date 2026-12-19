@@ -1,7 +1,7 @@
 'use client';
 
 import type { ClassSlotView } from '../engine/classSession';
-import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, RaceOutcome, SkillId } from '../engine';
+import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, TugOutcome, RaidOutcome, RaceOutcome, SkillId } from '../engine';
 
 // Thin client for the server-authoritative battle session API.
 
@@ -18,6 +18,10 @@ export interface SessionView {
   slot?: ClassSlotView | null;
   /** Cast flow (Câu Cá Trại Hè, solo / demo): the question is served when the student casts. */
   cast?: { awaitingCast: boolean; elapsedMs: number };
+  /** Leo núi cả lớp: the class mountain ("Thêm giờ" keeps it). */
+  climbHeight?: number;
+  /** Cắm Cờ Đồng Làng: the server's match clock (ms since the first question; running once it started). */
+  fieldClock?: { elapsedMs: number; running: boolean };
 }
 
 export interface ActResponse {
@@ -37,6 +41,9 @@ export interface FinalizeResponse {
   race?: RaceOutcome | null;
   /** Leo núi: steps and the top, decided by the server. */
   climb?: ClimbOutcome | null;
+  /** Kéo co alone: the rope against the computer, decided by the server. */
+  tug?: TugOutcome | null;
+  raid?: RaidOutcome | null;
   error?: string;
 }
 
@@ -66,7 +73,7 @@ async function call<T>(path: string, init: RequestInit & { token?: string }): Pr
 }
 
 export const sessionApi = {
-  start: (body: { battleId: string; variant: number | null; nickname: string; avatar: string; studentKey: string; castFlow?: boolean }) =>
+  start: (body: { battleId: string; variant: number | null; nickname: string; avatar: string; studentKey: string; castFlow?: boolean; tryArena?: boolean; tryBanhMi?: boolean }) =>
     call<{ token: string; view: SessionView }>('/api/session', { method: 'POST', body: JSON.stringify(body) }),
   current: (token: string) => call<{ view: SessionView }>('/api/session', { method: 'GET', token }),
   /** mcq: { chosenIdx } (-1 = timeout). Other formats: { response } — graded on the server. */

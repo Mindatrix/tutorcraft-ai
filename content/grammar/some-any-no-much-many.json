@@ -1,0 +1,150 @@
+{
+  "id": "some-any-no-much-many",
+  "title_vi": "Lượng từ thông dụng: some, any, no, much, many, a lot of, plenty of",
+  "title_en": "Common quantifiers",
+  "group": "nouns",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "some / a lot of / lots of / plenty of + danh từ đếm được số nhiều HOẶC không đếm được\nmany + danh từ đếm được số nhiều | much + danh từ không đếm được\nno + danh từ (trong câu động từ khẳng định = not ... any)",
+    "negative": "S + trợ động từ phủ định + any / many / much + danh từ",
+    "question": "Do / Does / Are / Is ... + any / much / many + danh từ?\nLời mời / nhờ vả: Would you like some...? / Could I have some...?"
+  },
+  "usage": [
+    "Some dùng trong câu khẳng định và câu hỏi LỜI MỜI / YÊU CẦU lịch sự (Would you like some herbal tea? Can I borrow some paper clips?).",
+    "Any dùng trong câu phủ định, câu hỏi thông thường, và trong câu khẳng định với nghĩa \"bất kỳ cái nào cũng được\" (You can pick any seat near the window).",
+    "No đi với động từ khẳng định để mang nghĩa phủ định hoàn toàn (There is no sugar left = There isn't any sugar left); KHÔNG dùng phủ định kép (not ... no).",
+    "Many (đếm được số nhiều) và much (không đếm được) dùng nhiều trong câu phủ định, câu hỏi và sau too/so/how; trong câu khẳng định đời thường ưu tiên a lot of / lots of / plenty of (dùng được cho cả hai loại danh từ)."
+  ],
+  "signals": [
+    "Danh từ không đếm được dễ nhầm: money, luggage, furniture, information, traffic, homework, advice -> dùng much (không dùng many)",
+    "Câu mời (Would you like...?) / nhờ vả (Could I have...?) -> dùng some dù có dấu hỏi",
+    "Plenty of = dư dả, thoải mái (thường mang sắc thái tích cực: plenty of time, plenty of chairs)"
+  ],
+  "exam_traps": [
+    "Dùng phủ định kép với no: viết sai \"We don't have no spare batteries\" -> sửa thành \"We have no spare batteries\" hoặc \"We don't have any spare batteries\".",
+    "Dùng many với danh từ không đếm được: viết sai \"many homework\", \"many traffic\", \"many information\" -> phải dùng much / a lot of.",
+    "Quên of sau a lot / plenty khi có danh từ đứng sau: viết \"a lot books\" là sai -> phải là \"a lot of books\" (chỉ bỏ of khi a lot đứng cuối câu không có danh từ)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "There wasn't no hot water left in the thermos.",
+      "right": "There wasn't any hot water left in the thermos.",
+      "note": "Tránh phủ định kép (wasn't + no); dùng wasn't any hoặc was no."
+    },
+    {
+      "wrong": "How many luggage can each passenger bring onto the ferry?",
+      "right": "How much luggage can each passenger bring onto the ferry?",
+      "note": "Luggage là danh từ không đếm được nên dùng How much."
+    },
+    {
+      "wrong": "We still have plenty time before the library doors close.",
+      "right": "We still have plenty of time before the library doors close.",
+      "note": "Plenty luôn cần giới từ of trước danh từ (plenty of time)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Would you like some sliced guava to eat while we review the map?",
+      "vi": "Bạn có muốn ăn ít ổi cắt lát trong lúc chúng ta xem lại bản đồ không?"
+    },
+    {
+      "en": "There isn't much traffic along the river boulevard on Sunday mornings.",
+      "vi": "Sáng Chủ nhật không có nhiều xe cộ dọc đại lộ ven sông."
+    },
+    {
+      "en": "Don't rush—we have plenty of chairs and notebooks for every newcomer.",
+      "vi": "Đừng vội—chúng ta có dư ghế và vở cho tất cả thành viên mới."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Could I have ___ warm water to rinse these paintbrushes, please?",
+      "options": [
+        "many",
+        "some",
+        "no",
+        "a few"
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu yêu cầu lịch sự (Could I have...?) dùng some với danh từ không đếm được warm water."
+    },
+    {
+      "question": "How ___ furniture did your family move into the new apartment yesterday?",
+      "options": [
+        "many",
+        "a lot of",
+        "much",
+        "plenty of"
+      ],
+      "answerIndex": 2,
+      "explanation": "Furniture là danh từ không đếm được nên câu hỏi số lượng dùng How much."
+    },
+    {
+      "question": "There were ___ empty seats left on the early train, so we stood near the door.",
+      "options": [
+        "no",
+        "any",
+        "much",
+        "not"
+      ],
+      "answerIndex": 0,
+      "explanation": "Động từ ở dạng khẳng định (were) kết hợp với no để mang nghĩa không còn chỗ trống nào."
+    },
+    {
+      "question": "You can choose ___ postcard from this wooden rack as a small souvenir.",
+      "options": [
+        "many",
+        "much",
+        "no",
+        "any"
+      ],
+      "answerIndex": 3,
+      "explanation": "Any trong câu khẳng định đi với danh từ số ít mang nghĩa \"bất kỳ tấm nào cũng được\"."
+    },
+    {
+      "question": "We packed ___ fresh fruit for the whole hiking group.",
+      "options": [
+        "many",
+        "plenty of",
+        "plenty",
+        "a lot"
+      ],
+      "answerIndex": 1,
+      "explanation": "Plenty of dùng được với danh từ không đếm được fresh fruit (cần đủ giới từ of)."
+    }
+  ],
+  "related": [
+    "few-a-few-little-a-little",
+    "each-every-all-both-either-neither",
+    "enough-and-too"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

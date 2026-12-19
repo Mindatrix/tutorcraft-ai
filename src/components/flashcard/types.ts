@@ -54,6 +54,10 @@ export interface Deck {
   title: string;
   description: string;
   folderId: string | null;
+  /** Chủ đề chính (tùy chọn để dữ liệu cũ không hỏng; thiếu = "chua-phan-loai") */
+  topicId?: string;
+  /** Tối đa 3 thẻ phụ (CEFR, kỳ thi, tên sách/đơn vị bài) */
+  tags?: string[];
   ownerId: string;
   ownerRole: 'tutor' | 'student';
   visibility: DeckVisibility;
@@ -87,13 +91,20 @@ export interface Review {
   repCount: number;
 }
 
-export type AnswerSource = 'flashcard' | 'learn' | 'quiz' | 'match' | 'homework';
+export type AnswerSource =
+  | 'flashcard'
+  | 'learn'
+  | 'quiz'
+  | 'match'
+  | 'homework'
+  | 'practice';
 export type QuestionType =
   | 'self_rate'
   | 'true_false'
   | 'multiple_choice'
   | 'typing'
   | 'listening'
+  | 'fill_blank'
   | 'match'
   | 'matching';
 
@@ -126,6 +137,9 @@ export interface LibraryQuery {
   search: string;
   folderFilter: 'all' | 'drafts' | string;
   sortBy: LibrarySortBy;
+  topicFilter?: 'all' | 'unclassified' | string;
+  tagFilter?: string;
+  cefrFilter?: 'all' | CefrLevel;
 }
 
 export interface LibraryStats {

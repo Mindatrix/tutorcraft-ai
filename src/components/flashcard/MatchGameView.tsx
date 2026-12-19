@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -79,31 +85,95 @@ function gridClassForPairs(pairCount: number): string {
   }
 }
 
-export default function MatchGameView({
-  deckId,
-  assignmentId = null,
-}: {
+interface MatchGameViewProps {
   deckId: string;
   assignmentId?: string | null;
-}) {
-  const repoRef = useRef<FlashcardRepository | null>(null);
+}
+
+const subscribeNothing = () => () => {};
+const subscribeFullscreen = (onChange: () => void) => {
+  document.addEventListener('fullscreenchange', onChange);
+  return () => document.removeEventListener('fullscreenchange', onChange);
+};
+const fullscreenSupported = () =>
+  Boolean(document.fullscreenEnabled) &&
+  typeof document.documentElement.requestFullscreen === 'function';
+
+/** Chọn tối đa 6 cặp ngẫu nhiên và xáo các ô. */
+function buildRound(words: Word[]): { tiles: MatchTile[]; pairTotal: number } {
+  const chosen = shuffleArray(words).slice(0, MAX_PAIRS);
+  const builtTiles: MatchTile[] = [];
+  for (const w of chosen) {
+    builtTiles.push({
+      tileId: `en-${w.id}`,
+      wordId: w.id,
+      side: 'en',
+      text: w.english,
+      ipa: w.ipa,
+    });
+    builtTiles.push({
+      tileId: `vi-${w.id}`,
+      wordId: w.id,
+      side: 'vi',
+      text: w.vietnamese,
+    });
+  }
+  return { tiles: shuffleArray(builtTiles), pairTotal: chosen.length };
+}
+
+/** Mở bàn chơi từ thư viện thẻ (localStorage): chỉ gọi ở trình duyệt, một lần cho mỗi bộ thẻ. */
+function openMatchGame(deckId: string) {
+  const repo = createMockFlashcardRepository();
+  const deck: Deck | null = repo.getDeckById(deckId) ?? null;
+  if (!deck) {
+    return { repo, deck, readyWords: [] as Word[], best: null, tiles: [] as MatchTile[], pairTotal: 0, startMs: 0 };
+  }
+  const readyWords = repo
+    .getDeckWords(deckId)
+    .map((it) => it.word)
+    .filter((w) => isCardReadyForStudy(w));
+  const best = repo.getBestMatchTimeMs(deckId);
+  const round =
+    readyWords.length >= MIN_PAIRS ? buildRound(readyWords) : { tiles: [], pairTotal: 0 };
+  return { repo, deck, readyWords, best, ...round, startMs: round.pairTotal > 0 ? Date.now() : 0 };
+}
+
+export default function MatchGameView(props: MatchGameViewProps) {
+  // Thẻ nằm trong localStorage: máy chủ và lần hydrate đầu chỉ hiện dòng "Đang chuẩn bị".
+  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  if (!hydrated) {
+    return (
+      <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
+        Đang chuẩn bị bàn ghép cặp...
+      </div>
+    );
+  }
+  return <MatchGame key={props.deckId} {...props} />;
+}
+
+function MatchGame({ deckId, assignmentId = null }: MatchGameViewProps) {
+  const [initial] = useState(() => openMatchGame(deckId));
+  const repoRef = useRef<FlashcardRepository | null>(initial.repo);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const roundStartMsRef = useRef<number>(0);
-  const lastActionMsRef = useRef<number>(0);
+  const roundStartMsRef = useRef<number>(initial.startMs);
+  const lastActionMsRef = useRef<number>(initial.startMs);
   const mistakesRef = useRef<number>(0);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [loaded, setLoaded] = useState(false);
-  const [deck, setDeck] = useState<Deck | null>(null);
-  const [readyWords, setReadyWords] = useState<Word[]>([]);
+  const deck = initial.deck;
+  const readyWords = initial.readyWords;
 
   // Trạng thái toàn màn hình trình duyệt (ẩn nút nếu thiết bị không hỗ trợ)
-  const [canFullscreen, setCanFullscreen] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const canFullscreen = useSyncExternalStore(subscribeNothing, fullscreenSupported, () => false);
+  const isFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => Boolean(document.fullscreenElement),
+    () => false,
+  );
 
   // Trạng thái ván chơi
-  const [tiles, setTiles] = useState<MatchTile[]>([]);
-  const [pairTotal, setPairTotal] = useState(0);
+  const [tiles, setTiles] = useState<MatchTile[]>(initial.tiles);
+  const [pairTotal, setPairTotal] = useState(initial.pairTotal);
   const [matchedWordIds, setMatchedWordIds] = useState<string[]>([]);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [mismatchPair, setMismatchPair] = useState<[string, string] | null>(
@@ -115,7 +185,7 @@ export default function MatchGameView({
   const [mistakes, setMistakes] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [bestTimeMs, setBestTimeMs] = useState<number | null>(null);
+  const [bestTimeMs, setBestTimeMs] = useState<number | null>(initial.best);
   const [isNewRecord, setIsNewRecord] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<string>(
     'Chạm một ô thuật ngữ rồi chạm ô nghĩa tương ứng.',
@@ -124,30 +194,14 @@ export default function MatchGameView({
   const startRound = useCallback(
     (words: Word[], currentBest: number | null) => {
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-      const chosen = shuffleArray(words).slice(0, MAX_PAIRS);
-      const builtTiles: MatchTile[] = [];
-      for (const w of chosen) {
-        builtTiles.push({
-          tileId: `en-${w.id}`,
-          wordId: w.id,
-          side: 'en',
-          text: w.english,
-          ipa: w.ipa,
-        });
-        builtTiles.push({
-          tileId: `vi-${w.id}`,
-          wordId: w.id,
-          side: 'vi',
-          text: w.vietnamese,
-        });
-      }
+      const round = buildRound(words);
 
       const now = Date.now();
       roundStartMsRef.current = now;
       lastActionMsRef.current = now;
       mistakesRef.current = 0;
-      setTiles(shuffleArray(builtTiles));
-      setPairTotal(chosen.length);
+      setTiles(round.tiles);
+      setPairTotal(round.pairTotal);
       setMatchedWordIds([]);
       setSelectedTileId(null);
       setMismatchPair(null);
@@ -162,57 +216,22 @@ export default function MatchGameView({
     [],
   );
 
+  // Rời bàn chơi: huỷ hẹn giờ hiệu ứng còn chờ.
   useEffect(() => {
-    const supported =
-      typeof document !== 'undefined' &&
-      Boolean(document.fullscreenEnabled) &&
-      typeof document.documentElement.requestFullscreen === 'function';
-    setCanFullscreen(supported);
-
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, []);
-
-  useEffect(() => {
-    const repo = createMockFlashcardRepository();
-    repoRef.current = repo;
-    const found = repo.getDeckById(deckId);
-    if (!found) {
-      setDeck(null);
-      setLoaded(true);
-      return;
-    }
-
-    const items = repo.getDeckWords(deckId);
-    const validWords = items
-      .map((it) => it.word)
-      .filter((w) => isCardReadyForStudy(w));
-    const best = repo.getBestMatchTimeMs(deckId);
-
-    setDeck(found);
-    setReadyWords(validWords);
-    setBestTimeMs(best);
-    if (validWords.length >= MIN_PAIRS) {
-      startRound(validWords, best);
-    }
-    setLoaded(true);
-
+    const timer = feedbackTimerRef;
     return () => {
-      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      if (timer.current) clearTimeout(timer.current);
     };
-  }, [deckId, startRound]);
+  }, []);
 
   // Đồng hồ đếm lên trong lúc chơi
   useEffect(() => {
-    if (!loaded || !deck || pairTotal < MIN_PAIRS || isFinished) return;
+    if (!deck || pairTotal < MIN_PAIRS || isFinished) return;
     const interval = setInterval(() => {
       setElapsedMs(Date.now() - roundStartMsRef.current);
     }, 100);
     return () => clearInterval(interval);
-  }, [loaded, deck, pairTotal, isFinished]);
+  }, [deck, pairTotal, isFinished]);
 
   const handleToggleFullscreen = async () => {
     if (!canFullscreen) return;
@@ -228,7 +247,7 @@ export default function MatchGameView({
     }
   };
 
-  const handleSelectTile = (tile: MatchTile) => {
+  const handleSelectTile = useCallback((tile: MatchTile) => {
     if (isFinished) return;
     if (matchedWordIds.includes(tile.wordId)) return;
     if (mismatchPair || justMatchedWordId) return;
@@ -332,15 +351,7 @@ export default function MatchGameView({
         setSelectedTileId(null);
       }, 480);
     }
-  };
-
-  if (!loaded) {
-    return (
-      <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
-        Đang chuẩn bị bàn ghép cặp...
-      </div>
-    );
-  }
+  }, [isFinished, matchedWordIds, mismatchPair, justMatchedWordId, selectedTileId, tiles, pairTotal, deckId, assignmentId]);
 
   if (!deck) {
     return (

@@ -188,14 +188,19 @@ export default function QuizView({
 
   const speakWord = useCallback(
     (text: string, slow = false) => {
-      if (!text.trim()) return;
+      if (!text.trim() || !speech.speechAvailable) return;
+      if (speaking) {
+        speech.stop();
+        setSpeaking(false);
+        return;
+      }
       void speech.speak(text, {
         slow,
         onStart: () => setSpeaking(true),
         onEnd: () => setSpeaking(false),
       });
     },
-    [speech],
+    [speech, speaking],
   );
 
   const currentQuestion =
@@ -203,12 +208,13 @@ export default function QuizView({
       ? questions[currentIdx]
       : null;
 
-  // Tự đọc ở câu Nghe
+  // Không tự phát khi mở câu hỏi; dừng đọc ngay khi chuyển câu hoặc đổi giai đoạn
+  const activeQuestionId = currentQuestion?.id ?? null;
+  const stopSpeech = speech.stop;
   useEffect(() => {
-    if (currentQuestion?.kind === 'listening' && hasSpeech) {
-      speakWord(currentQuestion.english, false);
-    }
-  }, [currentQuestion, hasSpeech, speakWord]);
+    stopSpeech();
+    queueMicrotask(() => setSpeaking(false));
+  }, [activeQuestionId, phase, stopSpeech]);
 
   const handleToggleFullscreen = async () => {
     if (!canFullscreen) return;
@@ -517,8 +523,9 @@ export default function QuizView({
         health={storageHealth}
         onRetry={() => setReloadTick((n) => n + 1)}
         onReset={() => {
-          resetCorruptedFlashcardStorage();
+          const res = resetCorruptedFlashcardStorage();
           setReloadTick((n) => n + 1);
+          return res;
         }}
       />
 
@@ -906,14 +913,35 @@ export default function QuizView({
                   </div>
                 ) : currentQuestion.kind === 'true_false' ? (
                   <div className="flex w-full max-w-4xl flex-col items-center gap-2 md:gap-4">
-                    <p
-                      style={{
-                        fontSize: 'clamp(24px, min(4.8vw, 8dvh), 56px)',
-                      }}
-                      className="w-full whitespace-normal break-words font-extrabold leading-[1.14] text-white"
-                    >
-                      {currentQuestion.english}
-                    </p>
+                    <div className="flex items-center justify-center gap-2">
+                      <p
+                        style={{
+                          fontSize: 'clamp(24px, min(4.8vw, 8dvh), 56px)',
+                        }}
+                        className="whitespace-normal break-words font-extrabold leading-[1.14] text-white"
+                      >
+                        {currentQuestion.english}
+                      </p>
+                      {speech.speechAvailable && (
+                        <button
+                          type="button"
+                          onClick={() => speakWord(currentQuestion.english, false)}
+                          aria-pressed={speaking}
+                          aria-label={
+                            speaking
+                              ? `Dừng đọc ${currentQuestion.english}`
+                              : `Nghe phát âm ${currentQuestion.english}`
+                          }
+                          className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border ${
+                            speaking
+                              ? 'border-[#2997FF] bg-[#0071E3] text-white'
+                              : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                          }`}
+                        >
+                          <Volume2 className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
                     <div className="h-px w-24 bg-white/25" />
                     <p
                       style={{
@@ -941,14 +969,35 @@ export default function QuizView({
                 ) : (
                   /* multiple_choice */
                   <div className="flex w-full max-w-4xl flex-col items-center gap-2">
-                    <p
-                      style={{
-                        fontSize: 'clamp(26px, min(5vw, 8.5dvh), 60px)',
-                      }}
-                      className="w-full whitespace-normal break-words font-extrabold leading-[1.14] text-white"
-                    >
-                      {currentQuestion.english}
-                    </p>
+                    <div className="flex items-center justify-center gap-2">
+                      <p
+                        style={{
+                          fontSize: 'clamp(26px, min(5vw, 8.5dvh), 60px)',
+                        }}
+                        className="whitespace-normal break-words font-extrabold leading-[1.14] text-white"
+                      >
+                        {currentQuestion.english}
+                      </p>
+                      {speech.speechAvailable && (
+                        <button
+                          type="button"
+                          onClick={() => speakWord(currentQuestion.english, false)}
+                          aria-pressed={speaking}
+                          aria-label={
+                            speaking
+                              ? `Dừng đọc ${currentQuestion.english}`
+                              : `Nghe phát âm ${currentQuestion.english}`
+                          }
+                          className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border ${
+                            speaking
+                              ? 'border-[#2997FF] bg-[#0071E3] text-white'
+                              : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                          }`}
+                        >
+                          <Volume2 className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
                     {currentQuestion.ipa && (
                       <p
                         style={{

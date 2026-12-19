@@ -343,3 +343,8 @@ export function isClassFishing(config: BattleCtx['config']): boolean {
 export function classQuestionTotal(sched: ClassSchedule): number {
   return matchSlots(sched.plan, sched.time.extended, sched.time.extraStages).reduce((n, s) => n + s.questions, 0);
 }
+
+/** The questions of the core time only: what "Thêm giờ" never changes (Leo núi's mountain, 10/12/2026). */
+export function coreQuestionTotal(sched: ClassSchedule): number {
+  return classQuestionTotal({ ...sched, time: { ...sched.time, extended: false } });
+}

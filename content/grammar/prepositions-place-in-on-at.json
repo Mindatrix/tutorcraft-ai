@@ -1,0 +1,149 @@
+{
+  "id": "prepositions-place-in-on-at",
+  "title_vi": "Giới từ chỉ nơi chốn: in, on, at",
+  "title_en": "Prepositions of place: in, on, at",
+  "group": "prepositions",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "AT + điểm cụ thể / địa chỉ có số nhà / hoạt động tại nơi: at the bus stop, at the entrance, at 42 Tran Phu Street, at home, at school\nON + bề mặt / tầng lầu / tên đường / phương tiện công cộng lớn: on the desk, on the second floor, on Le Loi Street, on the bus / train\nIN + không gian khép kín / vùng rộng (thành phố, quốc gia, xe con): in the kitchen, in Da Nang, in a taxi / car",
+    "negative": "Không dùng in với phương tiện công cộng lớn đi lại được bên trong (on the bus/train/ferry/plane); không dùng on với car/taxi (in a car/taxi).",
+    "question": "Tư duy hình học: AT = một chấm điểm | ON = bề mặt / đường thẳng | IN = không gian bao quanh."
+  },
+  "usage": [
+    "AT chỉ một điểm cụ thể trên bản đồ hoặc điểm hẹn (at the gate, at the corner, at the top of the stairs, at 18 Nguyen Hue Street) và cụm hoạt động quen thuộc (at home, at work, at school, at the party).",
+    "ON chỉ vị trí tiếp xúc bề mặt (on the wall, on the shelf, on the floor), tầng nhà (on the third floor), tên đường không có số nhà (on Quang Trung Street), bên trái/phải (on the left/right) và phương tiện lớn có lối đi (on the bus, on a ferry, on a bicycle).",
+    "IN chỉ bên trong không gian có ranh giới (in the box, in the garden, in the library), vùng địa lý lớn (in Hue, in Vietnam), sách báo/ảnh (in the newspaper, in this photo) và xe nhỏ phải cúi người chui vào (in a car, in a taxi)."
+  ],
+  "signals": [
+    "Địa chỉ có số nhà (at 15 Ly Thuong Kiet St) -> AT | Chỉ có tên đường (on Ly Thuong Kiet St) -> ON",
+    "Phương tiện: in a car / taxi vs on a bus / train / plane / ferry / bike",
+    "Tầng nhà (on the ground floor), bức tường/trần nhà (on the wall/ceiling), hàng/danh sách (on the list, in a queue)"
+  ],
+  "exam_traps": [
+    "Dùng in the bus / in the train do ảnh hưởng tiếng Việt \"ở trong xe buýt\": tiếng Anh dùng ON the bus / ON the train (chỉ dùng IN cho car/taxi/van).",
+    "Dùng on the photo / on the newspaper: hình ảnh và bài viết nằm BÊN TRONG bức ảnh/tờ báo nên dùng IN the photo / IN the newspaper.",
+    "Dùng in the second floor: tầng nhà là bề mặt nên dùng ON the second floor."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I left my canvas umbrella in the bus this morning.",
+      "right": "I left my canvas umbrella on the bus this morning.",
+      "note": "Phương tiện công cộng lớn (bus, train, ferry, plane) dùng giới từ on."
+    },
+    {
+      "wrong": "Our reading room is in the third floor next to the staircase.",
+      "right": "Our reading room is on the third floor next to the staircase.",
+      "note": "Tầng lầu luôn đi với giới từ on (on the third floor)."
+    },
+    {
+      "wrong": "Look at the smiling fisherman on this old black-and-white photo.",
+      "right": "Look at the smiling fisherman in this old black-and-white photo.",
+      "note": "Người/vật xuất hiện trong ảnh, bức tranh, tờ báo dùng giới từ in."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Let's meet at the south entrance of the botanical garden near the stone bench.",
+      "vi": "Chúng ta gặp nhau ở cổng phía nam vườn bách thảo gần chiếc ghế đá nhé."
+    },
+    {
+      "en": "My uncle's watch repair shop is on Tran Hung Dao Street, right on the corner.",
+      "vi": "Tiệm sửa đồng hồ của chú tôi nằm trên đường Trần Hưng Đạo, ngay góc phố."
+    },
+    {
+      "en": "We chatted quietly on the ferry while watching wooden boats float in the bay.",
+      "vi": "Chúng tôi trò chuyện khe khẽ trên phà trong lúc ngắm thuyền gỗ trôi trong vịnh."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The pottery studio is located ___ the second floor above the corner bookshop.",
+      "options": [
+        "in",
+        "on",
+        "at",
+        "to"
+      ],
+      "answerIndex": 1,
+      "explanation": "Vị trí tầng lầu luôn dùng giới từ on (on the second floor)."
+    },
+    {
+      "question": "My grandmother lives ___ 28 Phan Boi Chau Street, just across from the market.",
+      "options": [
+        "in",
+        "on",
+        "at",
+        "by"
+      ],
+      "answerIndex": 2,
+      "explanation": "Địa chỉ cụ thể có số nhà (28 Phan Boi Chau Street) dùng at."
+    },
+    {
+      "question": "Who is the tall boy standing ___ the back row in this class photograph?",
+      "options": [
+        "in",
+        "on",
+        "at",
+        "over"
+      ],
+      "answerIndex": 0,
+      "explanation": "Đứng trong một hàng (in a row / in the back row) dùng giới từ in."
+    },
+    {
+      "question": "We read our travel notes ___ the train all the way from Hue to Da Nang.",
+      "options": [
+        "in",
+        "at",
+        "into",
+        "on"
+      ],
+      "answerIndex": 3,
+      "explanation": "Phương tiện công cộng lớn (the train) dùng giới từ on."
+    },
+    {
+      "question": "Turn left ___ the traffic lights and you will see the bakery on your right.",
+      "options": [
+        "in",
+        "at",
+        "on",
+        "into"
+      ],
+      "answerIndex": 1,
+      "explanation": "Điểm giao cắt / cột đèn giao thông là một điểm mốc cụ thể -> dùng at."
+    }
+  ],
+  "related": [
+    "prepositions-time-in-on-at",
+    "prepositions-movement-direction",
+    "relative-whose-where-when"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

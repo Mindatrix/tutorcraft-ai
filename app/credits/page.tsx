@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import audio from '../../content/audio_catalog.json';
+import DictionaryCreditsSection from '../../src/components/credits/DictionaryCreditsSection';
 
-export const metadata: Metadata = { title: 'Ghi công · TutorCraft AI', description: 'Tác giả và giấy phép của nhạc, âm thanh và công nghệ dùng trong game.' };
+export const metadata: Metadata = {
+  title: 'Ghi công & Giấy phép dữ liệu · TutorCraft',
+  description:
+    'Nguồn gốc và giấy phép của dữ liệu từ điển Anh–Việt, nhạc, âm thanh và công nghệ dùng trong TutorCraft.',
+};
 
 interface Sound {
   id: string;
@@ -13,16 +18,37 @@ interface Sound {
   ai?: boolean;
 }
 
-/** One line per source page (a pack of 9 footsteps is one credit), music first. */
+/** Gom một dòng cho mỗi trang nguồn (giữ nguyên credit nhạc/âm thanh của game). */
 function soundCredits() {
-  const by = new Map<string, { names: string[]; author: string; license: string; source: string; ai: boolean; kind: string }>();
+  const by = new Map<
+    string,
+    {
+      names: string[];
+      author: string;
+      license: string;
+      source: string;
+      ai: boolean;
+      kind: string;
+    }
+  >();
   for (const s of audio as Sound[]) {
     const key = s.source || `${s.author}|${s.id}`;
-    const e = by.get(key) ?? { names: [], author: s.author, license: s.license, source: s.source, ai: !!s.ai, kind: s.kind };
+    const e = by.get(key) ?? {
+      names: [],
+      author: s.author,
+      license: s.license,
+      source: s.source,
+      ai: !!s.ai,
+      kind: s.kind,
+    };
     e.names.push(s.id);
     by.set(key, e);
   }
-  return [...by.values()].sort((a, b) => (a.kind === 'music' ? 0 : 1) - (b.kind === 'music' ? 0 : 1) || a.author.localeCompare(b.author));
+  return [...by.values()].sort(
+    (a, b) =>
+      (a.kind === 'music' ? 0 : 1) - (b.kind === 'music' ? 0 : 1) ||
+      a.author.localeCompare(b.author),
+  );
 }
 
 const TECH = [
@@ -32,44 +58,106 @@ const TECH = [
 
 export default function CreditsPage() {
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-12 text-white">
-      <div className="mx-auto max-w-3xl">
-        <Link href="/" className="text-sm text-indigo-300 hover:text-white">← Về trang chủ</Link>
-        <h1 className="font-display mt-4 text-4xl font-extrabold md:text-5xl">Ghi công</h1>
-        <p className="mt-3 text-slate-300">Cảm ơn các tác giả đã chia sẻ nhạc và âm thanh. Bấm tên để xem trang gốc.</p>
+    <main className="min-h-screen overflow-x-hidden bg-white px-4 py-8 text-[#1D1D1F] sm:py-12">
+      <div className="mx-auto max-w-3xl space-y-10">
+        <div>
+          <Link
+            href="/"
+            className="inline-flex min-h-[44px] items-center text-sm font-medium text-[#0071E3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+          >
+            ← Về trang chủ
+          </Link>
+        </div>
 
-        <h2 className="font-display mt-10 text-2xl font-extrabold text-amber-300">Nhạc và âm thanh</h2>
-        <p className="mt-3 text-slate-400">Tất cả đều CC0 hoặc public domain. Âm thanh ghi “AI” do nhà cung cấp tạo bằng AI/tổng hợp và công bố CC0.</p>
-        <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
-          {soundCredits().map((c) => (
-            <li key={c.source + c.names[0]} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between">
-              <span>
-                {c.source ? (
-                  <a href={c.source} target="_blank" rel="noopener noreferrer" className="font-semibold text-white hover:text-amber-300">
-                    {c.names.length > 3 ? `${c.names.slice(0, 3).join(', ')} và ${c.names.length - 3} âm khác` : c.names.join(', ')}
-                  </a>
-                ) : (
-                  <span className="font-semibold text-white">{c.names.join(', ')}</span>
-                )}
-                {c.kind === 'music' && <span className="ml-2 text-xs text-sky-300">nhạc</span>}
-                {c.ai && <span className="ml-2 text-xs text-fuchsia-300">AI</span>}
-              </span>
-              <span className="text-sm text-slate-400">
-                {c.author && !/không ghi|chưa ghi/i.test(c.author) ? c.author : 'Không rõ tác giả'} · {c.license.replace(/\s*\(.*\)$/, '')}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {/* Phần chính: Nguồn & giấy phép dữ liệu Từ điển */}
+        <DictionaryCreditsSection />
 
-        <h2 className="font-display mt-10 text-2xl font-extrabold text-amber-300">Công nghệ</h2>
-        <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
-          {TECH.map(([name, lic, url]) => (
-            <li key={name} className="flex items-baseline justify-between py-3">
-              <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold hover:text-amber-300">{name}</a>
-              <span className="text-sm text-slate-400">{lic}</span>
-            </li>
-          ))}
-        </ul>
+        {/* Giữ nguyên phần ghi công Nhạc, âm thanh & Công nghệ sẵn có */}
+        <section
+          aria-labelledby="audio-credits-heading"
+          className="border-t border-black/10 pt-8"
+        >
+          <h2
+            id="audio-credits-heading"
+            className="text-xl font-bold text-[#1D1D1F]"
+          >
+            Nhạc và âm thanh trong trò chơi
+          </h2>
+          <p className="mt-2 text-sm text-[#515154]">
+            Tất cả đều theo giấy phép CC0 hoặc phạm vi công cộng (public domain).
+            Âm thanh ghi “AI” do nhà cung cấp tạo bằng AI/tổng hợp và công bố CC0.
+          </p>
+          <ul className="mt-4 divide-y divide-black/10 border-y border-black/10">
+            {soundCredits().map((c) => (
+              <li
+                key={c.source + c.names[0]}
+                className="flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:justify-between"
+              >
+                <span className="min-w-0 break-words">
+                  {c.source ? (
+                    <a
+                      href={c.source}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#1D1D1F] hover:text-[#0071E3] hover:underline"
+                    >
+                      {c.names.length > 3
+                        ? `${c.names.slice(0, 3).join(', ')} và ${c.names.length - 3} âm khác`
+                        : c.names.join(', ')}
+                    </a>
+                  ) : (
+                    <span className="font-semibold text-[#1D1D1F]">
+                      {c.names.join(', ')}
+                    </span>
+                  )}
+                  {c.kind === 'music' && (
+                    <span className="ml-2 text-xs font-medium text-[#005BB5]">
+                      nhạc
+                    </span>
+                  )}
+                  {c.ai && (
+                    <span className="ml-2 text-xs font-medium text-[#854D00]">
+                      AI
+                    </span>
+                  )}
+                </span>
+                <span className="text-xs text-[#6E6E73] sm:text-sm">
+                  {c.author && !/không ghi|chưa ghi/i.test(c.author)
+                    ? c.author
+                    : 'Không rõ tác giả'}{' '}
+                  · {c.license.replace(/\s*\(.*\)$/, '')}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="tech-credits-heading">
+          <h2
+            id="tech-credits-heading"
+            className="text-xl font-bold text-[#1D1D1F]"
+          >
+            Công nghệ
+          </h2>
+          <ul className="mt-4 divide-y divide-black/10 border-y border-black/10">
+            {TECH.map(([name, lic, url]) => (
+              <li
+                key={name}
+                className="flex items-baseline justify-between gap-3 py-3"
+              >
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#1D1D1F] hover:text-[#0071E3] hover:underline"
+                >
+                  {name}
+                </a>
+                <span className="text-sm text-[#6E6E73]">{lic}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </main>
   );

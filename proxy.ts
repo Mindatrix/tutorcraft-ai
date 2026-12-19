@@ -24,6 +24,10 @@ const ROUTE_RULES: { path: string; exact?: boolean; method?: string; scope: 'ip'
   // Class match: joining is per IP (the whole class at once).
   { path: '/api/match/join', method: 'POST', scope: 'ip', rule: { limit: 150, windowMs: 60_000 } },
   { path: '/api/battle-result', method: 'POST', scope: 'token', rule: { limit: 10, windowMs: 60_000 } },
+  // Student sign-in (class code + name + PIN): a whole class at once from one Wi-Fi; the route
+  // also limits per class code and keeps its own lock per student.
+  { path: '/api/student/login', method: 'POST', scope: 'ip', rule: { limit: 120, windowMs: 60_000 } },
+  { path: '/api/student/pin', method: 'POST', scope: 'ip', rule: { limit: 60, windowMs: 60_000 } },
 ];
 const MAX_BODY_BYTES = 6 * 1024 * 1024;
 

@@ -38,17 +38,17 @@ export function questionNumber(onQuestion: boolean, questionIndex: number | null
 export function TopBar({ number, total, onLeave, onGuide, muted, onToggleMute, children }: { number: number; total: number; onLeave: () => void; onGuide: () => void; muted: boolean; onToggleMute: () => void; children?: ReactNode }) {
   return (
     <div className="relative z-10 flex items-center gap-1.5 px-3 pt-2 sm:gap-2 sm:px-5 sm:pt-4">
-      <button type="button" onClick={onLeave} className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-slate-950/70 px-3 text-sm font-bold ring-1 ring-white/15 hover:bg-slate-900" aria-label="Thoát trận">
+      <button type="button" onClick={onLeave} className="flex h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-xl bg-slate-950/70 px-3 text-sm font-bold ring-1 ring-white/15 hover:bg-slate-900" aria-label="Thoát trận">
         <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Thoát</span>
       </button>
-      <div className="flex h-10 shrink-0 items-center whitespace-nowrap rounded-xl bg-slate-950/70 px-2.5 text-sm font-black tabular-nums ring-1 ring-white/15 sm:px-3">
+      <div className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-xl bg-slate-950/70 px-2.5 text-sm font-black tabular-nums ring-1 ring-white/15 sm:px-3">
         Câu {number}/{total}
       </div>
       {children}
-      <button type="button" onClick={onGuide} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950/70 ring-1 ring-white/15 hover:bg-slate-900" aria-label="Cách chơi">
+      <button type="button" onClick={onGuide} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950/70 ring-1 ring-white/15 hover:bg-slate-900" aria-label="Cách chơi">
         <CircleHelp className="h-4 w-4" />
       </button>
-      <button type="button" onClick={onToggleMute} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950/70 ring-1 ring-white/15 hover:bg-slate-900" aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}>
+      <button type="button" onClick={onToggleMute} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-950/70 ring-1 ring-white/15 hover:bg-slate-900" aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}>
         {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
       </button>
     </div>

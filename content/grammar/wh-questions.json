@@ -1,0 +1,151 @@
+{
+  "id": "wh-questions",
+  "title_vi": "Câu hỏi có từ để hỏi (Wh- questions)",
+  "title_en": "Wh- questions",
+  "group": "sentences",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Từ để hỏi (Who / What / Which / Whose + N / Where / When / Why / How + adj-adv) + trợ động từ / be + S + V?",
+    "negative": "Why + don't / doesn't / didn't + S + V? (dùng để gợi ý hoặc hỏi lý do phủ định)",
+    "question": "Công thức nhớ nhanh: QUASM (Question word + Auxiliary + Subject + Main verb)"
+  },
+  "usage": [
+    "Các từ để hỏi cơ bản: who (ai), what (cái gì - phạm vi rộng), which (cái nào - chọn trong nhóm giới hạn), whose + danh từ (của ai), where (ở đâu), when (khi nào), why (tại sao), how (như thế nào).",
+    "Nhóm cụm câu hỏi với How: how long (bao lâu), how often (bao lâu một lần), how far (bao xa), how many + N đếm được số nhiều, how much + N không đếm được / giá tiền.",
+    "Phân biệt What và Which: dùng Which khi người nghe chọn trong một số lượng giới hạn rõ ràng (Which train leaves first—the 7:00 or the 7:30?); dùng What khi phạm vi mở (What books do you enjoy?).",
+    "Giới từ đi kèm động từ thường đứng ở CUỐI câu hỏi trong văn nói tự nhiên: Who are you waiting for? What is this basket made of?"
+  ],
+  "signals": [
+    "Từ để hỏi đứng đầu câu, theo sau là trợ động từ đảo lên trước chủ ngữ (trừ câu hỏi chủ ngữ)",
+    "Whose luôn kéo danh từ thuộc sở hữu đi ngay sau (Whose umbrella is this?)",
+    "How often hỏi tần suất; How long hỏi khoảng thời gian; How far hỏi khoảng cách"
+  ],
+  "exam_traps": [
+    "Quên trợ động từ do/does/did trong câu hỏi Wh- với động từ thường: viết sai \"Where you live?\" hoặc \"What time the bus leaves?\" -> đúng là \"Where do you live?\", \"What time does the bus leave?\".",
+    "Nhầm How long (bao lâu - trả lời bằng for two hours) với How often (mấy lần - trả lời bằng twice a week).",
+    "Nhầm Whose (của ai) với Who's (ai đang / ai là)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Where your uncle works?",
+      "right": "Where does your uncle work?",
+      "note": "Câu hỏi Wh- với động từ thường phải mượn trợ động từ does và đưa work về nguyên mẫu."
+    },
+    {
+      "wrong": "How long do you visit your grandparents? — Twice a month.",
+      "right": "How often do you visit your grandparents? — Twice a month.",
+      "note": "Hỏi tần suất (twice a month) phải dùng How often, không dùng How long."
+    },
+    {
+      "wrong": "Who's raincoat is hanging behind the kitchen door?",
+      "right": "Whose raincoat is hanging behind the kitchen door?",
+      "note": "Hỏi sự sở hữu \"áo mưa của ai\" dùng Whose + danh từ."
+    }
+  ],
+  "examples": [
+    {
+      "en": "How long does it take to cycle from the old market to the river pier?",
+      "vi": "Đạp xe từ chợ cũ ra bến sông mất bao lâu?"
+    },
+    {
+      "en": "Which herbal tea would you prefer—chrysanthemum or dried lotus leaf?",
+      "vi": "Bạn thích loại trà thảo mộc nào hơn—trà hoa cúc hay trà lá sen khô?"
+    },
+    {
+      "en": "Whose sketchbook did the librarian find on the corner study table?",
+      "vi": "Cô thủ thư đã tìm thấy cuốn sổ phác họa của ai trên bàn học góc phòng?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ do you water the potted jasmine on the balcony? — Every second evening.",
+      "options": [
+        "How long",
+        "How often",
+        "How far",
+        "How much"
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu trả lời chỉ tần suất (Every second evening) nên hỏi bằng How often."
+    },
+    {
+      "question": "What time ___ the afternoon pottery workshop start tomorrow?",
+      "options": [
+        "is",
+        "do",
+        "does",
+        "Ø (không dùng)"
+      ],
+      "answerIndex": 2,
+      "explanation": "Động từ thường start với chủ ngữ số ít the afternoon pottery workshop cần trợ động từ does."
+    },
+    {
+      "question": "___ bicycle is parked in front of the wooden side gate?",
+      "options": [
+        "Whose",
+        "Who's",
+        "Whom",
+        "Who"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hỏi quyền sở hữu trước danh từ bicycle dùng Whose."
+    },
+    {
+      "question": "How ___ is it from the train station to the botanical garden? — About three kilometers.",
+      "options": [
+        "long",
+        "often",
+        "many",
+        "far"
+      ],
+      "answerIndex": 3,
+      "explanation": "Hỏi khoảng cách địa lý (three kilometers) dùng How far."
+    },
+    {
+      "question": "Chọn câu hỏi Wh- viết đúng ngữ pháp.",
+      "options": [
+        "Why you didn't bring your spare compass?",
+        "Why didn't you bring your spare compass?",
+        "Why didn't you brought your spare compass?",
+        "Why not you bring your spare compass?"
+      ],
+      "answerIndex": 1,
+      "explanation": "Trật tự chuẩn là Why + trợ động từ (didn't) + chủ ngữ (you) + V nguyên mẫu (bring)."
+    }
+  ],
+  "related": [
+    "yes-no-questions-auxiliaries",
+    "subject-vs-object-questions",
+    "indirect-embedded-questions"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

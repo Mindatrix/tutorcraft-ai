@@ -1,7 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -19,7 +26,6 @@ import {
   getVoicesForAccent,
   isSpeechSupported,
   loadVoicePreferences,
-  speakEnglish,
   stopSpeaking,
   subscribeVoices,
   type SpeechAccent,
@@ -30,6 +36,13 @@ import {
   gradeTypedAnswer,
   type TypedGradeResult,
 } from './dictation-grade';
+import {
+  getCachedIpaAudioManifest,
+  loadIpaAudioManifest,
+  playIpaSampleWithFallback,
+  stopIpaSampleAudio,
+  type IpaAudioManifest,
+} from './ipa-audio';
 import { IPA_SOUNDS } from './ipa-data';
 import {
   buildListeningSession,
@@ -64,6 +77,19 @@ const MODE_TITLES: Record<ListeningMode, string> = {
   dictation: 'Chép chính tả',
 };
 
+// Giá trị lấy từ trình duyệt. Máy chủ (và lần hydrate đầu) dùng đúng giá trị mặc định cũ,
+// sau đó React đọc giá trị thật — như effect cũ, nhưng không cần setState trong effect.
+const subscribeNothing = () => () => {};
+const NO_VOICE_PREFS: VoicePreferences = {};
+let voicePrefsCache = { raw: '{}', value: NO_VOICE_PREFS };
+/** Giọng đã chọn (localStorage), giữ nguyên object khi nội dung không đổi. */
+function readVoicePrefs(): VoicePreferences {
+  const value = loadVoicePreferences();
+  const raw = JSON.stringify(value);
+  if (raw !== voicePrefsCache.raw) voicePrefsCache = { raw, value };
+  return voicePrefsCache.value;
+}
+
 export default function ListeningView() {
   const [phase, setPhase] = useState<Phase>('setup');
   const [mode, setMode] = useState<ListeningMode>('minimal_pair');
@@ -75,12 +101,17 @@ export default function ListeningView() {
   // Dynamic viewport height for mobile virtual keyboard safety
   const [viewportHeight, setViewportHeight] = useState<number | null>(null);
 
-  // Voice state (strict en-US / en-GB, no fallback)
-  const [speechAvailable, setSpeechAvailable] = useState(true);
-  const [voicesLoaded, setVoicesLoaded] = useState(false);
+  // Voice & sample audio state (file first, fallback to strict en-US / en-GB speechSynthesis)
+  const [audioManifest, setAudioManifest] = useState<IpaAudioManifest | null>(
+    () => getCachedIpaAudioManifest(),
+  );
+  const speechAvailable = useSyncExternalStore(subscribeNothing, isSpeechSupported, () => true);
+  const [voicesReady, setVoicesLoaded] = useState(false);
+  // Máy không có giọng đọc: không cần chờ danh sách giọng.
+  const voicesLoaded = !speechAvailable || voicesReady;
   const [usVoices, setUsVoices] = useState<VoiceOption[]>([]);
   const [gbVoices, setGbVoices] = useState<VoiceOption[]>([]);
-  const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>({});
+  const voicePrefs = useSyncExternalStore(subscribeNothing, readVoicePrefs, () => NO_VOICE_PREFS);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [speechError, setSpeechError] = useState<string | null>(null);
 
@@ -99,14 +130,18 @@ export default function ListeningView() {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const supported = isSpeechSupported();
-    setSpeechAvailable(supported);
-    setVoicePrefs(loadVoicePreferences());
+    let active = true;
+    void loadIpaAudioManifest().then((m) => {
+      if (active) setAudioManifest(m);
+    });
+    return () => {
+      active = false;
+      stopIpaSampleAudio();
+    };
+  }, []);
 
-    if (!supported) {
-      setVoicesLoaded(true);
-      return;
-    }
+  useEffect(() => {
+    if (!isSpeechSupported()) return;
 
     const unsubscribe = subscribeVoices((rawVoices) => {
       setUsVoices(getVoicesForAccent('en-US', rawVoices));
@@ -178,7 +213,12 @@ export default function ListeningView() {
           ? (activeUsVoice?.id ?? voicePrefs['en-US'])
           : (activeGbVoice?.id ?? voicePrefs['en-GB']);
 
-      const res = await speakEnglish(text, {
+      const isSingleWord = !text.trim().includes(' ');
+      const res = await playIpaSampleWithFallback({
+        manifest: isSingleWord ? audioManifest : null,
+        kind: 'word',
+        key: text,
+        text,
         accent: useAccent,
         voiceId: targetVoiceId,
         slow: slowMode,
@@ -195,8 +235,24 @@ export default function ListeningView() {
         if (res.message) setSpeechError(res.message);
       }
     },
-    [accent, activeGbVoice, activeUsVoice, slowMode, voicePrefs],
+    [accent, activeGbVoice, activeUsVoice, audioManifest, slowMode, voicePrefs],
   );
+
+  // Sang câu hỏi mới: xoá câu trả lời / thông báo của câu trước ngay trong lúc render.
+  const questionKey =
+    phase === 'playing' && currentQuestion
+      ? `${currentIdx}:${currentQuestion.questionId}`
+      : null;
+  const [answeredKey, setAnsweredKey] = useState<string | null>(null);
+  if (questionKey !== answeredKey) {
+    setAnsweredKey(questionKey);
+    if (questionKey !== null) {
+      setSubmittedAnswer(null);
+      setTypedInput('');
+      setTypedGrade(null);
+      setSpeechError(null);
+    }
+  }
 
   // Tự động phát âm khi chuyển sang câu hỏi mới
   useEffect(() => {
@@ -204,10 +260,6 @@ export default function ListeningView() {
     questionStartMsRef.current = Date.now();
     replayCountRef.current = 0;
     answerLockRef.current = false;
-    setSubmittedAnswer(null);
-    setTypedInput('');
-    setTypedGrade(null);
-    setSpeechError(null);
 
     const timer = window.setTimeout(() => {
       void playText(
@@ -220,7 +272,7 @@ export default function ListeningView() {
 
     return () => {
       window.clearTimeout(timer);
-      stopSpeaking();
+      stopIpaSampleAudio();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, currentIdx, currentQuestion?.questionId]);

@@ -43,6 +43,17 @@ export type SessionLogEntry =
    * casts the line before each question. Sessions without it replay exactly as before.
    */
   | { t: 'flow'; flow: 'cast'; at: number }
+  /** The same, for a session tried as Võ Đài Từ Vựng ("?thu-vo-dai=1", PR 3b): its rules are kept in the log. */
+  | { t: 'flow'; flow: 'cast'; at: number; arena: 1 }
+  /** The same, for a session tried as Quán Bánh Mì Từ Vựng ("?thu-banh-mi=1", PR 3b): its rules are kept in the log. */
+  | { t: 'flow'; flow: 'cast'; at: number; banhMi: 1 }
+  /** The same, for a session tried as Cắm Cờ Đồng Làng ("?thu-chiem-o=1", Chiếm Ô PR 3): its rules are kept in the log. */
+  | { t: 'flow'; flow: 'cast'; at: number; fieldClaim: 1 }
+  /**
+   * Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): an answer with the cell the student aimed at (0–35). Only the
+   * server reads it; a cell against the rules is replaced by the server's own pick (fieldClaimTarget).
+   */
+  | ({ t: 'answer'; qid: number; chosen: number; at: number; grade?: Grade; response?: string; cell?: number } & SlotStamp)
   /**
    * Cast flow: the student cast the line, so the server served question `qid` now. Its clock starts
    * here (never earlier than the usual FEEDBACK_MS after the last answer). Only the first one per
@@ -141,6 +152,8 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
       typed = response ? wordCount(response) : 0;
       s = reduce(s, { type: 'ANSWER', idx: chosen, grade, response });
     }
+    // Cắm Cờ Đồng Làng: the answer is a move on the field too (the aimed cell, its time since the start).
+    if (ctx.fieldClaim) s = reduce(s, { type: 'FIELD_MOVE', at: e.at - (ctx.fieldClaim.startAt ?? startedAt), cell: e.t === 'answer' && 'cell' in e ? e.cell : undefined });
     afterLastAnswer = s;
     timings.push({ questionId: q.id, elapsedMs: elapsed - frozenMs, minPlausibleMs: minPlausibleMs(q, typed), timedOut, typedWords: typed });
     s = reduce(s, { type: 'NEXT' });
@@ -148,6 +161,8 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
     lastAnswerAt = e.at;
     freezeAt = null;
   }
+  // Cắm Cờ Đồng Làng: the server's clock may have ended the match since the last answer.
+  if (ctx.fieldClaim) s = reduce(s, { type: 'FIELD_CLOCK' });
   const current = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
   return {
     state: s,

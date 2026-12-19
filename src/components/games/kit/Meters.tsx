@@ -16,25 +16,9 @@ export function TimerRing({ left, total, frozen, done }: { left: number; total: 
         <circle cx="24" cy="24" r={r} fill="#0f172a" stroke="#1e293b" strokeWidth="5" />
         <circle cx="24" cy="24" r={r} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - share)} style={{ transition: 'stroke-dashoffset .25s linear' }} />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-sm font-black tabular-nums" style={{ color }}>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-black tabular-nums" style={{ color: done ? '#94a3b8' : color }}>
         {done ? '–' : frozen ? <Snowflake className="h-4 w-4" /> : left}
       </span>
-    </div>
-  );
-}
-
-/** A bar shown as a percentage (e.g. the line's strength); red under 30 %. */
-export function ShareMeter({ share, label, className = '' }: { share: number; label: string; className?: string }) {
-  const v = Math.max(0, Math.min(1, share));
-  return (
-    <div className={`min-w-0 ${className}`}>
-      <div className="flex justify-between text-[11px] font-bold text-slate-200">
-        <span className="truncate">{label}</span>
-        <span className="tabular-nums">{Math.round(v * 100)}%</span>
-      </div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-800">
-        <div className={`h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${v < 0.3 ? 'bg-rose-500' : 'bg-emerald-400'}`} style={{ width: `${v * 100}%` }} />
-      </div>
     </div>
   );
 }

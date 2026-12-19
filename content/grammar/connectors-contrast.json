@@ -1,0 +1,150 @@
+{
+  "id": "connectors-contrast",
+  "title_vi": "Từ nối tương phản: but, although/though/even though, despite/in spite of, however, whereas",
+  "title_en": "Contrast connectors",
+  "group": "clauses",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Đi với MỆNH ĐỀ (S + V): although / though / even though + S + V, S + V | S + V, but / whereas + S + V\nĐi với CỤM DANH TỪ / V-ing: despite / in spite of + N / V-ing, S + V\nTrạng từ nối hai câu: Mệnh đề 1. However, + mệnh đề 2 (hoặc ; however,)",
+    "negative": "TUYỆT ĐỐI KHÔNG dùng cả although và but trong cùng một câu.",
+    "question": "Phía sau chỗ trống là một mệnh đề đầy đủ (S + V) hay chỉ là cụm danh từ / V-ing?"
+  },
+  "usage": [
+    "Although, though và even though đều đi với MỆNH ĐỀ (S + V) để diễn tả sự nhượng bộ (\"mặc dù\"); even though nhấn mạnh sự đối lập mạnh hơn: Even though the breeze was chilly, the lantern market stayed lively.",
+    "Despite và in spite of có nghĩa giống although NHƯNG chỉ đi với CỤM DANH TỪ, đại từ hoặc V-ing (hoặc cụm the fact that + S + V): Despite the sudden drizzle, everyone stayed until the final song.",
+    "Whereas (trong khi đó) đặt hai đối tượng đối lập cạnh nhau để so sánh trực tiếp: My sister prefers quiet lakeside paths, whereas I enjoy steep forest trails.",
+    "However là trạng từ liên kết (không phải liên từ nối vế bằng dấu phẩy đơn), luôn đi kèm dấu chấm hoặc dấu chấm phẩy trước nó và dấu phẩy sau nó: The map looked faded; however, every trail marker was still clear."
+  ],
+  "signals": [
+    "Sau chỗ trống có S + V -> although / though / even though / whereas",
+    "Sau chỗ trống là cụm danh từ hoặc V-ing (the rain, his illness, feeling tired) -> despite / in spite of",
+    "Có dấu chấm hoặc dấu chấm phẩy đứng trước và dấu phẩy đứng ngay sau -> However,"
+  ],
+  "exam_traps": [
+    "Viết \"despite of\": despite KHÔNG đi với of (chỉ có in spite OF và despite đứng một mình).",
+    "Dùng cả although lẫn but trong một câu do ảnh hưởng tiếng Việt (\"Mặc dù ... nhưng ...\"): phải bỏ một trong hai.",
+    "Nối hai mệnh đề chỉ bằng dấu phẩy + however (comma splice): viết sai \"It rained, however, we walked\" -> sửa thành \"; however,\" hoặc \". However,\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Although the hill was steep, but the cyclists reached the top before noon.",
+      "right": "Although the hill was steep, the cyclists reached the top before noon.",
+      "note": "Trong tiếng Anh không dùng đồng thời although và but trong cùng một câu."
+    },
+    {
+      "wrong": "Despite of the thick mist, the early ferry departed on schedule.",
+      "right": "Despite the thick mist, the early ferry departed on schedule.",
+      "note": "Despite không đi kèm giới từ of (hoặc đổi thành In spite of)."
+    },
+    {
+      "wrong": "In spite of she felt sleepy, Hoa finished sewing the lantern cover.",
+      "right": "In spite of feeling sleepy, Hoa finished sewing the lantern cover.",
+      "note": "Sau in spite of dùng V-ing / danh từ (hoặc đổi in spite of thành although)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Even though the bakery ran out of sesame buns, we found warm sweet potato cakes instead.",
+      "vi": "Mặc dù tiệm bánh đã hết bánh mì mè, chúng tôi vẫn tìm thấy bánh khoai lang nóng thay thế."
+    },
+    {
+      "en": "Despite the heavy baskets, the two brothers walked briskly up the stone steps.",
+      "vi": "Bất chấp những chiếc giỏ nặng, hai anh em vẫn bước nhanh lên các bậc đá."
+    },
+    {
+      "en": "Our old studio had dim windows; however, the new room receives morning sunlight all year.",
+      "vi": "Phòng tập cũ của chúng tôi có cửa sổ hơi tối; tuy nhiên, phòng mới đón nắng sáng quanh năm."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ the narrow alley, the neighborhood fruit market stays neat and welcoming.",
+      "options": [
+        "Although",
+        "Despite",
+        "However",
+        "Whereas"
+      ],
+      "answerIndex": 1,
+      "explanation": "Phía sau là cụm danh từ the narrow alley (không có động từ chia thì) -> dùng Despite."
+    },
+    {
+      "question": "___ we packed two spare batteries, the camera still shut down in the freezing mist.",
+      "options": [
+        "Despite",
+        "In spite of",
+        "Even though",
+        "However"
+      ],
+      "answerIndex": 2,
+      "explanation": "Phía sau là mệnh đề đầy đủ (we packed two spare batteries) -> dùng Even though."
+    },
+    {
+      "question": "Northern winters can be brisk and damp, ___ southern provinces stay warm and sunny.",
+      "options": [
+        "whereas",
+        "despite",
+        "in spite of",
+        "however"
+      ],
+      "answerIndex": 0,
+      "explanation": "So sánh đối lập trực tiếp giữa hai mệnh đề sau dấu phẩy dùng whereas."
+    },
+    {
+      "question": "The wooden footbridge looked ancient; ___, the engineers confirmed it was completely sturdy.",
+      "options": [
+        "although",
+        "but",
+        "despite",
+        "however"
+      ],
+      "answerIndex": 3,
+      "explanation": "Đứng giữa dấu chấm phẩy và dấu phẩy nối hai mệnh đề độc lập dùng trạng từ liên kết however."
+    },
+    {
+      "question": "Chọn câu viết lại đúng cho: \"Although the river current was strong, the ferry crossed smoothly.\"",
+      "options": [
+        "Despite of the strong river current, the ferry crossed smoothly.",
+        "In spite of the strong river current, the ferry crossed smoothly.",
+        "In spite of the river current was strong, the ferry crossed smoothly.",
+        "Despite the strong river current, but the ferry crossed smoothly."
+      ],
+      "answerIndex": 1,
+      "explanation": "In spite of + cụm danh từ (the strong river current), không thêm but ở vế sau."
+    }
+  ],
+  "related": [
+    "connectors-cause-effect",
+    "connectors-common-mistakes",
+    "connectors-addition-sequence"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

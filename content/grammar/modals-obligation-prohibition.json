@@ -1,0 +1,149 @@
+{
+  "id": "modals-obligation-prohibition",
+  "title_vi": "Bắt buộc, cấm đoán và không cần thiết: must, have to, need to, mustn't, don't have to",
+  "title_en": "Obligation, prohibition & lack of necessity",
+  "group": "modals",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Bắt buộc: S + must + V / S + have to (has to / had to) + V / S + need to + V",
+    "negative": "CẤM ĐOÁN: S + mustn't + V\nKHÔNG CẦN THIẾT: S + don't / doesn't / didn't have to + V hoặc don't need to / needn't + V",
+    "question": "Do / Does / Did + S + have to + V?\nMust + S + V?"
+  },
+  "usage": [
+    "Must thường diễn tả sự bắt buộc xuất phát từ cảm nhận cá nhân hoặc quy định viết trên biển báo: I must call my grandmother tonight. Visitors must wear badges.",
+    "Have to diễn tả sự bắt buộc do quy tắc, hoàn cảnh bên ngoài, và dùng được ở mọi thì (quá khứ had to, tương lai will have to): We had to detour because of roadwork.",
+    "PHÂN BIỆT QUAN TRỌNG Ở THỂ PHỦ ĐỊNH: mustn't = CẤM KHÔNG ĐƯỢC LÀM (You mustn't touch the wet paint), còn don't have to / don't need to / needn't = KHÔNG CẦN THIẾT PHẢI LÀM (You don't have to bring snacks; lunch is included)."
+  ],
+  "signals": [
+    "Cấm đoán / nguy hiểm / nội quy nghiêm ngặt -> mustn't",
+    "Không bắt buộc / tùy chọn (it's optional, free, already done) -> don't have to / don't need to / needn't",
+    "Bắt buộc trong quá khứ -> bắt buộc dùng had to (không có quá khứ của must cho nghĩa bắt buộc)"
+  ],
+  "exam_traps": [
+    "Nhầm mustn't với don't have to: học sinh Việt hay dịch mustn't là \"không phải\", nhưng thực ra mustn't là \"cấm được làm\".",
+    "Dùng must cho quá khứ: viết sai \"Yesterday I must stay late\" -> đúng là \"Yesterday I had to stay late\".",
+    "Nhầm needn't + V (không to) với don't need to + V (có to): viết \"You needn't hurry\" hoặc \"You don't need to hurry\", KHÔNG viết \"You needn't to hurry\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Entry is free today, so you mustn't buy a ticket.",
+      "right": "Entry is free today, so you don't have to buy a ticket.",
+      "note": "Miễn phí nghĩa là \"không cần mua\" (don't have to), không phải \"bị cấm mua\" (mustn't)."
+    },
+    {
+      "wrong": "Last Sunday we must wake up at five to catch the early bus.",
+      "right": "Last Sunday we had to wake up at five to catch the early bus.",
+      "note": "Nghĩa bắt buộc ở quá khứ phải dùng had to."
+    },
+    {
+      "wrong": "You needn't to bring an umbrella because the hall is indoors.",
+      "right": "You needn't bring an umbrella because the hall is indoors.",
+      "note": "Sau needn't là động từ nguyên mẫu không to (hoặc dùng don't need to bring)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Cyclists mustn't ride across the wooden footbridge when pedestrians are passing.",
+      "vi": "Người đi xe đạp không được đạp qua cầu gỗ khi có người đi bộ đang sang."
+    },
+    {
+      "en": "You don't have to print the boarding pass; showing it on your phone is fine.",
+      "vi": "Bạn không cần in thẻ lên tàu; xuất trình trên điện thoại là được."
+    },
+    {
+      "en": "Because the ferry stopped running early, we had to take the coastal bus back.",
+      "vi": "Vì phà ngừng chạy sớm, chúng tôi đã phải đi xe buýt ven biển về."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "You ___ take photos with flash inside the antique silk gallery; it damages the fabric.",
+      "options": [
+        "don't have to",
+        "mustn't",
+        "needn't",
+        "didn't have to"
+      ],
+      "answerIndex": 1,
+      "explanation": "Gây hư hại cho lụa cổ là điều bị nghiêm cấm -> dùng mustn't."
+    },
+    {
+      "question": "The club provides rackets and shuttlecocks, so beginners ___ bring their own.",
+      "options": [
+        "mustn't",
+        "had to",
+        "don't have to",
+        "must"
+      ],
+      "answerIndex": 2,
+      "explanation": "Câu lạc bộ đã chuẩn bị sẵn nên người mới không cần mang theo -> dùng don't have to."
+    },
+    {
+      "question": "My bike chain broke halfway home yesterday, so I ___ walk two kilometers.",
+      "options": [
+        "had to",
+        "must",
+        "have to",
+        "mustn't"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sự bắt buộc trong quá khứ (yesterday) dùng had to."
+    },
+    {
+      "question": "We have plenty of time before the show starts, so you ___ rush.",
+      "options": [
+        "needn't to",
+        "mustn't to",
+        "don't must",
+        "needn't"
+      ],
+      "answerIndex": 3,
+      "explanation": "Không cần vội dùng needn't + V nguyên mẫu (không to)."
+    },
+    {
+      "question": "___ your sister have to wear a lab coat during chemistry experiments?",
+      "options": [
+        "Do",
+        "Does",
+        "Must",
+        "Is"
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu hỏi hiện tại đơn với have to và chủ ngữ số ít your sister dùng trợ động từ Does."
+    }
+  ],
+  "related": [
+    "modals-advice",
+    "modals-deduction",
+    "passive-modals"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

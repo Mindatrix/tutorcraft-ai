@@ -40,10 +40,13 @@ export default function SaveToFlashcardPanel({
   onSaved,
 }: SaveToFlashcardPanelProps) {
   const [selectedSenseIndex, setSelectedSenseIndex] = useState(0);
-  const [decks, setDecks] = useState<DeckSummary[]>([]);
-  const [selectedDeckId, setSelectedDeckId] = useState<string>('');
-  const [matchingDeckIds, setMatchingDeckIds] = useState<Set<string>>(
-    () => new Set(),
+  // Bảng này chỉ mở sau khi bấm (không render ở máy chủ), nên đọc thư viện thẻ ngay lúc khởi tạo.
+  const [decks, setDecks] = useState<DeckSummary[]>(() => listAvailableDecks());
+  const [selectedDeckId, setSelectedDeckId] = useState<string>(
+    () => decks[0]?.deck.id ?? '',
+  );
+  const [matchingDeckIds, setMatchingDeckIds] = useState<Set<string>>(() =>
+    findDeckIdsWithWordSense(entry.word, entry.senses[0]?.vietnamese ?? ''),
   );
   const [selectedImage, setSelectedImage] = useState<WordImage | null>(null);
   const [showImagePicker, setShowImagePicker] = useState(false);
@@ -68,14 +71,16 @@ export default function SaveToFlashcardPanel({
     [entry.word],
   );
 
-  useEffect(() => {
+  // Đổi sang từ khác khi bảng đang mở: đặt lại lựa chọn ngay trong lúc render (không cần effect).
+  const [shownEntry, setShownEntry] = useState(entry);
+  if (shownEntry !== entry) {
+    setShownEntry(entry);
     setSelectedSenseIndex(0);
     setSelectedImage(null);
     setShowImagePicker(false);
     setFeedback({ kind: 'idle' });
-    const firstVi = entry.senses[0]?.vietnamese ?? '';
-    refreshDecks(firstVi);
-  }, [entry, refreshDecks]);
+    refreshDecks(entry.senses[0]?.vietnamese ?? '');
+  }
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

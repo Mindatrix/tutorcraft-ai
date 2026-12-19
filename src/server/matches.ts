@@ -64,7 +64,7 @@ export function answerGuard(token: string): ActGuard | undefined {
 export function matchAnswerTask(res: {
   matchId?: string | null;
   sessionId?: string;
-  scored?: { correct: boolean; stars: number } | null;
+  scored?: { correct: boolean; stars: number; cheat?: boolean } | null;
   streak?: { wrongAt: number[] } | null;
   afterAnswer?: { event?: { beats?: { kind: string }[] } | null } | null;
 }) {

@@ -1,0 +1,154 @@
+{
+  "id": "past-perfect",
+  "title_vi": "Thì quá khứ hoàn thành",
+  "title_en": "Past perfect",
+  "group": "tenses",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10",
+    "THPT"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction",
+    "sentence-rewrite"
+  ],
+  "form": {
+    "affirmative": "S + had + V3 (V-ed)",
+    "negative": "S + hadn't + V3",
+    "question": "Had + S + V3?"
+  },
+  "usage": [
+    "Việc xảy ra trước một việc hoặc một mốc khác trong quá khứ: When I arrived, the film had started.",
+    "Giải thích nguyên nhân của việc ở quá khứ: She was tired because she had studied all night.",
+    "Đi với before, after, by the time, until, already, just khi kể về quá khứ.",
+    "Điều không có thật ở quá khứ: If I had studied, I would have passed. I wish I had gone."
+  ],
+  "signals": [
+    "before, after",
+    "by the time, until",
+    "already, just, never … before",
+    "by + mốc trong quá khứ"
+  ],
+  "exam_traps": [
+    "Việc xảy ra trước chia quá khứ hoàn thành, việc xảy ra sau chia quá khứ đơn: \"When I arrived, the film had started\" (phim đã chiếu trước).",
+    "by the time + quá khứ đơn thì mệnh đề còn lại dùng had + V3.",
+    "Với after và before, thứ tự đã rõ nên quá khứ đơn cho cả hai vế vẫn đúng: \"After she finished work, she went home\". Trong đề trắc nghiệm, nếu có phương án had + V3 cho việc xảy ra trước mà không có phương án quá khứ đơn cả hai vế, chọn had + V3.",
+    "never … before kể về quá khứ dùng had never + V3: \"I had never seen snow before I went to Canada\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "When I got to the station, the train already left.",
+      "right": "When I got to the station, the train had already left.",
+      "note": "Tàu đi trước khi tôi đến nên dùng had + V3."
+    },
+    {
+      "wrong": "She had went home before I called.",
+      "right": "She had gone home before I called.",
+      "note": "Sau had dùng V3: gone."
+    },
+    {
+      "wrong": "After she has finished work, she went home.",
+      "right": "After she had finished work, she went home.",
+      "note": "Câu kể ở quá khứ nên dùng had, không dùng has."
+    }
+  ],
+  "examples": [
+    {
+      "en": "When we got to the cinema, the film had already started.",
+      "vi": "Khi chúng tôi đến rạp, phim đã bắt đầu rồi."
+    },
+    {
+      "en": "She was tired because she had studied all night.",
+      "vi": "Cô ấy mệt vì đã học suốt đêm."
+    },
+    {
+      "en": "I had never seen snow before I went to Canada.",
+      "vi": "Trước khi sang Canada, tôi chưa từng thấy tuyết."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "By the time we arrived, the concert ___.",
+      "options": [
+        "had started",
+        "has started",
+        "started",
+        "was starting"
+      ],
+      "answerIndex": 0,
+      "explanation": "by the time + quá khứ đơn: buổi hòa nhạc đã bắt đầu trước, dùng had started."
+    },
+    {
+      "question": "When I called Nam at eight, he ___ already left.",
+      "options": [
+        "has",
+        "was",
+        "had",
+        "did"
+      ],
+      "answerIndex": 2,
+      "explanation": "Anh ấy đi trước lúc tôi gọi: had already left."
+    },
+    {
+      "question": "After they ___ dinner, they watched TV.",
+      "options": [
+        "had finished",
+        "have finished",
+        "finish",
+        "were finishing"
+      ],
+      "answerIndex": 0,
+      "explanation": "Ăn xong rồi mới xem TV: after + had + V3."
+    },
+    {
+      "question": "I had never ___ pho before I came to Vietnam.",
+      "options": [
+        "eat",
+        "ate",
+        "eaten",
+        "eating"
+      ],
+      "answerIndex": 2,
+      "explanation": "had never + V3: eaten."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "When she arrived, we already had left.",
+        "When she arrived, we have already left.",
+        "When she arrived, we already leave.",
+        "When she arrived, we had already left."
+      ],
+      "answerIndex": 3,
+      "explanation": "Chúng tôi đi trước lúc cô ấy đến: had + already + V3."
+    }
+  ],
+  "related": [
+    "past-simple",
+    "present-perfect",
+    "past-continuous"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}

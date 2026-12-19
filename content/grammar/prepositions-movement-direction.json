@@ -1,0 +1,149 @@
+{
+  "id": "prepositions-movement-direction",
+  "title_vi": "Giới từ chỉ chuyển động và phương hướng (to, into, onto, through, across, along)",
+  "title_en": "Prepositions of movement & direction",
+  "group": "prepositions",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "to (hướng tới đích) | into (đi vào bên trong) | out of (đi ra khỏi)\nonto (bước/nhảy lên bề mặt) | off (rời khỏi bề mặt)\nacross (băng ngang bề mặt phẳng) | through (đi xuyên qua không gian bao quanh) | along (đi dọc theo) | past (đi ngang qua)",
+    "negative": "KHÔNG dùng to trước home (go home, walk home) hoặc sau enter / reach (enter the room, reach the pier).",
+    "question": "Phân biệt nhanh: ACROSS = băng qua mặt phẳng (đường, cầu, sông) | THROUGH = xuyên qua lòng 3D (đường hầm, khu rừng, cửa sổ) | ALONG = đi dọc theo (bờ sông, con đường)."
+  },
+  "usage": [
+    "To chỉ đích đến của chuyển động (walk to the market, cycle to school); lưu ý KHÔNG dùng to trước home, here, there (go home, come here).",
+    "Into / out of chỉ chuyển động từ ngoài vào trong / từ trong ra ngoài (step into the studio, pull a notebook out of the bag); onto / off chỉ chuyển động lên trên / rời khỏi bề mặt (hop onto the wooden bench).",
+    "Across diễn tả đi từ bên này sang bên kia một BỀ MẶT (walk across the footbridge, swim across the pond); through diễn tả đi xuyên qua một KHÔNG GIAN BAO QUANH (drive through the tunnel, hike through the bamboo forest).",
+    "Along diễn tả di chuyển theo chiều dài của đường, sông, bãi biển (stroll along the canal); past diễn tả đi ngang qua một địa điểm rồi đi tiếp (walk past the post office)."
+  ],
+  "signals": [
+    "Động từ chuyển động: walk, run, cycle, climb, swim, sail, jump, pour, step",
+    "Đường hầm, rừng cây, đám đông, cổng -> through | Đường phố, cầu, bãi cỏ -> across | Bờ sông, hành lang, con đường -> along",
+    "Arrive AT (nơi nhỏ: station, gate) / arrive IN (thành phố, quốc gia) — KHÔNG dùng arrive to"
+  ],
+  "exam_traps": [
+    "Dùng \"go to home\" hoặc \"arrive to the station\": phải viết \"go home\" và \"arrive at the station\".",
+    "Thêm into sau enter: enter bản thân đã nghĩa là \"đi vào trong\", nên viết \"enter the library\" (không viết \"enter into the library\" cho không gian vật lý).",
+    "Nhầm across với through: đi trong rừng rậm hoặc đường hầm phải dùng THROUGH, không dùng across."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "After choir practice, we cycled to home before dark.",
+      "right": "After choir practice, we cycled home before dark.",
+      "note": "Home là trạng từ chỉ hướng nên không dùng giới từ to phía trước."
+    },
+    {
+      "wrong": "The night train sped across the dark mountain tunnel.",
+      "right": "The night train sped through the dark mountain tunnel.",
+      "note": "Đường hầm là không gian khép kín bao quanh nên dùng through, không dùng across."
+    },
+    {
+      "wrong": "Our ferry arrived to the island harbor right at noon.",
+      "right": "Our ferry arrived at the island harbor right at noon.",
+      "note": "Arrive đi với at (địa điểm cụ thể) hoặc in (thành phố/quốc gia), không đi với to."
+    }
+  ],
+  "examples": [
+    {
+      "en": "We strolled along the shaded riverbank before walking across the wooden footbridge.",
+      "vi": "Chúng tôi tản bộ dọc bờ sông rợp bóng trước khi băng qua cây cầu gỗ."
+    },
+    {
+      "en": "The hiking trail winds through a fragrant pine forest and leads straight to the lookout.",
+      "vi": "Đường mòn leo núi uốn lượn xuyên qua rừng thông thơm và dẫn thẳng tới đài ngắm cảnh."
+    },
+    {
+      "en": "Our kitten leaped onto the windowsill to watch raindrops roll down the glass.",
+      "vi": "Chú mèo con nhà tôi nhảy phóc lên bậu cửa sổ để ngắm hạt mưa lăn trên kính."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Walk ___ the old post office and turn left at the next brick lane.",
+      "options": [
+        "through",
+        "past",
+        "into",
+        "onto"
+      ],
+      "answerIndex": 1,
+      "explanation": "Đi ngang qua bưu điện rồi rẽ trái dùng giới từ past."
+    },
+    {
+      "question": "A cool breeze blew ___ the open shutters and rustled the papers on my desk.",
+      "options": [
+        "across",
+        "along",
+        "through",
+        "onto"
+      ],
+      "answerIndex": 2,
+      "explanation": "Gió thổi xuyên qua khe cửa chớp (khoảng không bao quanh) dùng through."
+    },
+    {
+      "question": "Every Sunday morning, families cycle ___ the quiet coastal boulevard.",
+      "options": [
+        "along",
+        "through",
+        "into",
+        "onto"
+      ],
+      "answerIndex": 0,
+      "explanation": "Đi dọc theo chiều dài đại lộ ven biển dùng along."
+    },
+    {
+      "question": "When the shower began, the shopkeeper quickly carried the fruit baskets ___ the shop.",
+      "options": [
+        "onto",
+        "across",
+        "along",
+        "into"
+      ],
+      "answerIndex": 3,
+      "explanation": "Chuyển động từ ngoài trời vào bên trong cửa hàng dùng into."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG ngữ pháp.",
+      "options": [
+        "The visitors entered into the quiet bamboo courtyard.",
+        "The visitors entered the quiet bamboo courtyard.",
+        "The visitors arrived to the quiet bamboo courtyard.",
+        "The visitors walked to home from the bamboo courtyard."
+      ],
+      "answerIndex": 1,
+      "explanation": "Enter đi trực tiếp với danh từ không gian, không thêm into."
+    }
+  ],
+  "related": [
+    "prepositions-place-in-on-at",
+    "prepositions-time-in-on-at",
+    "adjective-verb-prepositions"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

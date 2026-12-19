@@ -1,7 +1,15 @@
 import { isDemoBattleId, normalizeBattleCode } from '../../../src/engine';
 import { loadBattleByCode } from '../../../src/server/battles';
 import { clientKey, rateLimit, rateLimitFor } from '../../../src/server/rateLimit';
+import { matches } from '../../../src/server/matches';
 import { SESSION_HEADER, sessionErrorResponse, sessions } from '../../../src/server/sessions';
+import { linkedAccount } from '../../../src/server/studentLink';
+import { studentAccounts } from '../../../src/server/studentRoutes';
+// Chơi một mình từ Bài (PR S1): its own lines, added only.
+import { loadBattleCached } from '../../../src/server/battles';
+import { soloAccountFor } from '../../../src/server/soloLesson';
+import { lessonStores } from '../../../src/server/lessonStoreDb';
+import { COOKIE_NAME, readCookie } from '../../../src/server/studentAccounts';
 
 /** Start a battle session. Returns an AES-256-GCM sealed token and the first question (no answer). */
 export async function POST(req: Request) {
@@ -21,7 +29,17 @@ export async function POST(req: Request) {
     const code = normalizeBattleCode(body.code);
     if (!battleId && code) battleId = (await loadBattleByCode(code))?.id ?? '';
     if (!battleId) return Response.json({ error: 'Không tìm thấy đấu trường.' }, { status: 404 });
-    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow });
+    // Chơi một mình: a lesson's hidden battle plays only as the signed-in student of its class.
+    const solo = isDemoBattleId(battleId) ? null : ((await loadBattleCached(battleId).catch(() => null))?.soloLesson ?? null);
+    if (solo) {
+      const who = await soloAccountFor(readCookie(req.headers.get('cookie'), COOKIE_NAME), solo, { accounts: studentAccounts(), lessons: lessonStores()?.lessons ?? null });
+      if (!who.ok) return Response.json({ error: who.error }, { status: who.status, headers: { 'Cache-Control': 'no-store' } });
+      const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow, account: who.account });
+      return Response.json(res, { headers: { 'Cache-Control': 'no-store' } });
+    }
+    // Signed in (tc_student) and joining their own tutor's open class match: play as the account.
+    const account = isDemoBattleId(battleId) ? null : await linkedAccount(req, battleId, { accounts: studentAccounts, openMatch: (id) => matches().openWithTutor(id) });
+    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow, account, ...{ tryArena: body.tryArena }, ...{ tryBanhMi: body.tryBanhMi }, ...{ tryFieldClaim: body.tryFieldClaim } });
     return Response.json(res, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return sessionErrorResponse(e);

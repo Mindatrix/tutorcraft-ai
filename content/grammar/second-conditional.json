@@ -1,0 +1,150 @@
+{
+  "id": "second-conditional",
+  "title_vi": "Câu điều kiện loại 2",
+  "title_en": "Second conditional",
+  "group": "conditionals",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "If + S + V2/ed (to be: were cho mọi ngôi), S + would / could / might + V",
+    "negative": "If + S + didn't + V / weren't, S + wouldn't / couldn't + V",
+    "question": "Would / Could + S + V + if + S + V2/ed?"
+  },
+  "usage": [
+    "Diễn tả giả định trái với sự thật ở hiện tại: If I lived closer to the beach, I would swim every morning.",
+    "Diễn tả tình huống khó xảy ra hoặc chỉ là tưởng tượng trong tương lai: If we won a free flight, we would visit Hokkaido.",
+    "Đưa ra lời khuyên lịch sự bằng cụm cố định If I were you: If I were you, I would back up those photos tonight."
+  ],
+  "signals": [
+    "Sự thật hiện tại ngược lại với điều kiện (thực tế không có, không ở đó, không biết)",
+    "Cụm lời khuyên If I were you, I would...",
+    "Vế if dùng quá khứ đơn (nhưng mang nghĩa hiện tại/tương lai), vế chính dùng would / could / might + V"
+  ],
+  "exam_traps": [
+    "Đặt would ngay trong mệnh đề if: viết sai \"If I would have more time, I would paint\" -> đúng là \"If I had more time, I would paint\".",
+    "Hiểu nhầm thì quá khứ đơn ở vế if là sự việc quá khứ: câu loại 2 nói về giả định ở HIỆN TẠI, không phải quá khứ.",
+    "Trong văn viết trang trọng và bài kiểm tra, ưu tiên dùng were thay vì was cho I/he/she/it (đặc biệt cụm If I were you)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "If I would know her phone number, I would text her.",
+      "right": "If I knew her phone number, I would text her.",
+      "note": "Mệnh đề if loại 2 chia quá khứ đơn (knew), không dùng would."
+    },
+    {
+      "wrong": "If I am you, I would take the earlier train.",
+      "right": "If I were you, I would take the earlier train.",
+      "note": "Giả định không có thật ở hiện tại dùng If I were you."
+    },
+    {
+      "wrong": "She will travel more if she had longer vacations.",
+      "right": "She would travel more if she had longer vacations.",
+      "note": "Vế if chia quá khứ đơn (had) phải đi với would/could ở vế chính, không dùng will."
+    }
+  ],
+  "examples": [
+    {
+      "en": "If our apartment had a sunny balcony, I would grow cherry tomatoes.",
+      "vi": "Nếu căn hộ của chúng tôi có ban công đầy nắng, tôi sẽ trồng cà chua bi."
+    },
+    {
+      "en": "If I were you, I would ask the librarian for a quieter study room.",
+      "vi": "Nếu tôi là bạn, tôi sẽ hỏi cô thủ thư xem có phòng tự học yên tĩnh hơn không."
+    },
+    {
+      "en": "What would you build if you could design a neighborhood park?",
+      "vi": "Bạn sẽ xây gì nếu bạn có thể thiết kế một công viên cho khu phố?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "If I ___ enough spare wood, I would build a small birdhouse for the yard.",
+      "options": [
+        "have",
+        "had",
+        "would have",
+        "has"
+      ],
+      "answerIndex": 1,
+      "explanation": "Vế chính dùng would build (loại 2) nên vế if chia quá khứ đơn: had."
+    },
+    {
+      "question": "If I ___ you, I would check the weather before packing thin shoes.",
+      "options": [
+        "am",
+        "will be",
+        "were",
+        "have been"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cụm giả định đưa lời khuyên chuẩn mực là If I were you."
+    },
+    {
+      "question": "We ___ walk to the market every day if the bridge weren't under repair.",
+      "options": [
+        "could",
+        "can",
+        "will",
+        "may"
+      ],
+      "answerIndex": 0,
+      "explanation": "Vế if là quá khứ giả định (weren't) nên vế chính dùng could + V."
+    },
+    {
+      "question": "How would Lan get to rehearsal if her bicycle ___ a flat tire?",
+      "options": [
+        "has",
+        "will have",
+        "would have",
+        "had"
+      ],
+      "answerIndex": 3,
+      "explanation": "Câu hỏi loại 2 (would Lan get) đi với quá khứ đơn ở vế if: had."
+    },
+    {
+      "question": "Chọn câu điều kiện loại 2 viết đúng.",
+      "options": [
+        "If he spoke Japanese, he will apply for that exchange program.",
+        "If he speaks Japanese, he would apply for that exchange program.",
+        "If he spoke Japanese, he would apply for that exchange program.",
+        "If he would speak Japanese, he applied for that exchange program."
+      ],
+      "answerIndex": 2,
+      "explanation": "Loại 2 có cấu trúc chuẩn If + V2/ed (spoke), S + would + V (would apply)."
+    }
+  ],
+  "related": [
+    "first-conditional",
+    "third-conditional",
+    "mixed-conditionals",
+    "wish-if-only"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "present-continuous",
+  "title_vi": "Thì hiện tại tiếp diễn",
+  "title_en": "Present continuous",
+  "group": "tenses",
+  "cefr": "A1",
+  "tracks": ["cert", "school"],
+  "exams": ["IELTS", "TOEIC", "VSTEP", "Cambridge", "Aptis", "GiuaKy", "CuoiKy", "Vao10", "THPT"],
+  "question_types": ["multiple-choice", "verb-form", "error-correction"],
+  "form": {
+    "affirmative": "S + am / is / are + V-ing",
+    "negative": "S + am not / isn't / aren't + V-ing",
+    "question": "Am / Is / Are + S + V-ing?"
+  },
+  "usage": [
+    "Việc đang xảy ra ngay lúc nói.",
+    "Việc tạm thời trong giai đoạn này.",
+    "Kế hoạch đã sắp xếp cho tương lai gần, thường kèm thời gian.",
+    "Sự thay đổi đang diễn ra: get, become, grow, increase.",
+    "always + V-ing: phàn nàn về việc lặp lại gây khó chịu."
+  ],
+  "signals": ["now, right now, at the moment", "Look! Listen!", "this week, these days, currently", "tonight, tomorrow (kế hoạch đã hẹn)"],
+  "exam_traps": [
+    "Động từ trạng thái (know, want, need, believe, understand) thường không chia V-ing, dù câu có now.",
+    "have nghĩa là \"có\" thì không chia V-ing; have lunch, have a party thì chia được.",
+    "Chính tả V-ing: write → writing, sit → sitting, lie → lying, study → studying."
+  ],
+  "common_mistakes": [
+    { "wrong": "They playing chess now.", "right": "They are playing chess now.", "note": "Không bỏ am / is / are." },
+    { "wrong": "I am knowing the answer.", "right": "I know the answer.", "note": "know là động từ trạng thái." },
+    { "wrong": "Is she study in her room?", "right": "Is she studying in her room?", "note": "Câu hỏi vẫn cần V-ing." }
+  ],
+  "examples": [
+    { "en": "Please be quiet. The baby is sleeping.", "vi": "Giữ yên lặng nhé. Em bé đang ngủ." },
+    { "en": "I'm staying with my aunt this month.", "vi": "Tháng này tôi đang ở nhờ nhà dì." },
+    { "en": "We're meeting Lan at six tonight.", "vi": "Tối nay chúng tôi hẹn gặp Lan lúc sáu giờ." }
+  ],
+  "quick_check": [
+    { "question": "Listen! Someone ___ the piano.", "options": ["plays", "are playing", "is playing", "play"], "answerIndex": 2, "explanation": "Listen! báo việc đang xảy ra; someone đi với is." },
+    { "question": "We ___ TV at the moment. You can turn it off.", "options": ["aren't watching", "don't watch", "isn't watching", "not watching"], "answerIndex": 0, "explanation": "at the moment cần hiện tại tiếp diễn; we đi với aren't." },
+    { "question": "Now I ___ what you mean.", "options": ["am understanding", "understanding", "understands", "understand"], "answerIndex": 3, "explanation": "understand là động từ trạng thái nên dùng hiện tại đơn dù có now." },
+    { "question": "\"What ___ this Saturday?\" \"We're visiting our grandparents.\"", "options": ["you are doing", "are you doing", "do you doing", "does you do"], "answerIndex": 1, "explanation": "Hỏi kế hoạch đã sắp xếp: are + you + V-ing." },
+    { "question": "Look at the sky! It ___ dark.", "options": ["get", "are getting", "is getting", "getting"], "answerIndex": 2, "explanation": "Sự thay đổi đang diễn ra: it + is getting." }
+  ],
+  "related": ["present-simple"],
+  "reviewStatus": "draft",
+  "sources": [{ "kind": "viết gốc", "date": "2026-12-14" }]
+}

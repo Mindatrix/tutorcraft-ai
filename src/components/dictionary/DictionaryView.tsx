@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   BookmarkPlus,
   BookOpen,
   Clock,
+  Download,
   Gauge,
   Layers,
   RefreshCw,
@@ -32,10 +33,22 @@ import {
   suggestWithStaticIndex,
 } from './lookup';
 import {
+  formatMissingQueriesTxt,
+  loadMissingQueries,
+  recordMissingQuery,
+} from './missing-queries';
+import {
   getCachedDictionaryIndex,
   loadDictionaryIndex,
+  loadDictionaryLevel,
   type DictionaryIndexTuple,
 } from './static-store';
+import {
+  buildWordOfTheDayPool,
+  dateKeyFromDate,
+  formatDateKeyVi,
+  pickWordOfTheDay,
+} from './word-of-the-day';
 import SaveToFlashcardPanel from './SaveToFlashcardPanel';
 import {
   getMissingAccentMessage,
@@ -53,6 +66,7 @@ import {
 import {
   CEFR_LEVELS,
   PART_OF_SPEECH_LABELS,
+  type ComponentWordMatch,
   type DictionaryEntry,
   type DictionarySuggestion,
   type HistoryItem,
@@ -61,11 +75,17 @@ import {
 type ViewState =
   | { status: 'idle' }
   | { status: 'loading'; query: string }
-  | { status: 'found'; query: string; entry: DictionaryEntry }
+  | {
+      status: 'found';
+      query: string;
+      entry: DictionaryEntry;
+      matchedViaLemma?: { original: string; lemma: string };
+    }
   | {
       status: 'not_found';
       query: string;
       suggestions: DictionarySuggestion[];
+      componentMatches: ComponentWordMatch[];
     }
   | { status: 'error'; query: string; message: string };
 
@@ -84,10 +104,13 @@ const LEVEL_STYLES: Record<CefrLevel, string> = {
 export interface DictionaryViewProps {
   /** Chỉ hiển thị nhãn "chưa duyệt" cho gia sư trên màn hình thật (mặc định true ở bản demo). */
   showReviewBadge?: boolean;
+  /** Thanh tab "Từ điển | Ngữ pháp" (DictionaryHome), ngay dưới header. */
+  tabBar?: ReactNode;
 }
 
 export default function DictionaryView({
   showReviewBadge = true,
+  tabBar,
 }: DictionaryViewProps = {}) {
   const allEntries = useMemo(() => listSampleEntries(), []);
 
@@ -97,7 +120,13 @@ export default function DictionaryView({
   );
   const [viewState, setViewState] = useState<ViewState>({ status: 'idle' });
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [missingQueries, setMissingQueries] = useState<string[]>([]);
   const [levelFilter, setLevelFilter] = useState<'all' | CefrLevel>('all');
+  const [browseLimit, setBrowseLimit] = useState(40);
+  const [wordOfTheDay, setWordOfTheDay] = useState<{
+    entry: DictionaryEntry;
+    dateKey: string;
+  } | null>(null);
 
   // Combobox suggestion state
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -128,6 +157,7 @@ export default function DictionaryView({
     queueMicrotask(() => {
       if (!active) return;
       setHistory(loadSearchHistory());
+      setMissingQueries(loadMissingQueries());
       setSpeechAvailable(supported);
       setVoicePrefs(loadVoicePreferences());
       if (!supported) {
@@ -172,6 +202,8 @@ export default function DictionaryView({
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      // Đang ở tab Ngữ pháp: ô tra từ bị ẩn, để phím "/" cho trình duyệt
+      if (!inputRef.current?.offsetParent) return;
       event.preventDefault();
       inputRef.current?.focus();
     };
@@ -203,15 +235,79 @@ export default function DictionaryView({
     });
   }, [staticIndex.length]);
 
+  useEffect(() => {
+    let active = true;
+    const todayKey = dateKeyFromDate(new Date());
+    void Promise.all([
+      loadDictionaryLevel('a2'),
+      loadDictionaryLevel('b1'),
+      loadDictionaryLevel('b2'),
+    ]).then((maps) => {
+      if (!active) return;
+      const candidates: DictionaryEntry[] = [];
+      for (const map of maps) {
+        for (const entry of map.values()) {
+          candidates.push(entry);
+        }
+      }
+      const pool = buildWordOfTheDayPool(candidates);
+      const picked = pickWordOfTheDay(pool, todayKey);
+      if (picked) {
+        setWordOfTheDay({ entry: picked, dateKey: todayKey });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const suggestions = useMemo(
-    () => suggestWithStaticIndex(query, staticIndex, 7),
-    [query, staticIndex],
+    () => suggestWithStaticIndex(query, staticIndex, 8, allEntries, levelFilter),
+    [query, staticIndex, allEntries, levelFilter],
   );
 
-  const filteredSampleEntries = useMemo(() => {
-    if (levelFilter === 'all') return allEntries;
-    return allEntries.filter((entry) => entry.level === levelFilter);
-  }, [allEntries, levelFilter]);
+  const filteredCatalogItems = useMemo(() => {
+    const map = new Map<
+      string,
+      { id: string; word: string; vietnamese: string; level: CefrLevel }
+    >();
+    for (const entry of allEntries) {
+      if (levelFilter === 'all' || entry.level === levelFilter) {
+        map.set(entry.word.toLowerCase(), {
+          id: entry.id,
+          word: entry.word,
+          vietnamese: entry.senses[0]?.vietnamese ?? '',
+          level: entry.level,
+        });
+      }
+    }
+    if (levelFilter !== 'all' && levelFilter !== 'Beginner') {
+      for (const item of staticIndex) {
+        if (item[1] !== levelFilter) continue;
+        const key = item[0].toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            id: `idx-${item[1]}-${key}`,
+            word: item[0],
+            vietnamese: item[3],
+            level: item[1],
+          });
+        }
+      }
+    }
+    return [...map.values()];
+  }, [allEntries, staticIndex, levelFilter]);
+
+  const handleSelectLevelFilter = useCallback(
+    (nextLevel: 'all' | CefrLevel) => {
+      setLevelFilter(nextLevel);
+      setBrowseLimit(40);
+      if (nextLevel !== 'all' && nextLevel !== 'Beginner') {
+        ensureIndexLoaded();
+      }
+    },
+    [ensureIndexLoaded],
+  );
 
   const runLookup = useCallback(
     async (rawWord: string, options?: { simulateError?: boolean }) => {
@@ -235,6 +331,7 @@ export default function DictionaryView({
       const result = await lookupWithStaticData(cleaned || 'curious', {
         simulateError: options?.simulateError,
         indexItems: staticIndex,
+        levelFilter,
       });
 
       if (currentRequestId !== requestIdRef.current) return;
@@ -244,6 +341,7 @@ export default function DictionaryView({
           status: 'found',
           query: result.query,
           entry: result.entry,
+          matchedViaLemma: result.matchedViaLemma,
         });
         setHistory((prev) => addEntryToHistory(prev, result.entry));
       } else if (result.status === 'not_found') {
@@ -251,7 +349,11 @@ export default function DictionaryView({
           status: 'not_found',
           query: result.query,
           suggestions: result.suggestions,
+          componentMatches: result.componentMatches ?? [],
         });
+        if (cleaned) {
+          setMissingQueries(recordMissingQuery(cleaned));
+        }
       } else {
         setViewState({
           status: 'error',
@@ -260,7 +362,7 @@ export default function DictionaryView({
         });
       }
     },
-    [staticIndex],
+    [staticIndex, levelFilter],
   );
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -412,6 +514,7 @@ export default function DictionaryView({
           </div>
         </div>
       </header>
+      {tabBar}
 
       {/* Full-Bleed Alabaster Hero & Search Band */}
       <section className="relative border-b border-black/10 bg-[#F5F5F7]">
@@ -592,6 +695,77 @@ export default function DictionaryView({
             {/* IDLE STATE */}
             {viewState.status === 'idle' && (
               <div>
+                {query.trim().length === 0 && wordOfTheDay && (
+                  <section
+                    aria-label="Từ của ngày"
+                    className="mb-6 border border-black/15 bg-[#F7F9FC] p-4 sm:p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold uppercase tracking-[0.08em] text-[#005BB5]">
+                          Từ của ngày
+                        </span>
+                        <span className="text-xs font-medium text-[#515154]">
+                          {formatDateKeyVi(wordOfTheDay.dateKey)}
+                        </span>
+                      </div>
+                      <span
+                        className={`border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[wordOfTheDay.entry.level]}`}
+                      >
+                        {wordOfTheDay.entry.level}
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h2 className="break-words text-[24px] font-bold tracking-tight text-[#1D1D1F] sm:text-[26px]">
+                        {wordOfTheDay.entry.word}
+                      </h2>
+                      {wordOfTheDay.entry.ipa && (
+                        <span className="font-sans text-sm text-[#515154]">
+                          US {wordOfTheDay.entry.ipa}
+                        </span>
+                      )}
+                      {wordOfTheDay.entry.ipaUk &&
+                        wordOfTheDay.entry.ipaUk !== wordOfTheDay.entry.ipa && (
+                          <span className="font-sans text-sm text-[#515154]">
+                            UK {wordOfTheDay.entry.ipaUk}
+                          </span>
+                        )}
+                    </div>
+
+                    {wordOfTheDay.entry.senses[0] && (
+                      <div className="mt-2 space-y-2">
+                        <p className="text-[15px] font-medium text-[#1D1D1F]">
+                          {wordOfTheDay.entry.senses[0].vietnamese}
+                        </p>
+                        {wordOfTheDay.entry.senses[0].exampleEn && (
+                          <div className="border-l-2 border-[#0071E3] pl-3">
+                            <p className="text-sm text-[#1D1D1F]">
+                              {wordOfTheDay.entry.senses[0].exampleEn}
+                            </p>
+                            {wordOfTheDay.entry.senses[0].exampleVi && (
+                              <p className="mt-0.5 text-sm text-[#515154]">
+                                {wordOfTheDay.entry.senses[0].exampleVi}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="mt-4">
+                      <button
+                        type="button"
+                        onClick={() => void runLookup(wordOfTheDay.entry.word)}
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                      >
+                        <span>Xem chi tiết</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </section>
+                )}
+
                 <div className="border-b border-black/15 pb-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-[22px] font-bold tracking-tight text-[#1D1D1F]">
@@ -604,9 +778,9 @@ export default function DictionaryView({
                     )}
                   </div>
                   <p className="mt-1.5 text-[15px] text-[#515154]">
-                    Tra cứu hơn 2.200 từ CEFR-J (A1–A2) kèm {allEntries.length} từ
-                    mẫu. Gõ từ tiếng Anh hoặc nghĩa tiếng Việt vào ô tìm kiếm phía
-                    trên để nhận gợi ý ngay.
+                    Tra cứu hơn 8.200 từ CEFR-J &amp; Octanove (A1–C2) kèm{' '}
+                    {allEntries.length} từ mẫu. Gõ từ tiếng Anh (có gợi ý chính tả)
+                    hoặc nghĩa tiếng Việt vào ô tìm kiếm phía trên.
                   </p>
                 </div>
 
@@ -715,23 +889,67 @@ export default function DictionaryView({
             {viewState.status === 'not_found' && (
               <div role="status" aria-live="polite">
                 <div className="border-b border-black/15 pb-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#D9531E]">
-                    Không tìm thấy kết quả
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#B42318]">
+                    Chưa có trong kho
                   </p>
-                  <h2 className="mt-1 text-[24px] font-bold tracking-tight text-[#1D1D1F]">
-                    Chưa có mục từ khớp chính xác “{viewState.query}”
+                  <h2 className="mt-1 text-[22px] font-bold tracking-tight text-[#1D1D1F] sm:text-[24px]">
+                    {viewState.query.includes(' ') || viewState.query.includes('-')
+                      ? `Chưa có cụm '${viewState.query}' trong kho.`
+                      : `Chưa có mục từ '${viewState.query}' trong kho.`}
                   </h2>
                   <p className="mt-1.5 text-[15px] text-[#515154]">
-                    Kho hiện gồm các từ CEFR-J cấp A1–A2 và {allEntries.length} từ
-                    mẫu. Nếu bạn vừa tìm bằng tiếng Việt hoặc gõ chưa đúng chính tả,
-                    hãy chọn một từ phù hợp bên dưới.
+                    {viewState.componentMatches.length > 0
+                      ? 'Bạn có thể bấm vào từng từ thành phần có sẵn bên dưới hoặc chọn gợi ý gần nhất.'
+                      : 'Thử kiểm tra lại chính tả hoặc tìm bằng từ gốc ngắn gọn hơn.'}
                   </p>
                 </div>
 
+                {viewState.componentMatches.length > 0 && (
+                  <div className="mt-5">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#515154]">
+                      Từ thành phần có trong kho
+                    </h3>
+                    <div className="mt-2 divide-y divide-black/10 border-t border-black/10">
+                      {viewState.componentMatches.map((comp) => (
+                        <button
+                          key={`${comp.token}-${comp.suggestion.word}`}
+                          type="button"
+                          onClick={() => void runLookup(comp.suggestion.word)}
+                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-[#F5F5F7] sm:px-2"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-baseline gap-2">
+                              <span className="font-semibold text-[#1D1D1F]">
+                                {comp.suggestion.word}
+                              </span>
+                              {comp.matchedViaLemma && (
+                                <span className="text-xs font-medium text-[#005BB5]">
+                                  (từ &lsquo;{comp.token}&rsquo;)
+                                </span>
+                              )}
+                              <span className="font-sans text-xs text-[#515154]">
+                                {comp.suggestion.ipa}
+                              </span>
+                            </div>
+                            <p className="truncate text-sm text-[#515154]">
+                              {comp.suggestion.vietnamese}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[comp.suggestion.level]}`}
+                          >
+                            {comp.suggestion.level}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {viewState.suggestions.length > 0 && (
                   <div className="mt-5">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
-                      Gợi ý có thể bạn đang tìm
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#515154]">
+                      Có phải bạn muốn tìm...
                     </h3>
                     <div className="mt-2 divide-y divide-black/10 border-t border-black/10">
                       {viewState.suggestions.map((item) => (
@@ -739,18 +957,18 @@ export default function DictionaryView({
                           key={item.word}
                           type="button"
                           onClick={() => void runLookup(item.word)}
-                          className="flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-[#F5F5F7] sm:px-2"
+                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-[#F5F5F7] sm:px-2"
                         >
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-baseline gap-2">
                               <span className="font-semibold text-[#1D1D1F]">
                                 {item.word}
                               </span>
-                              <span className="font-sans text-xs text-[#6E6E73]">
+                              <span className="font-sans text-xs text-[#515154]">
                                 {item.ipa}
                               </span>
                             </div>
-                            <p className="text-sm text-[#515154]">
+                            <p className="truncate text-sm text-[#515154]">
                               {item.vietnamese}
                             </p>
                           </div>
@@ -770,6 +988,15 @@ export default function DictionaryView({
             {/* FOUND RESULT STATE */}
             {viewState.status === 'found' && (
               <article aria-labelledby="dict-headword">
+                {viewState.matchedViaLemma && (
+                  <p
+                    role="status"
+                    className="mb-4 border-l-4 border-[#0071E3] bg-[#EDF5FF] px-3.5 py-2.5 text-sm font-medium text-[#1D1D1F]"
+                  >
+                    Bạn tìm &lsquo;{viewState.matchedViaLemma.original}&rsquo; - dạng của &lsquo;
+                    <strong>{viewState.matchedViaLemma.lemma}</strong>&rsquo;
+                  </p>
+                )}
                 {/* Word Header */}
                 <div className="border-b border-black/15 pb-6">
                   <div className="flex flex-wrap items-center gap-2">
@@ -962,7 +1189,7 @@ export default function DictionaryView({
                                   nextId,
                                 );
                               }}
-                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:text-xs"
                             >
                               {usVoices.map((v) => (
                                 <option key={v.id} value={v.id}>
@@ -999,7 +1226,7 @@ export default function DictionaryView({
                                   nextId,
                                 );
                               }}
-                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:text-xs"
                             >
                               {gbVoices.map((v) => (
                                 <option key={v.id} value={v.id}>
@@ -1053,15 +1280,37 @@ export default function DictionaryView({
                   {viewState.entry.senses.map((sense, index) => {
                     const pos = PART_OF_SPEECH_LABELS[sense.partOfSpeech];
                     const exSpeakKey = `example-${sense.id}`;
+                    const senseIpaUs =
+                      sense.ipa && sense.ipa !== viewState.entry.ipa
+                        ? sense.ipa
+                        : undefined;
+                    const senseIpaUk =
+                      sense.ipaUk && sense.ipaUk !== viewState.entry.ipaUk
+                        ? sense.ipaUk
+                        : undefined;
                     return (
                       <div key={sense.id} className="py-6">
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                           <span className="font-mono text-xs font-semibold text-[#6E6E73]">
                             {String(index + 1).padStart(2, '0')}
                           </span>
                           <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
                             {pos.vi} · {pos.en}
                           </span>
+                          {(senseIpaUs || senseIpaUk) && (
+                            <span
+                              className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-[#0071E3]/25 bg-[#F5F9FF] px-2 py-0.5 font-mono text-xs text-[#1D1D1F] dark:border-[#60A5FA]/35 dark:bg-[#1E293B] dark:text-[#F8FAFC]"
+                              aria-label={`Phiên âm riêng cho từ loại ${pos.vi}`}
+                            >
+                              {senseIpaUs && <span>US {senseIpaUs}</span>}
+                              {senseIpaUs && senseIpaUk && (
+                                <span aria-hidden="true" className="text-[#6E6E73] dark:text-[#94A3B8]">
+                                  ·
+                                </span>
+                              )}
+                              {senseIpaUk && <span>UK {senseIpaUk}</span>}
+                            </span>
+                          )}
                         </div>
 
                         <p className="mt-2 text-[20px] font-bold leading-snug text-[#1D1D1F] md:text-[22px]">
@@ -1251,31 +1500,34 @@ export default function DictionaryView({
               )}
             </section>
 
-            {/* Sample Dictionary Index by Level */}
+            {/* Dictionary Index by Level (Beginner – C2) */}
             <section aria-labelledby="sample-index-heading">
               <div className="border-b border-black/15 pb-2.5">
                 <h2
                   id="sample-index-heading"
                   className="text-sm font-bold uppercase tracking-[0.06em] text-[#1D1D1F]"
                 >
-                  Kho từ mẫu ({filteredSampleEntries.length}/{allEntries.length})
+                  {levelFilter === 'all'
+                    ? `Kho từ mẫu (${filteredCatalogItems.length})`
+                    : `Cấp ${levelFilter} (${filteredCatalogItems.length} từ)`}
                 </h2>
                 <p className="mt-0.5 text-xs text-[#6E6E73]">
-                  Cấp độ: Beginner, A1–C2{showReviewBadge ? ' · chưa duyệt' : ''}
+                  Lọc theo cấp Beginner đến C2 (áp dụng cả gợi ý khi gõ)
+                  {showReviewBadge ? ' · chưa duyệt' : ''}
                 </p>
               </div>
 
               {/* Level Filter Strip */}
               <div
                 role="group"
-                aria-label="Lọc từ mẫu theo cấp độ"
+                aria-label="Lọc từ điển theo cấp độ"
                 className="mt-3 flex flex-wrap gap-1.5"
               >
                 <button
                   type="button"
-                  onClick={() => setLevelFilter('all')}
+                  onClick={() => handleSelectLevelFilter('all')}
                   aria-pressed={levelFilter === 'all'}
-                  className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
+                  className={`inline-flex min-h-[44px] items-center justify-center border px-3 text-xs font-semibold transition-colors ${
                     levelFilter === 'all'
                       ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
                       : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -1287,9 +1539,9 @@ export default function DictionaryView({
                   <button
                     key={lv}
                     type="button"
-                    onClick={() => setLevelFilter(lv)}
+                    onClick={() => handleSelectLevelFilter(lv)}
                     aria-pressed={levelFilter === lv}
-                    className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[44px] items-center justify-center border px-3 text-xs font-semibold transition-colors ${
                       levelFilter === lv
                         ? 'border-[#0071E3] bg-[#0071E3] text-white'
                         : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
@@ -1301,7 +1553,7 @@ export default function DictionaryView({
               </div>
 
               <ul className="mt-3 max-h-[340px] divide-y divide-black/10 overflow-y-auto border-t border-black/10 pr-1">
-                {filteredSampleEntries.map((entry) => {
+                {filteredCatalogItems.slice(0, browseLimit).map((entry) => {
                   const isCurrent =
                     activeWordLower === entry.word.toLowerCase();
                   return (
@@ -1321,7 +1573,7 @@ export default function DictionaryView({
                             {entry.word}
                           </span>
                           <span className="block truncate text-xs text-[#6E6E73]">
-                            {entry.senses[0]?.vietnamese}
+                            {entry.vietnamese}
                           </span>
                         </div>
                         <span
@@ -1334,6 +1586,45 @@ export default function DictionaryView({
                   );
                 })}
               </ul>
+              {filteredCatalogItems.length > browseLimit && (
+                <button
+                  type="button"
+                  onClick={() => setBrowseLimit((prev) => prev + 60)}
+                  className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center border border-black/15 bg-white px-3 text-xs font-semibold text-[#0071E3] hover:bg-[#EDF5FF]"
+                >
+                  Xem thêm ({filteredCatalogItems.length - browseLimit} từ còn lại)
+                </button>
+              )}
+            </section>
+
+            {/* Xuất danh sách từ/cụm chưa có trong kho (localStorage, không gửi máy chủ) */}
+            <section
+              aria-label="Danh sách truy vấn chưa có trong kho"
+              className="border-t border-black/10 pt-4"
+            >
+              <button
+                type="button"
+                disabled={missingQueries.length === 0}
+                onClick={() => {
+                  const content = formatMissingQueriesTxt(missingQueries);
+                  if (!content) return;
+                  const blob = new Blob([content], {
+                    type: 'text/plain;charset=utf-8',
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'tu-dien-danh-sach-thieu.txt';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                }}
+                className="inline-flex min-h-[44px] items-center gap-2 border border-black/15 bg-white px-3 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#005BB5] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Xuất danh sách thiếu ({missingQueries.length})</span>
+              </button>
             </section>
 
             {/* Discreet Demo State Trigger for QA — gỡ trước khi phát hành */}

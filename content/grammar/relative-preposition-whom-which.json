@@ -1,0 +1,144 @@
+{
+  "id": "relative-preposition-whom-which",
+  "title_vi": "Giới từ kết hợp với whom và which",
+  "title_en": "Preposition + whom / which",
+  "group": "clauses",
+  "cefr": "C1",
+  "tracks": [
+    "cert"
+  ],
+  "exams": [
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Trang trọng: Danh từ + giới từ + whom (người) / which (vật) + S + V\nThông thường: Danh từ + (who / which / that) + S + V + giới từ",
+    "negative": "Danh từ + giới từ + whom / which + S + trợ động từ phủ định + V",
+    "question": "Trợ động từ + S + V + danh từ + giới từ + whom / which + S + V?"
+  },
+  "usage": [
+    "Trong văn viết trang trọng, đặt giới từ lên ngay trước đại từ quan hệ: với người bắt buộc dùng whom (to whom, with whom), với vật bắt buộc dùng which (in which, for which, on which).",
+    "Thay thế trang trọng cho where (= in/at/on which), when (= on/in/at which), why (= for which): This is the principle on which the whole design rests.",
+    "Dùng trong cụm chỉ số lượng có dấu phẩy như some of whom, most of which, both of whom, neither of which: We tasted six local teas, three of which were roasted over charcoal."
+  ],
+  "signals": [
+    "Giới từ đứng ngay trước chỗ trống (to, in, on, at, for, with, about, from, by)",
+    "Các cụm chỉ số lượng trước chỗ trống (all of, some of, many of, none of, both of, two of)",
+    "Động từ hoặc tính từ trong mệnh đề quan hệ có giới từ đi kèm cố định (rely on, belong to, interested in, talk to)"
+  ],
+  "exam_traps": [
+    "Dùng who hoặc that ngay sau giới từ: TUYỆT ĐỐI KHÔNG viết \"to who\", \"with that\", \"in that\"; sau giới từ chỉ dùng whom (người) hoặc which (vật).",
+    "Lặp lại giới từ hai lần ở cả đầu lẫn cuối mệnh đề: không viết \"the bench on which we sat on\", chỉ giữ một giới từ ở trước which.",
+    "Dùng đại từ nhân xưng them/it thay vì whom/which sau dấu phẩy khi không có liên từ and/but: viết sai \"two books, both of them are rare\" -> đúng là \"two books, both of which are rare\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The mentor to who I sent my draft replied within an hour.",
+      "right": "The mentor to whom I sent my draft replied within an hour.",
+      "note": "Ngay sau giới từ (to) chỉ người bắt buộc dùng whom, không dùng who."
+    },
+    {
+      "wrong": "That is the folder in that I keep all my receipts.",
+      "right": "That is the folder in which I keep all my receipts.",
+      "note": "Không bao giờ đặt that ngay sau giới từ; dùng in which."
+    },
+    {
+      "wrong": "She invited four classmates, two of them brought guitars.",
+      "right": "She invited four classmates, two of whom brought guitars.",
+      "note": "Không có liên từ and nối hai mệnh đề, nên phải dùng đại từ quan hệ two of whom."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The librarian to whom we returned the rare atlas smiled warmly.",
+      "vi": "Cô thủ thư mà chúng tôi trả lại tập bản đồ quý đã mỉm cười thân thiện."
+    },
+    {
+      "en": "The budget within which the community center operates is reviewed every spring.",
+      "vi": "Ngân sách mà trung tâm cộng đồng vận hành trong khuôn khổ đó được rà soát mỗi mùa xuân."
+    },
+    {
+      "en": "The orchestra played five folk pieces, most of which were arranged by students.",
+      "vi": "Dàn nhạc đã biểu diễn năm bản dân ca, phần lớn trong số đó do học sinh phối khí."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The colleagues with ___ she organized the book fair stayed late to tidy up.",
+      "options": [
+        "who",
+        "whom",
+        "that",
+        "which"
+      ],
+      "answerIndex": 1,
+      "explanation": "Ngay sau giới từ with bổ nghĩa cho người (The colleagues) bắt buộc dùng whom."
+    },
+    {
+      "question": "This is the quiet courtyard in ___ the neighborhood choir rehearses.",
+      "options": [
+        "that",
+        "where",
+        "which",
+        "whom"
+      ],
+      "answerIndex": 2,
+      "explanation": "Ngay sau giới từ in bổ nghĩa cho địa điểm (courtyard) dùng which (in which = where)."
+    },
+    {
+      "question": "He brought home twelve peaches, half of ___ were already ripe enough to slice.",
+      "options": [
+        "which",
+        "them",
+        "that",
+        "whom"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sau dấu phẩy nối hai mệnh đề không có liên từ, dùng cụm số lượng half of which cho vật (peaches)."
+    },
+    {
+      "question": "The foundation on ___ this wooden pavilion stands was rebuilt in 2012.",
+      "options": [
+        "that",
+        "where",
+        "whom",
+        "which"
+      ],
+      "answerIndex": 3,
+      "explanation": "Stand on a foundation -> chuyển on lên trước đại từ quan hệ chỉ vật phải dùng on which."
+    },
+    {
+      "question": "Chọn câu viết đúng ngữ pháp.",
+      "options": [
+        "The topic about that we spoke yesterday needs more research.",
+        "The topic about which we spoke about yesterday needs more research.",
+        "The topic about which we spoke yesterday needs more research.",
+        "The topic about whom we spoke yesterday needs more research."
+      ],
+      "answerIndex": 2,
+      "explanation": "Dùng about which cho danh từ chỉ vật (The topic) và không lặp lại giới từ about ở cuối."
+    }
+  ],
+  "related": [
+    "relative-whose-where-when",
+    "non-defining-relative-clauses",
+    "defining-relative-clauses"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

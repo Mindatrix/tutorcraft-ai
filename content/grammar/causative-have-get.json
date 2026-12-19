@@ -1,0 +1,148 @@
+{
+  "id": "causative-have-get",
+  "title_vi": "Thể nhờ vả have / get something done",
+  "title_en": "Causative: have / get something done",
+  "group": "passive",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + have / get (chia theo thì) + tân ngữ (vật) + V3/ed",
+    "negative": "S + trợ động từ + not + have / get + tân ngữ (vật) + V3/ed",
+    "question": "Trợ động từ + S + have / get + tân ngữ (vật) + V3/ed?"
+  },
+  "usage": [
+    "Diễn tả việc thuê hoặc nhờ người khác làm một dịch vụ cho mình: I had my bicycle brakes adjusted at the shop.",
+    "Get something done có nghĩa tương đương have something done nhưng thân mật hơn trong văn nói: We need to get the air conditioner cleaned before summer.",
+    "Have something done cũng dùng để nói về sự cố không may xảy ra với mình: He had his umbrella taken by mistake at the cafe."
+  ],
+  "signals": [
+    "Tân ngữ chỉ vật (hair, car, teeth, roof, dress, glasses) đứng ngay giữa have/get và V3/ed",
+    "Bối cảnh dịch vụ (cắt tóc, sửa xe, khám răng, may đồ, sơn nhà)",
+    "Phân biệt với dạng chủ động: have someone do something (nguyên mẫu) và get someone to do something (to-V)"
+  ],
+  "exam_traps": [
+    "Đặt sai trật tự tân ngữ: \"I had cut my hair\" mang nghĩa quá khứ hoàn thành (tự mình cắt tóc), còn \"I had my hair cut\" mới là đi tiệm cắt tóc.",
+    "Dùng V-ing hoặc nguyên mẫu thay cho V3/ed sau tân ngữ chỉ vật: viết \"get the bike repair\" thay vì \"get the bike repaired\".",
+    "Nhầm dạng nhờ người làm: have + người + V (không to), nhưng get + người + to V."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "She had her watch repair yesterday.",
+      "right": "She had her watch repaired yesterday.",
+      "note": "Khi tân ngữ là vật (her watch), động từ phía sau phải ở dạng phân từ hai V3/ed."
+    },
+    {
+      "wrong": "I am going to have cut my hair this afternoon.",
+      "right": "I am going to have my hair cut this afternoon.",
+      "note": "Tân ngữ my hair phải đứng giữa have và cut."
+    },
+    {
+      "wrong": "We got the carpenter fix the loose door.",
+      "right": "We got the carpenter to fix the loose door.",
+      "note": "Với tân ngữ chỉ người, get đi với to-V (got someone to do something), còn have đi với V nguyên mẫu."
+    }
+  ],
+  "examples": [
+    {
+      "en": "My grandmother has her reading glasses checked every twelve months.",
+      "vi": "Bà ngoại tôi đi kiểm tra kính đọc sách cứ mỗi mười hai tháng."
+    },
+    {
+      "en": "We are getting the living room walls repainted light cream next week.",
+      "vi": "Tuần tới chúng tôi sẽ thuê thợ sơn lại tường phòng khách màu kem nhạt."
+    },
+    {
+      "en": "Lan had her backpack zipper replaced at the tailor's around the corner.",
+      "vi": "Lan đã mang ba lô ra tiệm may gần góc phố để thay khóa kéo."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My bike tire went flat, so I went to the corner shop to ___ it patched.",
+      "options": [
+        "have",
+        "having",
+        "had",
+        "has"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sau to dùng nguyên mẫu have + tân ngữ (it) + V3/ed (patched)."
+    },
+    {
+      "question": "How often do you get your teeth ___ by a dentist?",
+      "options": [
+        "check",
+        "checking",
+        "checked",
+        "to check"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cấu trúc thể nhờ vả với vật (your teeth): get + something + V3/ed (checked)."
+    },
+    {
+      "question": "Our neighbors ___ their leaking roof fixed before the rainy season started.",
+      "options": [
+        "had",
+        "were",
+        "did",
+        "made"
+      ],
+      "answerIndex": 0,
+      "explanation": "Quá khứ đơn của have something done là had + their leaking roof + fixed."
+    },
+    {
+      "question": "Chọn câu đúng nghĩa \"Tôi đã thuê thợ sửa chiếc bàn gỗ\".",
+      "options": [
+        "I had repaired the wooden table.",
+        "I had the wooden table repair.",
+        "I got the wooden table repairing.",
+        "I had the wooden table repaired."
+      ],
+      "answerIndex": 3,
+      "explanation": "Trật tự đúng là have + tân ngữ chỉ vật (the wooden table) + V3/ed (repaired)."
+    },
+    {
+      "question": "She had the tailor ___ the sleeves of her winter coat.",
+      "options": [
+        "shortened",
+        "shorten",
+        "to shorten",
+        "shortening"
+      ],
+      "answerIndex": 1,
+      "explanation": "Khi tân ngữ là người thực hiện (the tailor), cấu trúc là have + someone + V nguyên mẫu (shorten)."
+    }
+  ],
+  "related": [
+    "passive-get",
+    "passive-present-past-simple",
+    "passive-two-objects"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

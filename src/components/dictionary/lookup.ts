@@ -1,14 +1,21 @@
 import type { EditableCardInput } from '../flashcard/repository';
+import type { CefrLevel } from '../flashcard/types';
+import {
+  buildPhraseCandidates,
+  cleanLookupQuery,
+  extractQueryTokens,
+  getLemmaCandidates,
+} from './lemmatize';
 import { MOCK_DICTIONARY_ENTRIES } from './mock-entries';
 import {
-  getShardKeyForWord,
   loadDictionaryIndex,
-  loadDictionaryShard,
+  loadDictionaryLevel,
   normalizeVietnameseText,
   suggestFromIndexAndSamples,
   type DictionaryIndexTuple,
 } from './static-store';
 import type {
+  ComponentWordMatch,
   DictionaryEntry,
   DictionarySuggestion,
   LookupResult,
@@ -24,7 +31,7 @@ export interface LookupOptions {
 }
 
 function normalizeQuery(text: string): string {
-  return text.trim().replace(/\s+/g, ' ').toLowerCase();
+  return cleanLookupQuery(text);
 }
 
 function normalizeVietnamese(text: string): string {
@@ -47,7 +54,7 @@ function toSuggestion(entry: DictionaryEntry): DictionarySuggestion {
  */
 export function suggestWords(
   query: string,
-  limit = 7,
+  limit = 8,
   entries: DictionaryEntry[] = MOCK_DICTIONARY_ENTRIES,
 ): DictionarySuggestion[] {
   const needle = normalizeQuery(query);
@@ -87,7 +94,8 @@ export function suggestWords(
 }
 
 /**
- * Tìm gợi ý gần đúng khi không khớp chính xác (dựa trên prefix ngắn hoặc ký tự chung).
+ * Tìm gợi ý gần đúng khi không khớp chính xác (chỉ trả về kết quả thực sự liên quan,
+ * KHÔNG trả về fallback vô nghĩa như apple/book/weather).
  */
 function findClosestSuggestions(
   needle: string,
@@ -97,7 +105,7 @@ function findClosestSuggestions(
   const direct = suggestWords(needle, limit, entries);
   if (direct.length > 0) return direct;
 
-  if (needle.length >= 2) {
+  if (needle.length >= 2 && !needle.includes(' ')) {
     const prefix2 = needle.slice(0, 2);
     const partial = entries
       .filter((e) => e.word.toLowerCase().startsWith(prefix2))
@@ -106,7 +114,87 @@ function findClosestSuggestions(
     if (partial.length > 0) return partial;
   }
 
-  return entries.slice(0, limit).map(toSuggestion);
+  return [];
+}
+
+function tupleToSuggestion(item: DictionaryIndexTuple): DictionarySuggestion {
+  return {
+    word: item[0],
+    level: item[1],
+    partOfSpeech: item[2],
+    vietnamese: item[3],
+    ipa: item[4],
+  };
+}
+
+/**
+ * Tìm từng từ thành phần có trong kho khi cụm nhiều từ chưa có mục riêng
+ * (vd: "got up" -> get (từ "got"), up; "make up your mind" -> make, up, your, mind).
+ */
+function findComponentWordMatches(
+  rawQuery: string,
+  indexByWord: Map<string, DictionaryIndexTuple>,
+  sampleByWord: Map<string, DictionaryEntry>,
+): ComponentWordMatch[] {
+  const tokens = extractQueryTokens(rawQuery);
+  if (tokens.length < 2) return [];
+
+  const results: ComponentWordMatch[] = [];
+  const seenResolved = new Set<string>();
+
+  for (const token of tokens) {
+    const sampleExact = sampleByWord.get(token);
+    if (sampleExact) {
+      const key = sampleExact.word.toLowerCase();
+      if (!seenResolved.has(key)) {
+        seenResolved.add(key);
+        results.push({ token, suggestion: toSuggestion(sampleExact) });
+      }
+      continue;
+    }
+
+    const indexExact = indexByWord.get(token);
+    if (indexExact) {
+      const key = indexExact[0].toLowerCase();
+      if (!seenResolved.has(key)) {
+        seenResolved.add(key);
+        results.push({ token, suggestion: tupleToSuggestion(indexExact) });
+      }
+      continue;
+    }
+
+    // Thử đưa token về dạng gốc (vd: got -> get, getting -> get)
+    for (const lemma of getLemmaCandidates(token)) {
+      const sampleLem = sampleByWord.get(lemma);
+      if (sampleLem) {
+        const key = sampleLem.word.toLowerCase();
+        if (!seenResolved.has(key)) {
+          seenResolved.add(key);
+          results.push({
+            token,
+            matchedViaLemma: sampleLem.word,
+            suggestion: toSuggestion(sampleLem),
+          });
+        }
+        break;
+      }
+      const indexLem = indexByWord.get(lemma);
+      if (indexLem) {
+        const key = indexLem[0].toLowerCase();
+        if (!seenResolved.has(key)) {
+          seenResolved.add(key);
+          results.push({
+            token,
+            matchedViaLemma: indexLem[0],
+            suggestion: tupleToSuggestion(indexLem),
+          });
+        }
+        break;
+      }
+    }
+  }
+
+  return results;
 }
 
 /**
@@ -164,35 +252,51 @@ export async function lookup(
 }
 
 /**
- * Gợi ý từ khi gõ kết hợp 23 từ mẫu và chỉ mục tĩnh A1–A2 (hỗ trợ cả tiếng Anh và tiếng Việt).
+ * Gợi ý từ khi gõ kết hợp 23 từ mẫu và chỉ mục tĩnh A1–C2
+ * (hỗ trợ tiếng Anh, nghĩa tiếng Việt, gợi ý chính tả và lọc theo cấp độ).
  */
 export function suggestWithStaticIndex(
   query: string,
   indexItems: DictionaryIndexTuple[],
-  limit = 7,
+  limit = 8,
   sampleEntries: DictionaryEntry[] = MOCK_DICTIONARY_ENTRIES,
+  levelFilter: 'all' | CefrLevel = 'all',
 ): DictionarySuggestion[] {
   if (indexItems.length === 0) {
-    return suggestWords(query, limit, sampleEntries);
+    const filteredSamples =
+      levelFilter === 'all'
+        ? sampleEntries
+        : sampleEntries.filter((e) => e.level === levelFilter);
+    return suggestWords(query, limit, filteredSamples);
   }
-  return suggestFromIndexAndSamples(query, indexItems, sampleEntries, limit);
+  return suggestFromIndexAndSamples(
+    query,
+    indexItems,
+    sampleEntries,
+    limit,
+    levelFilter,
+  );
 }
 
 /**
- * Tra từ kết hợp 23 từ mẫu + dữ liệu tĩnh A1–A2 tải theo nhu cầu (shard theo chữ cái đầu).
+ * Tra từ kết hợp 23 từ mẫu + dữ liệu tĩnh A1–C2 tải theo nhu cầu (chia file theo cấp độ levels/a1..c2.json).
  * Thứ tự ưu tiên:
- *   1. Bản đã được người duyệt (reviewStatus === 'reviewed') nếu có trong shard.
+ *   1. Bản đã được người duyệt (reviewStatus === 'reviewed') nếu có trong file cấp độ.
  *   2. 23 từ mẫu hiện có (MOCK_DICTIONARY_ENTRIES).
- *   3. Dữ liệu tĩnh A1–A2 từ Wiktionary + CEFR-J.
+ *   3. Dữ liệu tĩnh A1–C2 từ Wiktionary + CEFR-J / Octanove.
  */
 export async function lookupWithStaticData(
   word: string,
-  options: LookupOptions & { indexItems?: DictionaryIndexTuple[] } = {},
+  options: LookupOptions & {
+    indexItems?: DictionaryIndexTuple[];
+    levelFilter?: 'all' | CefrLevel;
+  } = {},
 ): Promise<LookupResult> {
   const {
     delayMs = 0,
     simulateError = false,
     entries = MOCK_DICTIONARY_ENTRIES,
+    levelFilter = 'all',
   } = options;
 
   const trimmed = word.trim();
@@ -215,50 +319,134 @@ export async function lookupWithStaticData(
     return {
       status: 'not_found',
       query: '',
-      suggestions: entries.slice(0, 5).map(toSuggestion),
+      suggestions: [],
     };
   }
 
-  const sampleHit = entries.find((e) => e.word.toLowerCase() === needle) ?? null;
-
-  // Nếu từ có trong 23 từ mẫu: trả ngay nếu không có bản reviewed ghi đè
-  // (hoặc tải shard theo chữ cái đầu để kiểm tra bản reviewed nếu từ nằm trong phạm vi A1–A2)
-  const shardKey = getShardKeyForWord(needle);
-  const shardMap = await loadDictionaryShard(shardKey);
-  const staticHit = shardMap.get(needle) ?? null;
-
-  if (staticHit && staticHit.source.reviewStatus === 'reviewed') {
-    return { status: 'found', query: trimmed, entry: staticHit };
+  const sampleByWord = new Map<string, DictionaryEntry>();
+  for (const e of entries) {
+    sampleByWord.set(e.word.toLowerCase(), e);
   }
 
-  if (sampleHit) {
-    return { status: 'found', query: trimmed, entry: sampleHit };
-  }
-
-  if (staticHit) {
-    return { status: 'found', query: trimmed, entry: staticHit };
-  }
-
-  // Không khớp headword tiếng Anh (vd: người dùng gõ tiếng Việt hoặc gõ thiếu/sai)
-  // -> nạp chỉ mục nhẹ theo nhu cầu để gợi ý tiếng Việt & từ gần đúng
   const indexItems =
     options.indexItems && options.indexItems.length > 0
       ? options.indexItems
       : await loadDictionaryIndex();
 
-  const suggestions = suggestWithStaticIndex(trimmed, indexItems, 6, entries);
-  if (suggestions.length > 0) {
-    return {
-      status: 'not_found',
-      query: trimmed,
-      suggestions,
-    };
+  const indexByWord = new Map<string, DictionaryIndexTuple>();
+  const joinedWordToKey = new Map<string, string>();
+  for (const e of entries) {
+    const key = e.word.toLowerCase();
+    if (key.includes(' ') || key.includes('-')) {
+      const joined = key.replace(/[\s-]+/g, '');
+      if (joined && !joinedWordToKey.has(joined)) {
+        joinedWordToKey.set(joined, key);
+      }
+    }
+  }
+  for (const item of indexItems) {
+    const key = item[0].toLowerCase();
+    if (!indexByWord.has(key)) {
+      indexByWord.set(key, item);
+    }
+    if (key.includes(' ') || key.includes('-')) {
+      const joined = key.replace(/[\s-]+/g, '');
+      if (joined && !joinedWordToKey.has(joined)) {
+        joinedWordToKey.set(joined, key);
+      }
+    }
+  }
+
+  const resolveExact = async (
+    targetKey: string,
+  ): Promise<DictionaryEntry | null> => {
+    const sampleHit = sampleByWord.get(targetKey) ?? null;
+    const indexHit = indexByWord.get(targetKey) ?? null;
+
+    let staticHit: DictionaryEntry | null = null;
+    if (indexHit) {
+      const levelKey = indexHit[1].toLowerCase();
+      const levelMap = await loadDictionaryLevel(levelKey);
+      staticHit = levelMap.get(targetKey) ?? null;
+    }
+
+    if (staticHit && staticHit.source.reviewStatus === 'reviewed') {
+      return staticHit;
+    }
+    if (sampleHit) {
+      return sampleHit;
+    }
+    if (staticHit) {
+      return staticHit;
+    }
+    return null;
+  };
+
+  // 1. Khớp nguyên từ / nguyên cụm trước
+  const exactEntry = await resolveExact(needle);
+  if (exactEntry) {
+    return { status: 'found', query: trimmed, entry: exactEntry };
+  }
+
+  // 2. Thử các ứng viên sau khi đưa về dạng gốc (lemma / cụm chuẩn hoá) — chỉ dùng ứng viên có thật trong kho
+  const lemmaCandidates = buildPhraseCandidates(needle, { includeJoined: false });
+  for (const candidate of lemmaCandidates) {
+    const candidateEntry = await resolveExact(candidate);
+    if (candidateEntry) {
+      return {
+        status: 'found',
+        query: trimmed,
+        entry: candidateEntry,
+        matchedViaLemma: {
+          original: trimmed,
+          lemma: candidateEntry.word,
+        },
+      };
+    }
+  }
+
+  // 2b. Khớp cụm viết liền không dấu cách (vd: "getup" -> "get up", "takeoff" -> "take off")
+  if (!needle.includes(' ')) {
+    const joinedTarget = joinedWordToKey.get(needle.replace(/[\s-]+/g, ''));
+    if (joinedTarget) {
+      const joinedEntry = await resolveExact(joinedTarget);
+      if (joinedEntry) {
+        return {
+          status: 'found',
+          query: trimmed,
+          entry: joinedEntry,
+          matchedViaLemma: {
+            original: trimmed,
+            lemma: joinedEntry.word,
+          },
+        };
+      }
+    }
+  }
+
+  // 3. Không khớp nguyên cụm / dạng gốc -> tìm từng từ thành phần + gợi ý liên quan (KHÔNG rơi về apple/book/weather)
+  const componentMatches = findComponentWordMatches(
+    needle,
+    indexByWord,
+    sampleByWord,
+  );
+
+  let suggestions = suggestWithStaticIndex(
+    trimmed,
+    indexItems,
+    8,
+    entries,
+    levelFilter,
+  );
+  if (suggestions.length === 0 && levelFilter !== 'all') {
+    suggestions = suggestWithStaticIndex(trimmed, indexItems, 8, entries, 'all');
   }
 
   return {
     status: 'not_found',
     query: trimmed,
-    suggestions: findClosestSuggestions(needle, entries, 4),
+    suggestions,
+    componentMatches,
   };
 }
 

@@ -30,6 +30,29 @@ export interface LoadedBattle {
   tutorName: string;
   /** Owner (battles.tutor_id); null for the demo and for battles saved before sign-in existed. */
   tutorId?: string | null;
+  /** Chơi một mình từ Bài (PR S1): set on a lesson's hidden battle only (config.soloLesson). */
+  soloLesson?: SoloLessonRef;
+}
+
+/**
+ * A lesson's hidden battle ("trận ẩn của Bài", docs/choi-mot-minh-ke-hoach.md): one real battles
+ * row per lesson version, with no tutor and no code. `wordIds[i]` is the lesson word behind
+ * question id i + 1, so a wrong answer becomes a wrong word id.
+ */
+export interface SoloLessonRef {
+  lessonId: string;
+  /** The lesson's updatedAt (ISO-8601) when the battle was made. */
+  version: string;
+  wordIds: string[];
+}
+
+/** The hidden-battle reference in a stored config, else null. */
+export function soloLessonOf(cfg: unknown): SoloLessonRef | null {
+  const raw = cfg && typeof cfg === 'object' ? (cfg as Record<string, unknown>).soloLesson : null;
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.lessonId !== 'string' || !r.lessonId || typeof r.version !== 'string' || !Array.isArray(r.wordIds)) return null;
+  return { lessonId: r.lessonId, version: r.version, wordIds: r.wordIds.map((w) => (typeof w === 'string' ? w : '')) };
 }
 
 type Row = Record<string, unknown> & { id: string; questions?: unknown[]; config?: Record<string, unknown> | null };
@@ -41,6 +64,9 @@ export function battleFromRow(row: Row): LoadedBattle {
   const config = withPlayableGame(normalizeConfig({ theme: row.theme, durationMinutes: legacyDuration(row, cfg), ...cfg }));
   const topic = typeof row.raw_input === 'string' ? row.raw_input : '';
   const questions = validateBattlePayload({ questions: row.questions }).questions;
+  // Chơi một mình (PR S1): only a lesson's hidden battle keeps its link and its tutor-chosen minutes.
+  const solo = soloLessonOf(cfg);
+  if (solo && typeof cfg.fieldMinutes === 'number') config.fieldMinutes = cfg.fieldMinutes;
   return {
     id: row.id,
     code: (typeof row.code === 'string' ? row.code : typeof cfg.code === 'string' ? cfg.code : null) as string | null,
@@ -50,6 +76,7 @@ export function battleFromRow(row: Row): LoadedBattle {
     questions,
     tutorName: typeof cfg.tutorName === 'string' ? cfg.tutorName.slice(0, 60) : '',
     tutorId: typeof row.tutor_id === 'string' ? row.tutor_id : null,
+    ...(solo ? { soloLesson: solo } : {}),
   };
 }
 
@@ -195,4 +222,41 @@ export function publicBattle(b: LoadedBattle) {
     /** Weighted by format (essay ×3 …) — the lobby shows it without seeing any question. */
     bossMaxHp: computeScaling(b.config, b.questions.length, b.questions).bossHp,
   };
+}
+
+// ------------------------------------------------------------------ Chơi một mình từ Bài (PR S1)
+
+/** The lesson's hidden battle for this version, or null (none yet, or no database). */
+export async function findSoloBattle(lessonId: string, version: string): Promise<LoadedBattle | null> {
+  const db = serverSupabase();
+  if (!db) return null;
+  const { data, error } = await db
+    .from('battles')
+    .select('*')
+    .is('tutor_id', null)
+    .eq('config->soloLesson->>lessonId', lessonId)
+    .eq('config->soloLesson->>version', version)
+    .order('created_at', { ascending: true })
+    .limit(1);
+  if (error || !data?.length) return null;
+  return battleFromRow(data[0] as Row);
+}
+
+/**
+ * Saves a lesson's hidden battle: no tutor_id, no code (so no tutor list, no class match, no join
+ * code). Returns its id, or null when it could not be saved.
+ */
+export async function insertSoloBattle(input: { topic: string; config: StoredConfig & { soloLesson: SoloLessonRef; fieldMinutes?: number }; questions: Question[] }): Promise<string | null> {
+  const db = serverSupabase();
+  if (!db) return null;
+  const res = await db
+    .from('battles')
+    .insert([{ raw_input: input.topic, teaching_notes: '', questions: input.questions, config: input.config }])
+    .select('id')
+    .single();
+  if (res.error) {
+    console.error('solo battle insert failed:', res.error.message);
+    return null;
+  }
+  return typeof res.data?.id === 'string' ? res.data.id : null;
 }

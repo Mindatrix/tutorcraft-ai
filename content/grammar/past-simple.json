@@ -1,0 +1,153 @@
+{
+  "id": "past-simple",
+  "title_vi": "Thì quá khứ đơn",
+  "title_en": "Past simple",
+  "group": "tenses",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10",
+    "THPT"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + V-ed / V2 (động từ bất quy tắc)\nbe: I / he / she / it was · you / we / they were",
+    "negative": "S + didn't + V\nbe: S + wasn't / weren't",
+    "question": "Did + S + V?\nbe: Was / Were + S …?"
+  },
+  "usage": [
+    "Việc đã xảy ra và đã kết thúc trong quá khứ, có thời điểm rõ ràng.",
+    "Chuỗi hành động nối tiếp trong quá khứ, thường dùng để kể chuyện.",
+    "Thói quen trong quá khứ mà nay không còn.",
+    "Dạng quá khứ dùng cho điều không có thật ở hiện tại: If I had more time…, I wish I knew…"
+  ],
+  "signals": [
+    "yesterday, last night / week / year",
+    "two days ago, a month ago",
+    "in 2019, in July",
+    "when I was a child"
+  ],
+  "exam_traps": [
+    "Sau did, didn't, Did thì động từ về nguyên mẫu: \"Did she go?\", không phải \"Did she went?\".",
+    "Quá khứ đơn dùng cột V2, không dùng cột V3: go – went – gone, nên viết \"She went\", không viết \"She gone\".",
+    "Có mốc thời gian đã qua (yesterday, last week, ago, in 2019) thì dùng quá khứ đơn, không dùng hiện tại hoàn thành.",
+    "Chính tả -ed: stop → stopped, plan → planned, study → studied."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Did you went to school yesterday?",
+      "right": "Did you go to school yesterday?",
+      "note": "Sau Did, động từ về nguyên mẫu."
+    },
+    {
+      "wrong": "I buyed a new bike last week.",
+      "right": "I bought a new bike last week.",
+      "note": "buy là động từ bất quy tắc: bought."
+    },
+    {
+      "wrong": "She has finished the test two days ago.",
+      "right": "She finished the test two days ago.",
+      "note": "ago là mốc thời gian đã qua nên dùng quá khứ đơn."
+    }
+  ],
+  "examples": [
+    {
+      "en": "We visited Ha Long Bay last summer.",
+      "vi": "Mùa hè năm ngoái chúng tôi đã đi thăm Vịnh Hạ Long."
+    },
+    {
+      "en": "Mai woke up, brushed her teeth and left for school.",
+      "vi": "Mai thức dậy, đánh răng rồi đi học."
+    },
+    {
+      "en": "When I was ten, I played football every afternoon.",
+      "vi": "Hồi mười tuổi, chiều nào tôi cũng đá bóng."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My father ___ to Da Nang two years ago.",
+      "options": [
+        "go",
+        "went",
+        "gone",
+        "has gone"
+      ],
+      "answerIndex": 1,
+      "explanation": "two years ago là mốc đã qua; go là động từ bất quy tắc, V2 là went."
+    },
+    {
+      "question": "___ you finish the homework last night?",
+      "options": [
+        "Do",
+        "Did",
+        "Have",
+        "Were"
+      ],
+      "answerIndex": 1,
+      "explanation": "finish là động từ thường, quá khứ nên dùng Did."
+    },
+    {
+      "question": "She didn't ___ the news yesterday.",
+      "options": [
+        "watched",
+        "watching",
+        "watch",
+        "watches"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau didn't, động từ về nguyên mẫu: watch."
+    },
+    {
+      "question": "I ___ a lot of photos on my trip last week.",
+      "options": [
+        "took",
+        "take",
+        "taken",
+        "am taking"
+      ],
+      "answerIndex": 0,
+      "explanation": "last week là mốc đã qua; take → took."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "He didn't came to class.",
+        "He not came to class.",
+        "He doesn't came to class.",
+        "He didn't come to class."
+      ],
+      "answerIndex": 3,
+      "explanation": "Phủ định quá khứ đơn: didn't + động từ nguyên mẫu."
+    }
+  ],
+  "related": [
+    "present-perfect",
+    "past-continuous",
+    "present-simple"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}

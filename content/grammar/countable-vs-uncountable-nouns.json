@@ -1,0 +1,149 @@
+{
+  "id": "countable-vs-uncountable-nouns",
+  "title_vi": "Danh từ đếm được và không đếm được",
+  "title_en": "Countable vs uncountable nouns",
+  "group": "nouns",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Danh từ đếm được: có số ít (a/an + N) và số nhiều (N-s/es + V số nhiều)\nDanh từ không đếm được: KHÔNG dùng a/an, KHÔNG thêm -s, LUÔN chia động từ SỐ ÍT (is / was / has)\nMuốn đếm danh từ không đếm được -> dùng đơn vị đo: a piece of advice / information / furniture | a loaf of bread | a bowl of soup | a bottle of water",
+    "negative": "Không viết: an advice, two informations, many luggages, the news are...",
+    "question": "Nhóm danh từ KHÔNG đếm được hay nhầm nhất: information, advice, news, furniture, luggage, baggage, equipment, homework, traffic, weather, knowledge, bread, rice, money."
+  },
+  "usage": [
+    "Danh từ không đếm được chỉ chất liệu (water, flour, wood), khái niệm trừu tượng (patience, knowledge, luck) hoặc tập hợp chung (furniture, luggage, equipment, traffic) — luôn dùng động từ SỐ ÍT: The news about the new ferry schedule is encouraging.",
+    "Chú ý các danh từ tiếng Việt đếm được nhưng tiếng Anh KHÔNG đếm được: advice (lời khuyên), information (thông tin), furniture (đồ nội thất), luggage (hành lý), homework (bài tập về nhà), bread (bánh mì). Muốn nêu số lượng, ghép thêm từ chỉ đơn vị: two pieces of advice, three loaves of bread, two items of luggage.",
+    "Một số danh từ vừa đếm được vừa không đếm được nhưng ĐỔI NGHĨA: paper (giấy nói chung) vs a paper (tờ báo / bài nghiên cứu); coffee (cà phê chất lỏng) vs two coffees (hai ly cà phê); hair (mái tóc) vs a gray hair (một sợi tóc bạc); time (thời gian) vs three times (ba lần)."
+  ],
+  "signals": [
+    "News tuy tận cùng bằng -s nhưng là danh từ KHÔNG đếm được -> luôn chia is / was / has",
+    "Cụm đơn vị đo lường: a piece of (advice/furniture/news/paper), a slice of (bread/cake), a bar of (soap/chocolate)",
+    "Danh từ không đếm được đi với much, a little, little, a great deal of (không đi với many, a few, a/an)"
+  ],
+  "exam_traps": [
+    "Thấy chữ -s cuối từ news liền chia động từ số nhiều: viết sai \"The news are surprising\" -> đúng là \"The news is surprising\".",
+    "Thêm -s hoặc a/an vào advice, information, luggage, furniture, equipment: viết sai \"useful informations\" hay \"an equipment\" -> sửa thành \"useful information\", \"a piece of equipment\".",
+    "Nhầm work (công việc nói chung - không đếm được) với job (nghề/công việc cụ thể - đếm được): \"I have a lot of work\" vs \"She found a good job\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Could you give me an advice on choosing hiking boots?",
+      "right": "Could you give me a piece of advice on choosing hiking boots?",
+      "note": "Advice là danh từ không đếm được nên không dùng an; dùng a piece of advice hoặc some advice."
+    },
+    {
+      "wrong": "All the wooden furnitures in that tea house were handmade.",
+      "right": "All the wooden furniture in that tea house was handmade.",
+      "note": "Furniture không thêm -s và luôn chia động từ số ít (was)."
+    },
+    {
+      "wrong": "The news about the repaired coastal bridge are wonderful.",
+      "right": "The news about the repaired coastal bridge is wonderful.",
+      "note": "News là danh từ không đếm được nên chia động từ số ít (is)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The tourist desk provided clear information about the morning ferry crossings.",
+      "vi": "Quầy hướng dẫn du lịch cung cấp thông tin rõ ràng về các chuyến phà buổi sáng."
+    },
+    {
+      "en": "My grandfather shared two helpful pieces of advice before I planted the jasmine.",
+      "vi": "Ông nội tôi chia sẻ hai lời khuyên hữu ích trước khi tôi trồng cây hoa nhài."
+    },
+    {
+      "en": "Every piece of camping equipment was dried thoroughly before we packed it away.",
+      "vi": "Mọi món đồ cắm trại đều được phơi thật khô trước khi chúng tôi cất đi."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The news about the new riverside bike path ___ delighted local residents.",
+      "options": [
+        "have",
+        "has",
+        "are",
+        "were"
+      ],
+      "answerIndex": 1,
+      "explanation": "News là danh từ không đếm được nên luôn chia động từ số ít: has."
+    },
+    {
+      "question": "We bought two ___ of crusty sourdough bread from the corner bakery.",
+      "options": [
+        "pieces",
+        "bars",
+        "loaves",
+        "bowls"
+      ],
+      "answerIndex": 2,
+      "explanation": "Đơn vị đếm từng ổ bánh mì nguyên là loaf -> số nhiều loaves."
+    },
+    {
+      "question": "Our science club needs ___ new laboratory equipment before the autumn fair.",
+      "options": [
+        "some",
+        "a",
+        "many",
+        "several"
+      ],
+      "answerIndex": 0,
+      "explanation": "Equipment là danh từ không đếm được nên dùng some (không dùng a, many, several)."
+    },
+    {
+      "question": "How ___ luggage are you carrying onto the overnight coastal train?",
+      "options": [
+        "many",
+        "a few",
+        "few",
+        "much"
+      ],
+      "answerIndex": 3,
+      "explanation": "Luggage không đếm được nên hỏi số lượng bằng How much."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG ngữ pháp.",
+      "options": [
+        "She has a lot of homeworks to finish tonight.",
+        "She has a lot of homework to finish tonight.",
+        "She has many homework to finish tonight.",
+        "She has a homework to finish tonight."
+      ],
+      "answerIndex": 1,
+      "explanation": "Homework là danh từ không đếm được: không thêm -s, không dùng a/many, dùng a lot of homework."
+    }
+  ],
+  "related": [
+    "plural-nouns",
+    "some-any-no-much-many",
+    "few-a-few-little-a-little"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
