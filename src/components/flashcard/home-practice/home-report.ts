@@ -279,6 +279,9 @@ export function buildHomePracticeReport(
         lastPracticedAt: latestIso,
         weakWords,
         hasPracticed,
+        // Chơi một mình (S3): passed on as the server counted them, when it did.
+        ...(student.sources ? { sources: { ...student.sources } } : {}),
+        ...(student.soloGames?.length ? { soloGames: student.soloGames.map((g) => ({ ...g })) } : {}),
       };
     },
   );

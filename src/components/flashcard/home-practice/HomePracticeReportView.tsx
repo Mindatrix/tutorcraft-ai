@@ -19,6 +19,8 @@ import {
   resolveHomePracticeSourceMode,
   type HomePracticeDataError,
 } from './data-source';
+// Chơi một mình từ Bài (PR S3, Q9): the solo label under a student's attempts, added only.
+import { soloReportLabel } from './attempt-sources';
 import {
   FIXTURE_CLASS_CODE,
   FIXTURE_CLASS_SETTINGS,
@@ -660,6 +662,11 @@ export default function HomePracticeReportView() {
                       <span className="text-[#515154]">
                         ({st.totalAttempts} lượt)
                       </span>
+                      {st.soloGames && soloReportLabel(st.soloGames) && (
+                        <div className="mt-1 text-xs font-semibold text-[#004A94]">
+                          {soloReportLabel(st.soloGames)}
+                        </div>
+                      )}
                     </td>
                     <td className="px-3 py-2.5 font-bold tabular-nums">
                       {st.accuracyPercent === null ? (

@@ -25,6 +25,8 @@ import type {
   LessonProgress,
   LessonSnapshot,
 } from './types';
+// Chơi một mình từ Bài (PR S3): sources and soloGames from the results API, added only.
+import { mapApiSoloGames, mapApiSourceCounts } from './attempt-sources';
 
 export interface TutorClassItem {
   id: string;
@@ -308,11 +310,16 @@ export function mapApiClassLessonResults(
       practiceDates = cleaned;
     }
 
+    // Chơi một mình (S3): absent from an older server, then left out.
+    const sources = mapApiSourceCounts(o.sources);
+    const soloGames = mapApiSoloGames(o.soloGames);
     const studentRef: HomePracticeStudentRef = {
       id: studentId,
       label,
       ...(streakDays !== undefined ? { streakDays } : {}),
       ...(practiceDates !== undefined ? { practiceDates } : {}),
+      ...(sources ? { sources } : {}),
+      ...(soloGames && soloGames.length ? { soloGames } : {}),
     };
     students.push(studentRef);
     const byLesson: Record<string, LessonProgress> = {};

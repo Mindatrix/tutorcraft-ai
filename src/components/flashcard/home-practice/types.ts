@@ -1,3 +1,6 @@
+// Chơi một mình từ Bài (PR S3): attempt sources in the tutor's report, added only.
+import type { AttemptSourceCounts, SoloGameCount } from './attempt-sources';
+
 /**
  * Hợp đồng kiểu dữ liệu cho tính năng "Luyện lại bài ở nhà" (S4 + S3).
  *
@@ -172,6 +175,10 @@ export interface HomePracticeStudentRef {
   streakDays?: number;
   /** Danh sách ngày đã luyện trong 30 ngày gần nhất (YYYY-MM-DD, mới nhất trước) */
   practiceDates?: string[];
+  /** Chơi một mình (S3): số lượt theo nguồn do server đếm (thiếu ở server cũ) */
+  sources?: AttemptSourceCounts;
+  /** Chơi một mình (S3): các game em đã chơi một mình và số lượt */
+  soloGames?: SoloGameCount[];
 }
 
 /** Tổng hợp kết quả luyện ở nhà của MỘT học sinh */
@@ -195,6 +202,10 @@ export interface HomePracticeStudentSummary {
   weakWords: WeakWordDetail[];
   /** true nếu học sinh đã luyện ở nhà ít nhất 1 lần */
   hasPracticed: boolean;
+  /** Chơi một mình (S3): số lượt theo nguồn (home/class/room/solo), khi server gửi */
+  sources?: AttemptSourceCounts;
+  /** Chơi một mình (S3): game chơi một mình và số lượt, khi có */
+  soloGames?: SoloGameCount[];
 }
 
 /** Một từ yếu chung của cả lớp (xếp theo số học sinh sai giảm dần) */
