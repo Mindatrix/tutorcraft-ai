@@ -24,6 +24,8 @@ import { accountKey, resultsByStudent, type AccountResultRow } from './studentLi
 import type { HomePracticeSwitch, LessonStore } from './lessonStore';
 import { lessonStores, SupabaseHomePracticeSwitch } from './lessonStoreDb';
 import { lessonResultsByStudent } from './lessonProgress';
+// Chơi một mình từ Bài (PR S3, Q9): attempts counted by source, added only.
+import { withAttemptSources } from './lessonSources';
 
 // The HTTP side of student accounts (app/api/classes/*, app/api/student/*). Handlers take their
 // dependencies, so the tests run them without a database or a browser. A PIN is only ever in the
@@ -224,6 +226,8 @@ export function classRoutes(deps: RouteDeps = defaultDeps) {
         const attempts = await store.listAttempts({ classId: cls.id });
         lessons = all.map((l) => ({ id: l.id, title: l.title, topicName: l.topicName, archivedAt: l.archivedAt }));
         lessonResults = lessonResultsByStudent(students, all, attempts, (deps.now ?? Date.now)());
+        // Chơi một mình (S3): sources and soloGames next to the fields above (nothing else changes).
+        lessonResults = withAttemptSources(lessonResults, all, attempts);
       }
       return json({ students: resultsByStudent(students, rows), lessons, lessonResults });
     }),
