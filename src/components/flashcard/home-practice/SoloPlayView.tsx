@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Gamepad2, LogIn } from 'lucide-react';
+import { ArrowLeft, Gamepad2, LogIn, RotateCcw } from 'lucide-react';
 import { demoCharacters } from '../../../engine';
 import { load } from '../../../client/storage';
 import { initAudio } from '../../../client/audio';
@@ -47,6 +47,7 @@ async function myNickname(): Promise<string> {
 export default function SoloPlayView({ lessonId }: { lessonId: string }) {
   const router = useRouter();
   const [load_, setLoad] = useState<Load>({ state: 'loading' });
+  const [reloadTick, setReloadTick] = useState(0);
   const look = useMemo(() => {
     const all = demoCharacters();
     const saved = load<{ character?: string } | null>('tc:demo', null);
@@ -65,7 +66,12 @@ export default function SoloPlayView({ lessonId }: { lessonId: string }) {
     return () => {
       live = false;
     };
-  }, [lessonId]);
+  }, [lessonId, reloadTick]);
+
+  const retryLoad = () => {
+    setLoad({ state: 'loading' });
+    setReloadTick((n) => n + 1);
+  };
 
   if (load_.state === 'playing') {
     return (
@@ -91,7 +97,11 @@ export default function SoloPlayView({ lessonId }: { lessonId: string }) {
           Chơi một mình
         </p>
 
-        {load_.state === 'loading' && <p className="mt-3 text-base text-[#3A3A3C]">Đang mở trận của bài…</p>}
+        {load_.state === 'loading' && (
+          <p role="status" className="mt-3 text-base text-[#3A3A3C]">
+            Đang mở trận của bài…
+          </p>
+        )}
 
         {load_.state === 'ready' && (
           <>
@@ -108,11 +118,20 @@ export default function SoloPlayView({ lessonId }: { lessonId: string }) {
             <p role="alert" className="mt-3 text-base font-semibold text-[#8A1C1C]">
               {load_.error.message}
             </p>
-            {load_.error.signIn && (
+            {load_.error.signIn ? (
               <Link href={SOLO_LOGIN_HREF} className={`${BTN} mt-5 bg-[#005BB5] text-white hover:bg-[#004A94]`}>
                 <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
                 Đăng nhập
               </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={retryLoad}
+                className={`${BTN} mt-5 bg-[#005BB5] text-white hover:bg-[#004A94]`}
+              >
+                <RotateCcw className="h-5 w-5 shrink-0" aria-hidden="true" />
+                Thử lại
+              </button>
             )}
           </>
         )}

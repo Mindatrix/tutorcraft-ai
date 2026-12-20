@@ -143,8 +143,16 @@ export default function ImagePickerPanel({
       });
     } catch (err) {
       if (!mountedRef.current || uploadId !== uploadRequestIdRef.current) return;
+      const rawMsg = err instanceof Error ? err.message : '';
+      const isFriendlyVi =
+        rawMsg.length > 0 &&
+        /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(
+          rawMsg,
+        );
       setUploadError(
-        err instanceof Error ? err.message : 'Không thể tải ảnh từ máy.',
+        isFriendlyVi
+          ? rawMsg
+          : 'Không thể tải ảnh từ máy. Vui lòng chọn tệp ảnh khác và thử lại.',
       );
     } finally {
       if (mountedRef.current && uploadId === uploadRequestIdRef.current) {
@@ -278,14 +286,21 @@ export default function ImagePickerPanel({
       {/* States: Loading / Error / Empty / Grid (4-8 images) */}
       <div className="mt-4">
         {status === 'loading' && (
-          <div className="flex items-center justify-center gap-2 border border-black/10 bg-white py-10 text-sm text-[#515154]">
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-center gap-2 border border-black/10 bg-white py-10 text-sm text-[#515154]"
+          >
             <Loader2 className="h-4 w-4 animate-spin text-[#0071E3]" />
             <span>Đang tìm ảnh phù hợp...</span>
           </div>
         )}
 
         {status === 'error' && (
-          <div className="border border-[#D9531E]/30 bg-white p-6 text-center">
+          <div
+            role="alert"
+            className="border border-[#D9531E]/30 bg-white p-6 text-center"
+          >
             <AlertCircle className="mx-auto h-6 w-6 text-[#D9531E]" />
             <p className="mt-2 text-sm font-semibold text-[#1D1D1F]">
               {errorMsg}
