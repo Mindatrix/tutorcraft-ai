@@ -12,13 +12,14 @@ const pageOf = (href: string) => join(ROOT, 'app', new URL(href, 'https://x.test
 const src = (f: string) => readFileSync(join(ROOT, f), 'utf8');
 
 describe('N4: the tools page', () => {
-  it('the cards, in order: Luyện nghe, Luyện viết, Từ điển, IPA, Bài được giao (no grammar page yet)', () => {
+  it('the cards, in order: Luyện nghe, Luyện viết, Từ điển, Ngữ pháp, IPA, Bài được giao', () => {
     assert.deepEqual(
       TOOL_CARDS.map((t) => [t.title, t.href]),
       [
         ['Luyện nghe', '/listening-demo'],
         ['Luyện viết', '/writing-demo'],
         ['Từ điển', '/dictionary-demo'],
+        ['Ngữ pháp', '/dictionary-demo?tab=ngu-phap'],
         ['IPA', '/ipa-demo'],
         ['Bài được giao', '/student/me'],
       ],
@@ -27,6 +28,9 @@ describe('N4: the tools page', () => {
 
   it('every link goes to a route that exists in app/; no duplicate', () => {
     for (const t of TOOL_CARDS) assert.ok(existsSync(pageOf(t.href)), t.href);
+    // Ngữ pháp: the dictionary page's tab (its root route exists; the tab id is the one DictionaryHome reads).
+    assert.ok(existsSync(pageOf('/dictionary-demo')));
+    assert.match(src('src/components/dictionary/DictionaryHome.tsx'), /id: 'ngu-phap'/);
     assert.equal(new Set(TOOL_CARDS.map((t) => t.href)).size, TOOL_CARDS.length);
     assert.equal(new Set(TOOL_CARDS.map((t) => t.id)).size, TOOL_CARDS.length);
     assert.ok(!TOOL_CARDS.some((t) => t.href.includes('/flashcard-demo/bai-cua-toi')));

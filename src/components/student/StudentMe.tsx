@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { askMe } from './loginFlow';
 
+/** N4b: the student's assigned lessons (Anti 1's page, real data with the class sign-in). */
+export const ASSIGNED_LESSONS_HREF = '/flashcard-demo/bai-cua-toi?source=api';
+
 // "Của em" (step A 07/12, step B 08/12/2026): who is signed in and in which class, sign out, and a
 // new PIN of their own. While the page is open it checks the session again (every minute and when the
 // tab comes back): removed from the class, a new PIN, "sign out everywhere" or an archived class send
@@ -92,8 +95,15 @@ export default function StudentMe() {
                 <span className="font-mono font-black tracking-[0.2em] text-amber-300">{load.me.classCode}</span>
               </p>
             </header>
-            <section className="border-l-4 border-slate-500 bg-white/[0.04] p-5 text-slate-300">
-              <p>Bài tập và từ vựng của lớp sẽ hiện ở đây.</p>
+            {/* N4b: the lessons the tutor gave this class (the page reads the class sign-in cookie with ?source=api). */}
+            <section className="space-y-3 rounded-xl border border-slate-600 bg-white/[0.04] p-5 text-base text-slate-300" aria-labelledby="me-lessons">
+              <h2 id="me-lessons" className="text-lg font-extrabold text-white">
+                Bài được giao
+              </h2>
+              <p>Thầy cô giao bài cho lớp em. Bấm nút dưới đây để xem và luyện tiếp.</p>
+              <Link href={ASSIGNED_LESSONS_HREF} className="tc-sticker inline-flex min-h-11 items-center text-base" data-me-lessons>
+                Xem bài được giao
+              </Link>
             </section>
             <div className="flex flex-wrap gap-3">
               <Link href="/student" className="tc-sticker">
