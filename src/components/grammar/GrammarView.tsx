@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
 import GrammarTopicPage, { DraftBadge } from './GrammarTopicPage';
 import NavLink, { type GoTo } from './NavLink';
@@ -50,6 +51,15 @@ function TopicList({ nav, go }: { nav: GrammarNav; go: GoTo }) {
     <>
       <h1 className="text-[28px] font-bold leading-tight md:text-4xl">Ngữ pháp</h1>
       <p className="mt-1 text-base text-[#46585A]">Chọn kỳ thi, rồi chọn chủ điểm cần ôn.</p>
+      <div className="mt-4">
+        <Link
+          href="/dictionary-demo/dang-bai-ky-thi"
+          className={`${PILL} ${OFF} gap-1.5 border-[#0B5A5E] text-[#0B5A5E] hover:bg-[#EEF6F5]`}
+        >
+          <span>Dạng bài theo kỳ thi</span>
+          <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Link>
+      </div>
 
       <fieldset className="mt-5">
         <legend className="mb-2 text-sm font-semibold text-[#46585A]">Hướng</legend>
