@@ -99,6 +99,34 @@ import {
 } from './fieldClaimSession';
 // Chiếm Ô PR 3b: the long match's own anti-cheat rule (fieldClaimVerdict), added only.
 import { fieldClaimVerdict } from './fieldClaimSession';
+// Cờ vua (PR 4b, 20/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isChessGame } from '../engine/gameModes';
+import { chessEndState } from '../engine/battleState';
+import {
+  CHESS_AHEAD,
+  CHESS_MAX_LOG,
+  chessAnswered,
+  chessBattleMinutes,
+  chessBotAcceptsDraw,
+  chessBotLevel,
+  chessBotTurn,
+  chessMoveLate,
+  chessMoveSeq,
+  chessOutcome,
+  chessQuestionSeconds,
+  chessQuestionSet,
+  chessReplay,
+  chessStartAt,
+  chessTried,
+  chessTryAllowed,
+  chessTryBattle,
+  chessUciOf,
+  chessViewOf,
+  chessWinner,
+  type ChessOutcome,
+  type ChessReplay,
+  type ChessView,
+} from './chessSession';
 
 export class SessionError extends Error {
   constructor(public status: number, message: string) {
@@ -116,6 +144,8 @@ interface TokenPayload {
   banhMi?: 1;
   /** Cắm Cờ Đồng Làng tried with ?thu-chiem-o=1 while its flag is off (this session only). */
   fieldClaim?: 1;
+  /** Cờ vua tried with ?thu-co-vua=1 while its flag is off (this session only). */
+  chess?: 1;
 }
 
 export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -148,6 +178,8 @@ export interface SessionView {
    * was served; `running` false before that). The device shows the time left from it, never its own.
    */
   fieldClock?: { elapsedMs: number; running: boolean };
+  /** Cờ vua: the board, the turn and the clocks, replayed by the server (never the questions' answers). */
+  chess?: ChessView;
 }
 
 /**
@@ -185,6 +217,8 @@ export interface FinalizeResult {
   banhMi?: BanhMiOutcome | null;
   /** Cắm Cờ Đồng Làng alone only: the field against Bạn Máy, from the server's own log and clock (fieldclaim.ts). */
   fieldClaim?: FieldClaimOutcome | null;
+  /** Cờ vua alone only: the game against the bot, from the server's own log and clock (chess.ts). */
+  chess?: ChessOutcome | null;
 }
 
 /** Quán Bánh Mì Từ Vựng's end, as stored with the score (won at 8 of 12; stars: 10–12 → 3, 8–9 → 2, 0–7 → 1). */
@@ -456,6 +490,42 @@ export function fieldClaimSessionCtx(battle: LoadedBattle, rec: Pick<SessionReco
   return { ...base, ...part, fieldClaim: { ...part.fieldClaim!, startAt: startAt ?? rec.startedAt, at: startAt === null ? 0 : Math.max(0, nowMs - startAt) } };
 }
 
+/**
+ * Cờ vua (PR 4b): the context of one session at server time `nowMs`. Its questions reach a few past
+ * the answers so far (the seed's order, as Cắm Cờ Đồng Làng); the board is replayed from the log
+ * (chessSession.ts): once it says the game is over, `chess.over` ends the questions too.
+ */
+export function chessSessionCtx(battle: LoadedBattle, rec: Pick<SessionRecord, 'id' | 'variant' | 'log' | 'startedAt'>, nowMs: number): BattleCtx {
+  const base = contextFor(battle, rec.variant, rec.id);
+  const seed = `${battle.id}:${rec.variant ?? 0}:${rec.id}`;
+  const picked = chessQuestionSet(buildVariant(battle.questions, battle.id, rec.variant), seed, chessAnswered(rec.log) + CHESS_AHEAD);
+  const chess = {
+    seed,
+    level: chessBotLevel(battle.config),
+    minutes: chessBattleMinutes(battle.config),
+    seconds: chessQuestionSeconds(battle.config as { chessSeconds?: unknown }),
+    startAt: chessStartAt(rec.log),
+  };
+  const ctx: BattleCtx = { ...base, questions: picked, scaling: computeScaling(battle.config, picked.length, picked), chess };
+  const r = chessReplayFor(rec.log, ctx, rebuildSession(ctx, rec.startedAt, rec.log), nowMs);
+  return r.end ? { ...ctx, chess: { ...chess, over: { winner: chessWinner(r.end) } } } : ctx;
+}
+
+/** Cờ vua: the board from `log`, with the student's turns as `rb` (rebuildSession of the same log, or of it without the bot's last turn) has them. */
+export function chessReplayFor(log: readonly SessionLogEntry[], ctx: BattleCtx, rb: Pick<Rebuilt, 'chessTurns' | 'served'>, nowMs: number): ChessReplay {
+  const c = ctx.chess!;
+  return chessReplay(log, rb.chessTurns ?? [], { seed: c.seed, level: c.level, minutes: c.minutes, nowMs, served: rb.served });
+}
+
+/** Cờ vua: when the board waits for the bot, its turn is written now (decision 1): its question, and its move or a pass. */
+export function chessWithBot(log: SessionLogEntry[], ctx: BattleCtx, rb: Pick<Rebuilt, 'chessTurns' | 'served'>, at: number): SessionLogEntry[] {
+  const r = chessReplayFor(log, ctx, rb, at);
+  if (r.end || r.phase !== 'bot') return log;
+  const c = ctx.chess!;
+  const bot = chessBotTurn(r.state, { seed: c.seed, level: c.level }, r.botTurns, r.ply);
+  return [...log, { t: 'bot', uci: bot.uci, at }];
+}
+
 /** Quán Bánh Mì Từ Vựng's part of the context: 12 questions picked by seed, the scaling on them, the item time. */
 function banhMiCtx(battle: LoadedBattle, questions: Question[], variant: number | null, sessionId: string): Pick<BattleCtx, 'questions' | 'scaling' | 'banhMiSeconds'> {
   const picked = banhMiQuestionSet(questions, `${battle.id}:${variant ?? 0}:${sessionId}`);
@@ -486,6 +556,9 @@ export function createSessionService(deps: SessionDeps) {
   };
 
   const view = (rec: SessionRecord, ctx: BattleCtx, state: BattleState, slot: ClassSlotView | null = null, sched: ClassSchedule | null = null, rb?: Rebuilt): SessionView => {
+    // Cờ vua: the board as the server replays it; a game it says is over ends the questions too.
+    const chessView = ctx.chess && !sched ? chessViewFor(rec, ctx, rb) : null;
+    if (chessView?.end && state.phase === 'playing') state = chessEndState(state, { ...ctx, chess: { ...ctx.chess!, over: { winner: chessWinner(chessView.end) } } });
     // Cast flow (solo only): the question is sent once the student has cast, never before.
     const cast = !sched && rb?.castFlow ? { awaitingCast: state.phase === 'playing' && !rb.served, elapsedMs: rb.served ? Math.max(0, now() - rb.issuedAt) : 0 } : null;
     return {
@@ -501,7 +574,15 @@ export function createSessionService(deps: SessionDeps) {
       ...(cast ? { cast } : {}),
       ...(sched && classClimbHeight(ctx, sched) !== null ? { climbHeight: classClimbHeight(ctx, sched)! } : {}),
       ...(ctx.fieldClaim ? { fieldClock: { elapsedMs: ctx.fieldClaim.at ?? 0, running: fieldClaimStartAt(rec) !== null } } : {}),
+      ...(chessView ? { chess: chessView } : {}),
     };
+  };
+
+  /** Cờ vua: the board of `rec` for its device, by the server's clock now. */
+  const chessViewFor = (rec: SessionRecord, ctx: BattleCtx, rb?: Rebuilt): ChessView => {
+    const c = ctx.chess!;
+    const at = now();
+    return chessViewOf(chessReplayFor(rec.log, ctx, rb ?? rebuildSession(ctx, rec.startedAt, rec.log), at), { level: c.level, minutes: c.minutes, nowMs: at });
   };
 
   /** The schedule of a session inside a class match (null: solo, demo, or no match clock). */
@@ -571,6 +652,12 @@ export function createSessionService(deps: SessionDeps) {
     if (!rec || rec.battleId !== p.bid) throw new SessionError(404, 'Không tìm thấy phiên đấu.');
     if (!battle) throw new SessionError(404, 'Đấu trường không còn tồn tại.');
     const sched = await scheduleFor(rec, battle);
+    // Cờ vua: a session marked as tried in its log stays the game, even once the flag is on; or tried
+    // while off (?thu-co-vua=1). Checked first: its mark is its own, whatever the battle's game.
+    if (!sched && (chessTried(rec) || (p.chess && !isGameOn(GameMode.CHESS) && chessTryAllowed(battle)))) {
+      const tried = chessTryBattle(battle);
+      return { store, rec, battle: tried, ctx: chessSessionCtx(tried, rec, now()), sched, fromCache: !!hit };
+    }
     // PR 3b: a session marked as tried in its log stays Võ Đài, even once the flag is on.
     if (arenaTried(rec) && !sched) {
       const tried = arenaTryBattle(battle);
@@ -600,6 +687,10 @@ export function createSessionService(deps: SessionDeps) {
     if (!sched && isFieldClaimGame(battle.config.gameMode)) {
       return { store, rec, battle, ctx: fieldClaimSessionCtx(battle, rec, now()), sched, fromCache: !!hit };
     }
+    // Cờ vua: a battle of the game, only once its flag is on (a battle saved with it while off loads without it anyway).
+    if (!sched && isGameOn(GameMode.CHESS) && isChessGame(battle.config.gameMode)) {
+      return { store, rec, battle, ctx: chessSessionCtx(battle, rec, now()), sched, fromCache: !!hit };
+    }
     return { store, rec, battle, ctx: contextFor(battle, rec.variant, rec.id), sched, fromCache: !!hit };
   }
 
@@ -615,7 +706,11 @@ export function createSessionService(deps: SessionDeps) {
     if (rec.status !== 'active') throw new SessionError(409, 'Trận đấu đã kết thúc.');
     // Cắm Cờ Đồng Làng: a match of up to 30 minutes keeps its own, larger limit (FIELD_CLAIM_MAX_LOG).
     if (ctx.fieldClaim && rec.log.length >= FIELD_CLAIM_MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+    // Cờ vua: its own limit (CHESS_MAX_LOG, decision 2); no skills in a game of chess.
+    if (ctx.chess && rec.log.length >= CHESS_MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
+    if (ctx.chess && raw.kind === 'cast') throw new SessionError(400, 'Cờ vua không dùng kỹ năng.');
     if (!ctx.fieldClaim)
+    if (!ctx.chess)
     if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
 
     let entry: SessionLogEntry;
@@ -666,6 +761,8 @@ export function createSessionService(deps: SessionDeps) {
     // the student's browser never sends the final submit (picked up by retryPending).
     const over = res.rebuilt.state.phase === 'result';
     const updated: SessionRecord = { ...rec, log: [...rec.log, entry], ...(over ? { resultSaved: false } : {}) };
+    // Cờ vua: a wrong or late answer passes the turn, and the bot's turn is written with it (decision 1).
+    if (ctx.chess && !sched) Object.assign(updated, chessAfterAnswer(updated, ctx, res.rebuilt as Rebuilt, at));
     // The coin step's one read (golden marker) runs in parallel with the write (06/12/2026).
     const gamified = ctx.config.mode === 'gamified' && entry.t !== 'cast';
     const raidRoom = !!classRes && isRaidGame(ctx.config.gameMode) && gamified;
@@ -750,6 +847,19 @@ export function createSessionService(deps: SessionDeps) {
         const triedRb = rebuildSession(triedCtx, rec.startedAt, rec.log);
         return { token: triedToken, view: view(rec, triedCtx, triedRb.state, null, null, triedRb) };
       }
+      // Cờ vua (PR 4b): tried while its flag is off (?thu-co-vua=1: 10 minutes, bot level 2, never a Boat
+      // Race, Đua thuyền or Câu cá battle), or a battle of the game. Always in steps: the next question
+      // is served when the board is ready (cast flow); the clock starts with the first one.
+      const chessTry = (input as { tryChess?: unknown }).tryChess === true && !isGameOn(GameMode.CHESS) && chessTryAllowed(battle);
+      if (chessTry || (isGameOn(GameMode.CHESS) && isChessGame(battle.config.gameMode))) {
+        const played = chessTry ? chessTryBattle(battle) : battle;
+        rec.log = [chessTry ? { t: 'flow', flow: 'cast', at: rec.startedAt, chess: 1 } : { t: 'flow', flow: 'cast', at: rec.startedAt }];
+        await deps.storeFor(battle.id).create(rec);
+        const chessCtx = chessSessionCtx(played, rec, rec.startedAt);
+        const chessToken = seal({ sid: rec.id, bid: battle.id, exp: now() + SESSION_TTL_MS, ...(chessTry ? { chess: 1 as const } : {}) } satisfies TokenPayload);
+        const chessRb = rebuildSession(chessCtx, rec.startedAt, rec.log);
+        return { token: chessToken, view: view(rec, chessCtx, chessRb.state, null, null, chessRb) };
+      }
       // Cắm Cờ Đồng Làng: tried while its flag is off (?thu-chiem-o=1, always 5 minutes, never a Boat
       // Race, Đua thuyền or Câu cá battle), or a battle of the game once the flag is on. The server's
       // clock starts with the first question served (fieldClaimStartAt).
@@ -790,6 +900,19 @@ export function createSessionService(deps: SessionDeps) {
         // First try on this process's copy of the session (one write, no read); a copy that is
         // behind is caught by the write or by any refusal, and then the row is read again.
         const { store, rec, ctx, sched, fromCache } = await resolve(token, { cached: attempt === 0 });
+        // Cờ vua: its own step (only at the start of the student's turn; a move left past its 60 seconds passes first).
+        if (ctx.chess && !sched) {
+          let served: SessionView | null;
+          try {
+            served = await chessReadyOnce(store, rec, ctx, index, at, fromCache);
+          } catch (e) {
+            if (fromCache && e instanceof SessionError) continue;
+            throw e;
+          }
+          if (served) return served;
+          if (!fromCache && attempt >= 2) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
+          continue;
+        }
         let entry: SessionLogEntry;
         let rebuilt: Rebuilt;
         try {
@@ -805,6 +928,7 @@ export function createSessionService(deps: SessionDeps) {
           // Cắm Cờ Đồng Làng: its own, larger limit (FIELD_CLAIM_MAX_LOG), as in act.
           if (ctx.fieldClaim && rec.log.length >= FIELD_CLAIM_MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
           if (!ctx.fieldClaim)
+          if (!ctx.chess)
           if (rec.log.length >= MAX_LOG) throw new SessionError(429, 'Quá nhiều thao tác trong một trận.');
           entry = { t: 'ready', qid: q.id, at };
           const res = appendEntry(ctx, rec.startedAt, rec.log, entry);
@@ -862,6 +986,51 @@ export function createSessionService(deps: SessionDeps) {
       }
     },
 
+    /**
+     * Cờ vua (PR 4b): the student's move after a right answer, as UCI (a promotion without its piece
+     * is a Queen, decision 5), with the number of half-turns the device saw (`ply`, decision 6). The
+     * bot's turn is written with it. An older number = a repeat: the current state, no error; a
+     * wrong one, a move against the rules or out of turn = 409. Past the 60 seconds the turn passes.
+     */
+    async chessMove(token: unknown, raw: { ply: unknown; uci: unknown }): Promise<{ view: SessionView; applied: boolean; repeat?: true; late?: true }> {
+      const at = now();
+      for (let attempt = 0; ; attempt++) {
+        const { store, rec, ctx, sched, fromCache } = await resolve(token, { cached: attempt === 0 });
+        let out: Awaited<ReturnType<typeof chessMoveOnce>>;
+        try {
+          out = await chessMoveOnce(store, rec, ctx, sched, raw, at);
+        } catch (e) {
+          if (fromCache && e instanceof SessionError) continue;
+          throw e;
+        }
+        if (out) return out;
+        if (!fromCache && attempt >= 2) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
+      }
+    },
+
+    /** Cờ vua: the student offers a draw (the bot takes it by Q18; a refusal writes nothing) or resigns (lost at once). */
+    async chessOffer(token: unknown, kind: unknown): Promise<{ view: SessionView; accepted: boolean }> {
+      if (kind !== 'draw' && kind !== 'resign') throw new SessionError(400, 'Thao tác không hợp lệ.');
+      const at = now();
+      for (let attempt = 0; ; attempt++) {
+        const { store, rec, ctx, sched, fromCache } = await resolve(token, { cached: attempt === 0 });
+        try {
+          if (!ctx.chess || sched) throw new SessionError(400, 'Phiên này không phải ván cờ vua.');
+          const rb = rebuildSession(ctx, rec.startedAt, rec.log);
+          const r = chessReplayFor(rec.log, ctx, rb, at);
+          if (rec.status !== 'active' || r.end) throw new SessionError(409, 'Ván cờ đã kết thúc.');
+          if (kind === 'draw' && !chessBotAcceptsDraw(r.state)) return { view: view(rec, ctx, rb.state, null, null, rb), accepted: false };
+          const entry: SessionLogEntry = kind === 'draw' ? { t: 'draw', at } : { t: 'resign', at };
+          const updated: SessionRecord = { ...rec, log: [...rec.log, entry], resultSaved: false };
+          if (await store.update(updated, rec.version)) return { view: view(updated, ctx, rb.state, null, null, rb), accepted: true };
+        } catch (e) {
+          if (fromCache && e instanceof SessionError) continue;
+          throw e;
+        }
+        if (!fromCache && attempt >= 2) throw new SessionError(409, 'Thao tác bị trùng — hãy thử lại.');
+      }
+    },
+
     /** Who the token belongs to (class matches use it to find the student's match player). */
     async student(token: unknown) {
       const { rec } = await resolve(token);
@@ -871,6 +1040,8 @@ export function createSessionService(deps: SessionDeps) {
       if (banhMiTried(rec)) return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null, banhMi: true };
       // A session tried as Cắm Cờ Đồng Làng says so too: the class match refuses it (chiem-o-no-class).
       if (fieldClaimTried(rec)) return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null, fieldClaim: true };
+      // A session tried as Cờ vua says so too: the class match refuses it (co-vua-no-class).
+      if (chessTried(rec)) return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null, chess: true };
       return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null };
     },
 
@@ -1005,6 +1176,12 @@ export function createSessionService(deps: SessionDeps) {
   /** Score from the server's own log and write it (once). Re-entrant: retries a failed save. */
   async function finalizeRecord(store: SessionStore, rec: SessionRecord, battle: LoadedBattle, base: BattleCtx, sched: ClassSchedule | null = null): Promise<FinalizeResult> {
     if (rec.status === 'flagged') return { flagged: true, reasons: rec.flags, score: null, hpRemaining: null, saved: false };
+    // Cờ vua: scored by its rules with the server's clock on every path (the student's submit, a
+    // second one, the sweep), whatever context the caller built. Checked first, as in resolve.
+    if (!sched && !base.chess && (chessTried(rec) || (isGameOn(GameMode.CHESS) && isChessGame(base.config.gameMode)))) {
+      const played = chessTried(rec) ? chessTryBattle(battle) : battle;
+      return finalizeRecord(store, rec, played, chessSessionCtx(played, rec, now()), sched);
+    }
     // PR 3b: a session tried as Võ Đài is scored by Võ Đài's rules on every path (the student's
     // submit, a second submit, the retry sweep), whatever the token and the battle's own game.
     if (arenaTried(rec) && !sched && !isArenaGame(base.config.gameMode)) {
@@ -1040,6 +1217,9 @@ export function createSessionService(deps: SessionDeps) {
       // Cắm Cờ Đồng Làng: the stored outcome keeps its field part too.
       const storedField = (rec.result as { fieldClaim?: FieldClaimOutcome } | null | undefined)?.fieldClaim;
       if (storedField) Object.assign(stored, { fieldClaim: storedField });
+      // Cờ vua: the stored outcome keeps its game part too.
+      const storedChess = (rec.result as { chess?: ChessOutcome } | null | undefined)?.chess;
+      if (storedChess) Object.assign(stored, { chess: storedChess });
       // resultSaved: true = written · null = never stored (demo battle) · false = retry now.
       if (rec.resultSaved !== false || !rec.result) return { ...stored, saved: rec.resultSaved === true };
       const outcome = await deps.persistResult({ battle, rec, ctx, state, score: rec.result, hpRemaining: rec.result.hpRemaining, timings });
@@ -1048,6 +1228,17 @@ export function createSessionService(deps: SessionDeps) {
     }
 
     if (state.phase !== 'result') throw new SessionError(409, 'Trận đấu chưa kết thúc.');
+
+    // Cờ vua alone (PR 4b): a long game is judged by the long-match rule (fieldClaimVerdict, as the
+    // plan says), never by the 3-answer rule of the short games; then its own end.
+    if (isChessGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && !sched && ctx.chess) {
+      const chessVerdict = fieldClaimVerdict(timings);
+      if (chessVerdict.flagged) {
+        await store.update({ ...rec, status: 'flagged', flags: chessVerdict.reasons, resultSaved: null }, rec.version);
+        return { flagged: true, reasons: chessVerdict.reasons, score: null, hpRemaining: null, saved: false };
+      }
+      return finalizeChess(store, rec, battle, ctx, state, timings, base);
+    }
 
     // Cắm Cờ Đồng Làng alone (PR 3b): a long match is judged by its own rule (share of too-fast answers
     // or a burst, fieldClaimVerdict), never by the 3-answer rule of the short games; then its own end.
@@ -1183,6 +1374,90 @@ export function createSessionService(deps: SessionDeps) {
     }
     if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
     return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race: null, fieldClaim };
+  }
+
+  // ------------------------------------------------------------------------------ Cờ vua (PR 4b)
+
+  /** Cờ vua, after an answer is written: a pass brings the bot's turn at once; a game it ends is to be saved. */
+  function chessAfterAnswer(rec: SessionRecord, ctx: BattleCtx, rb: Rebuilt, at: number): Pick<SessionRecord, 'log'> & { resultSaved?: false } {
+    const log = chessWithBot(rec.log, ctx, rb, at);
+    return { log, ...(chessReplayFor(log, ctx, rb, at).end ? { resultSaved: false as const } : {}) };
+  }
+
+  /**
+   * Cờ vua: serve the student's next question (one call of `ready`). Only at the start of the
+   * student's turn; a move left past its 60 seconds passes first (the bot's turn written with it).
+   * A repeat (served already, a stale index, the game over) writes nothing. null = write refused
+   * or the copy may be behind: read again.
+   */
+  async function chessReadyOnce(store: SessionStore, rec: SessionRecord, ctx: BattleCtx, index: unknown, at: number, fromCache: boolean): Promise<SessionView | null> {
+    const rb = rebuildSession(ctx, rec.startedAt, rec.log);
+    const r = chessReplayFor(rec.log, ctx, rb, at);
+    const s = rb.state;
+    const q = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
+    if (rec.status !== 'active' || r.end || !q) return fromCache ? null : view(rec, ctx, s, null, null, rb);
+    let log = rec.log;
+    if (r.phase === 'move') {
+      if (r.movableAt === null || !chessMoveLate(r.movableAt, at)) throw new SessionError(409, 'Em đang đi quân: hãy đi trước khi sang câu mới.');
+      log = chessWithBot([...log, { t: 'move', ply: r.ply, uci: null, at }], ctx, rb, at);
+    } else if (r.phase === 'bot') {
+      log = chessWithBot(log, ctx, rb, at); // never left so by this server; written now all the same
+    } else if (rb.served || index !== s.idx) {
+      return fromCache ? null : view(rec, ctx, s, null, null, rb);
+    }
+    const after = chessReplayFor(log, ctx, rb, at);
+    let rebuilt = rb;
+    if (!after.end && index === s.idx && !rb.served) {
+      const entry: SessionLogEntry = { t: 'ready', qid: q.id, at };
+      const res = appendEntry(ctx, rec.startedAt, log, entry);
+      if (!res.ok) throw new SessionError(res.status, res.reason);
+      log = [...log, entry];
+      rebuilt = res.rebuilt;
+    }
+    if (log === rec.log) return fromCache ? null : view(rec, ctx, s, null, null, rb);
+    const updated: SessionRecord = { ...rec, log, ...(after.end ? { resultSaved: false } : {}) };
+    return (await store.update(updated, rec.version)) ? view(updated, ctx, rebuilt.state, null, null, rebuilt) : null;
+  }
+
+  /** Cờ vua: one try of chessMove on a session read. null = write refused: read again. */
+  async function chessMoveOnce(store: SessionStore, rec: SessionRecord, ctx: BattleCtx, sched: ClassSchedule | null, raw: { ply: unknown; uci: unknown }, at: number) {
+    if (!ctx.chess || sched) throw new SessionError(400, 'Phiên này không phải ván cờ vua.');
+    const rb = rebuildSession(ctx, rec.startedAt, rec.log);
+    const r = chessReplayFor(rec.log, ctx, rb, at);
+    const seq = chessMoveSeq(raw.ply, r.ply);
+    if (seq === 'repeat') return { view: view(rec, ctx, rb.state, null, null, rb), applied: false, repeat: true as const };
+    if (rec.status !== 'active' || r.end) throw new SessionError(409, 'Ván cờ đã kết thúc.');
+    if (seq === 'bad') throw new SessionError(409, 'Số thứ tự nước đi không khớp — hãy tải lại bàn cờ.');
+    if (r.phase !== 'move' || r.movableAt === null) throw new SessionError(409, 'Chưa tới lượt em đi quân: hãy trả lời đúng câu hỏi trước.');
+    const late = chessMoveLate(r.movableAt, at);
+    const uci = late ? null : chessUciOf(r.state, raw.uci);
+    if (!late && !uci) throw new SessionError(409, 'Nước đi không hợp lệ.');
+    const log = chessWithBot([...rec.log, { t: 'move', ply: r.ply, uci, at }], ctx, rb, at);
+    const updated: SessionRecord = { ...rec, log, ...(chessReplayFor(log, ctx, rb, at).end ? { resultSaved: false } : {}) };
+    if (!(await store.update(updated, rec.version))) return null;
+    return { view: view(updated, ctx, rb.state, null, null, rb), applied: !late, ...(late ? { late: true as const } : {}) };
+  }
+
+  /** Cờ vua alone: the result from the server's own log and clock (chess.ts), stored as every game's. Scored on the questions actually answered. */
+  async function finalizeChess(store: SessionStore, rec: SessionRecord, battle: LoadedBattle, ctx: BattleCtx, state: BattleState, timings: AnswerTiming[], base: BattleCtx): Promise<FinalizeResult> {
+    const c = ctx.chess!;
+    const r = chessReplayFor(rec.log, ctx, rebuildSession(ctx, rec.startedAt, rec.log), now());
+    const chess = chessOutcome(r, state.answers.length, { minutes: c.minutes, level: c.level });
+    if (!chess) throw new SessionError(409, 'Trận đấu chưa kết thúc.');
+    const asked = new Set(state.answers.map((a) => a.questionId));
+    const answeredQuestions = ctx.questions.filter((q) => asked.has(q.id));
+    // boss_defeated follows the board: the game won.
+    const score = scoreBattle(answeredQuestions, state.answers, ctx.config, DEFAULT_EXPECTED_ACCURACY, questGems(state.quests), chess.result === 'won');
+    const hpRemaining = state.hp;
+    const outcome = await deps.persistResult({ battle, rec, ctx: { ...ctx, questions: answeredQuestions }, state, score, hpRemaining, timings });
+    const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race: null, ...{ chess } }, resultSaved: outcome === 'skipped' ? null : outcome };
+    if (!(await store.update(finished, rec.version))) {
+      const now2 = await store.get(rec.id);
+      if (now2?.status === 'finished') return finalizeRecord(store, now2, battle, base, null);
+      throw new SessionError(409, 'Kết quả đã được nộp.');
+    }
+    if (outcome === false) console.error(`battle result for session ${rec.id} not saved yet — queued for retry`);
+    return { flagged: false, reasons: [], score, hpRemaining, saved: outcome === true, pending: outcome === false, race: null, chess };
   }
 }
 

@@ -9,8 +9,10 @@
 import { GameMode, REVIEW_ID_STEP, TIMEOUT_GRACE_MS, type Question } from '../engine';
 import { fieldClaimPick } from '../engine/fieldclaim';
 import type { SessionLogEntry } from '../engine/session';
-import { moveFromUci, type ChessState } from '../engine/chess';
-import { chessBotLevelFor, type ChessBotLevel } from '../engine/chessBot';
+import { applyMove, applyPass, gameStatus, initialState, isInCheck, legalMoves, materialScore, moveFromUci, moveToSan, moveToUci, toFen, type ChessColor, type ChessState } from '../engine/chess';
+import { chessBotAnswersCorrectly, chessBotLevelFor, chooseChessBotMove, type ChessBotLevel } from '../engine/chessBot';
+import { starsFor } from '../engine/gameKit';
+import type { LoadedBattle } from './battles';
 
 /** Questions served past the answers so far: the current one, the next, and one spare. */
 export const CHESS_AHEAD = 3;
@@ -145,4 +147,278 @@ export function chessUciOf(state: ChessState, raw: unknown): string | null {
 /** Never tried as Cờ vua: a Boat Race, Đua thuyền or Câu cá battle (their own flow and class events). */
 export function chessTryAllowed(battle: { config: { scenario?: unknown; gameMode?: unknown } }): boolean {
   return battle.config.scenario !== 'boat_race' && battle.config.gameMode !== GameMode.KAYAK_RUSH_3D && battle.config.gameMode !== GameMode.RIVER_FISHING;
+}
+
+// ------------------------------------------------------------------------------ PR 4b: the game
+
+/** How a game ended. `log` marks the time rule applied because the log was full (decision 2). */
+export type ChessEnd =
+  | { kind: 'checkmate' | 'king_captured' | 'resign'; winner: ChessColor }
+  | { kind: 'time'; winner: ChessColor; log?: true }
+  | { kind: 'draw'; reason: 'stalemate' | 'threefold' | 'fifty_moves' | 'insufficient_material' | 'agreed' | 'time'; log?: true };
+
+/** The winner of an end: 'w' = the student, 'b' = the bot, null = a draw. */
+export function chessWinner(end: ChessEnd): ChessColor | null {
+  return end.kind === 'draw' ? null : end.winner;
+}
+
+/** One half-turn played: who, the move (null = a pass) and its SAN. */
+export interface ChessPlayed {
+  by: ChessColor;
+  uci: string | null;
+  san: string | null;
+}
+
+/** The board replayed from a session's log (chessReplay). */
+export interface ChessReplay {
+  state: ChessState;
+  /** question = the student's turn starts with a question; move = answered right, the move is due; bot = the bot's turn is due (never stored: the server writes it at once); over = the game ended. */
+  phase: 'question' | 'move' | 'bot' | 'over';
+  /** Half-turns played so far, passes included: the number every move is sent with (decision 6). */
+  ply: number;
+  /** The bot's turns so far (each one's "đang nghĩ…" is not taken from the clock, decision 4). */
+  botTurns: number;
+  /** Right answers: the student's ('w') and the bot's ('b'). */
+  correct: { w: number; b: number };
+  played: ChessPlayed[];
+  /** The bot's last answer (null before its first turn). */
+  botRight: boolean | null;
+  /** Phase move: server time of the right answer (the 60 seconds start there). */
+  movableAt: number | null;
+  end: ChessEnd | null;
+  /** The game clock started (the first question served): server time, else null. */
+  startAt: number | null;
+  /** A logged move that chess.ts refuses (never written by this server): replayed as the server would have played it. */
+  tampered: boolean;
+}
+
+export interface ChessReplayOpts {
+  seed: string;
+  level: number;
+  minutes: number;
+  /** The server's clock now: past the game's end, the game is over by the time rule. */
+  nowMs: number;
+  /** The current question has been served (rebuildSession's `served`): the log-full rule waits for the next turn. */
+  served?: boolean;
+}
+
+/** The game clock's start: the first question served ('ready'), null before it. */
+export function chessStartAt(log: readonly SessionLogEntry[]): number | null {
+  const first = log.find((e) => e.t === 'ready');
+  return first ? first.at : null;
+}
+
+/** The end the board itself gives at the start of a turn (mate, stalemate, draws, a king taken), else null. */
+function boardEnd(state: ChessState): ChessEnd | null {
+  const st = gameStatus(state);
+  if (st.kind === 'checkmate' || st.kind === 'king_captured') return { kind: st.kind, winner: st.winner };
+  if (st.kind === 'draw') return { kind: 'draw', reason: st.reason };
+  return null;
+}
+
+/** Time up (or the log full): more material wins (Tốt 1, Tượng 2, Mã 3, Xe 4, Hậu 5), then more right answers, else a draw. */
+export function chessEndOnTime(state: ChessState, correct: { w: number; b: number }, log = false): ChessEnd {
+  const m = materialScore(state);
+  const mark = log ? { log: true as const } : {};
+  if (m.w !== m.b) return { kind: 'time', winner: m.w > m.b ? 'w' : 'b', ...mark };
+  if (correct.w !== correct.b) return { kind: 'time', winner: correct.w > correct.b ? 'w' : 'b', ...mark };
+  return { kind: 'draw', reason: 'time', ...mark };
+}
+
+/** Q18: the bot takes a draw when the material is within 1 point and the game is past move 20. */
+export function chessBotAcceptsDraw(state: ChessState): boolean {
+  const m = materialScore(state);
+  return Math.abs(m.w - m.b) <= 1 && state.fullmove > 20;
+}
+
+/** The bot's level as a ChessBotLevel (1–5). */
+function botLevel(level: number): ChessBotLevel {
+  return chessBotLevelFor(level);
+}
+
+/**
+ * The bot's turn on `state`: its question (right at its level's rate, from the seed, never logged)
+ * and, when right, its move (chessBot.ts), checked with chess.ts. null = it passes.
+ */
+export function chessBotTurn(state: ChessState, opts: { seed: string; level: number }, botTurn: number, ply: number): { right: boolean; uci: string | null } {
+  const level = botLevel(opts.level);
+  const right = chessBotAnswersCorrectly(level, opts.seed, botTurn);
+  if (!right) return { right, uci: null };
+  const uci = chooseChessBotMove(state, level, opts.seed, ply);
+  if (uci && moveFromUci(state, uci)) return { right, uci };
+  // Never expected (the bot only picks legal moves): the first legal move, else a pass.
+  const first = legalMoves(state)[0];
+  return { right, uci: first ? moveToUci(first) : null };
+}
+
+/**
+ * The board from a session's log: the student's turns are the answers (rebuildSession's
+ * `chessTurns`, in order), then their moves ({t:'move'}); the bot's turns are {t:'bot'}. Every
+ * move, the bot's too, is checked with chess.ts. Pure: same log, same turns, same clock = same game.
+ */
+export function chessReplay(log: readonly SessionLogEntry[], turns: readonly { logIdx: number; right: boolean; at: number }[], opts: ChessReplayOpts): ChessReplay {
+  const byIdx = new Map(turns.map((t) => [t.logIdx, t]));
+  let state = initialState();
+  // Declared with `as`: they change inside the callbacks below, so no narrowing from the first value.
+  let phase = 'question' as ChessReplay['phase'];
+  let ply = 0;
+  let botTurns = 0;
+  let botRight = null as boolean | null;
+  let movableAt = null as number | null;
+  let end = null as ChessEnd | null;
+  let tampered = false;
+  const correct = { w: 0, b: 0 };
+  const played: ChessPlayed[] = [];
+
+  const play = (by: ChessColor, uci: string | null) => {
+    const m = uci ? moveFromUci(state, uci) : null;
+    played.push({ by, uci: m ? uci : null, san: m ? moveToSan(state, m) : null });
+    state = m ? applyMove(state, m) : applyPass(state);
+    ply += 1;
+    end = boardEnd(state);
+  };
+
+  log.forEach((e, i) => {
+    if (end) return;
+    if ((e.t === 'answer' || e.t === 'pair') && phase === 'question') {
+      const turn = byIdx.get(i);
+      if (!turn) return; // a matching question's pair before the last one
+      if (turn.right) {
+        correct.w += 1;
+        phase = 'move';
+        movableAt = turn.at;
+      } else {
+        play('w', null); // wrong or late: the turn passes (applyPass)
+        phase = 'bot';
+      }
+      return;
+    }
+    if (e.t === 'move' && phase === 'move') {
+      if (e.uci !== null && !moveFromUci(state, e.uci)) tampered = true;
+      play('w', e.uci); // null = the 60 seconds ran out: the turn passes
+      movableAt = null;
+      phase = 'bot';
+      return;
+    }
+    if (e.t === 'bot' && phase === 'bot') {
+      const expectRight = chessBotAnswersCorrectly(botLevel(opts.level), opts.seed, botTurns);
+      let uci = e.uci;
+      if (!expectRight && uci !== null) {
+        tampered = true;
+        uci = null;
+      }
+      if (expectRight && (uci === null || !moveFromUci(state, uci))) {
+        tampered = true;
+        uci = chessBotTurn(state, opts, botTurns, ply).uci;
+      }
+      botRight = expectRight;
+      if (expectRight) correct.b += 1;
+      botTurns += 1;
+      play('b', uci);
+      phase = 'question';
+      return;
+    }
+    if (e.t === 'resign') end = { kind: 'resign', winner: 'b' };
+    else if (e.t === 'draw') end = { kind: 'draw', reason: 'agreed' };
+  });
+
+  const startAt = chessStartAt(log);
+  if (!end && startAt !== null && chessGameOver(chessGameElapsedMs(startAt, opts.nowMs, botTurns), opts.minutes)) end = chessEndOnTime(state, correct);
+  if (!end && phase === 'question' && !opts.served && chessLogFull(log.length)) end = chessEndOnTime(state, correct, true);
+  return { state, phase: end ? 'over' : phase, ply, botTurns, correct, played, botRight, movableAt, end, startAt, tampered };
+}
+
+/** What the student's device is told about the board (never anything about the questions' answers). */
+export interface ChessView {
+  fen: string;
+  turn: ChessColor;
+  phase: ChessReplay['phase'];
+  ply: number;
+  played: ChessPlayed[];
+  botRight: boolean | null;
+  inCheck: boolean;
+  kingCapturable: boolean;
+  correct: { w: number; b: number };
+  material: { w: number; b: number };
+  /** Phase move: ms left for the move (0 = late: the next call passes the turn). */
+  moveLeftMs: number | null;
+  /** The game clock, the bot's thinking left out (decision 4). */
+  gameLeftMs: number;
+  running: boolean;
+  minutes: number;
+  level: number;
+  end: ChessEnd | null;
+}
+
+export function chessViewOf(r: ChessReplay, opts: Pick<ChessReplayOpts, 'level' | 'minutes' | 'nowMs'>): ChessView {
+  const elapsed = r.startAt === null ? 0 : chessGameElapsedMs(r.startAt, opts.nowMs, r.botTurns);
+  return {
+    fen: toFen(r.state),
+    turn: r.state.turn,
+    phase: r.phase,
+    ply: r.ply,
+    played: r.played,
+    botRight: r.botRight,
+    inCheck: isInCheck(r.state),
+    kingCapturable: r.state.kingCapturable,
+    correct: { ...r.correct },
+    material: materialScore(r.state),
+    moveLeftMs: r.phase === 'move' && r.movableAt !== null ? Math.max(0, r.movableAt + CHESS_MOVE_SECONDS * 1000 - opts.nowMs) : null,
+    gameLeftMs: Math.max(0, opts.minutes * 60_000 - elapsed),
+    running: r.startAt !== null && !r.end,
+    minutes: opts.minutes,
+    level: botLevel(opts.level),
+    end: r.end,
+  };
+}
+
+/** `?thu-co-vua=1` while the flag is off: the battle played as Cờ vua for that session only, 10 minutes, bot level 2 (decision 7). */
+export function chessTryBattle(battle: LoadedBattle): LoadedBattle {
+  return { ...battle, config: { ...battle.config, gameMode: GameMode.CHESS, mode: 'gamified', scenarioKey: undefined, chessMinutes: CHESS_TRY_MINUTES, level: CHESS_TRY_BOT_LEVEL } };
+}
+
+/** The session was tried as Cờ vua ("?thu-co-vua=1"): its log says so, whatever the token. */
+export function chessTried(rec: { log: readonly SessionLogEntry[] }): boolean {
+  return rec.log.some((e) => e.t === 'flow' && 'chess' in e && e.chess === 1);
+}
+
+/** Cờ vua's end, as stored with the score (battle_results keeps the usual columns; this rides in the session row). */
+export interface ChessOutcome {
+  result: 'won' | 'draw' | 'lost';
+  stars: 1 | 2 | 3;
+  end: ChessEnd;
+  /** The student's right answers and questions answered. */
+  correct: number;
+  answered: number;
+  /** The bot's right answers. */
+  botCorrect: number;
+  /** Half-turns played (passes included) and the student's real moves. */
+  ply: number;
+  moves: number;
+  material: { w: number; b: number };
+  minutes: number;
+  level: number;
+}
+
+/**
+ * The outcome of a finished game. Stars (proposal for Đạt, PR 4b): the kit's starsFor, as Cắm Cờ
+ * Đồng Làng: won and ≥ 80 % right = 3; won, or ≥ 60 % right = 2; else 1. A draw counts as not won.
+ */
+export function chessOutcome(r: ChessReplay, answered: number, opts: { minutes: number; level: number }): ChessOutcome | null {
+  if (!r.end) return null;
+  const winner = chessWinner(r.end);
+  const result = winner === 'w' ? 'won' : winner === 'b' ? 'lost' : 'draw';
+  return {
+    result,
+    stars: starsFor({ correct: r.correct.w, answered, won: result === 'won' }),
+    end: r.end,
+    correct: r.correct.w,
+    answered,
+    botCorrect: r.correct.b,
+    ply: r.ply,
+    moves: r.played.filter((p) => p.by === 'w' && p.uci !== null).length,
+    material: materialScore(r.state),
+    minutes: opts.minutes,
+    level: botLevel(opts.level),
+  };
 }
