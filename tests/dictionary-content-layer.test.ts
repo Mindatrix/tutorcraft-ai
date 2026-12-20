@@ -71,7 +71,7 @@ function loadAllContentFiles(): Array<{
   if (!fs.existsSync(CONTENT_DIR)) return [];
   const files = fs
     .readdirSync(CONTENT_DIR)
-    .filter((f) => f.endsWith('.json'))
+    .filter((f) => f.endsWith('.json') && f !== 'phrase-kinds.json')
     .sort();
   return files.map((file) => {
     const raw = JSON.parse(
