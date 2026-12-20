@@ -18,6 +18,10 @@ const BATCH_2B_PATH = path.resolve(
   process.cwd(),
   'scripts/dictionary/content/data-fixes-batch-2b.json',
 );
+const BATCH_2C_PATH = path.resolve(
+  process.cwd(),
+  'scripts/dictionary/content/data-fixes-batch-2c.json',
+);
 
 function loadAllEntries(): DictionaryEntry[] {
   const all: DictionaryEntry[] = [];
@@ -171,6 +175,42 @@ test('data-fixes-batch-2b (42 muc B1): cau vi du hoan chinh, ngan, chu hoa dau, 
       assert.match(exEn, /[.!?]["'”’]?$/, `${item.id} phải kết thúc bằng . ! ?: "${exEn}"`);
       assert.ok(
         !/^to\s+\w+/i.test(exEn),
+        `${item.id} không được còn là cụm mẫu thô "to ...": "${exEn}"`,
+      );
+      assert.ok(
+        exEn.toLowerCase().includes(coreWord.slice(0, Math.max(3, coreWord.length - 1))),
+        `${item.id} ví dụ phải chứa từ khóa "${item.word}": "${exEn}"`,
+      );
+    }
+  }
+});
+
+test('data-fixes-batch-2c (45 muc B2-C2): cau vi du hoan chinh, ngan, chu hoa dau, ket thuc . ! ?, chua tu khoa va giu draft', () => {
+  const batch2c = JSON.parse(fs.readFileSync(BATCH_2C_PATH, 'utf8')) as Array<{
+    id: string;
+    word: string;
+  }>;
+  assert.equal(batch2c.length, 45, 'data-fixes-batch-2c.json phải có đúng 45 mục B2–C2');
+
+  const byId = new Map(loadAllEntries().map((e) => [e.id, e]));
+  for (const item of batch2c) {
+    const entry = byId.get(item.id);
+    assert.ok(entry, `Thiếu mục ${item.id} sau build`);
+    assert.ok(
+      entry.level === 'B2' || entry.level === 'C1' || entry.level === 'C2',
+      `${item.id} phải thuộc cấp B2, C1 hoặc C2`,
+    );
+    assert.equal(entry.source.reviewStatus, 'draft', `${item.id} phải giữ reviewStatus = draft`);
+
+    const coreWord = item.word.toLowerCase().split(/\s+/)[0];
+    for (const s of entry.senses) {
+      const exEn = s.exampleEn.trim();
+      const exVi = s.exampleVi.trim();
+      assert.ok(exEn.length > 0 && exVi.length > 0, `${item.id} thiếu ví dụ EN/VI`);
+      assert.match(exEn, /^[A-Z"'“‘]/, `${item.id} phải bắt đầu chữ hoa: "${exEn}"`);
+      assert.match(exEn, /[.!?]["'”’]?$/, `${item.id} phải kết thúc bằng . ! ?: "${exEn}"`);
+      assert.ok(
+        !/^to\s+(be|have|do|make|go|get|take|give|pay|stand|fly|hold|burst|play|teach|warn|rob|find|launch|put|keep)\b/i.test(exEn),
         `${item.id} không được còn là cụm mẫu thô "to ...": "${exEn}"`,
       );
       assert.ok(

@@ -160,55 +160,58 @@
 | 41 | `warn` | B1 | [1] to warn someone of a danger ; [2] to warn somebody against something | [1] Lifeguards raised red flags to warn swimmers about strong currents. |
 | 42 | `whoever` | B1 | [1] to everybody whoever he may be | [1] Whoever finishes the puzzle first can pick tomorrow's warm-up game. |
 
-## 5. Danh sách còn lại cho Đợt sau (48 mục B2–C2)
+## 5. Đợt 2c — 45 mục B2–C2 đã viết lại câu ví dụ hoàn chỉnh
 
-| # | ID | Từ | Cấp |
-|---:|---|---|---|
-| 1 | `viwikt-adequate` | `adequate` | B2 |
-| 2 | `viwikt-adorn` | `adorn` | B2 |
-| 3 | `viwikt-amazement` | `amazement` | B2 |
-| 4 | `viwikt-astonishment` | `astonishment` | B2 |
-| 5 | `viwikt-authorize` | `authorize` | B2 |
-| 6 | `viwikt-bestow` | `bestow` | B2 |
-| 7 | `viwikt-blurt` | `blurt` | B2 |
-| 8 | `viwikt-compassion` | `compassion` | B2 |
-| 9 | `viwikt-competence` | `competence` | B2 |
-| 10 | `viwikt-deficit` | `deficit` | B2 |
-| 11 | `viwikt-devote` | `devote` | B2 |
-| 12 | `viwikt-equip` | `equip` | B2 |
-| 13 | `viwikt-indebted` | `indebted` | B2 |
-| 14 | `viwikt-indignity` | `indignity` | B2 |
-| 15 | `viwikt-nationwide` | `nationwide` | B2 |
-| 16 | `viwikt-prime-minister` | `prime minister` | B2 |
-| 17 | `viwikt-prohibit` | `prohibit` | B2 |
-| 18 | `viwikt-recognition` | `recognition` | B2 |
-| 19 | `viwikt-reluctant` | `reluctant` | B2 |
-| 20 | `viwikt-reminder` | `reminder` | B2 |
-| 21 | `viwikt-revenge` | `revenge` | B2 |
-| 22 | `viwikt-spite` | `spite` | B2 |
-| 23 | `viwikt-strive` | `strive` | B2 |
-| 24 | `tc-phrase-to-be-fair` | `to be fair` | B2 |
-| 25 | `tc-phrase-to-put-it-simply` | `to put it simply` | B2 |
-| 26 | `viwikt-vow` | `vow` | B2 |
-| 27 | `viwikt-yearn` | `yearn` | B2 |
-| 28 | `viwikt-comply` | `comply` | C1 |
-| 29 | `viwikt-confide` | `confide` | C1 |
-| 30 | `viwikt-connoisseur` | `connoisseur` | C1 |
-| 31 | `viwikt-dismay` | `dismay` | C1 |
-| 32 | `viwikt-duration` | `duration` | C1 |
-| 33 | `viwikt-legacy` | `legacy` | C1 |
-| 34 | `viwikt-mingle` | `mingle` | C1 |
-| 35 | `viwikt-negligent` | `negligent` | C1 |
-| 36 | `viwikt-rapport` | `rapport` | C1 |
-| 37 | `viwikt-reminiscent` | `reminiscent` | C1 |
-| 38 | `viwikt-renown` | `renown` | C1 |
-| 39 | `viwikt-tantrum` | `tantrum` | C1 |
-| 40 | `viwikt-veneration` | `veneration` | C1 |
-| 41 | `viwikt-brink` | `brink` | C2 |
-| 42 | `viwikt-contemptuous` | `contemptuous` | C2 |
-| 43 | `viwikt-gravitate` | `gravitate` | C2 |
-| 44 | `viwikt-indignant` | `indignant` | C2 |
-| 45 | `viwikt-ingratiate` | `ingratiate` | C2 |
-| 46 | `viwikt-interweave` | `interweave` | C2 |
-| 47 | `viwikt-rife` | `rife` | C2 |
-| 48 | `viwikt-smattering` | `smattering` | C2 |
+> **Ghi chú:** 3 mục còn lại trong danh sách chờ cũ (`tc-phrase-to-be-fair`, `tc-phrase-to-put-it-simply`, `viwikt-dismay`) đã có câu ví dụ hoàn chỉnh trong lớp nội dung (chỉ mở đầu bằng `To ...`) nên không cần viết lại.
+
+| # | Từ | Cấp | Trước | Sau |
+|---:|---|---|---|---|
+| 1 | `adequate` | B2 | [1] the supply is not adequate to the demand ; [2] to be adequate to one's post | [1] Every classroom must have adequate natural light for reading comfortably. ; [2] Her calm explanation proved adequate to reassure worried parents. |
+| 2 | `adorn` | B2 | [1] to adorn oneself with jewels | [1] Silk lanterns adorn the old wooden bridge during autumn festivals. |
+| 3 | `amazement` | B2 | [1] to stand transfixed with amazement | [1] Visitors watched in amazement as the potter shaped a vase in seconds. |
+| 4 | `astonishment` | B2 | [1] to be filled (struck) with astonishment | [1] To everyone's astonishment, the quiet freshman solved the hardest puzzle first. |
+| 5 | `authorize` | B2 | [1] to authorize someone ro do something ; [2] his conduct did authorize your suspicion | [1] Only the school principal can authorize overnight field trips for students. |
+| 6 | `bestow` | B2 | [1] to bestow the luggage on the rack ; [2] to bestow someone for the night | [1] The university will bestow an honorary medal on the retired botanist. |
+| 7 | `blurt` | B2 | [1] to blurt out a secret | [1] In his excitement, Minh accidentally blurted out the surprise party venue. |
+| 8 | `compassion` | B2 | [1] to have (take) compassion on (upon somebody) | [1] Community doctors treated flood evacuees with remarkable patience and compassion. |
+| 9 | `competence` | B2 | [1] to have no competence for a task ; [2] to have no more than a competence ; [3] this does not fall within the competence of the cow! | [1] Practical workshops help trainees build technical competence in solar wiring. ; [2] Zoning disputes fall within the competence of the district planning board. |
+| 10 | `deficit` | B2 | [1] to make up a deficit; to meet a deficit | [1] Careful spending helped the town close its annual budget deficit. |
+| 11 | `devote` | B2 | [1] to devote one's life to the revolutionary cause | [1] She devoted twenty years to teaching literacy in remote mountain villages. |
+| 12 | `equip` | B2 | [1] to equip an army with modren weapons | [1] New grants allowed the high school to equip its chemistry lab. |
+| 13 | `indebted` | B2 | [1] to be indebted to someone ; [2] I am greatly indebted to you for your kindness | [1] Our choir feels deeply indebted to the retired conductor who coached us. ; [2] Careful saving helped the small workshop avoid becoming heavily indebted. |
+| 14 | `indignity` | B2 | [1] to treat somebody with indignity | [1] No worker should ever suffer the indignity of unfair public scolding. |
+| 15 | `nationwide` | B2 | [1] to launch a nationwide guerilla | [1] The ministry launched a nationwide reading campaign for primary schools. |
+| 16 | `prime minister` | B2 | [1] the Prime Minister of Vietnam | [1] The prime minister addressed regional leaders at the clean-energy summit. |
+| 17 | `prohibit` | B2 | [1] to prohibit someone from doing something | [1] Park regulations strictly prohibit open campfires during the dry season. |
+| 18 | `recognition` | B2 | [1] the recognition of a new government ; [2] to alter something beyond (past) recognition | [1] The village craftswoman received national recognition for preserving natural silk dyes. ; [2] The old harbor had changed beyond recognition after thirty years. |
+| 19 | `reluctant` | B2 | [1] to be reluctant to accept the invitation ; [2] the soil proved quite reluctant to the oil plough | [1] Shopkeepers were initially reluctant to switch from plastic to paper bags. |
+| 20 | `reminder` | B2 | [1] to send somebody a reminder | [1] The library sends an automatic reminder two days before books are due. |
+| 21 | `revenge` | B2 | [1] to take revenge for something ; [2] to give someone his revenge ; [3] to revenge oneself on (upon) someone | [1] The novel shows how seeking revenge only deepens bitterness on both sides. ; [2] In the folk tale, the hero refused to revenge himself on his rival. |
+| 22 | `spite` | B2 | [1] to have a spite against someone ; [2] to do something from (in, out of) pure spite ; [3] he did it to spite me | [1] He realized the harsh remark was spoken out of frustration, not spite. ; [2] Refusing good advice just to spite a critic rarely helps anyone. |
+| 23 | `strive` | B2 | [1] to strive for (after) something ; [2] to strive with (against) something | [1] Teachers and students strive together to maintain a welcoming school environment. |
+| 24 | `vow` | B2 | [1] to make (take) a vow ; [2] to vow vengeance against someone | [1] The graduating doctors took a solemn vow to serve patients faithfully. ; [2] After the flood, residents vowed to rebuild the community hall stronger. |
+| 25 | `yearn` | B2 | [1] to yearn for (after) something ; [2] to yearn to (towards) someone | [1] During winter abroad, she often yearned for her hometown's warm autumn breeze. |
+| 26 | `comply` | C1 | [1] to comply with the rules | [1] All river ferries must comply with updated life-jacket safety standards. |
+| 27 | `confide` | C1 | [1] to confide a secret to somebody ; [2] to confide a task to somebody | [1] She felt comfortable enough to confide her career doubts to her mentor. |
+| 28 | `connoisseur` | C1 | [1] a connoisseur in (of) paintings | [1] As a connoisseur of lotus tea, grandfather could identify its origin immediately. |
+| 29 | `duration` | C1 | [1] for the duration of the war | [1] Visitors must keep phones silent for the entire duration of the concert. |
+| 30 | `legacy` | C1 | [1] to come into a legacy | [1] The public botanical garden remains the architect's most cherished civic legacy. |
+| 31 | `mingle` | C1 | [1] to mingle with (in) the crowd | [1] Visiting scholars stayed after the panel to mingle with graduate students. |
+| 32 | `negligent` | C1 | [1] to be negligent in one's work | [1] The inspector fined the contractor for being negligent about scaffolding locks. |
+| 33 | `rapport` | C1 | [1] to be in (en) rapport with someone | [1] The new tutor quickly built strong rapport with her shy ninth-graders. |
+| 34 | `reminiscent` | C1 | [1] to be reminiscent of something | [1] The tiled courtyard is reminiscent of traditional merchant houses in central Vietnam. |
+| 35 | `renown` | C1 | [1] a man of great renown | [1] The coastal village gained international renown for its hand-carved lacquerware. |
+| 36 | `tantrum` | C1 | [1] to fly into a tantrum | [1] The tired toddler threw a brief tantrum when the playground closed. |
+| 37 | `veneration` | C1 | [1] to hold someone in veneration | [1] Local elders are held in deep veneration during annual village ceremonies. |
+| 38 | `brink` | C2 | [1] on the brink of war | [1] Conservationists rescued the rare wetland crane from the brink of extinction. |
+| 39 | `contemptuous` | C2 | [1] to be contemptuous of something | [1] Respectful debate leaves no room for contemptuous remarks about opposing views. |
+| 40 | `gravitate` | C2 | [1] young people gravitate towards industrials areas ; [2] to gravitate to the bottom | [1] Young designers often gravitate toward cities with lively creative communities. |
+| 41 | `indignant` | C2 | [1] to be (feet) indignant at something | [1] Residents grew indignant when developers fenced off the public riverside footpath. |
+| 42 | `ingratiate` | C2 | [1] to ingratiate onself with everybody | [1] He tried to ingratiate himself with the committee by praising every proposal. |
+| 43 | `interweave` | C2 | [1] to interweave a nylon warp with a cotton weft ; [2] to interweave facts with fiction | [1] The documentary interweaves archival footage with interviews from local elders. |
+| 44 | `rife` | C2 | [1] to be (grow, wax) rife ; [2] to be rife with social evils | [1] Before the official statement arrived, speculation was rife across the campus. |
+| 45 | `smattering` | C2 | [1] to have a smattering of French | [1] She arrived with only a smattering of French but practiced every morning. |
+
+## 6. Danh sách còn lại
+
+**Đã hoàn tất** — không còn mục cụm mẫu thô nào ở các cấp A1–C2.
