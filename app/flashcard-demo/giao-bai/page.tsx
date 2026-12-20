@@ -5,7 +5,7 @@ import AssignLessonView from '../../../src/components/flashcard/home-practice/As
 export const metadata: Metadata = {
   title: 'Giao bài cho lớp (Gia sư) | TutorCraft',
   description:
-    'Bản xem trước màn Giao bài cho lớp trên dữ liệu mẫu (chưa nối máy chủ).',
+    'Gia sư chọn bộ thẻ, trò chơi và giao bài luyện từ vựng về nhà cho từng lớp.',
 };
 
 export default function AssignLessonPage() {
