@@ -21,7 +21,7 @@ const lesson = (id: string, classId: string, taughtAt: string, archivedAt: strin
   ({ id, classId, title: `Bài ${id}`, topicId: 't', topicName: 'T', words: [], gameId: 'tug', taughtAt, settings: {}, archivedAt }) as unknown as HomeLesson;
 
 describe('N2: the tutor menu', () => {
-  it('five items in order, each on an existing route; no "Công cụ" yet', () => {
+  it('six items in order, each on an existing route; "Công cụ" last (N4)', () => {
     assert.deepEqual(
       TUTOR_NAV.map((i) => [i.label, i.href]),
       [
@@ -30,10 +30,10 @@ describe('N2: the tutor menu', () => {
         ['Lớp', '/tutor/classes'],
         ['Kết quả', '/flashcard-demo/bao-cao-o-nha?source=api'],
         ['Chơi trên lớp', '/tutor/battles'],
+        ['Công cụ', '/tools'],
       ],
     );
     for (const i of TUTOR_NAV) assert.ok(existsSync(pageOf(i.href)), i.href);
-    assert.ok(!TUTOR_NAV.some((i) => /Công cụ|\/tools/.test(i.label + i.href)));
   });
 
   it('the current page lights its item (aria-current); the Studio lights none', () => {
