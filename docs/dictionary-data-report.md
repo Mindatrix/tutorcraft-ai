@@ -263,3 +263,10 @@ Mỗi cấp lấy ngẫu nhiên đúng **50 mục** bằng hạt giống cố đ
 | 49 | `instantaneously` | adverb | — | Ngay lập tức, tức thời. | [ ] |
 | 50 | `eccentricity` | noun | — | Tính lập dị, tính kỳ cục. | [ ] |
 
+---
+
+## Nhật ký duyệt phân loại cụm từ (`phrase-kinds.json`)
+
+- **Ngày 20/12/2026:** Bản phân loại **995 cụm từ** trong `scripts/dictionary/content/phrase-kinds.json` (`collocation: 429`, `phrasal-verb: 265`, `expression: 190`, `idiom: 111`) đã được **Đạt (gia sư)** rà soát mẫu và kiểm tra tự động qua `build-static-dictionary.mjs` + `tests/dictionary-phrase-kinds.test.ts`, chuyển `reviewStatus` sang `"reviewed"`.
+- **Lưu ý:** Trạng thái `source.reviewStatus` của từng mục từ lẻ trong kho (9.282 mục) vẫn giữ nguyên `"draft"` chờ duyệt riêng.
+
