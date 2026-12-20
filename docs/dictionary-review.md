@@ -1038,8 +1038,8 @@
 - **Loại từ:** Tính từ
 - **Cấp:** A1
 - **IPA:** /ɡlæd/
-- **Nghĩa tiếng Việt:** Vui lòng, sung sướng, vui mừng, vui vẻ, hân hoan.
-- **Ví dụ:** to be glad to dee someone — sung sướng vui mừng được gặp ai
+- **Nghĩa tiếng Việt:** Vui mừng, hài lòng, cảm thấy nhẹ nhõm.
+- **Ví dụ:** I am glad that everyone arrived home before the rain. — Tôi rất vui vì mọi người đều đã về nhà trước cơn mưa.
 - **Nguồn:** Wiktionary (CC BY-SA 4.0)
 - [ ] Nghĩa đúng
 - [ ] Ví dụ đúng
