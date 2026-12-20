@@ -637,7 +637,11 @@ export default function PasteDeckModal({
                 hoặc chỉnh sửa trực tiếp trước khi nhập.
               </div>
             ) : (
-              <div className="overflow-x-auto border border-black/15">
+              <div>
+                <p className="mb-1.5 text-xs text-[#515154] sm:hidden">
+                  Vuốt ngang để xem thêm
+                </p>
+                <div className="overflow-x-auto border border-black/15">
                 <table className="w-full min-w-[320px] border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
@@ -793,6 +797,7 @@ export default function PasteDeckModal({
                     </button>
                   </div>
                 )}
+                </div>
               </div>
             )}
           </div>

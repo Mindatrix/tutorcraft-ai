@@ -378,7 +378,109 @@ export default function ClassRoomsView() {
                   Chưa có phòng 1-1 nào trong mục này.
                 </p>
               ) : (
-                <div className="overflow-x-auto border border-black/10">
+                <>
+                  <ul
+                    aria-label="Danh sách phòng 1-1"
+                    className="space-y-3 sm:hidden"
+                  >
+                    {filteredRooms.map((r) => {
+                      const statusMeta = getStatusMeta(r.status);
+                      const [p1, p2] = r.players;
+                      return (
+                        <li
+                          key={r.id}
+                          className="space-y-2 border border-black/15 bg-white p-3.5 text-xs"
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="block text-sm font-bold text-[#1D1D1F]">
+                                {r.lessonTitle}
+                              </span>
+                              <span className="block text-xs text-[#515154]">
+                                {r.topicName} · {r.questionCount} câu
+                              </span>
+                            </div>
+                            <span
+                              className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${statusMeta.cls}`}
+                            >
+                              {statusMeta.label}
+                            </span>
+                          </div>
+                          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-black/10 pt-2">
+                            <dt className="font-semibold text-[#515154]">
+                              Trò chơi
+                            </dt>
+                            <dd className="font-semibold text-[#1D1D1F]">
+                              {getDuelGameLabel(r.game)}
+                            </dd>
+                            <dt className="font-semibold text-[#515154]">
+                              Hai người chơi
+                            </dt>
+                            <dd>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="inline-flex items-center gap-1 font-bold text-[#1D1D1F]">
+                                  <User
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{p1?.nickname}</span>
+                                </span>
+                                <span className="text-[#515154]">vs</span>
+                                <span className="inline-flex items-center gap-1 font-bold text-[#1D1D1F]">
+                                  {p2?.isBot ? (
+                                    <Bot
+                                      className="h-4 w-4 text-[#005BB5]"
+                                      aria-hidden="true"
+                                    />
+                                  ) : (
+                                    <User
+                                      className="h-3.5 w-3.5"
+                                      aria-hidden="true"
+                                    />
+                                  )}
+                                  <span>
+                                    {p2?.nickname}
+                                    {p2?.isBot ? ' (Máy)' : ''}
+                                  </span>
+                                </span>
+                              </div>
+                            </dd>
+                            <dt className="font-semibold text-[#515154]">
+                              Tỷ số
+                            </dt>
+                            <dd className="font-bold tabular-nums text-[#1D1D1F]">
+                              {p1?.correct ?? 0} – {p2?.correct ?? 0}
+                              {r.status === 'finished' && (
+                                <span className="ml-2 font-semibold text-[#14532D]">
+                                  {r.winnerSeat === 1
+                                    ? `(Thắng: ${p1?.nickname ?? 'Ghế 1'})`
+                                    : r.winnerSeat === 2
+                                      ? `(Thắng: ${p2?.nickname ?? 'Ghế 2'})`
+                                      : r.winnerSeat === null
+                                        ? '(Hòa)'
+                                        : ''}
+                                </span>
+                              )}
+                            </dd>
+                            <dt className="font-semibold text-[#515154]">
+                              Thời gian
+                            </dt>
+                            <dd className="tabular-nums text-[#515154]">
+                              {formatTimeVi(r.finishedAt ?? r.createdAt)}
+                            </dd>
+                          </dl>
+                          {(r.status === 'cancelled' ||
+                            r.status === 'expired') &&
+                            r.cancelReason && (
+                              <p className="break-words text-xs text-[#991B1B]">
+                                {getRoomCancelReasonMessage(r.cancelReason)}
+                              </p>
+                            )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <div className="hidden overflow-x-auto border border-black/10 sm:block">
             <table className="w-full min-w-[580px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
@@ -468,7 +570,8 @@ export default function ClassRoomsView() {
                 })}
               </tbody>
                 </table>
-                </div>
+                  </div>
+                </>
               )}
             </section>
           </>

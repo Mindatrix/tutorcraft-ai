@@ -259,7 +259,11 @@ export default function QuizPrintSheet({
             </h2>
           </header>
 
-          <table className="mt-4 w-full border-collapse text-left text-sm">
+          <p className="mt-3 text-xs text-[#515154] sm:hidden print:hidden">
+            Vuốt ngang để xem thêm
+          </p>
+          <div className="mt-4 overflow-x-auto print:overflow-visible">
+            <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-black/20 text-xs uppercase text-[#515154]">
                 <th className="py-2 pr-3">Câu</th>
@@ -282,7 +286,8 @@ export default function QuizPrintSheet({
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         </article>
       </div>
     </div>
