@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { askMe } from './loginFlow';
 
 // "Của em" (step A 07/12, step B 08/12/2026): who is signed in and in which class, sign out, and a
 // new PIN of their own. While the page is open it checks the session again (every minute and when the
@@ -15,7 +16,7 @@ interface Me {
   classCode: string;
 }
 
-type Load = { state: 'loading' } | { state: 'error' } | { state: 'ok'; me: Me };
+type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ok'; me: Me };
 
 // New PINs have 4 digits; the old PIN may still be a 6-digit one handed out before 16/12/2026.
 const PIN_LEN = 4;
@@ -29,18 +30,19 @@ export default function StudentMe() {
 
   const out = useCallback((reason: string) => router.replace(`/student/login?reason=${encodeURIComponent(reason)}`), [router]);
 
+  // PR N1: a server error, "too many" or no network is said here with "Thử lại", never a silent
+  // return to the sign-in page (only a real sign-out goes back there, with its reason).
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     let off = false;
     const check = () =>
-      fetch('/api/student/me', { cache: 'no-store' })
-        .then((r) => r.json())
-        .then((b) => {
-          if (off) return;
-          if (b?.me) setLoad({ state: 'ok', me: b.me });
-          else if (b?.reason) out(b.reason);
-          else router.replace('/student/login');
-        })
-        .catch(() => !off && setLoad((l) => (l.state === 'ok' ? l : { state: 'error' })));
+      askMe().then((who) => {
+        if (off) return;
+        if (who.kind === 'in') setLoad({ state: 'ok', me: who.me as unknown as Me });
+        else if (who.kind === 'out') out(who.reason);
+        else if (who.kind === 'none') router.replace('/student/login');
+        else setLoad((l) => (l.state === 'ok' ? l : { state: 'error', message: who.message }));
+      });
     void check();
     const timer = window.setInterval(check, 60_000);
     const onShow = () => document.visibilityState === 'visible' && void check();
@@ -50,7 +52,7 @@ export default function StudentMe() {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onShow);
     };
-  }, [router, out]);
+  }, [router, out, tries]);
 
   const signOut = async () => {
     setLeaving(true);
@@ -65,9 +67,20 @@ export default function StudentMe() {
       <div className="mx-auto w-full max-w-md space-y-5">
         {load.state === 'loading' && <p className="text-slate-400" aria-busy>Đang tải…</p>}
         {load.state === 'error' && (
-          <p role="alert" className="border-l-4 border-rose-400 bg-rose-500/10 p-4 text-rose-200">
-            Mất kết nối. Tải lại trang để thử lại.
-          </p>
+          <div role="alert" className="space-y-3 border-l-4 border-rose-400 bg-rose-500/10 p-4 text-rose-200">
+            <p>{load.message}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoad({ state: 'loading' });
+                setTries((n) => n + 1);
+              }}
+              className="min-h-11 rounded-lg border border-rose-300 px-4 text-base font-bold text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              data-me-retry
+            >
+              Thử lại
+            </button>
+          </div>
         )}
         {load.state === 'ok' && (
           <>

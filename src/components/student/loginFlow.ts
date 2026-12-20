@@ -119,3 +119,58 @@ export function loginErrorMessage(status: number | null, body: unknown, retryAft
   if (status >= 500) return LOGIN_MESSAGES.busy;
   return LOGIN_MESSAGES.other;
 }
+
+// ------------------------------------------------------------------------------ PR N1: no silent failure
+
+/**
+ * The login answered "ok" but this browser did not keep the sign-in (cookies blocked, a private
+ * window that drops them, an in-app browser): said under the PIN box instead of a silent return
+ * to step 1.
+ */
+export const COOKIE_LOST = 'Đăng nhập đúng rồi nhưng trình duyệt chưa lưu lại được. Em tắt chế độ ẩn danh hoặc mở bằng Chrome/Safari rồi thử lại nhé!';
+/** "Của em" could not ask who is signed in (no network, a server error, too many tries). */
+export const ME_MESSAGES = {
+  offline: LOGIN_MESSAGES.offline,
+  busy: LOGIN_MESSAGES.busy,
+  tooMany: 'Em thử nhanh quá. Đợi một chút rồi bấm Thử lại nhé!',
+} as const;
+
+/** A failed login for the page: the message, and whether a "Thử lại" button helps (network, server). */
+export function loginFailure(status: number | null, body: unknown, retryAfterSec: number | null = null): { message: string; retry: boolean; clearPin: boolean } {
+  const message = loginErrorMessage(status, body, retryAfterSec);
+  const retry = status === null || status >= 500;
+  // A wrong PIN is typed again; after a network or server error (or "too fast") the PIN stays for Thử lại.
+  return { message, retry, clearPin: !retry && status !== 429 };
+}
+
+/** What GET /api/student/me said: `status` null = no answer. Never a silent return to the sign-in page. */
+export type MeStep =
+  | { kind: 'in'; me: Record<string, unknown> }
+  /** Signed out for a reason the sign-in page explains (?reason=). */
+  | { kind: 'out'; reason: string }
+  /** No sign-in on this browser. */
+  | { kind: 'none' }
+  /** Could not tell: say so, with "Thử lại". */
+  | { kind: 'error'; message: string };
+
+export function meStep(status: number | null, body: unknown): MeStep {
+  if (status === null) return { kind: 'error', message: ME_MESSAGES.offline };
+  if (status === 429) return { kind: 'error', message: ME_MESSAGES.tooMany };
+  if (status !== 200 || !body || typeof body !== 'object') return { kind: 'error', message: ME_MESSAGES.busy };
+  const b = body as Record<string, unknown>;
+  if (b.me && typeof b.me === 'object') return { kind: 'in', me: b.me as Record<string, unknown> };
+  if (typeof b.reason === 'string' && b.reason) return { kind: 'out', reason: b.reason };
+  return { kind: 'none' };
+}
+
+/** GET /api/student/me as a MeStep (the fetch is passed in, so tests can fake it). */
+export async function askMe(fetchFn: typeof fetch = fetch): Promise<MeStep> {
+  let res: Response;
+  try {
+    res = await fetchFn('/api/student/me', { cache: 'no-store' });
+  } catch {
+    return meStep(null, null);
+  }
+  const body = await res.json().catch(() => null);
+  return meStep(res.status, body);
+}

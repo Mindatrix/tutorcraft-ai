@@ -27,6 +27,14 @@ import type {
 } from './types';
 // Chơi một mình từ Bài (PR S3): sources and soloGames from the results API, added only.
 import { mapApiSoloGames, mapApiSourceCounts } from './attempt-sources';
+import { authFetch } from '../../../client/supabaseBrowser';
+
+/**
+ * PR N1: the tutor's API routes (/api/classes, /api/lessons…) read the tutor from the Bearer token
+ * of the Studio's sign-in (auth.ts requireTutor), never from a cookie. The plain fetch sent none, so
+ * Giao bài always got 401 ("cần đăng nhập") even right after signing in at /tutor/create.
+ */
+const tutorFetch: typeof fetch = (input, init) => authFetch(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, init);
 
 export interface TutorClassItem {
   id: string;
@@ -550,7 +558,7 @@ export function createApiTutorDataSource(options?: {
   fetchImpl?: typeof fetch;
   baseUrl?: string;
 }): TutorHomePracticeDataSource {
-  const fetchFn = options?.fetchImpl ?? globalThis.fetch;
+  const fetchFn = options?.fetchImpl ?? tutorFetch;
   const base = (options?.baseUrl ?? '').replace(/\/+$/, '');
 
   return {
