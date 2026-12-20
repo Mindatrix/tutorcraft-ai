@@ -1,0 +1,1080 @@
+[
+  {
+    "id": "viwikt-apple",
+    "word": "apple",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Quả táo.",
+        "englishDef": "A round fruit with crisp flesh and red, green, or yellow skin.",
+        "exampleEn": "She packed a crisp red apple in her lunchbox for school.",
+        "exampleVi": "Cô ấy bỏ một quả táo đỏ giòn vào hộp cơm trưa mang đi học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-become",
+    "word": "become",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Trở nên, trở thành.",
+        "englishDef": "",
+        "exampleEn": "It has become much warmer.",
+        "exampleVi": "Trời trở nên ấm hơn nhiều."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Vừa, hợp, thích hợp, xứng.",
+        "englishDef": "",
+        "exampleEn": "It does not become you to curse.",
+        "exampleVi": "Chửi rủa là không xứng với anh, chửi rủa là điều anh không nên làm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-book",
+    "word": "book",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Quyển sách, cuốn sách.",
+        "englishDef": "A set of printed or digital pages fastened together for reading.",
+        "exampleEn": "Minh borrowed an illustrated history book from the school library.",
+        "exampleVi": "Minh mượn một cuốn sách lịch sử có tranh minh họa ở thư viện trường."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đặt trước (vé, phòng, bàn ăn).",
+        "englishDef": "To reserve a seat, room, or ticket in advance.",
+        "exampleEn": "We should book train tickets early before the holiday rush begins.",
+        "exampleVi": "Chúng ta nên đặt vé tàu sớm trước khi đợt cao điểm nghỉ lễ bắt đầu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-habit",
+    "word": "habit",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thói quen lặp đi lặp lại hằng ngày.",
+        "englishDef": "Something you do regularly, often without thinking about it.",
+        "exampleEn": "Reading for twenty minutes before bed is a healthy evening habit.",
+        "exampleVi": "Đọc sách hai mươi phút trước khi ngủ là một thói quen buổi tối lành mạnh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-jeans",
+    "word": "jeans",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Quần bằng vải bông dày, mặc khi không cần trịnh trọng, nghi thức; quần gin.",
+        "englishDef": "",
+        "exampleEn": "She was wearing a pair of tight blue jeans.",
+        "exampleVi": "Cô ta mặc quần \"gin\" màu lam bó sát người."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-library",
+    "word": "library",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thư viện nơi lưu giữ và cho mượn sách.",
+        "englishDef": "A building or room containing a collection of books for reading or borrowing.",
+        "exampleEn": "Our neighborhood library stays open until eight on weekday evenings.",
+        "exampleVi": "Thư viện khu phố chúng tôi mở cửa đến tám giờ các tối trong tuần."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-light",
+    "word": "light",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Ánh sáng; bóng đèn, nguồn sáng.",
+        "englishDef": "Brightness from the sun or a lamp that lets you see.",
+        "exampleEn": "Morning light streamed through the tall wooden shutters into the room.",
+        "exampleVi": "Ánh sáng buổi sáng chiếu xuyên qua cửa chớp gỗ cao vào trong phòng."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Nhẹ (trọng lượng); sáng màu (màu sắc).",
+        "englishDef": "Not heavy to carry, or pale in color.",
+        "exampleEn": "This woven bamboo basket is light enough for a child to carry.",
+        "exampleVi": "Chiếc giỏ tre đan này đủ nhẹ để một đứa trẻ có thể xách được."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Thắp sáng, châm lửa.",
+        "englishDef": "To make a lamp, candle, or fire start burning.",
+        "exampleEn": "Grandmother asked me to light two candles before the family dinner.",
+        "exampleVi": "Bà nội nhờ tôi thắp hai ngọn nến trước bữa cơm gia đình."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-not",
+    "word": "not",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Không.",
+        "englishDef": "",
+        "exampleEn": "I did not say so.",
+        "exampleVi": "Tôi không hề nói như vậy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-often",
+    "word": "often",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Thường, hay, luôn, năng.",
+        "englishDef": "",
+        "exampleEn": "I often come to see him.",
+        "exampleVi": "Tôi hay đến thăm anh ấy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-really",
+    "word": "really",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Thực, thật, thực ra.",
+        "englishDef": "",
+        "exampleEn": "What do you really think about it?",
+        "exampleVi": "Thực ra thì anh nghĩ như thế nào về việc ấy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-run",
+    "word": "run",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Chạy bộ; điều hành (công ty, lớp học); vận hành (máy móc).",
+        "englishDef": "To move quickly on foot, or to manage and operate something.",
+        "exampleEn": "Every Sunday morning, my father and I run three laps around the lake.",
+        "exampleVi": "Mỗi sáng Chủ nhật, bố tôi và tôi chạy ba vòng quanh hồ."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Chặng chạy bộ; lượt chạy thử hoặc vận hành.",
+        "englishDef": "A period of running for exercise, or a continuous spell of activity.",
+        "exampleEn": "A short morning run along the river always clears my head.",
+        "exampleVi": "Một chặng chạy bộ ngắn buổi sáng dọc bờ sông luôn giúp tôi tỉnh táo."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-sixteen",
+    "word": "sixteen",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "other",
+        "vietnamese": "Số mười sáu.",
+        "englishDef": "",
+        "exampleEn": "Twice sixteen is thirty two.",
+        "exampleVi": "Hai lần mười sáu là ba mươi hai."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-them",
+    "word": "them",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "other",
+        "vietnamese": "Chúng, chúng nó, họ.",
+        "englishDef": "",
+        "exampleEn": "There were three of them.",
+        "exampleVi": "Chúng nó cả thảy có ba đứa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-weather",
+    "word": "weather",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thời tiết (nắng, mưa, gió, nhiệt độ).",
+        "englishDef": "The daily condition of the air outdoors, such as rain, wind, or sunshine.",
+        "exampleEn": "Cool autumn weather makes cycling along the coast especially pleasant.",
+        "exampleVi": "Thời tiết mùa thu mát mẻ khiến việc đạp xe dọc bờ biển thật dễ chịu."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Vượt qua thử thách hoặc chịu đựng tác động của thời tiết.",
+        "englishDef": "To come safely through a difficult period or withstand harsh elements.",
+        "exampleEn": "Sturdy coastal pines can weather strong monsoon winds without breaking.",
+        "exampleVi": "Những cây thông ven biển vững chắc có thể chống chọi gió mùa mạnh mà không gãy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-anywhere",
+    "word": "anywhere",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Bất kỳ chỗ nào, bất cứ nơi đâu.",
+        "englishDef": "",
+        "exampleEn": "Place it anywhere you like.",
+        "exampleVi": "Anh thích để nó ở đâu thì để."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-certainly",
+    "word": "certainly",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Chắc, nhất định.",
+        "englishDef": "",
+        "exampleEn": "A well conducted people's war will certainly be successful.",
+        "exampleVi": "Một cuộc chiến tranh nhân dân có sự lãnh đạo đúng đắn nhất định sẽ thắng."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Hẳn thế, hẳn đi, hẳn là thế, tất nhiên, dĩ nhiên (dùng trong câu trả lời).",
+        "englishDef": "",
+        "exampleEn": "May I visit him? - yes, certainly.",
+        "exampleVi": "Tôi có thể đến thăm ông ta được không? tất nhiên là được."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-confident",
+    "word": "confident",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tự tin, tin tưởng vào khả năng của bản thân hoặc kết quả sắp tới.",
+        "englishDef": "Feeling sure about your own abilities or certain that something will succeed.",
+        "exampleEn": "After three rehearsals, Lan felt confident speaking in front of the whole hall.",
+        "exampleVi": "Sau ba buổi tập dượt, Lan cảm thấy tự tin khi nói trước cả hội trường."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-explore",
+    "word": "explore",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Khám phá, tìm hiểu kỹ một vùng đất hoặc chủ đề mới.",
+        "englishDef": "To travel around a new place or examine a subject carefully to learn about it.",
+        "exampleEn": "During our weekend in Hue, we rented bikes to explore quiet garden alleys.",
+        "exampleVi": "Trong dịp cuối tuần ở Huế, chúng tôi thuê xe đạp khám phá những con ngõ vườn yên tĩnh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-indeed",
+    "word": "indeed",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Thực vậy, thực sự, thực mà, thật mà, quả thực, thực lại là.",
+        "englishDef": "",
+        "exampleEn": "I was indeed very glad to hear the news.",
+        "exampleVi": "Tôi quả thực rất vui mừng khi nghe tin ấy."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Thực vậy ư, thế à, vậy à, thế.",
+        "englishDef": "",
+        "exampleEn": "He spoke to me about you indeed - Oh, indeed!",
+        "exampleVi": "ông ta nói với tôi về anh ồ, thực vậy ư!"
+      }
+    ]
+  },
+  {
+    "id": "viwikt-journey",
+    "word": "journey",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Chuyến đi, hành trình di chuyển từ nơi này đến nơi khác.",
+        "englishDef": "An act of traveling from one place to another, especially over a long distance.",
+        "exampleEn": "The scenic train journey across the mountain pass took nearly four hours.",
+        "exampleVi": "Hành trình tàu hỏa ngắm cảnh vượt đèo kéo dài gần bốn tiếng đồng hồ."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Thực hiện chuyến hành trình dài.",
+        "englishDef": "To travel from one place to another over a considerable distance.",
+        "exampleEn": "Early botanical collectors would journey across highlands to document rare orchids.",
+        "exampleVi": "Những nhà sưu tầm thực vật xưa thường đi khắp vùng cao để ghi chép các loài lan quý."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-possibly",
+    "word": "possibly",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Có lẽ, có thể.",
+        "englishDef": "",
+        "exampleEn": "They will possibly come, but I am not sure.",
+        "exampleVi": "Có lẽ họ đến nhưng tôi không chắc lắm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-sake",
+    "word": "sake",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Mục đích, lợi ích.",
+        "englishDef": "",
+        "exampleEn": "For the sake of somebody; for somebody's sake.",
+        "exampleVi": "Vì ai, vì lợi ích của ai."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-schedule",
+    "word": "schedule",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lịch trình, thời khóa biểu, kế hoạch giờ giấc.",
+        "englishDef": "A planned list of times when events, classes, or tasks will take place.",
+        "exampleEn": "Checking the bus schedule beforehand saved us a long wait in the heat.",
+        "exampleVi": "Xem trước lịch trình xe buýt giúp chúng tôi tránh phải chờ lâu dưới nắng nóng."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Lên lịch, sắp xếp thời gian cho một cuộc hẹn hay sự kiện.",
+        "englishDef": "To arrange a specific date and time for an event or task.",
+        "exampleEn": "Let us schedule our group review for Thursday afternoon right after math class.",
+        "exampleVi": "Chúng ta hãy lên lịch buổi ôn nhóm vào chiều thứ Năm ngay sau giờ toán."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-seem",
+    "word": "seem",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Có vẻ như, dường như, coi bộ.",
+        "englishDef": "",
+        "exampleEn": "You seem surprise to see me.",
+        "exampleVi": "Bạn có vẻ ngạc nhiên khi thấy tôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-afford",
+    "word": "afford",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Có thể, có đủ sức, có đủ khả năng, có đủ điều kiện (để làm gì).",
+        "englishDef": "",
+        "exampleEn": "I can't afford to lose a minute.",
+        "exampleVi": "Tôi không thể để mất một phút nào."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Cho, tạo cho, cấp cho, ban cho.",
+        "englishDef": "",
+        "exampleEn": "The fields afford enough fodder for the cattle.",
+        "exampleVi": "Cánh đồng cung cấp đủ cỏ khô cho trâu bò."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ambitious",
+    "word": "ambitious",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Có hoài bão lớn, nhiều khát vọng vươn lên; quy mô đầy tham vọng.",
+        "englishDef": "Having a strong desire to achieve high goals, or requiring great effort.",
+        "exampleEn": "The student council launched an ambitious plan to plant five hundred shade trees.",
+        "exampleVi": "Hội học sinh phát động một kế hoạch đầy hoài bão nhằm trồng năm trăm cây bóng mát."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-curious",
+    "word": "curious",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tò mò, ham hiểu biết, muốn khám phá điều mới.",
+        "englishDef": "Eager to know or learn more about something.",
+        "exampleEn": "Curious sixth-graders crowded around the telescope to view craters on the moon.",
+        "exampleVi": "Các học sinh lớp sáu đầy tò mò vây quanh kính thiên văn để ngắm miệng hố trên mặt trăng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-deadline",
+    "word": "deadline",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Hạn chót phải hoàn thành hoặc nộp một công việc.",
+        "englishDef": "The final date or time by which a task or assignment must be finished.",
+        "exampleEn": "Finishing the science poster two days before the deadline gave us time to proofread.",
+        "exampleVi": "Hoàn thành áp phích khoa học trước hạn chót hai ngày giúp chúng tôi kịp soát lỗi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-efficient",
+    "word": "efficient",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Hiệu quả, làm việc gọn gàng mà không lãng phí thời gian hay năng lượng.",
+        "englishDef": "Working well and producing good results without wasting time, money, or energy.",
+        "exampleEn": "Switching to LED street lamps is a more efficient way to light neighborhood lanes.",
+        "exampleVi": "Chuyển sang đèn đường LED là cách chiếu sáng ngõ phố hiệu quả và tiết kiệm hơn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-lightning",
+    "word": "lightning",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Chớp, tia chớp.",
+        "englishDef": "",
+        "exampleEn": "As quick as lightning; like lightning; with lightning speed.",
+        "exampleVi": "Nhanh như chớp, trong nháy mắt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-none",
+    "word": "none",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Không ai, chẳng một ai, không người nào; không vật gì.",
+        "englishDef": "",
+        "exampleEn": "None of us was there.",
+        "exampleVi": "Không một người nào trong bọn chúng tôi có mặt tại đó."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Không chút nào, tuyệt không.",
+        "englishDef": "",
+        "exampleEn": "He was none too soon.",
+        "exampleVi": "Nó đến không phải là quá sớm đâu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-nowhere",
+    "word": "nowhere",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Không nơi nào, không ở đâu.",
+        "englishDef": "",
+        "exampleEn": "It was nowhere to be found.",
+        "exampleVi": "Không tìm thấy cái đó ở đâu cả."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-otherwise",
+    "word": "otherwise",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Khác, cách khác.",
+        "englishDef": "",
+        "exampleEn": "He could not have acted otherwise.",
+        "exampleVi": "Anh ta đã không hành động khác được."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Nếu không thì..., không thôi (thì)..., còn không thì...",
+        "englishDef": "",
+        "exampleEn": "Seize the chance, otherwise you will regret it.",
+        "exampleVi": "Nắm lấy dịp đó, nếu không anh sẽ hối tiếc."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Mặt khác, về mặt khác.",
+        "englishDef": "",
+        "exampleEn": "He is unruly, but not otherwise blameworthy.",
+        "exampleVi": "Nó ngang ngạnh, nhưng về mặt khác thì không đáng khiển trách."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-owe",
+    "word": "owe",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Nợ, hàm ơn.",
+        "englishDef": "",
+        "exampleEn": "I owe you for your services.",
+        "exampleVi": "Tôi chịu ơn anh về những việc anh giúp."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Có được (cái gì... ), nhờ ở (ai).",
+        "englishDef": "",
+        "exampleEn": "We owe to Newton the principle of gravitation.",
+        "exampleVi": "Chúng ta có nguyên lý về trọng lực là nhờ ở Niu-tơn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-somehow",
+    "word": "somehow",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Vì lý do này khác, không biết làm sao.",
+        "englishDef": "",
+        "exampleEn": "Somehow or other I never liked him.",
+        "exampleVi": "Không biết làm sao tôi không thích nó."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Bằng cách này cách khác.",
+        "englishDef": "",
+        "exampleEn": "I must get if finished somehow.",
+        "exampleVi": "Bằng cách này cách khác, tôi phải làm xong việc đó."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-sometimes",
+    "word": "sometimes",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Đôi khi, đôi lúc, lắm lúc, lúc thì.",
+        "englishDef": "",
+        "exampleEn": "I have sometimes thought of it.",
+        "exampleVi": "đôi khi tôi cũng nghĩ về việc đó."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-unless",
+    "word": "unless",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "conjunction",
+        "vietnamese": "Trừ phi, trừ khi, nếu không.",
+        "englishDef": "",
+        "exampleEn": "I shall not go unless the weather is fine.",
+        "exampleVi": "Tôi sẽ không đi trừ khi trời đẹp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-whenever",
+    "word": "whenever",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Bất cứ lúc nào; lúc nào.",
+        "englishDef": "",
+        "exampleEn": "You may come whenever you like.",
+        "exampleVi": "Anh có thể đến bất cứ lúc nào anh muốn."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Mỗi lần, mỗi khi, hễ khi nào.",
+        "englishDef": "",
+        "exampleEn": "Whenever I see it I think of you.",
+        "exampleVi": "Mỗi lần thấy cái đó tôi lại nhớ đến anh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-worthwhile",
+    "word": "worthwhile",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Quan trọng, thú vị hoặc đáng bỏ thời gian, tiền của hoặc nỗ lực; đáng giá; bõ công.",
+        "englishDef": "",
+        "exampleEn": "It's worthwhile taking the trouble to explain a job fully to new employees.",
+        "exampleVi": "Bỏ công sức ra giải thích công việc cặn kẽ cho nhân viên mới là việc đáng làm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-admittedly",
+    "word": "admittedly",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Phải nhận, phải thừa nhận, phải thú nhận.",
+        "englishDef": "",
+        "exampleEn": "It's admittedly a thorny question.",
+        "exampleVi": "đó là một vấn đề ai cũng phải thừa nhận là hắc búa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-altar",
+    "word": "altar",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Bàn thờ, bệ thờ, án thờ.",
+        "englishDef": "",
+        "exampleEn": "You’d better do some serious soul-searching before you decide to leave Kerry at the altar.",
+        "exampleVi": "Cậu nên nghiêm túc tự vấn mình trước khi quyết định bỏ Kerry ngay trước bàn thờ Chúa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-amazingly",
+    "word": "amazingly",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Đáng kinh ngạc, đến không ngờ.",
+        "englishDef": "",
+        "exampleEn": "Koreans have amazingly short last names.",
+        "exampleVi": "(Người Cao Ly có những họ ngắn tới mức đáng kinh ngạc)."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-competent",
+    "word": "competent",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Có đủ khả năng, có đủ trình độ, thạo giỏi.",
+        "englishDef": "",
+        "exampleEn": "Is he competent for that sort of work?",
+        "exampleVi": "Hắn ta có đủ khả năng làm công việc đó không?"
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Có thẩm quyền.",
+        "englishDef": "",
+        "exampleEn": "This shall be put before the competent court.",
+        "exampleVi": "Việc đó sẽ được đưa ra trước toà án có thẩm quyền giải quyết."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Có thể cho phép được, tuỳ ý.",
+        "englishDef": "",
+        "exampleEn": "It was competent to him to refuse.",
+        "exampleVi": "Tuỳ ý nó muốn từ chối cũng được."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-considerably",
+    "word": "considerably",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Đáng kể, lớn lao, nhiều.",
+        "englishDef": "",
+        "exampleEn": "It's considerably colder this morning.",
+        "exampleVi": "Sáng nay rét hơn nhiều."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-considering",
+    "word": "considering",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "preposition",
+        "vietnamese": "Vì rằng, thấy rằng, xét rằng.",
+        "englishDef": "",
+        "exampleEn": "It was not so bad considering it was his first attempt.",
+        "exampleVi": "Cái đó cũng không đến nỗi quá tồi, xét vì đó là lần thử đầu tiên của anh ta."
+      },
+      {
+        "partOfSpeech": "preposition",
+        "vietnamese": "Xét cho kỹ, xét cho đến cùng.",
+        "englishDef": "",
+        "exampleEn": "You were pretty lucky considering.",
+        "exampleVi": "Xét cho đến cùng thì anh ta cũng khá may mắn thật."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-consistent",
+    "word": "consistent",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Nhất quán, đều đặn, giữ vững phong độ hoặc tiêu chuẩn theo thời gian.",
+        "englishDef": "Always behaving, performing, or happening in the same steady and reliable way.",
+        "exampleEn": "Consistent daily listening practice brings better results than cramming before a test.",
+        "exampleVi": "Luyện nghe đều đặn hằng ngày mang lại kết quả tốt hơn hẳn việc học dồn trước kỳ thi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-daytime",
+    "word": "daytime",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thời gian giữa lúc mặt trời mọc và mặt trời lặn; ban ngày.",
+        "englishDef": "",
+        "exampleEn": "You hardly ever see owls in the daytime.",
+        "exampleVi": "Ban ngày hầu như không bao giờ có thể trông thấy cú."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-deem",
+    "word": "deem",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Tưởng rằng, nghĩ rằng, cho rằng, thấy rằng.",
+        "englishDef": "",
+        "exampleEn": "I deem it necessary to help him.",
+        "exampleVi": "Tôi thấy rằng cần phải giúp anh ta."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-frankly",
+    "word": "frankly",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Thẳng thắn, trung thực.",
+        "englishDef": "",
+        "exampleEn": "Tell me frankly what's wrong.",
+        "exampleVi": "Hãy nói thật cho tôi biết cái gì đang trục trặc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-imply",
+    "word": "imply",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Ý nói; ngụ ý; bao hàm ý.",
+        "englishDef": "",
+        "exampleEn": "Do you imply that I am not telling the truth?",
+        "exampleVi": "ý anh muốn nói rằng tôi không kể sự thực phải không?"
+      }
+    ]
+  },
+  {
+    "id": "viwikt-lest",
+    "word": "lest",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Rằng, (sợ) rằng.",
+        "englishDef": "",
+        "exampleEn": "We were afraid lest he should get here too late.",
+        "exampleVi": "Chúng tôi nghĩ rằng nó sẽ đến quá muộn."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Để... không, để... khỏi, kẻo.",
+        "englishDef": "",
+        "exampleEn": "He ran away lest he shoud be seen.",
+        "exampleVi": "Nó bỏ chạy để cho người ta khỏi trông thấy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-offhand",
+    "word": "offhand",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Không suy nghĩ trước, ngay tức khắc, ứng khẩu.",
+        "englishDef": "",
+        "exampleEn": "I can't say offhand how much money I earn.",
+        "exampleVi": "Tôi không thể nói ngay lập tức tôi kiếm được bao nhiêu tiền."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Quá tự nhiên, lấc cấc; không khách sáo; thoải mái.",
+        "englishDef": "",
+        "exampleEn": "He was rather offhand with me.",
+        "exampleVi": "Anh ta hơi quá thân mật đối với tôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-precede",
+    "word": "precede",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đi trước; đứng trước; đặt trước; ở trước; có trước, đến trước.",
+        "englishDef": "",
+        "exampleEn": "Such duties precede all others.",
+        "exampleVi": "Những nhiệm vụ như vậy đi trước tất cả mọi nhiệm vụ khác."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-priority",
+    "word": "priority",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Quyền được trước, sự ưu tiên; điều được xét trước hết.",
+        "englishDef": "",
+        "exampleEn": "Priority is given to developing heavy industry.",
+        "exampleVi": "ưu tiên phát triển công nghiệp nặng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-regardless",
+    "word": "regardless",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Không kể, không đếm xỉa tới, không chú ý tới; bất chấp.",
+        "englishDef": "",
+        "exampleEn": "He just went ahead regardless of consequences.",
+        "exampleVi": "Hắn cứ tiến hành bất chấp hậu quả."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-scarcely",
+    "word": "scarcely",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Vừa vặn, vừa mới.",
+        "englishDef": "",
+        "exampleEn": "I had scarcely arrived when I was told was told to go back.",
+        "exampleVi": "Tôi vừa mới đến thì được lệnh quay trở về."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Chắc chắn là không, không.",
+        "englishDef": "",
+        "exampleEn": "He can scarcely have said so.",
+        "exampleVi": "Chắc chắn là anh ấy đã không nói như thế."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-contextual",
+    "word": "contextual",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Văn cảnh, (thuộc) ngữ cảnh, (thuộc) mạch văn.",
+        "englishDef": "",
+        "exampleEn": "The contextual method of showing the meaning of a word.",
+        "exampleVi": "Phương pháp giảng nghĩa một từ theo văn cảnh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-inclusive",
+    "word": "inclusive",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Gồm cả, kể cả.",
+        "englishDef": "",
+        "exampleEn": "A household of 7 persons, inclusive of the newly born child.",
+        "exampleVi": "Một hộ gồm 7 người kể cả em bé mới đẻ."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tính toàn bộ, bao gồm tất cả các khoản.",
+        "englishDef": "",
+        "exampleEn": "Inclusive terms at a hotel.",
+        "exampleVi": "Giá thuê tính tất cả các khoản tại một khách sạn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-intuitive",
+    "word": "intuitive",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Trực giác.",
+        "englishDef": "",
+        "exampleEn": "The intuitive response turned out to be correct.",
+        "exampleVi": "Câu trả lời trực giác hóa ra lại chính xác."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-reminisce",
+    "word": "reminisce",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Hồi tưởng, nhớ lại, ôn lại.",
+        "englishDef": "",
+        "exampleEn": "We spent a happy evening reminiscing about the past.",
+        "exampleVi": "Tụi tôi ngồi ôn lại chuyện cũ cả buổi chiều."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-resilient",
+    "word": "resilient",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Kiên cường, bền bỉ, có khả năng phục hồi nhanh sau khó khăn.",
+        "englishDef": "Able to recover quickly and stay strong after setbacks or difficult conditions.",
+        "exampleEn": "Coastal fishing villages showed how resilient their communities are after the autumn typhoon.",
+        "exampleVi": "Các làng chài ven biển đã cho thấy cộng đồng kiên cường thế nào sau cơn bão mùa thu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-tantamount",
+    "word": "tantamount",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tương đương với, có giá trị như, ngang với.",
+        "englishDef": "",
+        "exampleEn": "His request is tantamount to a command.",
+        "exampleVi": "Yêu cầu của ông ấy thật ngang với mệnh lệnh (thật chẳng khác gì một mệnh lệnh)."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ethos",
+    "word": "ethos",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Đặc tính, nét đặc biệt, thái độ sống (của một tập thể, một chủng tộc... ).",
+        "englishDef": "",
+        "exampleEn": "It's a business-like city with a work-hard, play-hard ethos.",
+        "exampleVi": "Đó là một thành phố thương mại, mà đặc tính xã hội chung là người ta chơi hết mình, cày hết mình."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-meticulous",
+    "word": "meticulous",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tỉ mỉ, cực kỳ cẩn thận đến từng chi tiết nhỏ.",
+        "englishDef": "Showing very great attention to detail and care for accuracy.",
+        "exampleEn": "The museum restorer took meticulous notes before cleaning each painted ceramic tile.",
+        "exampleVi": "Chuyên viên phục chế bảo tàng ghi chép vô cùng tỉ mỉ trước khi làm sạch từng viên gạch gốm vẽ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-truism",
+    "word": "truism",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự thật quá rõ ràng, lẽ hiển nhiên, chuyện cố nhiên.",
+        "englishDef": "",
+        "exampleEn": "I am merely uttering a truism.",
+        "exampleVi": "Tôi chỉ phát biểu một sự thật ai cũng biết."
+      }
+    ]
+  }
+]

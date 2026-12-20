@@ -9,20 +9,20 @@
 | 2 | A1 | `ago` | adverb | /əˈɡoʊ/ | Trước đây, về trước. | Our class visited the history museum two weeks ago. | — |  |
 | 3 | A1 | `so` | conjunction | /soʊ/ | Vì vậy, cho nên. | It was raining hard, so we stayed inside to read. | — |  |
 | 4 | A1 | `care` | noun | /kɛɹ/ | Sự chăm sóc, sự cẩn thận. | Doctors give special care to sick people in the hospital. | — |  |
-| 5 | A1 | `what` | other | /wʌt/ / UK /wɒt/ | cái gì, gì (từ để hỏi) | What time does the morning train leave for the coast? | thiếu/khác từ loại |  |
-| 6 | A1 | `put on` | phrase | /pʊt ɑn/ | Mặc, đội, đeo vào. | Put on your jacket. It's cold. | — |  |
-| 7 | A1 | `below` | preposition | /bɪ.ˈˈloʊ/ | ở dưới, thấp hơn | Please write your full name on the line below this box. | — |  |
-| 8 | A1 | `meet` | verb | /mit/ | gặp, gặp gỡ | Let us meet outside the school gate at three o'clock. | — |  |
+| 5 | A1 | `some` | other | /sʌm/ / UK /sʌm/ | một vài, một ít | Please bring some fresh water for our long hike. | thiếu/khác từ loại |  |
+| 6 | A1 | `come back` | phrase | /kʌm bæk/ | Quay lại, trở về. | She will come back next week. | — |  |
+| 7 | A1 | `as` | preposition | /ˈæs/ | Như là, với tư cách là. | My uncle works as a math teacher at a local school. | — |  |
+| 8 | A1 | `sell` | verb | /sɛl/ | bán | Local farmers sell fresh vegetables and fruit every morning. | — |  |
 | 9 | A1 | `quiet` | adjective | /ˈkwaɪət/ | yên tĩnh, im lặng | The school library is always a quiet place to read. | — |  |
 | 10 | A1 | `away` | adverb | /əˈweɪ/ | Xa, rời xa, đi khỏi. | The small bird flew away when we opened the window. | — |  |
 | 11 | A1 | `but` | conjunction | /bʌt/ | Nhưng, nhưng mà. | I wanted to play outside, but it started raining heavily. | — |  |
 | 12 | A1 | `meal` | noun | /mil/ | bữa ăn | Our family enjoys a warm home-cooked meal every evening. | — |  |
-| 13 | A1 | `hello` | other | /həˈloʊ/ | xin chào | She smiled warmly and said hello to the new classmate. | thiếu/khác từ loại |  |
-| 14 | A1 | `stand up` | phrase | /stænd ʌp/ | Đứng lên. | All the students stand up when the teacher enters class. | — |  |
-| 15 | A1 | `as` | preposition | /ˈæs/ | Như là, với tư cách là. | My uncle works as a math teacher at a local school. | — |  |
-| 16 | A1 | `say` | verb | /seɪ/ / UK /seɪ/ | nói, bảo | Always remember to say thank you when someone helps you. | — |  |
+| 13 | A1 | `welcome` | other | /ˈwɛlkəm/ | chào mừng, hoan nghênh | Welcome to our English club and please take a seat. | thiếu/khác từ loại |  |
+| 14 | A1 | `of course` | phrase | /ʌv kɔɹs/ | Dĩ nhiên, tất nhiên. | Of course you can come. | — |  |
+| 15 | A1 | `below` | preposition | /bɪ.ˈloʊ/ | ở dưới, thấp hơn | Please write your full name on the line below this box. | — |  |
+| 16 | A1 | `meet` | verb | /mit/ | gặp, gặp gỡ | Let us meet outside the school gate at three o'clock. | — |  |
 | 17 | A1 | `dark` | adjective | /dɑɹk/ | Tối, tối tăm (ít ánh sáng). | It gets dark early outside during the cold winter months. | — |  |
-| 18 | A1 | `not` | adverb | /nɑt/ | Không. | I did not say so | — |  |
+| 18 | A1 | `not` | adverb | /nɑt/ | Không. | I did not say so. | — |  |
 | 19 | A1 | `until` | conjunction | /ənˈtɪl/ | Cho đến khi, cho tới, tới tận. | Do not open the cap until using. | — |  |
 | 20 | A1 | `example` | noun | /ɪɡˈzæmpəl/ / UK /ɪɡˈzɑːm.pəl/ | Ví dụ, thí dụ | The teacher wrote a clear example on the whiteboard for us. | — |  |
 | 21 | A2 | `sudden` | adjective | /ˈsʌdən/ | Thình lình, đột ngột. | A sudden rainstorm stopped our outdoor picnic in the park. | — |  |
@@ -38,7 +38,7 @@
 | 31 | A2 | `however` | conjunction | /ˌhaʊˈɛvɚ/ / UK /hɑʊˈɛvə/ | Tuy nhiên, tuy vậy | The math homework looked hard; however, I finished it on time. | — |  |
 | 32 | A2 | `traveler` | noun | /ˈtɹævəlɚ/ | Du khách, người đi du lịch | Every traveler must show a valid passport at the airport counter. | — |  |
 | 33 | A2 | `plenty` | other | /ˈplɛn.ti/ | Nhiều, rất nhiều, dư dả. | We have plenty of fresh fruit and cold water for the family picnic. | thiếu/khác từ loại |  |
-| 34 | A2 | `do the ironing` | phrase | /du ði ˈaɪɚnɪŋ/ | Là (ủi) quần áo cho phẳng phiu (phổ biến ở cả Anh-Anh và Anh-Mỹ). | My father usually listens to the radio while he does the ironing on Sunday. | — |  |
+| 34 | A2 | `do the ironing` | phrase | /du ði ˈaɪɚnɪŋ/ | Là (ủi) quần áo cho phẳng phiu. | My father usually listens to the radio while he does the ironing on Sunday. | — |  |
 | 35 | A2 | `without` | preposition | /wɪθˈaʊt/ | Không có, thiếu. | Never ride your bicycle at night without turning on the front light. | — |  |
 | 36 | A2 | `send` | verb | /sɛnd/ | Gửi, gửi đi (thư, quà, tin nhắn) | I will send a postcard to my grandparents from our beach vacation. | — |  |
 | 37 | A2 | `unfair` | adjective | /ˌən.ˈfɛr/ | Không công bằng, bất công, thiên vị. | The players thought the referee made an unfair decision during the match. | — |  |
@@ -55,7 +55,7 @@
 | 48 | B1 | `dump` | verb | /dʌmp/ | đổ bỏ, vứt bỏ bừa bãi | Factories must never dump untreated waste into rivers or coastal waters. | — |  |
 | 49 | B1 | `fortunate` | adjective | /ˈfɔrtʃ.nət/ | may mắn | We were very fortunate to catch the last train home before the heavy storm. | — |  |
 | 50 | B1 | `rarely` | adverb | /ˈɹɛɹli/ | hiếm khi, ít khi | My grandfather rarely drinks coffee at night because it keeps him awake. | — |  |
-| 51 | B1 | `unless` | conjunction | /ənˈlɛs/ | Trừ phi, trừ khi, nếu không. | I shall not go unless the weather is fine | — |  |
+| 51 | B1 | `unless` | conjunction | /ənˈlɛs/ | Trừ phi, trừ khi, nếu không. | I shall not go unless the weather is fine. | — |  |
 | 52 | B1 | `headline` | noun | /ˈhɛdˌlaɪn/ | tiêu đề báo, dòng tít lớn | Our school's robotics victory appeared in the front-page headline of the city newspaper. | — |  |
 | 53 | B1 | `whoever` | other | /huˈɛvɚ/ | Ai, người nào, bất cứ ai, bất cứ người nào, dù ai. | to everybody whoever he may be | thiếu/khác từ loại |  |
 | 54 | B1 | `take pride in` | phrase | /teɪk pɹaɪd ɪn/ | Tự hào và chăm chút cho thành quả hoặc công việc của mình. | Local potters take pride in shaping every ceramic teapot entirely by hand. | — |  |
@@ -78,7 +78,7 @@
 | 71 | B2 | `whereas` | conjunction | /wɛˈɹæz/ | Trong khi đó, trái lại (dùng để so sánh hai vế đối lập). | Northern winters feel crisp and cool, whereas southern Vietnam stays warm all year round. | — |  |
 | 72 | B2 | `draft` | noun | /dɹæft/ | Bản nháp, bản phác thảo; luồng gió lùa. | Always write a rough draft first so you can organize your ideas cleanly. | — |  |
 | 73 | B2 | `get a second wind` | phrase | /ɡɛt ə ˈsɛkənd wɪnd/ | Lấy lại sức lực và sự hăng hái sau một lúc mệt mỏi. | After drinking cold water at the midpoint, the runner got a second wind for the final lap. | — |  |
-| 74 | B2 | `considering` | preposition | /kənˈsɪdəɹɪŋ/ | Vì rằng, thấy rằng, xét rằng. | it was not so bad considering it was his first attempt | — |  |
+| 74 | B2 | `considering` | preposition | /kənˈsɪdəɹɪŋ/ | Vì rằng, thấy rằng, xét rằng. | It was not so bad considering it was his first attempt. | — |  |
 | 75 | B2 | `dip` | verb | /dɪp/ | Chấm, nhúng nhẹ; giảm nhẹ tạm thời. | We dipped warm crispy spring rolls into sweet-and-sour fish sauce with pickled carrots. | — |  |
 | 76 | B2 | `unfashionable` | adjective | /ənˈfæʃənəbəl/ | Lỗi mốt, không còn hợp thời trang hiện tại. | Even though oversized glasses once seemed unfashionable, many students wear them proudly today. | — |  |
 | 77 | B2 | `potentially` | adverb | /pəˈtɛnʃəli/ | Có tiềm năng, có khả năng xảy ra. | Checking weather alerts early helps hikers avoid potentially dangerous mountain flash floods. | — |  |
