@@ -18,6 +18,7 @@ import BanhMiCardArt from '../games/banhmi/BanhMiCardArt';
 import BanhMiTryCard from '../games/banhmi/BanhMiTryCard';
 import FieldClaimCardArt from '../games/chiemo/FieldClaimCardArt';
 import FieldClaimTryCard from '../games/chiemo/FieldClaimTryCard';
+import CoVuaTryCard from '../games/chess/CoVuaTryCard';
 import { playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import { SLOGAN_LEAD } from '../../config/brand';
 import { isGameOn } from '../../config/gameFlags';
@@ -170,6 +171,8 @@ const WORLDS_ON = WORLD_ORDER.filter(isGameOn);
 // Cắm Cờ Đồng Làng (Chiếm Ô PR 3): after Quán Bánh Mì, the last game; listed only once its flag is on.
 WORLD_ORDER.push('field_claim');
 if (isGameOn('field_claim')) WORLDS_ON.push('field_claim');
+// Cờ vua (PR 4c): after Cắm Cờ Đồng Làng, for its try card's colour; listed with the games once its flag is on (PR 5).
+WORLD_ORDER.push('chess');
 const WORLD_TONES = ['#5eead4', '#86efac', '#fdba74', '#93c5fd', '#c4b5fd'];
 /** Drawn art for a game without a screenshot (Đại chiến Boss and Kéo co, 11/12/2026: the game kit's own pictures). */
 const WORLD_ART: Partial<Record<GameMode, () => ReactNode>> = { boss_raid: () => <BossCardArt />, tug_of_war: () => <TugCardArt wide />, kayak_rush: () => <KayakCardArt wide />, river_fishing: () => <FishingCardArt wide /> };
@@ -236,6 +239,8 @@ export function Worlds() {
           {!isGameOn('banh_mi_shop') && <BanhMiTryCard tone={WORLD_TONES[WORLD_ORDER.indexOf('banh_mi_shop') % WORLD_TONES.length]} />}
           {/* Cắm Cờ Đồng Làng while its flag is off: only with ?thu-chiem-o=1 (Chiếm Ô PR 3). */}
           {!isGameOn('field_claim') && <FieldClaimTryCard tone={WORLD_TONES[WORLD_ORDER.indexOf('field_claim') % WORLD_TONES.length]} />}
+          {/* Cờ vua while its flag is off: only with ?thu-co-vua=1 (PR 4c), a try game on the demo battle. */}
+          {!isGameOn('chess') && <CoVuaTryCard tone={WORLD_TONES[WORLD_ORDER.indexOf('chess') % WORLD_TONES.length]} />}
         </div>
       </div>
     </section>

@@ -79,7 +79,7 @@ async function call<T>(path: string, init: RequestInit & { token?: string }): Pr
 }
 
 export const sessionApi = {
-  start: (body: { battleId: string; variant: number | null; nickname: string; avatar: string; studentKey: string; castFlow?: boolean; tryArena?: boolean; tryBanhMi?: boolean }) =>
+  start: (body: { battleId: string; variant: number | null; nickname: string; avatar: string; studentKey: string; castFlow?: boolean; tryArena?: boolean; tryBanhMi?: boolean; tryChess?: boolean }) =>
     call<{ token: string; view: SessionView }>('/api/session', { method: 'POST', body: JSON.stringify(body) }),
   current: (token: string) => call<{ view: SessionView }>('/api/session', { method: 'GET', token }),
   /** mcq: { chosenIdx } (-1 = timeout). Other formats: { response } — graded on the server. */

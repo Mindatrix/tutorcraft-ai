@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     }
     // Signed in (tc_student) and joining their own tutor's open class match: play as the account.
     const account = isDemoBattleId(battleId) ? null : await linkedAccount(req, battleId, { accounts: studentAccounts, openMatch: (id) => matches().openWithTutor(id) });
-    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow, account, ...{ tryArena: body.tryArena }, ...{ tryBanhMi: body.tryBanhMi }, ...{ tryFieldClaim: body.tryFieldClaim } });
+    const res = await sessions.start({ battleId, variant: body.variant, nickname: body.nickname, avatar: body.avatar, studentKey: body.studentKey, castFlow: body.castFlow, account, ...{ tryArena: body.tryArena }, ...{ tryBanhMi: body.tryBanhMi }, ...{ tryFieldClaim: body.tryFieldClaim }, ...{ tryChess: body.tryChess } });
     return Response.json(res, { headers: { 'Cache-Control': 'no-store' } });
   } catch (e) {
     return sessionErrorResponse(e);
