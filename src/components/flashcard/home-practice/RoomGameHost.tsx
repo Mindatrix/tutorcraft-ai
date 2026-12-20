@@ -49,9 +49,18 @@ export default function RoomGameHost(props: RoomGameHostProps) {
   if (props.room.game === 'word_arena') return <RoomArenaHost {...props} />;
   if (props.room.game !== 'tug_of_war' || !game) {
     return (
-      <p role="alert" className="mx-auto max-w-md px-4 py-10 text-center text-sm text-[#515154]">
-        Phòng này chưa chơi được bằng cảnh game.
-      </p>
+      <div role="alert" className="mx-auto max-w-md space-y-3 px-4 py-10 text-center">
+        <p className="text-sm font-semibold text-[#515154]">
+          Phòng này chưa chơi được bằng cảnh game.
+        </p>
+        <button
+          type="button"
+          onClick={props.onLeave}
+          className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#1D1D1F] bg-white px-5 text-sm font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+        >
+          Quay lại
+        </button>
+      </div>
     );
   }
   return <TugRoom {...props} game={game} />;

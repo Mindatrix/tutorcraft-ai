@@ -374,9 +374,14 @@ export default function ClassRoomsView() {
                   </button>
                 </div>
               ) : filteredRooms.length === 0 ? (
-                <p className="py-6 text-center text-sm text-[#515154]">
-                  Chưa có phòng 1-1 nào trong mục này.
-                </p>
+                <div className="space-y-1 py-6 text-center">
+                  <p className="text-sm font-semibold text-[#1D1D1F]">
+                    Chưa có phòng 1-1 nào trong mục này.
+                  </p>
+                  <p className="text-xs text-[#515154]">
+                    Khi học sinh tạo phòng đấu 1-1 trong lớp, danh sách sẽ hiện tại đây.
+                  </p>
+                </div>
               ) : (
                 <>
                   <ul
