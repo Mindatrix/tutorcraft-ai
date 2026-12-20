@@ -36,6 +36,7 @@ import {
   toCalendarDayKey,
 } from './home-report';
 import {
+  TUTOR_WORKSPACE_HREF,
   createTutorHomePracticeDataSource,
   type TutorClassItem,
 } from './tutor-data-source';
@@ -78,7 +79,12 @@ export default function HomePracticeReportView() {
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const [classes, setClasses] = useState<TutorClassItem[]>([]);
-  const [selectedClassId, setSelectedClassId] = useState('');
+  const requestedClassId = (
+    searchParams.get('classId') ??
+    searchParams.get('class') ??
+    ''
+  ).trim();
+  const [selectedClassId, setSelectedClassId] = useState(requestedClassId);
   const [classesLoading, setClassesLoading] = useState<boolean>(isApiMode);
   const [classesError, setClassesError] =
     useState<HomePracticeDataError | null>(null);
@@ -250,13 +256,19 @@ export default function HomePracticeReportView() {
     <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
       {/* Header cố định nền sáng */}
       <header className="sticky top-0 z-30 border-b border-black/10 bg-white">
-        <div className="mx-auto flex min-h-[56px] max-w-[1040px] items-center justify-between gap-2 px-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="mx-auto flex min-h-[56px] max-w-[1040px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <Link
-              href="/flashcard-demo"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              href={TUTOR_WORKSPACE_HREF}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Về Bàn làm việc</span>
+            </Link>
+            <Link
+              href="/flashcard-demo"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+            >
               <span>Thư viện</span>
             </Link>
             <div className="min-w-0">
@@ -273,7 +285,7 @@ export default function HomePracticeReportView() {
             type="button"
             disabled={isApiMode && (classesLoading || resultsLoading || report.totalStudents === 0)}
             onClick={handleDownloadCsv}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-base font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Tải .csv</span>

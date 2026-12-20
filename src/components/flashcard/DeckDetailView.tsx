@@ -26,6 +26,7 @@ import {
   Printer,
   RotateCcw,
   Search,
+  Send,
   Shuffle,
   Sparkles,
   Star,
@@ -33,6 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import ExportWordListModal from './ExportWordListModal';
+import { buildAssignLessonHref } from './home-practice/tutor-data-source';
 import PasteDeckModal from './PasteDeckModal';
 import {
   formatBackupTimeVi,
@@ -560,6 +562,13 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
 
           {/* Thanh nhập / xuất danh sách văn bản + Hoàn tác lần nhập gần nhất */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Link
+              href={buildAssignLessonHref({ deckId: deck.id })}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-4 text-base font-bold text-white hover:bg-[#004A94]"
+            >
+              <Send className="h-4 w-4" aria-hidden="true" />
+              <span>Giao bài</span>
+            </Link>
             <button
               type="button"
               onClick={() => {

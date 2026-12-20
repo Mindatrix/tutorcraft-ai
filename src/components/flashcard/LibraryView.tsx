@@ -27,10 +27,12 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Send,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
+import { buildAssignLessonHref } from './home-practice/tutor-data-source';
 import {
   checkFlashcardStorageHealth,
   createMockFlashcardRepository,
@@ -1765,6 +1767,13 @@ export default function LibraryView() {
                                 className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-95 active:bg-[#005BB5]"
                               >
                                 Mở bộ thẻ
+                              </Link>
+                              <Link
+                                href={buildAssignLessonHref({ deckId: deck.id })}
+                                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#005BB5] bg-white px-4 text-base font-semibold text-[#005BB5] hover:bg-[#EEF5FF]"
+                              >
+                                <Send className="h-4 w-4" aria-hidden="true" />
+                                <span>Giao bài</span>
                               </Link>
                               <Link
                                 href={`/flashcard-demo/edit/${deck.id}`}

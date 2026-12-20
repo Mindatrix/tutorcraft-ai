@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   Archive,
   ArrowLeft,
+  BarChart3,
   BookOpen,
   CalendarClock,
   Check,
@@ -43,6 +44,8 @@ import { FIELD_MINUTE_CHOICES, FIELD_MINUTES_DEFAULT, FIELD_MINUTES_KEY } from '
 // Cờ vua (PR 5a): its own lines, added only.
 import { CHESS_LESSON_LEVEL_CHOICES, CHESS_LESSON_LEVEL_DEFAULT, CHESS_LESSON_MINUTE_CHOICES, CHESS_LESSON_MINUTES_DEFAULT, CHESS_LESSON_NOTE, CHESS_LEVEL_KEY, CHESS_MINUTES_KEY } from './lesson-draft';
 import {
+  TUTOR_WORKSPACE_HREF,
+  buildHomeReportHref,
   createTutorHomePracticeDataSource,
   type TutorClassItem,
   type TutorLessonItem,
@@ -65,6 +68,17 @@ export default function AssignLessonView() {
   const signInHref = tutorSignInHref(`${pathname}${query ? `?${query}` : ''}`);
   const sourceMode = resolveHomePracticeSourceMode(searchParams.get('source'));
   const isApiMode = sourceMode === 'api';
+  const requestedDeckId = (
+    searchParams.get('deckId') ??
+    searchParams.get('deck') ??
+    searchParams.get('lesson') ??
+    ''
+  ).trim();
+  const requestedClassId = (
+    searchParams.get('classId') ??
+    searchParams.get('class') ??
+    ''
+  ).trim();
 
   const seqRef = useRef(1);
   const [sourceDecks, setSourceDecks] = useState<readonly FixtureSourceDeck[]>(
@@ -91,12 +105,19 @@ export default function AssignLessonView() {
     useState<HomePracticeDataError | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
 
-  const [selectedDeckId, setSelectedDeckId] = useState<string>(
-    FIXTURE_SOURCE_DECKS[0]?.id ?? '',
-  );
-  const [classId, setClassId] = useState<string>(
-    isApiMode ? '' : (FIXTURE_CLASSES[0]?.id ?? ''),
-  );
+  const [selectedDeckId, setSelectedDeckId] = useState<string>(() => {
+    const matched = requestedDeckId
+      ? FIXTURE_SOURCE_DECKS.find((d) => d.id === requestedDeckId)
+      : null;
+    return matched?.id ?? FIXTURE_SOURCE_DECKS[0]?.id ?? '';
+  });
+  const [classId, setClassId] = useState<string>(() => {
+    if (isApiMode) return requestedClassId;
+    const matched = requestedClassId
+      ? FIXTURE_CLASSES.find((c) => c.id === requestedClassId)
+      : null;
+    return matched?.id ?? FIXTURE_CLASSES[0]?.id ?? '';
+  });
   const [topicId, setTopicId] = useState<string>(
     FIXTURE_SOURCE_DECKS[0]?.topicId ?? '',
   );
@@ -227,13 +248,16 @@ export default function AssignLessonView() {
           });
           setSourceDecks(fromLocal);
           setDeckSourceLabel('localStorage');
-          const first = fromLocal[0];
-          setSelectedDeckId(first.id);
-          setTitle(first.title.slice(0, MAX_LESSON_TITLE_LENGTH));
+          const picked =
+            (requestedDeckId
+              ? fromLocal.find((d) => d.id === requestedDeckId)
+              : null) ?? fromLocal[0];
+          setSelectedDeckId(picked.id);
+          setTitle(picked.title.slice(0, MAX_LESSON_TITLE_LENGTH));
           setTopicId(
-            resolveTopicById(first.topicId, loadedTopics).isUnclassified
+            resolveTopicById(picked.topicId, loadedTopics).isUnclassified
               ? ''
-              : (first.topicId ?? ''),
+              : (picked.topicId ?? ''),
           );
         }
       } catch {
@@ -243,7 +267,7 @@ export default function AssignLessonView() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [requestedDeckId]);
 
   const selectedDeck = useMemo(
     () => sourceDecks.find((d) => d.id === selectedDeckId) ?? null,
@@ -386,13 +410,19 @@ export default function AssignLessonView() {
     <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
       {/* Header cố định nền sáng */}
       <header className="sticky top-0 z-30 border-b border-black/10 bg-white">
-        <div className="mx-auto flex min-h-[56px] max-w-[1040px] items-center justify-between gap-2 px-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="mx-auto flex min-h-[56px] max-w-[1040px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <Link
-              href="/flashcard-demo"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              href={TUTOR_WORKSPACE_HREF}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Về Bàn làm việc</span>
+            </Link>
+            <Link
+              href="/flashcard-demo"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+            >
               <span>Thư viện</span>
             </Link>
             <div className="min-w-0">
@@ -407,7 +437,7 @@ export default function AssignLessonView() {
 
           <Link
             href={reportHref}
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-black/20 bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-black/20 bg-[#F5F5F7] px-3.5 text-base font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
           >
             <span className="hidden sm:inline">Xem báo cáo ở nhà</span>
             <span className="sm:hidden">Báo cáo</span>
@@ -839,14 +869,26 @@ export default function AssignLessonView() {
             )}
 
             {notice && (
-              <p
+              <div
                 role="status"
                 aria-live="polite"
-                className="flex items-start gap-2 border border-[#1B7A43]/40 bg-[#EAF6EE] px-3.5 py-2.5 text-xs font-semibold text-[#14532D]"
+                className="flex flex-wrap items-center justify-between gap-3 border border-[#1B7A43]/40 bg-[#EAF6EE] px-3.5 py-2.5 text-sm font-semibold text-[#14532D]"
               >
-                <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{notice}</span>
-              </p>
+                <p className="flex min-w-0 flex-1 items-start gap-2">
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{notice}</span>
+                </p>
+                <Link
+                  href={buildHomeReportHref(isApiMode ? classId : undefined)}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#005BB5] px-4 text-base font-bold text-white hover:bg-[#004A94]"
+                >
+                  <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                  <span>Xem kết quả</span>
+                </Link>
+              </div>
             )}
 
             <div className="flex flex-wrap items-center justify-end gap-2">
