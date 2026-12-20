@@ -1103,7 +1103,7 @@ function FlipStudySession({
                       e.stopPropagation();
                       setIsFlipped(true);
                     }}
-                    className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-[#0071E3] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0076DF] active:scale-95 md:bottom-5 md:px-8 md:py-3 md:text-base landscape:bottom-2 landscape:py-1.5 landscape:text-xs"
+                    className="absolute bottom-3 left-1/2 min-h-[44px] -translate-x-1/2 rounded-full bg-[#0071E3] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0076DF] active:scale-95 md:bottom-5 md:px-8 md:py-3 md:text-base landscape:bottom-2 landscape:py-2 landscape:text-xs"
                   >
                     Lật xem mặt sau (Space)
                   </button>

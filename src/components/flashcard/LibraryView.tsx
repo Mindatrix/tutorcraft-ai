@@ -1198,7 +1198,7 @@ export default function LibraryView() {
                 />
                 <button
                   type="submit"
-                  className="min-h-[36px] shrink-0 rounded-full bg-[#0071E3] px-3.5 text-xs font-semibold text-white hover:bg-[#0076DF]"
+                  className="min-h-[44px] shrink-0 rounded-full bg-[#0071E3] px-3.5 text-xs font-semibold text-white hover:bg-[#0076DF]"
                 >
                   Thêm
                 </button>
