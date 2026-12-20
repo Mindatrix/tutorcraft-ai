@@ -54,6 +54,8 @@ export const LESSON_GAME_ALIASES: Readonly<Record<string, string>> = {
   banhmi: 'banh_mi_shop',
   // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): accepted only while its flag is on (lessonGames).
   chiemo: 'field_claim',
+  // Cờ vua (PR 5a): accepted only while its flag is on (lessonGames).
+  covua: 'chess',
 };
 
 /** Games a lesson may name: every game switched on in gameFlags.ts, plus 'practice'. */

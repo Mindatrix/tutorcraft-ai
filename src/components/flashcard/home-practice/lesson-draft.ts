@@ -32,6 +32,8 @@ export const LESSON_GAME_OPTIONS = [
   ...banhMiLessonOption(GAME_FLAGS.banh_mi_shop),
   // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): only while its flag is on; off by default.
   ...fieldClaimLessonOption(GAME_FLAGS.field_claim),
+  // Cờ vua (PR 5a): only while its flag is on; off by default.
+  ...chessLessonOption(GAME_FLAGS.chess),
 ] as const;
 
 /** Võ Đài Từ Vựng's choice in "Giao bài": listed only when `on` (its game flag). */
@@ -49,6 +51,11 @@ export function fieldClaimLessonOption(on: boolean): readonly { readonly id: 'ch
   return on ? [{ id: 'chiemo', label: 'Cắm Cờ Đồng Làng' }] : [];
 }
 
+/** Cờ vua's choice in "Giao bài": listed only when `on` (its game flag). */
+export function chessLessonOption(on: boolean): readonly { readonly id: 'covua'; readonly label: 'Cờ vua' }[] {
+  return on ? [{ id: 'covua', label: 'Cờ vua' }] : [];
+}
+
 /**
  * Cắm Cờ Đồng Làng: the match's length the tutor picks in "Giao bài" (N1; not in the Studio yet),
  * kept in the lesson's settings.extra under this key (no new column). 5/10/15/30, default 10.
@@ -61,6 +68,42 @@ export const FIELD_MINUTES_DEFAULT = 10;
 export function lessonFieldMinutes(settings: LessonSnapshotSettings | null | undefined): number {
   const v = settings?.extra?.[FIELD_MINUTES_KEY];
   return typeof v === 'number' && (FIELD_MINUTE_CHOICES as readonly number[]).includes(v) ? v : FIELD_MINUTES_DEFAULT;
+}
+
+/**
+ * Cờ vua (PR 5a): the game's length and the bot's level the tutor picks in "Giao bài", kept in the
+ * lesson's settings.extra under these keys (no new column). 10/20/30 minutes (default 30), level 1–5
+ * (default 3). Same rule as Cắm Cờ Đồng Làng: a value that was set must be one of the choices;
+ * missing = the default.
+ */
+export const CHESS_MINUTES_KEY = 'chessMinutes';
+export const CHESS_LESSON_MINUTE_CHOICES = [10, 20, 30] as const;
+export const CHESS_LESSON_MINUTES_DEFAULT = 30;
+export const CHESS_LEVEL_KEY = 'chessLevel';
+export const CHESS_LESSON_LEVEL_CHOICES = [1, 2, 3, 4, 5] as const;
+export const CHESS_LESSON_LEVEL_DEFAULT = 3;
+/** The short note under Cờ vua's choices. */
+export const CHESS_LESSON_NOTE = 'Cờ vua: mỗi lượt có một câu hỏi; trả lời sai thì mất lượt.';
+
+/** The game's length of a lesson: its saved choice, or 30. */
+export function lessonChessMinutes(settings: LessonSnapshotSettings | null | undefined): number {
+  const v = settings?.extra?.[CHESS_MINUTES_KEY];
+  return typeof v === 'number' && (CHESS_LESSON_MINUTE_CHOICES as readonly number[]).includes(v) ? v : CHESS_LESSON_MINUTES_DEFAULT;
+}
+
+/** The bot's level of a lesson: its saved choice, or 3. */
+export function lessonChessLevel(settings: LessonSnapshotSettings | null | undefined): number {
+  const v = settings?.extra?.[CHESS_LEVEL_KEY];
+  return typeof v === 'number' && (CHESS_LESSON_LEVEL_CHOICES as readonly number[]).includes(v) ? v : CHESS_LESSON_LEVEL_DEFAULT;
+}
+
+/** The error for Cờ vua's settings (a set value off the choices), else null. */
+export function chessLessonSettingsError(extra: LessonSnapshotSettings['extra'] | null | undefined): string | null {
+  const minutes = extra?.[CHESS_MINUTES_KEY];
+  if (minutes !== undefined && !(CHESS_LESSON_MINUTE_CHOICES as readonly unknown[]).includes(minutes)) return 'Thời lượng Cờ vua phải là 10, 20 hoặc 30 phút.';
+  const level = extra?.[CHESS_LEVEL_KEY];
+  if (level !== undefined && !(CHESS_LESSON_LEVEL_CHOICES as readonly unknown[]).includes(level)) return 'Mức máy Cờ vua phải từ 1 đến 5.';
+  return null;
 }
 
 export type LessonGameId = (typeof LESSON_GAME_OPTIONS)[number]['id'];
@@ -160,6 +203,9 @@ export function validateLessonDraft(
   if (!errors.gameId && draft.gameId === 'chiemo' && fieldMinutes !== undefined && !(FIELD_MINUTE_CHOICES as readonly unknown[]).includes(fieldMinutes)) {
     errors.gameId = 'Thời lượng Cắm Cờ Đồng Làng phải là 5, 10, 15 hoặc 30 phút.';
   }
+  // Cờ vua: a length or a level the tutor set must be one of the choices (missing = 30 minutes, level 3).
+  const chessError = !errors.gameId && draft.gameId === 'covua' ? chessLessonSettingsError(draft.settings?.extra) : null;
+  if (chessError) errors.gameId = chessError;
 
   return {
     ok: Object.keys(errors).length === 0,

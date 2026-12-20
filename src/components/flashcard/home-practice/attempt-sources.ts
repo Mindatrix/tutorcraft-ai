@@ -25,6 +25,8 @@ const SOLO_GAME_NAMES: Readonly<Record<string, string>> = {
   word_arena: 'Võ Đài Từ Vựng',
   banh_mi_shop: 'Quán Bánh Mì Từ Vựng',
   field_claim: 'Cắm Cờ Đồng Làng',
+  // Cờ vua (PR 5a).
+  chess: 'Cờ vua',
 };
 
 export function emptySourceCounts(): AttemptSourceCounts {
