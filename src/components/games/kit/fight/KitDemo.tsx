@@ -75,6 +75,8 @@ const ArenaFight = dynamic(() => import('../../arena/ArenaFight'), { ssr: false 
 const BanhMiShop = dynamic(() => import('../../banhmi/BanhMiShop'), { ssr: false });
 // Cắm Cờ Đồng Làng (Chiếm Ô, PR 2, 19/12/2026): tried here only, from its own button under Quán Bánh Mì's.
 const CamCoDongLang = dynamic(() => import('../../chiemo/CamCoDongLang'), { ssr: false });
+// Cờ vua (PR 3a, 20/12/2026): bàn và quân thử với máy, từ nút riêng dưới nút Cắm Cờ Đồng Làng.
+const ChessBoardDemo = dynamic(() => import('../../chess/ChessBoardDemo'), { ssr: false });
 
 export default function KitDemo() {
   const client = useSyncExternalStore(noop, () => true, () => false);
@@ -90,6 +92,7 @@ function KitDemoGame({ onArena, onBanhMi }: { onArena: () => void; onBanhMi: () 
   const [s, setS] = useState<KitState>(() => kitStart(2, readLastHero(window.localStorage) ?? HEROES[0].id));
   const [gallery, setGallery] = useState(false);
   const [fieldClaim, setFieldClaim] = useState(false);
+  const [chess, setChess] = useState(false);
   const lv = DEMO_LEVELS.find((l) => l.id === s.level) ?? DEMO_LEVELS[1];
   const cfg = lv.cfg;
   const seconds = cfg.seconds ?? DEFAULT_SECONDS;
@@ -236,6 +239,7 @@ function KitDemoGame({ onArena, onBanhMi }: { onArena: () => void; onBanhMi: () 
   const corner = <CornerButtons music={sound.music} sfx={sound.sfx} onMusic={() => setMusicEnabled(!sound.music)} onSfx={() => setSfxEnabled(!sound.sfx)} onLeave={s.screen === 'lobby' ? undefined : () => setLeaving(true)} />;
 
   if (fieldClaim) return <CamCoDongLang onExit={() => setFieldClaim(false)} />;
+  if (chess) return <ChessBoardDemo onExit={() => setChess(false)} />;
   return (
     <GameFrame
       bg="bg-[#69b043]"
@@ -360,6 +364,9 @@ function KitDemoGame({ onArena, onBanhMi }: { onArena: () => void; onBanhMi: () 
                 </button>
                 <button type="button" onClick={() => setFieldClaim(true)} className="min-h-11 w-full rounded-2xl bg-lime-200 px-3 text-base font-black text-slate-950 outline-none ring-2 ring-lime-50 focus-visible:ring-white" data-try-field-claim>
                   Thử Cắm Cờ Đồng Làng
+                </button>
+                <button type="button" onClick={() => setChess(true)} className="min-h-11 w-full rounded-2xl bg-sky-200 px-3 text-base font-black text-slate-950 outline-none ring-2 ring-sky-50 focus-visible:ring-white" data-try-chess>
+                  Thử bàn cờ vua
                 </button>
                 </div>
               }
