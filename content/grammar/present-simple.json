@@ -5,7 +5,7 @@
   "group": "tenses",
   "cefr": "A1",
   "tracks": ["cert", "school"],
-  "exams": ["IELTS", "TOEIC", "VSTEP", "Cambridge", "Aptis", "SAT", "GiuaKy", "CuoiKy", "Vao10", "THPT"],
+  "exams": ["IELTS", "TOEIC", "VSTEP", "Cambridge", "Aptis", "SAT", "GiuaKy", "CuoiKy", "Vao10"],
   "question_types": ["multiple-choice", "verb-form", "error-correction"],
   "form": {
     "affirmative": "I / you / we / they + V\nhe / she / it + V-s/es\nbe: I am · he / she / it is · you / we / they are",

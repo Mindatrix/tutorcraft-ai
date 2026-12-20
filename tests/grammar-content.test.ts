@@ -411,3 +411,9 @@ test('ngữ pháp đợt 10: đủ 10 chủ điểm mới (4 A1, 2 A2, 1 B2, 3 C
   }
   assert.deepEqual(totalCefr, { A1: 6, A2: 30, B1: 46, B2: 26, C1: 8 });
 });
+
+test('toan kho ngu phap: tam thoi khong chu diem nao gan nhan THPT khi chua doi chieu van ban Bo', () => {
+  const withThpt = raws.filter((t) => t.exams.includes('THPT')).map((t) => t.id);
+  assert.deepEqual(withThpt, [], 'Không chủ điểm nào trong content/grammar được gắn nhãn THPT');
+  assert.deepEqual(filterTopics(GRAMMAR_TOPICS, 'school', 'THPT'), []);
+});

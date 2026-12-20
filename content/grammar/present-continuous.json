@@ -5,7 +5,7 @@
   "group": "tenses",
   "cefr": "A1",
   "tracks": ["cert", "school"],
-  "exams": ["IELTS", "TOEIC", "VSTEP", "Cambridge", "Aptis", "GiuaKy", "CuoiKy", "Vao10", "THPT"],
+  "exams": ["IELTS", "TOEIC", "VSTEP", "Cambridge", "Aptis", "GiuaKy", "CuoiKy", "Vao10"],
   "question_types": ["multiple-choice", "verb-form", "error-correction"],
   "form": {
     "affirmative": "S + am / is / are + V-ing",
