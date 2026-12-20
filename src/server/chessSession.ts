@@ -9,7 +9,7 @@
 import { GameMode, REVIEW_ID_STEP, TIMEOUT_GRACE_MS, type Question } from '../engine';
 import { fieldClaimPick } from '../engine/fieldclaim';
 import type { SessionLogEntry } from '../engine/session';
-import { applyMove, applyPass, gameStatus, initialState, isInCheck, legalMoves, materialScore, moveFromUci, moveToSan, moveToUci, toFen, type ChessColor, type ChessState } from '../engine/chess';
+import { applyMove, applyPass, initialState, isInCheck, isInsufficientMaterial, legalMoves, materialScore, moveFromUci, moveToSan, moveToUci, repetitionCount, toFen, type ChessColor, type ChessMove, type ChessState } from '../engine/chess';
 import { chessBotAnswersCorrectly, chessBotLevelFor, chooseChessBotMove, type ChessBotLevel } from '../engine/chessBot';
 import { starsFor } from '../engine/gameKit';
 import type { LoadedBattle } from './battles';
@@ -208,14 +208,6 @@ export function chessStartAt(log: readonly SessionLogEntry[]): number | null {
   return first ? first.at : null;
 }
 
-/** The end the board itself gives at the start of a turn (mate, stalemate, draws, a king taken), else null. */
-function boardEnd(state: ChessState): ChessEnd | null {
-  const st = gameStatus(state);
-  if (st.kind === 'checkmate' || st.kind === 'king_captured') return { kind: st.kind, winner: st.winner };
-  if (st.kind === 'draw') return { kind: 'draw', reason: st.reason };
-  return null;
-}
-
 /** Time up (or the log full): more material wins (Tốt 1, Tượng 2, Mã 3, Xe 4, Hậu 5), then more right answers, else a draw. */
 export function chessEndOnTime(state: ChessState, correct: { w: number; b: number }, log = false): ChessEnd {
   const m = materialScore(state);
@@ -251,81 +243,163 @@ export function chessBotTurn(state: ChessState, opts: { seed: string; level: num
   return { right, uci: first ? moveToUci(first) : null };
 }
 
+type ChessTurn = { logIdx: number; right: boolean; at: number };
+
+/** The board replayed so far from one log: carried on when the same log grows (speed PR, Đạt 20/12). */
+interface ChessBoard {
+  seed: string;
+  level: number;
+  /** The log entries read (by identity) and the turns met in them, to know a longer log goes on from this one. */
+  entries: SessionLogEntry[];
+  turnsKey: string;
+  state: ChessState;
+  /** legalMoves(state), worked out once per position (null = not yet). */
+  legal: ChessMove[] | null;
+  phase: 'question' | 'move' | 'bot';
+  ply: number;
+  botTurns: number;
+  botRight: boolean | null;
+  movableAt: number | null;
+  end: ChessEnd | null;
+  tampered: boolean;
+  correct: { w: number; b: number };
+  played: ChessPlayed[];
+}
+
+const UCI_RE = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+/** The position before each real move played, for its SAN (worked out only for the view, then kept). */
+const sanSource = new WeakMap<ChessPlayed, { state: ChessState; move: ChessMove; san?: string }>();
+/** The last boards replayed (a call reads its log, then writes the move and the bot's on top of it). */
+const recentBoards: ChessBoard[] = [];
+const RECENT_BOARDS = 4;
+
+function turnsKeyOf(turns: readonly ChessTurn[], upTo: number): string {
+  let key = '';
+  for (const t of turns) if (t.logIdx < upTo) key += `${t.logIdx}${t.right ? '+' : '-'}${t.at},`;
+  return key;
+}
+
+function legalOf(b: ChessBoard): ChessMove[] {
+  return (b.legal ??= legalMoves(b.state));
+}
+
+/** moveFromUci, from the position's legal moves already worked out. */
+function findMove(b: ChessBoard, uci: string): ChessMove | null {
+  if (!UCI_RE.test(uci)) return null;
+  return legalOf(b).find((m) => moveToUci(m) === uci) ?? null;
+}
+
+/** The end the board itself gives at the start of a turn (gameStatus, in its order), else null. */
+function boardEnd(b: ChessBoard): ChessEnd | null {
+  const s = b.state;
+  if (s.kingCapturedBy) return { kind: 'king_captured', winner: s.kingCapturedBy };
+  if (legalOf(b).length === 0) return isInCheck(s, s.turn) ? { kind: 'checkmate', winner: s.turn === 'w' ? 'b' : 'w' } : { kind: 'draw', reason: 'stalemate' };
+  if (isInsufficientMaterial(s)) return { kind: 'draw', reason: 'insufficient_material' };
+  if (repetitionCount(s) >= 3) return { kind: 'draw', reason: 'threefold' };
+  if (s.halfmove >= 100) return { kind: 'draw', reason: 'fifty_moves' };
+  return null;
+}
+
+function play(b: ChessBoard, by: ChessColor, uci: string | null): void {
+  const m = uci ? findMove(b, uci) : null;
+  const p: ChessPlayed = { by, uci: m ? uci : null, san: null };
+  if (m) sanSource.set(p, { state: b.state, move: m });
+  b.played.push(p);
+  b.state = m ? applyMove(b.state, m) : applyPass(b.state);
+  b.legal = null;
+  b.ply += 1;
+  b.end = boardEnd(b);
+}
+
+function step(b: ChessBoard, e: SessionLogEntry, turn: ChessTurn | undefined): void {
+  if (b.end) return;
+  if ((e.t === 'answer' || e.t === 'pair') && b.phase === 'question') {
+    if (!turn) return; // a matching question's pair before the last one
+    if (turn.right) {
+      b.correct.w += 1;
+      b.phase = 'move';
+      b.movableAt = turn.at;
+    } else {
+      play(b, 'w', null); // wrong or late: the turn passes (applyPass)
+      b.phase = 'bot';
+    }
+    return;
+  }
+  if (e.t === 'move' && b.phase === 'move') {
+    if (e.uci !== null && !findMove(b, e.uci)) b.tampered = true;
+    play(b, 'w', e.uci); // null = the 60 seconds ran out: the turn passes
+    b.movableAt = null;
+    b.phase = 'bot';
+    return;
+  }
+  if (e.t === 'bot' && b.phase === 'bot') {
+    const expectRight = chessBotAnswersCorrectly(botLevel(b.level), b.seed, b.botTurns);
+    let uci = e.uci;
+    if (!expectRight && uci !== null) {
+      b.tampered = true;
+      uci = null;
+    }
+    if (expectRight && (uci === null || !findMove(b, uci))) {
+      b.tampered = true;
+      uci = chessBotTurn(b.state, { seed: b.seed, level: b.level }, b.botTurns, b.ply).uci;
+    }
+    b.botRight = expectRight;
+    if (expectRight) b.correct.b += 1;
+    b.botTurns += 1;
+    play(b, 'b', uci);
+    b.phase = 'question';
+    return;
+  }
+  if (e.t === 'resign') b.end = { kind: 'resign', winner: 'b' };
+  else if (e.t === 'draw') b.end = { kind: 'draw', reason: 'agreed' };
+}
+
+/** The board for `log`: from a recent board whose log this one goes on from (same entries, same turns), else from the start. */
+function boardFor(log: readonly SessionLogEntry[], turns: readonly ChessTurn[], seed: string, level: number): ChessBoard {
+  let from: ChessBoard | null = null;
+  for (const r of recentBoards) {
+    const n = r.entries.length;
+    if (r.seed !== seed || r.level !== level || n > log.length || (from && from.entries.length >= n)) continue;
+    let same = true;
+    for (let i = n - 1; i >= 0 && same; i -= 1) same = r.entries[i] === log[i];
+    if (same && turnsKeyOf(turns, n) === r.turnsKey) from = r;
+  }
+  if (from && from.entries.length === log.length) return from;
+  const b: ChessBoard = from
+    ? { ...from, entries: log.slice(), correct: { ...from.correct }, played: from.played.slice() }
+    : { seed, level, entries: log.slice(), turnsKey: '', state: initialState(), legal: null, phase: 'question', ply: 0, botTurns: 0, botRight: null, movableAt: null, end: null, tampered: false, correct: { w: 0, b: 0 }, played: [] };
+  const byIdx = new Map(turns.map((t) => [t.logIdx, t]));
+  for (let i = from ? from.entries.length : 0; i < log.length; i += 1) step(b, log[i], byIdx.get(i));
+  b.turnsKey = turnsKeyOf(turns, log.length);
+  recentBoards.unshift(b);
+  if (recentBoards.length > RECENT_BOARDS) recentBoards.length = RECENT_BOARDS;
+  return b;
+}
+
 /**
  * The board from a session's log: the student's turns are the answers (rebuildSession's
  * `chessTurns`, in order), then their moves ({t:'move'}); the bot's turns are {t:'bot'}. Every
  * move, the bot's too, is checked with chess.ts. Pure: same log, same turns, same clock = same game.
+ * Each position's legal moves are worked out once; a log that goes on from one just replayed is
+ * carried on from it, not replayed again. `played[].san` stays null here: chessViewOf fills it.
  */
-export function chessReplay(log: readonly SessionLogEntry[], turns: readonly { logIdx: number; right: boolean; at: number }[], opts: ChessReplayOpts): ChessReplay {
-  const byIdx = new Map(turns.map((t) => [t.logIdx, t]));
-  let state = initialState();
-  // Declared with `as`: they change inside the callbacks below, so no narrowing from the first value.
-  let phase = 'question' as ChessReplay['phase'];
-  let ply = 0;
-  let botTurns = 0;
-  let botRight = null as boolean | null;
-  let movableAt = null as number | null;
-  let end = null as ChessEnd | null;
-  let tampered = false;
-  const correct = { w: 0, b: 0 };
-  const played: ChessPlayed[] = [];
-
-  const play = (by: ChessColor, uci: string | null) => {
-    const m = uci ? moveFromUci(state, uci) : null;
-    played.push({ by, uci: m ? uci : null, san: m ? moveToSan(state, m) : null });
-    state = m ? applyMove(state, m) : applyPass(state);
-    ply += 1;
-    end = boardEnd(state);
-  };
-
-  log.forEach((e, i) => {
-    if (end) return;
-    if ((e.t === 'answer' || e.t === 'pair') && phase === 'question') {
-      const turn = byIdx.get(i);
-      if (!turn) return; // a matching question's pair before the last one
-      if (turn.right) {
-        correct.w += 1;
-        phase = 'move';
-        movableAt = turn.at;
-      } else {
-        play('w', null); // wrong or late: the turn passes (applyPass)
-        phase = 'bot';
-      }
-      return;
-    }
-    if (e.t === 'move' && phase === 'move') {
-      if (e.uci !== null && !moveFromUci(state, e.uci)) tampered = true;
-      play('w', e.uci); // null = the 60 seconds ran out: the turn passes
-      movableAt = null;
-      phase = 'bot';
-      return;
-    }
-    if (e.t === 'bot' && phase === 'bot') {
-      const expectRight = chessBotAnswersCorrectly(botLevel(opts.level), opts.seed, botTurns);
-      let uci = e.uci;
-      if (!expectRight && uci !== null) {
-        tampered = true;
-        uci = null;
-      }
-      if (expectRight && (uci === null || !moveFromUci(state, uci))) {
-        tampered = true;
-        uci = chessBotTurn(state, opts, botTurns, ply).uci;
-      }
-      botRight = expectRight;
-      if (expectRight) correct.b += 1;
-      botTurns += 1;
-      play('b', uci);
-      phase = 'question';
-      return;
-    }
-    if (e.t === 'resign') end = { kind: 'resign', winner: 'b' };
-    else if (e.t === 'draw') end = { kind: 'draw', reason: 'agreed' };
-  });
-
+export function chessReplay(log: readonly SessionLogEntry[], turns: readonly ChessTurn[], opts: ChessReplayOpts): ChessReplay {
+  const b = boardFor(log, turns, opts.seed, opts.level);
+  let end = b.end;
   const startAt = chessStartAt(log);
-  if (!end && startAt !== null && chessGameOver(chessGameElapsedMs(startAt, opts.nowMs, botTurns), opts.minutes)) end = chessEndOnTime(state, correct);
-  if (!end && phase === 'question' && !opts.served && chessLogFull(log.length)) end = chessEndOnTime(state, correct, true);
-  return { state, phase: end ? 'over' : phase, ply, botTurns, correct, played, botRight, movableAt, end, startAt, tampered };
+  if (!end && startAt !== null && chessGameOver(chessGameElapsedMs(startAt, opts.nowMs, b.botTurns), opts.minutes)) end = chessEndOnTime(b.state, b.correct);
+  if (!end && b.phase === 'question' && !opts.served && chessLogFull(log.length)) end = chessEndOnTime(b.state, b.correct, true);
+  return { state: b.state, phase: end ? 'over' : b.phase, ply: b.ply, botTurns: b.botTurns, correct: { ...b.correct }, played: b.played.slice(), botRight: b.botRight, movableAt: b.movableAt, end, startAt, tampered: b.tampered };
+}
+
+/** The moves as sent to the student's device: each real move with its SAN (worked out once). */
+function playedWithSan(played: readonly ChessPlayed[]): ChessPlayed[] {
+  return played.map((p) => {
+    const src = sanSource.get(p);
+    if (!src) return p;
+    src.san ??= moveToSan(src.state, src.move);
+    return { by: p.by, uci: p.uci, san: src.san };
+  });
 }
 
 /** What the student's device is told about the board (never anything about the questions' answers). */
@@ -357,7 +431,7 @@ export function chessViewOf(r: ChessReplay, opts: Pick<ChessReplayOpts, 'level' 
     turn: r.state.turn,
     phase: r.phase,
     ply: r.ply,
-    played: r.played,
+    played: playedWithSan(r.played),
     botRight: r.botRight,
     inCheck: isInCheck(r.state),
     kingCapturable: r.state.kingCapturable,
