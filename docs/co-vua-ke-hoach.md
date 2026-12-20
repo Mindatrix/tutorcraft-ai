@@ -150,6 +150,22 @@ Mục lục: (a) Luật và cách gắn câu hỏi · (b) Khảo sát mã hiện
 - **Route mới:** `POST /api/session/move` (`action: move | draw | resign`). Câu hỏi vẫn qua `/api/session/ready` và `/api/session/answer`.
 - **Cờ TẮT:** trận lưu với Cờ vua tải lên thành trận thường (`withPlayableGame`); phiên Cờ vua chỉ mở qua `tryChess` (chơi thử). Nhánh "trận của chính Cờ vua" chỉ chạy khi cờ BẬT.
 
+### Tốc độ máy chủ (PR tốc độ, 20/12, Đạt duyệt cách 1 và 2)
+
+Đo trên máy cục bộ (`tests/chess-perf.test.ts`), Vercel ước chậm hơn ×3,4. Nhật ký thử là một ván hợp lệ dài 1345 mục (ván dựng sẵn hết nước trước 1600); số "1600 mục" quy đổi theo tỉ lệ. Mỗi lần đọc lấy bản sao mới của nhật ký, như khi đọc từ cơ sở dữ liệu.
+
+| Phép đo | Trước (cục bộ / Vercel) | Sau (cục bộ / Vercel) | Ngưỡng Vercel |
+|---|---|---|---|
+| Đọc phiên, 1345 mục | 39,2 / 133,4 ms | ≈ 17,3 / 58,8 ms | — |
+| Đọc phiên, quy đổi 1600 mục | ≈ 47 / ≈ 160 ms | ≈ 20,6 / ≈ 70 ms (69–75) | < 100 ms |
+| Một nước, máy mức 5 | 99,9 / 339,7 ms | ≈ 22 / ≈ 74 ms | < 300 ms |
+
+- **Cách 1, phát lại bàn cờ MỘT lần mỗi lần gọi:** `chessReplay` nhớ vài bàn vừa phát lại (theo đúng các mục nhật ký). Nhật ký dài thêm (nước của em, nước của máy) thì đi tiếp từ bàn đã có, không phát lại từ đầu. Không sửa `sessionService.ts`.
+- **Cách 2, bước phát lại nhẹ hơn:** mỗi thế cờ chỉ sinh nước hợp lệ một lần (dùng cho tìm nước, kiểm luật và xét kết thúc theo đúng thứ tự `gameStatus`). SAN không tính khi phát lại, chỉ tính khi gửi danh sách nước cho máy em (`chessViewOf`), mỗi nước một lần.
+- **Khi chạy cả `npm test`:** các file test chạy song song làm chậm phép đo (đọc lên ≈ 105 ms). Test đo lại trên phiên mới sau 1 giây, tối đa 20 lần; ngưỡng không đổi. Bộ nhớ đệm của máy được xoá trước mỗi lần đo, như máy chủ mới khởi động.
+- **Sàn còn lại:** bàn cờ ≈ 11 ms cho 650 nửa nước. Khoảng một nửa là `applyMove`/`applyPass` tự sinh lại nước hợp lệ bên trong `chess.ts` (không sửa).
+- **Kết quả phát lại giống hệt trước:** đã so bản cũ và bản mới trên 11 438 độ dài nhật ký (có nước giả mạo, hết giờ, nhiều kiểu kết thúc). Test golden Cờ vua và `battle-state-golden` giữ nguyên.
+
 ### Điểm và sao (ĐỀ XUẤT, CHỜ ĐẠT DUYỆT)
 
 Theo đúng cách Cắm Cờ Đồng Làng và bộ kit (`starsFor` trong `gameKit.ts`):
