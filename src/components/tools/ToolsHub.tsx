@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SiteFooter from '../site/SiteFooter';
 import { TOOL_CARDS, TOOLS_TOP_LINKS } from './toolsList';
 
 // Công cụ (/tools, N4): a grid of cards, one per tool. Open to everyone (no sign-in): the same dark
@@ -38,6 +39,9 @@ export default function ToolsHub() {
             </li>
           ))}
         </ul>
+      </div>
+      <div className="mx-auto mt-10 w-full max-w-5xl">
+        <SiteFooter />
       </div>
     </main>
   );

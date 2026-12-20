@@ -339,7 +339,6 @@ export function Footer() {
           <div><h3 className="font-display text-lg font-extrabold text-amber-300">Học sinh</h3><ul className="mt-2 space-y-0 text-slate-300"><li><a href="#top" className="inline-flex min-h-11 items-center hover:text-white">Nhập mã đấu trường</a></li><li><Link href="/student" className="inline-flex min-h-11 items-center hover:text-white">Chơi thử trận demo</Link></li>{STUDY_TOOLS.map((t) => <li key={t.id}><Link href={studyHref(t, 'home')} className="inline-flex min-h-11 items-center hover:text-white">{t.title}</Link></li>)}</ul></div>
           <div><h3 className="font-display text-lg font-extrabold text-amber-300">TutorCraft AI</h3><p className="mt-2 text-slate-300">Game học tiếng Anh cho gia sư, từ bé 5 tuổi.</p></div>
         </div>
-        <p className="mt-10 text-sm text-slate-400">© TutorCraft AI · <Link href="/credits" className="inline-flex min-h-11 items-center underline hover:text-white">Ghi công</Link></p>
       </div>
     </footer>
   );

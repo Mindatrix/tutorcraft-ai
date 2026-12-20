@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import audio from '../../content/audio_catalog.json';
 import DictionaryCreditsSection from '../../src/components/credits/DictionaryCreditsSection';
+import SiteFooter from '../../src/components/site/SiteFooter';
+import { LEGAL_UPDATED, soundLicenceSettled } from '../../src/components/site/siteLinks';
 
 export const metadata: Metadata = {
   title: 'Ghi công & Giấy phép dữ liệu · TutorCraft',
@@ -32,6 +34,8 @@ function soundCredits() {
     }
   >();
   for (const s of audio as Sound[]) {
+    // N5: only a licence that is settled (a sound whose licence is still to be checked is left out).
+    if (!soundLicenceSettled(s.license)) continue;
     const key = s.source || `${s.author}|${s.id}`;
     const e = by.get(key) ?? {
       names: [],
@@ -56,17 +60,28 @@ const TECH = [
   ['Supabase', 'Apache-2.0', 'https://supabase.com'],
 ] as const;
 
+/** N5 (Đạt, 21/12/2026): the fonts of app/layout.tsx (next/font/google). */
+const FONTS = [
+  ['Geist', 'https://fonts.google.com/specimen/Geist'],
+  ['Geist Mono', 'https://fonts.google.com/specimen/Geist+Mono'],
+  ['Be Vietnam Pro', 'https://fonts.google.com/specimen/Be+Vietnam+Pro'],
+  ['Baloo 2', 'https://fonts.google.com/specimen/Baloo+2'],
+] as const;
+const FONT_LICENSE = 'SIL Open Font License 1.1';
+
 export default function CreditsPage() {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white px-4 py-8 text-[#1D1D1F] sm:py-12">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white text-[#1D1D1F]">
+    <main className="flex-1 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-3xl space-y-10">
         <div>
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center text-sm font-medium text-[#0071E3] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+            className="inline-flex min-h-[44px] items-center text-base font-medium text-[#005BB5] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005BB5]"
           >
             ← Về trang chủ
           </Link>
+          <p className="mt-2 text-base text-[#515154]">Cập nhật: {LEGAL_UPDATED}</p>
         </div>
 
         {/* Phần chính: Nguồn & giấy phép dữ liệu Từ điển */}
@@ -83,7 +98,7 @@ export default function CreditsPage() {
           >
             Nhạc và âm thanh trong trò chơi
           </h2>
-          <p className="mt-2 text-sm text-[#515154]">
+          <p className="mt-2 text-base text-[#515154]">
             Tất cả đều theo giấy phép CC0 hoặc phạm vi công cộng (public domain).
             Âm thanh ghi “AI” do nhà cung cấp tạo bằng AI/tổng hợp và công bố CC0.
           </p>
@@ -99,7 +114,7 @@ export default function CreditsPage() {
                       href={c.source}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-[#1D1D1F] hover:text-[#0071E3] hover:underline"
+                      className="inline-flex min-h-11 items-center font-semibold text-[#1D1D1F] hover:text-[#005BB5] hover:underline"
                     >
                       {c.names.length > 3
                         ? `${c.names.slice(0, 3).join(', ')} và ${c.names.length - 3} âm khác`
@@ -111,17 +126,17 @@ export default function CreditsPage() {
                     </span>
                   )}
                   {c.kind === 'music' && (
-                    <span className="ml-2 text-xs font-medium text-[#005BB5]">
+                    <span className="ml-2 text-base font-medium text-[#005BB5]">
                       nhạc
                     </span>
                   )}
                   {c.ai && (
-                    <span className="ml-2 text-xs font-medium text-[#854D00]">
+                    <span className="ml-2 text-base font-medium text-[#854D00]">
                       AI
                     </span>
                   )}
                 </span>
-                <span className="text-xs text-[#6E6E73] sm:text-sm">
+                <span className="text-base text-[#515154]">
                   {c.author && !/không ghi|chưa ghi/i.test(c.author)
                     ? c.author
                     : 'Không rõ tác giả'}{' '}
@@ -149,16 +164,34 @@ export default function CreditsPage() {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-[#1D1D1F] hover:text-[#0071E3] hover:underline"
+                  className="inline-flex min-h-11 items-center font-semibold text-[#1D1D1F] hover:text-[#005BB5] hover:underline"
                 >
                   {name}
                 </a>
-                <span className="text-sm text-[#6E6E73]">{lic}</span>
+                <span className="text-base text-[#515154]">{lic}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="font-credits-heading">
+          <h2 id="font-credits-heading" className="text-xl font-bold text-[#1D1D1F]">
+            Phông chữ
+          </h2>
+          <ul className="mt-4 divide-y divide-black/10 border-y border-black/10">
+            {FONTS.map(([name, url]) => (
+              <li key={name} className="flex flex-wrap items-baseline justify-between gap-x-3 py-3">
+                <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-[#1D1D1F] hover:text-[#005BB5] hover:underline">
+                  {name}
+                </a>
+                <span className="text-base text-[#515154]">{FONT_LICENSE}</span>
               </li>
             ))}
           </ul>
         </section>
       </div>
     </main>
+    <SiteFooter tone="light" />
+    </div>
   );
 }
