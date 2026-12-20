@@ -4,20 +4,22 @@ import Link from 'next/link';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { ShieldQuestion } from 'lucide-react';
 import HelpPanel from './HelpPanel';
+import { TUTOR_NAV, tutorNavCurrent, type TutorPage } from './tutorNav';
 
 // The frame of the tutor pages outside the Game Studio steps: same night background, a header
-// with the places a tutor goes (my battles, make a battle, my classes), the sign-out link and, top
+// with the tutor menu (tutorNav.ts, N2: Bàn làm việc, Bài, Lớp, Kết quả, Chơi trên lớp), the sign-out link and, top
 // right, the shield that opens "Trợ giúp tài khoản & bảo mật" (HelpPanel) over the current page.
 
-export default function TutorShell({ title, kicker, email, signOut, current, children, wide = false }: { title: string; kicker: string; email: string; signOut: () => void; current: 'create' | 'battles' | 'match' | 'classes'; children: ReactNode; wide?: boolean }) {
+export default function TutorShell({ title, kicker, email, signOut, current, children, wide = false }: { title: string; kicker: string; email: string; signOut: () => void; current: TutorPage; children: ReactNode; wide?: boolean }) {
   const [help, setHelp] = useState(false);
   const shield = useRef<HTMLButtonElement>(null);
   const closeHelp = useCallback(() => {
     setHelp(false);
     shield.current?.focus();
   }, []);
+  const on = tutorNavCurrent(current);
   const nav = (href: string, label: string, on: boolean) => (
-    <Link href={href} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold ${on ? 'bg-amber-300 text-slate-950' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
+    <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${on ? 'bg-amber-300 text-slate-950' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
       {label}
     </Link>
   );
@@ -48,9 +50,7 @@ export default function TutorShell({ title, kicker, email, signOut, current, chi
               </p>
             </div>
             <nav aria-label="Trang gia sư" className="flex flex-wrap gap-1 md:pr-12">
-              {nav('/tutor/battles', 'Đấu trường của tôi', current === 'battles')}
-              {nav('/tutor/create', 'Tạo đấu trường', current === 'create')}
-              {nav('/tutor/classes', 'Lớp của tôi', current === 'classes')}
+              {TUTOR_NAV.map((item) => nav(item.href, item.label, item.id === on))}
             </nav>
           </div>
         </header>
