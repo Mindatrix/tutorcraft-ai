@@ -124,10 +124,23 @@ Mục lục: (a) Luật và cách gắn câu hỏi · (b) Khảo sát mã hiện
 
 - Dùng `fieldClaimVerdict` (tỉ lệ và cửa sổ trượt) cho phần câu hỏi.
 - Không cần luật mới cho nước đi: nước sai luật thì máy chủ từ chối (409), không tính.
-- **Đề xuất sửa Q3 (CHỜ ĐẠT DUYỆT, chưa áp dụng):**
+- **Sửa Q3 (ĐÃ DUYỆT 20/12):**
   - Vấn đề: bộ nhớ đệm nước máy chỉ sống trong một lần chạy của máy chủ. Vì vậy mỗi lần gọi, khi phát lại nhật ký, máy chủ có thể phải tính lại mọi nước máy (khoảng vài chục ms mỗi nước trên Vercel).
   - Đề xuất: máy chủ tự ghi nước máy vào nhật ký. Mục mới này do máy chủ ghi, học sinh không giả mạo được. Nhật ký vẫn dưới 1600 mục.
-  - Quyết ở PR 4.
+  - Đã duyệt 20/12: máy chủ ghi nước máy bằng mục riêng `{t:'bot'}` (xem "Quyết định PR 4" dưới đây).
+
+### Quyết định PR 4 (Đạt duyệt 20/12/2026)
+
+1. Máy chủ ghi nước của máy vào nhật ký bằng mục riêng `{t:'bot'}`: tối đa 4 mục mỗi vòng (phát câu, trả lời, nước đi, nước máy).
+2. `MAX_LOG` của Cờ vua = **1600** (`CHESS_MAX_LOG`). Không còn chỗ cho trọn một vòng thì kết thúc ván theo luật hết giờ (điểm quân, rồi số câu đúng).
+3. `chessSession.ts` tự phát lại bàn cờ bằng `chess.ts`; `battleState` chỉ lo câu hỏi và tín hiệu kết thúc (ít đụng file chung).
+4. Thời gian máy "đang nghĩ…" 1,4 giây (Q16) **không** trừ vào đồng hồ ván 30 phút.
+5. Q8 ở máy chủ: quá 60 giây khi đang chọn quân phong cấp thì lấy Hậu. Máy chủ nhận nước phong cấp thiếu chữ quân là Hậu; phần tự chọn ở máy em làm ở PR 4c.
+6. Mỗi lần gửi nước đi kèm số thứ tự nước. Gửi trùng (số cũ) thì trả lại trạng thái hiện tại, không báo lỗi.
+7. Chơi thử `?thu-co-vua=1`: 10 phút, máy mức 2.
+8. Điểm và sao: đề xuất ở PR 4b.
+
+Chia PR 4 làm 3 bước: **4a** đăng ký game, cờ TẮT (đã làm); **4b** phiên trên máy chủ (`session.ts`, `battleState.ts`, `sessionService.ts`, route `move`, `sessionApi.ts`); **4c** giao diện nối máy chủ (`BattleArena.tsx`, `Landing.tsx`, `playChoices.ts`, `CoVuaTryCard.tsx`).
 
 ---
 

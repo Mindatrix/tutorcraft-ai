@@ -110,7 +110,7 @@ async function step(s: Svc, b: LoadedBattle, token: string, right: boolean, opts
 describe('Chiếm Ô PR 3 (1): registered, flag off', () => {
   it('field_claim is the last game, after banh_mi_shop, shown as Cắm Cờ Đồng Làng (Chiếm ô từ vựng)', () => {
     assert.equal(E.GameMode.FIELD_CLAIM, 'field_claim');
-    assert.deepEqual(E.GAME_MODE_IDS.slice(-2), ['banh_mi_shop', 'field_claim']);
+    assert.deepEqual(E.GAME_MODE_IDS.slice(-3, -1), ['banh_mi_shop', 'field_claim']);
     const m = E.GAME_MODES.field_claim;
     assert.equal(m.nameVi, 'Cắm Cờ Đồng Làng');
     assert.equal(m.genre, 'Chiếm ô từ vựng');
@@ -390,7 +390,7 @@ describe('Chiếm Ô PR 3 (7): the mark in the log, never paid twice', () => {
 describe('Chiếm Ô PR 3 (8): the other games are not touched', () => {
   it('no field, no clock, no cell for the 7 other games; their context as before', async () => {
     const others = E.GAME_MODE_IDS.filter((g) => g !== E.GameMode.FIELD_CLAIM);
-    assert.equal(others.length, 7);
+    assert.equal(others.length, 8);
     for (const g of [...others, undefined]) {
       const b = battle(g, { n: 15 });
       const ctx = contextFor(b, null, 'sess-other');

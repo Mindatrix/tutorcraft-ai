@@ -30,6 +30,8 @@ export const GameMode = {
   BANH_MI_SHOP: 'banh_mi_shop',
   // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026; after Quán Bánh Mì): claim cells of a 6×6 field, one right answer at a time (fieldclaim.ts).
   FIELD_CLAIM: 'field_claim',
+  // Cờ vua (PR 4a, 20/12/2026; after Cắm Cờ Đồng Làng): full chess rules, one vocabulary question each turn; a wrong answer passes the turn (chess.ts).
+  CHESS: 'chess',
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 
