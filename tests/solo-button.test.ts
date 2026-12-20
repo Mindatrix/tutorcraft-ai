@@ -6,6 +6,7 @@ import { GAME_FLAGS } from '../src/config/gameFlags';
 import {
   SOLO_BACK_HREF,
   SOLO_BUTTON_LABEL,
+  SOLO_FALLBACK_TITLE,
   SOLO_GAME_IDS,
   SOLO_GAME_LABELS,
   SOLO_MIN_WORDS,
@@ -13,6 +14,7 @@ import {
   mapSoloError,
   normalizeSoloGameId,
   soloPlayHref,
+  soloPlayTitle,
   soloUsableWords,
   startSoloLesson,
 } from '../src/components/flashcard/home-practice/solo-types';
@@ -181,5 +183,19 @@ describe('Chơi một mình S2 (4): G15 on the new button and page', () => {
   it('BattleArena and BattleLoader are used as they are (autostart, leave back to Bài của tôi)', () => {
     assert.match(page, /<BattleLoader\s+battleId=\{load_\.battleId\}\s+autostart=\{\{[^}]*onLeave: \(\) => router\.push\(SOLO_BACK_HREF\)/);
     assert.match(page, /initSfx\(load<boolean>\('tc:muted', false\)\);\s*initAudio\(\);/, 'sound starts from the tap on Vào trận');
+  });
+
+  it('tiêu đề màn SoloPlayView hiển thị tên game từ bảng chung (kể cả Cờ vua) và fallback về "Trận của bài"', async () => {
+    assert.equal(soloPlayTitle('chess'), 'Cờ vua');
+    assert.equal(soloPlayTitle('covua'), 'Cờ vua');
+    assert.equal(soloPlayTitle('word_arena'), 'Võ Đài Từ Vựng');
+    assert.equal(soloPlayTitle('banh_mi_shop'), 'Quán Bánh Mì Từ Vựng');
+    assert.equal(soloPlayTitle('field_claim'), 'Cắm Cờ Đồng Làng');
+    assert.equal(soloPlayTitle('unknown_game'), SOLO_FALLBACK_TITLE);
+    assert.equal(soloPlayTitle(null), SOLO_FALLBACK_TITLE);
+
+    const chessReply = (async () => new Response(JSON.stringify({ battleId: 'b-chess', game: 'chess' }), { status: 200 })) as typeof fetch;
+    assert.deepEqual(await startSoloLesson('l-chess', chessReply), { ok: true, battleId: 'b-chess', game: GameMode.CHESS });
+    assert.match(page, /\{soloPlayTitle\(load_\.game\)\}/);
   });
 });

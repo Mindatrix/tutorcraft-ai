@@ -8,6 +8,7 @@
 //   - Errors are told in plain words; no status code or technical code reaches the student.
 import { GameMode } from '../../../engine';
 import { isGameOn } from '../../../config/gameFlags';
+import { soloGameName } from './attempt-sources';
 
 /** Q1: the games with a "Chơi một mình" button (same list as the server's SOLO_GAMES). */
 export const SOLO_GAME_IDS = [GameMode.WORD_ARENA, GameMode.BANH_MI_SHOP, GameMode.FIELD_CLAIM] as const;
@@ -113,7 +114,21 @@ export function mapSoloError(status: number, body: unknown): SoloError {
 
 export const SOLO_NETWORK_ERROR: SoloError = { kind: 'network', message: 'Không kết nối được máy chủ. Em kiểm tra mạng rồi thử lại nhé!', signIn: false };
 
-export type SoloStartResult = { ok: true; battleId: string; game: SoloGameId | null } | { ok: false; error: SoloError };
+export type SoloPlayGameId = SoloGameId | typeof SOLO_CHESS_ID;
+
+export const SOLO_FALLBACK_TITLE = 'Trận của bài';
+
+/** Tiêu đề màn Chơi một mình: lấy tên game từ bảng chung (attempt-sources), không thấy thì giữ "Trận của bài". */
+export function soloPlayTitle(game: string | null | undefined): string {
+  if (!game) return SOLO_FALLBACK_TITLE;
+  const trimmed = game.trim();
+  if (!trimmed) return SOLO_FALLBACK_TITLE;
+  const resolved = normalizeSoloGameId(trimmed) ?? normalizeSoloChessId(trimmed) ?? trimmed;
+  const name = soloGameName(resolved);
+  return name !== resolved ? name : SOLO_FALLBACK_TITLE;
+}
+
+export type SoloStartResult = { ok: true; battleId: string; game: SoloPlayGameId | null } | { ok: false; error: SoloError };
 
 /** Asks the server for the lesson's hidden battle (the student's cookie goes along). */
 export async function startSoloLesson(lessonId: string, fetchFn: typeof fetch = fetch): Promise<SoloStartResult> {
@@ -129,7 +144,8 @@ export async function startSoloLesson(lessonId: string, fetchFn: typeof fetch = 
     if (!res.ok) return { ok: false, error: mapSoloError(res.status, body) };
     const id = body && typeof body === 'object' ? (body as Record<string, unknown>).battleId : null;
     if (typeof id !== 'string' || !id) return { ok: false, error: mapSoloError(500, null) };
-    const game = normalizeSoloGameId((body as Record<string, unknown>).game);
+    const rawGame = (body as Record<string, unknown>).game;
+    const game = normalizeSoloGameId(rawGame) ?? normalizeSoloChessId(rawGame);
     return { ok: true, battleId: id, game };
   } catch {
     return { ok: false, error: SOLO_NETWORK_ERROR };
