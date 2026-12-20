@@ -6,6 +6,7 @@ import {
   applyMove,
   applyPass,
   fromFen,
+  perft,
   gameStatus,
   initialState,
   legalMoves,
@@ -18,6 +19,7 @@ import {
   chessBotAnswersCorrectly,
   chessBotDecide,
   chessBotLevelFor,
+  chessBotPerft,
   chooseChessBotMove,
   clearChessBotCache,
   type ChessBotLevel,
@@ -75,18 +77,28 @@ describe('chess bot: tất định và hợp lệ', () => {
     }
   });
 
-  // Mức 1–2 chạy đủ 200 thế. Mức 3–5 tốn ~40 giây cho 200 thế nên mặc định lấy
-  // 20 thế rải đều; đặt CHESS_BOT_FULL=1 để chạy đủ 200 thế cho mọi mức.
-  const FULL = process.env.CHESS_BOT_FULL === '1';
-  it(`luôn trả nước hợp lệ: 200 thế từ các ván tự động (mức 3–5: ${FULL ? '200' : '20'} thế)`, () => {
+  it('luôn trả nước hợp lệ: 200 thế từ các ván tự động, mỗi mức', () => {
     const positions = samplePositions(200);
     assert.equal(positions.length, 200);
     for (const level of LEVELS) {
-      const picked = FULL || level <= 2 ? positions : positions.filter((_, i) => i % 10 === 0);
-      picked.forEach((s, i) => {
+      positions.forEach((s, i) => {
         const uci = chooseChessBotMove(s, level, `legal-${i}`, i);
         assert.ok(uci && moveFromUci(s, uci), `mức ${level}, thế ${i}: ${uci} ở ${toFen(s)}`);
       });
+    }
+  });
+
+  it('bộ sinh nước nhanh của máy khớp perft của chess.ts (5 thế chuẩn)', () => {
+    const cases: Array<[string, number]> = [
+      ['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', 3],
+      ['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1', 3],
+      ['8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1', 4],
+      ['r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1', 3],
+      ['rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8', 3],
+    ];
+    for (const [fen, depth] of cases) {
+      const s = fromFen(fen);
+      for (let d = 1; d <= depth; d++) assert.equal(chessBotPerft(s, d), perft(s, d), `${fen} độ sâu ${d}`);
     }
   });
 
@@ -201,7 +213,7 @@ describe('chess bot: đo thời gian mức 5', () => {
     ],
   };
 
-  it('mức 5: in trung bình và chậm nhất, lần đầu và lần có đệm (ngưỡng rộng < 2000 ms)', () => {
+  it('mức 5: in trung bình và chậm nhất, lần đầu và lần có đệm (ngưỡng rộng < 500 ms)', () => {
     for (const [name, fens] of Object.entries(SETS)) {
       const first: number[] = [];
       const cached: number[] = [];
@@ -223,7 +235,7 @@ describe('chess bot: đo thời gian mức 5', () => {
         `[chess-bot mức 5] ${name}: trung bình ${avg.toFixed(0)} ms, chậm nhất ${max.toFixed(0)} ms, ` +
           `có đệm chậm nhất ${Math.max(...cached).toFixed(3)} ms`,
       );
-      assert.ok(max < 2000, `${name}: ${max} ms`);
+      assert.ok(max < 500, `${name}: ${max} ms`);
     }
   });
 });
