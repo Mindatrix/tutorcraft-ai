@@ -389,7 +389,10 @@ export default function TutorPracticeReportView() {
                   1. Tóm tắt từng học sinh ({report.students.length} em)
                 </span>
               </h2>
-              <div className="mt-3 overflow-x-auto border border-black/10">
+              <p className="mt-2 text-xs text-[#515154] sm:hidden">
+                Vuốt ngang để xem thêm
+              </p>
+              <div className="mt-2 overflow-x-auto border border-black/10 sm:mt-3">
                 <table className="w-full min-w-[300px] border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
@@ -461,8 +464,12 @@ export default function TutorPracticeReportView() {
                   trong các tệp đã nạp.
                 </p>
               ) : (
-                <div className="mt-3 overflow-x-auto border border-black/10">
-                  <table className="w-full min-w-[300px] border-collapse text-left text-xs">
+                <div>
+                  <p className="mt-2 text-xs text-[#515154] sm:hidden">
+                    Vuốt ngang để xem thêm
+                  </p>
+                  <div className="mt-2 overflow-x-auto border border-black/10 sm:mt-3">
+                    <table className="w-full min-w-[300px] border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
                         <th className="px-3 py-2.5 font-bold">Từ vựng</th>
@@ -502,6 +509,7 @@ export default function TutorPracticeReportView() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 </div>
               )}
             </section>

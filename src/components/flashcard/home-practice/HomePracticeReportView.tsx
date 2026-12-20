@@ -595,7 +595,92 @@ export default function HomePracticeReportView() {
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-black/10">
+          <ul
+            aria-label="Danh sách tiến độ từng học sinh"
+            className="space-y-3 sm:hidden"
+          >
+            {sortedStudents.map((st) => (
+              <li
+                key={st.studentId}
+                className="space-y-2 border border-black/15 bg-white p-3.5 text-xs"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-[#1D1D1F]">
+                    {st.label}
+                  </span>
+                  {!st.hasPracticed && (
+                    <span className="inline-block rounded-full border border-[#B45309]/40 bg-[#FFF7E0] px-2 py-0.5 text-xs font-semibold text-[#92400E]">
+                      Chưa luyện
+                    </span>
+                  )}
+                </div>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-black/10 pt-2">
+                  <dt className="font-semibold text-[#515154]">Số bài (lượt)</dt>
+                  <dd className="tabular-nums text-[#1D1D1F]">
+                    <strong>{st.practicedLessonCount}</strong> bài{' '}
+                    <span className="text-[#515154]">
+                      ({st.totalAttempts} lượt)
+                    </span>
+                    {st.soloGames && soloReportLabel(st.soloGames) && (
+                      <div className="mt-1 text-xs font-semibold text-[#004A94]">
+                        {soloReportLabel(st.soloGames)}
+                      </div>
+                    )}
+                  </dd>
+                  <dt className="font-semibold text-[#515154]">Tỷ lệ đúng</dt>
+                  <dd className="font-bold tabular-nums">
+                    {st.accuracyPercent === null ? (
+                      <span className="text-[#515154]">Chưa có</span>
+                    ) : st.accuracyPercent < 70 ? (
+                      <span className="text-[#991B1B]">
+                        {st.accuracyPercent}%
+                      </span>
+                    ) : (
+                      <span className="text-[#14532D]">
+                        {st.accuracyPercent}%
+                      </span>
+                    )}
+                  </dd>
+                  <dt className="font-semibold text-[#515154]">Chuỗi ngày</dt>
+                  <dd className="font-bold tabular-nums text-[#1D1D1F]">
+                    <div>{st.streakDays} ngày</div>
+                    {st.practiceDates && st.practiceDates.length > 0 && (
+                      <div className="mt-1 flex flex-wrap items-center gap-1">
+                        <span
+                          className="inline-flex items-center gap-0.5"
+                          aria-label={`Đã luyện ${st.practiceDates.length} ngày trong 30 ngày gần nhất`}
+                        >
+                          {recent7Days.map((day) => {
+                            const active = st.practiceDates?.includes(day.key);
+                            return (
+                              <span
+                                key={day.key}
+                                title={`${day.shortLabel}: ${active ? 'Đã luyện' : 'Chưa luyện'}`}
+                                className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] border ${
+                                  active
+                                    ? 'border-[#14532D] bg-[#14532D]'
+                                    : 'border-[#8E8E93] bg-[#F2F2F7]'
+                                }`}
+                              />
+                            );
+                          })}
+                        </span>
+                        <span className="text-xs font-medium text-[#515154]">
+                          ({st.practiceDates.length}n/30n)
+                        </span>
+                      </div>
+                    )}
+                  </dd>
+                  <dt className="font-semibold text-[#515154]">Lần gần nhất</dt>
+                  <dd className="tabular-nums text-[#515154]">
+                    {formatShortDateVi(st.lastPracticedAt)}
+                  </dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden overflow-x-auto border border-black/10 sm:block">
             <table className="w-full min-w-[520px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
@@ -740,8 +825,54 @@ export default function HomePracticeReportView() {
               Chưa ghi nhận từ nào bị sai trong lớp.
             </p>
           ) : (
-            <div className="overflow-x-auto border border-black/10">
-              <table className="w-full min-w-[440px] border-collapse text-left text-xs">
+            <>
+              <ul
+                aria-label="Danh sách từ yếu chung của lớp"
+                className="space-y-3 sm:hidden"
+              >
+                {report.classWeakWords.map((w) => (
+                  <li
+                    key={w.wordId}
+                    className="space-y-2 border border-black/15 bg-white p-3.5 text-xs"
+                  >
+                    <div>
+                      <span className="block text-sm font-bold text-[#1D1D1F]">
+                        {w.en}
+                      </span>
+                      {w.vi && (
+                        <span className="block text-xs text-[#515154]">
+                          {w.vi}
+                        </span>
+                      )}
+                    </div>
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-black/10 pt-2">
+                      <dt className="font-semibold text-[#515154]">
+                        Số em sai
+                      </dt>
+                      <dd className="font-bold tabular-nums text-[#1D1D1F]">
+                        {w.studentCount}/{report.totalStudents}{' '}
+                        <span className="font-normal text-[#515154]">
+                          ({w.studentLabels.join(', ')})
+                        </span>
+                      </dd>
+                      <dt className="font-semibold text-[#515154]">
+                        Tỷ lệ lớp
+                      </dt>
+                      <dd className="font-bold tabular-nums text-[#991B1B]">
+                        {w.studentPercent}%
+                      </dd>
+                      <dt className="font-semibold text-[#515154]">
+                        Tổng lần sai
+                      </dt>
+                      <dd className="tabular-nums text-[#1D1D1F]">
+                        {w.totalWrong} lần
+                      </dd>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden overflow-x-auto border border-black/10 sm:block">
+                <table className="w-full min-w-[440px] border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
                     <th className="px-3 py-2.5 font-bold">Từ vựng</th>
@@ -779,7 +910,8 @@ export default function HomePracticeReportView() {
                   ))}
                 </tbody>
               </table>
-            </div>
+              </div>
+            </>
           )}
         </section>
 

@@ -267,3 +267,70 @@ test('G15 icon-only buttons & clickable labels: nút chỉ có icon đủ rộng
     `<label cursor-pointer> thiếu chiều cao >= 44px:\n${labelViolations.join('\n')}`,
   );
 });
+
+test('G15 wide tables: mọi <table> hoặc min-w >= 400px trong flashcard/ và writing/ nằm trong khung overflow-x-auto', () => {
+  const files = TARGET_DIRS.flatMap(collectTsxFiles);
+  const violations: string[] = [];
+
+  for (const file of files) {
+    const rel = path.relative(ROOT, file);
+    const lines = fs.readFileSync(file, 'utf8').split('\n');
+    for (let idx = 0; idx < lines.length; idx++) {
+      const line = lines[idx];
+      const hasTable = /<table\b/.test(line);
+      const wideMinW = [...line.matchAll(/min-w-\[(\d+)px\]/g)].some(
+        (m) => Number.parseInt(m[1], 10) >= 400,
+      );
+      if (!hasTable && !wideMinW) continue;
+
+      const contextAbove = lines.slice(Math.max(0, idx - 5), idx + 1).join('\n');
+      if (!contextAbove.includes('overflow-x-auto')) {
+        violations.push(`${rel}:${idx + 1}: ${line.trim()}`);
+      }
+    }
+  }
+
+  assert.deepEqual(
+    violations,
+    [],
+    `Phát hiện bảng / min-w >= 400px nằm ngoài khung overflow-x-auto:\n${violations.join('\n')}`,
+  );
+});
+
+test('G15 mobile cards & scroll hints: bảng rộng ở home-practice có thẻ xếp dọc chung nguồn dữ liệu; bảng cuộn ngang có gợi ý vuốt', () => {
+  const classRooms = fs.readFileSync(
+    path.join(ROOT, 'src/components/flashcard/home-practice/ClassRoomsView.tsx'),
+    'utf8',
+  );
+  assert.ok(classRooms.includes('sm:hidden'), 'ClassRoomsView cần danh sách thẻ sm:hidden');
+  assert.ok(classRooms.includes('hidden overflow-x-auto border border-black/10 sm:block'));
+  assert.ok(
+    (classRooms.match(/filteredRooms\.map\(/g) ?? []).length >= 2,
+    'ClassRoomsView: dạng thẻ mobile và bảng desktop phải dùng chung filteredRooms',
+  );
+
+  const homeReport = fs.readFileSync(
+    path.join(ROOT, 'src/components/flashcard/home-practice/HomePracticeReportView.tsx'),
+    'utf8',
+  );
+  assert.ok(
+    (homeReport.match(/sortedStudents\.map\(/g) ?? []).length >= 2,
+    'HomePracticeReportView: dạng thẻ mobile và bảng desktop phải dùng chung sortedStudents',
+  );
+  assert.ok(
+    (homeReport.match(/report\.classWeakWords\.map\(/g) ?? []).length >= 2,
+    'HomePracticeReportView: dạng thẻ mobile và bảng desktop phải dùng chung report.classWeakWords',
+  );
+
+  for (const rel of [
+    'src/components/flashcard/QuizPrintSheet.tsx',
+    'src/components/flashcard/PasteDeckModal.tsx',
+    'src/components/flashcard/TutorPracticeReportView.tsx',
+  ]) {
+    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    assert.ok(
+      src.includes('Vuốt ngang để xem thêm'),
+      `${rel} thiếu gợi ý cuộn ngang trên mobile`,
+    );
+  }
+});
