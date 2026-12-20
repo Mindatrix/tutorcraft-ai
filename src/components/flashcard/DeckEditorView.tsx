@@ -644,7 +644,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 Học sinh
               </button>
             </div>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-[#515154]">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[#515154]">
               <input
                 type="checkbox"
                 checked={demoForceImageError}
@@ -883,7 +883,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               type="button"
               onClick={() => setStorageError(null)}
               aria-label="Đóng cảnh báo bộ nhớ"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full hover:bg-black/5"
             >
               <X className="h-4 w-4" />
             </button>
@@ -900,7 +900,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               type="button"
               onClick={() => setImportNotice(null)}
               aria-label="Đóng thông báo nhập hàng loạt"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5"
             >
               <X className="h-4 w-4" />
             </button>
@@ -921,7 +921,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <button
               type="button"
               onClick={undoDelete}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-xs font-semibold text-white hover:bg-black"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-xs font-semibold text-white hover:bg-black"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Hoàn tác</span>
@@ -1171,14 +1171,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                           <button
                             type="button"
                             onClick={() => setImagePickerCardId(card.localId)}
-                            className="font-semibold text-[#0071E3] hover:underline"
+                            className="inline-flex min-h-[44px] items-center font-semibold text-[#0071E3] hover:underline"
                           >
                             Đổi ảnh
                           </button>
                           <button
                             type="button"
                             onClick={() => updateCardImage(card.localId, null)}
-                            className="inline-flex items-center gap-1 font-semibold text-[#D9531E] hover:underline"
+                            className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[#D9531E] hover:underline"
                           >
                             <ImageOff className="h-3.5 w-3.5" />
                             <span>Bỏ ảnh</span>
@@ -1187,7 +1187,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                             type="button"
                             disabled={Boolean(card.image.reported)}
                             onClick={() => reportCardImage(card.localId)}
-                            className="inline-flex items-center gap-1 text-[#6E6E73] hover:text-[#D9531E] disabled:text-[#A63608]"
+                            className="inline-flex min-h-[44px] items-center gap-1 text-[#6E6E73] hover:text-[#D9531E] disabled:text-[#A63608]"
                           >
                             <Flag className="h-3.5 w-3.5" />
                             <span>

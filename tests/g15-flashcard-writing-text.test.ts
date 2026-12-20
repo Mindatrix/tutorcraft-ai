@@ -158,3 +158,112 @@ test('G15 light-bg gray text: không còn #8E8E93 hoặc #A1A1A6 trên nền sá
     `Phát hiện chữ/placeholder #8E8E93 hoặc #A1A1A6 trên nền sáng:\n${violations.join('\n')}`,
   );
 });
+
+const HAS_MIN_HEIGHT_44 =
+  /(?:^|[\s"'`])(?:min-h-(?:11|12|14|16|20|24|full)|min-h-\[(?:4[4-9]|[5-9]\d|\d{3,})px\]|h-(?:11|12|14|16|20|24|full)|h-\[(?:4[4-9]|[5-9]\d|\d{3,})px\]|size-(?:11|12))(?=[\s"'`]|$)/;
+
+const HAS_MIN_WIDTH_44 =
+  /(?:^|[\s"'`])(?:min-w-(?:11|12|14|16|20|24)|min-w-\[(?:4[4-9]|[5-9]\d|\d{3,})px\]|w-(?:11|12|14|16|20|24|full)|w-\[(?:4[4-9]|[5-9]\d|\d{3,})px\]|size-(?:11|12))(?=[\s"'`]|$)/;
+
+test('G15 buttons: mọi <button> trong flashcard/ và writing/ đạt min-h >= 44px (trừ ngoại lệ có ghi lý do)', () => {
+  const files = TARGET_DIRS.flatMap(collectTsxFiles);
+  const violations: string[] = [];
+
+  // Danh sách ngoại lệ hợp lệ đã đọc mã xác nhận đủ >= 44px:
+  // - ImagePickerPanel.tsx: nút thẻ ảnh full-width (chiều cao lấy từ khung ảnh lớn bên trong)
+  // - SoloPlayView.tsx: dùng hằng số BTN đã khai báo min-h-[44px]
+  const isAllowedException = (rel: string, tag: string): boolean => {
+    if (
+      rel === 'src/components/flashcard/ImagePickerPanel.tsx' &&
+      tag.includes('relative block w-full text-left')
+    ) {
+      return true;
+    }
+    if (
+      rel === 'src/components/flashcard/home-practice/SoloPlayView.tsx' &&
+      tag.includes('${BTN}')
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  for (const file of files) {
+    const rel = path.relative(ROOT, file);
+    const source = fs.readFileSync(file, 'utf8');
+    const btnRegex = /<button\b/g;
+    let match: RegExpExecArray | null;
+    while ((match = btnRegex.exec(source)) !== null) {
+      const tag = extractOpeningTag(source, match.index);
+      if (HAS_MIN_HEIGHT_44.test(tag) || isAllowedException(rel, tag)) {
+        continue;
+      }
+      const line = source.slice(0, match.index).split('\n').length;
+      violations.push(`${rel}:${line}`);
+    }
+  }
+
+  assert.deepEqual(
+    violations,
+    [],
+    `Phát hiện <button> thiếu chiều cao >= 44px:\n${violations.join('\n')}`,
+  );
+});
+
+test('G15 icon-only buttons & clickable labels: nút chỉ có icon đủ rộng >= 44px và có aria-label; label bấm được đủ >= 44px', () => {
+  const files = TARGET_DIRS.flatMap(collectTsxFiles);
+  const iconViolations: string[] = [];
+  const labelViolations: string[] = [];
+
+  for (const file of files) {
+    const rel = path.relative(ROOT, file);
+    const source = fs.readFileSync(file, 'utf8');
+
+    // 1. Nút chỉ có icon (nội dung chỉ là 1 thẻ JSX tự đóng như <X ... /> hoặc <Volume2 ... />)
+    const btnRegex = /<button\b/g;
+    let match: RegExpExecArray | null;
+    while ((match = btnRegex.exec(source)) !== null) {
+      const tag = extractOpeningTag(source, match.index);
+      const innerStart = match.index + tag.length;
+      const closeIdx = source.indexOf('</button>', innerStart);
+      if (closeIdx === -1) continue;
+      const inner = source
+        .slice(innerStart, closeIdx)
+        .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, '')
+        .trim();
+      const isSingleIcon = /^<[A-Z][A-Za-z0-9]*\b[^>]*\/>$/.test(inner);
+      if (!isSingleIcon) continue;
+
+      const hasAria = /\baria-label=/.test(tag);
+      const hasWidth44 = HAS_MIN_WIDTH_44.test(tag);
+      if (!hasAria || !hasWidth44) {
+        const line = source.slice(0, match.index).split('\n').length;
+        iconViolations.push(
+          `${rel}:${line} (aria-label=${hasAria}, min-w>=44=${hasWidth44})`,
+        );
+      }
+    }
+
+    // 2. <label> có cursor-pointer dùng như vùng bấm checkbox/radio/nút
+    const labelRegex = /<label\b/g;
+    while ((match = labelRegex.exec(source)) !== null) {
+      const tag = extractOpeningTag(source, match.index);
+      if (!tag.includes('cursor-pointer')) continue;
+      if (!HAS_MIN_HEIGHT_44.test(tag)) {
+        const line = source.slice(0, match.index).split('\n').length;
+        labelViolations.push(`${rel}:${line}`);
+      }
+    }
+  }
+
+  assert.deepEqual(
+    iconViolations,
+    [],
+    `Nút icon-only thiếu aria-label hoặc chiều rộng >= 44px:\n${iconViolations.join('\n')}`,
+  );
+  assert.deepEqual(
+    labelViolations,
+    [],
+    `<label cursor-pointer> thiếu chiều cao >= 44px:\n${labelViolations.join('\n')}`,
+  );
+});

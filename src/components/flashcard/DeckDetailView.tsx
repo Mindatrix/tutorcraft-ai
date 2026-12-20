@@ -793,7 +793,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
               type="button"
               onClick={() => setNotice(null)}
               aria-label="Đóng thông báo"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full hover:bg-black/5"
             >
               <X className="h-4 w-4" />
             </button>
@@ -1358,7 +1358,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                                     [deckWord.id]: true,
                                   }))
                                 }
-                                className="min-h-[36px] border border-dashed border-black/25 px-3 text-xs font-semibold text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]"
+                                className="min-h-[44px] border border-dashed border-black/25 px-3 text-xs font-semibold text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]"
                               >
                                 Chạm để hiện nghĩa
                               </button>
