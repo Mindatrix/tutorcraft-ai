@@ -924,3 +924,27 @@ export function createTutorHomePracticeDataSource(
     storage: options?.storage,
   });
 }
+
+/** Đường dẫn quay về Bàn làm việc của gia sư. */
+export const TUTOR_WORKSPACE_HREF = '/tutor';
+
+/** Tạo đường dẫn tới màn Giao bài cho lớp (mặc định ?source=api, kèm mã bài/lớp nếu có). */
+export function buildAssignLessonHref(options?: {
+  deckId?: string | null;
+  classId?: string | null;
+}): string {
+  const params = new URLSearchParams({ source: 'api' });
+  const deckId = options?.deckId?.trim();
+  const classId = options?.classId?.trim();
+  if (deckId) params.set('deckId', deckId);
+  if (classId) params.set('classId', classId);
+  return `/flashcard-demo/giao-bai?${params.toString()}`;
+}
+
+/** Tạo đường dẫn tới màn Xem kết quả / Báo cáo ở nhà (luôn có ?source=api, kèm mã lớp nếu có). */
+export function buildHomeReportHref(classId?: string | null): string {
+  const params = new URLSearchParams({ source: 'api' });
+  const trimmed = classId?.trim();
+  if (trimmed) params.set('classId', trimmed);
+  return `/flashcard-demo/bao-cao-o-nha?${params.toString()}`;
+}
