@@ -216,7 +216,7 @@ Mỗi PR liệt kê **file dùng chung** cần Đạt cấp quyền riêng. File
     2. **Bắt Vua theo điểm 2:** ngay sau (1), đối phương trả lời đúng → nước bắt Vua có trong danh sách nước, đi nước đó thì thắng. Ngoài tình huống này không bao giờ có nước bắt Vua, và nước để Vua mình bị chiếu vẫn bị cấm.
     3. **Bắt tốt qua đường sau lượt bị mất:** tốt vừa đi 2 ô, bên kia mất lượt → quyền bắt tốt qua đường hết hạn, lượt sau không còn nước đó.
     4. **Luật 50 nước với nước trống:** pass không cộng vào bộ đếm, nên 100 nửa nước thật không bắt/không đi tốt mới hoà; pass xen giữa không làm hoà sớm.
-    5. Thêm: lặp 3 lần tính theo thế cờ + bên đi (pass làm đổi bên đi nên không tạo lặp giả).
+    5. Thêm: lặp 3 lần chỉ tính thế sau nước đi thật, thế sau mất lượt không đếm (Đạt duyệt 20/12). Hai bên mất lượt liên tiếp nhiều lần không làm hoà; lặp thật bằng nước đi thật vẫn hoà đúng lúc.
   - Perft độ sâu 4 phải chạy dưới vài giây; nếu chậm thì đánh dấu test chậm.
 - **File dùng chung:** không có.
 - **Rủi ro:** thấp (không chạm game khác). **Ước tính: 1,5–2 ngày.**
@@ -328,7 +328,7 @@ Mỗi PR liệt kê **file dùng chung** cần Đạt cấp quyền riêng. File
 | Q11 | Đưa vào Giao bài? | Có (PR 5): gia sư chọn **10/15/20/30 phút** (bỏ 5 phút vì ván cờ quá ngắn) và giây mỗi câu **5/8/10**. Lưu trong `settings.extra` của Bài (ví dụ `chessMinutes`, `chessSeconds`), như `fieldMinutes` của Chiếm Ô. `settings.extra` đã nhận số (tối đa 20 khoá) nên **không cần cột mới**. Nếu khi làm thấy cần cột mới hay migration thì **DỪNG và hỏi Đạt**, không tự thêm |
 | Q12 | Đưa vào "Chơi một mình" (danh sách S2)? | Có (PR 5), thêm `chess` vào `SOLO_GAMES` và `SOLO_GAME_IDS` |
 | Q13 ⚠ | Test cô lập và golden | `battle-state-golden` không sửa; thêm golden riêng (một ván phát lại ra đúng FEN); test xen kẽ với 8 game |
-| Q14 ⚠ | Luật "mất lượt" pha câu hỏi (xem (a)) | Pass hết hạn quyền bắt tốt qua đường; không cộng vào 50 nước; lặp 3 lần tính theo thế cờ + bên đi; bắt Vua chỉ sau khi bên bị chiếu mất lượt. **Đề xuất, chưa thử**: PR 1 bắt buộc có test riêng cho 4 ca (xem PR 1) |
+| Q14 ⚠ | Luật "mất lượt" pha câu hỏi (xem (a)) | Pass hết hạn quyền bắt tốt qua đường; không cộng vào 50 nước; lặp 3 lần chỉ tính thế sau nước đi thật, thế sau mất lượt không đếm (Đạt duyệt 20/12); bắt Vua chỉ sau khi bên bị chiếu mất lượt. **Đề xuất, chưa thử**: PR 1 bắt buộc có test riêng cho 4 ca (xem PR 1) |
 | Q15 | Trận lớp | Bản đầu không có (409 `co-vua-no-class`), như Chiếm Ô |
 | Q16 | Máy trả lời câu hỏi có hiện cho em thấy không? | Có: thanh máy hiện "đang nghĩ…" 1–2 giây rồi "đúng/sai", để em hiểu vì sao máy mất lượt |
 | Q17 🗄 | Có lưu lại cả ván (PGN) cho gia sư xem lại không? | **Chưa** ở bản đầu (cần cột hoặc bảng mới → migration). Kết quả chỉ ghi như các game khác |
