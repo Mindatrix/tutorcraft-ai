@@ -39,6 +39,8 @@ import {
 } from './lesson-draft';
 // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): the match's length, picked here only (not in the Studio yet).
 import { FIELD_MINUTE_CHOICES, FIELD_MINUTES_DEFAULT, FIELD_MINUTES_KEY } from './lesson-draft';
+// Cờ vua (PR 5a): its own lines, added only.
+import { CHESS_LESSON_LEVEL_CHOICES, CHESS_LESSON_LEVEL_DEFAULT, CHESS_LESSON_MINUTE_CHOICES, CHESS_LESSON_MINUTES_DEFAULT, CHESS_LESSON_NOTE, CHESS_LEVEL_KEY, CHESS_MINUTES_KEY } from './lesson-draft';
 import {
   createTutorHomePracticeDataSource,
   type TutorClassItem,
@@ -95,6 +97,8 @@ export default function AssignLessonView() {
   );
   const [gameId, setGameId] = useState<LessonGameId>('practice');
   const [fieldMinutes, setFieldMinutes] = useState<number>(FIELD_MINUTES_DEFAULT);
+  const [chessMinutes, setChessMinutes] = useState<number>(CHESS_LESSON_MINUTES_DEFAULT);
+  const [chessLevel, setChessLevel] = useState<number>(CHESS_LESSON_LEVEL_DEFAULT);
   const [title, setTitle] = useState<string>(
     (FIXTURE_SOURCE_DECKS[0]?.title ?? '').slice(0, MAX_LESSON_TITLE_LENGTH),
   );
@@ -265,8 +269,9 @@ export default function AssignLessonView() {
       gameId,
       settings: { roundSize: 6, direction: 'en-vi' as const },
       ...(gameId === 'chiemo' ? { settings: { roundSize: 6, direction: 'en-vi' as const, extra: { [FIELD_MINUTES_KEY]: fieldMinutes } } } : {}),
+      ...(gameId === 'covua' ? { settings: { roundSize: 6, direction: 'en-vi' as const, extra: { [CHESS_MINUTES_KEY]: chessMinutes, [CHESS_LEVEL_KEY]: chessLevel } as Record<string, number> } } : {}),
     }),
-    [classId, title, topicId, selectedWords, gameId, fieldMinutes],
+    [classId, title, topicId, selectedWords, gameId, fieldMinutes, chessMinutes, chessLevel],
   );
 
   const validation = useMemo(
@@ -675,6 +680,45 @@ export default function AssignLessonView() {
                         </option>
                       ))}
                     </select>
+                  </div>
+                )}
+                {gameId === 'covua' && (
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" data-chess-lesson-settings>
+                    <p className="text-sm font-semibold text-[#1D1D1F] sm:col-span-2">{CHESS_LESSON_NOTE}</p>
+                    <div className="min-w-0">
+                      <label htmlFor="assign-chess-minutes" className="mb-1 block text-xs font-bold text-[#1D1D1F]">
+                        Thời lượng ván
+                      </label>
+                      <select
+                        id="assign-chess-minutes"
+                        value={chessMinutes}
+                        onChange={(e) => setChessMinutes(Number(e.target.value))}
+                        className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                      >
+                        {CHESS_LESSON_MINUTE_CHOICES.map((m) => (
+                          <option key={m} value={m}>
+                            {m} phút
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="min-w-0">
+                      <label htmlFor="assign-chess-level" className="mb-1 block text-xs font-bold text-[#1D1D1F]">
+                        Mức máy
+                      </label>
+                      <select
+                        id="assign-chess-level"
+                        value={chessLevel}
+                        onChange={(e) => setChessLevel(Number(e.target.value))}
+                        className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                      >
+                        {CHESS_LESSON_LEVEL_CHOICES.map((l) => (
+                          <option key={l} value={l}>
+                            Mức {l}{l === 1 ? ' (dễ nhất)' : l === 5 ? ' (khó nhất)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
                 )}
               </div>
