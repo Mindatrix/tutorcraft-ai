@@ -390,7 +390,7 @@ export function VoiceControl({
                         });
                       }
                     }}
-                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                   >
                     {speech.usVoices.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -429,7 +429,7 @@ export function VoiceControl({
                         });
                       }
                     }}
-                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                   >
                     {speech.gbVoices.map((v) => (
                       <option key={v.id} value={v.id}>

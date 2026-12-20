@@ -201,7 +201,7 @@ export default function ImagePickerPanel({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Nhập từ tiếng Anh hoặc nghĩa tiếng Việt..."
-            className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-10 pr-4 text-sm text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+            className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-10 pr-4 text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
           />
         </div>
 

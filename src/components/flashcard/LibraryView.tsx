@@ -1194,7 +1194,7 @@ export default function LibraryView() {
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   placeholder="Tên thư mục..."
-                  className="min-h-[40px] min-w-0 flex-1 border-b border-black/25 bg-transparent px-1 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                  className="min-h-[40px] min-w-0 flex-1 border-b border-black/25 bg-transparent px-1 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -1290,7 +1290,7 @@ export default function LibraryView() {
                         required
                         value={renamingFolderName}
                         onChange={(e) => setRenamingFolderName(e.target.value)}
-                        className="min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                        className="min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                       />
                       <div className="flex items-center gap-1.5">
                         <button
@@ -1391,7 +1391,7 @@ export default function LibraryView() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Tìm tên bộ thẻ, thư mục hoặc từ tiếng Anh..."
-                  className="min-h-[46px] w-full rounded-full border border-black/15 bg-[#F5F5F7] pl-10 pr-11 text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:bg-white focus:outline-none sm:text-sm"
+                  className="min-h-[46px] w-full rounded-full border border-black/15 bg-[#F5F5F7] pl-10 pr-11 text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:bg-white focus:outline-none"
                 />
                 {search && (
                   <button
@@ -1417,7 +1417,7 @@ export default function LibraryView() {
                   id="library-sort"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as LibrarySortBy)}
-                  className="min-h-[46px] flex-1 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:flex-none"
+                  className="min-h-[46px] flex-1 rounded-full border border-black/15 bg-white px-4 text-base font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:flex-none"
                 >
                   <option value="updated_desc">Mới cập nhật</option>
                   <option value="title_asc">Tên A → Z</option>
@@ -1433,7 +1433,7 @@ export default function LibraryView() {
                 aria-label="Lọc theo chủ đề"
                 value={topicFilter}
                 onChange={(e) => setTopicFilter(e.target.value)}
-                className="min-h-[44px] max-w-full rounded-full border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:text-xs sm:font-semibold"
+                className="min-h-[44px] max-w-full rounded-full border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:font-semibold"
               >
                 <option value="all">Tất cả chủ đề</option>
                 <option value="unclassified">
@@ -1461,7 +1461,7 @@ export default function LibraryView() {
                 onChange={(e) =>
                   setCefrFilter(e.target.value as 'all' | CefrLevel)
                 }
-                className="min-h-[44px] rounded-full border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:text-xs sm:font-semibold"
+                className="min-h-[44px] rounded-full border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:font-semibold"
               >
                 <option value="all">Mọi cấp CEFR</option>
                 {CEFR_FILTER_OPTIONS.map((lv) => (
@@ -1476,7 +1476,7 @@ export default function LibraryView() {
                   aria-label="Lọc theo thẻ phụ"
                   value={tagFilter}
                   onChange={(e) => setTagFilter(e.target.value)}
-                  className="min-h-[44px] rounded-full border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:text-xs sm:font-semibold"
+                  className="min-h-[44px] rounded-full border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none sm:font-semibold"
                 >
                   <option value="">Mọi thẻ phụ</option>
                   {availableTags.map((t) => (
@@ -1794,7 +1794,7 @@ export default function LibraryView() {
                               )
                             }
                             aria-label={`Chuyển bộ thẻ ${deck.title} sang thư mục khác`}
-                            className="min-h-[44px] max-w-[165px] rounded-full border border-black/15 bg-white px-3 text-xs font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                            className="min-h-[44px] max-w-[165px] rounded-full border border-black/15 bg-white px-3 text-base font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                           >
                             <option value="">Chưa xếp thư mục</option>
                             {folders.map((f) => (

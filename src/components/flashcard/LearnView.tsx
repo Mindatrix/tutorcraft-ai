@@ -1044,7 +1044,7 @@ export default function LearnView({
                         }
                         onChange={(e) => setTypedInput(e.target.value)}
                         placeholder="Nhập từ tiếng Anh..."
-                        className="min-h-[50px] min-w-0 flex-1 border-2 border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none sm:text-lg md:min-h-[60px] md:px-4 md:text-xl"
+                        className="min-h-[50px] min-w-0 flex-1 border-2 border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none sm:text-lg md:min-h-[60px] md:px-4 md:text-xl"
                       />
                       <button
                         type="submit"
