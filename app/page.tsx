@@ -1,4 +1,5 @@
 import { Footer, Formats, Games, Hero, How, Numbers, Worlds } from '../src/components/landing/Landing';
+import SiteFooter from '../src/components/site/SiteFooter';
 
 export default function Home() {
   return (
@@ -10,6 +11,7 @@ export default function Home() {
       <How />
       <Numbers />
       <Footer />
+      <SiteFooter />
     </main>
   );
 }

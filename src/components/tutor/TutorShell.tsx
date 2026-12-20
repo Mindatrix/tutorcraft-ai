@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { ShieldQuestion } from 'lucide-react';
 import HelpPanel from './HelpPanel';
+import SiteFooter from '../site/SiteFooter';
 import { TUTOR_NAV, tutorNavCurrent, type TutorPage } from './tutorNav';
 
 // The frame of the tutor pages outside the Game Studio steps: same night background, a header
@@ -55,6 +56,7 @@ export default function TutorShell({ title, kicker, email, signOut, current, chi
           </div>
         </header>
         {children}
+        <SiteFooter />
       </div>
       {help && <HelpPanel onClose={closeHelp} />}
     </div>

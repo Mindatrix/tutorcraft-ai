@@ -5,6 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { browserSupabase } from '../../client/supabaseBrowser';
 import { nextFromSearch } from './safeNext';
+import SiteFooter from '../site/SiteFooter';
 import { tutorAuthFallback, tutorAuthRetry } from './tutorAuthError';
 import { googleErrorFromUrl, googleRedirectTo, googleRetry, googleStartError, urlWithoutGoogleError } from './googleSignIn';
 import { PASSWORD_MIN, PASSWORD_RULES, passwordProblem, translatePasswordError } from '../../config/passwordPolicy';
@@ -147,6 +148,7 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
   if (!session) {
     const input = 'w-full rounded-xl bg-slate-950/80 border border-slate-700 px-4 py-3 focus:outline-none focus:border-amber-400';
     return (
+      <>
       <main className="relative isolate overflow-hidden min-h-screen bg-slate-950 text-slate-100 grid place-items-center px-4 py-10">
         <div aria-hidden className="tc-aurora" />
         <div aria-hidden className="tc-grid" />
@@ -220,6 +222,10 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
           </button>
         </form>
       </main>
+      <div className="bg-slate-950">
+        <SiteFooter />
+      </div>
+      </>
     );
   }
 

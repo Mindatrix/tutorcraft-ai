@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import SiteFooter from '../site/SiteFooter';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { load, save } from '../../client/storage';
@@ -371,6 +372,9 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
             Vào trận không cần đăng nhập
           </Link>
         </p>
+      </div>
+      <div className="mx-auto mt-8 w-full max-w-md">
+        <SiteFooter />
       </div>
     </main>
   );
