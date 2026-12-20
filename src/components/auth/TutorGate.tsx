@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { browserSupabase } from '../../client/supabaseBrowser';
 import { nextFromSearch } from './safeNext';
+import { tutorAuthFallback, tutorAuthRetry } from './tutorAuthError';
 import { PASSWORD_MIN, PASSWORD_RULES, passwordProblem, translatePasswordError } from '../../config/passwordPolicy';
 
 type Mode = 'login' | 'signup' | 'forgot';
@@ -20,7 +21,8 @@ function translate(msg: string): string {
   if (m.includes('already registered') || m.includes('already been registered')) return 'Email này đã có tài khoản. Hãy đăng nhập.';
   if (m.includes('email not confirmed')) return 'Bạn chưa xác nhận email. Mở thư và bấm liên kết xác nhận.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Thử quá nhiều lần. Đợi một lát rồi thử lại.';
-  return msg;
+  // N2: never the raw (English) text: a plain Vietnamese message, with "Thử lại" for network/server.
+  return tutorAuthFallback(msg);
 }
 
 /** Shows the sign-in form until a tutor session exists; children get a sign-out button via the header slot. */
@@ -38,10 +40,13 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
   useEffect(() => {
     const sb = browserSupabase();
     if (!sb) return;
-    void sb.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setReady(true);
-    });
+    void sb.auth
+      .getSession()
+      .then(({ data }) => {
+        setSession(data.session);
+        setReady(true);
+      })
+      .catch(() => setReady(true)); // N2: no network at the first look: the form shows, not a blank page
     const { data } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -55,6 +60,7 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
     if (next) router.replace(next);
   }, [signedIn, router]);
 
+  const form = useRef<HTMLFormElement>(null);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const sb = browserSupabase();
@@ -103,7 +109,7 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
       <main className="relative isolate overflow-hidden min-h-screen bg-slate-950 text-slate-100 grid place-items-center px-4 py-10">
         <div aria-hidden className="tc-aurora" />
         <div aria-hidden className="tc-grid" />
-        <form onSubmit={submit} className="tc-glass tc-reveal w-full max-w-md rounded-3xl p-7 space-y-4">
+        <form ref={form} onSubmit={submit} className="tc-glass tc-reveal w-full max-w-md rounded-3xl p-7 space-y-4">
           <div>
             <p className="text-sm uppercase tracking-[0.18em] text-indigo-200">TutorCraft AI · Game Studio</p>
             <h1 className="text-3xl font-extrabold mt-1">{mode === 'login' ? 'Đăng nhập gia sư' : mode === 'signup' ? 'Tạo tài khoản gia sư' : 'Quên mật khẩu'}</h1>
@@ -124,6 +130,11 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
           )}
           {mode === 'signup' && <p id="pw-rules" className="text-sm text-slate-300">{PASSWORD_RULES}</p>}
           {error && <p role="alert" className="text-base text-rose-400">{error}</p>}
+          {error && tutorAuthRetry(error) && (
+            <button type="button" disabled={busy} onClick={() => form.current?.requestSubmit()} className="w-full min-h-11 rounded-xl border border-rose-400 text-base font-bold text-rose-200 hover:bg-white/5 disabled:opacity-60" data-auth-retry>
+              Thử lại
+            </button>
+          )}
           {info && <p role="status" className="text-base text-emerald-300">{info}</p>}
           <button disabled={busy} className="tc-btn w-full rounded-xl py-3.5 font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-fuchsia-600 disabled:opacity-60">
             {busy ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : mode === 'signup' ? 'Tạo tài khoản' : 'Gửi thư đặt lại mật khẩu'}

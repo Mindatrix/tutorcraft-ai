@@ -1,0 +1,36 @@
+// The tutor menu (N2, 21/12/2026): one list, in this order, every item on a route that exists
+// (Đạt chose each one). "Công cụ" comes later (N4, /tools). The Game Studio (/tutor/create) is not
+// an item: it opens from "Soạn bài mới" on Bàn làm việc.
+
+export type TutorNavId = 'home' | 'lessons' | 'classes' | 'results' | 'play';
+
+export interface TutorNavItem {
+  id: TutorNavId;
+  label: string;
+  href: string;
+}
+
+export const TUTOR_HOME = '/tutor';
+export const TUTOR_CREATE = '/tutor/create';
+export const TUTOR_LESSONS = '/flashcard-demo/giao-bai?source=api';
+export const TUTOR_RESULTS = '/flashcard-demo/bao-cao-o-nha?source=api';
+
+export const TUTOR_NAV: readonly TutorNavItem[] = [
+  { id: 'home', label: 'Bàn làm việc', href: TUTOR_HOME },
+  { id: 'lessons', label: 'Bài', href: TUTOR_LESSONS },
+  { id: 'classes', label: 'Lớp', href: '/tutor/classes' },
+  { id: 'results', label: 'Kết quả', href: TUTOR_RESULTS },
+  // A class match needs a battle (/tutor/match?battle=…): it starts from the battle list.
+  { id: 'play', label: 'Chơi trên lớp', href: '/tutor/battles' },
+];
+
+/** The pages of TutorShell, as they name themselves. */
+export type TutorPage = 'home' | 'create' | 'battles' | 'match' | 'classes';
+
+/** The menu item a page lights up (aria-current), or null (the Studio is in none). */
+export function tutorNavCurrent(page: TutorPage): TutorNavId | null {
+  if (page === 'home') return 'home';
+  if (page === 'classes') return 'classes';
+  if (page === 'battles' || page === 'match') return 'play';
+  return null;
+}
