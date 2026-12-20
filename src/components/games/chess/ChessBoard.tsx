@@ -2,6 +2,8 @@
 
 // Cờ vua: bàn 8×8 (PR 3a). Chọn quân bằng bấm, hoặc kéo thả bằng pointer events (chạy trên cảm ứng).
 // Mỗi ô là một button có aria-label ("e4, tốt trắng"). Tô ô đi được, nước vừa đi, Vua bị chiếu.
+// Cuộn trang (PR 3b): bàn KHÔNG chặn cuộn. Chỉ ô có quân của người chơi đang được đi (nơi bắt đầu
+// kéo) và cả bàn trong lúc đang kéo mới đặt touch-action: none; chạm chỗ khác vẫn cuộn trang được.
 // Phong cấp: bảng 4 quân, Hậu chọn sẵn. Tôn trọng prefers-reduced-motion (chỉ đổi màu, không trượt).
 // Màu bàn cố định (CHESS_COLORS), không dùng màu theo giao diện sáng/tối.
 
@@ -14,6 +16,8 @@ import {
   type ChessPromotion,
   type ChessState,
 } from '../../../engine/chess';
+import { KO_SLOW_MS } from '../../../engine/gameKit';
+import { InkSplash } from './ChessEffects';
 import { ChessPieceSvg } from './ChessPieces';
 import {
   CHESS_COLORS,
@@ -51,6 +55,12 @@ export interface ChessBoardProps {
   /** Nước vừa đi (ô 0x88), để tô. */
   lastMove: { from: number; to: number } | null;
   onMove: (uci: string) => void;
+  /** Vệt mực trên ô vừa bị bắt quân (key đổi theo mỗi lần bắt). Bỏ khi giảm chuyển động. */
+  ink?: { sq: number; key: number } | null;
+  /** Bàn mờ nhẹ (đang trả lời câu hỏi). */
+  dimmed?: boolean;
+  /** Ô Vua ngã khi chiếu hết / bị bắt (hiệu ứng KO). */
+  fallenKing?: number;
 }
 
 interface Drag {
@@ -62,7 +72,7 @@ interface Drag {
   active: boolean;
 }
 
-export default function ChessBoard({ state, bottom, cell, borderPx, player, interactive, lastMove, onMove }: ChessBoardProps) {
+export default function ChessBoard({ state, bottom, cell, borderPx, player, interactive, lastMove, onMove, ink = null, dimmed = false, fallenKing = -1 }: ChessBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -169,7 +179,12 @@ export default function ChessBoard({ state, bottom, cell, borderPx, player, inte
           onClick={() => onSquareClick(sq)}
           onPointerDown={(e) => onPointerDown(sq, e)}
           className="relative flex items-center justify-center p-0 outline-none focus-visible:z-10 focus-visible:ring-4 focus-visible:ring-sky-300 focus-visible:ring-inset"
-          style={{ width: cell, height: cell, background: light ? CHESS_COLORS.light : CHESS_COLORS.dark }}
+          style={{
+            width: cell,
+            height: cell,
+            background: light ? CHESS_COLORS.light : CHESS_COLORS.dark,
+            touchAction: drag || (canMove && ownPiece(sq)) ? 'none' : 'manipulation',
+          }}
         >
           {isLast ? <span aria-hidden className="absolute inset-0" style={{ background: CHESS_COLORS.lastMove }} /> : null}
           {selected === sq ? <span aria-hidden className="absolute inset-0" style={{ background: CHESS_COLORS.selected }} /> : null}
@@ -187,10 +202,11 @@ export default function ChessBoard({ state, bottom, cell, borderPx, player, inte
             </span>
           ) : null}
           {piece ? (
-            <span aria-hidden className="pointer-events-none relative" style={{ opacity: dragging ? 0.35 : 1 }}>
+            <span aria-hidden className={`pointer-events-none relative ${fallenKing === sq ? 'cv-fall' : ''}`} style={{ opacity: dragging ? 0.35 : 1, ['--ko-ms' as string]: `${KO_SLOW_MS}ms` }}>
               <ChessPieceSvg piece={piece} size={Math.round(cell * 0.92)} />
             </span>
           ) : null}
+          {ink && ink.sq === sq ? <InkSplash key={ink.key} size={cell} /> : null}
           {isTarget ? (
             piece ? (
               <span aria-hidden className="pointer-events-none absolute inset-0.5 rounded-full border-4" style={{ borderColor: CHESS_COLORS.target }} />
@@ -214,8 +230,15 @@ export default function ChessBoard({ state, bottom, cell, borderPx, player, inte
         ref={boardRef}
         role="group"
         aria-label="Bàn cờ vua"
-        className="relative grid touch-none"
-        style={{ width: boardPx, height: boardPx, gridTemplateColumns: `repeat(8, ${cell}px)` }}
+        className="relative grid transition-opacity duration-200"
+        style={{
+          width: boardPx,
+          height: boardPx,
+          gridTemplateColumns: `repeat(8, ${cell}px)`,
+          touchAction: drag ? 'none' : 'auto',
+          opacity: dimmed ? 0.55 : 1,
+        }}
+        data-dragging={drag ? 'true' : undefined}
         onPointerMove={onPointerMove}
         onPointerUp={(e) => endDrag(e, false)}
         onPointerCancel={(e) => endDrag(e, true)}

@@ -84,7 +84,7 @@ describe('chess UI: đọc mã nguồn (G15)', () => {
     assert.ok(/data-square=\{sq\}\s+aria-label=\{squareLabel\(sq, piece\)\}/.test(board));
     assert.ok(/autoFocus=\{i === 0\}/.test(board));
     assert.ok(/code: 'q'[\s\S]*code: 'r'[\s\S]*code: 'b'[\s\S]*code: 'n'/.test(board));
-    assert.ok(/onPointerDown/.test(board) && /onPointerUp/.test(board) && /touch-none/.test(board));
+    assert.ok(/onPointerDown/.test(board) && /onPointerUp/.test(board) && /touchAction: drag/.test(board));
   });
 
   it('màn thử: máy đi sau độ trễ cố định, không Math.random cho đồng hồ', () => {
