@@ -124,6 +124,10 @@ Mục lục: (a) Luật và cách gắn câu hỏi · (b) Khảo sát mã hiện
 
 - Dùng `fieldClaimVerdict` (tỉ lệ và cửa sổ trượt) cho phần câu hỏi.
 - Không cần luật mới cho nước đi: nước sai luật thì máy chủ từ chối (409), không tính.
+- **Đề xuất sửa Q3 (CHỜ ĐẠT DUYỆT, chưa áp dụng):**
+  - Vấn đề: bộ nhớ đệm nước máy chỉ sống trong một lần chạy của máy chủ. Vì vậy mỗi lần gọi, khi phát lại nhật ký, máy chủ có thể phải tính lại mọi nước máy (khoảng vài chục ms mỗi nước trên Vercel).
+  - Đề xuất: máy chủ tự ghi nước máy vào nhật ký. Mục mới này do máy chủ ghi, học sinh không giả mạo được. Nhật ký vẫn dưới 1600 mục.
+  - Quyết ở PR 4.
 
 ---
 
@@ -137,13 +141,15 @@ Mục lục: (a) Luật và cách gắn câu hỏi · (b) Khảo sát mã hiện
 
 | Mức | Độ sâu / nút | Lỗi cố ý | Tỉ lệ máy trả lời đúng |
 |---|---|---|---|
-| 1 | 1 nước | thường đi nước ngẫu nhiên hợp lệ (40 %) | 50 % |
-| 2 | 2 nước | 20 % | 60 % |
-| 3 | 3 nước + quiescence | 10 % | 70 % |
-| 4 | 4 nước, ~20 nghìn nút | 3 % | 80 % |
-| 5 | 4–5 nước, ~60 nghìn nút | 0 % | 90 % |
+| 1 | 1 nước, 1 000 nút | thường đi nước ngẫu nhiên hợp lệ (40 %) | 50 % |
+| 2 | 2 nước, 3 000 nút | 20 % | 60 % |
+| 3 | 3 nước + quiescence, 6 000 nút | 10 % | 70 % |
+| 4 | 4 nước, 12 000 nút | 3 % | 80 % |
+| 5 | tối đa 5 nước, 25 000 nút | 0 % | 90 % |
 
-- **Thời gian chạy:** mức 5 phải dưới khoảng 300 ms trên máy chủ. Đây là **cổng nghiệm thu của PR 2** (xem PR 2).
+Ngân sách nút **cuối cùng** (PR 2, 20/12/2026) đã thay số cũ trong kế hoạch: mức 4 ~20 nghìn và mức 5 ~60 nghìn nút. Lý do: ở 60 nghìn nút, mức 5 vượt cổng 300 ms.
+
+- **Thời gian chạy:** mức 5 phải dưới khoảng 300 ms trên máy chủ. Đây là **cổng nghiệm thu của PR 2** (xem PR 2). **Đã đạt** với ngân sách nút cuối cùng ở trên (mức 5: 25 000 nút): trên Vercel Preview, mức 5 chậm nhất 104 ms.
 - **Lưu tạm nước của máy (đề xuất):** khoá = seed phiên + số nửa nước + FEN. Khi máy chủ phát lại nhật ký, nước máy đã tính được lấy lại thay vì tìm lại. Kết quả vẫn tất định, vì đệm chỉ lưu đúng cái hàm tìm nước sẽ trả về.
 - Câu trả lời của máy theo xác suất của mức, rút theo seed của phiên (như `botPlan` của các game khác).
 
@@ -233,6 +239,12 @@ Mỗi PR liệt kê **file dùng chung** cần Đạt cấp quyền riêng. File
   - **Đo thật**, không ước lượng: mức 5 tìm một nước **dưới khoảng 300 ms**, trên máy cục bộ **và** trên Vercel Preview (một route hoặc trang đo tạm, chỉ ở Preview, gỡ trước khi merge). Báo cáo số trung bình và số chậm nhất trên một bộ thế cờ cố định (khai cuộc, trung cuộc, tàn cuộc).
   - Có lưu tạm nước của máy (khoá seed + số nửa nước + FEN). Đo cả lần đầu (chưa có đệm) và lần phát lại (có đệm).
   - Nếu vượt ngưỡng thì giảm độ sâu, hoặc dùng giới hạn số thế cờ xét (ngân sách nút) thấp hơn, cho tới khi đạt. Ghi lại con số cuối vào tài liệu. Không đổi sang giới hạn theo thời gian, vì phải tất định.
+- **Kết quả cổng nghiệm thu: ĐẠT.** Đo trên Vercel Preview ngày 20/12/2026, sau khi viết lại phần tìm kiếm (nhanh hơn khoảng 10 lần):
+  - Mức 5, trung bình / chậm nhất: khai cuộc 74 / 104 ms; trung cuộc 33 / 47 ms; tàn cuộc 8 / 14 ms.
+  - Lần lấy từ đệm: dưới 1 ms.
+  - Trước khi tối ưu: khai cuộc 545 / 658 ms, không đạt.
+  - Ngân sách nút cuối cùng: mức 1–5 lần lượt 1 000 / 3 000 / 6 000 / 12 000 / 25 000 nút.
+  - Route đo tạm `app/api/dev-chess-bench` đã gỡ.
 - **File dùng chung:** không có. **Ước tính: 1–1,5 ngày.**
 
 ### PR 3: giao diện trên `/game-kit-demo`
@@ -297,13 +309,15 @@ Mỗi PR liệt kê **file dùng chung** cần Đạt cấp quyền riêng. File
 | Rủi ro | Mức | Cách giảm | Cách thử |
 |---|---|---|---|
 | Luật sai ở ca hiếm (nhập thành qua ô bị chiếu, bắt tốt qua đường để lộ Vua) | Trung bình | Perft chuẩn (thế ban đầu, Kiwipete và vài thế khác) | Perft khớp số chuẩn |
-| Máy đối thủ chậm trên máy chủ (mỗi lượt máy phải tìm nước khi phát lại) | Cao | Ngân sách nút cố định; lưu tạm nước máy (seed + số nửa nước + FEN); vượt thì giảm độ sâu / số thế cờ xét | **Cổng nghiệm thu PR 2**: đo thật mức 5 < ~300 ms ở máy cục bộ và Vercel Preview |
+| Máy đối thủ chậm trên máy chủ (mỗi lượt máy phải tìm nước khi phát lại) | Cao → **đã xử lý** (PR 2) | Ngân sách nút cố định (mức 5: 25 000 nút); viết lại tìm kiếm nhanh hơn khoảng 10 lần; lưu tạm nước máy (seed + số nửa nước + FEN) | **Đã đạt cổng PR 2** trên Vercel Preview 20/12/2026: mức 5 chậm nhất 104 ms (khai cuộc), 47 ms (trung cuộc), 14 ms (tàn cuộc); có đệm dưới 1 ms |
 | Phát lại toàn bộ ván mỗi lần gọi (ván dài) | Trung bình | Nhật ký chỉ ghi nước của em; nước máy tính lại có đệm | Test 250 lượt dưới 1 giây |
 | Đụng hành vi game cũ | Cao | Add-only, cờ TẮT, golden không sửa, test chạy xen kẽ | Như PR 3b Chiếm Ô |
 | Bàn 8×8 ở 360px (G15) | Trung bình | Viền co lại, bàn ≥ 352px, chữ ký hiệu ô nhỏ trong ô | Đo thật 360/375/414 |
 | Trẻ nhỏ không hiểu ký hiệu SAN | Thấp | Kèm hình quân nhỏ trước ký hiệu (Q5) | Đạt thử với học sinh |
 | Bản quyền hình quân / nhạc | Thấp | Tự vẽ SVG, nhạc tổng hợp bằng mã, ghi nguồn (G17) | Đạt duyệt ở PR 3 |
 | Ván bỏ dở 30 phút không có kết quả | Trung bình | Dùng cách đã chọn cho S4 | Test chốt muộn |
+
+**Việc làm sau:** `chessBot.ts` và `chess.ts` đang có hai bản sinh nước. Nếu hai bản lệch nhau, test perft so sánh sẽ báo ngay. Nên cân nhắc cho `chess.ts` xuất hàm đi nước nhanh để bỏ bản chép trong `chessBot.ts`.
 
 ---
 
