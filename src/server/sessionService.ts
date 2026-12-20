@@ -117,6 +117,7 @@ import {
   chessQuestionSet,
   chessReplay,
   chessStartAt,
+  chessSweepWaits,
   chessTried,
   chessTryAllowed,
   chessTryBattle,
@@ -538,6 +539,8 @@ function clean(v: unknown, max: number, fallback: string): string {
 
 export function createSessionService(deps: SessionDeps) {
   const now = deps.now ?? Date.now;
+  /** PR 5c: sessions the retry sweep scores while still active (the student left the game): their lesson attempt is not completed. */
+  const chessSwept = new WeakSet<SessionRecord>();
 
   const gradeOpen = deps.gradeOpen ?? (async (q: Question, text: string) => gradeOpenFallback(q, text));
 
@@ -1161,7 +1164,8 @@ export function createSessionService(deps: SessionDeps) {
         out.tried += 1;
         try {
           const battle = await deps.loadBattle(rec.battleId);
-          if (!battle) continue;
+          if (!battle || chessSweepWaits(rec, battle, now())) continue;
+          if (rec.status === 'active') chessSwept.add(rec); // PR 5c: a game the student left, scored by the sweep (only finalizeChess reads it)
           const res = await finalizeRecord(store, rec, battle, contextFor(battle, rec.variant, rec.id), await scheduleFor(rec, battle));
           if (res.saved) out.saved += 1;
           if (res.flagged) out.flagged += 1;
@@ -1416,6 +1420,9 @@ export function createSessionService(deps: SessionDeps) {
     }
     if (log === rec.log) return fromCache ? null : view(rec, ctx, s, null, null, rb);
     const updated: SessionRecord = { ...rec, log, ...(after.end ? { resultSaved: false } : {}) };
+    // PR 5c: from the game's first question the session waits in the retry queue, so a game left half
+    // way (tab closed, network lost) is scored by the sweep once its time is up (chessSweepWaits).
+    if (!after.end && chessStartAt(rec.log) === null && rec.resultSaved !== true) updated.resultSaved = false;
     return (await store.update(updated, rec.version)) ? view(updated, ctx, rebuilt.state, null, null, rebuilt) : null;
   }
 
@@ -1449,6 +1456,9 @@ export function createSessionService(deps: SessionDeps) {
     // boss_defeated follows the board: the game won.
     const score = scoreBattle(answeredQuestions, state.answers, ctx.config, DEFAULT_EXPECTED_ACCURACY, questGems(state.quests), chess.result === 'won');
     const hpRemaining = state.hp;
+    // PR 5c (Đạt): a game left half way and scored by the sweep is saved as usual, its lesson attempt marked not completed.
+    // (ctx is this finalize's own context, built for it by chessSessionCtx: the mark goes no further.)
+    if (chessSwept.has(rec)) (ctx as BattleCtx & { chessAbandoned?: true }).chessAbandoned = true;
     const outcome = await deps.persistResult({ battle, rec, ctx: { ...ctx, questions: answeredQuestions }, state, score, hpRemaining, timings });
     const finished: SessionRecord = { ...rec, status: 'finished', result: { ...score, hpRemaining, race: null, ...{ chess } }, resultSaved: outcome === 'skipped' ? null : outcome };
     if (!(await store.update(finished, rec.version))) {
