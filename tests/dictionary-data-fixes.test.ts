@@ -10,6 +10,10 @@ const BATCH_FIX_PATH = path.resolve(
   process.cwd(),
   'scripts/dictionary/content/data-fixes-batch-1.json',
 );
+const BATCH_2A_PATH = path.resolve(
+  process.cwd(),
+  'scripts/dictionary/content/data-fixes-batch-2a.json',
+);
 
 function loadAllEntries(): DictionaryEntry[] {
   const all: DictionaryEntry[] = [];
@@ -105,4 +109,37 @@ test('giao dien tu dien (DictionaryView): khong hien chu "chưa duyệt" hoac "K
   const sample = loadAllEntries().find((e) => e.id === 'tc-phrase-approve-of');
   assert.ok(sample, 'Thiếu mục tc-phrase-approve-of trong kho');
   assert.equal(sample.source.reviewStatus, 'draft');
+});
+
+test('data-fixes-batch-2a (24 muc A1-A2): cau vi du hoan chinh, ngan, chu hoa dau, ket thuc . ! ?, chua tu khoa va giu draft', () => {
+  const batch2a = JSON.parse(fs.readFileSync(BATCH_2A_PATH, 'utf8')) as Array<{
+    id: string;
+    word: string;
+  }>;
+  assert.equal(batch2a.length, 24, 'data-fixes-batch-2a.json phải có đúng 24 mục A1–A2');
+
+  const byId = new Map(loadAllEntries().map((e) => [e.id, e]));
+  for (const item of batch2a) {
+    const entry = byId.get(item.id);
+    assert.ok(entry, `Thiếu mục ${item.id} sau build`);
+    assert.ok(entry.level === 'A1' || entry.level === 'A2', `${item.id} phải thuộc cấp A1 hoặc A2`);
+    assert.equal(entry.source.reviewStatus, 'draft', `${item.id} phải giữ reviewStatus = draft`);
+
+    const coreWord = item.word.toLowerCase().split(/\s+/)[0];
+    for (const s of entry.senses) {
+      const exEn = s.exampleEn.trim();
+      const exVi = s.exampleVi.trim();
+      assert.ok(exEn.length > 0 && exVi.length > 0, `${item.id} thiếu ví dụ EN/VI`);
+      assert.match(exEn, /^[A-Z"'“‘]/, `${item.id} phải bắt đầu chữ hoa: "${exEn}"`);
+      assert.match(exEn, /[.!?]["'”’]?$/, `${item.id} phải kết thúc bằng . ! ?: "${exEn}"`);
+      assert.ok(
+        !/^to\s+\w+/i.test(exEn),
+        `${item.id} không được còn là cụm mẫu thô "to ...": "${exEn}"`,
+      );
+      assert.ok(
+        exEn.toLowerCase().includes(coreWord.slice(0, Math.max(3, coreWord.length - 1))),
+        `${item.id} ví dụ phải chứa từ khóa "${item.word}": "${exEn}"`,
+      );
+    }
+  }
 });
