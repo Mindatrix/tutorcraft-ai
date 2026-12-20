@@ -102,6 +102,10 @@ import { BanhMiLobby, BanhMiResultCard } from './games/banhmi/BanhMiScreens';
 import FieldClaimBattle from './games/chiemo/FieldClaimBattle';
 import { FieldClaimLobby, FieldClaimResultCard } from './games/chiemo/FieldClaimScreens';
 import { FIELD_CLAIM_TRY_PARAM, fieldClaimTryAsked } from '../config/gameFlags';
+// Cờ vua (PR 4c): its own lines, added only.
+import { CHESS_TRY_PARAM, chessTryAsked } from '../config/gameFlags';
+import { GameMode as ChessGameMode } from '../engine';
+import ChessServerMatch from './games/chess/ChessServerMatch';
 import { FIELD_TRY_MINUTES, fieldClaimMinutes } from '../engine/fieldclaim';
 import { BossLobby, BossResult, StormBackdrop } from './games/raid/BossScreens';
 import { heroById, pickFoeHero, readLastHero, saveLastHero, type HeroId } from './games/kit/fight/heroes/heroData';
@@ -257,6 +261,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // (always 5 minutes; never a race, Đua thuyền or Câu cá, nor with another game's try switch).
   const fieldTry = useSyncExternalStore(noSubscribe, () => fieldClaimTryAsked(new URLSearchParams(window.location.search).get(FIELD_CLAIM_TRY_PARAM)) && !isRace && !arenaTry && !banhMiTry && world !== 'kayak_rush' && world !== 'river_fishing', () => false);
   const fieldGame = (world === 'field_claim' && gamified) || fieldTry;
+  // Cờ vua (PR 4c): alone against the bot, the server keeps the board and the clocks. Switched off by
+  // default; "?thu-co-vua=1" plays this one session as Cờ vua while it is off (10 minutes, bot level 2;
+  // never a race, Đua thuyền or Câu cá, nor with another game's try switch).
+  const chessTry = useSyncExternalStore(noSubscribe, () => chessTryAsked(new URLSearchParams(window.location.search).get(CHESS_TRY_PARAM)) && !isRace && !arenaTry && !banhMiTry && !fieldTry && world !== 'kayak_rush' && world !== 'river_fishing', () => false);
+  const chessGame = (world === ChessGameMode.CHESS && gamified) || chessTry;
   /** A game played full screen in steps: "Ôn lại sau" is kept for its result screen. */
   const stepGame = fishGame || kayakGame || climbGame || tugGame || raidGame || arenaGame || banhMiGame || fieldGame;
   // Leo núi: the student's best climb of this mountain, on this device only (no account). Read again
@@ -964,6 +973,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       )}
     </div>
   );
+
+  // Cờ vua (PR 4c): its own screen from the start to the result (board, questions and bot through the server).
+  if (chessGame) return <ChessServerMatch battleId={battle.id} variant={variant} nickname={playerName} avatar={avatar} studentKey={sid} muted={muted} onToggleMute={toggleMute} />;
 
   return (
     <div className={`tc-protected relative isolate min-h-screen ${shell} px-4 py-5 md:p-8 font-sans ${phase !== 'lobby' ? 'select-none [-webkit-touch-callout:none]' : ''}`}>

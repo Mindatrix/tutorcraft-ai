@@ -166,6 +166,26 @@ Mục lục: (a) Luật và cách gắn câu hỏi · (b) Khảo sát mã hiện
 - **Sàn còn lại:** bàn cờ ≈ 11 ms cho 650 nửa nước. Khoảng một nửa là `applyMove`/`applyPass` tự sinh lại nước hợp lệ bên trong `chess.ts` (không sửa).
 - **Kết quả phát lại giống hệt trước:** đã so bản cũ và bản mới trên 11 438 độ dài nhật ký (có nước giả mạo, hết giờ, nhiều kiểu kết thúc). Test golden Cờ vua và `battle-state-golden` giữ nguyên.
 
+### PR 4c: giao diện nối máy chủ (20/12, cờ vẫn TẮT)
+
+- **Chơi thử:** `http://localhost:3000/?thu-co-vua=1` hiện thẻ Cờ vua trên trang chủ. Nút trên thẻ mở `/student/demo?thu-co-vua=1`: trận demo chơi thành Cờ vua cho riêng phiên đó (10 phút, máy mức 2), phiên ở máy chủ.
+- **Hai nguồn:**
+  - `ChessMatch.tsx` giữ nguyên, chạy ván trên máy em cho trang thử kit.
+  - `ChessServerMatch.tsx` dùng đúng bàn, thanh người chơi, khung câu và bảng bên, nhưng mọi lượt đều qua `/api/session` và `/api/session/move`.
+  - Phần logic thuần nằm ở `chessServerPlay.ts`, có test.
+- **Một lượt:**
+  - Câu hỏi 5 giây. Hết giờ mà em chưa bấm thì máy em gửi đáp án −1, máy chủ ghi mất lượt.
+  - Đúng thì được đi một nước trong 60 giây. Hết giờ im lặng thì sau 60 + 2,9 giây máy em gọi `ready`: máy chủ ghi mất lượt, lượt của máy, rồi phát câu kế.
+  - Lượt của máy về cùng câu trả lời và hiện theo nhịp: "đang nghĩ…" 1,4 giây, rồi đúng/sai 0,8 giây, rồi nước đi. Đồng hồ ván dừng trong lúc đó.
+- **Phong cấp:** hết 60 giây khi khung chọn quân đang mở thì máy em gửi nước không có chữ quân, máy chủ lấy Hậu.
+- **Tải lại trang:** phiên lưu ở `tc:chess-session:<trận>:<biến thể>`. Một lần đọc dựng lại cả bàn từ danh sách nước, không chạy hiệu ứng.
+- **Trùng lặp và 2 tab:**
+  - Mỗi nước gửi kèm `ply`. Gửi trùng thì nhận lại bàn hiện tại.
+  - Sai `ply` (409) thì đọc lại phiên, không báo lỗi đỏ. Mất mạng thì thử lại sau 2 giây.
+- **Thẻ kết quả:** sao do máy chủ tính (`starsFor`), hiện 1–3 sao, số câu đúng, điểm quân.
+- **Giao bài:** thêm `covua` vào `PLAY_CHOICES`. `playChoicesOn` lọc cờ nên khi cờ TẮT không hiện; Đạt duyệt sửa 1 dòng `PlayChoiceId`.
+- **Tốc độ đo lại** (chạy riêng, ×3,4): đọc phiên 1345 mục 16,6 / 56,4 ms; quy đổi 1600 mục ≈ 67 ms Vercel; một nước máy mức 5 21,5 / 73,1 ms. Vẫn dưới ngưỡng 100 / 300 ms.
+
 ### Điểm và sao (ĐỀ XUẤT, CHỜ ĐẠT DUYỆT)
 
 Theo đúng cách Cắm Cờ Đồng Làng và bộ kit (`starsFor` trong `gameKit.ts`):

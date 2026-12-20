@@ -7,7 +7,7 @@
 // Phong cấp: bảng 4 quân, Hậu chọn sẵn. Tôn trọng prefers-reduced-motion (chỉ đổi màu, không trượt).
 // Màu bàn cố định (CHESS_COLORS), không dùng màu theo giao diện sáng/tối.
 
-import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   isInCheck,
   pieceColor,
@@ -61,6 +61,8 @@ export interface ChessBoardProps {
   dimmed?: boolean;
   /** Ô Vua ngã khi chiếu hết / bị bắt (hiệu ứng KO). */
   fallenKing?: number;
+  /** Khung chọn quân phong cấp đang mở: nước "từ-đến" chưa có chữ quân (null = đóng). PR 4c: hết giờ thì gửi nó, máy chủ lấy Hậu. */
+  onPromotionPending?: (uci: string | null) => void;
 }
 
 interface Drag {
@@ -72,12 +74,19 @@ interface Drag {
   active: boolean;
 }
 
-export default function ChessBoard({ state, bottom, cell, borderPx, player, interactive, lastMove, onMove, ink = null, dimmed = false, fallenKing = -1 }: ChessBoardProps) {
+export default function ChessBoard({ state, bottom, cell, borderPx, player, interactive, lastMove, onMove, ink = null, dimmed = false, fallenKing = -1, onPromotionPending }: ChessBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [promotion, setPromotion] = useState<{ from: number; to: number } | null>(null);
   const suppressClick = useRef(false);
+  const promotionPending = useRef(onPromotionPending);
+  useEffect(() => {
+    promotionPending.current = onPromotionPending;
+  });
+  useEffect(() => {
+    promotionPending.current?.(promotion ? uciFor(promotion.from, promotion.to) : null);
+  }, [promotion]);
 
   const boardPx = cell * 8;
   const canMove = interactive && state.turn === player;
