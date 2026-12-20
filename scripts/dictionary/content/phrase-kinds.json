@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "reviewStatus": "draft",
+  "kinds": {
+    "collocation": "Collocation",
+    "idiom": "Thành ngữ",
+    "phrasal-verb": "Cụm động từ",
+    "expression": "Cách nói"
+  },
+  "items": {
+    "tc-phrase-by-the-way": "expression",
+    "tc-phrase-look-forward-to": "phrasal-verb",
+    "tc-phrase-in-order-to": "expression"
+  }
+}

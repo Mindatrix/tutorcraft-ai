@@ -841,7 +841,7 @@ async function main() {
   if (fs.existsSync(CONTENT_LAYER_DIR)) {
     const contentFiles = fs
       .readdirSync(CONTENT_LAYER_DIR)
-      .filter((f) => f.endsWith(".json"))
+      .filter((f) => f.endsWith(".json") && f !== "phrase-kinds.json")
       .sort((a, b) => a.localeCompare(b, "en"));
 
     for (const fileName of contentFiles) {
@@ -1248,6 +1248,49 @@ async function main() {
   };
 
   fs.writeFileSync(META_PATH, JSON.stringify(meta, null, 2), "utf8");
+
+  // Kiểm tra và sao chép phân loại cụm từ (scripts/dictionary/content/phrase-kinds.json -> public/data/dictionary/phrase-kinds.json)
+  const PHRASE_KINDS_SRC = path.join(CONTENT_LAYER_DIR, "phrase-kinds.json");
+  const PHRASE_KINDS_OUT = path.join(OUT_DIR, "phrase-kinds.json");
+  if (fs.existsSync(PHRASE_KINDS_SRC)) {
+    const rawText = fs.readFileSync(PHRASE_KINDS_SRC, "utf8");
+    const itemsBlockMatch = rawText.match(/"items"\s*:\s*\{([\s\S]*?)\}/);
+    if (itemsBlockMatch) {
+      const seenRawKeys = new Set();
+      for (const m of itemsBlockMatch[1].matchAll(/"([^"]+)"\s*:/g)) {
+        if (seenRawKeys.has(m[1])) {
+          throw new Error(`Trùng id "${m[1]}" trong scripts/dictionary/content/phrase-kinds.json`);
+        }
+        seenRawKeys.add(m[1]);
+      }
+    }
+    const parsedKinds = JSON.parse(rawText);
+    if (!parsedKinds || typeof parsedKinds !== "object" || Array.isArray(parsedKinds)) {
+      throw new Error("phrase-kinds.json phải là đối tượng JSON hợp lệ.");
+    }
+    const validKindKeys = new Set(Object.keys(parsedKinds.kinds || {}));
+    if (validKindKeys.size === 0) {
+      throw new Error("phrase-kinds.json thiếu danh mục kinds hợp lệ.");
+    }
+    const itemsObj = parsedKinds.items && typeof parsedKinds.items === "object" ? parsedKinds.items : null;
+    if (!itemsObj || Array.isArray(itemsObj)) {
+      throw new Error("phrase-kinds.json thiếu đối tượng items.");
+    }
+    for (const [entryId, kindKey] of Object.entries(itemsObj)) {
+      if (!validKindKeys.has(kindKey)) {
+        throw new Error(`phrase-kinds.json: mã loại "${kindKey}" của "${entryId}" không nằm trong kinds.`);
+      }
+      const target = entryById.get(entryId);
+      if (!target || flaggedRemoveIds.has(entryId)) {
+        throw new Error(`phrase-kinds.json: id "${entryId}" không tồn tại trong kho từ điển.`);
+      }
+      const hasPhrasePos = Array.isArray(target.senses) && target.senses.some((s) => s.partOfSpeech === "phrase");
+      if (!hasPhrasePos) {
+        throw new Error(`phrase-kinds.json: id "${entryId}" không có partOfSpeech "phrase".`);
+      }
+    }
+    fs.writeFileSync(PHRASE_KINDS_OUT, JSON.stringify(parsedKinds, null, 2) + "\n", "utf8");
+  }
 
   console.log("=== SINH DỮ LIỆU TỪ ĐIỂN TĨNH A1–C2 ===");
   for (const lv of ALL_LEVELS) {

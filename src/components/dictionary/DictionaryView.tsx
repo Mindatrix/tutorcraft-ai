@@ -38,6 +38,15 @@ import {
   recordMissingQuery,
 } from './missing-queries';
 import {
+  countPhraseKinds,
+  filterCatalogByPhraseKind,
+  getCachedPhraseKinds,
+  getPhraseKindLabel,
+  hasPhraseKinds,
+  loadPhraseKinds,
+  type PhraseKindsPayload,
+} from './phrase-kinds';
+import {
   getCachedDictionaryIndex,
   loadDictionaryIndex,
   loadDictionaryLevel,
@@ -122,6 +131,10 @@ export default function DictionaryView({
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [missingQueries, setMissingQueries] = useState<string[]>([]);
   const [levelFilter, setLevelFilter] = useState<'all' | CefrLevel>('all');
+  const [phraseKinds, setPhraseKinds] = useState<PhraseKindsPayload | null>(
+    () => getCachedPhraseKinds(),
+  );
+  const [phraseKindFilter, setPhraseKindFilter] = useState<string>('all');
   const [browseLimit, setBrowseLimit] = useState(40);
   const [wordOfTheDay, setWordOfTheDay] = useState<{
     entry: DictionaryEntry;
@@ -294,9 +307,51 @@ export default function DictionaryView({
           });
         }
       }
+    } else if (phraseKindFilter !== 'all') {
+      for (const item of staticIndex) {
+        if (levelFilter !== 'all' && item[1] !== levelFilter) continue;
+        const key = item[0].toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            id: `idx-${item[1]}-${key}`,
+            word: item[0],
+            vietnamese: item[3],
+            level: item[1],
+          });
+        }
+      }
     }
-    return [...map.values()];
-  }, [allEntries, staticIndex, levelFilter]);
+    const baseItems = [...map.values()];
+    return filterCatalogByPhraseKind(baseItems, phraseKinds, phraseKindFilter);
+  }, [allEntries, staticIndex, levelFilter, phraseKinds, phraseKindFilter]);
+
+  const phraseKindCounts = useMemo(
+    () => countPhraseKinds(phraseKinds),
+    [phraseKinds],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void loadPhraseKinds().then((data) => {
+      if (active && data) {
+        setPhraseKinds(data);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSelectPhraseKindFilter = useCallback(
+    (nextKind: string) => {
+      setPhraseKindFilter(nextKind);
+      setBrowseLimit(40);
+      if (nextKind !== 'all') {
+        ensureIndexLoaded();
+      }
+    },
+    [ensureIndexLoaded],
+  );
 
   const handleSelectLevelFilter = useCallback(
     (nextLevel: 'all' | CefrLevel) => {
@@ -1297,6 +1352,22 @@ export default function DictionaryView({
                           <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
                             {pos.vi} · {pos.en}
                           </span>
+                          {sense.partOfSpeech === 'phrase' &&
+                            (() => {
+                              const kindLabel = getPhraseKindLabel(
+                                phraseKinds,
+                                viewState.entry.word,
+                                viewState.entry.id,
+                              );
+                              return kindLabel ? (
+                                <span
+                                  data-phrase-kind-badge
+                                  className="inline-flex items-center rounded bg-[#FFF1BF] px-2 py-0.5 text-xs font-semibold text-[#4D3B00]"
+                                >
+                                  {kindLabel}
+                                </span>
+                              ) : null;
+                            })()}
                           {(senseIpaUs || senseIpaUk) && (
                             <span
                               className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-[#0071E3]/25 bg-[#F5F9FF] px-2 py-0.5 font-mono text-xs text-[#1D1D1F] dark:border-[#60A5FA]/35 dark:bg-[#1E293B] dark:text-[#F8FAFC]"
@@ -1551,6 +1622,49 @@ export default function DictionaryView({
                   </button>
                 ))}
               </div>
+
+              {/* Phrase Kind Filter Strip (ẩn hoàn toàn nếu chưa tải hoặc không có mục nào) */}
+              {hasPhraseKinds(phraseKinds) && (
+                <div className="mt-3" data-phrase-kind-filter>
+                  <p className="mb-1.5 text-xs font-semibold text-[#46585A]">
+                    Loại cụm
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="Lọc từ điển theo loại cụm từ"
+                    className="flex flex-wrap gap-1.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSelectPhraseKindFilter('all')}
+                      aria-pressed={phraseKindFilter === 'all'}
+                      className={`inline-flex min-h-[44px] items-center justify-center border px-3 text-xs font-semibold transition-colors ${
+                        phraseKindFilter === 'all'
+                          ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+                          : 'border-black/15 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                      }`}
+                    >
+                      Tất cả ({Object.keys(phraseKinds.items).length})
+                    </button>
+                    {Object.entries(phraseKinds.kinds).map(([kindId, label]) => (
+                      <button
+                        key={kindId}
+                        type="button"
+                        onClick={() => handleSelectPhraseKindFilter(kindId)}
+                        aria-pressed={phraseKindFilter === kindId}
+                        data-phrase-kind={kindId}
+                        className={`inline-flex min-h-[44px] items-center justify-center border px-3 text-xs font-semibold transition-colors ${
+                          phraseKindFilter === kindId
+                            ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                            : 'border-black/15 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                        }`}
+                      >
+                        {label} ({phraseKindCounts[kindId] ?? 0})
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <ul className="mt-3 max-h-[340px] divide-y divide-black/10 overflow-y-auto border-t border-black/10 pr-1">
                 {filteredCatalogItems.slice(0, browseLimit).map((entry) => {
