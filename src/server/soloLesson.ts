@@ -24,9 +24,16 @@ import { findSoloBattle, insertSoloBattle, type LoadedBattle, type SoloLessonRef
 import { LessonStoreError, type LessonRow, type LessonStore } from './lessonStore';
 import type { SessionRecord } from './sessionStore';
 import { accountIdOf } from './studentLink';
+// Cờ vua (PR 5b): the keys and readers of PR 5a (Giao bài), so the lesson and its game agree.
+import { lessonChessLevel, lessonChessMinutes } from '../components/flashcard/home-practice/lesson-draft';
 
 /** Q1: the games with a "Chơi một mình" button in this plan. */
 export const SOLO_GAMES: readonly GameMode[] = [GameMode.WORD_ARENA, GameMode.BANH_MI_SHOP, GameMode.FIELD_CLAIM];
+/**
+ * Cờ vua (PR 5b, Đạt 20/12 cách B): played alone too, but kept apart from SOLO_GAMES (its own lines
+ * below), so the three games' lists and tests stay as they are. Its flag is checked the same way.
+ */
+export const SOLO_CHESS = GameMode.CHESS;
 /** Q4: fewer usable words than this and the button stays hidden (not enough wrong options). */
 export const SOLO_MIN_WORDS = 4;
 /** One question per word, as many as a lesson may hold. */
@@ -42,6 +49,7 @@ export const SOLO_NOT_SAVED = { code: 'solo-not-saved', error: 'Chưa mở đư�
 
 /** The lesson's game when it may be played alone now (one of SOLO_GAMES, flag on), else null. */
 export function soloGameOf(lesson: Pick<LessonRow, 'game'>): GameMode | null {
+  if (lesson.game === SOLO_CHESS) return isGameOn(SOLO_CHESS) ? SOLO_CHESS : null;
   const game = SOLO_GAMES.find((g) => g === lesson.game);
   return game && isGameOn(game) ? game : null;
 }
@@ -64,6 +72,7 @@ export interface SoloBattleDraft {
  * soloLesson.wordIds[id - 1] is the word behind question `id`.
  */
 export function soloBattleFromLesson(lesson: Pick<LessonRow, 'id' | 'game' | 'words' | 'settings' | 'topicName' | 'updatedAt'>): SoloBattleDraft | null {
+  if (lesson.game === SOLO_CHESS) return soloChessBattle(lesson);
   const game = SOLO_GAMES.find((g) => g === lesson.game);
   if (!game || soloWordCount(lesson) < SOLO_MIN_WORDS) return null;
   const set = quizQuestions(lesson.words, `solo:${lesson.id}:${lesson.updatedAt}`, {
@@ -86,6 +95,30 @@ export function soloBattleFromLesson(lesson: Pick<LessonRow, 'id' | 'game' | 'wo
       ...(game === GameMode.FIELD_CLAIM && typeof minutes === 'number' ? { fieldMinutes: minutes } : {}),
     },
     questions,
+  };
+}
+
+/**
+ * Cờ vua's hidden battle: the same questions as the other games (built by the same steps, so the
+ * same lesson gives the same questions), the game's length and the bot's level from the lesson
+ * (PR 5a: 10/20/30 minutes, level 1–5; an odd value = 30 minutes, level 3). The level goes in
+ * `config.level`, where chessBotLevel (chessSession.ts) reads it.
+ */
+function soloChessBattle(lesson: Pick<LessonRow, 'id' | 'game' | 'words' | 'settings' | 'topicName' | 'updatedAt'>): SoloBattleDraft | null {
+  const built = soloBattleFromLesson({ ...lesson, game: GameMode.WORD_ARENA });
+  if (!built) return null;
+  const base = normalizeConfig({ scenario: 'homework', gameMode: SOLO_CHESS, mode: 'gamified', studentCount: 1 });
+  return {
+    topic: built.topic,
+    config: {
+      ...base,
+      classCode: SOLO_CLASS_CODE,
+      tutorName: '',
+      soloLesson: built.config.soloLesson,
+      chessMinutes: lessonChessMinutes(lesson.settings),
+      level: lessonChessLevel(lesson.settings) as StoredConfig['level'],
+    },
+    questions: built.questions,
   };
 }
 

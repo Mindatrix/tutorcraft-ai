@@ -67,6 +67,8 @@ export function battleFromRow(row: Row): LoadedBattle {
   // Chơi một mình (PR S1): only a lesson's hidden battle keeps its link and its tutor-chosen minutes.
   const solo = soloLessonOf(cfg);
   if (solo && typeof cfg.fieldMinutes === 'number') config.fieldMinutes = cfg.fieldMinutes;
+  // Cờ vua (PR 5b, Đạt 20/12): the lesson's game length too (its bot level is kept by normalizeConfig).
+  if (solo && typeof cfg.chessMinutes === 'number') config.chessMinutes = cfg.chessMinutes;
   return {
     id: row.id,
     code: (typeof row.code === 'string' ? row.code : typeof cfg.code === 'string' ? cfg.code : null) as string | null,
