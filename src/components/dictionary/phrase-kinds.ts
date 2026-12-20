@@ -68,6 +68,7 @@ export interface CatalogItemLike {
   id: string;
   word: string;
   level: CefrLevel;
+  partOfSpeech?: string;
 }
 
 export function filterCatalogByPhraseKind<T extends CatalogItemLike>(
@@ -79,6 +80,7 @@ export function filterCatalogByPhraseKind<T extends CatalogItemLike>(
     return [...items];
   }
   return items.filter((item) => {
+    if (item.partOfSpeech && item.partOfSpeech !== 'phrase') return false;
     const idForLookup = item.id.startsWith('tc-phrase-') ? item.id : undefined;
     return getPhraseKindId(payload, item.word, idForLookup) === kindFilter;
   });

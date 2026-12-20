@@ -9,12 +9,16 @@ import {
   hasPhraseKinds,
   type PhraseKindsPayload,
 } from '../src/components/dictionary/phrase-kinds';
-import type { DictionaryLevelPayload } from '../src/components/dictionary/static-store';
+import type {
+  DictionaryIndexPayload,
+  DictionaryLevelPayload,
+} from '../src/components/dictionary/static-store';
 import type { DictionaryEntry } from '../src/components/dictionary/types';
 
 const SRC_PATH = path.resolve(process.cwd(), 'scripts/dictionary/content/phrase-kinds.json');
 const PUB_PATH = path.resolve(process.cwd(), 'public/data/dictionary/phrase-kinds.json');
 const LEVELS_DIR = path.resolve(process.cwd(), 'public/data/dictionary/levels');
+const INDEX_PATH = path.resolve(process.cwd(), 'public/data/dictionary/index.json');
 
 function loadStoreById(): Map<string, DictionaryEntry> {
   const byId = new Map<string, DictionaryEntry>();
@@ -29,7 +33,7 @@ function loadStoreById(): Map<string, DictionaryEntry> {
   return byId;
 }
 
-test('phrase-kinds.json: cau truc hop le, khong trung id, id ton tai trong kho voi pos phrase, khop ban public', () => {
+test('phrase-kinds.json: du 995 muc hop le, khong trung id, moi id ton tai voi pos phrase, 4 loai deu co muc', () => {
   const srcRaw = fs.readFileSync(SRC_PATH, 'utf8');
   const pubRaw = fs.readFileSync(PUB_PATH, 'utf8');
   const src = JSON.parse(srcRaw) as PhraseKindsPayload;
@@ -54,7 +58,7 @@ test('phrase-kinds.json: cau truc hop le, khong trung id, id ton tai trong kho v
   const storeById = loadStoreById();
   const validKinds = new Set(Object.keys(src.kinds));
   const entries = Object.entries(src.items);
-  assert.equal(entries.length, 3);
+  assert.equal(entries.length, 995, 'phrase-kinds.json phải có đúng 995 mục');
 
   for (const [id, kind] of entries) {
     assert.ok(validKinds.has(kind), `Mã loại "${kind}" không hợp lệ`);
@@ -65,10 +69,22 @@ test('phrase-kinds.json: cau truc hop le, khong trung id, id ton tai trong kho v
       `ID "${id}" phải có partOfSpeech "phrase"`,
     );
   }
+
+  const counts = countPhraseKinds(src);
+  assert.deepEqual(counts, {
+    collocation: 429,
+    'phrasal-verb': 265,
+    expression: 190,
+    idiom: 111,
+  });
+  for (const [kind, n] of Object.entries(counts)) {
+    assert.ok(n >= 1, `Loại "${kind}" phải có ít nhất 1 mục`);
+  }
 });
 
-test('phrase-kinds helpers: loc ket hop loai + CEFR, rong thi an, nhan hien thi dung', () => {
+test('phrase-kinds helpers: loc ket hop loai + CEFR voi du lieu that (index.json), rong thi an, nhan hien thi dung', () => {
   const payload = JSON.parse(fs.readFileSync(PUB_PATH, 'utf8')) as PhraseKindsPayload;
+  const index = JSON.parse(fs.readFileSync(INDEX_PATH, 'utf8')) as DictionaryIndexPayload;
 
   assert.equal(hasPhraseKinds(null), false);
   assert.equal(
@@ -78,46 +94,45 @@ test('phrase-kinds helpers: loc ket hop loai + CEFR, rong thi an, nhan hien thi 
   );
   assert.equal(hasPhraseKinds(payload), true);
 
-  assert.deepEqual(countPhraseKinds(payload), {
-    collocation: 0,
-    idiom: 0,
-    'phrasal-verb': 1,
-    expression: 2,
-  });
-
+  assert.equal(getPhraseKindLabel(payload, 'get up', 'tc-phrase-get-up'), 'Cụm động từ');
   assert.equal(getPhraseKindLabel(payload, 'by the way', 'tc-phrase-by-the-way'), 'Cách nói');
   assert.equal(
     getPhraseKindLabel(payload, 'look forward to', 'tc-phrase-look-forward-to'),
     'Cụm động từ',
   );
-  assert.equal(getPhraseKindLabel(payload, 'in order to'), 'Cách nói');
   assert.equal(getPhraseKindLabel(payload, 'apple', 'viwikt-apple'), undefined);
 
-  const catalog = [
-    { id: 'idx-A2-by the way', word: 'by the way', level: 'A2' as const },
-    { id: 'idx-B1-look forward to', word: 'look forward to', level: 'B1' as const },
-    { id: 'idx-B1-in order to', word: 'in order to', level: 'B1' as const },
-    { id: 'idx-A1-apple', word: 'apple', level: 'A1' as const },
-  ];
+  const fullCatalog = index.items.map((t) => ({
+    id: `idx-${t[1]}-${t[0].toLowerCase()}`,
+    word: t[0],
+    level: t[1],
+    partOfSpeech: t[2],
+  }));
 
-  // Lọc theo loại cụm: expression -> 2 mục
-  assert.deepEqual(
-    filterCatalogByPhraseKind(catalog, payload, 'expression').map((x) => x.word),
-    ['by the way', 'in order to'],
+  // Lọc kết hợp: phrasal-verb + A1 phải có "get up"
+  const a1Catalog = fullCatalog.filter((x) => x.level === 'A1');
+  const a1PhrasalVerbs = filterCatalogByPhraseKind(a1Catalog, payload, 'phrasal-verb');
+  assert.ok(
+    a1PhrasalVerbs.some((x) => x.word.toLowerCase() === 'get up'),
+    'Lọc phrasal-verb + A1 phải có "get up"',
   );
 
-  // Kết hợp lọc CEFR (B1) + loại cụm (expression) -> 1 mục
-  const b1Only = catalog.filter((x) => x.level === 'B1');
-  assert.deepEqual(
-    filterCatalogByPhraseKind(b1Only, payload, 'expression').map((x) => x.word),
-    ['in order to'],
+  // Lọc kết hợp: expression + A2 phải có "by the way"
+  const a2Catalog = fullCatalog.filter((x) => x.level === 'A2');
+  const a2Expressions = filterCatalogByPhraseKind(a2Catalog, payload, 'expression');
+  assert.ok(
+    a2Expressions.some((x) => x.word.toLowerCase() === 'by the way'),
+    'Lọc expression + A2 phải có "by the way"',
   );
 
-  // Loại chưa có mục nào (idiom) -> 0 mục
-  assert.deepEqual(filterCatalogByPhraseKind(catalog, payload, 'idiom'), []);
+  // Lọc theo từng loại trên toàn kho phải khớp tổng số mục
+  assert.equal(filterCatalogByPhraseKind(fullCatalog, payload, 'collocation').length, 429);
+  assert.equal(filterCatalogByPhraseKind(fullCatalog, payload, 'phrasal-verb').length, 265);
+  assert.equal(filterCatalogByPhraseKind(fullCatalog, payload, 'expression').length, 190);
+  assert.equal(filterCatalogByPhraseKind(fullCatalog, payload, 'idiom').length, 111);
 });
 
-test('DictionaryView: co hang pill Loai cum >=44px, an khi rong, nhan loai o trang chi tiet', () => {
+test('DictionaryView: co hang pill Loai cum >=44px, flex-wrap khong tran ngang 360px, an khi rong, nhan loai o trang chi tiet', () => {
   const viewSrc = fs.readFileSync(
     path.resolve(process.cwd(), 'src/components/dictionary/DictionaryView.tsx'),
     'utf8',
@@ -125,5 +140,7 @@ test('DictionaryView: co hang pill Loai cum >=44px, an khi rong, nhan loai o tra
   assert.ok(viewSrc.includes('hasPhraseKinds(phraseKinds)'));
   assert.ok(viewSrc.includes('data-phrase-kind-filter'));
   assert.ok(viewSrc.includes('data-phrase-kind-badge'));
+  assert.ok(viewSrc.includes('flex flex-wrap gap-1.5'));
+  assert.ok(viewSrc.includes('min-h-[44px]'));
   assert.ok(!/\bbg-background\b|\btext-background\b|\btext-foreground\b/.test(viewSrc));
 });

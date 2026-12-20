@@ -282,7 +282,7 @@ export default function DictionaryView({
   const filteredCatalogItems = useMemo(() => {
     const map = new Map<
       string,
-      { id: string; word: string; vietnamese: string; level: CefrLevel }
+      { id: string; word: string; vietnamese: string; level: CefrLevel; partOfSpeech?: string }
     >();
     for (const entry of allEntries) {
       if (levelFilter === 'all' || entry.level === levelFilter) {
@@ -291,6 +291,7 @@ export default function DictionaryView({
           word: entry.word,
           vietnamese: entry.senses[0]?.vietnamese ?? '',
           level: entry.level,
+          partOfSpeech: entry.senses[0]?.partOfSpeech,
         });
       }
     }
@@ -304,6 +305,7 @@ export default function DictionaryView({
             word: item[0],
             vietnamese: item[3],
             level: item[1],
+            partOfSpeech: item[2],
           });
         }
       }
@@ -317,6 +319,7 @@ export default function DictionaryView({
             word: item[0],
             vietnamese: item[3],
             level: item[1],
+            partOfSpeech: item[2],
           });
         }
       }
