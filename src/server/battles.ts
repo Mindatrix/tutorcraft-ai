@@ -17,6 +17,7 @@ import {
 } from '../engine';
 import { serverSupabase } from './supabase-server';
 import { withPlayableGame } from '../config/gameFlags';
+import { isChessGame } from '../engine/gameModes';
 
 export type StoredConfig = BattleConfig & { classCode: string; code?: string; boss?: BossProfile; scaling?: BattleScaling; tutorName?: string };
 
@@ -69,6 +70,8 @@ export function battleFromRow(row: Row): LoadedBattle {
   if (solo && typeof cfg.fieldMinutes === 'number') config.fieldMinutes = cfg.fieldMinutes;
   // Cờ vua (PR 5b, Đạt 20/12): the lesson's game length too (its bot level is kept by normalizeConfig).
   if (solo && typeof cfg.chessMinutes === 'number') config.chessMinutes = cfg.chessMinutes;
+  // Cờ vua (PR 5c): a Studio battle played as Cờ vua keeps its game length too (no other game reads it).
+  if (!solo && isChessGame(config.gameMode) && typeof cfg.chessMinutes === 'number') config.chessMinutes = cfg.chessMinutes;
   return {
     id: row.id,
     code: (typeof row.code === 'string' ? row.code : typeof cfg.code === 'string' ? cfg.code : null) as string | null,

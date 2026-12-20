@@ -13,6 +13,8 @@ import { applyMove, applyPass, initialState, isInCheck, isInsufficientMaterial, 
 import { chessBotAnswersCorrectly, chessBotLevelFor, chooseChessBotMove, type ChessBotLevel } from '../engine/chessBot';
 import { starsFor } from '../engine/gameKit';
 import type { LoadedBattle } from './battles';
+import { isGameOn } from '../config/gameFlags';
+import { isChessGame } from '../engine/gameModes';
 
 /** Questions served past the answers so far: the current one, the next, and one spare. */
 export const CHESS_AHEAD = 3;
@@ -495,4 +497,31 @@ export function chessOutcome(r: ChessReplay, answered: number, opts: { minutes: 
     minutes: opts.minutes,
     level: botLevel(opts.level),
   };
+}
+
+/**
+ * PR 5c (a game left half way: the tab closed, the network lost): when the game's time is surely
+ * up, as the server's clock counts it: its start (the first question) + its minutes + the bot's
+ * "đang nghĩ…" of every bot turn in the log (decision 4: never on the clock) + the usual grace.
+ * null = not started yet. A pure function of the log: same log, same deadline.
+ */
+export function chessDeadlineAt(log: readonly SessionLogEntry[], minutes: number): number | null {
+  const startAt = chessStartAt(log);
+  if (startAt === null) return null;
+  const botTurns = log.filter((e) => e.t === 'bot').length;
+  return startAt + minutes * 60_000 + botTurns * CHESS_BOT_THINK_MS + CHESS_GRACE_MS;
+}
+
+/**
+ * PR 5c: the retry sweep leaves a Cờ vua game still being played (status active, its deadline not
+ * reached) alone, to be scored once its time is up; every other session (other games, a finished
+ * game waiting for its write) is swept as before. The game's minutes as it is played: 10 when
+ * tried with "?thu-co-vua=1", else the battle's own.
+ */
+export function chessSweepWaits(rec: { status: string; log: readonly SessionLogEntry[] }, battle: Pick<LoadedBattle, 'config'>, nowMs: number): boolean {
+  if (rec.status !== 'active') return false;
+  const tried = chessTried(rec);
+  if (!tried && !(isGameOn(GameMode.CHESS) && isChessGame(battle.config.gameMode))) return false;
+  const deadline = chessDeadlineAt(rec.log, tried ? CHESS_TRY_MINUTES : chessBattleMinutes(battle.config));
+  return deadline === null || nowMs < deadline;
 }

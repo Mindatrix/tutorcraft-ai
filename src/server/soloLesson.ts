@@ -201,6 +201,7 @@ export async function persistSoloAttempt(
   if (!battle.soloLesson || !lessons) return 'skipped';
   const attempt = soloAttemptOf(battle.soloLesson, rec, ctx, state);
   if (!attempt) return 'skipped';
+  if ((ctx as { chessAbandoned?: unknown }).chessAbandoned === true) attempt.completed = false; // Cờ vua PR 5c (Đạt): a game left half way
   try {
     await lessons.recordAttempt({ ...attempt, source: 'solo' });
     return true;
