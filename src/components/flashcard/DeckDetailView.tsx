@@ -1237,7 +1237,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                     value={termSearch}
                     onChange={(e) => setTermSearch(e.target.value)}
                     placeholder="Tìm từ hoặc nghĩa..."
-                    className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-11 text-base font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none sm:text-sm"
+                    className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-11 text-base font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
                   />
                   {termSearch && (
                     <button
@@ -1284,7 +1284,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                     id="term-sort-select"
                     value={termSort}
                     onChange={(e) => setTermSort(e.target.value as TermSort)}
-                    className="min-h-[44px] rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                    className="min-h-[44px] rounded-full border border-black/15 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                   >
                     <option value="original">Thứ tự gốc</option>
                     <option value="alpha_asc">A → Z</option>

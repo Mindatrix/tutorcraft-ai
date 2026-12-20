@@ -122,7 +122,7 @@ export default function BulkImportPanel({
                 value={customDelimiter}
                 onChange={(e) => setCustomDelimiter(e.target.value)}
                 placeholder="VD: | hoặc ;"
-                className="min-h-[44px] w-28 border-b border-[#2997FF] bg-[#272729] px-2.5 text-sm font-semibold text-white placeholder:text-[#8E8E93] focus:outline-none"
+                className="min-h-[44px] w-28 border-b border-[#2997FF] bg-[#272729] px-2.5 text-base font-semibold text-white placeholder:text-[#8E8E93] focus:outline-none"
               />
             </div>
           )}
@@ -152,7 +152,7 @@ export default function BulkImportPanel({
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
               placeholder={`Ví dụ:\nbreeze\tlàn gió nhẹ, mát lành\nmeadow : đồng cỏ xanh\nsunlight - ánh nắng mặt trời`}
-              className="w-full border border-white/20 bg-[#272729] p-3.5 font-mono text-sm leading-relaxed text-white placeholder:text-[#8E8E93] focus:border-[#2997FF] focus:outline-none"
+              className="w-full border border-white/20 bg-[#272729] p-3.5 font-mono text-base leading-relaxed text-white placeholder:text-[#8E8E93] focus:border-[#2997FF] focus:outline-none"
             />
           </div>
 

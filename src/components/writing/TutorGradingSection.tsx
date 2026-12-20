@@ -317,7 +317,7 @@ export default function TutorGradingSection({
               )
             }
             placeholder="Ví dụ: Minh An"
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] sm:text-sm"
+            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
           />
         </div>
         <div>
@@ -338,7 +338,7 @@ export default function TutorGradingSection({
               )
             }
             placeholder="Ví dụ: Lớp 6A"
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] sm:text-sm"
+            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
           />
         </div>
         <div>
@@ -366,7 +366,7 @@ export default function TutorGradingSection({
               )
             }
             placeholder="Ví dụ: Cô Minh Anh"
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] sm:text-sm"
+            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
           />
         </div>
       </div>
@@ -402,7 +402,7 @@ export default function TutorGradingSection({
                   handleUpdateCriterionScore(c.id, e.target.value)
                 }
                 placeholder="0–10"
-                className="min-h-[44px] w-full border border-ink/25 bg-white px-2.5 text-base text-[#1D1D1F] placeholder:text-[#59595E] sm:text-sm"
+                className="min-h-[44px] w-full border border-ink/25 bg-white px-2.5 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
               />
             </div>
           ))}
@@ -435,7 +435,7 @@ export default function TutorGradingSection({
             )
           }
           placeholder="Ghi nhận điểm mạnh, lỗi cần sửa và hướng dẫn luyện tập..."
-          className="w-full border border-ink/25 bg-white p-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] sm:text-sm"
+          className="w-full border border-ink/25 bg-white p-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
         />
       </div>
 
@@ -488,7 +488,7 @@ export default function TutorGradingSection({
               setTagFormError(null);
             }}
             placeholder="Dán hoặc chọn câu/đoạn cần đánh dấu..."
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] sm:text-sm"
+            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
           />
         </div>
 
@@ -535,7 +535,7 @@ export default function TutorGradingSection({
             value={noteInput}
             onChange={(e) => setNoteInput(e.target.value)}
             placeholder="Ví dụ: Dùng quá khứ đơn vì có Yesterday..."
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] sm:text-sm"
+            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
           />
         </div>
 

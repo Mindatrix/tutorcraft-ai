@@ -701,7 +701,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Nhập tên bộ thẻ..."
-                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-xl font-bold tracking-tight text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none md:text-2xl"
+                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-xl font-bold tracking-tight text-[#1D1D1F] placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none md:text-2xl"
               />
             </div>
 
@@ -718,7 +718,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Ghi chú chủ đề, lớp học..."
-                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none sm:text-sm"
+                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none"
               />
             </div>
 
@@ -733,7 +733,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 id="editor-deck-folder"
                 value={folderId ?? ''}
                 onChange={(e) => setFolderId(e.target.value || null)}
-                className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
               >
                 <option value="">Chưa xếp thư mục</option>
                 {folders.map((f) => (
@@ -755,7 +755,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 id="editor-deck-level"
                 value={level}
                 onChange={(e) => setLevel(e.target.value as CefrLevel)}
-                className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
               >
                 {CEFR_LEVELS.map((lv) => (
                   <option key={lv} value={lv}>
@@ -778,7 +778,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 onChange={(e) =>
                   setVisibility(e.target.value as DeckVisibility)
                 }
-                className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
               >
                 <option value="private">Riêng tư (chỉ mình tôi)</option>
                 <option value="class">Trong lớp học</option>
@@ -815,7 +815,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 value={cardSearch}
                 onChange={(e) => setCardSearch(e.target.value)}
                 placeholder="Tìm trong bộ thẻ..."
-                className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-11 text-base font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none sm:text-sm"
+                className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-11 text-base font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
               />
               {cardSearch && (
                 <button
@@ -1123,7 +1123,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                           updateCard(card.localId, { english: e.target.value })
                         }
                         placeholder="Ví dụ: breeze"
-                        className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none"
+                        className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none"
                       />
                     </div>
 
@@ -1146,7 +1146,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                           })
                         }
                         placeholder="Ví dụ: làn gió nhẹ"
-                        className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none"
+                        className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1239,7 +1239,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                             fontFamily:
                               "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
                           }}
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-sm text-[#0071E3] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#0071E3] focus:border-[#0071E3] focus:outline-none"
                         />
                       </div>
 
@@ -1258,7 +1258,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                               partOfSpeech: e.target.value as PartOfSpeech,
                             })
                           }
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                         >
                           {PART_OF_SPEECH_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -1283,7 +1283,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                               level: e.target.value as CefrLevel,
                             })
                           }
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                         >
                           {CEFR_LEVELS.map((lv) => (
                             <option key={lv} value={lv}>
@@ -1310,7 +1310,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                             })
                           }
                           placeholder="A cool breeze blew across the park."
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                         />
                       </div>
 
@@ -1331,7 +1331,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                             })
                           }
                           placeholder="Một làn gió mát thổi qua công viên."
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
                         />
                       </div>
                     </div>

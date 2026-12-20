@@ -1131,7 +1131,7 @@ function FlipStudySession({
                       type="button"
                       disabled={!isFlipped}
                       onClick={() => handleRate(opt.rating)}
-                      className={`flex min-h-[60px] flex-col items-center justify-center border px-2 py-2 text-center transition-colors active:scale-95 disabled:cursor-not-allowed disabled:border-black/15 disabled:bg-[#EDEDF2] disabled:text-[#8E8E93] md:min-h-[80px] landscape:min-h-[52px] landscape:py-1 ${
+                      className={`flex min-h-[60px] flex-col items-center justify-center border px-2 py-2 text-center transition-colors active:scale-95 disabled:cursor-not-allowed disabled:border-black/15 disabled:bg-[#EDEDF2] disabled:text-[#636366] md:min-h-[80px] landscape:min-h-[52px] landscape:py-1 ${
                         isFlipped ? activeStyle : ''
                       }`}
                     >

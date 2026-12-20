@@ -759,7 +759,7 @@ export default function WritingDemoView({
                     );
                     if (first) setSelectedPromptId(first.id);
                   }}
-                  className="min-h-[44px] w-full rounded-full border border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:w-auto sm:text-xs"
+                  className="min-h-[44px] w-full rounded-full border border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:w-auto"
                 >
                   <option value="all">Tất cả chủ đề</option>
                   {WRITING_TOPICS.map((topic) => (
@@ -1153,7 +1153,7 @@ export default function WritingDemoView({
                   id="tutor-submission-picker"
                   value={activeSubmission.id}
                   onChange={(e) => setSelectedTutorSubmissionId(e.target.value)}
-                  className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] sm:text-sm"
+                  className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F]"
                 >
                   {promptSubmissionsForTutor.map((sub) => (
                     <option key={sub.id} value={sub.id}>

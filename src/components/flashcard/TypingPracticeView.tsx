@@ -609,7 +609,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                     spellCheck={false}
                     enterKeyHint="done"
                     placeholder="Gõ từ tiếng Anh..."
-                    className="min-h-[48px] w-full border border-black/25 bg-white px-3.5 text-base font-medium text-[#1D1D1F] placeholder:text-[#8E8E93] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/25 disabled:bg-[#F5F5F7]"
+                    className="min-h-[48px] w-full border border-black/25 bg-white px-3.5 text-base font-medium text-[#1D1D1F] placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/25 disabled:bg-[#F5F5F7]"
                   />
                 </div>
 

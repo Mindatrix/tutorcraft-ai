@@ -156,7 +156,7 @@ export default function TutorErrorSummaryPanel({
             id="analytics-class-filter"
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] sm:text-sm"
+            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F]"
           >
             <option value="all">Tất cả lớp</option>
             {classOptions.map((c) => (
@@ -178,7 +178,7 @@ export default function TutorErrorSummaryPanel({
             id="analytics-prompt-filter"
             value={promptFilter}
             onChange={(e) => setPromptFilter(e.target.value)}
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] sm:text-sm"
+            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F]"
           >
             <option value="all">Tất cả đề</option>
             {promptOptions.map((p) => (
@@ -205,7 +205,7 @@ export default function TutorErrorSummaryPanel({
                 val === 'all' ? 'all' : (Number(val) as 7 | 30 | 90),
               );
             }}
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] sm:text-sm"
+            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F]"
           >
             <option value="all">Tất cả thời gian</option>
             <option value="7">7 ngày gần nhất</option>
