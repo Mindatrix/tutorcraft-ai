@@ -14,6 +14,10 @@ const BATCH_2A_PATH = path.resolve(
   process.cwd(),
   'scripts/dictionary/content/data-fixes-batch-2a.json',
 );
+const BATCH_2B_PATH = path.resolve(
+  process.cwd(),
+  'scripts/dictionary/content/data-fixes-batch-2b.json',
+);
 
 function loadAllEntries(): DictionaryEntry[] {
   const all: DictionaryEntry[] = [];
@@ -123,6 +127,39 @@ test('data-fixes-batch-2a (24 muc A1-A2): cau vi du hoan chinh, ngan, chu hoa da
     const entry = byId.get(item.id);
     assert.ok(entry, `Thiếu mục ${item.id} sau build`);
     assert.ok(entry.level === 'A1' || entry.level === 'A2', `${item.id} phải thuộc cấp A1 hoặc A2`);
+    assert.equal(entry.source.reviewStatus, 'draft', `${item.id} phải giữ reviewStatus = draft`);
+
+    const coreWord = item.word.toLowerCase().split(/\s+/)[0];
+    for (const s of entry.senses) {
+      const exEn = s.exampleEn.trim();
+      const exVi = s.exampleVi.trim();
+      assert.ok(exEn.length > 0 && exVi.length > 0, `${item.id} thiếu ví dụ EN/VI`);
+      assert.match(exEn, /^[A-Z"'“‘]/, `${item.id} phải bắt đầu chữ hoa: "${exEn}"`);
+      assert.match(exEn, /[.!?]["'”’]?$/, `${item.id} phải kết thúc bằng . ! ?: "${exEn}"`);
+      assert.ok(
+        !/^to\s+\w+/i.test(exEn),
+        `${item.id} không được còn là cụm mẫu thô "to ...": "${exEn}"`,
+      );
+      assert.ok(
+        exEn.toLowerCase().includes(coreWord.slice(0, Math.max(3, coreWord.length - 1))),
+        `${item.id} ví dụ phải chứa từ khóa "${item.word}": "${exEn}"`,
+      );
+    }
+  }
+});
+
+test('data-fixes-batch-2b (42 muc B1): cau vi du hoan chinh, ngan, chu hoa dau, ket thuc . ! ?, chua tu khoa va giu draft', () => {
+  const batch2b = JSON.parse(fs.readFileSync(BATCH_2B_PATH, 'utf8')) as Array<{
+    id: string;
+    word: string;
+  }>;
+  assert.equal(batch2b.length, 42, 'data-fixes-batch-2b.json phải có đúng 42 mục B1');
+
+  const byId = new Map(loadAllEntries().map((e) => [e.id, e]));
+  for (const item of batch2b) {
+    const entry = byId.get(item.id);
+    assert.ok(entry, `Thiếu mục ${item.id} sau build`);
+    assert.equal(entry.level, 'B1', `${item.id} phải thuộc cấp B1`);
     assert.equal(entry.source.reviewStatus, 'draft', `${item.id} phải giữ reviewStatus = draft`);
 
     const coreWord = item.word.toLowerCase().split(/\s+/)[0];

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T18:25:22.377Z",
+  "generatedAt": "2026-12-20T18:37:42.320Z",
   "levels": [
     "A1",
     "A2",
@@ -195,6 +195,7 @@
       "c2-anti2-008.json",
       "data-fixes-batch-1.json",
       "data-fixes-batch-2a.json",
+      "data-fixes-batch-2b.json",
       "homograph-stress-batch-1.json",
       "homograph-stress-batch-2.json",
       "phrases-batch-2.json",
@@ -206,9 +207,9 @@
       "phrases-batch-8.json",
       "review-200.json"
     ],
-    "appliedCount": 9118,
+    "appliedCount": 9160,
     "addedCount": 930,
-    "rewriteCount": 5231,
+    "rewriteCount": 5273,
     "keepMeaningAddExampleCount": 2957,
     "flaggedRemoveCount": 5
   },
@@ -590,16 +591,16 @@
     ]
   },
   "sizes": {
-    "indexKB": 879.6,
-    "indexGzipKB": 270.2,
+    "indexKB": 880.9,
+    "indexGzipKB": 270.6,
     "levelsCount": 6,
-    "levelsTotalKB": 7178.3,
-    "levelsTotalGzipKB": 1719.4,
+    "levelsTotalKB": 7184.9,
+    "levelsTotalGzipKB": 1721.5,
     "shardsCount": 25,
     "shardsTotalKB": 1941.9,
     "shardsTotalGzipKB": 472.3,
-    "totalKB": 8057.9,
-    "totalGzipKB": 1989.6
+    "totalKB": 8065.8,
+    "totalGzipKB": 1992.1
   },
   "levelFiles": {
     "A1": {
@@ -617,8 +618,8 @@
     "B1": {
       "file": "levels/b1.json",
       "count": 2444,
-      "kb": 2075,
-      "gzipKb": 509.9
+      "kb": 2081.6,
+      "gzipKb": 512
     },
     "B2": {
       "file": "levels/b2.json",

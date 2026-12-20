@@ -111,103 +111,104 @@
 | 23 | `rob` | A2 | [1] to rob somebody of something | [1] Two masked men tried to rob the corner jewelry shop. |
 | 24 | `statue` | A2 | [1] to stand like a statue | [1] A tall bronze statue stands in the center of the park. |
 
-## 4. Danh sách còn lại cho Đợt 2b (96 mục B1–C2)
+## 4. Đợt 2b — 42 mục B1 đã viết lại câu ví dụ hoàn chỉnh
+
+> **Ghi chú:** 6 mục B1 trong danh sách chờ cũ (`viwikt-annoyance`, `viwikt-boredom`, `tc-phrase-to-be-honest`, `tc-phrase-to-begin-with`, `tc-phrase-to-sum-up`, `tc-phrase-to-tell-the-truth`) đã có câu ví dụ hoàn chỉnh trong lớp nội dung (chỉ bắt đầu bằng `To ...`) nên không cần viết lại.
+
+| # | Từ | Cấp | Trước | Sau |
+|---:|---|---|---|---|
+| 1 | `abundant` | B1 | [1] to be abundant in something | [1] This fertile river valley has abundant water for summer crops. |
+| 2 | `accustom` | B1 | [1] to accustom oneself to something | [1] She quickly accustomed herself to waking up before dawn. |
+| 3 | `acknowledgment` | B1 | [1] an acknowledgment of one's fault ; [2] in acknowledgment of someone's help ; [3] to have no acknowledgment of one's letter | [1] His honest acknowledgment of the mistake earned the team's respect. ; [2] We received an email acknowledgment right after submitting the form. |
+| 4 | `acquire` | B1 | [1] to acquire a good reputation | [1] Working at the bookstore helped Minh acquire strong customer skills. |
+| 5 | `anxiety` | B1 | [1] to be in a state of mortal anxiety ; [2] to have an anxiety for something | [1] Deep breathing exercises helped calm her anxiety before the interview. ; [2] His anxiety to finish early caused two small spelling mistakes. |
+| 6 | `anyhow` | B1 | [1] pay me anyhow, but do pay me ; [2] anyhow I must be off tomorrow ; [3] to do one's work anyhow | [1] The sky looks cloudy, but we will cycle there anyhow. ; [2] Old notebooks were piled anyhow inside the wooden drawer. |
+| 7 | `applaud` | B1 | [1] To applaud to the echo. | [1] The audience rose to applaud the young pianist warmly. |
+| 8 | `assist` | B1 | [1] to assist someone in doing something ; [2] to assist at a ceremony | [1] Two senior students volunteered to assist newcomers during registration. |
+| 9 | `aware` | B1 | [1] to be aware of danger; to be aware that there is danger | [1] Drivers must stay aware of cyclists along narrow street lanes. |
+| 10 | `behalf` | B1 | [1] on behalf of my friends | [1] Linh accepted the reading award on behalf of her class. |
+| 11 | `behave` | B1 | [1] to behave kindly towards someone | [1] The visiting pupils behaved politely throughout the museum tour. |
+| 12 | `compete` | B1 | [1] to compete with someone in talent | [1] Twelve regional schools will compete in Saturday's robotics challenge. |
+| 13 | `congratulate` | B1 | [1] to congratulate someone on something | [1] We called our cousin to congratulate her on winning the scholarship. |
+| 14 | `conscious` | B1 | [1] to be conscious of one's guilt | [1] Young shoppers are increasingly conscious of reducing plastic waste. |
+| 15 | `contribute` | B1 | [1] to contribute an article to a magazine | [1] Every class member contributed two essays to our school magazine. |
+| 16 | `courage` | B1 | [1] to keep up one's courage | [1] It takes real courage to speak honestly in front of strangers. |
+| 17 | `customs` | B1 | [1] to pay customs on something ; [2] The Customs have found heroin hidden in freight | [1] International travelers must declare wooden souvenirs when passing through customs. |
+| 18 | `deaf` | B1 | [1] deaf of an ear; deaf in one ear ; [2] to be deaf to someone's advice | [1] The community center offers sign-language workshops for deaf learners. ; [2] He remained deaf to every warning about the steep trail. |
+| 19 | `differ` | B1 | [1] to differ from someone in age ; [2] to differ [in opinion] from (with) someone | [1] Northern and southern noodle soups differ greatly in herbs and broth. ; [2] Committee members still differ on where to build the bike rack. |
+| 20 | `farthest` | B1 | [1] at the farthest at; at farthest | [1] The lighthouse stands on the farthest rocky point of the bay. |
+| 21 | `gratitude` | B1 | [1] to express one's deep gratitude to somebody | [1] Students wrote short cards to express gratitude to their mentors. |
+| 22 | `inconvenient` | B1 | [1] of not inconvenient to you | [1] Closing the footbridge during rush hour is inconvenient for local commuters. |
+| 23 | `indirectly` | B1 | [1] to refer to someone indirectly | [1] Cooler shade trees indirectly lower summer electricity bills for nearby homes. |
+| 24 | `laughter` | B1 | [1] to burst (break) into laughter | [1] Bright laughter filled the courtyard during the Mid-Autumn lantern parade. |
+| 25 | `maintenance` | B1 | [1] for the maintenance of their rights, the workmen must struggle ; [2] to work for the maintenance of one's family | [1] Regular bicycle maintenance keeps chains smooth and prevents brake failures. |
+| 26 | `minority` | B1 | [1] Only a minority of British households do/does not have a car. ; [2] to belong to a minority group ; [3] to be in one's minority | [1] Only a small minority of commuters still buy paper bus tickets. ; [2] The museum showcases woven textiles from highland minority communities. |
+| 27 | `persuade` | B1 | [1] to persuade someone of something | [1] Her clear budget chart persuaded the club to buy reusable cups. |
+| 28 | `poverty` | B1 | [1] to be reduced to extreme poverty ; [2] a great poverty of ideas | [1] Better vocational training helps rural families lift themselves out of poverty. |
+| 29 | `refusal` | B1 | [1] the refusal of an invitation ; [2] to have the refusal of something | [1] His polite refusal explained that he already had a family commitment. |
+| 30 | `reputation` | B1 | [1] he had the reputation of raching his tenants ; [2] a scientist of world-wide reputation | [1] This family bakery has earned a strong reputation for fresh bread. |
+| 31 | `respond` | B1 | [1] to respond with a blow ; [2] to respond to the appeal | [1] Local residents responded quickly to the town's appeal for warm coats. |
+| 32 | `responsibility` | B1 | [1] to bear the full responsibility for one's act ; [2] a family is a great responsibility | [1] Feeding the classroom fish is Nam's daily responsibility this week. |
+| 33 | `restrict` | B1 | [1] to restrict the use of alcohol | [1] New signs restrict heavy trucks from entering the narrow market lane. |
+| 34 | `rid` | B1 | [1] to rid oneself of debt | [1] Volunteers worked all morning to rid the canal bank of litter. |
+| 35 | `sensation` | B1 | [1] to have a sensation of giddiness ; [2] to make (create, cause) sensation | [1] Stepping into the cool cave brought a refreshing sensation immediately. ; [2] The teenage violinist became an overnight sensation after the charity concert. |
+| 36 | `supposedly` | B1 | [1] to supposedly help the local people | [1] This herbal tea supposedly helps travelers sleep better on overnight trains. |
+| 37 | `thankful` | B1 | [1] to be thankful to someone for something | [1] Hikers were thankful to reach the wooden shelter before the downpour. |
+| 38 | `undergo` | B1 | [1] to undergo a great change | [1] Every rescue boat must undergo a full safety inspection each spring. |
+| 39 | `unexpected` | B1 | [1] an unexpected piece of luck ; [2] it is the unexpected that happens | [1] An unexpected afternoon shower cooled the dusty courtyard quickly. |
+| 40 | `via` | B1 | [1] to go to England via Gibraltar | [1] Our overnight coach travels to Nha Trang via the coastal highway. |
+| 41 | `warn` | B1 | [1] to warn someone of a danger ; [2] to warn somebody against something | [1] Lifeguards raised red flags to warn swimmers about strong currents. |
+| 42 | `whoever` | B1 | [1] to everybody whoever he may be | [1] Whoever finishes the puzzle first can pick tomorrow's warm-up game. |
+
+## 5. Danh sách còn lại cho Đợt sau (48 mục B2–C2)
 
 | # | ID | Từ | Cấp |
 |---:|---|---|---|
-| 1 | `viwikt-abundant` | `abundant` | B1 |
-| 2 | `viwikt-accustom` | `accustom` | B1 |
-| 3 | `viwikt-acknowledgment` | `acknowledgment` | B1 |
-| 4 | `viwikt-acquire` | `acquire` | B1 |
-| 5 | `viwikt-annoyance` | `annoyance` | B1 |
-| 6 | `viwikt-anxiety` | `anxiety` | B1 |
-| 7 | `viwikt-anyhow` | `anyhow` | B1 |
-| 8 | `viwikt-applaud` | `applaud` | B1 |
-| 9 | `viwikt-assist` | `assist` | B1 |
-| 10 | `viwikt-aware` | `aware` | B1 |
-| 11 | `viwikt-behalf` | `behalf` | B1 |
-| 12 | `viwikt-behave` | `behave` | B1 |
-| 13 | `viwikt-boredom` | `boredom` | B1 |
-| 14 | `viwikt-compete` | `compete` | B1 |
-| 15 | `viwikt-congratulate` | `congratulate` | B1 |
-| 16 | `viwikt-conscious` | `conscious` | B1 |
-| 17 | `viwikt-contribute` | `contribute` | B1 |
-| 18 | `viwikt-courage` | `courage` | B1 |
-| 19 | `viwikt-customs` | `customs` | B1 |
-| 20 | `viwikt-deaf` | `deaf` | B1 |
-| 21 | `viwikt-differ` | `differ` | B1 |
-| 22 | `viwikt-farthest` | `farthest` | B1 |
-| 23 | `viwikt-gratitude` | `gratitude` | B1 |
-| 24 | `viwikt-inconvenient` | `inconvenient` | B1 |
-| 25 | `viwikt-indirectly` | `indirectly` | B1 |
-| 26 | `viwikt-laughter` | `laughter` | B1 |
-| 27 | `viwikt-maintenance` | `maintenance` | B1 |
-| 28 | `viwikt-minority` | `minority` | B1 |
-| 29 | `viwikt-persuade` | `persuade` | B1 |
-| 30 | `viwikt-poverty` | `poverty` | B1 |
-| 31 | `viwikt-refusal` | `refusal` | B1 |
-| 32 | `viwikt-reputation` | `reputation` | B1 |
-| 33 | `viwikt-respond` | `respond` | B1 |
-| 34 | `viwikt-responsibility` | `responsibility` | B1 |
-| 35 | `viwikt-restrict` | `restrict` | B1 |
-| 36 | `viwikt-rid` | `rid` | B1 |
-| 37 | `viwikt-sensation` | `sensation` | B1 |
-| 38 | `viwikt-supposedly` | `supposedly` | B1 |
-| 39 | `viwikt-thankful` | `thankful` | B1 |
-| 40 | `tc-phrase-to-be-honest` | `to be honest` | B1 |
-| 41 | `tc-phrase-to-begin-with` | `to begin with` | B1 |
-| 42 | `tc-phrase-to-sum-up` | `to sum up` | B1 |
-| 43 | `tc-phrase-to-tell-the-truth` | `to tell the truth` | B1 |
-| 44 | `viwikt-undergo` | `undergo` | B1 |
-| 45 | `viwikt-unexpected` | `unexpected` | B1 |
-| 46 | `viwikt-via` | `via` | B1 |
-| 47 | `viwikt-warn` | `warn` | B1 |
-| 48 | `viwikt-whoever` | `whoever` | B1 |
-| 49 | `viwikt-adequate` | `adequate` | B2 |
-| 50 | `viwikt-adorn` | `adorn` | B2 |
-| 51 | `viwikt-amazement` | `amazement` | B2 |
-| 52 | `viwikt-astonishment` | `astonishment` | B2 |
-| 53 | `viwikt-authorize` | `authorize` | B2 |
-| 54 | `viwikt-bestow` | `bestow` | B2 |
-| 55 | `viwikt-blurt` | `blurt` | B2 |
-| 56 | `viwikt-compassion` | `compassion` | B2 |
-| 57 | `viwikt-competence` | `competence` | B2 |
-| 58 | `viwikt-deficit` | `deficit` | B2 |
-| 59 | `viwikt-devote` | `devote` | B2 |
-| 60 | `viwikt-equip` | `equip` | B2 |
-| 61 | `viwikt-indebted` | `indebted` | B2 |
-| 62 | `viwikt-indignity` | `indignity` | B2 |
-| 63 | `viwikt-nationwide` | `nationwide` | B2 |
-| 64 | `viwikt-prime-minister` | `prime minister` | B2 |
-| 65 | `viwikt-prohibit` | `prohibit` | B2 |
-| 66 | `viwikt-recognition` | `recognition` | B2 |
-| 67 | `viwikt-reluctant` | `reluctant` | B2 |
-| 68 | `viwikt-reminder` | `reminder` | B2 |
-| 69 | `viwikt-revenge` | `revenge` | B2 |
-| 70 | `viwikt-spite` | `spite` | B2 |
-| 71 | `viwikt-strive` | `strive` | B2 |
-| 72 | `tc-phrase-to-be-fair` | `to be fair` | B2 |
-| 73 | `tc-phrase-to-put-it-simply` | `to put it simply` | B2 |
-| 74 | `viwikt-vow` | `vow` | B2 |
-| 75 | `viwikt-yearn` | `yearn` | B2 |
-| 76 | `viwikt-comply` | `comply` | C1 |
-| 77 | `viwikt-confide` | `confide` | C1 |
-| 78 | `viwikt-connoisseur` | `connoisseur` | C1 |
-| 79 | `viwikt-dismay` | `dismay` | C1 |
-| 80 | `viwikt-duration` | `duration` | C1 |
-| 81 | `viwikt-legacy` | `legacy` | C1 |
-| 82 | `viwikt-mingle` | `mingle` | C1 |
-| 83 | `viwikt-negligent` | `negligent` | C1 |
-| 84 | `viwikt-rapport` | `rapport` | C1 |
-| 85 | `viwikt-reminiscent` | `reminiscent` | C1 |
-| 86 | `viwikt-renown` | `renown` | C1 |
-| 87 | `viwikt-tantrum` | `tantrum` | C1 |
-| 88 | `viwikt-veneration` | `veneration` | C1 |
-| 89 | `viwikt-brink` | `brink` | C2 |
-| 90 | `viwikt-contemptuous` | `contemptuous` | C2 |
-| 91 | `viwikt-gravitate` | `gravitate` | C2 |
-| 92 | `viwikt-indignant` | `indignant` | C2 |
-| 93 | `viwikt-ingratiate` | `ingratiate` | C2 |
-| 94 | `viwikt-interweave` | `interweave` | C2 |
-| 95 | `viwikt-rife` | `rife` | C2 |
-| 96 | `viwikt-smattering` | `smattering` | C2 |
+| 1 | `viwikt-adequate` | `adequate` | B2 |
+| 2 | `viwikt-adorn` | `adorn` | B2 |
+| 3 | `viwikt-amazement` | `amazement` | B2 |
+| 4 | `viwikt-astonishment` | `astonishment` | B2 |
+| 5 | `viwikt-authorize` | `authorize` | B2 |
+| 6 | `viwikt-bestow` | `bestow` | B2 |
+| 7 | `viwikt-blurt` | `blurt` | B2 |
+| 8 | `viwikt-compassion` | `compassion` | B2 |
+| 9 | `viwikt-competence` | `competence` | B2 |
+| 10 | `viwikt-deficit` | `deficit` | B2 |
+| 11 | `viwikt-devote` | `devote` | B2 |
+| 12 | `viwikt-equip` | `equip` | B2 |
+| 13 | `viwikt-indebted` | `indebted` | B2 |
+| 14 | `viwikt-indignity` | `indignity` | B2 |
+| 15 | `viwikt-nationwide` | `nationwide` | B2 |
+| 16 | `viwikt-prime-minister` | `prime minister` | B2 |
+| 17 | `viwikt-prohibit` | `prohibit` | B2 |
+| 18 | `viwikt-recognition` | `recognition` | B2 |
+| 19 | `viwikt-reluctant` | `reluctant` | B2 |
+| 20 | `viwikt-reminder` | `reminder` | B2 |
+| 21 | `viwikt-revenge` | `revenge` | B2 |
+| 22 | `viwikt-spite` | `spite` | B2 |
+| 23 | `viwikt-strive` | `strive` | B2 |
+| 24 | `tc-phrase-to-be-fair` | `to be fair` | B2 |
+| 25 | `tc-phrase-to-put-it-simply` | `to put it simply` | B2 |
+| 26 | `viwikt-vow` | `vow` | B2 |
+| 27 | `viwikt-yearn` | `yearn` | B2 |
+| 28 | `viwikt-comply` | `comply` | C1 |
+| 29 | `viwikt-confide` | `confide` | C1 |
+| 30 | `viwikt-connoisseur` | `connoisseur` | C1 |
+| 31 | `viwikt-dismay` | `dismay` | C1 |
+| 32 | `viwikt-duration` | `duration` | C1 |
+| 33 | `viwikt-legacy` | `legacy` | C1 |
+| 34 | `viwikt-mingle` | `mingle` | C1 |
+| 35 | `viwikt-negligent` | `negligent` | C1 |
+| 36 | `viwikt-rapport` | `rapport` | C1 |
+| 37 | `viwikt-reminiscent` | `reminiscent` | C1 |
+| 38 | `viwikt-renown` | `renown` | C1 |
+| 39 | `viwikt-tantrum` | `tantrum` | C1 |
+| 40 | `viwikt-veneration` | `veneration` | C1 |
+| 41 | `viwikt-brink` | `brink` | C2 |
+| 42 | `viwikt-contemptuous` | `contemptuous` | C2 |
+| 43 | `viwikt-gravitate` | `gravitate` | C2 |
+| 44 | `viwikt-indignant` | `indignant` | C2 |
+| 45 | `viwikt-ingratiate` | `ingratiate` | C2 |
+| 46 | `viwikt-interweave` | `interweave` | C2 |
+| 47 | `viwikt-rife` | `rife` | C2 |
+| 48 | `viwikt-smattering` | `smattering` | C2 |

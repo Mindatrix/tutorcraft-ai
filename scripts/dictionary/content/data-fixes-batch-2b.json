@@ -1,0 +1,639 @@
+[
+  {
+    "id": "viwikt-abundant",
+    "word": "abundant",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Dồi dào, phong phú, có với số lượng rất lớn.",
+        "englishDef": "Existing in very large quantities; plentiful.",
+        "exampleEn": "This fertile river valley has abundant water for summer crops.",
+        "exampleVi": "Thung lũng sông màu mỡ này có nguồn nước dồi dào cho vụ mùa hè."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-accustom",
+    "word": "accustom",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Làm cho quen, tập thích nghi với điều kiện mới.",
+        "englishDef": "To make yourself or someone else become used to something.",
+        "exampleEn": "She quickly accustomed herself to waking up before dawn.",
+        "exampleVi": "Cô ấy nhanh chóng tập cho mình quen với việc dậy trước bình minh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-acknowledgment",
+    "word": "acknowledgment",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự thừa nhận, sự công nhận một sự thật hoặc đóng góp.",
+        "englishDef": "Acceptance of the truth or recognition of someone's effort.",
+        "exampleEn": "His honest acknowledgment of the mistake earned the team's respect.",
+        "exampleVi": "Sự thừa nhận thẳng thắn về sai sót giúp anh nhận được sự tôn trọng của cả nhóm."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lời cảm ơn hoặc thông báo đã nhận được thư, tài liệu.",
+        "englishDef": "A note showing thanks or confirming that something was received.",
+        "exampleEn": "We received an email acknowledgment right after submitting the form.",
+        "exampleVi": "Chúng tôi nhận được email xác nhận ngay sau khi nộp biểu mẫu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-acquire",
+    "word": "acquire",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đạt được, tiếp thu (kỹ năng, kiến thức) hoặc sở hữu thêm.",
+        "englishDef": "To gain a skill, habit, or possession through effort.",
+        "exampleEn": "Working at the bookstore helped Minh acquire strong customer skills.",
+        "exampleVi": "Làm việc ở hiệu sách giúp Minh rèn được kỹ năng giao tiếp khách hàng tốt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-anxiety",
+    "word": "anxiety",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Nỗi lo âu, cảm giác bồn chồn bất an.",
+        "englishDef": "A strong feeling of worry or nervousness about something uncertain.",
+        "exampleEn": "Deep breathing exercises helped calm her anxiety before the interview.",
+        "exampleVi": "Các bài tập hít thở sâu giúp làm dịu nỗi lo âu của cô trước buổi phỏng vấn."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự nóng lòng, mong muốn tha thiết điều gì xảy ra.",
+        "englishDef": "An eager desire to achieve or experience something.",
+        "exampleEn": "His anxiety to finish early caused two small spelling mistakes.",
+        "exampleVi": "Sự nóng lòng muốn làm xong sớm khiến cậu ấy mắc hai lỗi chính tả nhỏ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-anyhow",
+    "word": "anyhow",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Dù sao đi nữa, dẫu thế nào cũng vậy.",
+        "englishDef": "In any case; regardless of what else happens.",
+        "exampleEn": "The sky looks cloudy, but we will cycle there anyhow.",
+        "exampleVi": "Trời trông nhiều mây nhưng dù sao chúng tôi vẫn sẽ đạp xe tới đó."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Qua loa, cẩu thả, không theo trật tự.",
+        "englishDef": "In a careless, untidy, or disorganized way.",
+        "exampleEn": "Old notebooks were piled anyhow inside the wooden drawer.",
+        "exampleVi": "Mấy cuốn vở cũ bị chất lộn xộn trong ngăn kéo gỗ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-applaud",
+    "word": "applaud",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Vỗ tay tán thưởng; khen ngợi, ủng hộ nhiệt liệt.",
+        "englishDef": "To clap your hands to show approval, or praise someone strongly.",
+        "exampleEn": "The audience rose to applaud the young pianist warmly.",
+        "exampleVi": "Khán giả đứng dậy vỗ tay tán thưởng nghệ sĩ dương cầm trẻ đầy nồng nhiệt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-assist",
+    "word": "assist",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Hỗ trợ, giúp đỡ ai đó thực hiện một công việc.",
+        "englishDef": "To help someone complete a task or make it easier.",
+        "exampleEn": "Two senior students volunteered to assist newcomers during registration.",
+        "exampleVi": "Hai sinh viên năm cuối tình nguyện hỗ trợ tân sinh viên khi làm thủ tục."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-aware",
+    "word": "aware",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Nhận thức rõ, biết được một sự việc hoặc tình huống.",
+        "englishDef": "Knowing that a fact, danger, or situation exists.",
+        "exampleEn": "Drivers must stay aware of cyclists along narrow street lanes.",
+        "exampleVi": "Người lái xe cần luôn chú ý đến người đi xe đạp trên các làn đường hẹp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-behalf",
+    "word": "behalf",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự thay mặt, nhân danh (thường dùng trong cụm on behalf of).",
+        "englishDef": "Used in 'on behalf of' to mean representing someone else.",
+        "exampleEn": "Linh accepted the reading award on behalf of her class.",
+        "exampleVi": "Linh đại diện lớp lên nhận giải thưởng đọc sách."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-behave",
+    "word": "behave",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Cư xử, hành xử đúng mực hoặc theo một cách cụ thể.",
+        "englishDef": "To act in a particular way, especially politely or properly.",
+        "exampleEn": "The visiting pupils behaved politely throughout the museum tour.",
+        "exampleVi": "Các học sinh đến tham quan cư xử rất lịch sự suốt buổi đi bảo tàng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-compete",
+    "word": "compete",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Thi đấu, cạnh tranh để giành chiến thắng hoặc vị trí tốt hơn.",
+        "englishDef": "To take part in a contest or try to outperform others.",
+        "exampleEn": "Twelve regional schools will compete in Saturday's robotics challenge.",
+        "exampleVi": "Mười hai trường trong khu vực sẽ tranh tài ở cuộc thi rô-bốt thứ Bảy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-congratulate",
+    "word": "congratulate",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Chúc mừng ai đó vì thành công hoặc tin vui.",
+        "englishDef": "To tell someone you are pleased about their success or good news.",
+        "exampleEn": "We called our cousin to congratulate her on winning the scholarship.",
+        "exampleVi": "Chúng tôi gọi điện chúc mừng chị họ vừa giành được học bổng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-conscious",
+    "word": "conscious",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tỉnh táo; có ý thức rõ ràng về điều gì đó.",
+        "englishDef": "Awake and alert, or clearly noticing and thinking about something.",
+        "exampleEn": "Young shoppers are increasingly conscious of reducing plastic waste.",
+        "exampleVi": "Người mua sắm trẻ ngày càng có ý thức giảm rác thải nhựa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-contribute",
+    "word": "contribute",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đóng góp (công sức, ý kiến, tiền bạc) cho một mục tiêu chung.",
+        "englishDef": "To give money, effort, or ideas to help achieve something.",
+        "exampleEn": "Every class member contributed two essays to our school magazine.",
+        "exampleVi": "Mỗi thành viên trong lớp đều đóng góp hai bài viết cho tạp chí trường."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-courage",
+    "word": "courage",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lòng can đảm, sự dũng cảm đối mặt khó khăn hay nỗi sợ.",
+        "englishDef": "The ability to face fear, danger, or difficulty bravely.",
+        "exampleEn": "It takes real courage to speak honestly in front of strangers.",
+        "exampleVi": "Cần có lòng can đảm thực sự để nói thẳng thắn trước người lạ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-customs",
+    "word": "customs",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Hải quan (cơ quan kiểm tra hành lý, hàng hóa ở cửa khẩu); thuế hải quan.",
+        "englishDef": "The official office at borders that checks luggage and collects import taxes.",
+        "exampleEn": "International travelers must declare wooden souvenirs when passing through customs.",
+        "exampleVi": "Hành khách quốc tế phải khai báo đồ lưu niệm bằng gỗ khi qua cửa hải quan."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-deaf",
+    "word": "deaf",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Khiếm thính, điếc, không thể nghe rõ âm thanh.",
+        "englishDef": "Unable to hear anything, or unable to hear clearly.",
+        "exampleEn": "The community center offers sign-language workshops for deaf learners.",
+        "exampleVi": "Trung tâm cộng đồng mở các lớp ngôn ngữ ký hiệu cho người học khiếm thính."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Làm ngơ, cố tình không lắng nghe lời khuyên hay đề nghị.",
+        "englishDef": "Unwilling to listen to advice, warnings, or requests.",
+        "exampleEn": "He remained deaf to every warning about the steep trail.",
+        "exampleVi": "Cậu ấy vẫn phớt lờ mọi lời cảnh báo về con đường dốc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-differ",
+    "word": "differ",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Khác biệt, không giống với ai hoặc cái gì.",
+        "englishDef": "To be unlike someone or something in one or more ways.",
+        "exampleEn": "Northern and southern noodle soups differ greatly in herbs and broth.",
+        "exampleVi": "Món bún miền Bắc và miền Nam khác nhau rõ về rau thơm và nước dùng."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Bất đồng quan điểm, có ý kiến khác nhau.",
+        "englishDef": "To disagree or hold different opinions about a topic.",
+        "exampleEn": "Committee members still differ on where to build the bike rack.",
+        "exampleVi": "Các thành viên ủy ban vẫn có ý kiến khác nhau về chỗ đặt giá để xe đạp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-farthest",
+    "word": "farthest",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Xa nhất (về khoảng cách địa lý hoặc vị trí).",
+        "englishDef": "At the greatest physical distance from a point.",
+        "exampleEn": "The lighthouse stands on the farthest rocky point of the bay.",
+        "exampleVi": "Ngọn hải đăng đứng trên mỏm đá xa nhất của vịnh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gratitude",
+    "word": "gratitude",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lòng biết ơn, sự tri ân đối với ai đó.",
+        "englishDef": "A warm feeling of thankfulness and appreciation.",
+        "exampleEn": "Students wrote short cards to express gratitude to their mentors.",
+        "exampleVi": "Học sinh viết những tấm thiệp ngắn bày tỏ lòng biết ơn thầy cô."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-inconvenient",
+    "word": "inconvenient",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Bất tiện, gây phiền phức về thời gian hoặc sinh hoạt.",
+        "englishDef": "Causing trouble, delay, or difficulty with plans or comfort.",
+        "exampleEn": "Closing the footbridge during rush hour is inconvenient for local commuters.",
+        "exampleVi": "Đóng cầu đi bộ vào giờ cao điểm gây bất tiện cho người đi làm quanh đây."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-indirectly",
+    "word": "indirectly",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách gián tiếp, không trực tiếp nêu ra hoặc tác động thẳng.",
+        "englishDef": "In a way that is not direct or straightforward.",
+        "exampleEn": "Cooler shade trees indirectly lower summer electricity bills for nearby homes.",
+        "exampleVi": "Hàng cây bóng mát gián tiếp làm giảm hóa đơn điện mùa hè cho nhà lân cận."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-laughter",
+    "word": "laughter",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tiếng cười rộn rã, hành động cười vui.",
+        "englishDef": "The sound or act of laughing happily.",
+        "exampleEn": "Bright laughter filled the courtyard during the Mid-Autumn lantern parade.",
+        "exampleVi": "Tiếng cười giòn tan vang khắp sân trong buổi rước đèn Trung thu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-maintenance",
+    "word": "maintenance",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự bảo trì, bảo dưỡng để giữ máy móc, công trình hoạt động tốt.",
+        "englishDef": "Regular work done to keep equipment, roads, or buildings in good condition.",
+        "exampleEn": "Regular bicycle maintenance keeps chains smooth and prevents brake failures.",
+        "exampleVi": "Bảo dưỡng xe đạp định kỳ giúp xích chạy êm và tránh hỏng phanh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-minority",
+    "word": "minority",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Phần thiểu số, số ít hơn một nửa trong tổng số.",
+        "englishDef": "A smaller part or less than half of a larger group.",
+        "exampleEn": "Only a small minority of commuters still buy paper bus tickets.",
+        "exampleVi": "Chỉ một thiểu số nhỏ hành khách vẫn mua vé xe buýt bằng giấy."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Nhóm dân tộc thiểu số hoặc cộng đồng ít người trong xã hội.",
+        "englishDef": "A smaller ethnic or cultural group living within a larger society.",
+        "exampleEn": "The museum showcases woven textiles from highland minority communities.",
+        "exampleVi": "Bảo tàng trưng bày vải dệt thủ công của các cộng đồng dân tộc thiểu số vùng cao."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-persuade",
+    "word": "persuade",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Thuyết phục ai đó tin hoặc đồng ý làm một việc gì.",
+        "englishDef": "To make someone agree to do or believe something through clear reasons.",
+        "exampleEn": "Her clear budget chart persuaded the club to buy reusable cups.",
+        "exampleVi": "Bảng dự toán rõ ràng của cô đã thuyết phục câu lạc bộ mua cốc tái sử dụng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-poverty",
+    "word": "poverty",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cảnh nghèo đói, tình trạng thiếu thốn về vật chất.",
+        "englishDef": "The condition of having very little money or basic necessities.",
+        "exampleEn": "Better vocational training helps rural families lift themselves out of poverty.",
+        "exampleVi": "Đào tạo nghề tốt hơn giúp các gia đình nông thôn thoát khỏi cảnh nghèo."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-refusal",
+    "word": "refusal",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự từ chối, lời khước từ một yêu cầu hoặc lời mời.",
+        "englishDef": "The act of saying no to an offer, request, or demand.",
+        "exampleEn": "His polite refusal explained that he already had a family commitment.",
+        "exampleVi": "Lời từ chối lịch sự của anh giải thích rằng anh đã có việc gia đình."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-reputation",
+    "word": "reputation",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Danh tiếng, uy tín hoặc tiếng tăm được mọi người biết đến.",
+        "englishDef": "The general opinion that people hold about someone or something.",
+        "exampleEn": "This family bakery has earned a strong reputation for fresh bread.",
+        "exampleVi": "Tiệm bánh gia đình này đã tạo dựng uy tín vững chắc nhờ bánh mì tươi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-respond",
+    "word": "respond",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Phản hồi, trả lời hoặc hưởng ứng trước một câu hỏi hay lời kêu gọi.",
+        "englishDef": "To reply or react to something said, written, or done.",
+        "exampleEn": "Local residents responded quickly to the town's appeal for warm coats.",
+        "exampleVi": "Người dân địa phương nhanh chóng hưởng ứng lời kêu gọi quyên góp áo ấm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-responsibility",
+    "word": "responsibility",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Trách nhiệm, bổn phận phải đảm nhận và chăm lo.",
+        "englishDef": "A duty to deal with something or take care of someone.",
+        "exampleEn": "Feeding the classroom fish is Nam's daily responsibility this week.",
+        "exampleVi": "Cho cá trong lớp ăn là trách nhiệm hằng ngày của Nam trong tuần này."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-restrict",
+    "word": "restrict",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Hạn chế, đặt giới hạn về số lượng, thời gian hoặc phạm vi.",
+        "englishDef": "To limit the size, amount, or freedom of something.",
+        "exampleEn": "New signs restrict heavy trucks from entering the narrow market lane.",
+        "exampleVi": "Biển báo mới hạn chế xe tải nặng đi vào con phố chợ chật hẹp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-rid",
+    "word": "rid",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Loại bỏ, làm sạch khỏi thứ gây phiền toái hoặc không mong muốn.",
+        "englishDef": "To make a place or person free from something unwanted.",
+        "exampleEn": "Volunteers worked all morning to rid the canal bank of litter.",
+        "exampleVi": "Tình nguyện viên làm suốt buổi sáng để dọn sạch rác dọc bờ kênh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-sensation",
+    "word": "sensation",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cảm giác về thể chất hoặc tinh thần (ấm, lạnh, chóng mặt...).",
+        "englishDef": "A physical feeling or awareness experienced by the body.",
+        "exampleEn": "Stepping into the cool cave brought a refreshing sensation immediately.",
+        "exampleVi": "Bước vào hang mát lập tức mang lại cảm giác sảng khoái dễ chịu."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự kiện gây xôn xao, thu hút sự phấn khích lớn của công chúng.",
+        "englishDef": "Great public excitement or widespread interest caused by something.",
+        "exampleEn": "The teenage violinist became an overnight sensation after the charity concert.",
+        "exampleVi": "Nghệ sĩ vĩ cầm tuổi thiếu niên gây tiếng vang lớn sau đêm nhạc từ thiện."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-supposedly",
+    "word": "supposedly",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Theo lời đồn, được cho là (nhưng người nói chưa chắc hoàn toàn đúng).",
+        "englishDef": "According to what people claim, though it may not be proven.",
+        "exampleEn": "This herbal tea supposedly helps travelers sleep better on overnight trains.",
+        "exampleVi": "Loại trà thảo mộc này được cho là giúp hành khách ngủ ngon hơn trên tàu đêm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-thankful",
+    "word": "thankful",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Biết ơn, cảm thấy nhẹ nhõm và trân trọng vì điều tốt lành.",
+        "englishDef": "Pleased, grateful, or relieved that something good happened.",
+        "exampleEn": "Hikers were thankful to reach the wooden shelter before the downpour.",
+        "exampleVi": "Nhóm leo núi rất mừng và biết ơn vì kịp tới nhà trú gỗ trước cơn mưa lớn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-undergo",
+    "word": "undergo",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Trải qua (một quá trình thay đổi, kiểm tra, đào tạo hay điều trị).",
+        "englishDef": "To experience a necessary change, test, training, or medical treatment.",
+        "exampleEn": "Every rescue boat must undergo a full safety inspection each spring.",
+        "exampleVi": "Mỗi xuồng cứu hộ đều phải trải qua đợt kiểm định an toàn toàn diện mỗi mùa xuân."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-unexpected",
+    "word": "unexpected",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Bất ngờ, ngoài dự đoán, không lường trước được.",
+        "englishDef": "Happening suddenly without being planned or expected.",
+        "exampleEn": "An unexpected afternoon shower cooled the dusty courtyard quickly.",
+        "exampleVi": "Cơn mưa rào bất ngờ buổi chiều nhanh chóng làm dịu sân gạch đầy bụi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-via",
+    "word": "via",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "preposition",
+        "vietnamese": "Đi qua (một địa điểm trung gian); thông qua (một phương tiện, kênh liên lạc).",
+        "englishDef": "Going through a place on the way, or using a particular method.",
+        "exampleEn": "Our overnight coach travels to Nha Trang via the coastal highway.",
+        "exampleVi": "Xe khách đêm của chúng tôi đi Nha Trang qua tuyến quốc lộ ven biển."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-warn",
+    "word": "warn",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Cảnh báo, báo trước cho ai đó về nguy hiểm hoặc rắc rối sắp tới.",
+        "englishDef": "To inform someone in advance about a possible danger or problem.",
+        "exampleEn": "Lifeguards raised red flags to warn swimmers about strong currents.",
+        "exampleVi": "Nhân viên cứu hộ kéo cờ đỏ để cảnh báo người bơi về dòng chảy mạnh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-whoever",
+    "word": "whoever",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "other",
+        "vietnamese": "Bất cứ ai, bất kỳ người nào.",
+        "englishDef": "Any person who, or no matter which person.",
+        "exampleEn": "Whoever finishes the puzzle first can pick tomorrow's warm-up game.",
+        "exampleVi": "Bất cứ ai giải xong ô chữ trước đều được chọn trò khởi động ngày mai."
+      }
+    ]
+  }
+]
