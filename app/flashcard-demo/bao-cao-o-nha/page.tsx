@@ -5,7 +5,7 @@ import HomePracticeReportView from '../../../src/components/flashcard/home-pract
 export const metadata: Metadata = {
   title: 'Báo cáo luyện ở nhà (Gia sư) | TutorCraft',
   description:
-    'Bản xem trước màn Báo cáo luyện ở nhà cho gia sư trên dữ liệu mẫu (chưa nối máy chủ).',
+    'Gia sư theo dõi tiến độ luyện ở nhà, tỷ lệ đúng và danh sách từ yếu của từng lớp.',
 };
 
 export default function HomePracticeReportPage() {

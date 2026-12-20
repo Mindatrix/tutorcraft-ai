@@ -5,7 +5,7 @@ import ClassRoomsView from '../../../src/components/flashcard/home-practice/Clas
 export const metadata: Metadata = {
   title: 'Phòng của lớp (Gia sư) | TutorCraft',
   description:
-    'Danh sách phòng Đấu với bạn 1-1 đang mở và vừa xong của lớp (dữ liệu mẫu).',
+    'Gia sư theo dõi các phòng đấu 1-1 đang mở và vừa hoàn thành của học sinh trong lớp.',
 };
 
 export default function ClassRoomsPage() {

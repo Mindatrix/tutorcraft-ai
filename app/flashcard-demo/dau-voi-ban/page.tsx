@@ -5,7 +5,7 @@ import DuelRoomView from '../../../src/components/flashcard/home-practice/DuelRo
 export const metadata: Metadata = {
   title: 'Đấu với bạn (1-1) | TutorCraft',
   description:
-    'Bản xem trước giao diện Đấu với bạn 1-1 (Kéo co / Đua thuyền) trên dữ liệu mẫu.',
+    'Học sinh ghép phòng đấu 1-1 với bạn cùng lớp hoặc Bạn Máy qua các trò chơi từ vựng.',
 };
 
 export default function DuelRoomPage() {

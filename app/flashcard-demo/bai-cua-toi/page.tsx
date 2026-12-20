@@ -5,7 +5,7 @@ import HomePracticeView from '../../../src/components/flashcard/home-practice/Ho
 export const metadata: Metadata = {
   title: 'Bài của tôi & Đề xuất cho bạn | TutorCraft',
   description:
-    'Bản xem trước giao diện Luyện lại bài ở nhà với dữ liệu mẫu (chưa nối máy chủ).',
+    'Học sinh xem các bài đã được giao, luyện nhanh từ vựng và ôn lại những từ hay sai.',
 };
 
 export default function HomePracticePage() {

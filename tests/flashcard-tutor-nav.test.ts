@@ -71,3 +71,25 @@ test('N3 back link: cả 3 màn gia sư trong khu flashcard đều có liên k�
     assert.match(src, /tutorSignInHref\(/, `${rel} phải giữ nguyên logic next= (tutorSignInHref)`);
   }
 });
+
+test('metadata 5 trang flashcard home-practice không chứa "dữ liệu mẫu", "Bản xem trước" hay "chưa nối máy chủ"', () => {
+  const pages = [
+    'app/flashcard-demo/giao-bai/page.tsx',
+    'app/flashcard-demo/bao-cao-o-nha/page.tsx',
+    'app/flashcard-demo/bai-cua-toi/page.tsx',
+    'app/flashcard-demo/dau-voi-ban/page.tsx',
+    'app/flashcard-demo/phong-cua-lop/page.tsx',
+  ];
+  const forbidden = /dữ liệu mẫu|bản xem trước|chưa nối máy chủ|\bdemo\b/i;
+
+  for (const rel of pages) {
+    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    const metaMatch = src.match(/export const metadata:\s*Metadata\s*=\s*\{[\s\S]*?\};/);
+    assert.ok(metaMatch, `${rel} phải khai báo export const metadata`);
+    assert.doesNotMatch(
+      metaMatch[0],
+      forbidden,
+      `${rel} metadata vẫn còn chữ nội bộ: ${metaMatch[0]}`,
+    );
+  }
+});
