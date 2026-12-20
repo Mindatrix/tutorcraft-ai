@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { test } from 'node:test';
+import type { DictionaryLevelPayload } from '../src/components/dictionary/static-store';
+import type { DictionaryEntry } from '../src/components/dictionary/types';
+
+const LEVELS_DIR = path.resolve(process.cwd(), 'public/data/dictionary/levels');
+const BATCH_FIX_PATH = path.resolve(
+  process.cwd(),
+  'scripts/dictionary/content/data-fixes-batch-1.json',
+);
+
+function loadAllEntries(): DictionaryEntry[] {
+  const all: DictionaryEntry[] = [];
+  for (const lv of ['a1', 'a2', 'b1', 'b2', 'c1', 'c2']) {
+    const payload = JSON.parse(
+      fs.readFileSync(path.join(LEVELS_DIR, `${lv}.json`), 'utf8'),
+    ) as DictionaryLevelPayload;
+    all.push(...payload.entries);
+  }
+  return all;
+}
+
+test('toan kho tu dien: khong con dau nhan lap trong IPA va viwikt-below da sua thanh /bɪ.ˈloʊ/', () => {
+  const all = loadAllEntries();
+  const doubleStress: string[] = [];
+
+  for (const e of all) {
+    const ipas = [e.ipa, e.ipaUk, ...e.senses.flatMap((s) => [s.ipa, s.ipaUk])].filter(
+      (v): v is string => typeof v === 'string' && v.length > 0,
+    );
+    for (const ipa of ipas) {
+      if (/ˈˈ|ˌˌ|ˈˌ|ˌˈ/.test(ipa)) {
+        doubleStress.push(`${e.id}: ${ipa}`);
+      }
+    }
+  }
+
+  assert.deepEqual(doubleStress, [], 'Không được có dấu nhấn lặp trong IPA');
+  const below = all.find((e) => e.id === 'viwikt-below');
+  assert.ok(below, 'Thiếu mục viwikt-below');
+  assert.equal(below.ipa, '/bɪ.ˈloʊ/');
+});
+
+test('nhom (d): bo ghi chu phuong ngu thua o do-the-ironing, giu nguyen feel-sick', () => {
+  const all = loadAllEntries();
+  const ironing = all.find((e) => e.id === 'tc-phrase-do-the-ironing');
+  assert.ok(ironing);
+  assert.ok(
+    !ironing.senses[0].vietnamese.includes('phổ biến ở cả Anh-Anh và Anh-Mỹ'),
+    'tc-phrase-do-the-ironing không còn ghi chú thừa về phương ngữ',
+  );
+
+  const feelSick = all.find((e) => e.id === 'tc-phrase-feel-sick');
+  assert.ok(feelSick);
+  assert.ok(feelSick.senses[0].vietnamese.includes('Anh-Anh'));
+  assert.ok(feelSick.senses[0].vietnamese.includes('Anh-Mỹ'));
+});
+
+test('data-fixes-batch-1 (65 muc): vi du bat dau chu hoa, ket thuc . ! ?, khong rong, chua tu khoa va giu draft', () => {
+  const batch = JSON.parse(fs.readFileSync(BATCH_FIX_PATH, 'utf8')) as Array<{
+    id: string;
+    word: string;
+  }>;
+  assert.equal(batch.length, 65, 'data-fixes-batch-1.json phải có đúng 65 mục (47 máy móc + 18 viết mới)');
+
+  const byId = new Map(loadAllEntries().map((e) => [e.id, e]));
+  for (const item of batch) {
+    const entry = byId.get(item.id);
+    assert.ok(entry, `Thiếu mục ${item.id} sau build`);
+    assert.equal(entry.source.reviewStatus, 'draft', `${item.id} phải giữ reviewStatus = draft`);
+    for (const s of entry.senses) {
+      const exEn = s.exampleEn.trim();
+      const exVi = s.exampleVi.trim();
+      assert.ok(exEn.length > 0, `${item.id} vẫn còn exampleEn rỗng`);
+      assert.ok(exVi.length > 0, `${item.id} vẫn còn exampleVi rỗng`);
+      assert.match(exEn, /^[A-Z"'“‘]/, `${item.id} exampleEn phải bắt đầu bằng chữ hoa: "${exEn}"`);
+      assert.match(exEn, /[.!?]["'”’]?$/, `${item.id} exampleEn phải kết thúc bằng . ! ?: "${exEn}"`);
+    }
+  }
+});

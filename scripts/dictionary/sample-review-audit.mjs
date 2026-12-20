@@ -50,6 +50,8 @@ function hasWeirdIpa(entry) {
   const ipa = String(entry.ipa || "").trim();
   const ipaUk = String(entry.ipaUk || "").trim();
   if (!ipa && !ipaUk) return "thiếu IPA";
+  if (ipa && /ˈˈ|ˌˌ|ˈˌ|ˌˈ/.test(ipa)) return `IPA lặp dấu nhấn (${ipa})`;
+  if (ipaUk && /ˈˈ|ˌˌ|ˈˌ|ˌˈ/.test(ipaUk)) return `IPA UK lặp dấu nhấn (${ipaUk})`;
   if (ipa && !VALID_IPA_CHARS.test(ipa)) return `IPA lạ (${ipa})`;
   if (ipaUk && !VALID_IPA_CHARS.test(ipaUk)) return `IPA UK lạ (${ipaUk})`;
   return null;
@@ -148,6 +150,12 @@ const IRREGULAR_MAP = {
   person: ["people"],
   good: ["better", "best"],
   bad: ["worse", "worst"],
+  leaf: ["leaves"],
+  goose: ["geese"],
+  flee: ["flees", "fled", "fleeing"],
+  outshine: ["outshines", "outshone", "outshining"],
+  redo: ["redoes", "redid", "redone", "redoing"],
+  stride: ["strides", "strode", "stridden", "striding"],
 };
 
 function buildWordVariants(token) {
