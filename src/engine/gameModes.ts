@@ -191,6 +191,27 @@ export const GAME_MODES: Record<GameMode, GameModeDefinition> = {
     promptHint: 'a sunny village rice field split into squares: every right answer plants one more flag on a square next to your land',
     preview: null,
   },
+  // Cờ vua (PR 4a, 20/12/2026): a chessboard in a village communal-house yard; every turn starts
+  // with one vocabulary question, a right answer lets you move, a wrong one or a timeout passes the
+  // turn (chess.ts, Q14). The server replays the board (chessSession.ts, PR 4b). Alone against the
+  // bot only for now (409 co-vua-no-class). Off in gameFlags.ts until Đạt has watched the video (Q10).
+  [GameMode.CHESS]: {
+    id: GameMode.CHESS,
+    key: 'CHESS',
+    name: 'Chess',
+    nameVi: 'Cờ vua',
+    genre: 'Cờ vua từ vựng',
+    blurb: 'Mỗi lượt trả lời một câu: đúng thì được đi quân, sai thì mất lượt. Chiếu hết Vua của máy để thắng.',
+    icon: '♟️',
+    status: 'replaced',
+    replaces: 'none',
+    scenarios: BOSS_SCENARIOS,
+    camera: 'side_2_5d',
+    fallbackMap: 'sky_arena',
+    hud: { boss: 'Bạn Máy', hero: 'Quân của em' },
+    promptHint: 'a wooden chessboard on the brick yard of a village communal house under red lanterns: every right answer lets you move one piece',
+    preview: null,
+  },
 };
 
 export const GAME_MODE_IDS = Object.values(GameMode) as GameMode[];
@@ -237,6 +258,11 @@ export function isBanhMiGame(game: unknown): boolean {
 /** Cắm Cờ Đồng Làng (Chiếm Ô): the field and its clock are worked out on the server (fieldclaim.ts); no HP of the classic kind. */
 export function isFieldClaimGame(game: unknown): boolean {
   return game === GameMode.FIELD_CLAIM;
+}
+
+/** Cờ vua: the board, the turns and the clocks are worked out on the server (chess.ts, chessSession.ts); no HP of the classic kind. */
+export function isChessGame(game: unknown): boolean {
+  return game === GameMode.CHESS;
 }
 
 export function isGameMode(value: unknown): value is GameMode {

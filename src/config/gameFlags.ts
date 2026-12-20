@@ -21,6 +21,8 @@ export const GAME_FLAGS: Record<GameMode, boolean> = {
   banh_mi_shop: false,
   // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): off until Đạt has tried it. Tried while off: ?thu-chiem-o=1.
   field_claim: false,
+  // Cờ vua (PR 4a, 20/12/2026): off until Đạt has watched the video after PR 5 (Q10). Tried while off: ?thu-co-vua=1.
+  chess: false,
 };
 
 /** The URL switch for trying Võ Đài Từ Vựng on any practice battle while its flag is off (Q12). */
@@ -47,6 +49,14 @@ export const FIELD_CLAIM_TRY_PARAM = 'thu-chiem-o';
 
 /** Does this page ask to try Cắm Cờ Đồng Làng (`?thu-chiem-o=1`)? Only while its flag is off. `flagOn` is for tests. */
 export function fieldClaimTryAsked(param: string | null | undefined, flagOn: boolean = GAME_FLAGS.field_claim): boolean {
+  return !flagOn && param === '1';
+}
+
+/** The URL switch for trying Cờ vua on a practice battle while its flag is off (PR 4a: 10 minutes, bot level 2). */
+export const CHESS_TRY_PARAM = 'thu-co-vua';
+
+/** Does this page ask to try Cờ vua (`?thu-co-vua=1`)? Only while its flag is off. `flagOn` is for tests. */
+export function chessTryAsked(param: string | null | undefined, flagOn: boolean = GAME_FLAGS.chess): boolean {
   return !flagOn && param === '1';
 }
 

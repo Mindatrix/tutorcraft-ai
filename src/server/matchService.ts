@@ -71,6 +71,7 @@ import { isArenaGame } from '../engine/gameModes';
 import { isBanhMiGame } from '../engine/gameModes';
 // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): its own lines, added only.
 import { isFieldClaimGame } from '../engine/gameModes';
+import { isChessGame } from '../engine/gameModes';
 import { matchPublicKey, type Broadcaster, type MatchPublicKey } from './matchBroadcast';
 import { MatchStoreError, timeOf, type MatchRow, type MatchStore, type PlayerRow, type ScoreRow } from './matchStore';
 import type { RewardService } from './rewardService';
@@ -88,6 +89,9 @@ export const BANH_MI_NO_CLASS = { code: 'banh-mi-no-class', message: 'Quán Bán
 
 /** Cắm Cờ Đồng Làng has no class match yet (team matches come in PR 5): the reply's code and words. */
 export const FIELD_CLAIM_NO_CLASS = { code: 'chiem-o-no-class', message: 'Cắm Cờ Đồng Làng chưa có trận cả lớp. Em chơi một mình với Bạn Máy nhé!' } as const;
+
+/** Cờ vua has no class match in its first version (Q15): the reply's code and words. */
+export const CHESS_NO_CLASS = { code: 'co-vua-no-class', message: 'Cờ vua chưa có trận cả lớp. Em chơi một mình với Bạn Máy nhé!' } as const;
 
 /** Chơi một mình từ Bài (PR S1): a lesson's hidden battle never opens a class match. */
 export const SOLO_NO_CLASS = { code: 'solo-no-class', message: 'Trận chơi một mình của Bài không mở được trận cả lớp.' } as const;
@@ -111,6 +115,8 @@ export interface StudentSession {
   banhMi?: boolean;
   /** A session tried as Cắm Cờ Đồng Làng (Chiếm Ô PR 3): no class match for it. */
   fieldClaim?: boolean;
+  /** A session tried as Cờ vua (PR 4a; set by the session in PR 4b): no class match for it. */
+  chess?: boolean;
 }
 
 export interface MatchDeps {
@@ -748,6 +754,8 @@ export function createMatchService(deps: MatchDeps) {
       if (isBanhMiGame(resolveGameMode(battle.config))) throw new MatchError(409, BANH_MI_NO_CLASS.message, { code: BANH_MI_NO_CLASS.code });
       // Cắm Cờ Đồng Làng: no class match yet (PR 5), even with its flag on.
       if (isFieldClaimGame(resolveGameMode(battle.config))) throw new MatchError(409, FIELD_CLAIM_NO_CLASS.message, { code: FIELD_CLAIM_NO_CLASS.code });
+      // Cờ vua: no class match in its first version (Q15), even with its flag on.
+      if (isChessGame(resolveGameMode(battle.config))) throw new MatchError(409, CHESS_NO_CLASS.message, { code: CHESS_NO_CLASS.code });
       // A switched-off game (config/gameFlags) opens a room without a game.
       const game = playableMatchGame(resolveGameMode(battle.config));
       try {
@@ -885,6 +893,7 @@ export function createMatchService(deps: MatchDeps) {
       if (sess.arena) throw new MatchError(409, ARENA_NO_CLASS.message, { code: ARENA_NO_CLASS.code });
       if (sess.banhMi) throw new MatchError(409, BANH_MI_NO_CLASS.message, { code: BANH_MI_NO_CLASS.code });
       if (sess.fieldClaim) throw new MatchError(409, FIELD_CLAIM_NO_CLASS.message, { code: FIELD_CLAIM_NO_CLASS.code });
+      if (sess.chess) throw new MatchError(409, CHESS_NO_CLASS.message, { code: CHESS_NO_CLASS.code });
       const at = now();
       // The open match, else the latest one (so a latecomer hears "it is over", not "not open").
       const open = await store.forBattle(sess.battleId, true);
