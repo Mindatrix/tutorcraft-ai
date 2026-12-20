@@ -118,7 +118,6 @@ export interface DictionaryViewProps {
 }
 
 export default function DictionaryView({
-  showReviewBadge = true,
   tabBar,
 }: DictionaryViewProps = {}) {
   const allEntries = useMemo(() => listSampleEntries(), []);
@@ -557,11 +556,6 @@ export default function DictionaryView({
           </div>
 
           <div className="flex items-center gap-3">
-            {showReviewBadge && (
-              <span className="hidden items-center gap-1.5 border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-1 text-xs font-medium text-[#854D00] md:inline-flex">
-                Kho A1–A2 · có mục chưa duyệt
-              </span>
-            )}
             <Link
               href="/flashcard-demo"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
@@ -829,11 +823,6 @@ export default function DictionaryView({
                     <h2 className="text-[22px] font-bold tracking-tight text-[#1D1D1F]">
                       Chọn một từ để bắt đầu tra cứu
                     </h2>
-                    {showReviewBadge && (
-                      <span className="border border-[#E5C88F] bg-[#FBF5EA] px-2 py-0.5 text-xs font-medium text-[#854D00]">
-                        chưa duyệt
-                      </span>
-                    )}
                   </div>
                   <p className="mt-1.5 text-[15px] text-[#515154]">
                     Tra cứu hơn 8.200 từ CEFR-J &amp; Octanove (A1–C2) kèm{' '}
@@ -1063,12 +1052,6 @@ export default function DictionaryView({
                     >
                       Cấp độ {viewState.entry.level}
                     </span>
-                    {showReviewBadge &&
-                      viewState.entry.source.reviewStatus === 'draft' && (
-                        <span className="border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-0.5 text-xs font-semibold text-[#854D00]">
-                          chưa duyệt
-                        </span>
-                      )}
                     <span className="text-xs text-[#6E6E73]">
                       {viewState.entry.senses.length} nét nghĩa
                     </span>
@@ -1470,18 +1453,6 @@ export default function DictionaryView({
                         {viewState.entry.source.license}
                       </dd>
                     </div>
-                    {showReviewBadge && (
-                      <div>
-                        <dt className="inline font-semibold text-[#1D1D1F]">
-                          Kiểm duyệt:{' '}
-                        </dt>
-                        <dd className="inline font-medium text-[#854D00]">
-                          {viewState.entry.source.reviewStatus === 'draft'
-                            ? 'chưa duyệt'
-                            : 'đã duyệt'}
-                        </dd>
-                      </div>
-                    )}
                     {viewState.entry.source.plannedPipeline && (
                       <div>
                         <dt className="inline font-semibold text-[#1D1D1F]">
@@ -1587,7 +1558,6 @@ export default function DictionaryView({
                 </h2>
                 <p className="mt-0.5 text-xs text-[#6E6E73]">
                   Lọc theo cấp Beginner đến C2 (áp dụng cả gợi ý khi gõ)
-                  {showReviewBadge ? ' · chưa duyệt' : ''}
                 </p>
               </div>
 

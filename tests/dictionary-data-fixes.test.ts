@@ -80,3 +80,29 @@ test('data-fixes-batch-1 (65 muc): vi du bat dau chu hoa, ket thuc . ! ?, khong 
     }
   }
 });
+
+test('giao dien tu dien (DictionaryView): khong hien chu "chưa duyệt" hoac "Kiểm duyệt:" voi muc reviewStatus = draft', () => {
+  const viewPath = path.resolve(
+    process.cwd(),
+    'src/components/dictionary/DictionaryView.tsx',
+  );
+  const src = fs.readFileSync(viewPath, 'utf8');
+  const codeWithoutComments = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  assert.ok(
+    !/chưa duyệt/i.test(codeWithoutComments),
+    'DictionaryView không được hiển thị chuỗi "chưa duyệt"',
+  );
+  assert.ok(
+    !/Kiểm duyệt:/i.test(codeWithoutComments),
+    'DictionaryView không được hiển thị dòng "Kiểm duyệt:"',
+  );
+  assert.ok(
+    !/viewState\.entry\.source\.reviewStatus/.test(codeWithoutComments),
+    'DictionaryView không được render trạng thái reviewStatus ra giao diện',
+  );
+
+  // Xác nhận dữ liệu gốc vẫn giữ reviewStatus = 'draft' (không đổi dữ liệu)
+  const sample = loadAllEntries().find((e) => e.id === 'tc-phrase-approve-of');
+  assert.ok(sample, 'Thiếu mục tc-phrase-approve-of trong kho');
+  assert.equal(sample.source.reviewStatus, 'draft');
+});
