@@ -975,7 +975,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   );
 
   // Cờ vua (PR 4c): its own screen from the start to the result (board, questions and bot through the server).
-  if (chessGame) return <ChessServerMatch battleId={battle.id} variant={variant} nickname={playerName} avatar={avatar} studentKey={sid} muted={muted} onToggleMute={toggleMute} />;
+  if (chessGame) return <ChessServerMatch battleId={battle.id} variant={variant} nickname={playerName} avatar={avatar} studentKey={sid} muted={muted} onToggleMute={toggleMute} autostart={autostart} />;
 
   return (
     <div className={`tc-protected relative isolate min-h-screen ${shell} px-4 py-5 md:p-8 font-sans ${phase !== 'lobby' ? 'select-none [-webkit-touch-callout:none]' : ''}`}>

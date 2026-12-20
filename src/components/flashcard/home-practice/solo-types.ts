@@ -42,6 +42,19 @@ export function normalizeSoloGameId(raw: unknown): SoloGameId | null {
   return Object.hasOwn(SOLO_ALIASES, key) ? SOLO_ALIASES[key] : null;
 }
 
+/**
+ * Cờ vua (PR 5b, Đạt 20/12 cách B): played alone too, kept apart from SOLO_GAME_IDS (its own
+ * lines), like the server's SOLO_CHESS. Short and long ids, as the other games.
+ */
+export const SOLO_CHESS_ID = GameMode.CHESS;
+export const SOLO_CHESS_LABEL = 'Cờ vua';
+const SOLO_CHESS_ALIASES: readonly string[] = ['covua', 'chess'];
+
+/** Cờ vua when the lesson names it (short or long id), else null. Does not look at flags. */
+export function normalizeSoloChessId(raw: unknown): typeof SOLO_CHESS_ID | null {
+  return typeof raw === 'string' && SOLO_CHESS_ALIASES.includes(raw.trim().toLowerCase()) ? SOLO_CHESS_ID : null;
+}
+
 /** Words the server can make a question of: id, English and Vietnamese all non-empty. */
 export function soloUsableWords(words: readonly { id?: unknown; en?: unknown; vi?: unknown }[]): number {
   const filled = (v: unknown) => typeof v === 'string' && v.trim() !== '';
@@ -58,6 +71,8 @@ export function canPlaySolo(
   gameOn: (game: GameMode) => boolean = isGameOn,
 ): boolean {
   if (sourceMode !== 'api') return false;
+  // Cờ vua: the same rule (its flag on, at least 4 usable words).
+  if (normalizeSoloChessId(lesson.gameId)) return gameOn(SOLO_CHESS_ID) && soloUsableWords(lesson.words) >= SOLO_MIN_WORDS;
   const game = normalizeSoloGameId(lesson.gameId);
   return game !== null && gameOn(game) && soloUsableWords(lesson.words) >= SOLO_MIN_WORDS;
 }

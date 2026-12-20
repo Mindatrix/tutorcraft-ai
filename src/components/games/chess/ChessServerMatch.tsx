@@ -55,7 +55,12 @@ export interface ChessServerMatchProps {
   studentKey: string;
   muted: boolean;
   onToggleMute: () => void;
+  /** PR 5b: played from a lesson ("Chơi một mình"): the account's name, no intro, straight into the game; `onLeave` = back to "Bài của tôi". */
+  autostart?: { nickname: string; onLeave?: () => void };
 }
+
+/** The leave button's words when the game comes from a lesson. */
+export const CHESS_LEAVE_LABEL = 'Về Bài của tôi';
 
 /** The answer just given, shown for VERDICT_MS before the server's next board. */
 interface Graded {
@@ -68,7 +73,7 @@ interface Graded {
 
 export const chessTokenKey = (battleId: string, variant: number | null) => `tc:chess-session:${battleId}:${variant ?? 0}`;
 
-export default function ChessServerMatch({ battleId, variant, nickname, avatar, studentKey, muted, onToggleMute }: ChessServerMatchProps) {
+export default function ChessServerMatch({ battleId, variant, nickname, avatar, studentKey, muted, onToggleMute, autostart }: ChessServerMatchProps) {
   const tokenKey = chessTokenKey(battleId, variant);
   const [stage, setStage] = useState<'intro' | 'playing' | 'result'>('intro');
   const [name, setName] = useState(nickname);
@@ -187,6 +192,15 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
     }
   };
 
+  // From a lesson: no intro, the game opens at once (a timer, so React's dev double-mount cancels
+  // the first one; a game left open is picked up by the reload above instead).
+  useEffect(() => {
+    if (!autostart || load<string | null>(tokenKey, null)) return;
+    const t = setTimeout(() => void begin(), 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const step = view && stage === 'playing' && !graded ? chessStep(view, shown) : 'wait';
 
   // Sounds: a move shown (capture / check / move), a verdict, the end.
@@ -303,6 +317,7 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
   });
 
 
+  if (stage === 'intro' && autostart) return <ChessOpening notice={notice} onRetry={() => void begin()} onLeave={autostart.onLeave} />;
   if (stage === 'intro') return <ChessIntro name={name} onName={setName} starting={starting} notice={notice} onStart={() => void begin()} />;
   if (!view?.chess || !timeline) return <div className="min-h-dvh bg-slate-950 p-4 text-base text-white">Đang mở ván cờ…</div>;
 
@@ -347,7 +362,7 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
           <span className="rounded-xl bg-slate-950/85 px-2 py-1 text-base font-black tabular-nums" aria-label={`Ván còn ${formatClock(gameLeft)}`}>
             Ván {formatClock(gameLeft)}
           </span>
-          <span className="rounded-xl bg-slate-950/85 px-2 py-1 text-sm font-bold text-amber-200">Chơi thử · máy mức {c.level}</span>
+          <span className="rounded-xl bg-slate-950/85 px-2 py-1 text-sm font-bold text-amber-200">{autostart ? 'Máy' : 'Chơi thử · máy'} mức {c.level}</span>
           <button
             type="button"
             onClick={toggleMute}
@@ -357,6 +372,18 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
             {muted ? 'Bật tiếng' : 'Tắt tiếng'}
           </button>
         </header>
+        {autostart?.onLeave ? (
+          <div className="flex justify-end px-2 pb-2">
+            <button
+              type="button"
+              onClick={autostart.onLeave}
+              className="min-h-11 rounded-2xl bg-slate-950/85 px-3 text-base font-bold text-white outline-none ring-2 ring-white/15 focus-visible:ring-white"
+              data-chess-leave
+            >
+              {CHESS_LEAVE_LABEL}
+            </button>
+          </div>
+        ) : null}
 
         <div className="mx-auto flex flex-col items-center gap-2 lg:flex-row lg:items-start lg:justify-center">
           <div className="flex flex-col gap-2" style={{ width: layout.boardPx + 2 * layout.borderPx, marginInline: layout.marginPx }}>
@@ -419,7 +446,30 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
         </div>
       </div>
 
-      {stage === 'result' && final ? <ChessResult final={final} onAgain={() => void begin()} /> : null}
+      {stage === 'result' && final ? <ChessResult final={final} onAgain={() => void begin()} onLeave={autostart?.onLeave} /> : null}
+    </div>
+  );
+}
+
+/** From a lesson: the game opening (no name to type); a failed start can be tried again. */
+function ChessOpening({ notice, onRetry, onLeave }: { notice: string | null; onRetry: () => void; onLeave?: () => void }) {
+  return (
+    <div className="cv-root relative min-h-dvh overflow-x-hidden p-3 text-white" data-chess-opening>
+      <style>{CHESS_CSS}</style>
+      <ChessScene />
+      <div className="relative z-10 mx-auto mt-8 w-full max-w-md rounded-3xl bg-slate-950/90 p-4 ring-2 ring-amber-300/70" aria-live="polite">
+        <p className="text-base font-bold">{notice ? notice : 'Đang mở ván cờ…'}</p>
+        {notice ? (
+          <button type="button" onClick={onRetry} className="mt-4 min-h-12 w-full rounded-2xl bg-lime-200 px-3 text-lg font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white">
+            Thử lại
+          </button>
+        ) : null}
+        {onLeave ? (
+          <button type="button" onClick={onLeave} className="mt-2 min-h-11 w-full rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white" data-chess-leave>
+            {CHESS_LEAVE_LABEL}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -466,7 +516,7 @@ function ChessIntro({ name, onName, starting, notice, onStart }: { name: string;
   );
 }
 
-function ChessResult({ final, onAgain }: { final: FinalizeResponse; onAgain: () => void }) {
+function ChessResult({ final, onAgain, onLeave }: { final: FinalizeResponse; onAgain: () => void; onLeave?: () => void }) {
   const o = final.chess;
   const card = o ? chessResultCard(o) : null;
   const end = o ? endText(endForCard(o.end)) : null;
@@ -495,9 +545,15 @@ function ChessResult({ final, onAgain }: { final: FinalizeResponse; onAgain: () 
           <button type="button" autoFocus onClick={onAgain} className="min-h-11 rounded-2xl bg-lime-200 px-3 text-base font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white">
             Ván mới
           </button>
-          <Link href="/" className="flex min-h-11 items-center justify-center rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white">
-            Về trang chủ
-          </Link>
+          {onLeave ? (
+            <button type="button" onClick={onLeave} className="min-h-11 rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white" data-chess-leave>
+              {CHESS_LEAVE_LABEL}
+            </button>
+          ) : (
+            <Link href="/" className="flex min-h-11 items-center justify-center rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white">
+              Về trang chủ
+            </Link>
+          )}
         </div>
       </div>
     </div>
