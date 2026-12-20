@@ -1,10 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { authFetch } from '../../client/supabaseBrowser';
 import TutorGate from '../auth/TutorGate';
 import TutorShell from './TutorShell';
 import PrintCards from './PrintCards';
+import { assignLessonHref, classRoomHref, homeReportHref } from './classLinks';
 import type { NewPin, PublicClass, PublicStudent } from '../../server/studentAccounts';
 import type { StudentResults } from '../../server/studentLink';
 
@@ -203,6 +205,9 @@ function Switch({ label, hint, on, disabled, onChange }: { label: string; hint: 
   );
 }
 
+/** N3b: the class's links, as buttons (≥ 44 px), set apart from the actions by their amber border. */
+const goLink =
+  'inline-flex min-h-11 items-center rounded-lg border-2 border-amber-300 px-4 text-base font-bold text-amber-200 hover:bg-amber-300/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300';
 const plain = 'min-h-11 rounded-lg border border-slate-500 px-3 text-sm font-bold text-slate-100 hover:border-amber-300 disabled:opacity-60';
 
 function ClassPanel({ cls, onClass, onCards }: { cls: PublicClass; onClass: (c: PublicClass) => void; onCards: (c: Cards) => void }) {
@@ -308,6 +313,21 @@ function ClassPanel({ cls, onClass, onCards }: { cls: PublicClass; onClass: (c: 
           Học sinh vào <span className="font-mono text-white">/student/login</span>, nhập mã lớp <span className="font-mono font-bold text-amber-300">{cls.code}</span>, tên gọi và PIN.
         </p>
       )}
+
+      {/* N3b: where this class's lessons, room and results are (an archived class gets no new lesson). */}
+      <nav className="flex flex-wrap gap-2" aria-label={`Đi tới bài và kết quả của lớp ${cls.name}`}>
+        {!archived && (
+          <Link href={assignLessonHref(cls.id)} className={goLink} data-class-link="assign">
+            Giao bài
+          </Link>
+        )}
+        <Link href={classRoomHref()} className={goLink} data-class-link="room">
+          Phòng của lớp
+        </Link>
+        <Link href={homeReportHref(cls.id)} className={goLink} data-class-link="report">
+          Xem kết quả
+        </Link>
+      </nav>
 
       <div className="flex flex-wrap gap-2" aria-label="Thao tác với lớp">
         <button type="button" disabled={busy} className={plain} onClick={async () => setNote((await copy(cls.code)) ? `Đã chép mã lớp ${cls.code}.` : 'Chưa chép được, hãy chép tay.')}>
