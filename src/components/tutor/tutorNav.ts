@@ -1,8 +1,8 @@
 // The tutor menu (N2, 21/12/2026): one list, in this order, every item on a route that exists
-// (Đạt chose each one). "Công cụ" comes later (N4, /tools). The Game Studio (/tutor/create) is not
+// (Đạt chose each one); "Công cụ" (N4) opens the tools page /tools. The Game Studio (/tutor/create) is not
 // an item: it opens from "Soạn bài mới" on Bàn làm việc.
 
-export type TutorNavId = 'home' | 'lessons' | 'classes' | 'results' | 'play';
+export type TutorNavId = 'home' | 'lessons' | 'classes' | 'results' | 'play' | 'tools';
 
 export interface TutorNavItem {
   id: TutorNavId;
@@ -22,6 +22,8 @@ export const TUTOR_NAV: readonly TutorNavItem[] = [
   { id: 'results', label: 'Kết quả', href: TUTOR_RESULTS },
   // A class match needs a battle (/tutor/match?battle=…): it starts from the battle list.
   { id: 'play', label: 'Chơi trên lớp', href: '/tutor/battles' },
+  // N4: every tool on one page (open without signing in).
+  { id: 'tools', label: 'Công cụ', href: '/tools' },
 ];
 
 /** The pages of TutorShell, as they name themselves. */
