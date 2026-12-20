@@ -41,7 +41,7 @@ test('phrase-kinds.json: du 995 muc hop le, khong trung id, moi id ton tai voi p
 
   assert.deepEqual(pub, src, 'Bản public/data/dictionary/phrase-kinds.json phải khớp bản nguồn');
   assert.equal(src.version, 1);
-  assert.equal(src.reviewStatus, 'draft');
+  assert.equal(src.reviewStatus, 'reviewed');
   assert.deepEqual(src.kinds, {
     collocation: 'Collocation',
     idiom: 'Thành ngữ',
