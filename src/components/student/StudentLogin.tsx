@@ -11,8 +11,10 @@ import {
   CODE_LEN,
   CODE_SHORT,
   filterNicknames,
+  askMe,
+  COOKIE_LOST,
   LOGIN_MESSAGES,
-  loginErrorMessage,
+  loginFailure,
   needsSearch,
   PIN_HINT,
   PIN_LEN,
@@ -79,6 +81,8 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
   const [showPin, setShowPin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** PR N1: the error is a network or server one: "Thử lại" shows under it (only while it is shown). */
+  const [retry, setRetry] = useState(false);
   const info = REASONS[reason] ?? null;
 
   // Already signed in on this device: straight to "của em".
@@ -133,28 +137,38 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
     toStep('pin');
   };
 
-  /** Step 3: sign in. */
-  const submitPin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  /** Step 3: sign in. Every failure is said under the PIN box (PR N1: never a silent return to step 1). */
+  const signIn = async () => {
     const problem = pinProblem(pin);
     if (problem) return setError(problem);
     setBusy(true);
     setError(null);
+    setRetry(false);
     try {
       const res = await fetch('/api/student/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, name, pin }) });
       const b = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setPin('');
-        setError(loginErrorMessage(res.status, b, retryAfterSeconds(res.headers.get('Retry-After'), Date.now())));
+        const f = loginFailure(res.status, b, retryAfterSeconds(res.headers.get('Retry-After'), Date.now()));
+        if (f.clearPin) setPin('');
+        setError(f.message);
+        setRetry(f.retry);
         return;
       }
       save(CLASS_CODE_KEY, code);
+      // The sign-in must be kept by this browser: if not, say so here (it used to bounce to step 1 in silence).
+      const who = await askMe();
+      if (who.kind === 'none' || who.kind === 'out') return setError(COOKIE_LOST);
       router.replace('/student/me');
     } catch {
       setError(LOGIN_MESSAGES.offline);
+      setRetry(true);
     } finally {
       setBusy(false);
     }
+  };
+  const submitPin = (e: React.FormEvent) => {
+    e.preventDefault();
+    void signIn();
   };
 
   const errorBox = error && (
@@ -339,6 +353,11 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                 </p>
               </div>
               {errorBox}
+              {error && retry && (
+                <button type="button" disabled={busy} onClick={() => void signIn()} className={back} data-login-retry>
+                  Thử lại
+                </button>
+              )}
               <button type="submit" disabled={busy} className={go}>
                 {busy ? 'Đang vào…' : 'Vào lớp'}
               </button>

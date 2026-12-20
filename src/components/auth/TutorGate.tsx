@@ -2,7 +2,9 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { useRouter } from 'next/navigation';
 import { browserSupabase } from '../../client/supabaseBrowser';
+import { nextFromSearch } from './safeNext';
 import { PASSWORD_MIN, PASSWORD_RULES, passwordProblem, translatePasswordError } from '../../config/passwordPolicy';
 
 type Mode = 'login' | 'signup' | 'forgot';
@@ -43,6 +45,15 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
     const { data } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // PR N1: signed in (now, or already) with ?next= → back to the page the tutor came from (own paths only).
+  const router = useRouter();
+  const signedIn = !!session;
+  useEffect(() => {
+    if (!signedIn) return;
+    const next = nextFromSearch(window.location.search);
+    if (next) router.replace(next);
+  }, [signedIn, router]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

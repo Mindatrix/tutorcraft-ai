@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { tutorSignInHref } from '../../auth/safeNext';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -58,6 +59,10 @@ function formatDateVi(iso: string): string {
 
 export default function AssignLessonView() {
   const searchParams = useSearchParams();
+  // PR N1: the sign-in button brings the tutor back to this page (with its ?source=api).
+  const pathname = usePathname();
+  const query = searchParams.toString();
+  const signInHref = tutorSignInHref(`${pathname}${query ? `?${query}` : ''}`);
   const sourceMode = resolveHomePracticeSourceMode(searchParams.get('source'));
   const isApiMode = sourceMode === 'api';
 
@@ -455,7 +460,7 @@ export default function AssignLessonView() {
               {classesError.message}
             </p>
             <Link
-              href="/tutor"
+              href={signInHref}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
