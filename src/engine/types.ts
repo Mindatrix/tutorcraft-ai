@@ -180,6 +180,8 @@ export interface BattleConfig {
   scenarioKey?: string;
   /** Cắm Cờ Đồng Làng (Chiếm Ô): the match's length, 5/10/15/30 minutes. Missing or anything else = 10. */
   fieldMinutes?: number;
+  /** Cờ vua (PR 4b): the game's length, 10/15/20/30 minutes (Q11). Missing or anything else = 30; tried = 10. */
+  chessMinutes?: number;
 }
 
 export interface BattleScaling {

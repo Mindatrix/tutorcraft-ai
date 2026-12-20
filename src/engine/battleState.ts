@@ -21,6 +21,8 @@ import { banhMiAnswer, banhMiOver, banhMiStart, type BanhMiState } from './banhm
 // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): its own lines below, added only; the other games' lines are untouched.
 import { isFieldClaimGame } from './gameModes';
 import { fieldClaimApply, fieldClaimBotMove, fieldClaimStart, fieldClaimTick, fieldClaimTurn, type FieldAnswer, type FieldClaimState } from './fieldclaim';
+// Cờ vua (PR 4b, 20/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isChessGame } from './gameModes';
 
 // Pure battle state machine shared by every theme and scenario.
 // The UI only renders state and dispatches actions.
@@ -63,6 +65,24 @@ export interface BattleCtx {
   banhMiSeconds?: number;
   /** Cắm Cờ Đồng Làng (Chiếm Ô): the match's rules, set by the server (sessionService fieldClaimSessionCtx). */
   fieldClaim?: FieldClaimCtx;
+  /** Cờ vua: the game's rules, set by the server (sessionService chessSessionCtx). The board lives in chessSession.ts. */
+  chess?: ChessCtx;
+}
+
+/**
+ * Cờ vua (PR 4b): what the server sets for one game. Only `seconds` (time per question) and `over`
+ * (the board's end, worked out by chessSession.ts) matter here: this file serves the questions and
+ * ends the game when told; the board is replayed on the server from the log (chess.ts).
+ */
+export interface ChessCtx {
+  seed: string;
+  level: number;
+  minutes: number;
+  seconds: number;
+  /** Server time the game clock started (the first question served); null before it. */
+  startAt?: number | null;
+  /** The game is over: who won ('w' = the student, 'b' = the bot, null = a draw). */
+  over?: { winner: 'w' | 'b' | null } | null;
 }
 
 /**
@@ -253,6 +273,8 @@ export function initialBattleState(ctx: BattleCtx): BattleState {
     ...(isBanhMiGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { banhMi: banhMiOf(ctx, []), ...(ctx.banhMiSeconds ? { questionTime: ctx.banhMiSeconds, timeLeft: ctx.banhMiSeconds } : {}) } : {}),
     // Cắm Cờ Đồng Làng: the empty field from the first screen, and the time per question.
     ...(isFieldClaimGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && ctx.fieldClaim ? { fieldClaim: fieldClaimStart({ teams: 2, minutes: ctx.fieldClaim.minutes }), fieldAnswers: [], questionTime: ctx.fieldClaim.seconds, timeLeft: ctx.fieldClaim.seconds } : {}),
+    // Cờ vua: the time per question (5 s by default) from the first one.
+    ...(isChessGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && ctx.chess ? { questionTime: ctx.chess.seconds, timeLeft: ctx.chess.seconds } : {}),
   };
 }
 
@@ -317,6 +339,8 @@ function answer(s: BattleState, chosen: number, ctx: BattleCtx, grade?: Grade, r
   if (isBanhMiGame(ctx.config.gameMode)) return { ...told, hp: s.hp, banhMi: banhMiOf(ctx, told.answers) };
   // Cắm Cờ Đồng Làng: the field moves on FIELD_MOVE (it needs the answer's time); the classic HP is left as it was.
   if (isFieldClaimGame(ctx.config.gameMode)) return { ...told, hp: s.hp };
+  // Cờ vua: a wrong answer passes the turn on the board (chessSession.ts); the classic HP is left as it was.
+  if (isChessGame(ctx.config.gameMode)) return { ...told, hp: s.hp };
   return told;
 }
 
@@ -518,6 +542,10 @@ function next(s: BattleState, ctx: BattleCtx): BattleState {
   if (gamified && isFieldClaimGame(ctx.config.gameMode) && ctx.fieldClaim) {
     return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.fieldClaim.seconds, timeLeft: ctx.fieldClaim.seconds, feedback: null };
   }
+  // Cờ vua: every question has the game's time (5/8/10 s), no Miracle Buff.
+  if (gamified && isChessGame(ctx.config.gameMode) && ctx.chess) {
+    return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.chess.seconds, timeLeft: ctx.chess.seconds, feedback: null };
+  }
   // Võ Đài Từ Vựng: every question has the arena's time (arenaSeconds), no Miracle Buff.
   if (gamified && isArenaGame(ctx.config.gameMode) && ctx.arenaSeconds) {
     return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.arenaSeconds, timeLeft: ctx.arenaSeconds, feedback: null };
@@ -652,4 +680,14 @@ function fieldClock(s: BattleState, ctx: BattleCtx): BattleState {
   const f = fieldClaimTick(s.fieldClaim, at);
   if (!f.ending) return s;
   return fieldClaimEnd({ ...s, fieldClaim: f, selected: s.selected });
+}
+
+// ------------------------------------------------------------- Cờ vua (PR 4b)
+
+/** The board says the game is over (ctx.chess.over): victory only when the student (White) won; a draw or a loss is a defeat screen. */
+export function chessEndState(s: BattleState, ctx: BattleCtx): BattleState {
+  const over = ctx.chess?.over;
+  if (s.phase !== 'playing' || !over || ctx.keepPlaying) return s;
+  const won = over.winner === 'w';
+  return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
 }

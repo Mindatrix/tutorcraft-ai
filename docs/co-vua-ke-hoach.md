@@ -138,7 +138,31 @@ Mục lục: (a) Luật và cách gắn câu hỏi · (b) Khảo sát mã hiện
 5. Q8 ở máy chủ: quá 60 giây khi đang chọn quân phong cấp thì lấy Hậu. Máy chủ nhận nước phong cấp thiếu chữ quân là Hậu; phần tự chọn ở máy em làm ở PR 4c.
 6. Mỗi lần gửi nước đi kèm số thứ tự nước. Gửi trùng (số cũ) thì trả lại trạng thái hiện tại, không báo lỗi.
 7. Chơi thử `?thu-co-vua=1`: 10 phút, máy mức 2.
-8. Điểm và sao: đề xuất ở PR 4b.
+8. Điểm và sao: đề xuất ở PR 4b (xem "Điểm và sao" dưới đây, **CHỜ ĐẠT DUYỆT trước khi merge**).
+
+### PR 4b: phiên chơi trên máy chủ (đã làm 20/12, cờ vẫn TẮT)
+
+- **Nhật ký một vòng:** `ready` (phát câu) → `answer` → `move` (`{t:'move', ply, uci}`; `uci: null` = quá 60 giây, máy chủ ghi) → `bot` (`{t:'bot', uci}`; `uci: null` = máy trả lời sai, mất lượt). Thêm `draw` (máy nhận hoà) và `resign`.
+- **Phát lại:** `chessSession.ts` (`chessReplay`) dựng bàn từ nhật ký bằng `chess.ts`; mọi nước, cả nước của máy, đều được kiểm. Nước máy sai luật hoặc không khớp câu trả lời của máy (tính lại theo seed) thì bị bỏ, đánh dấu `tampered`, đi lại như máy chủ sẽ đi. `battleState` chỉ thêm thời gian câu và tín hiệu kết thúc (`ctx.chess.over`).
+- **Đồng hồ:** câu 5 giây + 2,5 giây bù mạng; nước 60 giây + 2,5 giây (quá hạn: lần gọi kế tiếp ghi mất lượt và lượt máy); ván 30 phút (thử: 10) tính từ câu đầu, trừ 1,4 giây mỗi lượt máy.
+- **Gửi trùng:** số `ply` cũ thì trả lại bàn hiện tại, không ghi gì; số sai, nước sai luật, chưa tới lượt đi = 409.
+- **Chống bấm bừa:** dùng `fieldClaimVerdict` (tỉ lệ và cửa sổ trượt) như kế hoạch.
+- **Route mới:** `POST /api/session/move` (`action: move | draw | resign`). Câu hỏi vẫn qua `/api/session/ready` và `/api/session/answer`.
+- **Cờ TẮT:** trận lưu với Cờ vua tải lên thành trận thường (`withPlayableGame`); phiên Cờ vua chỉ mở qua `tryChess` (chơi thử). Nhánh "trận của chính Cờ vua" chỉ chạy khi cờ BẬT.
+
+### Điểm và sao (ĐỀ XUẤT, CHỜ ĐẠT DUYỆT)
+
+Theo đúng cách Cắm Cờ Đồng Làng và bộ kit (`starsFor` trong `gameKit.ts`):
+
+| Kết quả | Sao |
+|---|---|
+| Thắng và đúng ≥ 80 % câu | 3 |
+| Thắng (đúng < 80 %), **hoặc** hoà/thua mà đúng ≥ 60 % | 2 |
+| Còn lại | 1 |
+
+- Hoà tính như "không thắng" (giống Chiếm Ô).
+- `battle_results` ghi như mọi game: điểm (`scoreBattle`) chỉ tính trên các câu đã trả lời; `boss_defeated` = thắng ván.
+- Phần riêng của Cờ vua (`ChessOutcome`: kết quả, cách kết thúc, số câu đúng của em và của máy, số nửa nước, số nước thật, điểm quân, số phút, mức máy) nằm trong cột `result` của phiên, **không cần migration**.
 
 Chia PR 4 làm 3 bước: **4a** đăng ký game, cờ TẮT (đã làm); **4b** phiên trên máy chủ (`session.ts`, `battleState.ts`, `sessionService.ts`, route `move`, `sessionApi.ts`); **4c** giao diện nối máy chủ (`BattleArena.tsx`, `Landing.tsx`, `playChoices.ts`, `CoVuaTryCard.tsx`).
 

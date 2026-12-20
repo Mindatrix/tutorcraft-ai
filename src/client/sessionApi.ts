@@ -2,6 +2,8 @@
 
 import type { ClassSlotView } from '../engine/classSession';
 import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, TugOutcome, RaidOutcome, RaceOutcome, SkillId } from '../engine';
+// Cờ vua (PR 4b): types only (erased from the bundle).
+import type { ChessOutcome, ChessView } from '../server/chessSession';
 
 // Thin client for the server-authoritative battle session API.
 
@@ -22,6 +24,8 @@ export interface SessionView {
   climbHeight?: number;
   /** Cắm Cờ Đồng Làng: the server's match clock (ms since the first question; running once it started). */
   fieldClock?: { elapsedMs: number; running: boolean };
+  /** Cờ vua: the board, the turn and the clocks, replayed by the server. */
+  chess?: ChessView;
 }
 
 export interface ActResponse {
@@ -44,6 +48,8 @@ export interface FinalizeResponse {
   /** Kéo co alone: the rope against the computer, decided by the server. */
   tug?: TugOutcome | null;
   raid?: RaidOutcome | null;
+  /** Cờ vua alone: the game against the bot, decided by the server. */
+  chess?: ChessOutcome | null;
   error?: string;
 }
 
@@ -88,4 +94,10 @@ export const sessionApi = {
   next: (token: string, questionId: number) => call<{ open: boolean }>('/api/session/next', { method: 'POST', token, body: JSON.stringify({ questionId }) }),
   cast: (token: string, skill: SkillId) => call<ActResponse>('/api/session/cast', { method: 'POST', token, body: JSON.stringify({ skill }) }),
   finalize: (token: string) => call<FinalizeResponse>('/api/battle-result', { method: 'POST', token, body: '{}' }),
+  /** Cờ vua: a move after a right answer (`ply` = half-turns the board showed). A repeat answers the current board. */
+  move: (token: string, ply: number, uci: string) =>
+    call<{ view: SessionView; applied: boolean; repeat?: true; late?: true }>('/api/session/move', { method: 'POST', token, body: JSON.stringify({ action: 'move', ply, uci }) }),
+  /** Cờ vua: offer a draw (the bot may refuse: accepted false) or resign. */
+  chessOffer: (token: string, action: 'draw' | 'resign') =>
+    call<{ view: SessionView; accepted: boolean }>('/api/session/move', { method: 'POST', token, body: JSON.stringify({ action }) }),
 };
