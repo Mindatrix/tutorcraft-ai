@@ -11,12 +11,12 @@ import { initSfx } from '../../../client/sfx';
 import BattleLoader from '../../BattleLoader';
 import {
   SOLO_BACK_HREF,
-  SOLO_GAME_LABELS,
   SOLO_LOGIN_HREF,
   SOLO_NETWORK_ERROR,
+  soloPlayTitle,
   startSoloLesson,
   type SoloError,
-  type SoloGameId,
+  type SoloPlayGameId,
 } from './solo-types';
 
 // Chơi một mình từ Bài, PR S2: the page behind the "Chơi một mình" button. It asks the server for
@@ -28,7 +28,7 @@ import {
 type Load =
   | { state: 'loading' }
   | { state: 'error'; error: SoloError }
-  | { state: 'ready'; battleId: string; game: SoloGameId | null; nickname: string }
+  | { state: 'ready'; battleId: string; game: SoloPlayGameId | null; nickname: string }
   | { state: 'playing'; battleId: string; nickname: string };
 
 const BTN =
@@ -105,7 +105,7 @@ export default function SoloPlayView({ lessonId }: { lessonId: string }) {
 
         {load_.state === 'ready' && (
           <>
-            <h1 className="mt-2 text-2xl font-extrabold leading-tight">{load_.game ? SOLO_GAME_LABELS[load_.game] : 'Trận của bài'}</h1>
+            <h1 className="mt-2 text-2xl font-extrabold leading-tight">{soloPlayTitle(load_.game)}</h1>
             <p className="mt-2 text-base text-[#3A3A3C]">Câu hỏi lấy từ các từ trong bài. Kết quả được lưu vào tiến độ bài của em.</p>
             <button type="button" onClick={enter} className={`${BTN} mt-5 bg-[#005BB5] text-white hover:bg-[#004A94]`}>
               Vào trận
