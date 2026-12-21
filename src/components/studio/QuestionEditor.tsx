@@ -26,8 +26,8 @@ const RELATIONS: { id: PairRelation; name: string }[] = [
   { id: 'situation_response', name: 'Tình huống → Cách xử lý' },
   { id: 'cause_effect', name: 'Nguyên nhân → Kết quả' },
 ];
-const small = 'text-xs bg-slate-900 border border-slate-700 rounded-lg px-2 py-1';
-const lbl = 'block text-xs font-semibold text-slate-400 mb-1';
+const small = 'text-xs bg-tc-card border border-tc-line rounded-lg px-2 py-1';
+const lbl = 'block text-xs font-semibold text-tc-ash mb-1';
 
 // Lists are edited as raw text and split without trimming, so Enter / commas never
 // get swallowed while typing. The server trims and validates on publish.
@@ -51,10 +51,10 @@ export default function QuestionEditor({ q, index, level, problem, onChange, onR
   const set = (patch: Partial<Question>) => onChange({ ...q, ...patch, from_bank: undefined });
 
   return (
-    <div className={`bg-slate-950 p-4 rounded-xl border space-y-3 ${problem ? 'border-rose-500/60' : q.from_bank ? 'border-amber-500/60 border-dashed' : 'border-slate-800'}`}>
+    <div className={`bg-tc-paper p-4 rounded-xl border space-y-3 ${problem ? 'border-tc-line-strong' : q.from_bank ? 'border-tc-sea-line' : 'border-tc-line'}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-bold text-blue-400">Câu {index + 1}</span>
-        <select aria-label="Dạng bài" value={type} onChange={(e) => onChange({ ...convertQuestion(q, e.target.value as QuestionType), from_bank: undefined })} className={`${small} font-bold text-amber-300`}>
+        <span className="text-base font-bold text-tc-ink">Câu {index + 1}</span>
+        <select aria-label="Dạng bài" value={type} onChange={(e) => onChange({ ...convertQuestion(q, e.target.value as QuestionType), from_bank: undefined })} className={`${small} font-bold text-tc-ink`}>
           {QUESTION_TYPE_IDS.map((t) => (
             <option key={t} value={t}>{QUESTION_TYPES[t].icon} {QUESTION_TYPES[t].nameVi}{showHp ? ` · ×${QUESTION_TYPES[t].weight} HP` : ''}</option>
           ))}
@@ -63,10 +63,10 @@ export default function QuestionEditor({ q, index, level, problem, onChange, onR
           {DIFFICULTIES.map((d) => <option key={d} value={d}>{d} · {questionTimeLimit({ type, difficulty: d }, level)}s</option>)}
         </select>
         <input aria-label="Chủ điểm" value={q.topic} onChange={(e) => set({ topic: e.target.value.slice(0, 80) })} className={`${small} flex-1 min-w-24`} />
-        {showHp && <span className="text-xs text-rose-300 font-mono" title="Phần Boss HP của câu này">{questionShare(q)} HP</span>}
-        {q.is_review && <span className="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-400">ôn tập</span>}
-        {q.from_bank && <span className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300" title="AI không tạo đủ câu: câu này lấy từ ngân hàng câu hỏi chung, không theo bài học của bạn. Sửa nội dung, xoá, hoặc bấm “Nhờ AI viết lại”.">⚠ ngân hàng dự phòng</span>}
-        <button type="button" onClick={onRemove} aria-label={`Xoá câu ${index + 1}`} className="ml-auto text-slate-500 hover:text-rose-400"><Trash2 className="w-4 h-4" /></button>
+        {showHp && <span className="text-xs text-tc-ink font-mono" title="Phần Boss HP của câu này">{questionShare(q)} HP</span>}
+        {q.is_review && <span className="text-xs px-2 py-0.5 rounded bg-tc-sea-surface text-tc-sea-text">ôn tập</span>}
+        {q.from_bank && <span className="text-xs px-2 py-0.5 rounded bg-tc-paper text-tc-ink" title="AI không tạo đủ câu: câu này lấy từ ngân hàng câu hỏi chung, không theo bài học của bạn. Sửa nội dung, xoá, hoặc bấm “Nhờ AI viết lại”.">⚠ ngân hàng dự phòng</span>}
+        <button type="button" onClick={onRemove} aria-label={`Xoá câu ${index + 1}`} className="ml-auto text-tc-ash hover:text-tc-ink"><Trash2 className="w-4 h-4" /></button>
       </div>
 
       <div>
@@ -85,7 +85,7 @@ export default function QuestionEditor({ q, index, level, problem, onChange, onR
         <input aria-label="Gợi ý" placeholder="Gợi ý (hiện khi mở Mắt Thần / Miracle Buff)" value={q.hint ?? ''} onChange={(e) => set({ hint: e.target.value.slice(0, 300) })} className={`${field} py-2 text-sm`} />
         <input aria-label="Giải thích" placeholder="Giải thích sau khi trả lời" value={q.explanation ?? ''} onChange={(e) => set({ explanation: e.target.value.slice(0, 600) })} className={`${field} py-2 text-sm`} />
       </div>
-      {problem && <p className="text-xs text-rose-400">{problem}</p>}
+      {problem && <p className="text-xs text-tc-ink">{problem}</p>}
     </div>
   );
 }
@@ -96,9 +96,9 @@ function McqFields({ q, index, set }: FieldProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
       {q.options.map((opt, o) => (
-        <label key={o} className={`flex items-center gap-2 rounded-lg border px-2 ${o === q.correct_idx ? 'border-emerald-500/60 bg-emerald-500/5' : 'border-slate-800'}`}>
+        <label key={o} className={`flex items-center gap-2 rounded-lg border px-2 ${o === q.correct_idx ? 'border-tc-sea-line bg-tc-sea-surface' : 'border-tc-line-strong'}`}>
           <input type="radio" name={`correct-${index}`} checked={o === q.correct_idx} onChange={() => set({ correct_idx: o })} aria-label={`Đáp án đúng ${String.fromCharCode(65 + o)}`} />
-          <span className="text-xs text-slate-500">{String.fromCharCode(65 + o)}</span>
+          <span className="text-xs text-tc-ash">{String.fromCharCode(65 + o)}</span>
           <input value={opt} onChange={(e) => set({ options: q.options.map((x, k) => (k === o ? e.target.value.slice(0, 200) : x)) })} aria-label={`Đáp án ${String.fromCharCode(65 + o)}`} className="flex-1 bg-transparent py-2 text-sm focus:outline-none" />
         </label>
       ))}
@@ -120,18 +120,18 @@ function WritingFields({ q, index, set, reading }: FieldProps & { reading: boole
         <textarea id={`rubric-${index}`} rows={2} value={q.rubric ?? ''} placeholder="VD: Dùng đúng quá khứ đơn; có ít nhất 3 hoạt động; câu rõ nghĩa." onChange={(e) => set({ rubric: e.target.value.slice(0, 800) })} className={`${field} py-2 text-sm`} />
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        <label className="text-xs text-slate-400">Số từ tối thiểu
+        <label className="text-xs text-tc-ash">Số từ tối thiểu
           <input type="number" min={1} max={400} value={q.min_words ?? ''} onChange={(e) => set({ min_words: Number(e.target.value) || undefined })} className={`${field} py-2 mt-1`} />
         </label>
-        <label className="text-xs text-slate-400">Số từ tối đa
+        <label className="text-xs text-tc-ash">Số từ tối đa
           <input type="number" min={1} max={800} value={q.max_words ?? ''} onChange={(e) => set({ max_words: Number(e.target.value) || undefined })} className={`${field} py-2 mt-1`} />
         </label>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <label className="text-xs text-slate-400">Ý chính cần có (mỗi dòng 1 ý)
+        <label className="text-xs text-tc-ash">Ý chính cần có (mỗi dòng 1 ý)
           <textarea rows={3} value={(q.key_points ?? []).join('\n')} onChange={(e) => set({ key_points: lines(e.target.value) })} className={`${field} py-2 mt-1 text-sm`} />
         </label>
-        <label className="text-xs text-slate-400">Bài mẫu (hiện sau khi nộp)
+        <label className="text-xs text-tc-ash">Bài mẫu (hiện sau khi nộp)
           <textarea rows={3} value={q.sample_answer ?? ''} onChange={(e) => set({ sample_answer: e.target.value.slice(0, 1500) })} className={`${field} py-2 mt-1 text-sm`} />
         </label>
       </div>
@@ -156,13 +156,13 @@ function MatchingFields({ q, index, set }: FieldProps) {
             <option value="">— quan hệ —</option>
             {RELATIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </select>
-          <button type="button" onClick={() => set({ pairs: pairs.filter((_, j) => j !== k) })} aria-label={`Xoá cặp ${k + 1}`} className="text-slate-500 hover:text-rose-400"><X className="w-4 h-4" /></button>
+          <button type="button" onClick={() => set({ pairs: pairs.filter((_, j) => j !== k) })} aria-label={`Xoá cặp ${k + 1}`} className="text-tc-ash hover:text-tc-ink"><X className="w-4 h-4" /></button>
         </div>
       ))}
       {pairs.length < 8 && (
-        <button type="button" onClick={() => set({ pairs: [...pairs, { left: '', right: '' }] })} className="text-xs flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-700 hover:bg-slate-800"><Plus className="w-3.5 h-3.5" /> Thêm cặp</button>
+        <button type="button" onClick={() => set({ pairs: [...pairs, { left: '', right: '' }] })} className="text-xs flex items-center gap-1 px-2 py-1 rounded-lg border border-tc-line hover:bg-tc-card"><Plus className="w-3.5 h-3.5" /> Thêm cặp</button>
       )}
-      <label className="text-xs text-slate-400 block">💡 Giải thích chuyên sâu (mở khoá khi nối đúng hết)
+      <label className="text-xs text-tc-ash block">💡 Giải thích chuyên sâu (mở khoá khi nối đúng hết)
         <textarea rows={2} value={q.deep_insight ?? ''} onChange={(e) => set({ deep_insight: e.target.value.slice(0, 800) })} className={`${field} py-2 mt-1 text-sm`} />
       </label>
     </div>
@@ -173,16 +173,16 @@ function TransformFields({ q, index, set }: FieldProps) {
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-[1fr_9rem] gap-2">
-        <label className="text-xs text-slate-400">Câu gốc
+        <label className="text-xs text-tc-ash">Câu gốc
           <input value={q.source ?? ''} onChange={(e) => set({ source: e.target.value.slice(0, 400) })} className={`${field} py-2 mt-1`} />
         </label>
-        <label className="text-xs text-slate-400">Từ gợi ý (ngoặc)
+        <label className="text-xs text-tc-ash">Từ gợi ý (ngoặc)
           <input value={q.cue ?? ''} onChange={(e) => set({ cue: e.target.value.slice(0, 60) })} className={`${field} py-2 mt-1`} />
         </label>
       </div>
-      <label className="text-xs text-slate-400 block" htmlFor={`ans-${index}`}>Các câu viết lại được chấp nhận (mỗi dòng 1 câu)</label>
+      <label className="text-xs text-tc-ash block" htmlFor={`ans-${index}`}>Các câu viết lại được chấp nhận (mỗi dòng 1 câu)</label>
       <textarea id={`ans-${index}`} rows={2} value={(q.answers ?? []).join('\n')} onChange={(e) => set({ answers: lines(e.target.value) })} className={`${field} py-2 text-sm`} />
-      <label className="text-xs text-slate-400 block">⚡ Cụm từ then chốt — tụ lực phép khi học sinh gõ đúng (cách nhau bởi dấu phẩy)
+      <label className="text-xs text-tc-ash block">⚡ Cụm từ then chốt — tụ lực phép khi học sinh gõ đúng (cách nhau bởi dấu phẩy)
         <input value={(q.key_phrases ?? []).join(',')} onChange={(e) => set({ key_phrases: commas(e.target.value) })} className={`${field} py-2 mt-1 text-sm`} />
       </label>
     </div>
@@ -194,12 +194,12 @@ function ReorderFields({ q, index, set }: FieldProps) {
   const parse = (v: string) => (v.includes('|') ? v.split('|') : v.split(' ')).map((t) => t.trim()).filter(Boolean);
   return (
     <div className="space-y-2">
-      <label className="text-xs text-slate-400 block" htmlFor={`tok-${index}`}>Câu đúng — tách mảnh ghép bằng dấu | (không có | thì tách theo từ)</label>
+      <label className="text-xs text-tc-ash block" htmlFor={`tok-${index}`}>Câu đúng — tách mảnh ghép bằng dấu | (không có | thì tách theo từ)</label>
       <input id={`tok-${index}`} value={raw} onChange={(e) => { setRaw(e.target.value); set({ tokens: parse(e.target.value) }); }} className={`${field} py-2`} />
       <div className="flex flex-wrap gap-1">
-        {(q.tokens ?? []).map((t, k) => <span key={k} className="text-xs px-2 py-1 rounded-md bg-slate-800 border border-slate-700">{t}</span>)}
+        {(q.tokens ?? []).map((t, k) => <span key={k} className="text-xs px-2 py-1 rounded-md bg-tc-card border border-tc-line">{t}</span>)}
       </div>
-      <label className="text-xs text-slate-400 block">Thứ tự khác cũng đúng (mỗi dòng 1 câu, tuỳ chọn)
+      <label className="text-xs text-tc-ash block">Thứ tự khác cũng đúng (mỗi dòng 1 câu, tuỳ chọn)
         <textarea rows={1} value={(q.answers ?? []).join('\n')} onChange={(e) => set({ answers: lines(e.target.value) })} className={`${field} py-2 mt-1 text-sm`} />
       </label>
     </div>
@@ -216,16 +216,16 @@ function ClozeFields({ q, index, set }: FieldProps) {
   };
   return (
     <div className="space-y-2">
-      <label className="text-xs text-slate-400 block" htmlFor={`cloze-${index}`}>Đoạn văn — viết ô trống là {'{{1}}'}, {'{{2}}'}…</label>
+      <label className="text-xs text-tc-ash block" htmlFor={`cloze-${index}`}>Đoạn văn — viết ô trống là {'{{1}}'}, {'{{2}}'}…</label>
       <textarea id={`cloze-${index}`} rows={3} value={text} onChange={(e) => setText(e.target.value)} className={`${field} py-2 text-sm`} />
-      <button type="button" onClick={() => setText(`${text}${text && !text.endsWith(' ') ? ' ' : ''}{{${n + 1}}}`)} className="text-xs flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-700 hover:bg-slate-800"><Plus className="w-3.5 h-3.5" /> Thêm ô trống</button>
+      <button type="button" onClick={() => setText(`${text}${text && !text.endsWith(' ') ? ' ' : ''}{{${n + 1}}}`)} className="text-xs flex items-center gap-1 px-2 py-1 rounded-lg border border-tc-line hover:bg-tc-card"><Plus className="w-3.5 h-3.5" /> Thêm ô trống</button>
       {gaps.map((g, k) => (
-        <label key={k} className="flex items-center gap-2 text-xs text-slate-400">
+        <label key={k} className="flex items-center gap-2 text-xs text-tc-ash">
           <span className="font-mono shrink-0">{`{{${k + 1}}}`}</span>
           <input aria-label={`Đáp án ô ${k + 1}`} placeholder="đáp án, cách viết khác…" value={g.answers.join(',')} onChange={(e) => set({ gaps: gaps.map((x, j) => (j === k ? { answers: commas(e.target.value) } : x)) })} className={`${field} py-1.5 text-sm`} />
         </label>
       ))}
-      <label className="text-xs text-slate-400 block">Ngân hàng từ (tuỳ chọn, cách nhau bởi dấu phẩy) — có thì ô trống thành danh sách chọn
+      <label className="text-xs text-tc-ash block">Ngân hàng từ (tuỳ chọn, cách nhau bởi dấu phẩy) — có thì ô trống thành danh sách chọn
         <input value={(q.word_bank ?? []).join(',')} onChange={(e) => set({ word_bank: e.target.value.trim() ? commas(e.target.value) : undefined })} className={`${field} py-2 mt-1 text-sm`} />
       </label>
     </div>

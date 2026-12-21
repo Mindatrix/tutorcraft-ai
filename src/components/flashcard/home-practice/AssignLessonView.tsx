@@ -19,6 +19,11 @@ import {
 } from 'lucide-react';
 import { createMockFlashcardRepository } from '../repository';
 import TopicSelector from '../TopicSelector';
+import TutorShell from '../../tutor/TutorShell';
+import { TcButton, tcButtonClasses } from '../../ui/TcButton';
+import { TcCard } from '../../ui/TcCard';
+import { TcListState } from '../../ui/TcListState';
+import { TcTextInput } from '../../ui/TcTextInput';
 import { loadCustomTopics, resolveTopicById, type Topic } from '../topics';
 import {
   resolveHomePracticeSourceMode,
@@ -146,6 +151,9 @@ export default function AssignLessonView() {
   const [archivedIds, setArchivedIds] = useState<Set<string>>(() => new Set());
   const [showArchived, setShowArchived] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // The topic error waits until Giao bài is pressed or the topic box is left (not on first open).
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [topicTouched, setTopicTouched] = useState(false);
 
   // Nạp lớp thật & chủ đề thật khi ở chế độ ?source=api
   useEffect(() => {
@@ -310,7 +318,11 @@ export default function AssignLessonView() {
 
   const handleAssignSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validation.ok || submitting) return;
+    if (submitting) return;
+    if (!validation.ok) {
+      setSubmitAttempted(true);
+      return;
+    }
     setActionError(null);
     setNotice(null);
 
@@ -406,638 +418,411 @@ export default function AssignLessonView() {
     ? '/flashcard-demo/bao-cao-o-nha?source=api'
     : '/flashcard-demo/bao-cao-o-nha';
 
+  // Light tutor frame (DESIGN.md, 21/12/2026): one straw button (Giao bài), the rest secondary.
+  const SELECT =
+    'min-h-[44px] h-tc-input w-full min-w-0 rounded-tc-input border border-tc-line-input bg-tc-card px-3 text-base text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus';
+  const FIELD_LABEL = 'mb-1 block text-base font-semibold text-tc-ink';
+  const FIELD_ERROR = 'mt-1 flex items-start gap-1.5 text-base font-semibold text-tc-ink';
+  const showTopicError = Boolean(validation.errors.topicId) && (submitAttempted || topicTouched);
+
   return (
-    <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
-      {/* Header cố định nền sáng */}
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-white">
-        <div className="mx-auto flex min-h-[56px] max-w-[1040px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <Link
-              href={TUTOR_WORKSPACE_HREF}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Về Bàn làm việc</span>
-            </Link>
-            <Link
-              href="/flashcard-demo"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
-            >
-              <span>Thư viện</span>
-            </Link>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-bold uppercase tracking-wider text-[#005BB5]">
-                Gia sư
-              </p>
-              <p className="truncate text-sm font-bold text-[#1D1D1F]">
-                Giao bài cho lớp
-              </p>
-            </div>
-          </div>
+    <TutorShell kicker="Gia sư" title="Giao bài cho lớp" current="lessons" wide>
+      <nav aria-label="Liên quan" className="flex flex-wrap items-center gap-2">
+        <Link href={TUTOR_WORKSPACE_HREF} className={tcButtonClasses({ variant: 'secondary' })}>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Về Bàn làm việc</span>
+        </Link>
+        <Link href="/flashcard-demo" className={tcButtonClasses({ variant: 'secondary' })}>
+          <span>Thư viện</span>
+        </Link>
+        <Link href={reportHref} className={tcButtonClasses({ variant: 'secondary' })}>
+          <span>Xem báo cáo ở nhà</span>
+        </Link>
+      </nav>
 
-          <Link
-            href={reportHref}
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-black/20 bg-[#F5F5F7] px-3.5 text-base font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
-          >
-            <span className="hidden sm:inline">Xem báo cáo ở nhà</span>
-            <span className="sm:hidden">Báo cáo</span>
-          </Link>
+      {/* Nhãn rõ dữ liệu mẫu (chỉ khi ở chế độ demo) */}
+      {!isApiMode && (
+        <div role="status" className="flex items-start gap-2.5 rounded-tc-card border border-tc-line bg-tc-card px-4 py-3 text-base text-tc-ink">
+          <Info className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+          <p className="break-words">
+            <strong className="font-semibold">Dữ liệu mẫu, chưa nối máy chủ.</strong>{' '}
+            Bài được giao sẽ tạo bản chụp từ vựng cố định (sửa bộ thẻ sau không làm mất bài cũ) và hiển thị tạm trong phiên hiện tại.
+          </p>
         </div>
-      </header>
+      )}
 
-      <main className="mx-auto max-w-[1040px] space-y-6 px-3 py-5 sm:px-6 sm:py-7">
-        {/* Nhãn rõ dữ liệu mẫu (chỉ khi ở chế độ demo) */}
-        {!isApiMode && (
-          <div
-            role="status"
-            className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
-          >
-            <Info
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
-              aria-hidden="true"
-            />
-            <p className="break-words">
-              <strong className="text-[#92400E]">
-                Dữ liệu mẫu — chưa nối máy chủ.
-              </strong>{' '}
-              Bài được giao sẽ tạo bản chụp từ vựng cố định (sửa bộ thẻ sau
-              không làm mất bài cũ) và hiển thị tạm trong phiên hiện tại.
-            </p>
-          </div>
-        )}
-
-        {/* Trạng thái tải / 401 / lỗi / chưa có lớp ở chế độ API */}
-        {isApiMode && classesLoading ? (
-          <section
-            role="status"
-            className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
-          >
-            Đang tải danh sách lớp của gia sư...
-          </section>
-        ) : isApiMode && classesError?.code === 'unauthorized' ? (
-          <section
-            role="alert"
-            className="space-y-4 border border-[#005BB5]/35 bg-white p-6 text-center"
-          >
-            <LogIn
-              className="mx-auto h-8 w-8 text-[#005BB5]"
-              aria-hidden="true"
-            />
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
-              Gia sư cần đăng nhập trước
-            </h1>
-            <p className="mx-auto max-w-md text-sm text-[#515154]">
-              {classesError.message}
-            </p>
-            <Link
-              href={signInHref}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
-            >
-              <LogIn className="h-4 w-4" aria-hidden="true" />
-              <span>Đăng nhập tại trang Gia sư</span>
-            </Link>
-          </section>
-        ) : isApiMode && classesError ? (
-          <section
-            role="alert"
-            className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
-          >
-            <AlertTriangle
-              className="mx-auto h-7 w-7 text-[#991B1B]"
-              aria-hidden="true"
-            />
-            <p className="text-sm font-bold text-[#991B1B]">
-              {classesError.message}
-            </p>
-            <button
-              type="button"
-              onClick={() => setReloadTick((n) => n + 1)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Thử lại</span>
-            </button>
-          </section>
-        ) : isApiMode && classes.length === 0 ? (
-          <section className="space-y-4 border border-black/15 bg-white p-6 text-center">
-            <BookOpen
-              className="mx-auto h-8 w-8 text-[#005BB5]"
-              aria-hidden="true"
-            />
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
-              Chưa có lớp. Tạo lớp ở Lớp của tôi
-            </h1>
-            <p className="mx-auto max-w-md text-sm text-[#515154]">
-              Hãy tạo ít nhất một lớp học rồi quay lại đây để giao bài cho lớp.
-            </p>
-            <Link
-              href="/tutor/classes"
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
-            >
+      {/* Trạng thái tải / 401 / lỗi / chưa có lớp ở chế độ API */}
+      {isApiMode && classesLoading ? (
+        <TcListState kind="loading" message="Đang tải danh sách lớp của gia sư..." />
+      ) : isApiMode && classesError?.code === 'unauthorized' ? (
+        <TcCard as="section" role="alert" className="space-y-4 text-center">
+          <LogIn className="mx-auto h-8 w-8" aria-hidden="true" />
+          <h2 className="text-lg font-semibold">Gia sư cần đăng nhập trước</h2>
+          <p className="mx-auto max-w-md text-base text-tc-ash">{classesError.message}</p>
+          <Link href={signInHref} className={tcButtonClasses({ variant: 'secondary' })}>
+            <LogIn className="h-4 w-4" aria-hidden="true" />
+            <span>Đăng nhập tại trang Gia sư</span>
+          </Link>
+        </TcCard>
+      ) : isApiMode && classesError ? (
+        <TcListState kind="error" title={classesError.message} message="Kiểm tra mạng rồi bấm Thử lại." retryLabel="Thử lại" onRetry={() => setReloadTick((n) => n + 1)} />
+      ) : isApiMode && classes.length === 0 ? (
+        <TcListState
+          kind="empty"
+          title="Chưa có lớp. Tạo lớp ở Lớp của tôi"
+          message="Hãy tạo ít nhất một lớp học rồi quay lại đây để giao bài cho lớp."
+          action={
+            <Link href="/tutor/classes" className={tcButtonClasses({ variant: 'secondary' })}>
               Mở Lớp của tôi
             </Link>
-          </section>
-        ) : (
-          <>
-
-        {/* Biểu mẫu Giao bài */}
-        <section
-          aria-labelledby="assign-lesson-form-heading"
-          className="border border-black/15 bg-white p-4 sm:p-6"
-        >
-          <div className="mb-4">
-            <h1
-              id="assign-lesson-form-heading"
-              className="text-lg font-bold text-[#1D1D1F] sm:text-xl"
-            >
-              Giao bài luyện tập mới cho lớp
-            </h1>
-            <p className="mt-1 text-xs text-[#515154]">
-              Nguồn bộ thẻ:{' '}
-              <strong>
-                {deckSourceLabel === 'localStorage'
-                  ? `Kho bộ thẻ trên trình duyệt (${sourceDecks.length} bộ)`
-                  : `Bộ thẻ mẫu (${sourceDecks.length} bộ)`}
-              </strong>
-            </p>
-          </div>
-
-          <form onSubmit={handleAssignSubmit} className="space-y-5" noValidate>
-            {/* 1. Chọn bộ thẻ & Chọn lớp */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="assign-source-deck"
-                  className="mb-1 block text-xs font-bold text-[#1D1D1F]"
-                >
-                  Chọn bộ thẻ có sẵn
-                </label>
-                <select
-                  id="assign-source-deck"
-                  value={selectedDeckId}
-                  onChange={(e) => handleSelectDeck(e.target.value)}
-                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
-                >
-                  {sourceDecks.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.title} ({d.words.length} từ)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="assign-class-select"
-                  className="mb-1 block text-xs font-bold text-[#1D1D1F]"
-                >
-                  {isApiMode ? 'Chọn lớp học của gia sư' : 'Chọn lớp học (lớp mẫu)'}
-                </label>
-                <select
-                  id="assign-class-select"
-                  value={classId}
-                  onChange={(e) => {
-                    setClassId(e.target.value);
-                    setShowArchived(false);
-                    setNotice(null);
-                    setActionError(null);
-                  }}
-                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
-                >
-                  {classes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                      {c.archivedAt !== null ? ' (Đã lưu trữ)' : ''}
-                      {typeof c.studentCount === 'number'
-                        ? ` (${c.studentCount} học sinh)`
-                        : ''}
-                    </option>
-                  ))}
-                </select>
-                {selectedClass?.archivedAt !== null && selectedClass && (
-                  <p className="mt-1 text-xs font-semibold text-[#92400E]">
-                    Lớp này đã lưu trữ — máy chủ sẽ từ chối (409) nếu thêm bài mới.
-                  </p>
-                )}
-                {validation.errors.classId && (
-                  <p className="mt-1 text-xs font-semibold text-[#991B1B]">
-                    {validation.errors.classId}
-                  </p>
-                )}
-              </div>
+          }
+        />
+      ) : (
+        <>
+          {/* Biểu mẫu Giao bài */}
+          <TcCard as="section" aria-labelledby="assign-lesson-form-heading">
+            <div className="mb-4">
+              <h2 id="assign-lesson-form-heading" className="text-xl font-semibold">
+                Giao bài luyện tập mới cho lớp
+              </h2>
+              <p className="mt-1 text-base text-tc-ash">
+                Nguồn bộ thẻ:{' '}
+                <strong className="font-semibold text-tc-ink">
+                  {deckSourceLabel === 'localStorage'
+                    ? `Kho bộ thẻ trên trình duyệt (${sourceDecks.length} bộ)`
+                    : `Bộ thẻ mẫu (${sourceDecks.length} bộ)`}
+                </strong>
+              </p>
             </div>
 
-            {/* 2. Tiêu đề bài giao & Chọn game */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
-              <div className="sm:col-span-7">
-                <div className="mb-1 flex items-center justify-between text-xs">
-                  <label
-                    htmlFor="assign-lesson-title"
-                    className="font-bold text-[#1D1D1F]"
-                  >
-                    Tiêu đề bài giao (bắt buộc)
+            <form onSubmit={handleAssignSubmit} className="space-y-5" noValidate>
+              {/* 1. Chọn bộ thẻ & Chọn lớp */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0">
+                  <label htmlFor="assign-source-deck" className={FIELD_LABEL}>
+                    Chọn bộ thẻ có sẵn
                   </label>
-                  <span
-                    className={
-                      title.trim().length > MAX_LESSON_TITLE_LENGTH
-                        ? 'font-bold text-[#991B1B]'
-                        : 'text-[#515154]'
-                    }
-                  >
-                    {title.trim().length}/{MAX_LESSON_TITLE_LENGTH}
-                  </span>
+                  <select id="assign-source-deck" value={selectedDeckId} onChange={(e) => handleSelectDeck(e.target.value)} className={SELECT}>
+                    {sourceDecks.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.title} ({d.words.length} từ)
+                      </option>
+                    ))}
+                  </select>
                 </div>
-                <input
-                  id="assign-lesson-title"
-                  type="text"
-                  value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value);
-                    setNotice(null);
-                  }}
-                  placeholder="Ví dụ: Ôn tập từ vựng Động vật - Tuần 3"
-                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
-                />
-                {validation.errors.title && (
-                  <p
-                    role="alert"
-                    className="mt-1 text-xs font-semibold text-[#991B1B]"
+
+                <div className="min-w-0">
+                  <label htmlFor="assign-class-select" className={FIELD_LABEL}>
+                    {isApiMode ? 'Chọn lớp học của gia sư' : 'Chọn lớp học (lớp mẫu)'}
+                  </label>
+                  <select
+                    id="assign-class-select"
+                    value={classId}
+                    onChange={(e) => {
+                      setClassId(e.target.value);
+                      setShowArchived(false);
+                      setNotice(null);
+                      setActionError(null);
+                    }}
+                    className={SELECT}
                   >
-                    {validation.errors.title}
-                  </p>
-                )}
+                    {classes.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                        {c.archivedAt !== null ? ' (Đã lưu trữ)' : ''}
+                        {typeof c.studentCount === 'number' ? ` (${c.studentCount} học sinh)` : ''}
+                      </option>
+                    ))}
+                  </select>
+                  {selectedClass?.archivedAt !== null && selectedClass && (
+                    <p className="mt-1 text-base text-tc-ash">Lớp này đã lưu trữ, máy chủ sẽ không nhận bài mới cho lớp này.</p>
+                  )}
+                  {validation.errors.classId && (
+                    <p role="alert" className={FIELD_ERROR}>
+                      <AlertTriangle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{validation.errors.classId}</span>
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="sm:col-span-5">
-                <label
-                  htmlFor="assign-game-select"
-                  className="mb-1 block text-xs font-bold text-[#1D1D1F]"
-                >
-                  Game / chế độ luyện
-                </label>
-                <select
-                  id="assign-game-select"
-                  value={gameId}
-                  onChange={(e) => setGameId(e.target.value as LessonGameId)}
-                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
-                >
-                  {LESSON_GAME_OPTIONS.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.label}
-                    </option>
-                  ))}
-                </select>
-                {validation.errors.gameId && (
-                  <p
-                    role="alert"
-                    className="mt-1 text-xs font-semibold text-[#991B1B]"
-                  >
-                    {validation.errors.gameId}
-                  </p>
-                )}
-                {gameId === 'chiemo' && (
-                  <div className="mt-2">
-                    <label
-                      htmlFor="assign-field-minutes"
-                      className="mb-1 block text-xs font-bold text-[#1D1D1F]"
-                    >
-                      Thời lượng trận
-                    </label>
-                    <select
-                      id="assign-field-minutes"
-                      value={fieldMinutes}
-                      onChange={(e) => setFieldMinutes(Number(e.target.value))}
-                      className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
-                    >
-                      {FIELD_MINUTE_CHOICES.map((m) => (
-                        <option key={m} value={m}>
-                          {m} phút
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                {gameId === 'covua' && (
-                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" data-chess-lesson-settings>
-                    <p className="text-sm font-semibold text-[#1D1D1F] sm:col-span-2">{CHESS_LESSON_NOTE}</p>
-                    <div className="min-w-0">
-                      <label htmlFor="assign-chess-minutes" className="mb-1 block text-xs font-bold text-[#1D1D1F]">
-                        Thời lượng ván
+              {/* 2. Tiêu đề bài giao & Chọn game */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-12">
+                <div className="min-w-0 sm:col-span-7">
+                  <TcTextInput
+                    id="assign-lesson-title"
+                    label="Tiêu đề bài giao (bắt buộc)"
+                    hint={`${title.trim().length}/${MAX_LESSON_TITLE_LENGTH} ký tự`}
+                    error={validation.errors.title}
+                    value={title}
+                    onChange={(e) => {
+                      setTitle(e.target.value);
+                      setNotice(null);
+                    }}
+                    placeholder="Ví dụ: Ôn tập từ vựng Động vật - Tuần 3"
+                  />
+                </div>
+
+                <div className="min-w-0 sm:col-span-5">
+                  <label htmlFor="assign-game-select" className={FIELD_LABEL}>
+                    Game / chế độ luyện
+                  </label>
+                  <select id="assign-game-select" value={gameId} onChange={(e) => setGameId(e.target.value as LessonGameId)} className={SELECT}>
+                    {LESSON_GAME_OPTIONS.map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.label}
+                      </option>
+                    ))}
+                  </select>
+                  {validation.errors.gameId && (
+                    <p role="alert" className={FIELD_ERROR}>
+                      <AlertTriangle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{validation.errors.gameId}</span>
+                    </p>
+                  )}
+                  {gameId === 'chiemo' && (
+                    <div className="mt-2">
+                      <label htmlFor="assign-field-minutes" className={FIELD_LABEL}>
+                        Thời lượng trận
                       </label>
-                      <select
-                        id="assign-chess-minutes"
-                        value={chessMinutes}
-                        onChange={(e) => setChessMinutes(Number(e.target.value))}
-                        className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
-                      >
-                        {CHESS_LESSON_MINUTE_CHOICES.map((m) => (
+                      <select id="assign-field-minutes" value={fieldMinutes} onChange={(e) => setFieldMinutes(Number(e.target.value))} className={SELECT}>
+                        {FIELD_MINUTE_CHOICES.map((m) => (
                           <option key={m} value={m}>
                             {m} phút
                           </option>
                         ))}
                       </select>
                     </div>
-                    <div className="min-w-0">
-                      <label htmlFor="assign-chess-level" className="mb-1 block text-xs font-bold text-[#1D1D1F]">
-                        Mức máy
-                      </label>
-                      <select
-                        id="assign-chess-level"
-                        value={chessLevel}
-                        onChange={(e) => setChessLevel(Number(e.target.value))}
-                        className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
-                      >
-                        {CHESS_LESSON_LEVEL_CHOICES.map((l) => (
-                          <option key={l} value={l}>
-                            Mức {l}{l === 1 ? ' (dễ nhất)' : l === 5 ? ' (khó nhất)' : ''}
-                          </option>
-                        ))}
-                      </select>
+                  )}
+                  {gameId === 'covua' && (
+                    <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" data-chess-lesson-settings>
+                      <p className="text-base font-semibold text-tc-ink sm:col-span-2">{CHESS_LESSON_NOTE}</p>
+                      <div className="min-w-0">
+                        <label htmlFor="assign-chess-minutes" className="mb-1 block text-base font-semibold text-tc-ink">
+                          Thời lượng ván
+                        </label>
+                        <select
+                          id="assign-chess-minutes"
+                          value={chessMinutes}
+                          onChange={(e) => setChessMinutes(Number(e.target.value))}
+                          className="min-h-[44px] h-tc-input w-full min-w-0 rounded-tc-input border border-tc-line-input bg-tc-card px-3 text-base text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                        >
+                          {CHESS_LESSON_MINUTE_CHOICES.map((m) => (
+                            <option key={m} value={m}>
+                              {m} phút
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="min-w-0">
+                        <label htmlFor="assign-chess-level" className="mb-1 block text-base font-semibold text-tc-ink">
+                          Mức máy
+                        </label>
+                        <select
+                          id="assign-chess-level"
+                          value={chessLevel}
+                          onChange={(e) => setChessLevel(Number(e.target.value))}
+                          className="min-h-[44px] h-tc-input w-full min-w-0 rounded-tc-input border border-tc-line-input bg-tc-card px-3 text-base text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                        >
+                          {CHESS_LESSON_LEVEL_CHOICES.map((l) => (
+                            <option key={l} value={l}>
+                              Mức {l}{l === 1 ? ' (dễ nhất)' : l === 5 ? ' (khó nhất)' : ''}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
-            </div>
 
-            {/* 3. Chọn chủ đề bằng TopicSelector (bắt buộc) */}
-            <div>
-              <TopicSelector
-                topicId={topicId}
-                onChangeTopicId={(nextId) => {
-                  setTopicId(nextId);
-                  setNotice(null);
+              {/* 3. Chọn chủ đề bằng TopicSelector (bắt buộc). Lỗi chỉ hiện sau khi bấm Giao bài
+                  hoặc sau khi rời khỏi ô chủ đề, không hiện ngay khi mở trang. */}
+              <div
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTopicTouched(true);
                 }}
-                customTopics={customTopics}
-                onCustomTopicsChange={setCustomTopics}
-                onCreateCustomTopic={
-                  isApiMode
-                    ? async (input) => {
-                        const ds = createTutorHomePracticeDataSource('api');
-                        const res = await ds.createTopic(input);
-                        if (!res.ok) {
+              >
+                <TopicSelector
+                  topicId={topicId}
+                  onChangeTopicId={(nextId) => {
+                    setTopicId(nextId);
+                    setNotice(null);
+                  }}
+                  customTopics={customTopics}
+                  onCustomTopicsChange={setCustomTopics}
+                  onCreateCustomTopic={
+                    isApiMode
+                      ? async (input) => {
+                          const ds = createTutorHomePracticeDataSource('api');
+                          const res = await ds.createTopic(input);
+                          if (!res.ok) {
+                            return {
+                              ok: false,
+                              error: res.error.message,
+                              existing: res.existing,
+                              canRetry: res.error.code !== 'bad_request' && res.error.code !== 'archived',
+                            };
+                          }
                           return {
-                            ok: false,
-                            error: res.error.message,
-                            existing: res.existing,
-                            canRetry:
-                              res.error.code !== 'bad_request' &&
-                              res.error.code !== 'archived',
+                            ok: true,
+                            topic: res.topic,
+                            customTopics: res.customTopics,
                           };
                         }
-                        return {
-                          ok: true,
-                          topic: res.topic,
-                          customTopics: res.customTopics,
-                        };
-                      }
-                    : undefined
-                }
-                compact
-                idPrefix="assign-lesson-topic"
-              />
-              {validation.errors.topicId && (
-                <p
-                  role="alert"
-                  className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#991B1B]"
-                >
-                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{validation.errors.topicId}</span>
-                </p>
-              )}
-            </div>
-
-            {/* 4. Xem trước số từ */}
-            <div className="space-y-2 border border-black/15 bg-[#F5F5F7] p-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-bold text-[#1D1D1F]">
-                  Xem trước từ vựng sẽ chụp vào bài
-                </span>
-                <span
-                  className={`font-bold tabular-nums ${
-                    validation.errors.words
-                      ? 'text-[#991B1B]'
-                      : 'text-[#14532D]'
-                  }`}
-                >
-                  {selectedWords.length}/{MAX_LESSON_WORDS} từ
-                </span>
+                      : undefined
+                  }
+                  compact
+                  idPrefix="assign-lesson-topic"
+                />
+                {showTopicError && (
+                  <p role="alert" data-topic-error className={FIELD_ERROR}>
+                    <AlertTriangle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{validation.errors.topicId}</span>
+                  </p>
+                )}
               </div>
 
-              {selectedWords.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedWords.slice(0, 6).map((w) => (
-                    <span
-                      key={w.id}
-                      className="inline-flex items-center gap-1 rounded border border-black/15 bg-white px-2.5 py-1 text-xs text-[#1D1D1F]"
-                    >
-                      <strong className="font-semibold">{w.en || '(thiếu)'}</strong>
-                      <span className="text-[#515154]">
-                        – {w.vi || '(thiếu)'}
+              {/* 4. Xem trước số từ */}
+              <div className="space-y-2 rounded-tc-card border border-tc-line bg-tc-paper p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-base">
+                  <span className="font-semibold text-tc-ink">Xem trước từ vựng sẽ chụp vào bài</span>
+                  <span className="font-semibold tabular-nums text-tc-ink">
+                    {selectedWords.length}/{MAX_LESSON_WORDS} từ
+                  </span>
+                </div>
+
+                {selectedWords.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedWords.slice(0, 6).map((w) => (
+                      <span key={w.id} className="inline-flex max-w-full items-center gap-1 rounded-tc-chip border border-tc-line bg-tc-card px-2.5 py-1 text-base text-tc-ink">
+                        <strong className="font-semibold">{w.en || '(thiếu)'}</strong>
+                        <span className="text-tc-ash">– {w.vi || '(thiếu)'}</span>
                       </span>
-                    </span>
-                  ))}
-                  {selectedWords.length > 6 && (
-                    <span className="inline-flex items-center px-2 py-1 text-xs font-semibold text-[#515154]">
-                      +{selectedWords.length - 6} từ nữa
-                    </span>
-                  )}
+                    ))}
+                    {selectedWords.length > 6 && (
+                      <span className="inline-flex items-center px-2 py-1 text-base text-tc-ash">+{selectedWords.length - 6} từ nữa</span>
+                    )}
+                  </div>
+                )}
+
+                {validation.errors.words && (
+                  <p role="alert" className={FIELD_ERROR}>
+                    <AlertTriangle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{validation.errors.words}</span>
+                  </p>
+                )}
+              </div>
+
+              {actionError && (
+                <p role="alert" className="flex items-start gap-2 rounded-tc-card border-2 border-tc-ink bg-tc-card px-3.5 py-2.5 text-base font-semibold text-tc-ink">
+                  <AlertTriangle className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{actionError}</span>
+                </p>
+              )}
+
+              {notice && (
+                <div role="status" aria-live="polite" className="flex flex-wrap items-center justify-between gap-3 rounded-tc-card border border-tc-line bg-tc-paper px-3.5 py-2.5 text-base text-tc-ink">
+                  <p className="flex min-w-0 flex-1 items-start gap-2">
+                    <Check className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{notice}</span>
+                  </p>
+                  <Link href={buildHomeReportHref(isApiMode ? classId : undefined)} className={tcButtonClasses({ variant: 'secondary' })}>
+                    <BarChart3 className="h-4 w-4" aria-hidden="true" />
+                    <span>Xem kết quả</span>
+                  </Link>
                 </div>
               )}
 
-              {validation.errors.words && (
-                <p
-                  role="alert"
-                  className="flex items-center gap-1.5 text-xs font-semibold text-[#991B1B]"
-                >
-                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{validation.errors.words}</span>
-                </p>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <TcButton type="submit" loading={submitting} loadingLabel="Đang giao bài...">
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                  <span>Giao bài</span>
+                </TcButton>
+              </div>
+            </form>
+          </TcCard>
+
+          {/* Danh sách Bài đã giao của lớp */}
+          <TcCard as="section" aria-labelledby="assigned-lessons-heading" className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <h2 id="assigned-lessons-heading" className="break-words text-lg font-semibold">
+                  Bài đã giao của {currentClassName} ({activeClassLessons.length})
+                </h2>
+              </div>
+
+              {archivedClassLessons.length > 0 && (
+                <TcButton variant="secondary" onClick={() => setShowArchived((v) => !v)}>
+                  <Archive className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {showArchived ? `Xem bài đang mở (${activeClassLessons.length})` : `Đã lưu trữ (${archivedClassLessons.length})`}
+                  </span>
+                </TcButton>
               )}
             </div>
 
-            {actionError && (
-              <p
-                role="alert"
-                className="flex items-start gap-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
-              >
-                <AlertTriangle
-                  className="mt-0.5 h-4 w-4 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>{actionError}</span>
-              </p>
-            )}
-
-            {notice && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="flex flex-wrap items-center justify-between gap-3 border border-[#1B7A43]/40 bg-[#EAF6EE] px-3.5 py-2.5 text-sm font-semibold text-[#14532D]"
-              >
-                <p className="flex min-w-0 flex-1 items-start gap-2">
-                  <Check
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{notice}</span>
-                </p>
-                <Link
-                  href={buildHomeReportHref(isApiMode ? classId : undefined)}
-                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#005BB5] px-4 text-base font-bold text-white hover:bg-[#004A94]"
-                >
-                  <BarChart3 className="h-4 w-4" aria-hidden="true" />
-                  <span>Xem kết quả</span>
-                </Link>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <button
-                type="submit"
-                disabled={!validation.ok || submitting}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-6 text-sm font-bold text-white hover:bg-[#004A94] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
-              >
-                <Send className="h-4 w-4" aria-hidden="true" />
-                <span>{submitting ? 'Đang giao bài...' : 'Giao bài'}</span>
-              </button>
-            </div>
-          </form>
-        </section>
-
-        {/* Danh sách Bài đã giao của lớp (chỉ trong bộ nhớ) */}
-        <section
-          aria-labelledby="assigned-lessons-heading"
-          className="space-y-4 border border-black/15 bg-white p-4 sm:p-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <BookOpen
-                className="h-5 w-5 shrink-0 text-[#005BB5]"
-                aria-hidden="true"
+            {isApiMode && lessonsLoading ? (
+              <TcListState kind="loading" message="Đang tải bài đã giao của lớp..." />
+            ) : isApiMode && lessonsError ? (
+              <TcListState kind="error" title={lessonsError.message} message="Kiểm tra mạng rồi bấm Thử lại." retryLabel="Thử lại" onRetry={() => setReloadTick((n) => n + 1)} />
+            ) : visibleLessons.length === 0 ? (
+              <TcListState
+                kind="empty"
+                title={showArchived ? 'Chưa có bài nào trong mục lưu trữ.' : `Chưa có bài nào được giao cho ${currentClassName}.`}
+                message={showArchived ? 'Bài bạn lưu trữ sẽ hiện ở đây.' : 'Điền biểu mẫu ở trên rồi bấm "Giao bài".'}
               />
-              <h2
-                id="assigned-lessons-heading"
-                className="text-base font-bold text-[#1D1D1F] sm:text-lg"
-              >
-                Bài đã giao của {currentClassName} ({activeClassLessons.length})
-              </h2>
-            </div>
-
-            {archivedClassLessons.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowArchived((v) => !v)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
-              >
-                <Archive className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {showArchived
-                    ? `Xem bài đang mở (${activeClassLessons.length})`
-                    : `Đã lưu trữ (${archivedClassLessons.length})`}
-                </span>
-              </button>
-            )}
-          </div>
-
-          {isApiMode && lessonsLoading ? (
-            <p className="py-5 text-center text-sm text-[#515154]">
-              Đang tải bài đã giao của lớp...
-            </p>
-          ) : isApiMode && lessonsError ? (
-            <div
-              role="alert"
-              className="space-y-2 border border-[#B42318]/40 bg-[#FEF2F2] p-4 text-center text-xs font-semibold text-[#991B1B]"
-            >
-              <p>{lessonsError.message}</p>
-              <button
-                type="button"
-                onClick={() => setReloadTick((n) => n + 1)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Thử lại</span>
-              </button>
-            </div>
-          ) : visibleLessons.length === 0 ? (
-            <p className="border border-dashed border-black/20 bg-[#F5F5F7] p-5 text-center text-sm text-[#515154]">
-              {showArchived
-                ? 'Chưa có bài nào trong mục lưu trữ.'
-                : `Chưa có bài nào được giao cho ${currentClassName}. Hãy điền biểu mẫu ở trên rồi bấm "Giao bài".`}
-            </p>
-          ) : (
-            <ul className="divide-y divide-black/10 border border-black/10">
-              {visibleLessons.map((lesson) => {
-                const isArchived = archivedIds.has(lesson.id);
-                return (
-                  <li
-                    key={lesson.id}
-                    className="flex flex-col gap-3 bg-white px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center rounded-full border border-[#005BB5]/30 bg-[#EEF5FF] px-2.5 py-0.5 text-xs font-bold text-[#004A94]">
-                          {lesson.topicName}
-                        </span>
-                        <span className="inline-flex items-center rounded-full border border-black/15 bg-[#F5F5F7] px-2.5 py-0.5 text-xs font-semibold text-[#1D1D1F]">
-                          {getLessonGameLabel(lesson.gameId)}
-                        </span>
-                      </div>
-
-                      <p className="break-words text-sm font-bold text-[#1D1D1F]">
-                        {lesson.title}
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#515154]">
-                        <span>{lesson.words.length} từ</span>
-                        <span className="inline-flex items-center gap-1">
-                          <CalendarClock
-                            className="h-3.5 w-3.5"
-                            aria-hidden="true"
-                          />
-                          <span>Ngày giao: {formatDateVi(lesson.taughtAt)}</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="shrink-0">
-                      {!isArchived ? (
-                        <button
-                          type="button"
-                          disabled={archivingId === lesson.id}
-                          onClick={() => void handleArchive(lesson.id)}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/25 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
-                        >
-                          <Archive className="h-4 w-4" aria-hidden="true" />
-                          <span>
-                            {archivingId === lesson.id
-                              ? 'Đang lưu trữ...'
-                              : 'Lưu trữ'}
+            ) : (
+              <ul className="divide-y divide-tc-line rounded-tc-card border border-tc-line">
+                {visibleLessons.map((lesson) => {
+                  const isArchived = archivedIds.has(lesson.id);
+                  return (
+                    <li key={lesson.id} className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex max-w-full items-center rounded-tc-chip border border-tc-line bg-tc-paper px-2.5 py-0.5 text-base text-tc-ink">
+                            {lesson.topicName}
                           </span>
-                        </button>
-                      ) : !isApiMode ? (
-                        <button
-                          type="button"
-                          onClick={() => handleRestore(lesson.id)}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#005BB5] bg-white px-4 text-xs font-semibold text-[#005BB5] hover:bg-[#EEF5FF]"
-                        >
-                          <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                          <span>Khôi phục</span>
-                        </button>
-                      ) : (
-                        <span className="inline-flex items-center rounded-full border border-black/15 bg-[#F5F5F7] px-3 py-1 text-xs font-semibold text-[#515154]">
-                          Đã lưu trữ
-                        </span>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-          </>
-        )}
-      </main>
-    </div>
+                          <span className="inline-flex max-w-full items-center rounded-tc-chip border border-tc-line bg-tc-card px-2.5 py-0.5 text-base text-tc-ink">
+                            {getLessonGameLabel(lesson.gameId)}
+                          </span>
+                        </div>
+
+                        <p className="break-words text-base font-semibold text-tc-ink">{lesson.title}</p>
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-tc-ash">
+                          <span>{lesson.words.length} từ</span>
+                          <span className="inline-flex items-center gap-1">
+                            <CalendarClock className="h-4 w-4" aria-hidden="true" />
+                            <span>Ngày giao: {formatDateVi(lesson.taughtAt)}</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0">
+                        {!isArchived ? (
+                          <TcButton variant="secondary" loading={archivingId === lesson.id} loadingLabel="Đang lưu trữ..." onClick={() => void handleArchive(lesson.id)}>
+                            <Archive className="h-4 w-4" aria-hidden="true" />
+                            <span>Lưu trữ</span>
+                          </TcButton>
+                        ) : !isApiMode ? (
+                          <TcButton variant="secondary" onClick={() => handleRestore(lesson.id)}>
+                            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                            <span>Khôi phục</span>
+                          </TcButton>
+                        ) : (
+                          <span className="inline-flex items-center rounded-tc-chip border border-tc-line bg-tc-paper px-3 py-1 text-base text-tc-ash">Đã lưu trữ</span>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </TcCard>
+        </>
+      )}
+    </TutorShell>
   );
 }

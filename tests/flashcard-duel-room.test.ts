@@ -906,7 +906,7 @@ test('S7b: kiểm tra tĩnh G15 trên DuelRoomView, ClassRoomsView và HomePract
     'utf8',
   );
   assert.ok(reportSrc.includes('mt-1 flex flex-wrap items-center gap-1'));
-  assert.ok(reportSrc.includes('border-[#8E8E93] bg-[#F2F2F7]'));
+  assert.ok(reportSrc.includes('border-tc-line-strong bg-tc-paper'));
 });
 
 test('S2-UI-4: hiện/ẩn nút Đấu với bạn theo game (Kéo co/Đua thuyền) và source=api, tạo URL và chọn sẵn bài/game', () => {

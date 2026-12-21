@@ -26,7 +26,7 @@ describe('N2: the tutor menu', () => {
       TUTOR_NAV.map((i) => [i.label, i.href]),
       [
         ['Bàn làm việc', '/tutor'],
-        ['Bài', '/flashcard-demo/giao-bai?source=api'],
+        ['Giao bài', '/flashcard-demo/giao-bai?source=api'],
         ['Lớp', '/tutor/classes'],
         ['Kết quả', '/flashcard-demo/bao-cao-o-nha?source=api'],
         ['Chơi trên lớp', '/tutor/battles'],
@@ -36,12 +36,12 @@ describe('N2: the tutor menu', () => {
     for (const i of TUTOR_NAV) assert.ok(existsSync(pageOf(i.href)), i.href);
   });
 
-  it('the current page lights its item (aria-current); the Studio lights none', () => {
+  it('the current page lights its item (aria-current); the Studio lights "Giao bài" (light frame PR)', () => {
     assert.equal(tutorNavCurrent('home'), 'home');
     assert.equal(tutorNavCurrent('classes'), 'classes');
     assert.equal(tutorNavCurrent('battles'), 'play');
     assert.equal(tutorNavCurrent('match'), 'play');
-    assert.equal(tutorNavCurrent('create'), null);
+    assert.equal(tutorNavCurrent('create'), 'lessons');
   });
 
   it('TutorShell renders this menu: links (keyboard), aria-current, ≥ 44 px, wraps on a 360 px phone', () => {
@@ -106,7 +106,7 @@ describe('N2: /tutor is Bàn làm việc', () => {
     const home = src('src/components/tutor/TutorHome.tsx');
     assert.match(home, /data-home-error[\s\S]*data-home-retry>\s*Thử lại/);
     assert.match(home, /data-home-retry/);
-    assert.match(home, /min-h-11 rounded-lg border border-rose-300/);
+    assert.match(home, /min-h-11 rounded-lg border border-tc-line-strong/);
   });
 
   it('the greeting: the sign-up name, else the email before "@"', () => {

@@ -175,3 +175,103 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
   --font-weight-tc-regular: 400;
   --font-weight-tc-semibold: 600;
 }
+
+/* Theme tokens (DESIGN bản 2, 22/12/2026): the same tc-* names, now light or dark by the
+   data-theme attribute on <html> (set before the first paint by the script in app/layout.tsx).
+   Straw and the ink on it stay the same in both. The block above keeps the first values; this one,
+   declared later, points the colour utilities at the theme variables. */
+:root,
+[data-theme="light"],
+[data-tc-light-only]:not([data-tutor-shell] *) {
+  --tc-paper: #F6F3EE;
+  --tc-card: #FFFFFF;
+  --tc-ink: #14110E;
+  --tc-ash: #5F5A53;
+  --tc-line: #B5ADA2;
+  --tc-line-strong: #8A847B;
+  --tc-focus: #0B5FD8;
+  --tc-sea-surface: #EAF4FA;
+  --tc-sea-line: #94C5E2;
+  --tc-sea-text: #1F5677;
+  --tc-straw: #F2B632;
+  --tc-on-straw: #14110E;
+}
+
+[data-theme="dark"] {
+  --tc-paper: #15130F;
+  --tc-card: #1F1C17;
+  --tc-ink: #F6F3EE;
+  --tc-ash: #B4AEA4;
+  --tc-line: #4A443C;
+  --tc-line-strong: #8F887E;
+  --tc-focus: #6AA9FF;
+  --tc-sea-surface: #14232D;
+  --tc-sea-line: #2F5A73;
+  --tc-sea-text: #9CCDE8;
+  --tc-straw: #F2B632;
+  --tc-on-straw: #14110E;
+}
+
+@theme inline {
+  --color-tc-paper: var(--tc-paper);
+  --color-tc-card: var(--tc-card);
+  --color-tc-ink: var(--tc-ink);
+  --color-tc-ash: var(--tc-ash);
+  --color-tc-line: var(--tc-line);
+  --color-tc-line-strong: var(--tc-line-strong);
+  --color-tc-line-input: var(--tc-line-strong);
+  --color-tc-focus: var(--tc-focus);
+  --color-tc-sea-surface: var(--tc-sea-surface);
+  --color-tc-sea-line: var(--tc-sea-line);
+  --color-tc-sea-text: var(--tc-sea-text);
+  --color-tc-straw: var(--tc-straw);
+  --color-tc-on-straw: var(--tc-on-straw);
+}
+
+/* Native controls (select lists, scrollbars) follow the theme only inside the tutor frame, so
+   pages not on the theme tokens yet keep their light controls. */
+[data-tutor-shell] {
+  color-scheme: light;
+}
+[data-theme="dark"] [data-tutor-shell] {
+  color-scheme: dark;
+}
+
+/* A page holding the tutor frame: the whole page (html, body, overscroll, scrollbar) is on the
+   theme, so the frame never floats on a black or white ground. Other pages are left as they are. */
+html:has([data-tutor-shell]),
+html:has([data-tutor-shell]) body {
+  background: var(--tc-paper);
+  color: var(--tc-ink);
+  color-scheme: light;
+}
+html[data-theme="dark"]:has([data-tutor-shell]),
+html[data-theme="dark"]:has([data-tutor-shell]) body {
+  color-scheme: dark;
+}
+
+/* The shared footer's light colours inside the dark tutor frame. */
+[data-theme="dark"] [data-tutor-shell] [data-site-footer] {
+  color: var(--tc-ash);
+  border-color: var(--tc-line);
+}
+[data-theme="dark"] [data-tutor-shell] [data-site-footer] a {
+  color: var(--tc-ink);
+}
+
+/* Help deep links (helpFocus.ts): the control the help points at gets a focus-colour ring for ~3 s.
+   A gentle pulse only when the tutor has not asked for reduced motion. */
+[data-help-flash] {
+  outline: 3px solid var(--tc-focus) !important;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-help-flash] {
+    animation: tc-help-pulse 1s ease-in-out 3;
+  }
+}
+@keyframes tc-help-pulse {
+  50% {
+    outline-offset: 6px;
+  }
+}

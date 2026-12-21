@@ -4,6 +4,20 @@
 // one still exists in the pages, so rename both together.
 
 import { foldVi } from '../../engine/nameKey';
+import { helpHref, type HelpTarget } from './helpFocus';
+
+/**
+ * A button under one step (owner, 22/12/2026): it goes to the real control. With a target it is a deep
+ * link to "Lớp của tôi" that opens the class (and the student's menu) and rings the control; without
+ * one it is an ordinary page. No button where the app has no control for the step.
+ */
+export interface HelpAction {
+  /** Index of the step it belongs under. */
+  step: number;
+  label: string;
+  href: string;
+  target?: HelpTarget;
+}
 
 export interface HelpTopic {
   id: string;
@@ -11,10 +25,14 @@ export interface HelpTopic {
   steps: string[];
   /** Extra words people may search with (accents not needed). */
   keywords: string;
-  link: { href: string; label: string };
+  actions: HelpAction[];
+  /** Plain-words way out when the app has no button for (part of) it: who does what, where. */
+  noButton?: string;
 }
 
-const CLASSES = { href: '/tutor/classes', label: 'Đi tới Lớp của tôi' };
+export const NO_BUTTON = 'Hiện chưa có nút cho việc này.';
+
+const go = (step: number, target: HelpTarget, label: string): HelpAction => ({ step, label, href: helpHref(target), target });
 
 export const HELP_TOPICS: HelpTopic[] = [
   {
@@ -27,7 +45,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       'PIN mới chỉ hiện một lần: bấm “Sao chép PIN” hoặc ghi lại, rồi đưa riêng cho em.',
       'PIN cũ hết dùng, tài khoản được mở khoá, các máy khác của em bị đăng xuất.',
     ],
-    link: CLASSES,
+    actions: [go(1, 'reset-pin', 'Tới nút “Cấp lại PIN”')],
+    noButton: `${NO_BUTTON} (Xem lại một PIN đã đóng.) PIN mới chỉ hiện một lần, ngay sau khi cấp: lỡ đóng thì cấp lại lần nữa.`,
   },
   {
     id: 'bi-khoa',
@@ -39,7 +58,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Để mở ngay: bấm “⋯” cạnh tên em → “Mở khoá”.',
       'Nếu em quên PIN thì dùng “Cấp lại PIN” (cũng mở khoá luôn).',
     ],
-    link: CLASSES,
+    actions: [go(1, 'student-list', 'Tới danh sách học sinh'), go(2, 'unlock', 'Tới nút “Mở khoá”'), go(3, 'reset-pin', 'Tới nút “Cấp lại PIN”')],
   },
   {
     id: 'quen-ma-lop',
@@ -50,7 +69,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Mở lớp, bấm “Sao chép mã lớp” rồi gửi cho em (mã lớp không phải PIN, gửi được).',
       'Máy em đã đăng nhập một lần sẽ tự nhớ mã lớp ở trang đăng nhập.',
     ],
-    link: CLASSES,
+    actions: [go(0, 'class-code', 'Tới mã lớp'), go(1, 'copy-class-code', 'Tới nút “Sao chép mã lớp”')],
   },
   {
     id: 'khac-dau',
@@ -61,7 +80,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Ví dụ tên Bình: em gõ binh, BINH hay Bình đều đúng.',
       'Dấu cách thừa cũng được bỏ qua.',
     ],
-    link: CLASSES,
+    actions: [],
+    noButton: `${NO_BUTTON} Cũng không cần: trang đăng nhập học sinh tự bỏ qua dấu, hoa thường và dấu cách thừa. Em vẫn không vào được thì kiểm tra tên trong danh sách lớp rồi dùng “Đổi tên”.`,
   },
   {
     id: 'trung-ten',
@@ -72,7 +92,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Thêm chữ để phân biệt, ví dụ “An B”.',
       'Đổi tên một em đã có: bấm “⋯” → “Đổi tên” → nhập tên mới → “Lưu tên”. PIN giữ nguyên.',
     ],
-    link: CLASSES,
+    actions: [go(1, 'add-students', 'Tới ô “Thêm học sinh”'), go(2, 'rename', 'Tới nút “Đổi tên”')],
   },
   {
     id: 'them-ca-lop',
@@ -84,7 +104,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Bấm “In thẻ”, cắt rời rồi phát riêng từng em.',
       'Đóng màn này là không xem lại được PIN. Lỡ đóng: dùng “Cấp lại PIN”.',
     ],
-    link: CLASSES,
+    actions: [go(0, 'add-students', 'Tới ô “Thêm học sinh”'), go(1, 'add-students-submit', 'Tới nút “Thêm và tạo PIN”'), go(3, 'reset-pin', 'Tới nút “Cấp lại PIN”')],
+    noButton: `${NO_BUTTON} (Mở lại màn “Thẻ đăng nhập”.) “In thẻ” chỉ có trên màn đó, ngay sau khi thêm học sinh hoặc cấp lại PIN.`,
   },
   {
     id: 'cap-lai-ca-lop',
@@ -95,7 +116,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Mọi PIN cũ hết dùng, cả lớp bị đăng xuất, tài khoản bị khoá cũng được mở.',
       'Màn “Thẻ đăng nhập” hiện ra: bấm “In thẻ” rồi phát lại cho từng em.',
     ],
-    link: CLASSES,
+    actions: [go(0, 'reset-all-pins', 'Tới nút “Cấp lại PIN cả lớp”')],
   },
   {
     id: 'mat-may',
@@ -106,7 +127,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Nếu sợ người khác biết PIN: dùng “Cấp lại PIN” thay vì cách trên.',
       'Máy chung ở lớp: nhắc em bấm “Đăng xuất” ở trang của em sau khi học.',
     ],
-    link: CLASSES,
+    actions: [go(0, 'sign-out-all', 'Tới nút “Đăng xuất mọi thiết bị”'), go(1, 'reset-pin', 'Tới nút “Cấp lại PIN”')],
+    noButton: `${NO_BUTTON} (Bước 3.) Học sinh tự bấm “Đăng xuất” ở trang của em trên máy chung; thầy/cô nhắc em cuối buổi.`,
   },
   {
     id: 'tu-doi-pin',
@@ -118,7 +140,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       'PIN gồm 4 chữ số (PIN 6 số cũ vẫn đăng nhập được). PIN dễ đoán (như 1111, 1234) bị từ chối. Nhập sai PIN cũ cũng tính vào số lần sai.',
       'Đổi xong, các máy khác của em bị đăng xuất.',
     ],
-    link: { href: '/student/login', label: 'Xem trang đăng nhập học sinh' },
+    actions: [{ step: 0, label: 'Xem trang đăng nhập học sinh', href: '/student/login' }],
+    noButton: `${NO_BUTTON} (Ở trang gia sư.) Học sinh tự đổi ở trang của em, thầy/cô không bấm thay được. Em quên PIN cũ thì thầy/cô dùng “Cấp lại PIN”.`,
   },
   {
     id: 'roi-lop',
@@ -129,7 +152,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Em bị đăng xuất ngay và không đăng nhập vào lớp này được nữa.',
       'Không hoàn tác được: muốn em quay lại thì thêm em như học sinh mới.',
     ],
-    link: CLASSES,
+    actions: [go(0, 'delete-student', 'Tới nút “Xoá học sinh”')],
   },
   {
     id: 'luu-tru',
@@ -140,7 +163,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Lớp lưu trữ nằm ở mục “Lớp đã lưu trữ” cuối trang, không tính vào giới hạn 50 lớp.',
       'Khôi phục: mở mục đó, bấm tên lớp → “Khôi phục lớp”.',
     ],
-    link: CLASSES,
+    actions: [go(0, 'archive', 'Tới nút “Lưu trữ lớp”'), go(1, 'archived-toggle', 'Tới mục “Lớp đã lưu trữ”'), go(2, 'restore', 'Tới nút “Khôi phục lớp”')],
   },
   {
     id: 'doi-ma-lop',
@@ -151,7 +174,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Học sinh đang đăng nhập vẫn tiếp tục học; lần đăng nhập sau dùng mã mới.',
       'Gửi mã mới cho học sinh (bấm “Sao chép mã lớp”).',
     ],
-    link: CLASSES,
+    actions: [go(0, 'new-code', 'Tới nút “Đổi mã lớp”'), go(2, 'copy-class-code', 'Tới nút “Sao chép mã lớp”')],
   },
   {
     id: 'quen-mat-khau',
@@ -163,7 +186,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Mở thư, bấm liên kết, nhập mật khẩu mới hai lần → “Lưu mật khẩu mới”. Không thấy thư thì xem mục Spam.',
       'Đang đăng nhập mà muốn đổi mật khẩu: dùng nút bên dưới.',
     ],
-    link: { href: '/tutor/reset-password', label: 'Đi tới trang đặt mật khẩu mới' },
+    actions: [{ step: 3, label: 'Đi tới trang đặt mật khẩu mới', href: '/tutor/reset-password' }],
+    noButton: `${NO_BUTTON} (Mở thẳng ô quên mật khẩu.) Đang đăng nhập thì bấm “Đăng xuất” ở đầu trang: trang đăng nhập gia sư hiện ra, rồi làm bước 2.`,
   },
   {
     id: 'ket-qua',
@@ -175,7 +199,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Trong trận, tên em có tài khoản có dấu “✓ TK”. Em chưa đăng nhập vẫn chơi được như cũ, nhưng kết quả không có trong bảng này.',
       'Trận chơi trước khi đăng nhập không được gộp vào tài khoản.',
     ],
-    link: CLASSES,
+    actions: [go(1, 'class-results', 'Tới nút “Xem kết quả trận”')],
+    noButton: `${NO_BUTTON} (Bước 1 và 3.) Học sinh tự đăng nhập trên máy của em trước khi vào trận; thầy/cô nhắc cả lớp làm việc này đầu buổi.`,
   },
   {
     id: 'meo',
@@ -187,7 +212,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       'Mã lớp bị lộ ra ngoài lớp: “Đổi mã lớp”.',
       'Chỉ nhập tên gọi (biệt danh), không nhập họ tên đầy đủ hay thông tin khác của em.',
     ],
-    link: CLASSES,
+    actions: [go(2, 'new-code', 'Tới nút “Đổi mã lớp”'), go(3, 'add-students', 'Tới ô “Thêm học sinh”')],
+    noButton: `${NO_BUTTON} (Bước 1 và 2.) Đây là thói quen khi phát PIN và thẻ: gửi riêng từng em, không gửi vào nhóm chung.`,
   },
 ];
 

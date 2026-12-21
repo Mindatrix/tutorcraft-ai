@@ -16,7 +16,7 @@ export function tcTextInputClasses(hasError = false): string {
     'block h-tc-input min-h-tc-input w-full min-w-0 max-w-full rounded-tc-input border bg-tc-card px-3',
     'font-tc-body text-base text-tc-ink placeholder:text-tc-ash',
     TC_FOCUS_RING,
-    hasError ? 'border-2 border-tc-ink' : 'border-tc-line-input',
+    hasError ? 'border-2 border-tc-ink' : 'border-tc-line-strong',
     'disabled:cursor-not-allowed disabled:opacity-60',
   );
 }

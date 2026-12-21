@@ -173,28 +173,28 @@ export default function TopicSelector({
   };
 
   return (
-    <div className="space-y-3 border border-black/15 bg-[#F5F5F7] p-3.5 text-[#1D1D1F] sm:p-4">
+    <div data-tc-light-only className="space-y-3 border border-tc-line bg-tc-paper p-3.5 text-tc-ink sm:p-4">
       {/* Tiêu đề & trạng thái chủ đề đã chọn */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <label
             htmlFor={`${idPrefix}-search`}
-            className="block text-xs font-bold uppercase tracking-wider text-[#1D1D1F]"
+            className="block text-xs font-bold uppercase tracking-wider text-tc-ink"
           >
-            Chủ đề chính {required && <span className="text-[#991B1B]">(Bắt buộc)</span>}
+            Chủ đề chính {required && <span className="text-tc-ink">(Bắt buộc)</span>}
           </label>
-          <p className="mt-0.5 text-xs text-[#515154]">
+          <p className="mt-0.5 text-xs text-tc-ash">
             Mỗi bộ thẻ thuộc 1 chủ đề chính để tìm lại và lưu trữ gọn gàng.
           </p>
         </div>
 
         {hasValidTopic ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1B7A43]/40 bg-[#EAF6EE] px-3 py-1 text-xs font-bold text-[#14532D]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-tc-sea-line bg-tc-sea-surface px-3 py-1 text-xs font-bold text-tc-sea-text">
             <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="break-words">{selectedResolved.name}</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-1 text-xs font-bold text-[#991B1B]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-tc-ink bg-tc-paper px-3 py-1 text-xs font-bold text-tc-ink">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Chưa chọn chủ đề</span>
           </span>
@@ -205,7 +205,7 @@ export default function TopicSelector({
       <div className="space-y-2">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#515154]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tc-ash"
             aria-hidden="true"
           />
           <input
@@ -214,14 +214,14 @@ export default function TopicSelector({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm chủ đề (gõ không dấu, vd: dong vat, ielts, bi dong)..."
-            className="min-h-[44px] w-full border border-black/25 bg-white pl-9 pr-11 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+            className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card pl-9 pr-11 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Xóa từ khóa tìm chủ đề"
-              className="absolute right-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+              className="absolute right-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-tc-ink hover:bg-tc-paper"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -235,8 +235,8 @@ export default function TopicSelector({
             onClick={() => setActiveGroup('all')}
             className={`min-h-[44px] rounded-full border px-3 text-xs font-semibold transition ${
               activeGroup === 'all'
-                ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#EAEAEF]'
+                ? 'border-tc-ink bg-tc-ink text-tc-paper'
+                : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
             }`}
           >
             Tất cả ({allTopics.length})
@@ -248,8 +248,8 @@ export default function TopicSelector({
               onClick={() => setActiveGroup(g.id)}
               className={`min-h-[44px] rounded-full border px-3 text-xs font-semibold transition ${
                 activeGroup === g.id
-                  ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                  : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#EAEAEF]'
+                  ? 'border-tc-ink bg-tc-ink text-tc-paper'
+                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
               }`}
             >
               {g.name}
@@ -260,10 +260,10 @@ export default function TopicSelector({
 
       {/* Danh sách nhóm -> chủ đề */}
       <div
-        className={`${compact ? 'max-h-44' : 'max-h-56'} space-y-3 overflow-y-auto border border-black/15 bg-white p-2.5`}
+        className={`${compact ? 'max-h-44' : 'max-h-56'} space-y-3 overflow-y-auto border border-tc-line bg-tc-card p-2.5`}
       >
         {groupedTopics.length === 0 ? (
-          <div className="py-3 text-center text-xs text-[#515154]">
+          <div className="py-3 text-center text-xs text-tc-ash">
             <p>Không tìm thấy chủ đề phù hợp với &ldquo;{searchQuery}&rdquo;.</p>
             <button
               type="button"
@@ -272,7 +272,7 @@ export default function TopicSelector({
                 setNewTopicName(searchQuery.trim());
                 setCreateError(null);
               }}
-              className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-4 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-ink bg-tc-card px-4 text-xs font-bold text-tc-ink hover:bg-tc-paper"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Tạo chủ đề riêng &ldquo;{searchQuery.trim()}&rdquo;</span>
@@ -281,7 +281,7 @@ export default function TopicSelector({
         ) : (
           groupedTopics.map(({ group, items }) => (
             <div key={group.id}>
-              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#515154]">
+              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-tc-ash">
                 {group.name}
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -295,8 +295,8 @@ export default function TopicSelector({
                       aria-pressed={selected}
                       className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${
                         selected
-                          ? 'border-[#005BB5] bg-[#005BB5] text-white'
-                          : 'border-black/20 bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#EAEAEF]'
+                          ? 'border-tc-focus bg-tc-focus text-tc-paper'
+                          : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
                       {selected && (
@@ -307,8 +307,8 @@ export default function TopicSelector({
                         <span
                           className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                             selected
-                              ? 'bg-white/20 text-white'
-                              : 'bg-white text-[#515154]'
+                              ? 'bg-tc-paper/20 text-tc-paper'
+                              : 'bg-tc-card text-tc-ash'
                           }`}
                         >
                           Riêng
@@ -332,15 +332,15 @@ export default function TopicSelector({
               setShowCreateForm(true);
               setCreateError(null);
             }}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-ink bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Tạo chủ đề riêng</span>
           </button>
         ) : (
-          <div className="space-y-2.5 border border-[#005BB5]/35 bg-white p-3">
+          <div className="space-y-2.5 border border-tc-sea-line bg-tc-card p-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold text-[#1D1D1F]">
+              <p className="text-xs font-bold text-tc-ink">
                 Tạo chủ đề riêng mới
               </p>
               <button
@@ -350,7 +350,7 @@ export default function TopicSelector({
                   setCreateError(null);
                 }}
                 aria-label="Đóng biểu mẫu tạo chủ đề riêng"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-tc-ink hover:bg-tc-paper"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -360,7 +360,7 @@ export default function TopicSelector({
               <div>
                 <label
                   htmlFor={`${idPrefix}-new-group`}
-                  className="mb-1 block text-xs font-semibold text-[#515154]"
+                  className="mb-1 block text-xs font-semibold text-tc-ash"
                 >
                   Thuộc nhóm
                 </label>
@@ -370,7 +370,7 @@ export default function TopicSelector({
                   onChange={(e) =>
                     setNewTopicGroup(e.target.value as TopicGroupId)
                   }
-                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                  className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                 >
                   {OFFICIAL_TOPIC_GROUPS.map((g) => (
                     <option key={g.id} value={g.id}>
@@ -382,7 +382,7 @@ export default function TopicSelector({
               <div>
                 <label
                   htmlFor={`${idPrefix}-new-name`}
-                  className="mb-1 block text-xs font-semibold text-[#515154]"
+                  className="mb-1 block text-xs font-semibold text-tc-ash"
                 >
                   Tên chủ đề mới
                 </label>
@@ -396,15 +396,15 @@ export default function TopicSelector({
                     setCreateError(null);
                   }}
                   placeholder="Ví dụ: Động vật biển..."
-                  className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+                  className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Gợi ý chủ đề đã có để tránh tạo trùng */}
             {(suggestions.exactMatch || suggestions.similar.length > 0) && (
-              <div className="space-y-1.5 border border-[#B45309]/40 bg-[#FFF7E0] p-2.5 text-xs text-[#1D1D1F]">
-                <p className="font-bold text-[#92400E]">
+              <div className="space-y-1.5 border border-tc-straw bg-tc-paper p-2.5 text-xs text-tc-ink">
+                <p className="font-bold text-tc-ink">
                   {suggestions.exactMatch
                     ? `Chủ đề "${suggestions.exactMatch.name}" đã có sẵn:`
                     : 'Chủ đề tương tự đã có (bấm để chọn, tránh tạo trùng):'}
@@ -419,7 +419,7 @@ export default function TopicSelector({
                         setNewTopicName('');
                         setCreateError(null);
                       }}
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#92400E] bg-white px-3 text-xs font-bold text-[#92400E] hover:bg-[#FEF3C7]"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-tc-ink bg-tc-card px-3 text-xs font-bold text-tc-ink hover:bg-tc-paper"
                     >
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Chọn &ldquo;{suggestions.exactMatch.name}&rdquo;</span>
@@ -435,7 +435,7 @@ export default function TopicSelector({
                         setNewTopicName('');
                         setCreateError(null);
                       }}
-                      className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                      className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                     >
                       {sim.name}
                     </button>
@@ -447,7 +447,7 @@ export default function TopicSelector({
             {createError && (
               <div
                 role="alert"
-                className="space-y-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-2.5 text-xs font-semibold text-[#991B1B]"
+                className="space-y-2 border border-tc-ink bg-tc-paper px-3 py-2.5 text-xs font-semibold text-tc-ink"
               >
                 <p>{createError}</p>
                 <div className="flex flex-wrap gap-2">
@@ -461,7 +461,7 @@ export default function TopicSelector({
                         setCreateError(null);
                         setConflictTopic(null);
                       }}
-                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#991B1B] bg-white px-3.5 text-xs font-bold text-[#991B1B] hover:bg-[#FEE2E2]"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-tc-ink bg-tc-card px-3.5 text-xs font-bold text-tc-ink hover:bg-tc-paper"
                     >
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Chọn &ldquo;{conflictTopic.name}&rdquo;</span>
@@ -472,7 +472,7 @@ export default function TopicSelector({
                       type="button"
                       disabled={creatingTopic}
                       onClick={() => void handleCreateCustomTopic()}
-                      className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+                      className="inline-flex min-h-[44px] items-center rounded-full bg-tc-ink px-4 text-xs font-bold text-tc-paper hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
                     >
                       {creatingTopic ? 'Đang thử lại...' : 'Thử lại'}
                     </button>
@@ -491,7 +491,7 @@ export default function TopicSelector({
                   setCreateCanRetry(false);
                   setConflictTopic(null);
                 }}
-                className="min-h-[44px] rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF] disabled:opacity-60"
+                className="min-h-[44px] rounded-full border border-tc-line-strong bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper disabled:opacity-60"
               >
                 Hủy
               </button>
@@ -503,7 +503,7 @@ export default function TopicSelector({
                   !newTopicName.trim()
                 }
                 onClick={() => void handleCreateCustomTopic()}
-                className="min-h-[44px] rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+                className="min-h-[44px] rounded-full bg-tc-ink px-4 text-xs font-bold text-tc-paper hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
               >
                 {creatingTopic ? 'Đang lưu...' : 'Lưu chủ đề riêng'}
               </button>
@@ -514,16 +514,16 @@ export default function TopicSelector({
 
       {/* Thẻ phụ tùy chọn (tối đa 3) */}
       {tags !== undefined && onChangeTags && (
-        <div className="space-y-2 border-t border-black/10 pt-3">
+        <div className="space-y-2 border-t border-tc-line pt-3">
           <div className="flex items-center justify-between gap-2 text-xs">
             <label
               htmlFor={`${idPrefix}-tag-input`}
-              className="flex items-center gap-1.5 font-bold text-[#1D1D1F]"
+              className="flex items-center gap-1.5 font-bold text-tc-ink"
             >
               <Tag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Thẻ phụ (tuỳ chọn: CEFR, kỳ thi, sách/bài)</span>
             </label>
-            <span className="font-semibold text-[#515154]">
+            <span className="font-semibold text-tc-ash">
               {tags.length}/{MAX_DECK_TAGS}
             </span>
           </div>
@@ -533,14 +533,14 @@ export default function TopicSelector({
               {tags.map((t, idx) => (
                 <span
                   key={`${t}-${idx}`}
-                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#005BB5]/35 bg-white pl-3 pr-1 text-xs font-semibold text-[#1D1D1F]"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-tc-sea-line bg-tc-card pl-3 pr-1 text-xs font-semibold text-tc-ink"
                 >
                   <span>{t}</span>
                   <button
                     type="button"
                     onClick={() => handleRemoveTag(idx)}
                     aria-label={`Xóa thẻ phụ ${t}`}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-tc-ink hover:bg-tc-paper"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -566,12 +566,12 @@ export default function TopicSelector({
                 }
               }}
               placeholder="Ví dụ: B1, IELTS, Global Success Unit 3..."
-              className="min-h-[44px] min-w-0 flex-1 border border-black/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+              className="min-h-[44px] min-w-0 flex-1 border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
             />
             <button
               type="button"
               onClick={() => handleAddTag(tagInput)}
-              className="min-h-[44px] shrink-0 rounded-full border border-[#1D1D1F] bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+              className="min-h-[44px] shrink-0 rounded-full border border-tc-ink bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
             >
               Thêm thẻ
             </button>
@@ -589,7 +589,7 @@ export default function TopicSelector({
                   type="button"
                   disabled={alreadyAdded}
                   onClick={() => handleAddTag(st)}
-                  className="min-h-[44px] rounded-full border border-black/15 bg-white px-3 text-xs font-medium text-[#1D1D1F] hover:bg-[#EAEAEF] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+                  className="min-h-[44px] rounded-full border border-tc-line bg-tc-card px-3 text-xs font-medium text-tc-ink hover:bg-tc-paper disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
                 >
                   + {st}
                 </button>
@@ -600,7 +600,7 @@ export default function TopicSelector({
           {tagNotice && (
             <p
               role="alert"
-              className="border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#991B1B]"
+              className="border border-tc-ink bg-tc-paper px-3 py-2 text-xs font-semibold text-tc-ink"
             >
               {tagNotice}
             </p>

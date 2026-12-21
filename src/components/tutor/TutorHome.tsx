@@ -16,9 +16,9 @@ import { loadTutorHome, tutorGreetingName, type HomeState } from './tutorHomeDat
 // (TutorShell); signed out → the sign-in page with next=/tutor, back here afterwards.
 
 const big =
-  'flex min-h-14 items-center justify-center rounded-xl px-4 text-center text-base font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950';
-const card = 'border border-slate-700 bg-slate-900/70 p-4 space-y-3';
-const linkCls = 'inline-flex min-h-11 items-center font-bold text-amber-300 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300';
+  'flex min-h-14 items-center justify-center rounded-xl px-4 text-center text-base font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2 focus-visible:ring-offset-tc-card';
+const card = 'border border-tc-line bg-tc-card p-4 space-y-3';
+const linkCls = 'inline-flex min-h-11 items-center font-bold text-tc-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus';
 
 const day = (iso: string) => {
   const t = Date.parse(iso);
@@ -52,12 +52,12 @@ export default function TutorHome() {
 
   if (!configured) {
     return (
-      <main className="grid min-h-screen place-items-center bg-slate-950 px-4 text-slate-100">
-        <p role="alert" className="max-w-md text-center text-amber-300">Chưa cấu hình Supabase nên chưa đăng nhập được.</p>
+      <main data-tutor-shell className="grid min-h-screen place-items-center bg-tc-paper px-4 text-tc-ink">
+        <p role="alert" className="max-w-md text-center text-tc-ink">Chưa cấu hình Supabase nên chưa đăng nhập được.</p>
       </main>
     );
   }
-  if (!session) return <div className="min-h-screen bg-slate-950" aria-busy />;
+  if (!session) return <div data-tutor-shell className="min-h-screen bg-tc-paper" aria-busy />;
   return <Desk session={session} onSignedOut={() => router.replace(tutorSignInHref(TUTOR_HOME))} />;
 }
 
@@ -92,27 +92,27 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
       current="home"
     >
       <nav aria-label="Việc chính" className="grid gap-3 sm:grid-cols-3">
-        <Link href={TUTOR_CREATE} className={`${big} bg-amber-300 text-slate-950 hover:bg-amber-200`} data-home-action="create">
+        <Link href={TUTOR_CREATE} className={`${big} bg-tc-straw text-tc-on-straw hover:bg-tc-straw`} data-home-action="create">
           Soạn bài mới
         </Link>
-        <Link href={TUTOR_LESSONS} className={`${big} border-2 border-amber-300 text-amber-200 hover:bg-white/5`} data-home-action="assign">
+        <Link href={TUTOR_LESSONS} className={`${big} border-2 border-tc-line-strong text-tc-ink hover:bg-tc-paper`} data-home-action="assign">
           Giao bài
         </Link>
-        <Link href={TUTOR_RESULTS} className={`${big} border-2 border-slate-500 text-slate-100 hover:bg-white/5`} data-home-action="results">
+        <Link href={TUTOR_RESULTS} className={`${big} border-2 border-tc-line-strong text-tc-ink hover:bg-tc-paper`} data-home-action="results">
           Xem kết quả
         </Link>
       </nav>
 
       {state.kind === 'loading' && (
-        <p className="text-slate-300" aria-busy role="status">
+        <p className="text-tc-ash" aria-busy role="status">
           Đang tải bài và lớp của bạn…
         </p>
       )}
 
       {state.kind === 'error' && (
-        <div role="alert" className="space-y-3 border-l-4 border-rose-400 bg-rose-500/10 p-4 text-rose-100" data-home-error>
+        <div role="alert" className="space-y-3 rounded-tc-card border border-tc-line bg-tc-paper p-4 text-tc-ink" data-home-error>
           <p>{state.message}</p>
-          <button type="button" onClick={retry} className="min-h-11 rounded-lg border border-rose-300 px-4 text-base font-bold text-rose-50 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300" data-home-retry>
+          <button type="button" onClick={retry} className="min-h-11 rounded-lg border border-tc-line-strong px-4 text-base font-bold text-tc-ink hover:bg-tc-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus" data-home-retry>
             Thử lại
           </button>
         </div>
@@ -120,9 +120,9 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
 
       {state.kind === 'empty' && (
         <section className={card} data-home-empty>
-          <h2 className="text-lg font-extrabold text-white">Chưa có bài nào</h2>
-          <p className="text-slate-300">Soạn bài đầu tiên, rồi tạo lớp để giao bài cho học sinh luyện ở nhà.</p>
-          <Link href={TUTOR_CREATE} className={`${big} bg-amber-300 text-slate-950 hover:bg-amber-200 sm:inline-flex`}>
+          <h2 className="text-lg font-extrabold text-tc-ink">Chưa có bài nào</h2>
+          <p className="text-tc-ash">Soạn bài đầu tiên, rồi tạo lớp để giao bài cho học sinh luyện ở nhà.</p>
+          <Link href={TUTOR_CREATE} className={`${big} bg-tc-straw text-tc-on-straw hover:bg-tc-straw sm:inline-flex`}>
             Soạn bài đầu tiên
           </Link>
         </section>
@@ -131,12 +131,12 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
       {state.kind === 'ready' && (
         <div className="grid gap-5 md:grid-cols-2">
           <section className={card} aria-labelledby="home-lessons">
-            <h2 id="home-lessons" className="text-lg font-extrabold text-white">
+            <h2 id="home-lessons" className="text-lg font-extrabold text-tc-ink">
               Bài gần đây
             </h2>
             {state.lessons.length === 0 ? (
               <>
-                <p className="text-slate-300">Chưa giao bài nào cho lớp.</p>
+                <p className="text-tc-ash">Chưa giao bài nào cho lớp.</p>
                 <Link href={TUTOR_CREATE} className={linkCls}>
                   Soạn bài đầu tiên
                 </Link>
@@ -144,9 +144,9 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
             ) : (
               <ul className="space-y-2">
                 {state.lessons.map((l) => (
-                  <li key={l.id} className="min-w-0 border-l-2 border-amber-300/60 pl-3">
-                    <p className="font-bold text-white break-words">{l.title}</p>
-                    <p className="text-sm text-slate-300 break-words">
+                  <li key={l.id} className="min-w-0 border-l-2 border-tc-line-strong pl-3">
+                    <p className="font-bold text-tc-ink break-words">{l.title}</p>
+                    <p className="text-sm text-tc-ash break-words">
                       {l.className} · {getLessonGameLabel(l.gameId)}
                       {day(l.taughtAt) ? ` · ${day(l.taughtAt)}` : ''}
                     </p>
@@ -160,20 +160,20 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
           </section>
 
           <section className={card} aria-labelledby="home-classes">
-            <h2 id="home-classes" className="text-lg font-extrabold text-white">
+            <h2 id="home-classes" className="text-lg font-extrabold text-tc-ink">
               Lớp của bạn
             </h2>
             {state.classes.length === 0 ? (
-              <p className="text-slate-300">Chưa có lớp nào.</p>
+              <p className="text-tc-ash">Chưa có lớp nào.</p>
             ) : (
               <ul className="space-y-2">
                 {state.classes.map((c) => (
                   <li key={c.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="font-bold text-white break-words">{c.name}</span>
-                    <span className="text-sm text-slate-300">
+                    <span className="font-bold text-tc-ink break-words">{c.name}</span>
+                    <span className="text-sm text-tc-ash">
                       {c.code ? (
                         <>
-                          mã <span className="font-mono font-bold text-amber-300">{c.code}</span>
+                          mã <span className="font-mono font-bold text-tc-ink">{c.code}</span>
                         </>
                       ) : null}
                       {typeof c.studentCount === 'number' ? ` · ${c.studentCount} học sinh` : ''}

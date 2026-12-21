@@ -6,6 +6,7 @@ import LessonStep, { DEFAULT_SETTINGS } from '../../../src/components/studio/Les
 import PreviewStep from '../../../src/components/studio/PreviewStep';
 import ShareStep from '../../../src/components/studio/ShareStep';
 import TutorGate from '../../../src/components/auth/TutorGate';
+import TutorShell from '../../../src/components/tutor/TutorShell';
 import type { PublishedBattle, StudioDraft, StudioSettings } from '../../../src/components/studio/types';
 
 const STEPS = ['Bài học', 'Thiết kế Đấu trường', 'Chia sẻ'];
@@ -26,27 +27,35 @@ function GameStudio({ email, signOut }: { email: string; signOut: () => void }) 
     window.scrollTo({ top: 0 });
   };
 
+  // Light tutor frame (DESIGN.md, 21/12/2026): the tutor menu with "Giao bài" lit, the account line
+  // with Đăng xuất, then the three steps. The steps themselves are unchanged.
   return (
-    <div className="relative isolate min-h-screen overflow-hidden bg-slate-950 text-slate-100 px-4 py-5 md:p-8 font-sans">
-      <div aria-hidden className="tc-aurora" style={{ opacity: 0.35 }} />
-      <div aria-hidden className="tc-grid" />
-      <div className="max-w-4xl mx-auto space-y-5">
-        <header className="border-l-4 border-amber-300 bg-slate-900/80 p-5 space-y-5">
-          <div>
-            <span className="text-amber-300 text-xs font-bold uppercase tracking-[0.18em]">TutorCraft AI · Game Studio</span>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-white mt-2">Tạo trận từ bài học</h1>
-            <p className="text-xs text-slate-400 mt-1">Đăng nhập: {email} · <Link href="/tutor" className="inline-flex min-h-11 items-center text-base underline hover:text-white">Bàn làm việc</Link> · <Link href="/tutor/battles" className="underline hover:text-white">Đấu trường của tôi</Link> · <button type="button" onClick={signOut} className="underline hover:text-white">Đăng xuất</button></p>
+    <TutorShell kicker="Soạn bài" title="Tạo trận từ bài học" email={email} signOut={signOut} current="create">
+        <nav aria-label="Liên quan" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
+          <Link href="/tutor" className="inline-flex min-h-11 items-center text-base text-tc-focus underline underline-offset-4">Bàn làm việc</Link>
+          <Link href="/tutor/battles" className="inline-flex min-h-11 items-center text-base text-tc-focus underline underline-offset-4">Đấu trường của tôi</Link>
+        </nav>
+        {/* One sea wave line as the divider at the top of the Studio (DESIGN bản 2). */}
+        <svg aria-hidden="true" data-sea-wave viewBox="0 0 320 12" preserveAspectRatio="none" className="block h-3 w-full">
+          <path d="M0 6 Q 5 0 10 6 T 20 6 Q 25 0 30 6 T 40 6 Q 45 0 50 6 T 60 6 Q 65 0 70 6 T 80 6 Q 85 0 90 6 T 100 6 Q 105 0 110 6 T 120 6 Q 125 0 130 6 T 140 6 Q 145 0 150 6 T 160 6 Q 165 0 170 6 T 180 6 Q 185 0 190 6 T 200 6 Q 205 0 210 6 T 220 6 Q 225 0 230 6 T 240 6 Q 245 0 250 6 T 260 6 Q 265 0 270 6 T 280 6 Q 285 0 290 6 T 300 6 Q 305 0 310 6 T 320 6" fill="none" stroke="var(--tc-sea-line)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        </svg>
+        {/* Progress: one thin bar, the current step a small straw label (no dashed rail, no big circles). */}
+        <div className="rounded-tc-card border border-tc-line bg-tc-card p-4 space-y-3">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-tc-line" role="progressbar" aria-label="Tiến độ soạn bài" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1}>
+            <div className="h-full rounded-full bg-tc-ink" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
           </div>
-          <ol className="relative grid grid-cols-3" aria-label="Các bước">
-            <span aria-hidden className="absolute left-[16%] right-[16%] top-4 h-0.5 bg-slate-700" />
+          <ol className="grid grid-cols-3 gap-2" aria-label="Các bước">
             {STEPS.map((name, i) => (
-              <li key={name} aria-current={i === step ? 'step' : undefined} className={`relative flex flex-col items-center gap-1.5 text-center text-xs sm:text-sm font-bold ${i === step ? 'text-white' : i < step ? 'text-emerald-400' : 'text-slate-500'}`}>
-                <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 ${i < step ? 'border-emerald-400 bg-emerald-400 text-slate-950' : i === step ? 'border-amber-300 bg-amber-300 text-slate-950 shadow-[0_0_0_5px_rgb(252_211_77/.2)]' : 'border-slate-600 bg-slate-950'}`}>{i < step ? '✓' : i + 1}</span>
-                <span>{name}</span>
+              <li key={name} aria-current={i === step ? 'step' : undefined} className="min-w-0 text-center text-base">
+                {i === step ? (
+                  <span className="inline-flex max-w-full items-center rounded-tc-chip bg-tc-straw px-2 py-0.5 font-semibold text-tc-on-straw">{i + 1}. {name}</span>
+                ) : (
+                  <span className={i < step ? 'text-tc-ink' : 'text-tc-ash'}>{i < step ? '✓ ' : `${i + 1}. `}{name}</span>
+                )}
               </li>
             ))}
           </ol>
-        </header>
+        </div>
 
         {step === 0 && (
           <LessonStep
@@ -69,7 +78,6 @@ function GameStudio({ email, signOut }: { email: string; signOut: () => void }) 
           />
         )}
         {step === 2 && published && <ShareStep battle={published} onNew={reset} />}
-      </div>
-    </div>
+    </TutorShell>
   );
 }
