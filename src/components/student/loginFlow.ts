@@ -127,7 +127,7 @@ export function loginErrorMessage(status: number | null, body: unknown, retryAft
  * window that drops them, an in-app browser): said under the PIN box instead of a silent return
  * to step 1.
  */
-export const COOKIE_LOST = 'Đăng nhập đúng rồi nhưng trình duyệt chưa lưu lại được. Em tắt chế độ ẩn danh hoặc mở bằng Chrome/Safari rồi thử lại nhé!';
+export const COOKIE_LOST = 'Đăng nhập đúng rồi nhưng trình duyệt chưa lưu lại được. Em thử tải lại trang, tắt chế độ ẩn danh, hoặc bật cookie cho trang này rồi thử lại nhé!';
 /** "Của em" could not ask who is signed in (no network, a server error, too many tries). */
 export const ME_MESSAGES = {
   offline: LOGIN_MESSAGES.offline,
