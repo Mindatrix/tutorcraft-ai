@@ -8,6 +8,7 @@ import {
   BUILT_IN_TOPICS,
   MAX_TOPIC_NAME_LENGTH,
   normalizeTopicSearch,
+  OFFICIAL_TOPICS,
   TOPIC_GROUPS,
   UNCLASSIFIED_TOPIC_ID,
   type Topic,
@@ -49,12 +50,23 @@ export function newCustomTopicId(random: RandomBytes = nodeRandomBytes): string 
   return CUSTOM_TOPIC_PREFIX + code;
 }
 
-/** Built-in topics first (in topics.ts order), then the tutor's own, oldest first. */
+/**
+ * Every topic the server knows, without the tutor's own: the 42 official topics the pages show
+ * first (topic-catalog.ts order), then the older built-in ones whose id is not among them, so a
+ * lesson saved with an old id still opens.
+ */
+const SERVER_TOPICS: readonly Topic[] = (() => {
+  const official: Topic[] = OFFICIAL_TOPICS.map((t) => ({ id: t.id, name: t.name, groupId: t.groupId }));
+  const ids = new Set(official.map((t) => t.id));
+  return [...official, ...BUILT_IN_TOPICS.filter((t) => !ids.has(t.id)).map((t) => ({ ...t }))];
+})();
+
+/** Official topics first, then the older built-in ones not already listed, then the tutor's own, oldest first. */
 export function listTopicsForTutor(custom: readonly CustomTopicRow[]): Topic[] {
   const own = [...custom]
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     .map((t) => ({ id: t.id, name: t.name, groupId: t.groupId, isCustom: true }));
-  return [...BUILT_IN_TOPICS.map((t) => ({ ...t })), ...own];
+  return [...SERVER_TOPICS.map((t) => ({ ...t })), ...own];
 }
 
 /** The topic a lesson may use: built-in or the tutor's own, never "Chưa phân loại". */
