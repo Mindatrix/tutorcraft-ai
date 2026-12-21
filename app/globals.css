@@ -143,3 +143,35 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
 .tc-pop { animation: tc-pop 1.3s ease-out forwards; }
 .tc-band { transform: rotate(-1.4deg); }
 @media (prefers-reduced-motion: reduce) { .tc-spin-slow { animation: none !important; } }
+
+/* Design tokens (DESIGN.md, approved 21/12/2026), PR A: tokens only, no page uses them yet.
+   Every name carries "tc-" so nothing older (--ink, --color-ink, --color-night, --color-paper,
+   --background, --foreground) is overridden. "static" keeps every variable in the CSS even
+   before a class uses it. Straw is a background only (buttons, selected item, progress), never
+   a text colour. */
+@theme static {
+  --color-tc-ink: #14110E;
+  --color-tc-paper: #F6F3EE;
+  --color-tc-card: #FFFFFF;
+  --color-tc-ash: #5F5A53;
+  --color-tc-line: #E4DFD8;
+  --color-tc-line-input: #8A847B;
+  --color-tc-straw: #F2B632;
+  --color-tc-night: #15130F;
+  --color-tc-night-text: #F6F3EE;
+  --color-tc-night-text-muted: #A8A196;
+  --color-tc-focus: #0B5FD8;
+
+  --radius-tc-card: 16px;
+  --radius-tc-button: 8px;
+  --radius-tc-input: 10px;
+  --radius-tc-chip: 8px;
+
+  --spacing-tc-button: 44px;
+  --spacing-tc-button-student: 48px;
+  --spacing-tc-input: 48px;
+
+  --font-tc-body: var(--font-body), system-ui, sans-serif;
+  --font-weight-tc-regular: 400;
+  --font-weight-tc-semibold: 600;
+}
