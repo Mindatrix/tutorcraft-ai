@@ -363,11 +363,10 @@ export function readCookie(header: string | null | undefined, name: string): str
   return null;
 }
 
-/** Secure when the page is served over https (or localhost); a plain-http LAN test still works. */
+/** Secure only when the page is served over https. Safari drops a Secure cookie sent over plain http, even on localhost. */
 export function cookieIsSecure(req: Request): boolean {
   const proto = req.headers.get('x-forwarded-proto') ?? new URL(req.url).protocol.replace(':', '');
-  const host = (req.headers.get('host') ?? new URL(req.url).host).split(':')[0];
-  return proto === 'https' || host === 'localhost' || host === '127.0.0.1';
+  return proto === 'https';
 }
 
 export function setCookieHeader(value: string, secure: boolean, maxAgeSec = Math.floor(SESSION_MS / 1000)): string {

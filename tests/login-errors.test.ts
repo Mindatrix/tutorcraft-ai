@@ -94,6 +94,9 @@ describe('PR N1: a failed student sign-in is always said, in Vietnamese', () => 
 
   it('signed in but this browser did not keep it (/api/student/me answers no one): said under the PIN box', async () => {
     readable(COOKIE_LOST);
+    assert.match(COOKIE_LOST, /tải lại trang/);
+    assert.match(COOKIE_LOST, /bật cookie/);
+    assert.doesNotMatch(COOKIE_LOST, /Chrome|Safari/);
     const none = await askMe((async () => Response.json({ me: null })) as typeof fetch);
     assert.deepEqual(none, { kind: 'none' });
     // The route with no cookie: no one (the page then shows COOKIE_LOST instead of going back to step 1).

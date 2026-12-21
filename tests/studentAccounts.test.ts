@@ -480,6 +480,25 @@ test('route login: HttpOnly cookie on success; 401 one message; 423 lock; 403 ar
   assert.equal((await studentRoutes(routeDeps(accounts, {}, false)).login(post(LOGIN, { code: cls.code, name: 'Bống', pin: pins[1].pin }))).status, 429);
 });
 
+test('route login: Secure only over https (Safari drops a Secure cookie on http://localhost)', async () => {
+  const { accounts } = setup();
+  const { cls, pins } = await classWithStudents(accounts);
+  const r = studentRoutes(routeDeps(accounts));
+  const cookieFor = async (url: string, headers: Record<string, string> = {}) => {
+    const res = await r.login(post(url, { code: cls.code, name: 'Minh Anh', pin: pins[0].pin }, headers));
+    assert.equal(res.status, 200, url);
+    const cookie = res.headers.get('set-cookie')!;
+    assert.ok(cookie.startsWith(`${COOKIE_NAME}=`), url);
+    return cookie;
+  };
+  for (const url of ['http://localhost:3000/api/student/login', 'http://127.0.0.1:3000/api/student/login', 'http://192.168.1.5:3000/api/student/login']) {
+    assert.ok(!/;\s*Secure/i.test(await cookieFor(url)), url);
+  }
+  assert.ok(/;\s*Secure/.test(await cookieFor(LOGIN)));
+  // Behind Vercel the app sees http, but the forwarded protocol is https: still Secure.
+  assert.ok(/;\s*Secure/.test(await cookieFor('http://localhost:3000/api/student/login', { 'x-forwarded-proto': 'https' })));
+});
+
 test('route me / pin / logout: reasons, a fresh cookie after a new PIN', async () => {
   const { accounts } = setup();
   const { cls, pins } = await classWithStudents(accounts);
