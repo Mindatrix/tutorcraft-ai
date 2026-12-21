@@ -5,7 +5,7 @@ Tạo bởi `tests/link-graph.test.ts` (chạy lại: `npm test` với `LINK_GRA
 ## Tổng
 
 - Route trang (app/**/page.tsx): 43
-- Liên kết nội bộ quét được: 165
+- Liên kết nội bộ quét được: 166
 - Đường dẫn sai: 0
 - Route mồ côi (không có liên kết vào, trừ ngoại lệ): 0
 - Liên kết không chắc (ghép bằng biến): 50
@@ -60,7 +60,7 @@ Ngoại lệ (vào từ ngoài, không cần liên kết vào): `/`, `/privacy`,
 | `/student/play` | 2 |
 | `/terms` | 1 |
 | `/tools` | 2 |
-| `/tutor` | 3 |
+| `/tutor` | 4 |
 | `/tutor/battles` | 5 |
 | `/tutor/classes` | 9 |
 | `/tutor/create` | 8 |
@@ -73,9 +73,9 @@ Ngoại lệ (vào từ ngoài, không cần liên kết vào): `/`, `/privacy`,
 Đường dẫn ghép bằng biến hoặc hàm: không đoán được trang đích, không tính là lỗi.
 
 - `next` ở `src/components/auth/TutorGate.tsx:81`
-- `source.sourceUrl` ở `src/components/credits/DictionaryCreditsSection.tsx:86`
-- `source.licenseUrl` ở `src/components/credits/DictionaryCreditsSection.tsx:96`
-- `DERIVATIVE_LICENSE_URL` ở `src/components/credits/DictionaryCreditsSection.tsx:118`
+- `source.sourceUrl` ở `src/components/credits/DictionaryCreditsSection.tsx:96`
+- `source.licenseUrl` ở `src/components/credits/DictionaryCreditsSection.tsx:110`
+- `DERIVATIVE_LICENSE_URL` ở `src/components/credits/DictionaryCreditsSection.tsx:134`
 - `buildAssignLessonHref({ deckId: deck.id` ở `src/components/flashcard/DeckDetailView.tsx:566`
 - `dueSession ? dueSession.backHref : '/flashcard-demo/deck/${deck.id` ở `src/components/flashcard/FlipStudyView.tsx:586`
 - `dueSession.backHref` ở `src/components/flashcard/FlipStudyView.tsx:845`
