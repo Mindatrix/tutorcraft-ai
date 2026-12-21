@@ -9,7 +9,7 @@ import { buildLinkGraph, linkGraphReport, linkSegments, listRoutes, orphans, rou
 // LINK_GRAPH_WRITE=1 npm test also writes docs/link-graph-report.md.
 
 /** N6: set to true to make an orphan page fail the test. */
-const ENFORCE_ORPHANS = false;
+const ENFORCE_ORPHANS = true;
 
 /** Pages reached from outside (typed, bookmarked, sent by a tutor, sign-in, search), internal pages. */
 const ORPHAN_EXCEPTIONS = ['/', '/privacy', '/terms', '/credits', '/tools', '/tutor', '/student/me', '/game-kit-demo', '/tutor/reset-password'];
