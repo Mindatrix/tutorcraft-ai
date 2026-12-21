@@ -203,6 +203,31 @@ test('lessons create: own custom topic works; unknown, another tutor topic and "
   }
 });
 
+test('lessons create: official topics the page shows (thien-nhien, sinh-hoat) work; an unknown one keeps the old message', async () => {
+  const s = await setup();
+  for (const [topicId, name] of [['thien-nhien', 'Thiên nhiên'], ['sinh-hoat', 'Sinh hoạt hằng ngày']]) {
+    const r = await createLesson(s, { topicId, topicName: 'Bịa' });
+    assert.equal(r.res.status, 201, topicId);
+    const l = r.data.lesson as unknown as { topicId: string; topicName: string };
+    assert.equal(l.topicId, topicId);
+    assert.equal(l.topicName, name);
+  }
+  const bad = await createLesson(s, { topicId: 'khong-ton-tai' });
+  assert.equal(bad.res.status, 400);
+  assert.equal(bad.data.error, 'Không tìm thấy chủ đề này. Hãy chọn chủ đề có sẵn hoặc chủ đề của bạn.');
+});
+
+test('lessons patch: an official topic (thien-nhien) works; a lesson on an older id still updates', async () => {
+  const s = await setup();
+  const { data } = await createLesson(s, { topicId: 'thuc-an' });
+  const id = String(data.lesson?.id);
+  const res = await s.lessons.update(send('PATCH', `/api/classes/${s.clsA.id}/lessons/${id}`, A, { topicId: 'thien-nhien' }), ctx({ id: s.clsA.id, lid: id }));
+  assert.equal(res.status, 200);
+  const { lesson } = (await res.json()) as { lesson: { topicId: string; topicName: string } };
+  assert.equal(lesson.topicId, 'thien-nhien');
+  assert.equal(lesson.topicName, 'Thiên nhiên');
+});
+
 test('lessons create: bad data 400 in Vietnamese; archived class 409', async () => {
   const s = await setup();
   const cases: [Record<string, unknown>, RegExp][] = [

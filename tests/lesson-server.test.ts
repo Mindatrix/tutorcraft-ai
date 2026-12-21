@@ -21,7 +21,7 @@ import {
   validateTopicName,
   type CustomTopicRow,
 } from '../src/server/topicsServer';
-import { BUILT_IN_TOPICS } from '../src/components/flashcard/topics';
+import { BUILT_IN_TOPICS, OFFICIAL_TOPICS } from '../src/components/flashcard/topics';
 import { collectStudentWeakWords } from '../src/components/flashcard/home-practice/suggestions';
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `w${i}`, en: `word ${i}`, vi: `từ ${i}` }));
@@ -396,7 +396,15 @@ test('topics: custom ids are custom-<8 chars> from the random source', () => {
 
 test('topics: list merges built-in then own (oldest first); lesson topic lookup', () => {
   const list = listTopicsForTutor([own('custom-bbbbbbbb', 'B', '2026-12-02T00:00:00.000Z'), own('custom-aaaaaaaa', 'A')]);
-  assert.equal(list.length, BUILT_IN_TOPICS.length + 2);
+  const officialIds = new Set<string>(OFFICIAL_TOPICS.map((t) => t.id));
+  const olderOnly = BUILT_IN_TOPICS.filter((t) => !officialIds.has(t.id));
+  assert.equal(list.length, OFFICIAL_TOPICS.length + olderOnly.length + 2);
+  // The 42 official topics come first in their own order, then the older ids not among them.
+  assert.deepEqual(list.slice(0, OFFICIAL_TOPICS.length).map((t) => t.id), OFFICIAL_TOPICS.map((t) => t.id));
+  assert.deepEqual(list.slice(OFFICIAL_TOPICS.length, -2).map((t) => t.id), olderOnly.map((t) => t.id));
+  assert.equal(new Set(list.map((t) => t.id)).size, list.length);
+  // Every official topic and every older one can carry a lesson.
+  for (const t of [...OFFICIAL_TOPICS, ...BUILT_IN_TOPICS]) assert.ok(findLessonTopic(t.id, []), t.id);
   assert.deepEqual(list.slice(-2).map((t) => [t.name, t.isCustom]), [['A', true], ['B', true]]);
   assert.equal(findLessonTopic('gia-dinh', [])?.name, 'Gia đình');
   assert.equal(findLessonTopic('custom-aaaaaaaa', [own('custom-aaaaaaaa', 'A')])?.name, 'A');
