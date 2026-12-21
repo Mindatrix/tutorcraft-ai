@@ -49,6 +49,30 @@ export const DICTIONARY_CREDIT_SOURCES: readonly DictionaryCreditSource[] = [
     licenseNoteVi:
       'Tập CEFR-J 1.5 (A1–B2) cho phép dùng miễn phí cả mục đích thương mại khi trích dẫn đầy đủ; riêng tập mở rộng C1/C2 của Octanove trong cùng kho (chưa dùng trong từ điển tĩnh A1–A2) áp dụng CC BY-SA 4.0.',
   },
+  {
+    id: 'octanove-c1-c2',
+    name: 'Octanove Vocabulary Profile C1/C2 1.0',
+    sourceUrl: 'https://github.com/openlanguageprofiles/olp-en-cefrj',
+    sourceLabel: 'github.com/openlanguageprofiles/olp-en-cefrj',
+    licenseName: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    dataUsedVi: 'Phân loại cấp độ từ vựng C1–C2.',
+    modificationsVi: '',
+    citationText: 'Octanove Labs',
+    licenseNoteVi: '',
+  },
+  {
+    id: 'cmu-pronouncing-dict',
+    name: 'CMU Pronouncing Dictionary',
+    sourceUrl: '',
+    sourceLabel: '',
+    licenseName: 'BSD-2-Clause',
+    licenseUrl: 'https://opensource.org/license/bsd-2-clause',
+    dataUsedVi: 'Phát âm.',
+    modificationsVi: '',
+    citationText: 'Carnegie Mellon University',
+    licenseNoteVi: '',
+  },
 ] as const;
 
 export const DERIVATIVE_LICENSE_URL =

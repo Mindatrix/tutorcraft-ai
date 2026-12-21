@@ -14,7 +14,6 @@ import {
   Layers,
   RefreshCw,
   Search,
-  ShieldAlert,
   SlidersHorizontal,
   Trash2,
   Volume2,
@@ -367,7 +366,7 @@ export default function DictionaryView({
   );
 
   const runLookup = useCallback(
-    async (rawWord: string, options?: { simulateError?: boolean }) => {
+    async (rawWord: string) => {
       const cleaned = rawWord.trim();
       setQuery(cleaned);
       setIsDropdownOpen(false);
@@ -377,16 +376,15 @@ export default function DictionaryView({
       stopSpeaking();
       setSpeakingKey(null);
 
-      if (!cleaned && !options?.simulateError) {
+      if (!cleaned) {
         setViewState({ status: 'idle' });
         return;
       }
 
       const currentRequestId = ++requestIdRef.current;
-      setViewState({ status: 'loading', query: cleaned || 'curious' });
+      setViewState({ status: 'loading', query: cleaned });
 
-      const result = await lookupWithStaticData(cleaned || 'curious', {
-        simulateError: options?.simulateError,
+      const result = await lookupWithStaticData(cleaned, {
         indexItems: staticIndex,
         levelFilter,
       });
@@ -1711,28 +1709,6 @@ export default function DictionaryView({
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Xuất danh sách thiếu ({missingQueries.length})</span>
-              </button>
-            </section>
-
-            {/* Discreet Demo State Trigger for QA — gỡ trước khi phát hành */}
-            <section
-              aria-label="Demo kiểm thử trạng thái lỗi"
-              className="border-t border-black/10 pt-4"
-            >
-              <button
-                type="button"
-                onClick={() =>
-                  void runLookup(query || 'curious', { simulateError: true })
-                }
-                className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[#6E6E73] hover:text-[#D9531E]"
-              >
-                <span className="border border-black/20 bg-[#F5F5F7] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#515154]">
-                  Demo
-                </span>
-                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="underline decoration-black/25 underline-offset-4">
-                  Mô phỏng trạng thái lỗi tra từ
-                </span>
               </button>
             </section>
           </aside>
