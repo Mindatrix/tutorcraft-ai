@@ -130,3 +130,68 @@ test('design tokens: straw is never a text colour in src/ and app/', () => {
   }
   assert.deepEqual(found, []);
 });
+
+// ---------- DESIGN bản 2 (22/12/2026): the same names, light and dark ----------
+
+const THEME_NAMES = ['paper', 'card', 'ink', 'ash', 'line', 'line-strong', 'focus', 'sea-surface', 'sea-line', 'sea-text', 'straw', 'on-straw'] as const;
+type ThemeName = (typeof THEME_NAMES)[number];
+
+const LIGHT_V2: Record<ThemeName, string> = {
+  paper: '#F6F3EE', card: '#FFFFFF', ink: '#14110E', ash: '#5F5A53', line: '#B5ADA2', 'line-strong': '#8A847B',
+  focus: '#0B5FD8', 'sea-surface': '#EAF4FA', 'sea-line': '#94C5E2', 'sea-text': '#1F5677', straw: '#F2B632', 'on-straw': '#14110E',
+};
+const DARK_V2: Record<ThemeName, string> = {
+  paper: '#15130F', card: '#1F1C17', ink: '#F6F3EE', ash: '#B4AEA4', line: '#4A443C', 'line-strong': '#8F887E',
+  focus: '#6AA9FF', 'sea-surface': '#14232D', 'sea-line': '#2F5A73', 'sea-text': '#9CCDE8', straw: '#F2B632', 'on-straw': '#14110E',
+};
+
+/** The variables of one CSS rule, by its selector as written in app/globals.css. */
+function themeBlock(selector: string): Record<string, string> {
+  const start = css.indexOf(`${selector} {`);
+  assert.ok(start >= 0, `app/globals.css has "${selector} {"`);
+  const body = css.slice(start, css.indexOf('}', start));
+  return Object.fromEntries([...body.matchAll(/--tc-([a-z-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim().toUpperCase()]));
+}
+
+const MODES = [
+  ['light', themeBlock(':root,\n[data-theme="light"],\n[data-tc-light-only]:not([data-tutor-shell] *)'), LIGHT_V2],
+  ['dark', themeBlock('[data-theme="dark"]'), DARK_V2],
+] as const;
+
+test('theme tokens: every name in both themes, values as DESIGN bản 2; straw and on-straw the same in both', () => {
+  for (const [mode, block, want] of MODES) {
+    for (const n of THEME_NAMES) assert.equal(block[n], want[n], `${mode} ${n}`);
+  }
+  assert.equal(LIGHT_V2.straw, DARK_V2.straw);
+  assert.equal(LIGHT_V2['on-straw'], DARK_V2['on-straw']);
+});
+
+test('theme tokens: the colour utilities read the theme variables; the PR #187 block is still there', () => {
+  const inline = css.slice(css.lastIndexOf('@theme inline {'), css.indexOf('}', css.lastIndexOf('@theme inline {')));
+  for (const n of THEME_NAMES) assert.match(inline, new RegExp(`--color-tc-${n}: var\\(--tc-${n}\\);`), n);
+  assert.match(inline, /--color-tc-line-input: var\(--tc-line-strong\);/);
+  assert.match(css, /@theme static \{\n {2}--color-tc-ink: #14110E;/);
+  assert.match(css, /\[data-theme="dark"\] \{/);
+});
+
+test('theme tokens: contrast in both themes (text ≥ 4.5, strong line ≥ 3, line ≥ 1.5, on straw ≥ 4.5, sea ≥ 4.5)', () => {
+  for (const [mode, , v] of MODES) {
+    const check = (fg: ThemeName, bg: ThemeName, min: number) => {
+      const ratio = contrast(v[fg], v[bg]);
+      assert.ok(ratio >= min, `${mode}: ${fg} on ${bg} ${ratio.toFixed(2)} < ${min}`);
+    };
+    for (const bg of ['paper', 'card'] as const) {
+      for (const fg of ['ink', 'ash', 'focus'] as const) check(fg, bg, 4.5);
+      check('line-strong', bg, 3);
+      check('line', bg, 1.5);
+    }
+    check('on-straw', 'straw', 4.5);
+    check('sea-text', 'sea-surface', 4.5);
+  }
+});
+
+test('theme tokens: no white text on a light ground (light ink is dark; dark grounds stay dark)', () => {
+  assert.ok(luminance(LIGHT_V2.ink) < 0.05 && luminance(LIGHT_V2.ash) < 0.2, 'light text is dark');
+  for (const bg of ['paper', 'card', 'sea-surface'] as const) assert.ok(luminance(LIGHT_V2[bg]) > 0.8, `light ${bg} is light`);
+  for (const bg of ['paper', 'card', 'sea-surface'] as const) assert.ok(luminance(DARK_V2[bg]) < 0.05, `dark ${bg} is dark`);
+});

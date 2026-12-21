@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { ArrowLeft, Loader2, Plus, Rocket, AlertTriangle, BookOpen, RefreshCw, FileText } from 'lucide-react';
+import { TcButton } from '../ui/TcButton';
 import {
   BOSS_AVATARS,
   MAP_SETTINGS,
@@ -150,16 +151,16 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
 
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-2 px-4 py-3 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-emerald-400 text-sm">
+      <div className="flex items-start gap-2 px-4 py-3 bg-tc-sea-surface border border-tc-sea-line rounded-tc-card text-tc-sea-text text-base">
         <div>
           <div>{draft.provider} · {draft.questions.length} câu · Mức {levelLabel(draft.settings.level)} · {draft.execution_time}</div>
-          <div className="text-xs text-emerald-400/70">{draft.attempts.map((a) => `${a.model}: ${a.ok ? 'OK' : a.error} (${a.ms}ms)`).join(' → ')}</div>
-          {draft.review_topics.length > 0 && <div className="text-xs text-sky-400">🔁 Ôn tập lặp lại: {draft.review_topics.join(', ')}</div>}
+          <div className="text-xs text-tc-sea-text">{draft.attempts.map((a) => `${a.model}: ${a.ok ? 'OK' : a.error} (${a.ms}ms)`).join(' → ')}</div>
+          {draft.review_topics.length > 0 && <div className="text-xs text-tc-sea-text">🔁 Ôn tập lặp lại: {draft.review_topics.join(', ')}</div>}
         </div>
       </div>
 
       {draft.document_info && (draft.document_info.truncated || draft.document_info.chunks > 1) && (
-        <div className="flex items-start gap-2 px-4 py-3 border border-sky-500/30 bg-sky-500/10 rounded-xl text-sky-300 text-sm">
+        <div className="flex items-start gap-2 px-4 py-3 border border-tc-line-strong bg-tc-sea-surface rounded-xl text-tc-sea-text text-sm">
           <FileText className="w-4 h-4 mt-0.5 shrink-0" />
           <div>
             Tài liệu “{draft.document_info.name}” dài {draft.document_info.chars.toLocaleString('en-US')} ký tự
@@ -172,9 +173,9 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
       )}
 
       {(draft.fill || bankIdx.length > 0) && (
-        <div role="alert" className="px-4 py-3 border-2 border-amber-400/70 bg-amber-500/10 rounded-xl text-amber-200 text-sm space-y-2">
+        <div role="alert" className="px-4 py-3 border border-tc-line-strong bg-tc-paper rounded-tc-card text-tc-ink text-base space-y-2">
           <div className="flex items-start gap-2">
-            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-400" />
+            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-tc-ink" />
             <div>
               {draft.fill?.reason === 'ai_failed'
                 ? <><b>AI không phản hồi được</b> — toàn bộ {draft.fill.fromBank} câu đang lấy từ <b>ngân hàng câu hỏi chung</b> (tiếng Anh tổng quát, không theo bài học của bạn).</>
@@ -185,7 +186,7 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
             </div>
           </div>
           {bankIdx.length > 0 && draft.request && (
-            <button type="button" onClick={refill} disabled={refilling} className="text-sm flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/60 hover:bg-amber-500/20 disabled:opacity-50">
+            <button type="button" onClick={refill} disabled={refilling} className="text-sm flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-tc-line-strong hover:bg-tc-paper disabled:opacity-50">
               {refilling ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} Nhờ AI viết lại {bankIdx.length} câu này
             </button>
           )}
@@ -195,20 +196,20 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
 
       {/* Đua thuyền / Câu cá / Leo núi / Kéo co / Đại chiến Boss: the game's own scene, nothing to edit */}
       {(choice === 'kayak' || choice === 'fishing' || choice === 'climb' || choice === 'tug' || choice === 'raid') && (
-        <section className="border-l-4 border-sky-400 bg-white/[0.04] p-5 space-y-3" data-preview-game={choice}>
-          <h2 className="text-lg font-bold text-sky-300">{playChoice(choice).icon} {playChoice(choice).name}</h2>
-          <GameScenePreview game={choice === 'kayak' ? 'kayak_rush' : choice === 'climb' ? 'mountain_climb' : choice === 'tug' ? 'tug_of_war' : choice === 'raid' ? 'boss_raid' : 'river_fishing'} hero={{ avatar: '🦊' }} legs={questions.length} className="border-2 border-slate-700" />
-          <p className="text-sm text-slate-400">{playChoice(choice).blurb}</p>
+        <section className="rounded-tc-card border border-tc-line bg-tc-paper p-5 space-y-3" data-preview-game={choice}>
+          <h2 className="text-lg font-bold text-tc-sea-text">{playChoice(choice).icon} {playChoice(choice).name}</h2>
+          <GameScenePreview game={choice === 'kayak' ? 'kayak_rush' : choice === 'climb' ? 'mountain_climb' : choice === 'tug' ? 'tug_of_war' : choice === 'raid' ? 'boss_raid' : 'river_fishing'} hero={{ avatar: '🦊' }} legs={questions.length} className="border-2 border-tc-line" />
+          <p className="text-sm text-tc-ash">{playChoice(choice).blurb}</p>
         </section>
       )}
       {choice === 'standard' && (
-        <p className="border-l-4 border-slate-500 bg-white/[0.04] px-5 py-3 text-sm text-slate-300">📋 Làm bài thường: học sinh chỉ thấy câu hỏi, không có game.</p>
+        <p className="rounded-tc-card border border-tc-line bg-tc-paper px-5 py-3 text-sm text-tc-ash">Làm bài thường: học sinh chỉ thấy câu hỏi, không có game.</p>
       )}
 
       {/* Đấu Boss: the Boss + arena */}
       {bossGame && (
-      <section className="border-l-4 border-rose-400 bg-white/[0.04] p-5 space-y-4">
-        <h2 className="text-lg font-bold text-rose-400">👹 Boss & Bản đồ</h2>
+      <section className="rounded-tc-card border border-tc-line bg-tc-paper p-5 space-y-4">
+        <h2 className="text-lg font-bold text-tc-ink">👹 Boss & Bản đồ</h2>
           <>
             <BattleCanvas boss={boss} heroAvatar="🦊" heroName="Học sinh" bossHp={sim.bossHp} bossMax={bossMax} hp={sim.hp} hpMax={100} shield={false} event={sim.event} bossPhase={sim.phase} />
             <div className="flex flex-wrap gap-2">
@@ -235,7 +236,7 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
           <span className={label}>Tạo hình Boss</span>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {BOSS_AVATARS.map((a) => (
-              <button key={a.id} type="button" onClick={() => setB('boss_avatar', a.id)} aria-pressed={boss.boss_avatar === a.id} className={`p-3 rounded-xl border text-sm font-bold ${boss.boss_avatar === a.id ? 'border-rose-500 bg-rose-500/10' : 'border-slate-800 bg-slate-950 hover:border-slate-600'}`}>
+              <button key={a.id} type="button" onClick={() => setB('boss_avatar', a.id)} aria-pressed={boss.boss_avatar === a.id} className={`min-h-11 p-3 rounded-tc-card border text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${boss.boss_avatar === a.id ? 'border-tc-straw bg-tc-straw text-tc-on-straw' : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'}`}>
                 {a.emoji} {a.name}
               </button>
             ))}
@@ -245,7 +246,7 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
           <span className={label}>Bối cảnh bản đồ</span>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {MAP_SETTINGS.map((m) => (
-              <button key={m.id} type="button" onClick={() => setB('map_setting', m.id)} aria-pressed={boss.map_setting === m.id} className={`p-2.5 rounded-xl border text-sm ${boss.map_setting === m.id ? 'border-amber-500 bg-amber-500/10' : 'border-slate-800 bg-slate-950 hover:border-slate-600'}`}>
+              <button key={m.id} type="button" onClick={() => setB('map_setting', m.id)} aria-pressed={boss.map_setting === m.id} className={`min-h-11 p-2.5 rounded-tc-card border text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${boss.map_setting === m.id ? 'border-tc-straw bg-tc-straw text-tc-on-straw' : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'}`}>
                 {m.name}
               </button>
             ))}
@@ -286,33 +287,33 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
 
       {/* Teaching notes */}
       {draft.teaching_notes.length > 0 && (
-        <section className="border-l-4 border-amber-400 bg-white/[0.04] p-5">
-          <h2 className="text-lg font-bold text-amber-400 mb-3 flex items-center gap-2"><BookOpen className="w-5 h-5" /> Gợi ý giáo án</h2>
-          <ol className="space-y-2 list-decimal list-inside text-sm text-slate-300">
+        <section className="rounded-tc-card border border-tc-line bg-tc-paper p-5">
+          <h2 className="text-lg font-bold text-tc-ink mb-3 flex items-center gap-2"><BookOpen className="w-5 h-5" /> Gợi ý giáo án</h2>
+          <ol className="space-y-2 list-decimal list-inside text-sm text-tc-ash">
             {draft.teaching_notes.map((n, i) => <li key={i}>{n}</li>)}
           </ol>
           {draft.knowledge_matrix && draft.knowledge_matrix.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
-              {draft.knowledge_matrix.map((k) => <span key={k.topic} title={k.summary} className="text-xs px-2 py-1 rounded-lg bg-slate-950 border border-slate-800">{k.topic}</span>)}
+              {draft.knowledge_matrix.map((k) => <span key={k.topic} title={k.summary} className="text-xs px-2 py-1 rounded-lg bg-tc-paper border border-tc-line">{k.topic}</span>)}
             </div>
           )}
         </section>
       )}
 
       {/* Questions */}
-      <section className="border-l-4 border-slate-500 bg-white/[0.04] p-5 space-y-3">
+      <section className="rounded-tc-card border border-tc-line bg-tc-paper p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold text-blue-400">Câu hỏi ({questions.length}){bossGame ? ` · Boss HP ${weightedHp.toLocaleString('en-US')}` : ''}</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-lg font-bold text-tc-ink">Câu hỏi ({questions.length}){bossGame ? ` · Boss HP ${weightedHp.toLocaleString('en-US')}` : ''}</h2>
+            <p className="text-xs text-tc-ash">
               {typeCounts.map(([t, n]) => `${QUESTION_TYPES[t].icon} ${QUESTION_TYPES[t].nameVi} ×${n}`).join(' · ')}{bossGame ? ' — HP tính theo dạng bài và độ khó (tự luận ×3, đọc hiểu ×2.5, nối cặp ×2…)' : ''}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <select aria-label="Dạng câu mới" value={newType} onChange={(e) => setNewType(e.target.value as QuestionType)} className="text-xs bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5">
+            <select aria-label="Dạng câu mới" value={newType} onChange={(e) => setNewType(e.target.value as QuestionType)} className="min-h-11 text-base text-tc-ink bg-tc-card border border-tc-line-strong rounded-tc-input px-2 py-1.5">
               {QUESTION_TYPE_IDS.map((t) => <option key={t} value={t}>{QUESTION_TYPES[t].icon} {QUESTION_TYPES[t].nameVi}</option>)}
             </select>
-            <button type="button" onClick={addQ} className="text-sm flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800"><Plus className="w-4 h-4" /> Thêm câu</button>
+            <button type="button" onClick={addQ} className="text-sm flex items-center gap-1 px-3 py-1.5 rounded-lg border border-tc-line hover:bg-tc-card"><Plus className="w-4 h-4" /> Thêm câu</button>
           </div>
         </div>
         {questions.map((q, i) => (
@@ -320,23 +321,23 @@ export default function PreviewStep({ draft, onBack, onPublished }: { draft: Stu
         ))}
       </section>
 
-      <div className="sticky bottom-3 border-t-2 border-amber-300/70 bg-slate-950/95 backdrop-blur p-3 flex flex-col sm:flex-row gap-2">
-        <button type="button" onClick={onBack} className="tc-sticker tc-sticker--ghost"><ArrowLeft className="w-4 h-4" /> Quay lại</button>
-        <button type="button" onClick={publish} disabled={!canPublish || publishing} className="tc-sticker tc-sticker--coral flex-1 disabled:opacity-50 disabled:pointer-events-none">
-          {publishing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Rocket className="w-5 h-5" />} Xuất bản Đấu trường
-        </button>
+      <div className="sticky bottom-3 rounded-tc-card border border-tc-line bg-tc-card p-3 flex flex-col sm:flex-row gap-2">
+        <TcButton variant="secondary" onClick={onBack}><ArrowLeft className="w-4 h-4" aria-hidden="true" /> Quay lại</TcButton>
+        <TcButton onClick={publish} disabled={!canPublish} loading={publishing} loadingLabel="Đang xuất bản…" className="flex-1">
+          <Rocket className="w-5 h-5" aria-hidden="true" /> Xuất bản Đấu trường
+        </TcButton>
       </div>
       {(problemCount > 0 || questions.length < 2) && (
-        <p className="text-sm text-amber-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {questions.length < 2 ? 'Cần ít nhất 2 câu hỏi.' : `${problemCount} câu cần sửa trước khi xuất bản.`}</p>
+        <p className="text-sm text-tc-ink flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {questions.length < 2 ? 'Cần ít nhất 2 câu hỏi.' : `${problemCount} câu cần sửa trước khi xuất bản.`}</p>
       )}
-      {error && <p role="alert" className="text-sm text-rose-400 flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {error}</p>}
+      {error && <p role="alert" className="text-sm text-tc-ink flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> {error}</p>}
     </div>
   );
 }
 
 function PreviewBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="px-3 py-1.5 rounded-lg border border-slate-700 text-sm hover:bg-slate-800">
+    <button type="button" onClick={onClick} className="min-h-11 px-3 py-1.5 rounded-tc-button border border-tc-line-strong text-base text-tc-ink hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus">
       {children}
     </button>
   );

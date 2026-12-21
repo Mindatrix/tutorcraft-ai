@@ -98,7 +98,7 @@ export default function ParticleThinking({ text = 'Đang soạn bài…', hint, 
   return (
     <div role="status" aria-live="polite" className="w-full text-center">
       <canvas ref={ref} style={{ width: '100%', height }} aria-label={text} />
-      {hint && <p className="text-sm text-slate-400 -mt-2">{hint}</p>}
+      {hint && <p className="text-sm text-tc-ash -mt-2">{hint}</p>}
     </div>
   );
 }

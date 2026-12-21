@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { TC_FOCUS_RING, tcJoin } from './tcClasses';
 
-// A chip that can be picked: picked is straw behind ink text (never straw text), with a check
+// A chip that can be picked: picked is straw behind on-straw ink (never straw text), with a check
 // mark so the state does not rest on colour alone. At least 44px high to tap.
 
 export interface TcChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
@@ -11,9 +11,9 @@ export interface TcChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 
 export function tcChipClasses(selected = false, className?: string): string {
   return tcJoin(
-    'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-tc-chip border px-3 font-tc-body text-base text-tc-ink',
+    'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-tc-chip border px-3 font-tc-body text-base',
     TC_FOCUS_RING,
-    selected ? 'border-tc-straw bg-tc-straw font-tc-semibold' : 'border-tc-line-input bg-tc-card hover:bg-tc-paper',
+    selected ? 'border-tc-straw bg-tc-straw text-tc-on-straw font-tc-semibold' : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper',
     'cursor-pointer disabled:cursor-not-allowed disabled:opacity-60',
     className,
   );

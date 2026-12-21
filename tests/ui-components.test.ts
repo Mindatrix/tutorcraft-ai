@@ -37,14 +37,15 @@ describe('TcButton', () => {
   it('primary: straw behind ink, 44px, token radius, focus ring, a real button', () => {
     const out = html(createElement(TcButton, null, 'Giao bài'));
     const c = classesOf(out, 'button');
-    has(c, 'bg-tc-straw', 'text-tc-ink', 'h-tc-button', 'min-h-tc-button', 'rounded-tc-button', 'text-base', 'focus-visible:outline-tc-focus');
+    // DESIGN bản 2: text on straw is on-straw ink (the same dark in both themes).
+    has(c, 'bg-tc-straw', 'text-tc-on-straw', 'h-tc-button', 'min-h-tc-button', 'rounded-tc-button', 'text-base', 'focus-visible:outline-tc-focus');
     assert.match(out, /type="button"/);
     assert.match(out, />Giao bài</);
     noWideFixedWidth(out);
   });
 
   it('secondary has the input-line border; link is focus blue with underline on hover', () => {
-    has(classesOf(html(createElement(TcButton, { variant: 'secondary' }, 'Huỷ')), 'button'), 'border-tc-line-input', 'text-tc-ink', 'bg-tc-card');
+    has(classesOf(html(createElement(TcButton, { variant: 'secondary' }, 'Huỷ')), 'button'), 'border-tc-line-strong', 'text-tc-ink', 'bg-tc-card');
     has(classesOf(html(createElement(TcButton, { variant: 'link' }, 'Xem thêm')), 'button'), 'text-tc-focus', 'hover:underline');
   });
 
@@ -54,6 +55,9 @@ describe('TcButton', () => {
 
   it('disabled and loading cannot be pressed; loading says so in Vietnamese', () => {
     assert.match(html(createElement(TcButton, { disabled: true }, 'Lưu')), /disabled=""/);
+    const locked = html(createElement(TcButton, { disabled: true }, 'Lưu'));
+    for (const c of ['border-dashed', 'text-tc-ash', 'border-tc-line-strong']) assert.ok(classesOf(locked, 'button').includes(c), c);
+    assert.ok(!classesOf(locked, 'button').includes('bg-tc-straw'));
     const busy = html(createElement(TcButton, { loading: true }, 'Lưu'));
     assert.match(busy, /disabled=""/);
     assert.match(busy, /aria-busy="true"/);
@@ -83,7 +87,7 @@ describe('TcIconButton', () => {
 describe('TcTextInput', () => {
   it('48px, 16px text, token radius, input-line border, card background, label tied to the box', () => {
     const out = html(createElement(TcTextInput, { label: 'Tên lớp', hint: 'Tối đa 40 ký tự', id: 'ten-lop' }));
-    has(classesOf(out, 'input'), 'h-tc-input', 'text-base', 'rounded-tc-input', 'border-tc-line-input', 'bg-tc-card', 'w-full', 'min-w-0');
+    has(classesOf(out, 'input'), 'h-tc-input', 'text-base', 'rounded-tc-input', 'border-tc-line-strong', 'bg-tc-card', 'w-full', 'min-w-0');
     assert.match(out, /<label for="ten-lop"/);
     assert.match(out, /aria-describedby="ten-lop-hint"/);
     assert.match(out, /Tối đa 40 ký tự/);
@@ -120,11 +124,11 @@ describe('TcChip', () => {
   it('token radius, at least 44px; picked is straw behind ink, with a check mark and aria-pressed', () => {
     const off = html(createElement(TcChip, {} as TcChipProps, 'A1'));
     const offC = classesOf(off, 'button');
-    has(offC, 'rounded-tc-chip', 'min-h-11', 'text-tc-ink', 'border-tc-line-input');
+    has(offC, 'rounded-tc-chip', 'min-h-11', 'text-tc-ink', 'border-tc-line-strong');
     assert.ok(!offC.includes('bg-tc-straw'));
     assert.match(off, /aria-pressed="false"/);
     const on = html(createElement(TcChip, { selected: true } as TcChipProps, 'A1'));
-    has(classesOf(on, 'button'), 'bg-tc-straw', 'text-tc-ink');
+    has(classesOf(on, 'button'), 'bg-tc-straw', 'text-tc-on-straw');
     assert.match(on, /aria-pressed="true"/);
     assert.match(on, /<svg aria-hidden="true"/);
   });

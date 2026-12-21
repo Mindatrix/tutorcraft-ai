@@ -1,7 +1,8 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import { TC_FOCUS_RING, tcJoin } from './tcClasses';
 
-// Button on the design tokens. Straw is only ever a background here; text on it is ink.
+// Button on the design tokens. Straw is only ever a background here; text on it is on-straw ink
+// (the same dark in both themes).
 
 export type TcButtonVariant = 'primary' | 'secondary' | 'link';
 export type TcButtonSize = 'default' | 'student';
@@ -23,10 +24,13 @@ export type TcButtonProps =
   | (TcButtonOwnProps & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof TcButtonOwnProps> & { href: string; disabled?: boolean });
 
 export const TC_BUTTON_VARIANT: Record<TcButtonVariant, string> = {
-  primary: 'bg-tc-straw text-tc-ink border border-tc-straw hover:brightness-95',
-  secondary: 'bg-tc-card text-tc-ink border border-tc-line-input hover:bg-tc-paper',
+  primary: 'bg-tc-straw text-tc-on-straw border border-tc-straw hover:brightness-95',
+  secondary: 'bg-tc-card text-tc-ink border border-tc-line-strong hover:bg-tc-paper',
   link: 'bg-transparent text-tc-focus border border-transparent hover:underline underline-offset-4',
 };
+
+/** Locked (disabled, not loading): dashed strong line, ash text. Put the reason in a line below. */
+export const TC_BUTTON_LOCKED = 'bg-transparent text-tc-ash border border-dashed border-tc-line-strong';
 
 export const TC_BUTTON_SIZE: Record<TcButtonSize, string> = {
   default: 'h-tc-button min-h-tc-button px-4',
@@ -43,9 +47,10 @@ export function tcButtonClasses({
     'inline-flex max-w-full items-center justify-center gap-2 rounded-tc-button font-tc-body text-base font-tc-semibold',
     'transition-colors',
     TC_FOCUS_RING,
-    TC_BUTTON_VARIANT[variant],
+    // A locked button is drawn plainly locked (dashed line, ash text), never just faded.
+    disabled ? TC_BUTTON_LOCKED : TC_BUTTON_VARIANT[variant],
     TC_BUTTON_SIZE[size],
-    disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+    disabled ? 'cursor-not-allowed' : 'cursor-pointer',
     className,
   );
 }
@@ -62,7 +67,8 @@ function Spinner() {
 export function TcButton(props: TcButtonProps) {
   const { variant, size, loading = false, loadingLabel = 'Đang xử lý…', className, children, ...rest } = props;
   const blocked = Boolean(rest.disabled) || loading;
-  const classes = tcButtonClasses({ variant, size, disabled: blocked, className });
+  // While loading it keeps its own look (with the spinner); only a real lock is drawn locked.
+  const classes = tcButtonClasses({ variant, size, disabled: Boolean(rest.disabled) && !loading, className });
   const content = loading ? (
     <>
       <Spinner />

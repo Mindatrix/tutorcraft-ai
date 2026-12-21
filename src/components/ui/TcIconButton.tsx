@@ -16,7 +16,7 @@ export function tcIconButtonClasses(variant: 'secondary' | 'ghost' = 'secondary'
   return tcJoin(
     'inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-tc-button text-tc-ink',
     TC_FOCUS_RING,
-    variant === 'secondary' ? 'border border-tc-line-input bg-tc-card hover:bg-tc-paper' : 'border border-transparent bg-transparent hover:bg-tc-paper',
+    variant === 'secondary' ? 'border border-tc-line-strong bg-tc-card hover:bg-tc-paper' : 'border border-transparent bg-transparent hover:bg-tc-paper',
     disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
     className,
   );

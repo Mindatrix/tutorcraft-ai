@@ -1,6 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import TutorShell from '../../tutor/TutorShell';
+import { TcButton, tcButtonClasses } from '../../ui/TcButton';
+import { TcCard } from '../../ui/TcCard';
+import { TcListState } from '../../ui/TcListState';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { tutorSignInHref } from '../../auth/safeNext';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,11 +13,9 @@ import {
   ArrowLeft,
   ArrowUpDown,
   Award,
-  BookOpen,
   Download,
   Info,
   LogIn,
-  RotateCcw,
   Users,
 } from 'lucide-react';
 import {
@@ -252,62 +254,37 @@ export default function HomePracticeReportView() {
     URL.revokeObjectURL(url);
   };
 
+  // Light tutor frame (DESIGN.md, 21/12/2026): "Kết quả" lit in the tutor menu; Tải .csv is the one
+  // straw button of the page.
   return (
-    <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
-      {/* Header cố định nền sáng */}
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-white">
-        <div className="mx-auto flex min-h-[56px] max-w-[1040px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <Link
-              href={TUTOR_WORKSPACE_HREF}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Về Bàn làm việc</span>
-            </Link>
-            <Link
-              href="/flashcard-demo"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
-            >
-              <span>Thư viện</span>
-            </Link>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-bold uppercase tracking-wider text-[#005BB5]">
-                Báo cáo gia sư
-              </p>
-              <p className="truncate text-sm font-bold text-[#1D1D1F]">
-                Luyện ở nhà · {selectedClassName}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
+    <TutorShell kicker={`Gia sư · ${selectedClassName}`} title="Báo cáo luyện ở nhà" current="results" wide>
+        <nav aria-label="Liên quan" className="flex flex-wrap items-center gap-2">
+          <Link href={TUTOR_WORKSPACE_HREF} className={tcButtonClasses({ variant: 'secondary' })}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Về Bàn làm việc</span>
+          </Link>
+          <Link href="/flashcard-demo" className={tcButtonClasses({ variant: 'secondary' })}>
+            <span>Thư viện</span>
+          </Link>
+          <TcButton
             disabled={isApiMode && (classesLoading || resultsLoading || report.totalStudents === 0)}
             onClick={handleDownloadCsv}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-base font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+            className="sm:ml-auto"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Tải .csv</span>
-          </button>
-        </div>
-      </header>
+          </TcButton>
+        </nav>
 
-      <main className="mx-auto max-w-[1040px] space-y-5 px-3 py-5 sm:px-6 sm:py-7">
         {/* Nhãn rõ dữ liệu mẫu (chỉ khi ở chế độ demo) */}
         {!isApiMode && (
           <div
             role="status"
-            className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
+            className="flex items-start gap-2.5 rounded-tc-card border border-tc-line bg-tc-card px-4 py-3 text-base text-tc-ink"
           >
-            <Info
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
-              aria-hidden="true"
-            />
+            <Info className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
             <p className="break-words">
-              <strong className="text-[#92400E]">
-                Dữ liệu mẫu — chưa nối máy chủ.
-              </strong>{' '}
+              <strong className="font-semibold">Dữ liệu mẫu, chưa nối máy chủ.</strong>{' '}
               Kết quả luyện ở nhà diễn ra trong phòng riêng và{' '}
               <strong>không tính vào bảng xếp hạng trên lớp</strong>.
             </p>
@@ -316,87 +293,42 @@ export default function HomePracticeReportView() {
 
         {/* Trạng thái tải / 401 / lỗi / chưa có lớp ở chế độ API */}
         {isApiMode && classesLoading ? (
-          <section
-            role="status"
-            className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
-          >
-            Đang tải danh sách lớp của gia sư...
-          </section>
+          <TcListState kind="loading" message="Đang tải danh sách lớp của gia sư..." />
         ) : isApiMode && classesError?.code === 'unauthorized' ? (
-          <section
-            role="alert"
-            className="space-y-4 border border-[#005BB5]/35 bg-white p-6 text-center"
-          >
-            <LogIn
-              className="mx-auto h-8 w-8 text-[#005BB5]"
-              aria-hidden="true"
-            />
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
-              Gia sư cần đăng nhập trước
-            </h1>
-            <p className="mx-auto max-w-md text-sm text-[#515154]">
-              {classesError.message}
-            </p>
-            <Link
-              href={signInHref}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
-            >
+          <TcCard as="section" role="alert" className="space-y-4 text-center">
+            <LogIn className="mx-auto h-8 w-8" aria-hidden="true" />
+            <h2 className="text-lg font-semibold">Gia sư cần đăng nhập trước</h2>
+            <p className="mx-auto max-w-md text-base text-tc-ash">{classesError.message}</p>
+            <Link href={signInHref} className={tcButtonClasses({ variant: 'secondary' })}>
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>Đăng nhập tại trang Gia sư</span>
             </Link>
-          </section>
+          </TcCard>
         ) : isApiMode && classesError ? (
-          <section
-            role="alert"
-            className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
-          >
-            <AlertTriangle
-              className="mx-auto h-7 w-7 text-[#991B1B]"
-              aria-hidden="true"
-            />
-            <p className="text-sm font-bold text-[#991B1B]">
-              {classesError.message}
-            </p>
-            <button
-              type="button"
-              onClick={() => setReloadTick((n) => n + 1)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Thử lại</span>
-            </button>
-          </section>
+          <TcListState kind="error" title={classesError.message} message="Kiểm tra mạng rồi bấm Thử lại." retryLabel="Thử lại" onRetry={() => setReloadTick((n) => n + 1)} />
         ) : isApiMode && classes.length === 0 ? (
-          <section className="space-y-4 border border-black/15 bg-white p-6 text-center">
-            <BookOpen
-              className="mx-auto h-8 w-8 text-[#005BB5]"
-              aria-hidden="true"
-            />
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
-              Chưa có lớp. Tạo lớp ở Lớp của tôi
-            </h1>
-            <p className="mx-auto max-w-md text-sm text-[#515154]">
-              Hãy tạo lớp học và thêm học sinh trước khi xem báo cáo luyện ở nhà.
-            </p>
-            <Link
-              href="/tutor/classes"
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
-            >
-              Mở Lớp của tôi
-            </Link>
-          </section>
+          <TcListState
+            kind="empty"
+            title="Chưa có lớp. Tạo lớp ở Lớp của tôi"
+            message="Hãy tạo lớp học và thêm học sinh trước khi xem báo cáo luyện ở nhà."
+            action={
+              <Link href="/tutor/classes" className={tcButtonClasses({ variant: 'secondary' })}>
+                Mở Lớp của tôi
+              </Link>
+            }
+          />
         ) : (
           <>
             {/* Chọn lớp (chế độ API) */}
             {isApiMode && (
               <section
                 aria-label="Chọn lớp xem báo cáo"
-                className="flex flex-col gap-3 border border-black/15 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                className="flex flex-col gap-3 rounded-tc-card border border-tc-line bg-tc-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
               >
                 <div className="min-w-0 flex-1">
                   <label
                     htmlFor="report-class-select"
-                    className="mb-1 block text-xs font-bold text-[#1D1D1F]"
+                    className="mb-1 block text-base font-semibold text-tc-ink"
                   >
                     Chọn lớp học
                   </label>
@@ -404,7 +336,7 @@ export default function HomePracticeReportView() {
                     id="report-class-select"
                     value={selectedClassId}
                     onChange={(e) => setSelectedClassId(e.target.value)}
-                    className="min-h-[44px] w-full max-w-md border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                    className="min-h-[44px] h-tc-input w-full max-w-md rounded-tc-input border border-tc-line-input bg-tc-card px-3 text-base text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                   >
                     {classes.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -417,18 +349,11 @@ export default function HomePracticeReportView() {
 
                 <div className="flex flex-wrap items-center gap-2">
                   <span
-                    className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-bold ${
-                      homePracticeEnabled
-                        ? 'border-[#1B7A43] bg-[#EAF6EE] text-[#14532D]'
-                        : 'border-[#B42318] bg-[#FEF2F2] text-[#991B1B]'
-                    }`}
+                    className="inline-flex min-h-[44px] items-center rounded-tc-chip border border-tc-line bg-tc-paper px-3.5 text-base font-semibold text-tc-ink"
                   >
                     Luyện ở nhà: {homePracticeEnabled ? 'Đang bật' : 'Đang tắt'}
                   </span>
-                  <Link
-                    href="/tutor/classes"
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-[#F5F5F7] px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
-                  >
+                  <Link href="/tutor/classes" className={tcButtonClasses({ variant: 'secondary' })}>
                     Đổi tại Lớp của tôi
                   </Link>
                 </div>
@@ -439,14 +364,14 @@ export default function HomePracticeReportView() {
             {!isApiMode && (
               <section
                 aria-label="Cài đặt luyện ở nhà cho lớp"
-                className="space-y-3 border border-black/15 bg-white p-4 sm:p-5"
+                className="space-y-3 rounded-tc-card border border-tc-line bg-tc-card p-4 sm:p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <h1 className="text-base font-bold text-[#1D1D1F] sm:text-lg">
+                    <h2 className="text-lg font-semibold text-tc-ink">
                       Cho phép luyện ở nhà cho lớp này
-                    </h1>
-                    <p className="mt-0.5 text-xs text-[#515154]">
+                    </h2>
+                    <p className="mt-0.5 text-base text-tc-ash">
                       Mặc định bật. Gia sư có thể tắt bất cứ lúc nào cho từng lớp.
                     </p>
                   </div>
@@ -458,13 +383,13 @@ export default function HomePracticeReportView() {
                     onClick={() => setHomePracticeEnabled((v) => !v)}
                     className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-bold transition ${
                       homePracticeEnabled
-                        ? 'border-[#1B7A43] bg-[#EAF6EE] text-[#14532D]'
-                        : 'border-[#B42318] bg-[#FEF2F2] text-[#991B1B]'
+                        ? 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text'
+                        : 'border-tc-line-strong bg-tc-paper text-tc-ink'
                     }`}
                   >
                     <span
                       className={`inline-block h-3 w-3 rounded-full ${
-                        homePracticeEnabled ? 'bg-[#14532D]' : 'bg-[#991B1B]'
+                        homePracticeEnabled ? 'bg-tc-sea-text' : 'bg-tc-ink'
                       }`}
                       aria-hidden="true"
                     />
@@ -475,7 +400,7 @@ export default function HomePracticeReportView() {
                 {!homePracticeEnabled && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-semibold text-[#991B1B]"
+                    className="flex items-start gap-2 border border-tc-line-strong bg-tc-paper px-3.5 py-2.5 text-xs font-semibold text-tc-ink"
                   >
                     <AlertTriangle
                       className="mt-0.5 h-4 w-4 shrink-0"
@@ -492,29 +417,9 @@ export default function HomePracticeReportView() {
             )}
 
             {isApiMode && resultsLoading ? (
-              <section
-                role="status"
-                className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
-              >
-                Đang tải báo cáo luyện ở nhà của {selectedClassName}...
-              </section>
+              <TcListState kind="loading" message={`Đang tải báo cáo luyện ở nhà của ${selectedClassName}...`} />
             ) : isApiMode && resultsError ? (
-              <section
-                role="alert"
-                className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
-              >
-                <p className="text-sm font-bold text-[#991B1B]">
-                  {resultsError.message}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setReloadTick((n) => n + 1)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white"
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  <span>Thử lại</span>
-                </button>
-              </section>
+              <TcListState kind="error" title={resultsError.message} message="Kiểm tra mạng rồi bấm Thử lại." retryLabel="Thử lại" onRetry={() => setReloadTick((n) => n + 1)} />
             ) : (
               <>
 
@@ -523,38 +428,38 @@ export default function HomePracticeReportView() {
           aria-label="Tổng quan lớp"
           className="grid grid-cols-2 gap-3 sm:grid-cols-4"
         >
-          <div className="min-w-0 border border-black/15 bg-white p-3.5">
-            <p className="text-xs font-semibold text-[#515154]">
+          <div className="min-w-0 rounded-tc-card border border-tc-line bg-tc-card p-3.5">
+            <p className="text-xs font-semibold text-tc-ash">
               Đã luyện ở nhà
             </p>
-            <p className="mt-1 text-xl font-bold tabular-nums text-[#1D1D1F]">
+            <p className="mt-1 text-xl font-bold tabular-nums text-tc-ink">
               {report.practicedStudentCount}/{report.totalStudents}
             </p>
           </div>
-          <div className="min-w-0 border border-black/15 bg-white p-3.5">
-            <p className="text-xs font-semibold text-[#515154]">
+          <div className="min-w-0 rounded-tc-card border border-tc-line bg-tc-card p-3.5">
+            <p className="text-xs font-semibold text-tc-ash">
               Tỷ lệ đúng TB
             </p>
-            <p className="mt-1 text-xl font-bold tabular-nums text-[#14532D]">
+            <p className="mt-1 text-xl font-bold tabular-nums text-tc-sea-text">
               {report.averageAccuracyPercent !== null
                 ? `${report.averageAccuracyPercent}%`
                 : 'Chưa có'}
             </p>
           </div>
-          <div className="min-w-0 border border-black/15 bg-white p-3.5">
-            <p className="text-xs font-semibold text-[#515154]">
+          <div className="min-w-0 rounded-tc-card border border-tc-line bg-tc-card p-3.5">
+            <p className="text-xs font-semibold text-tc-ash">
               Chưa luyện ở nhà
             </p>
-            <p className="mt-1 text-xl font-bold tabular-nums text-[#92400E]">
+            <p className="mt-1 text-xl font-bold tabular-nums text-tc-ink">
               {report.unpracticedStudents.length} em
             </p>
           </div>
-          <div className="min-w-0 border border-black/15 bg-white p-3.5">
-            <p className="flex items-center gap-1 text-xs font-semibold text-[#515154]">
-              <Award className="h-3.5 w-3.5 text-[#005BB5]" aria-hidden="true" />
+          <div className="min-w-0 rounded-tc-card border border-tc-line bg-tc-card p-3.5">
+            <p className="flex items-center gap-1 text-xs font-semibold text-tc-ash">
+              <Award className="h-3.5 w-3.5 text-tc-focus" aria-hidden="true" />
               <span>Luyện nhiều nhất</span>
             </p>
-            <p className="mt-1 truncate text-base font-bold text-[#1D1D1F]">
+            <p className="mt-1 truncate text-base font-bold text-tc-ink">
               {report.mostActiveStudent
                 ? `${report.mostActiveStudent.label} (${report.mostActiveStudent.totalAttempts} lượt)`
                 : 'Chưa có'}
@@ -565,21 +470,21 @@ export default function HomePracticeReportView() {
         {/* 1. Bảng từng học sinh (có thể sắp xếp, cuộn ngang trong khung) */}
         <section
           aria-labelledby="home-report-students-heading"
-          className="space-y-3 border border-black/15 bg-white p-4 sm:p-6"
+          className="space-y-3 rounded-tc-card border border-tc-line bg-tc-card p-4 sm:p-6"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h2
               id="home-report-students-heading"
-              className="flex items-center gap-2 text-base font-bold text-[#1D1D1F]"
+              className="flex items-center gap-2 text-lg font-semibold text-tc-ink"
             >
-              <Users className="h-4 w-4 text-[#005BB5]" aria-hidden="true" />
+              <Users className="h-4 w-4" aria-hidden="true" />
               <span>1. Kết quả từng học sinh ({report.students.length} em)</span>
             </h2>
 
             <div className="flex flex-wrap items-center gap-2">
               <label
                 htmlFor="home-report-sort-select"
-                className="text-xs font-semibold text-[#515154]"
+                className="text-base font-semibold text-tc-ink"
               >
                 Sắp xếp:
               </label>
@@ -591,7 +496,7 @@ export default function HomePracticeReportView() {
                   setSortKey(next);
                   setSortDir(next === 'label' ? 'asc' : 'desc');
                 }}
-                className="min-h-[44px] max-w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                className="min-h-[44px] h-tc-input max-w-full rounded-tc-input border border-tc-line-input bg-tc-card px-3 text-base text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
               >
                 <option value="practicedLessonCount">Số bài đã luyện</option>
                 <option value="accuracyPercent">Tỷ lệ đúng</option>
@@ -599,19 +504,26 @@ export default function HomePracticeReportView() {
                 <option value="lastPracticedAt">Lần gần nhất</option>
                 <option value="label">Tên học sinh (A–Z)</option>
               </select>
-              <button
-                type="button"
-                onClick={() =>
-                  setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))
-                }
-                className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-black/25 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
-              >
-                <ArrowUpDown className="h-3.5 w-3.5" aria-hidden="true" />
+              <TcButton variant="secondary" onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}>
+                <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
                 <span>{sortDir === 'desc' ? 'Giảm dần' : 'Tăng dần'}</span>
-              </button>
+              </TcButton>
             </div>
           </div>
 
+          {report.students.length === 0 ? (
+            <TcListState
+              kind="empty"
+              title="Lớp chưa có học sinh."
+              message="Thêm học sinh ở Lớp của tôi, rồi các em luyện ở nhà là kết quả hiện ở đây."
+              action={
+                <Link href="/tutor/classes" className={tcButtonClasses({ variant: 'secondary' })}>
+                  Mở Lớp của tôi
+                </Link>
+              }
+            />
+          ) : (
+          <>
           <ul
             aria-label="Danh sách tiến độ từng học sinh"
             className="space-y-3 sm:hidden"
@@ -619,47 +531,47 @@ export default function HomePracticeReportView() {
             {sortedStudents.map((st) => (
               <li
                 key={st.studentId}
-                className="space-y-2 border border-black/15 bg-white p-3.5 text-xs"
+                className="space-y-2 rounded-tc-card border border-tc-line bg-tc-card p-3.5 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-[#1D1D1F]">
+                  <span className="text-sm font-bold text-tc-ink">
                     {st.label}
                   </span>
                   {!st.hasPracticed && (
-                    <span className="inline-block rounded-full border border-[#B45309]/40 bg-[#FFF7E0] px-2 py-0.5 text-xs font-semibold text-[#92400E]">
+                    <span className="inline-block rounded-full border border-tc-line-strong bg-tc-paper px-2 py-0.5 text-xs font-semibold text-tc-ink">
                       Chưa luyện
                     </span>
                   )}
                 </div>
-                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-black/10 pt-2">
-                  <dt className="font-semibold text-[#515154]">Số bài (lượt)</dt>
-                  <dd className="tabular-nums text-[#1D1D1F]">
+                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-tc-line pt-2">
+                  <dt className="font-semibold text-tc-ash">Số bài (lượt)</dt>
+                  <dd className="tabular-nums text-tc-ink">
                     <strong>{st.practicedLessonCount}</strong> bài{' '}
-                    <span className="text-[#515154]">
+                    <span className="text-tc-ash">
                       ({st.totalAttempts} lượt)
                     </span>
                     {st.soloGames && soloReportLabel(st.soloGames) && (
-                      <div className="mt-1 text-xs font-semibold text-[#004A94]">
+                      <div className="mt-1 text-xs font-semibold text-tc-sea-text">
                         {soloReportLabel(st.soloGames)}
                       </div>
                     )}
                   </dd>
-                  <dt className="font-semibold text-[#515154]">Tỷ lệ đúng</dt>
+                  <dt className="font-semibold text-tc-ash">Tỷ lệ đúng</dt>
                   <dd className="font-bold tabular-nums">
                     {st.accuracyPercent === null ? (
-                      <span className="text-[#515154]">Chưa có</span>
+                      <span className="text-tc-ash">Chưa có</span>
                     ) : st.accuracyPercent < 70 ? (
-                      <span className="text-[#991B1B]">
+                      <span className="text-tc-ink">
                         {st.accuracyPercent}%
                       </span>
                     ) : (
-                      <span className="text-[#14532D]">
+                      <span className="text-tc-sea-text">
                         {st.accuracyPercent}%
                       </span>
                     )}
                   </dd>
-                  <dt className="font-semibold text-[#515154]">Chuỗi ngày</dt>
-                  <dd className="font-bold tabular-nums text-[#1D1D1F]">
+                  <dt className="font-semibold text-tc-ash">Chuỗi ngày</dt>
+                  <dd className="font-bold tabular-nums text-tc-ink">
                     <div>{st.streakDays} ngày</div>
                     {st.practiceDates && st.practiceDates.length > 0 && (
                       <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -675,21 +587,21 @@ export default function HomePracticeReportView() {
                                 title={`${day.shortLabel}: ${active ? 'Đã luyện' : 'Chưa luyện'}`}
                                 className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] border ${
                                   active
-                                    ? 'border-[#14532D] bg-[#14532D]'
-                                    : 'border-[#8E8E93] bg-[#F2F2F7]'
+                                    ? 'border-tc-sea-text bg-tc-sea-text'
+                                    : 'border-tc-line-strong bg-tc-paper'
                                 }`}
                               />
                             );
                           })}
                         </span>
-                        <span className="text-xs font-medium text-[#515154]">
+                        <span className="text-xs font-medium text-tc-ash">
                           ({st.practiceDates.length}n/30n)
                         </span>
                       </div>
                     )}
                   </dd>
-                  <dt className="font-semibold text-[#515154]">Lần gần nhất</dt>
-                  <dd className="tabular-nums text-[#515154]">
+                  <dt className="font-semibold text-tc-ash">Lần gần nhất</dt>
+                  <dd className="tabular-nums text-tc-ash">
                     {formatShortDateVi(st.lastPracticedAt)}
                   </dd>
                 </dl>
@@ -697,15 +609,15 @@ export default function HomePracticeReportView() {
             ))}
           </ul>
 
-          <div className="hidden overflow-x-auto border border-black/10 sm:block">
+          <div className="hidden overflow-x-auto border border-tc-line sm:block">
             <table className="w-full min-w-[520px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
+                <tr className="border-b border-tc-line bg-tc-paper text-tc-ink">
                   <th className="px-3 py-2.5 font-bold">
                     <button
                       type="button"
                       onClick={() => handleToggleSort('label')}
-                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-[#1D1D1F] hover:text-[#005BB5]"
+                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-tc-ink hover:text-tc-focus"
                     >
                       Học sinh
                     </button>
@@ -714,7 +626,7 @@ export default function HomePracticeReportView() {
                     <button
                       type="button"
                       onClick={() => handleToggleSort('practicedLessonCount')}
-                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-[#1D1D1F] hover:text-[#005BB5]"
+                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-tc-ink hover:text-tc-focus"
                     >
                       Số bài (lượt)
                     </button>
@@ -723,7 +635,7 @@ export default function HomePracticeReportView() {
                     <button
                       type="button"
                       onClick={() => handleToggleSort('accuracyPercent')}
-                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-[#1D1D1F] hover:text-[#005BB5]"
+                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-tc-ink hover:text-tc-focus"
                     >
                       Tỷ lệ đúng
                     </button>
@@ -732,7 +644,7 @@ export default function HomePracticeReportView() {
                     <button
                       type="button"
                       onClick={() => handleToggleSort('streakDays')}
-                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-[#1D1D1F] hover:text-[#005BB5]"
+                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-tc-ink hover:text-tc-focus"
                     >
                       Chuỗi ngày
                     </button>
@@ -741,49 +653,49 @@ export default function HomePracticeReportView() {
                     <button
                       type="button"
                       onClick={() => handleToggleSort('lastPracticedAt')}
-                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-[#1D1D1F] hover:text-[#005BB5]"
+                      className="inline-flex min-h-[44px] items-center gap-1 font-bold text-tc-ink hover:text-tc-focus"
                     >
                       Lần gần nhất
                     </button>
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/10">
+              <tbody className="divide-y divide-tc-line">
                 {sortedStudents.map((st) => (
-                  <tr key={st.studentId} className="bg-white">
-                    <td className="px-3 py-2.5 font-bold text-[#1D1D1F]">
+                  <tr key={st.studentId} className="bg-tc-card">
+                    <td className="px-3 py-2.5 font-bold text-tc-ink">
                       <span>{st.label}</span>
                       {!st.hasPracticed && (
-                        <span className="ml-2 inline-block rounded-full border border-[#B45309]/40 bg-[#FFF7E0] px-2 py-0.5 text-[11px] font-semibold text-[#92400E]">
+                        <span className="ml-2 inline-block rounded-full border border-tc-line-strong bg-tc-paper px-2 py-0.5 text-[11px] font-semibold text-tc-ink">
                           Chưa luyện
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 tabular-nums text-[#1D1D1F]">
+                    <td className="px-3 py-2.5 tabular-nums text-tc-ink">
                       <strong>{st.practicedLessonCount}</strong> bài{' '}
-                      <span className="text-[#515154]">
+                      <span className="text-tc-ash">
                         ({st.totalAttempts} lượt)
                       </span>
                       {st.soloGames && soloReportLabel(st.soloGames) && (
-                        <div className="mt-1 text-xs font-semibold text-[#004A94]">
+                        <div className="mt-1 text-xs font-semibold text-tc-sea-text">
                           {soloReportLabel(st.soloGames)}
                         </div>
                       )}
                     </td>
                     <td className="px-3 py-2.5 font-bold tabular-nums">
                       {st.accuracyPercent === null ? (
-                        <span className="text-[#515154]">Chưa có</span>
+                        <span className="text-tc-ash">Chưa có</span>
                       ) : st.accuracyPercent < 70 ? (
-                        <span className="text-[#991B1B]">
+                        <span className="text-tc-ink">
                           {st.accuracyPercent}%
                         </span>
                       ) : (
-                        <span className="text-[#14532D]">
+                        <span className="text-tc-sea-text">
                           {st.accuracyPercent}%
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 font-bold tabular-nums text-[#1D1D1F]">
+                    <td className="px-3 py-2.5 font-bold tabular-nums text-tc-ink">
                       <div>{st.streakDays} ngày</div>
                       {st.practiceDates && st.practiceDates.length > 0 && (
                         <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -801,20 +713,20 @@ export default function HomePracticeReportView() {
                                   title={`${day.shortLabel}: ${active ? 'Đã luyện' : 'Chưa luyện'}`}
                                   className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] border ${
                                     active
-                                      ? 'border-[#14532D] bg-[#14532D]'
-                                      : 'border-[#8E8E93] bg-[#F2F2F7]'
+                                      ? 'border-tc-sea-text bg-tc-sea-text'
+                                      : 'border-tc-line-strong bg-tc-paper'
                                   }`}
                                 />
                               );
                             })}
                           </span>
-                          <span className="text-[11px] font-medium text-[#515154]">
+                          <span className="text-[11px] font-medium text-tc-ash">
                             ({st.practiceDates.length}n/30n)
                           </span>
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 tabular-nums text-[#515154]">
+                    <td className="px-3 py-2.5 tabular-nums text-tc-ash">
                       {formatShortDateVi(st.lastPracticedAt)}
                     </td>
                   </tr>
@@ -822,23 +734,25 @@ export default function HomePracticeReportView() {
               </tbody>
             </table>
           </div>
+          </>
+          )}
         </section>
 
         {/* 2. Từ yếu chung của lớp (xếp theo số em sai) */}
         <section
           aria-labelledby="home-report-weak-heading"
-          className="space-y-3 border border-black/15 bg-white p-4 sm:p-6"
+          className="space-y-3 rounded-tc-card border border-tc-line bg-tc-card p-4 sm:p-6"
         >
           <h2
             id="home-report-weak-heading"
-            className="text-base font-bold text-[#1D1D1F]"
+            className="text-lg font-semibold text-tc-ink"
           >
             2. Từ yếu chung của lớp ({report.classWeakWords.length} từ · xếp
             theo số em sai)
           </h2>
 
           {report.classWeakWords.length === 0 ? (
-            <p className="text-sm text-[#515154]">
+            <p className="text-sm text-tc-ash">
               Chưa ghi nhận từ nào bị sai trong lớp.
             </p>
           ) : (
@@ -850,77 +764,77 @@ export default function HomePracticeReportView() {
                 {report.classWeakWords.map((w) => (
                   <li
                     key={w.wordId}
-                    className="space-y-2 border border-black/15 bg-white p-3.5 text-xs"
+                    className="space-y-2 rounded-tc-card border border-tc-line bg-tc-card p-3.5 text-xs"
                   >
                     <div>
-                      <span className="block text-sm font-bold text-[#1D1D1F]">
+                      <span className="block text-sm font-bold text-tc-ink">
                         {w.en}
                       </span>
                       {w.vi && (
-                        <span className="block text-xs text-[#515154]">
+                        <span className="block text-xs text-tc-ash">
                           {w.vi}
                         </span>
                       )}
                     </div>
-                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-black/10 pt-2">
-                      <dt className="font-semibold text-[#515154]">
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-tc-line pt-2">
+                      <dt className="font-semibold text-tc-ash">
                         Số em sai
                       </dt>
-                      <dd className="font-bold tabular-nums text-[#1D1D1F]">
+                      <dd className="font-bold tabular-nums text-tc-ink">
                         {w.studentCount}/{report.totalStudents}{' '}
-                        <span className="font-normal text-[#515154]">
+                        <span className="font-normal text-tc-ash">
                           ({w.studentLabels.join(', ')})
                         </span>
                       </dd>
-                      <dt className="font-semibold text-[#515154]">
+                      <dt className="font-semibold text-tc-ash">
                         Tỷ lệ lớp
                       </dt>
-                      <dd className="font-bold tabular-nums text-[#991B1B]">
+                      <dd className="font-bold tabular-nums text-tc-ink">
                         {w.studentPercent}%
                       </dd>
-                      <dt className="font-semibold text-[#515154]">
+                      <dt className="font-semibold text-tc-ash">
                         Tổng lần sai
                       </dt>
-                      <dd className="tabular-nums text-[#1D1D1F]">
+                      <dd className="tabular-nums text-tc-ink">
                         {w.totalWrong} lần
                       </dd>
                     </dl>
                   </li>
                 ))}
               </ul>
-              <div className="hidden overflow-x-auto border border-black/10 sm:block">
+              <div className="hidden overflow-x-auto border border-tc-line sm:block">
                 <table className="w-full min-w-[440px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
+                  <tr className="border-b border-tc-line bg-tc-paper text-tc-ink">
                     <th className="px-3 py-2.5 font-bold">Từ vựng</th>
                     <th className="px-3 py-2.5 font-bold">Số em sai</th>
                     <th className="px-3 py-2.5 font-bold">Tỷ lệ lớp</th>
                     <th className="px-3 py-2.5 font-bold">Tổng lần sai</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/10">
+                <tbody className="divide-y divide-tc-line">
                   {report.classWeakWords.map((w) => (
-                    <tr key={w.wordId} className="bg-white">
+                    <tr key={w.wordId} className="bg-tc-card">
                       <td className="px-3 py-2.5">
-                        <span className="block font-bold text-[#1D1D1F]">
+                        <span className="block font-bold text-tc-ink">
                           {w.en}
                         </span>
                         {w.vi && (
-                          <span className="block text-[11px] text-[#515154]">
+                          <span className="block text-[11px] text-tc-ash">
                             {w.vi}
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 font-bold tabular-nums text-[#1D1D1F]">
+                      <td className="px-3 py-2.5 font-bold tabular-nums text-tc-ink">
                         {w.studentCount}/{report.totalStudents}{' '}
-                        <span className="font-normal text-[#515154]">
+                        <span className="font-normal text-tc-ash">
                           ({w.studentLabels.join(', ')})
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 font-bold tabular-nums text-[#991B1B]">
+                      <td className="px-3 py-2.5 font-bold tabular-nums text-tc-ink">
                         {w.studentPercent}%
                       </td>
-                      <td className="px-3 py-2.5 tabular-nums text-[#1D1D1F]">
+                      <td className="px-3 py-2.5 tabular-nums text-tc-ink">
                         {w.totalWrong} lần
                       </td>
                     </tr>
@@ -935,17 +849,17 @@ export default function HomePracticeReportView() {
         {/* 3. Chưa luyện ở nhà */}
         <section
           aria-labelledby="home-report-unpracticed-heading"
-          className="space-y-3 border border-black/15 bg-white p-4 sm:p-6"
+          className="space-y-3 rounded-tc-card border border-tc-line bg-tc-card p-4 sm:p-6"
         >
           <h2
             id="home-report-unpracticed-heading"
-            className="text-base font-bold text-[#1D1D1F]"
+            className="text-lg font-semibold text-tc-ink"
           >
             3. Chưa luyện ở nhà ({report.unpracticedStudents.length} em)
           </h2>
 
           {report.unpracticedStudents.length === 0 ? (
-            <p className="text-sm font-semibold text-[#14532D]">
+            <p className="text-sm font-semibold text-tc-sea-text">
               Tất cả học sinh trong lớp đều đã luyện ở nhà!
             </p>
           ) : (
@@ -953,10 +867,10 @@ export default function HomePracticeReportView() {
               {report.unpracticedStudents.map((st) => (
                 <li
                   key={st.studentId}
-                  className="flex flex-wrap items-center justify-between gap-2 border border-[#B45309]/35 bg-[#FFF7E0] px-3.5 py-2.5 text-xs text-[#1D1D1F]"
+                  className="flex flex-wrap items-center justify-between gap-2 border border-tc-line-strong bg-tc-paper px-3.5 py-2.5 text-xs text-tc-ink"
                 >
-                  <span className="font-bold text-[#92400E]">{st.label}</span>
-                  <span className="text-[#515154]">
+                  <span className="font-bold text-tc-ink">{st.label}</span>
+                  <span className="text-tc-ash">
                     Chưa có lượt luyện ở nhà nào
                   </span>
                 </li>
@@ -968,7 +882,6 @@ export default function HomePracticeReportView() {
             )}
           </>
         )}
-      </main>
-    </div>
+    </TutorShell>
   );
 }

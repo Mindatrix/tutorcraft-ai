@@ -47,7 +47,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="vi"
       className={`${geistSans.variable} ${geistMono.variable} ${body.variable} ${display.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: '(function(){try{var t=localStorage.getItem("tc-theme");if(t!=="light"&&t!=="dark")t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(e){}})()' }} />
+      </head>
       <body className="min-h-full flex flex-col">
         {children}
         <ServiceWorker />

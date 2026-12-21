@@ -150,7 +150,7 @@ describe('Chơi một mình S3 (3): the tutor report page data', () => {
 
   it('the label sits under the attempts count, small, own colour (contrast ≥ 4.5:1 on white)', () => {
     const view = readFileSync('src/components/flashcard/home-practice/HomePracticeReportView.tsx', 'utf8');
-    assert.match(view, /\(\{st\.totalAttempts\} lượt\)\s*<\/span>\s*\{st\.soloGames && soloReportLabel\(st\.soloGames\) && \(\s*<div className="mt-1 text-xs font-semibold text-\[#004A94\]">/);
+    assert.match(view, /\(\{st\.totalAttempts\} lượt\)\s*<\/span>\s*\{st\.soloGames && soloReportLabel\(st\.soloGames\) && \(\s*<div className="mt-1 text-xs font-semibold text-tc-sea-text">/);
     assert.doesNotMatch(view, /bg-background|text-background|text-foreground/);
     const lum = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((acc, c, i) => acc + c * [0.2126, 0.7152, 0.0722][i], 0);
     assert.ok((1.05 / (lum('#004A94') + 0.05)) >= 4.5);
