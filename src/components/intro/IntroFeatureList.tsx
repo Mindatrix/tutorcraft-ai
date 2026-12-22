@@ -9,7 +9,7 @@ export interface IntroTutorStep {
   readonly text: string;
 }
 
-/** Danh sách khối tính năng dạng thẻ lớn (không emoji, không bóng đổ). */
+/** Danh sách khối tính năng tĩnh dùng đường kẻ mảnh (không đóng khung thẻ lặp lại). */
 export function IntroFeatureList({
   items,
   ariaLabel,
@@ -18,11 +18,11 @@ export function IntroFeatureList({
   ariaLabel: string;
 }) {
   return (
-    <ul aria-label={ariaLabel} className="grid gap-5 sm:grid-cols-2">
+    <ul aria-label={ariaLabel} className="grid gap-8 sm:grid-cols-2">
       {items.map((item) => (
         <li
           key={item.title}
-          className="min-w-0 space-y-2 rounded-tc-card border border-tc-line bg-tc-card p-6"
+          className="min-w-0 space-y-2 border-t border-tc-line pt-5"
         >
           <h3 className="text-xl font-semibold text-tc-ink">{item.title}</h3>
           <p className="text-base leading-relaxed text-tc-ash">{item.text}</p>

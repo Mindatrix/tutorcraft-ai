@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import { tcButtonClasses } from '../ui/TcButton';
-import { tcCardClasses } from '../ui/TcCard';
 
 const SECTION = 'mx-auto w-full max-w-5xl px-4';
 const KICKER = 'text-xs font-bold uppercase tracking-[0.18em] text-tc-ash';
-const BODY_FONT = { fontFamily: 'var(--font-tc-body)' } as const;
 
 export interface IntroHighlight {
   readonly label: string;
@@ -23,28 +21,6 @@ export interface IntroHeroProps {
   highlights: readonly IntroHighlight[];
 }
 
-/** Đường sóng mỏng chân hero, đồng bộ với trang bìa. */
-export function IntroSeaLine() {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      data-intro-sea-line
-      viewBox="0 0 480 16"
-      preserveAspectRatio="none"
-      className="block h-4 w-full"
-    >
-      <path
-        d="M0 8 C 30 1, 50 1, 80 8 S 130 15, 160 8 S 210 1, 240 8 S 290 15, 320 8 S 370 1, 400 8 S 450 15, 480 8"
-        fill="none"
-        stroke="var(--tc-sea-line)"
-        strokeWidth="1.5"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
-
 export function IntroHero({
   kicker,
   title,
@@ -59,7 +35,7 @@ export function IntroHero({
   return (
     <section
       aria-labelledby="intro-title"
-      className="bg-tc-sea-surface"
+      className="bg-tc-air"
       data-intro-hero
     >
       <div
@@ -69,8 +45,7 @@ export function IntroHero({
           <p className={KICKER}>{kicker}</p>
           <h1
             id="intro-title"
-            style={BODY_FONT}
-            className="break-words text-4xl font-semibold leading-[1.15] tracking-tight text-tc-ink sm:text-5xl"
+            className="break-words text-4xl font-semibold tracking-tight text-tc-ink sm:text-5xl"
           >
             {title}
           </h1>
@@ -78,7 +53,7 @@ export function IntroHero({
           <div className="flex flex-wrap gap-3 pt-1">
             <Link
               href={primaryHref}
-              className={tcButtonClasses({ size: 'student' })}
+              className={tcButtonClasses({ variant: 'primary', size: 'student' })}
               data-intro-cta="primary"
             >
               {primaryLabel}
@@ -88,7 +63,6 @@ export function IntroHero({
               className={tcButtonClasses({
                 variant: 'secondary',
                 size: 'student',
-                className: 'bg-tc-card',
               })}
               data-intro-cta="home"
             >
@@ -99,7 +73,7 @@ export function IntroHero({
 
         <aside
           aria-label={highlightsTitle}
-          className={tcCardClasses('default', 'space-y-4')}
+          className="space-y-4 border-t border-tc-line-strong pt-5 md:border-l md:border-t-0 md:border-tc-line md:pl-8 md:pt-0"
         >
           <p className={KICKER}>{highlightsTitle}</p>
           <dl className="divide-y divide-tc-line">
@@ -117,7 +91,6 @@ export function IntroHero({
           </dl>
         </aside>
       </div>
-      <IntroSeaLine />
     </section>
   );
 }
