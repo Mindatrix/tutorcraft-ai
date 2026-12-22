@@ -15,6 +15,8 @@ export function tcCardClasses(padding: 'none' | 'default' = 'default', className
   return tcJoin(
     'min-w-0 max-w-full rounded-tc-card border border-tc-line bg-tc-card text-tc-ink',
     padding === 'default' && 'p-4 sm:p-5',
+    // Hướng 1 (data-tc-h1 pages only): the border at ≥ 3:1 (#64748B) in both themes.
+    'tc-h1:border-tc-line-strong',
     className,
   );
 }

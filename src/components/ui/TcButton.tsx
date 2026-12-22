@@ -1,5 +1,5 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
-import { TC_FOCUS_RING, tcJoin } from './tcClasses';
+import { TC_FOCUS_RING, TC_H1_PRESS, TC_H1_RADIUS, tcJoin } from './tcClasses';
 
 // Button on the design tokens. Straw is only ever a background here; text on it is on-straw ink
 // (the same dark in both themes).
@@ -29,6 +29,16 @@ export const TC_BUTTON_VARIANT: Record<TcButtonVariant, string> = {
   link: 'bg-transparent text-tc-focus border border-transparent hover:underline underline-offset-4',
 };
 
+/**
+ * Hướng 1, on a page with data-tc-h1 only: the main button takes the zone's accent (tutor green or
+ * student yellow) with a 3px bottom edge; the secondary one stays an outline. One main button per block.
+ */
+export const TC_BUTTON_H1: Record<TcButtonVariant, string> = {
+  primary: `tc-h1:bg-tc-accent tc-h1:text-tc-on-accent tc-h1:border-tc-accent tc-h1:border-b-[3px] tc-h1:border-b-tc-accent-edge tc-h1:hover:brightness-105 ${TC_H1_PRESS}`,
+  secondary: `tc-h1:hover:bg-tc-air ${TC_H1_PRESS}`,
+  link: '',
+};
+
 /** Locked (disabled, not loading): dashed strong line, ash text. Put the reason in a line below. */
 export const TC_BUTTON_LOCKED = 'bg-transparent text-tc-ash border border-dashed border-tc-line-strong';
 
@@ -49,6 +59,8 @@ export function tcButtonClasses({
     TC_FOCUS_RING,
     // A locked button is drawn plainly locked (dashed line, ash text), never just faded.
     disabled ? TC_BUTTON_LOCKED : TC_BUTTON_VARIANT[variant],
+    !disabled && TC_BUTTON_H1[variant],
+    variant !== 'link' && TC_H1_RADIUS,
     TC_BUTTON_SIZE[size],
     disabled ? 'cursor-not-allowed' : 'cursor-pointer',
     className,

@@ -1,5 +1,5 @@
 import { useId, type InputHTMLAttributes } from 'react';
-import { TC_FOCUS_RING, tcJoin } from './tcClasses';
+import { TC_FOCUS_RING, TC_H1_RADIUS, tcJoin } from './tcClasses';
 
 // A text box with its label, an optional hint and an error. The error is written out with an
 // icon, not shown by colour alone. Text is 16px so phones do not zoom in.
@@ -18,6 +18,10 @@ export function tcTextInputClasses(hasError = false): string {
     TC_FOCUS_RING,
     hasError ? 'border-2 border-tc-danger' : 'border-tc-line-strong',
     'disabled:cursor-not-allowed disabled:opacity-60',
+    // Hướng 1 (data-tc-h1 pages only): softer corners; the 1px border (#64748B, ≥ 3:1) and the 16px
+    // text stay; the border thickens to 2px while typing, so focus shows even without the ring.
+    TC_H1_RADIUS,
+    !hasError && 'tc-h1:focus:border-2 tc-h1:focus:border-tc-focus tc-h1:focus:px-[11px]',
   );
 }
 

@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { TC_FOCUS_RING, tcJoin } from './tcClasses';
+import { TC_FOCUS_RING, TC_H1_PRESS, TC_H1_RADIUS, tcJoin } from './tcClasses';
 
 // A 44 × 44 button that shows only an icon, so a label for screen readers is required.
 
@@ -18,6 +18,9 @@ export function tcIconButtonClasses(variant: 'secondary' | 'ghost' = 'secondary'
     TC_FOCUS_RING,
     variant === 'secondary' ? 'border border-tc-line-strong bg-tc-card hover:bg-tc-paper' : 'border border-transparent bg-transparent hover:bg-tc-paper',
     disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+    // Hướng 1 (data-tc-h1 pages only): softer corners, the air colour on hover, a 2px press.
+    TC_H1_RADIUS,
+    !disabled && `tc-h1:hover:bg-tc-air ${TC_H1_PRESS}`,
     className,
   );
 }

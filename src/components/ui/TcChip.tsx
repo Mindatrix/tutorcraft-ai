@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { TC_FOCUS_RING, tcJoin } from './tcClasses';
+import { TC_FOCUS_RING, TC_H1_PRESS, tcJoin } from './tcClasses';
 
 // A chip that can be picked: picked is straw behind on-straw ink (never straw text), with a check
 // mark so the state does not rest on colour alone. At least 44px high to tap.
@@ -14,6 +14,10 @@ export function tcChipClasses(selected = false, className?: string): string {
     'inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-tc-chip border px-3 font-tc-body text-base',
     TC_FOCUS_RING,
     selected ? 'border-tc-straw bg-tc-straw text-tc-on-straw font-tc-semibold' : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper',
+    // Hướng 1 (data-tc-h1 pages only): a pill; selected takes the zone's accent.
+    'tc-h1:rounded-full tc-h1:px-4',
+    selected ? 'tc-h1:border-tc-accent tc-h1:bg-tc-accent tc-h1:text-tc-on-accent' : 'tc-h1:hover:bg-tc-air',
+    TC_H1_PRESS,
     'cursor-pointer disabled:cursor-not-allowed disabled:opacity-60',
     className,
   );
