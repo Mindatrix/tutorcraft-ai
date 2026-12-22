@@ -30,11 +30,14 @@ Component dùng chung (`src/components/ui`) giữ nguyên lớp cũ và thêm l�
 Danh sách này phải khớp mã: test `tests/huong-1-tokens.test.ts` so mọi file có `data-tc-h1` với danh sách bên dưới.
 
 - Trang bìa `/`: `app/page.tsx` (`data-tc-h1`, `data-tc-zone="tutor"`; bước 3, 22/12/2026). Hero vẫn là rạp chiếu tối (`data-theme="dark"`), các dải dưới theo Sáng/Tối của người dùng.
+- Khu gia sư, 7 trang (bước 4, 22/12/2026), `data-tc-h1` + `data-tc-zone="tutor"` đặt ở khung chung `src/components/tutor/TutorShell.tsx`:
+  - `/tutor` (Bàn làm việc; khung chờ và màn chưa cấu hình trong `src/components/tutor/TutorHome.tsx`);
+  - `/tutor/create`, `/tutor/classes`, `/tutor/battles`;
+  - `/tutor/match` (khung chờ trong `app/tutor/match/page.tsx`);
+  - `/flashcard-demo/giao-bai` (khung chờ trong `app/flashcard-demo/giao-bai/page.tsx`);
+  - `/flashcard-demo/bao-cao-o-nha` (khung chờ trong `app/flashcard-demo/bao-cao-o-nha/page.tsx`).
 
-Kế hoạch ba màn đầu, mỗi màn một PR:
-- trang bìa `/`;
-- khung gia sư (TutorShell, 7 trang: `/tutor`, `/tutor/create`, `/tutor/classes`, `/tutor/battles`, `/tutor/match`, `/flashcard-demo/giao-bai`, `/flashcard-demo/bao-cao-o-nha`);
-- màn đang chơi Đua thuyền.
+Còn lại trong kế hoạch ba màn đầu: màn đang chơi Đua thuyền.
 
 ### Gỡ thuộc tính khi đã nhân rộng xong
 1. Khi mọi trang đã có `data-tc-h1`, chép các giá trị Hướng 1 vào hai khối gốc (`:root, [data-theme="light"]…` và `[data-theme="dark"]`).
@@ -122,6 +125,8 @@ Khai báo bằng `next/font/google` trong `app/layout.tsx`, tự phục vụ t�
 **Khu gia sư và Studio:** không card lồng card.
 - Máy tính: thanh bên 220px, 6 mục.
 - Điện thoại: thanh dưới 4 mục: Bàn làm việc, Bài, Lớp, Thêm. "Thêm" mở ngăn kéo chứa Kết quả, Chơi trên lớp, Công cụ, Tài khoản/Đăng xuất.
+- Máy tính: thanh bên 220px, 6 mục một cấp: Bàn làm việc, Bài, Lớp, Kết quả, Chơi trên lớp, Công cụ.
+- Thanh dưới ẩn khi một ô nhập đang được chọn (bàn phím ảo không đẩy nó lên che ô). Thanh dính đáy của trang (nút xem trước của Studio) được đẩy lên trên thanh dưới (`app/globals.css`).
 - Mỗi mục ≥44px, có `aria-expanded`; đóng thì con trỏ trở lại đúng nút mở.
 
 **Màu theo khu:**

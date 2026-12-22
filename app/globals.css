@@ -382,3 +382,18 @@ html[data-theme="dark"] [data-tc-zone="student"],
     line-height: 1.15;
   }
 }
+
+/* Hướng 1, khu gia sư (22/12/2026): the phone drawer "Thêm" of TutorShell slides up 16px and fades in
+   (transform and opacity, 240ms; used with motion-safe: so "reduce motion" shows it at once). */
+@keyframes tc-sheet-in {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* On a phone the tutor frame has a bar at the bottom (TutorShell, md:hidden): a bar of the page that
+   sticks to the bottom (the Studio's preview buttons) sits above it instead of under it. */
+@media (width < 48rem) {
+  [data-tutor-shell] :is(.sticky.bottom-0, .sticky.bottom-3) {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}

@@ -20,10 +20,13 @@ const TUTOR_PLAY = '/tutor/battles';
 
 // Bàn làm việc (/tutor, N2): the tutor's home. Same frame and colours as the other tutor pages
 // (TutorShell); signed out → the sign-in page with next=/tutor, back here afterwards.
+// Hướng 1 (DESIGN.md, skill tutorcraft-role-layouts, 22/12/2026): one main button at the right of the
+// title ("Soạn bài mới"); Giao bài and Kết quả are in the menu. Two columns on a computer (68/32): the
+// week's numbers, recent lessons and the classes on the left; new results and class play on the right.
+// No card in a card: each block sits on a hairline, only the numbers keep the air colour behind them.
 
-const big =
-  'flex min-h-14 items-center justify-center rounded-xl px-4 text-center text-base font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2 focus-visible:ring-offset-tc-card';
-const card = 'border border-tc-line bg-tc-card p-4 space-y-3';
+/** A block of the desk: a hairline above it, no box. */
+const card = 'min-w-0 space-y-3 border-t border-tc-line pt-4';
 const linkCls = 'inline-flex min-h-11 items-center font-bold text-tc-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus';
 
 const day = (iso: string) => {
@@ -58,12 +61,12 @@ export default function TutorHome() {
 
   if (!configured) {
     return (
-      <main data-tutor-shell className="grid min-h-screen place-items-center bg-tc-paper px-4 text-tc-ink">
+      <main data-tutor-shell data-tc-h1 data-tc-zone="tutor" className="grid min-h-screen place-items-center bg-tc-paper px-4 text-tc-ink">
         <p role="alert" className="max-w-md text-center text-tc-ink">Chưa cấu hình Supabase nên chưa đăng nhập được.</p>
       </main>
     );
   }
-  if (!session) return <div data-tutor-shell className="min-h-screen bg-tc-paper" aria-busy />;
+  if (!session) return <div data-tutor-shell data-tc-h1 data-tc-zone="tutor" className="min-h-screen bg-tc-paper" aria-busy />;
   return <Desk session={session} onSignedOut={() => router.replace(tutorSignInHref(TUTOR_HOME))} />;
 }
 
@@ -120,29 +123,22 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
       email={session.user.email ?? ''}
       signOut={() => void browserSupabase()?.auth.signOut()}
       current="home"
+      action={
+        // The one main button of the page; on the empty desk the first-class block has its own.
+        state.kind === 'empty' ? undefined : (
+          <Link href={TUTOR_CREATE} className={tcButtonClasses()} data-home-action="create">
+            Soạn bài mới
+          </Link>
+        )
+      }
     >
-      <nav aria-label="Việc chính" className="grid gap-3 sm:grid-cols-3">
-        <Link href={TUTOR_CREATE} className={`${big} bg-tc-straw text-tc-on-straw hover:bg-tc-straw`} data-home-action="create">
-          Soạn bài mới
-        </Link>
-        <Link href={TUTOR_LESSONS} className={`${big} border-2 border-tc-line-strong text-tc-ink hover:bg-tc-paper`} data-home-action="assign">
-          Giao bài
-        </Link>
-        <Link href={TUTOR_RESULTS} className={`${big} border-2 border-tc-line-strong text-tc-ink hover:bg-tc-paper`} data-home-action="results">
-          Xem kết quả
-        </Link>
-      </nav>
-
-      {state.kind === 'loading' && (
-        <p className="text-tc-ash" aria-busy role="status">
-          Đang tải bài và lớp của bạn…
-        </p>
-      )}
+      {state.kind === 'loading' && <TcListState kind="loading" message="Đang tải bài và lớp của bạn…" />}
 
       {state.kind === 'error' && (
-        <div role="alert" className="space-y-3 rounded-tc-card border border-tc-line bg-tc-paper p-4 text-tc-ink" data-home-error>
-          <p>{state.message}</p>
-          <button type="button" onClick={retry} className="min-h-11 rounded-lg border border-tc-line-strong px-4 text-base font-bold text-tc-ink hover:bg-tc-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus" data-home-retry>
+        <div role="alert" className="flex min-w-0 flex-col items-start gap-3 rounded-tc-card border border-tc-line-strong bg-tc-card p-4 text-tc-ink" data-home-error>
+          <p className="font-semibold text-tc-danger">Chưa tải được bàn làm việc.</p>
+          <p className="text-tc-ash">{state.message}</p>
+          <button type="button" onClick={retry} className={tcButtonClasses({ variant: 'secondary', className: 'h-12 min-h-12' })} data-home-retry>
             Thử lại
           </button>
         </div>
@@ -163,85 +159,87 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
         </section>
       )}
 
-      {state.kind === 'ready' && state.classes.length > 0 && <HomeResults state={results} onRetry={retryResults} />}
-
       {state.kind === 'ready' && (
-        <div className="grid gap-5 md:grid-cols-2">
-          <section className={card} aria-labelledby="home-lessons">
-            <h2 id="home-lessons" className="text-lg font-extrabold text-tc-ink">
-              Bài gần đây
-            </h2>
-            {state.lessons.length === 0 ? (
-              <>
-                <p className="text-tc-ash">Chưa giao bài nào cho lớp.</p>
-                <Link href={TUTOR_CREATE} className={linkCls}>
-                  Soạn bài đầu tiên
-                </Link>
-              </>
-            ) : (
-              <ul className="space-y-2">
-                {state.lessons.map((l) => (
-                  <li key={l.id} className="min-w-0 border-l-2 border-tc-line-strong pl-3">
-                    <p className="font-bold text-tc-ink break-words">{l.title}</p>
-                    <p className="text-sm text-tc-ash break-words">
-                      {l.className} · {getLessonGameLabel(l.gameId)}
-                      {day(l.taughtAt) ? ` · ${day(l.taughtAt)}` : ''}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Link href={TUTOR_LESSONS} className={linkCls}>
-              Xem tất cả bài
-            </Link>
-          </section>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]" data-home-columns>
+          <div className="min-w-0 space-y-8">
+            {state.classes.length > 0 && results.kind === 'ready' && <HomeStatsCard stats={results.stats} />}
+            <section className={card} aria-labelledby="home-lessons">
+              <h2 id="home-lessons" className="text-lg font-extrabold text-tc-ink">
+                Bài gần đây
+              </h2>
+              {state.lessons.length === 0 ? (
+                <>
+                  <p className="text-tc-ash">Chưa giao bài nào cho lớp.</p>
+                  <Link href={TUTOR_CREATE} className={linkCls}>
+                    Soạn bài đầu tiên
+                  </Link>
+                </>
+              ) : (
+                <ul className="divide-y divide-tc-line">
+                  {state.lessons.map((l) => (
+                    <li key={l.id} className="min-w-0 py-2">
+                      <p className="font-bold text-tc-ink break-words">{l.title}</p>
+                      <p className="text-sm text-tc-ash break-words">
+                        {l.className} · {getLessonGameLabel(l.gameId)}
+                        {day(l.taughtAt) ? ` · ${day(l.taughtAt)}` : ''}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link href={TUTOR_LESSONS} className={linkCls}>
+                Xem tất cả bài
+              </Link>
+            </section>
 
-          <section className={card} aria-labelledby="home-classes">
-            <h2 id="home-classes" className="text-lg font-extrabold text-tc-ink">
-              Lớp của bạn
-            </h2>
-            {state.classes.length === 0 ? (
-              <p className="text-tc-ash">Chưa có lớp nào.</p>
-            ) : (
-              <ul className="space-y-2">
-                {state.classes.map((c) => (
-                  <li key={c.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="font-bold text-tc-ink break-words">{c.name}</span>
-                    <span className="text-sm text-tc-ash">
-                      {c.code ? (
-                        <>
-                          mã <span className="font-mono font-bold text-tc-ink">{c.code}</span>
-                        </>
-                      ) : null}
-                      {typeof c.studentCount === 'number' ? ` · ${c.studentCount} học sinh` : ''}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Link href={TUTOR_CLASSES} className={linkCls}>
-              Quản lý lớp
-            </Link>
-          </section>
+            <section className={card} aria-labelledby="home-classes">
+              <h2 id="home-classes" className="text-lg font-extrabold text-tc-ink">
+                Lớp của bạn
+              </h2>
+              {state.classes.length === 0 ? (
+                <p className="text-tc-ash">Chưa có lớp nào.</p>
+              ) : (
+                <ul className="divide-y divide-tc-line">
+                  {state.classes.map((c) => (
+                    <li key={c.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 py-2">
+                      <span className="font-bold text-tc-ink break-words">{c.name}</span>
+                      <span className="text-sm text-tc-ash">
+                        {c.code ? (
+                          <>
+                            mã <span className="font-tc-code font-bold text-tc-ink">{c.code}</span>
+                          </>
+                        ) : null}
+                        {typeof c.studentCount === 'number' ? ` · ${c.studentCount} học sinh` : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link href={TUTOR_CLASSES} className={linkCls}>
+                Quản lý lớp
+              </Link>
+            </section>
+          </div>
+
+          <div className="min-w-0 space-y-8">
+            {state.classes.length > 0 && <HomeResults state={results} onRetry={retryResults} />}
+            <section className={card} aria-labelledby="home-play" data-home-play>
+              <h2 id="home-play" className="text-lg font-extrabold text-tc-ink">
+                Chơi trên lớp
+              </h2>
+              <p className="text-tc-ash">Mở trận chơi chung cho cả lớp. Học sinh vào bằng mã 6 ký tự trên màn hình của bạn.</p>
+              <Link href={TUTOR_PLAY} className={tcButtonClasses({ variant: 'secondary' })} data-home-action="play">
+                Mở sảnh chơi
+              </Link>
+            </section>
+          </div>
         </div>
-      )}
-
-      {state.kind === 'ready' && (
-        <section className={card} aria-labelledby="home-play" data-home-play>
-          <h2 id="home-play" className="text-lg font-extrabold text-tc-ink">
-            Chơi trên lớp
-          </h2>
-          <p className="text-tc-ash">Mở trận chơi chung cho cả lớp. Học sinh vào bằng mã 6 ký tự trên màn hình của bạn.</p>
-          <Link href={TUTOR_PLAY} className={tcButtonClasses({ variant: 'secondary' })} data-home-action="play">
-            Mở sảnh chơi
-          </Link>
-        </section>
       )}
     </TutorShell>
   );
 }
 
-/** Số liệu (sea card) and Kết quả mới, each with its loading, error + "Thử lại" and empty state. */
+/** Kết quả mới (the right column) with its loading, error + "Thử lại" and empty state; the week's numbers are on the left. */
 function HomeResults({ state, onRetry }: { state: HomeResultsState; onRetry: () => void }) {
   if (state.kind === 'loading') return <TcListState kind="loading" message="Đang tải kết quả của lớp…" />;
   if (state.kind === 'error' || state.kind === 'signed-out') {
@@ -249,43 +247,41 @@ function HomeResults({ state, onRetry }: { state: HomeResultsState; onRetry: () 
   }
   const { stats } = state;
   return (
-    <div className="grid gap-5 md:grid-cols-2">
-      <HomeStatsCard stats={stats} />
-      <section className={card} aria-labelledby="home-recent" data-home-recent>
-        <h2 id="home-recent" className="text-lg font-extrabold text-tc-ink">
-          Kết quả mới
-        </h2>
-        {stats.recent.length === 0 ? (
-          <TcListState
-            kind="empty"
-            title="Chưa có kết quả mới."
-            message={stats.students === 0 ? 'Lớp chưa có học sinh. Gửi mã lớp để các em vào.' : 'Khi học sinh luyện bài được giao, kết quả hiện ở đây.'}
-            action={
-              <Link href={stats.students === 0 ? TUTOR_CLASSES : TUTOR_LESSONS} className={tcButtonClasses({ variant: 'secondary' })}>
-                {stats.students === 0 ? 'Xem mã lớp' : 'Giao bài'}
-              </Link>
-            }
-          />
-        ) : (
-          <ul className="space-y-2">
-            {stats.recent.map((r) => (
-              <li key={`${r.className}-${r.studentId}`} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3">
-                <span className="min-w-0">
-                  <span className="block font-bold text-tc-ink break-words">{r.label}</span>
-                  <span className="block text-base text-tc-ash break-words">
-                    {r.className}
-                    {day(r.at) ? ` · luyện ngày ${day(r.at)}` : ''}
-                  </span>
+    <section className={card} aria-labelledby="home-recent" data-home-recent>
+      <h2 id="home-recent" className="text-lg font-extrabold text-tc-ink">
+        Kết quả mới
+      </h2>
+      {stats.recent.length === 0 ? (
+        <TcListState
+          kind="empty"
+          title="Chưa có kết quả mới."
+          message={stats.students === 0 ? 'Lớp chưa có học sinh. Gửi mã lớp để các em vào.' : 'Khi học sinh luyện bài được giao, kết quả hiện ở đây.'}
+          action={
+            <Link href={stats.students === 0 ? TUTOR_CLASSES : TUTOR_LESSONS} className={tcButtonClasses({ variant: 'secondary' })}>
+              {stats.students === 0 ? 'Xem mã lớp' : 'Giao bài'}
+            </Link>
+          }
+        />
+      ) : (
+        // A timeline on a hairline (Hướng 1), newest first.
+        <ol className="space-y-3 border-l border-tc-line pl-4">
+          {stats.recent.map((r) => (
+            <li key={`${r.className}-${r.studentId}`} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3">
+              <span className="min-w-0">
+                <span className="block font-bold text-tc-ink break-words">{r.label}</span>
+                <span className="block text-base text-tc-ash break-words">
+                  {r.className}
+                  {day(r.at) ? ` · luyện ngày ${day(r.at)}` : ''}
                 </span>
-                <Link href={TUTOR_RESULTS} className={linkCls} aria-label={`Xem kết quả của ${r.label}`}>
-                  Xem
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
+              </span>
+              <Link href={TUTOR_RESULTS} className={linkCls} aria-label={`Xem kết quả của ${r.label}`}>
+                Xem
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
 
@@ -293,11 +289,11 @@ function HomeResults({ state, onRetry }: { state: HomeResultsState; onRetry: () 
 function HomeStatsCard({ stats }: { stats: HomeStats }) {
   if (stats.notThisWeek === null && !stats.weakWord) return null;
   return (
-    <section aria-labelledby="home-stats" data-home-stats className="min-w-0 space-y-3 rounded-tc-card border border-tc-sea-line bg-tc-sea-surface p-4 text-tc-ink">
+    <section aria-labelledby="home-stats" data-home-stats className="min-w-0 space-y-3 rounded-tc-card bg-tc-sea-surface p-4 text-tc-ink">
       <h2 id="home-stats" className="text-lg font-extrabold">
         Tuần này
       </h2>
-      <dl className="grid gap-4">
+      <dl className="grid gap-4 sm:grid-cols-2">
         {stats.notThisWeek !== null && (
           <div data-home-stat="not-this-week">
             <dt className="text-base text-tc-ash">Em chưa làm bài tuần này</dt>

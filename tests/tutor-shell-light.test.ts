@@ -35,9 +35,9 @@ describe('the tutor menu: "Giao bài" matches the page title, each page lights i
   it('six items; "Giao bài" opens Giao bài cho lớp; Kết quả opens the report', () => {
     assert.equal(TUTOR_NAV.length, 6);
     const lessons = TUTOR_NAV.find((i) => i.id === 'lessons')!;
-    assert.equal(lessons.label, 'Giao bài');
+    assert.equal(lessons.label, 'Bài');
     assert.equal(lessons.href, TUTOR_LESSONS);
-    assert.match(src(ASSIGN), new RegExp(`title="${lessons.label} cho lớp"`));
+    assert.match(src(ASSIGN), /title="Giao bài cho lớp"/);
     assert.equal(TUTOR_NAV.find((i) => i.id === 'results')!.href, TUTOR_RESULTS);
   });
 
@@ -58,16 +58,16 @@ describe('the tutor menu: "Giao bài" matches the page title, each page lights i
 });
 
 describe('TutorShell on theme tokens', () => {
-  for (const [page, label] of [['create', 'Giao bài'], ['lessons', 'Giao bài'], ['results', 'Kết quả'], ['home', 'Bàn làm việc'], ['classes', 'Lớp'], ['battles', 'Chơi trên lớp']] as const) {
-    it(`${page}: all 6 items, only "${label}" current (straw behind on-straw ink), each ≥ 44 px with 16 px text`, () => {
+  for (const [page, label] of [['create', 'Bài'], ['lessons', 'Bài'], ['results', 'Kết quả'], ['home', 'Bàn làm việc'], ['classes', 'Lớp'], ['battles', 'Chơi trên lớp']] as const) {
+    it(`${page}: all 6 items, only "${label}" current (the tutor accent behind on-accent ink), each ≥ 44 px with 16 px text`, () => {
       const menu = menuOf(shell({ current: page }));
       assert.deepEqual(menu.map((m) => m.label), TUTOR_NAV.map((i) => i.label));
       assert.deepEqual(menu.filter((m) => m.current).map((m) => m.label), [label]);
       for (const m of menu) {
         assert.ok(m.classes.includes('min-h-11') && m.classes.includes('text-base'), m.label);
         assert.ok(m.classes.includes('focus-visible:ring-tc-focus'), m.label);
-        assert.equal(m.classes.includes('bg-tc-straw'), m.current, m.label);
-        assert.ok(m.classes.includes(m.current ? 'text-tc-on-straw' : 'text-tc-ink'), m.label);
+        assert.equal(m.classes.includes('bg-tc-accent'), m.current, m.label);
+        assert.ok(m.classes.includes(m.current ? 'text-tc-on-accent' : 'text-tc-ink'), m.label);
       }
     });
   }
@@ -77,7 +77,7 @@ describe('TutorShell on theme tokens', () => {
     assert.ok(html.includes(`class="${SHELL.page}"`));
     assert.match(html, /data-tutor-shell="true"/);
     assert.ok(html.includes(`class="${SHELL.header}"`));
-    assert.match(html, /<nav aria-label="Trang gia sư" class="flex flex-wrap/);
+    assert.match(html, /<nav aria-label="Trang gia sư" class="flex flex-col/);
     assert.doesNotMatch(html, /tc-aurora|tc-grid|bg-slate-950|text-white/);
     assert.match(html, /data-site-footer/);
   });

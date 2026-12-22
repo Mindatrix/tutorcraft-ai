@@ -26,7 +26,7 @@ describe('N2: the tutor menu', () => {
       TUTOR_NAV.map((i) => [i.label, i.href]),
       [
         ['Bàn làm việc', '/tutor'],
-        ['Giao bài', '/flashcard-demo/giao-bai?source=api'],
+        ['Bài', '/flashcard-demo/giao-bai?source=api'],
         ['Lớp', '/tutor/classes'],
         ['Kết quả', '/flashcard-demo/bao-cao-o-nha?source=api'],
         ['Chơi trên lớp', '/tutor/battles'],
@@ -50,7 +50,7 @@ describe('N2: the tutor menu', () => {
     assert.match(shell, /<Link key=\{href\} href=\{href\} aria-current=\{on \? 'page' : undefined\}/);
     assert.match(shell, /min-h-11/);
     assert.match(shell, /focus-visible:ring-2/);
-    assert.match(shell, /<nav aria-label="Trang gia sư" className="flex flex-wrap/);
+    assert.match(shell, /<nav aria-label="Trang gia sư" className="flex flex-col/);
     assert.ok(!shell.includes("nav('/tutor/create'"), 'the old "Tạo đấu trường" item is gone');
   });
 });
@@ -69,12 +69,10 @@ describe('N2: /tutor is Bàn làm việc', () => {
     assert.match(src('src/components/tutor/TutorHome.tsx'), /router\.replace\(tutorSignInHref\(TUTOR_HOME\)\)/);
   });
 
-  it('three big actions: Soạn bài mới, Giao bài, Xem kết quả (≥ 44 px)', () => {
+  it('one main action, "Soạn bài mới", at the right of the title (Hướng 1); Bài and Kết quả are in the menu', () => {
     const home = src('src/components/tutor/TutorHome.tsx');
-    assert.match(home, /href=\{TUTOR_CREATE\}[^>]*data-home-action="create">\s*Soạn bài mới/);
-    assert.match(home, /href=\{TUTOR_LESSONS\}[^>]*data-home-action="assign">\s*Giao bài/);
-    assert.match(home, /href=\{TUTOR_RESULTS\}[^>]*data-home-action="results">\s*Xem kết quả/);
-    assert.match(home, /const big =\s*'flex min-h-14/);
+    assert.match(home, /action=\{[\s\S]*?<Link href=\{TUTOR_CREATE\} className=\{tcButtonClasses\(\)\} data-home-action="create">\s*Soạn bài mới/);
+    assert.doesNotMatch(home, /data-home-action="(?:assign|results)"/);
   });
 
   it('ready: active classes, recent lessons newest first (archived left out), with the class name', async () => {
@@ -106,7 +104,7 @@ describe('N2: /tutor is Bàn làm việc', () => {
     const home = src('src/components/tutor/TutorHome.tsx');
     assert.match(home, /data-home-error[\s\S]*data-home-retry>\s*Thử lại/);
     assert.match(home, /data-home-retry/);
-    assert.match(home, /min-h-11 rounded-lg border border-tc-line-strong/);
+    assert.match(home, /tcButtonClasses\(\{ variant: 'secondary', className: 'h-12 min-h-12' \}\)\} data-home-retry/);
   });
 
   it('the greeting: the sign-up name, else the email before "@"', () => {
