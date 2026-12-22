@@ -27,7 +27,7 @@ describe('N4b: "Xem bài được giao" on /student/me', () => {
 
   it('a big button (≥ 44 px, 16 px), the guide line ends with the next step; no border-l-4 left there', () => {
     const me = src('src/components/student/StudentMe.tsx');
-    assert.match(me, /<Link href=\{ASSIGNED_LESSONS_HREF\} className="tc-sticker inline-flex min-h-11 items-center text-base" data-me-lessons>\s*Xem bài được giao/);
+    assert.match(me, /<Link href=\{ASSIGNED_LESSONS_HREF\} className=\{tcButtonClasses\(\{ size: 'student' \}\)\} data-me-lessons>\s*Xem bài được giao/);
     assert.match(me, /Bấm nút dưới đây để xem và luyện tiếp\./);
     assert.ok(!me.includes('sẽ hiện ở đây'));
     assert.ok(!me.includes('border-l-4 border-slate-500'));

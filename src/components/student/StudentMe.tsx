@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { TcSiteBar } from '../ui/TcSiteBar';
+import { tcButtonClasses } from '../ui/TcButton';
+import { tcCardClasses } from '../ui/TcCard';
 import { useRouter } from 'next/navigation';
 import { askMe } from './loginFlow';
 
@@ -64,13 +67,12 @@ export default function StudentMe() {
   };
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden bg-[#0b0b2e] px-4 py-8 text-white">
-      <div aria-hidden className="tc-aurora" />
-      <div aria-hidden className="tc-grid" />
-      <div className="mx-auto w-full max-w-md space-y-5">
-        {load.state === 'loading' && <p className="text-slate-400" aria-busy>Đang tải…</p>}
+    <main data-tc-page className="min-h-screen bg-tc-paper text-tc-ink">
+      <TcSiteBar current="student" />
+      <div className="mx-auto w-full max-w-md space-y-5 px-4 py-8">
+        {load.state === 'loading' && <p className="text-tc-ash" aria-busy>Đang tải…</p>}
         {load.state === 'error' && (
-          <div role="alert" className="space-y-3 border-l-4 border-rose-400 bg-rose-500/10 p-4 text-rose-200">
+          <div role="alert" className="space-y-3 rounded-tc-card border border-tc-danger bg-tc-danger-surface p-4 text-tc-danger">
             <p>{load.message}</p>
             <button
               type="button"
@@ -78,7 +80,7 @@ export default function StudentMe() {
                 setLoad({ state: 'loading' });
                 setTries((n) => n + 1);
               }}
-              className="min-h-11 rounded-lg border border-rose-300 px-4 text-base font-bold text-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              className={tcButtonClasses({ variant: 'secondary', size: 'student' })}
               data-me-retry
             >
               Thử lại
@@ -88,28 +90,28 @@ export default function StudentMe() {
         {load.state === 'ok' && (
           <>
             <header className="space-y-1">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Của em</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-tc-ash">Của em</p>
               <h1 className="font-display text-3xl font-extrabold break-words">Chào {load.me.nickname}!</h1>
-              <p className="text-slate-300">
-                Lớp <span className="font-bold text-white">{load.me.className}</span> · mã{' '}
-                <span className="font-mono font-black tracking-[0.2em] text-amber-300">{load.me.classCode}</span>
+              <p className="text-tc-ash">
+                Lớp <span className="font-bold text-tc-ink">{load.me.className}</span> · mã{' '}
+                <span className="font-mono font-black tracking-[0.2em] text-tc-ink">{load.me.classCode}</span>
               </p>
             </header>
             {/* N4b: the lessons the tutor gave this class (the page reads the class sign-in cookie with ?source=api). */}
-            <section className="space-y-3 rounded-xl border border-slate-600 bg-white/[0.04] p-5 text-base text-slate-300" aria-labelledby="me-lessons">
-              <h2 id="me-lessons" className="text-lg font-extrabold text-white">
+            <section className={tcCardClasses('default', 'space-y-3 text-base text-tc-ash')} aria-labelledby="me-lessons">
+              <h2 id="me-lessons" className="text-lg font-extrabold text-tc-ink">
                 Bài được giao
               </h2>
               <p>Thầy cô giao bài cho lớp em. Bấm nút dưới đây để xem và luyện tiếp.</p>
-              <Link href={ASSIGNED_LESSONS_HREF} className="tc-sticker inline-flex min-h-11 items-center text-base" data-me-lessons>
+              <Link href={ASSIGNED_LESSONS_HREF} className={tcButtonClasses({ size: 'student' })} data-me-lessons>
                 Xem bài được giao
               </Link>
             </section>
             <div className="flex flex-wrap gap-3">
-              <Link href="/student" className="tc-sticker">
+              <Link href="/student" className={tcButtonClasses({ variant: 'secondary', size: 'student' })}>
                 Vào trận bằng mã
               </Link>
-              <button type="button" onClick={signOut} disabled={leaving} className="tc-sticker tc-sticker--ghost disabled:opacity-60">
+              <button type="button" onClick={signOut} disabled={leaving} className={tcButtonClasses({ variant: 'secondary', size: 'student', disabled: leaving })}>
                 {leaving ? 'Đang thoát…' : 'Đăng xuất'}
               </button>
             </div>
@@ -156,25 +158,25 @@ function ChangePin({ onSignedOut }: { onSignedOut: (reason: string) => void }) {
     }
   };
 
-  const field = 'w-full min-h-11 rounded-lg border border-slate-600 bg-slate-950 px-3 text-center font-mono text-lg tracking-[0.3em] text-white focus:border-amber-300 focus:outline-none';
+  const field = 'w-full min-h-12 rounded-tc-input border border-tc-line-strong bg-tc-card px-3 text-center font-mono text-lg tracking-[0.3em] text-tc-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus';
   return (
-    <section aria-labelledby="pin-title" className="space-y-3 border-t border-white/10 pt-5">
+    <section aria-labelledby="pin-title" className="space-y-3 border-t border-tc-line pt-5">
       <h2 id="pin-title" className="font-display text-xl font-extrabold">PIN của em</h2>
-      {done && <p role="status" className="text-sm font-bold text-emerald-300">Đã đổi PIN. Các máy khác đã được đăng xuất.</p>}
+      {done && <p role="status" className="rounded-tc-card border border-tc-success bg-tc-success-surface px-3 py-2 text-base font-semibold text-tc-success">Đã đổi PIN. Các máy khác đã được đăng xuất.</p>}
       {!open ? (
-        <button type="button" onClick={() => { setOpen(true); setDone(false); }} className="min-h-11 rounded-lg border border-slate-500 px-4 text-sm font-bold text-slate-100 hover:border-amber-300">
+        <button type="button" onClick={() => { setOpen(true); setDone(false); }} className={tcButtonClasses({ variant: 'secondary', size: 'student' })}>
           Đổi PIN
         </button>
       ) : (
         <form onSubmit={submit} className="space-y-3" noValidate>
-          <p className="text-sm text-slate-400">Chọn {PIN_LEN} số dễ nhớ với em nhưng khó đoán (không dùng 1111, 1234…). Đổi xong, các máy khác sẽ bị đăng xuất.</p>
+          <p className="text-base text-tc-ash">Chọn {PIN_LEN} số dễ nhớ với em nhưng khó đoán (không dùng 1111, 1234…). Đổi xong, các máy khác sẽ bị đăng xuất.</p>
           {[
             { id: 'pin-old', label: 'PIN cũ', value: old, set: setOld },
             { id: 'pin-new', label: 'PIN mới', value: pin, set: setPin },
             { id: 'pin-again', label: 'Nhập lại PIN mới', value: again, set: setAgain },
           ].map((f) => (
             <div key={f.id} className="space-y-1">
-              <label htmlFor={f.id} className="text-sm font-bold text-slate-200">{f.label}</label>
+              <label htmlFor={f.id} className="text-base font-semibold text-tc-ink">{f.label}</label>
               <input
                 id={f.id}
                 type="password"
@@ -189,10 +191,10 @@ function ChangePin({ onSignedOut }: { onSignedOut: (reason: string) => void }) {
               />
             </div>
           ))}
-          {error && <p role="alert" className="border-l-4 border-rose-400 bg-rose-500/10 px-3 py-2 text-sm font-bold text-rose-200">{error}</p>}
+          {error && <p role="alert" className="rounded-tc-card border border-tc-danger bg-tc-danger-surface px-3 py-2 text-base font-semibold text-tc-danger">{error}</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={busy} className="tc-sticker !py-2 !px-5 text-sm disabled:opacity-60">{busy ? 'Đang đổi…' : 'Lưu PIN mới'}</button>
-            <button type="button" onClick={() => { setOpen(false); setError(null); }} className="min-h-11 rounded-lg border border-slate-500 px-4 text-sm font-bold text-slate-100">Huỷ</button>
+            <button type="submit" disabled={busy} className={tcButtonClasses({ size: 'student', disabled: busy })}>{busy ? 'Đang đổi…' : 'Lưu PIN mới'}</button>
+            <button type="button" onClick={() => { setOpen(false); setError(null); }} className={tcButtonClasses({ variant: 'secondary', size: 'student' })}>Huỷ</button>
           </div>
         </form>
       )}

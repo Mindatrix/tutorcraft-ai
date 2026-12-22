@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { TcSiteBar } from '../ui/TcSiteBar';
 import SiteFooter from '../site/SiteFooter';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react';
@@ -54,7 +55,7 @@ const noop = () => () => {};
 export default function StudentLogin(props: { initialCode?: string; reason?: string }) {
   // The remembered class code lives in this browser only: render after hydration.
   const mounted = useSyncExternalStore(noop, () => true, () => false);
-  if (!mounted) return <main className="min-h-screen bg-[#0b0b2e]" aria-busy />;
+  if (!mounted) return <main data-tc-page className="min-h-screen bg-tc-paper" aria-busy />;
   return <LoginForm {...props} />;
 }
 
@@ -62,12 +63,12 @@ type Step = 'code' | 'name' | 'pin';
 
 // Fixed colours (not theme tokens): the card is light in both OS colour schemes.
 const field =
-  'w-full min-h-12 border-2 border-[#1b1448] bg-white px-3 text-lg text-[#1b1448] placeholder:text-slate-500 focus:bg-amber-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
+  'w-full min-h-12 rounded-tc-input border border-tc-line-strong bg-tc-card px-3 text-lg text-tc-ink placeholder:text-tc-ash focus:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus';
 const back =
-  'inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#3b2f8f] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
+  'inline-flex min-h-11 items-center gap-1 text-base font-semibold text-tc-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus';
 /** The big yellow buttons: the shared sticker look plus a focus ring (the sticker has none). */
 const go =
-  'tc-sticker min-h-11 w-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fff7e0] disabled:opacity-60';
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-tc-button border border-tc-straw bg-tc-straw px-5 text-lg font-semibold text-tc-on-straw hover:brightness-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-tc-focus focus-visible:ring-offset-2 focus-visible:ring-offset-tc-card disabled:cursor-not-allowed disabled:border-dashed disabled:border-tc-line-strong disabled:bg-transparent disabled:text-tc-ash';
 const ERROR_ID = 'st-error';
 
 function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; reason?: string }) {
@@ -173,32 +174,31 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
   };
 
   const errorBox = error && (
-    <p id={ERROR_ID} role="alert" className="border-l-4 border-rose-600 bg-rose-50 px-3 py-2 text-sm font-bold text-rose-800">
+    <p id={ERROR_ID} role="alert" className="rounded-tc-card border border-tc-danger bg-tc-danger-surface px-3 py-2 text-base font-semibold text-tc-danger">
       {error}
     </p>
   );
   const shown = roster?.kind === 'list' ? filterNicknames(roster.nicknames, query) : [];
 
   return (
-    <main className="relative isolate min-h-screen overflow-x-hidden bg-[#0b0b2e] px-4 py-8 text-white">
-      <div aria-hidden className="tc-aurora" />
-      <div aria-hidden className="tc-grid" />
-      <div className="mx-auto w-full max-w-sm min-w-0 space-y-5">
-        <Link href="/student" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-amber-200 hover:text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+    <main data-tc-page className="min-h-screen overflow-x-hidden bg-tc-paper text-tc-ink">
+      <TcSiteBar current="student" />
+      <div className="mx-auto w-full max-w-sm min-w-0 space-y-5 px-4 py-8">
+        <Link href="/student" className="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-tc-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus">
           <ArrowLeft size={16} aria-hidden /> Góc học sinh
         </Link>
-        <section aria-labelledby="login-title" className="tc-ticket min-w-0 px-5 py-6 text-left text-[#1b1448] shadow-[6px_6px_0_rgb(0_0_0/.35)] sm:px-6">
-          <p className="text-sm font-extrabold tracking-[0.2em] text-rose-700">🎒 LỚP CỦA EM</p>
+        <section aria-labelledby="login-title" className="min-w-0 rounded-tc-card border border-tc-line bg-tc-card px-5 py-6 text-left text-tc-ink sm:px-6">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-tc-ash">Lớp của em</p>
           <h1 id="login-title" className="font-display text-2xl font-extrabold leading-tight">Đăng nhập lớp</h1>
-          <p className="mt-1 text-sm text-slate-700">
+          <p className="mt-1 text-base text-tc-ash">
             Bước {step === 'code' ? 1 : step === 'name' ? 2 : 3}/3 · {step === 'code' ? 'Mã lớp' : step === 'name' ? 'Tên của em' : 'PIN'}
           </p>
-          {info && step === 'code' && <p role="status" className="mt-3 border-l-4 border-sky-600 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-900">{info}</p>}
+          {info && step === 'code' && <p role="status" className="mt-3 rounded-tc-card border border-tc-sea-line bg-tc-sea-surface px-3 py-2 text-base font-semibold text-tc-sea-text">{info}</p>}
 
           {step === 'code' && (
             <form onSubmit={submitCode} className="mt-4 space-y-3" noValidate>
               <div className="space-y-1">
-                <label htmlFor="st-code" className="text-sm font-bold">Mã lớp (thầy/cô đưa cho em)</label>
+                <label htmlFor="st-code" className="text-base font-semibold text-tc-ink">Mã lớp (thầy/cô đưa cho em)</label>
                 <input
                   id="st-code"
                   value={code}
@@ -235,7 +235,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                   </p>
                   {needsSearch(roster.nicknames.length) && (
                     <div className="space-y-1">
-                      <label htmlFor="st-find" className="text-sm font-bold">Tìm nhanh tên em</label>
+                      <label htmlFor="st-find" className="text-base font-semibold text-tc-ink">Tìm nhanh tên em</label>
                       <input
                         id="st-find"
                         value={query}
@@ -254,7 +254,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                           <button
                             type="button"
                             onClick={() => pickName(n)}
-                            className="flex min-h-12 w-full items-center justify-center break-words border-2 border-[#1b1448] bg-white px-2 py-2 text-center text-base font-bold text-[#1b1448] shadow-[3px_3px_0_#1b1448] hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                            className="flex min-h-12 w-full items-center justify-center break-words rounded-tc-button border border-tc-line-strong bg-tc-card px-2 py-2 text-center text-base font-semibold text-tc-ink hover:bg-tc-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus"
                           >
                             <span className="min-w-0 break-words">{n}</span>
                           </button>
@@ -262,7 +262,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                       ))}
                     </ul>
                   ) : (
-                    <p role="status" className="text-sm font-bold text-slate-700">Không thấy tên nào khớp. Em thử gõ khác nhé.</p>
+                    <p role="status" className="text-base font-semibold text-tc-ink">Không thấy tên nào khớp. Em thử gõ khác nhé.</p>
                   )}
                   <button type="button" className={back} onClick={() => setRoster({ kind: 'type', note: null })}>
                     Không thấy tên em? Gõ tên
@@ -278,10 +278,10 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                   noValidate
                 >
                   {roster.kind === 'type' && roster.note && (
-                    <p role="status" className="border-l-4 border-sky-600 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-900">{roster.note}</p>
+                    <p role="status" className="rounded-tc-card border border-tc-sea-line bg-tc-sea-surface px-3 py-2 text-base font-semibold text-tc-sea-text">{roster.note}</p>
                   )}
                   <div className="space-y-1">
-                    <label htmlFor="st-name" className="text-sm font-bold">Tên gọi thầy/cô đặt cho em</label>
+                    <label htmlFor="st-name" className="text-base font-semibold text-tc-ink">Tên gọi thầy/cô đặt cho em</label>
                     <input
                       id="st-name"
                       value={name}
@@ -317,7 +317,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                 Em là <span className="font-extrabold">{name}</span> · lớp <span className="font-mono font-bold">{code}</span>
               </p>
               <div className="space-y-1">
-                <label htmlFor="st-pin" className="text-sm font-bold">PIN của em ({PIN_LEN} chữ số)</label>
+                <label htmlFor="st-pin" className="text-base font-semibold text-tc-ink">PIN của em ({PIN_LEN} chữ số)</label>
                 <div className="flex min-w-0 gap-2">
                   <input
                     id="st-pin"
@@ -344,12 +344,12 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
                     aria-pressed={showPin}
                     aria-controls="st-pin"
                     aria-label={showPin ? 'Ẩn PIN' : 'Hiện PIN'}
-                    className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center border-2 border-[#1b1448] bg-white text-[#1b1448] hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                    className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-tc-button border border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus"
                   >
                     {showPin ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
                   </button>
                 </div>
-                <p id="st-pin-hint" className="text-sm text-slate-700">
+                <p id="st-pin-hint" className="text-base text-tc-ash">
                   {PIN_HINT}
                 </p>
               </div>
@@ -362,19 +362,19 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
               <button type="submit" disabled={busy} className={go}>
                 {busy ? 'Đang vào…' : 'Vào lớp'}
               </button>
-              <p className="text-center text-sm text-slate-700">Quên PIN? Nhờ thầy/cô cấp lại.</p>
+              <p className="text-center text-base text-tc-ash">Quên PIN? Nhờ thầy/cô cấp lại.</p>
             </form>
           )}
         </section>
-        <p className="text-center text-sm text-slate-200">
+        <p className="text-center text-base text-tc-ash">
           Chỉ có mã trận?{' '}
-          <Link href="/student" className="inline-flex min-h-11 items-center font-bold text-amber-200 underline hover:text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300">
+          <Link href="/student" className="inline-flex min-h-11 items-center font-semibold text-tc-ink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus">
             Vào trận không cần đăng nhập
           </Link>
         </p>
       </div>
       <div className="mx-auto mt-8 w-full max-w-md">
-        <SiteFooter />
+        <SiteFooter tone="light" />
       </div>
     </main>
   );

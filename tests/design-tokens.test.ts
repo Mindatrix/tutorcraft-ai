@@ -154,7 +154,7 @@ function themeBlock(selector: string): Record<string, string> {
 }
 
 const MODES = [
-  ['light', themeBlock(':root,\n[data-theme="light"],\n[data-tc-light-only]:not([data-tutor-shell] *)'), LIGHT_V2],
+  ['light', themeBlock(':root,\n[data-theme="light"],\n[data-tc-light-only]:not([data-tutor-shell] *, [data-tc-page] *)'), LIGHT_V2],
   ['dark', themeBlock('[data-theme="dark"]'), DARK_V2],
 ] as const;
 
@@ -194,4 +194,32 @@ test('theme tokens: no white text on a light ground (light ink is dark; dark gro
   assert.ok(luminance(LIGHT_V2.ink) < 0.05 && luminance(LIGHT_V2.ash) < 0.2, 'light text is dark');
   for (const bg of ['paper', 'card', 'sea-surface'] as const) assert.ok(luminance(LIGHT_V2[bg]) > 0.8, `light ${bg} is light`);
   for (const bg of ['paper', 'card', 'sea-surface'] as const) assert.ok(luminance(DARK_V2[bg]) < 0.05, `dark ${bg} is dark`);
+});
+
+// Status tokens (Đạt, 22/12/2026, add-only): an error, a right answer. Only for status, never decoration.
+const STATUS = {
+  light: { danger: '#B3261E', 'danger-surface': '#FFF1EF', success: '#1B6E3A', 'success-surface': '#EAF6EE' },
+  dark: { danger: '#FF9A92', 'danger-surface': '#2A1715', success: '#86D9A3', 'success-surface': '#14261B' },
+} as const;
+
+test('status tokens: values in both themes, and the colour utilities read them', () => {
+  for (const [mode, block] of MODES.map(([m, b]) => [m, b] as const)) {
+    for (const [n, v] of Object.entries(STATUS[mode as 'light' | 'dark'])) assert.equal(block[n], v, `${mode} ${n}`);
+  }
+  const inline = css.slice(css.lastIndexOf('@theme inline {'), css.indexOf('}', css.lastIndexOf('@theme inline {')));
+  for (const n of ['danger', 'danger-surface', 'success', 'success-surface']) assert.match(inline, new RegExp(`--color-tc-${n}: var\\(--tc-${n}\\);`), n);
+});
+
+test('status tokens: text ≥ 4.5 on its own surface, on paper and on card, in both themes; ink and ash read on the surfaces', () => {
+  for (const mode of ['light', 'dark'] as const) {
+    const t = mode === 'light' ? LIGHT_V2 : DARK_V2;
+    const st = STATUS[mode];
+    for (const kind of ['danger', 'success'] as const) {
+      for (const [name, bg] of [['surface', st[`${kind}-surface`]], ['paper', t.paper], ['card', t.card]] as const) {
+        const ratio = contrast(st[kind], bg);
+        assert.ok(ratio >= 4.5, `${mode}: ${kind} on ${name} ${ratio.toFixed(2)}`);
+      }
+      for (const fg of [t.ink, t.ash]) assert.ok(contrast(fg, st[`${kind}-surface`]) >= 4.5, `${mode}: ${fg} on ${kind}-surface`);
+    }
+  }
 });

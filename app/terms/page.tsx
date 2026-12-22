@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 // N5 (21/12/2026): a short, practical draft for tutors and students. Not legal advice.
 
-const a = 'inline-flex min-h-11 items-center font-semibold text-[#005BB5] underline break-all';
+const a = 'inline-flex min-h-11 items-center font-semibold text-tc-ink underline break-all';
 
 export default function TermsPage() {
   return (

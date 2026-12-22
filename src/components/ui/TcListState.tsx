@@ -56,7 +56,7 @@ export function TcListState(props: TcListStateProps) {
   if (props.kind === 'error') {
     return (
       <div role="alert" data-state="error" className={tcJoin(BOX, props.className)}>
-        <p className="font-tc-semibold">{props.title ?? TC_LIST_STATE_TEXT.errorTitle}</p>
+        <p className="font-tc-semibold text-tc-danger">{props.title ?? TC_LIST_STATE_TEXT.errorTitle}</p>
         <p className="text-tc-ash">{props.message ?? TC_LIST_STATE_TEXT.errorDetail}</p>
         <TcButton variant="secondary" onClick={props.onRetry} loading={props.retrying} loadingLabel="Đang thử lại…">
           {props.retryLabel ?? TC_LIST_STATE_TEXT.retry}

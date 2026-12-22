@@ -16,7 +16,7 @@ export function tcTextInputClasses(hasError = false): string {
     'block h-tc-input min-h-tc-input w-full min-w-0 max-w-full rounded-tc-input border bg-tc-card px-3',
     'font-tc-body text-base text-tc-ink placeholder:text-tc-ash',
     TC_FOCUS_RING,
-    hasError ? 'border-2 border-tc-ink' : 'border-tc-line-strong',
+    hasError ? 'border-2 border-tc-danger' : 'border-tc-line-strong',
     'disabled:cursor-not-allowed disabled:opacity-60',
   );
 }
@@ -57,7 +57,7 @@ export function TcTextInput({ label, hint, error, className, id, type = 'text', 
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="flex items-start gap-1.5 font-tc-body text-base font-tc-semibold text-tc-ink">
+        <p id={errorId} role="alert" className="flex items-start gap-1.5 font-tc-body text-base font-tc-semibold text-tc-danger">
           <ErrorIcon />
           <span>
             <span className="sr-only">Lỗi: </span>
