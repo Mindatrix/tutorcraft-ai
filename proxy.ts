@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { gateDecision, hasCookie, LOGIN_GATE_ENV, loginGateOn, STUDENT_COOKIE, TUTOR_MARK_COOKIE } from './src/server/loginGate';
 
 // Front-line protection for every /api route (Next 16 "proxy", formerly middleware):
 //  - sliding-window rate limits per IP (class-sized, see below) and per battle-session token
@@ -60,9 +61,31 @@ function tooMany(retryAfter: number, scope: string) {
   );
 }
 
+/**
+ * Cổng đăng nhập for the pages (src/server/loginGate.ts): off unless REQUIRE_LOGIN_GATE is on (server
+ * only). Reads only whether a session cookie exists: no network, no database. The redirect carries no
+ * page content and nothing is logged (no class code, PIN or token).
+ */
+function gate(req: NextRequest) {
+  const cookie = req.headers.get('cookie');
+  const d = gateDecision({
+    on: loginGateOn(process.env[LOGIN_GATE_ENV]),
+    pathname: req.nextUrl.pathname,
+    search: req.nextUrl.search,
+    hasTutor: hasCookie(cookie, TUTOR_MARK_COOKIE),
+    hasStudent: hasCookie(cookie, STUDENT_COOKIE),
+  });
+  if (d.action === 'pass') return NextResponse.next();
+  const res = NextResponse.redirect(new URL(d.to, req.nextUrl.origin), 307);
+  res.headers.set('Cache-Control', 'private, no-store');
+  return res;
+}
+
 export function proxy(req: NextRequest) {
   const now = Date.now();
   const { pathname } = req.nextUrl;
+  // Pages (the matcher below also sends them here): only the sign-in gate, never the API limits.
+  if (pathname !== '/api' && !pathname.startsWith('/api/')) return gate(req);
   const ip = ipOf(req);
 
   if (req.method === 'POST') {
@@ -96,6 +119,7 @@ export function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
+// The API (rate limits) and every page (sign-in gate); never the static files of Next.js.
 export const config = {
-  matcher: '/api/:path*',
+  matcher: ['/api/:path*', '/((?!api/|_next/static/|_next/image/|favicon\\.ico$).*)'],
 };

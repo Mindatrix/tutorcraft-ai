@@ -5,6 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { browserSupabase } from '../../client/supabaseBrowser';
 import { nextFromSearch } from './safeNext';
+import { hasTutorMark, setTutorMark } from '../../client/tutorMark';
 import { signupAsked } from './signupParam';
 import SiteFooter from '../site/SiteFooter';
 import { TcSiteBar } from '../ui/TcSiteBar';
@@ -90,7 +91,11 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
   useEffect(() => {
     if (!signedIn) return;
     const next = nextFromSearch(window.location.search);
-    if (next) router.replace(next);
+    if (!next) return;
+    // Cổng đăng nhập: the marker first, so the gate lets the page through; a browser that refuses
+    // cookies stays here rather than going back and forth between the gate and this page.
+    setTutorMark(true);
+    if (hasTutorMark()) router.replace(next);
   }, [signedIn, router]);
 
   const form = useRef<HTMLFormElement>(null);
