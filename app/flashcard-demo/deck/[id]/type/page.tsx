@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import TcSiteBar from '../../../../../src/components/ui/TcSiteBar';
 import { Suspense } from 'react';
 import TypingPracticeView from '../../../../../src/components/flashcard/TypingPracticeView';
 
@@ -23,14 +24,17 @@ export default function FlashcardTypingPage({
   params: Promise<{ id: string }>;
 }) {
   return (
+    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+      <TcSiteBar />
     <Suspense
       fallback={
-        <div className="flex min-h-[100dvh] items-center justify-center bg-white text-sm text-[#515154]">
+        <div className="flex min-h-[100dvh] items-center justify-center bg-tc-paper text-sm text-tc-ash">
           Đang tải chế độ Gõ từ...
         </div>
       }
     >
       <TypingLoader params={params} />
     </Suspense>
+    </div>
   );
 }

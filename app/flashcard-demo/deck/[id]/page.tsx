@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import TcSiteBar from '../../../../src/components/ui/TcSiteBar';
 import { Suspense } from 'react';
 import DeckDetailView from '../../../../src/components/flashcard/DeckDetailView';
 
@@ -19,14 +20,17 @@ export default function DeckDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
+    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+      <TcSiteBar />
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white px-4 py-12 text-center text-sm text-[#6E6E73]">
+        <div className="min-h-screen bg-tc-paper px-4 py-12 text-center text-sm text-tc-ash">
           Đang tải bộ thẻ...
         </div>
       }
     >
       <DeckLoader params={params} />
     </Suspense>
+    </div>
   );
 }

@@ -671,23 +671,23 @@ export default function DuelRoomView() {
   );
 
   return (
-    <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
+    <div className="min-h-[100dvh] bg-tc-paper text-tc-ink antialiased">
       {/* Header cố định nền sáng */}
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-white">
+      <header className="sticky top-0 z-30 border-b border-tc-line bg-tc-card">
         <div className="mx-auto flex min-h-[56px] max-w-[880px] items-center justify-between gap-2 px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <Link
               href={backHomeHref}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Bài của tôi</span>
             </Link>
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold uppercase tracking-wider text-[#005BB5]">
+              <p className="truncate text-xs font-bold uppercase tracking-wider text-tc-sea-text">
                 Đấu 1-1
               </p>
-              <p className="truncate text-sm font-bold text-[#1D1D1F]">
+              <p className="truncate text-sm font-bold text-tc-ink">
                 Đấu với bạn
               </p>
             </div>
@@ -695,7 +695,7 @@ export default function DuelRoomView() {
 
           <Link
             href={classRoomsHref}
-            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-black/20 bg-[#F5F5F7] px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            className="inline-flex min-h-[44px] shrink-0 items-center rounded-full border border-tc-line-strong bg-tc-paper px-3 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
           >
             <span className="hidden sm:inline">Phòng của lớp (Gia sư)</span>
             <span className="sm:hidden">Phòng lớp</span>
@@ -708,14 +708,14 @@ export default function DuelRoomView() {
         {!isApiMode && (
           <div
             role="status"
-            className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
+            className="flex items-start gap-2.5 border border-tc-sea-line bg-tc-sea-surface px-4 py-3 text-xs font-semibold text-tc-ink sm:text-sm"
           >
             <Info
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+              className="mt-0.5 h-4 w-4 shrink-0 text-tc-sea-text"
               aria-hidden="true"
             />
             <p className="break-words">
-              <strong className="text-[#92400E]">
+              <strong className="text-tc-sea-text">
                 Dữ liệu mẫu — chưa nối máy chủ.
               </strong>{' '}
               Trận 1-1 cố định tối đa 10 câu (khoảng 2,5 phút), chờ ghép tối đa
@@ -728,7 +728,7 @@ export default function DuelRoomView() {
         {roomError && (
           <div
             role="alert"
-            className="space-y-2.5 border border-[#B42318]/45 bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#991B1B] sm:text-sm"
+            className="space-y-2.5 border border-tc-danger bg-tc-danger-surface px-4 py-3 text-xs font-semibold text-tc-danger sm:text-sm"
           >
             <div className="flex items-start gap-2.5">
               <AlertTriangle
@@ -741,7 +741,7 @@ export default function DuelRoomView() {
               {roomError.code === 'unauthorized' ? (
                 <Link
                   href="/student/login"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-4 text-xs font-bold text-white hover:bg-[#004A94]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
                 >
                   <LogIn className="h-4 w-4" aria-hidden="true" />
                   <span>Đăng nhập học sinh</span>
@@ -753,7 +753,7 @@ export default function DuelRoomView() {
                     setRoomError(null);
                     void handleJoinQueue();
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:opacity-95"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>Thử lại</span>
@@ -767,26 +767,26 @@ export default function DuelRoomView() {
         {isApiMode && lessonsLoading ? (
           <section
             role="status"
-            className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+            className="border border-tc-line bg-tc-card p-6 text-center text-sm font-semibold text-tc-ash"
           >
             Đang tải danh sách bài học của em...
           </section>
         ) : isApiMode && lessonsError?.code === 'unauthorized' ? (
           <section
             role="alert"
-            className="space-y-4 border border-[#005BB5]/35 bg-white p-6 text-center"
+            className="space-y-4 border border-tc-sea-line bg-tc-card p-6 text-center"
           >
             <LogIn
-              className="mx-auto h-8 w-8 text-[#005BB5]"
+              className="mx-auto h-8 w-8 text-tc-sea-text"
               aria-hidden="true"
             />
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
+            <h1 className="text-lg font-bold text-tc-ink">
               Đăng nhập bằng mã lớp trước
             </h1>
-            <p className="text-sm text-[#515154]">{lessonsError.message}</p>
+            <p className="text-sm text-tc-ash">{lessonsError.message}</p>
             <Link
               href="/student/login"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>Đăng nhập học sinh</span>
@@ -795,28 +795,28 @@ export default function DuelRoomView() {
         ) : isApiMode && lessonsError ? (
           <section
             role="alert"
-            className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
+            className="space-y-3 border border-tc-danger bg-tc-danger-surface p-5 text-center"
           >
-            <p className="text-sm font-bold text-[#991B1B]">
+            <p className="text-sm font-bold text-tc-danger">
               {lessonsError.message}
             </p>
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Thử lại</span>
             </button>
           </section>
         ) : isApiMode && lessons.length === 0 ? (
-          <section className="space-y-3 border border-black/15 bg-white p-6 text-center">
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
+          <section className="space-y-3 border border-tc-line bg-tc-card p-6 text-center">
+            <h1 className="text-lg font-bold text-tc-ink">
               Gia sư chưa bật Luyện ở nhà hoặc chưa giao bài
             </h1>
             <Link
               href={backHomeHref}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-[#1D1D1F] bg-white px-5 text-xs font-bold text-[#1D1D1F]"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-5 text-xs font-bold text-tc-ink"
             >
               Về Bài của tôi
             </Link>
@@ -825,13 +825,13 @@ export default function DuelRoomView() {
 
         {/* MÀN 1: CHỌN BÀI & CHỌN GAME */}
         {phase === 'pick' && lessons.length > 0 && (
-          <section className="space-y-5 border border-black/15 bg-white p-4 sm:p-6">
+          <section className="space-y-5 border border-tc-line bg-tc-card p-4 sm:p-6">
             <div>
-              <h1 className="flex items-center gap-2 text-lg font-bold text-[#1D1D1F] sm:text-xl">
-                <Swords className="h-5 w-5 text-[#005BB5]" aria-hidden="true" />
+              <h1 className="flex items-center gap-2 text-lg font-bold text-tc-ink sm:text-xl">
+                <Swords className="h-5 w-5 text-tc-sea-text" aria-hidden="true" />
                 <span>Chọn bài và trò chơi Đấu với bạn</span>
               </h1>
-              <p className="mt-1 text-xs text-[#515154]">
+              <p className="mt-1 text-xs text-tc-ash">
                 Chỉ ghép các bạn cùng lớp và cùng bài học.
               </p>
             </div>
@@ -839,7 +839,7 @@ export default function DuelRoomView() {
             <div>
               <label
                 htmlFor="duel-lesson-select"
-                className="mb-1 block text-xs font-bold text-[#1D1D1F]"
+                className="mb-1 block text-xs font-bold text-tc-ink"
               >
                 Bài học
               </label>
@@ -850,7 +850,7 @@ export default function DuelRoomView() {
                   setSelectedLessonId(e.target.value);
                   setRoomError(null);
                 }}
-                className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
               >
                 {lessons.map((l) => (
                   <option key={l.id} value={l.id}>
@@ -862,7 +862,7 @@ export default function DuelRoomView() {
             </div>
 
             <fieldset className="space-y-2">
-              <legend className="text-xs font-bold text-[#1D1D1F]">
+              <legend className="text-xs font-bold text-tc-ink">
                 Chọn trò chơi 1-1
               </legend>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -876,12 +876,12 @@ export default function DuelRoomView() {
                       onClick={() => setSelectedGame(g.id)}
                       className={`min-h-[64px] border p-3.5 text-left transition ${
                         active
-                          ? 'border-[#005BB5] bg-[#EEF5FF] text-[#004A94]'
-                          : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                          ? 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text'
+                          : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
                       <span className="block text-sm font-bold">{g.label}</span>
-                      <span className="mt-0.5 block text-xs text-[#515154]">
+                      <span className="mt-0.5 block text-xs text-tc-ash">
                         {g.shortDesc}
                       </span>
                     </button>
@@ -892,15 +892,15 @@ export default function DuelRoomView() {
 
             {/* Tùy chọn giả lập demo (chỉ hiện ở chế độ demo) */}
             {!isApiMode && (
-              <div className="space-y-3 border border-dashed border-black/25 bg-[#F5F5F7] p-3.5 text-xs">
-                <p className="font-bold uppercase tracking-wider text-[#515154]">
+              <div className="space-y-3 border border-dashed border-tc-line-strong bg-tc-paper p-3.5 text-xs">
+                <p className="font-bold uppercase tracking-wider text-tc-ash">
                   Tùy chọn thử bản mẫu
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="duel-demo-preset"
-                      className="mb-1 block font-semibold text-[#1D1D1F]"
+                      className="mb-1 block font-semibold text-tc-ink"
                     >
                       Kịch bản ghép cặp
                     </label>
@@ -910,7 +910,7 @@ export default function DuelRoomView() {
                       onChange={(e) =>
                         setDemoPreset(e.target.value as DemoPreset)
                       }
-                      className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F]"
+                      className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink"
                     >
                       <option value="bot_3s">
                         Ghép nhanh 3 giây → Bạn Máy
@@ -924,7 +924,7 @@ export default function DuelRoomView() {
                     </select>
                   </div>
 
-                  <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 self-end border border-black/15 bg-white px-3 py-2 font-semibold text-[#1D1D1F]">
+                  <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 self-end border border-tc-line bg-tc-card px-3 py-2 font-semibold text-tc-ink">
                     <input
                       type="checkbox"
                       checked={simulateClassMatch}
@@ -932,7 +932,7 @@ export default function DuelRoomView() {
                         setSimulateClassMatch(e.target.checked);
                         setRoomError(null);
                       }}
-                      className="h-5 w-5 shrink-0 accent-[#B42318]"
+                      className="h-5 w-5 shrink-0 accent-tc-danger"
                     />
                     <span>Giả lập lớp đang có trận cả lớp (lỗi 409)</span>
                   </label>
@@ -944,7 +944,7 @@ export default function DuelRoomView() {
               <button
                 type="button"
                 onClick={() => void handleJoinQueue()}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#005BB5] px-6 text-sm font-bold text-white hover:bg-[#004A94]"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
               >
                 <Swords className="h-4 w-4" aria-hidden="true" />
                 <span>Tìm bạn đấu</span>
@@ -957,27 +957,27 @@ export default function DuelRoomView() {
         {phase === 'queue' && (
           <section
             aria-label="Hàng chờ ghép trận"
-            className="space-y-4 border border-black/15 bg-white p-6 text-center"
+            className="space-y-4 border border-tc-line bg-tc-card p-6 text-center"
           >
             <Loader2
-              className="mx-auto h-9 w-9 animate-spin text-[#005BB5]"
+              className="mx-auto h-9 w-9 animate-spin text-tc-sea-text"
               aria-hidden="true"
             />
             <h1
               role="status"
               aria-live="polite"
-              className="text-lg font-bold text-[#1D1D1F]"
+              className="text-lg font-bold text-tc-ink"
             >
               Đang tìm bạn cùng lớp...
             </h1>
-            <p className="break-words text-sm text-[#515154]">
+            <p className="break-words text-sm text-tc-ash">
               Bài: <strong>{selectedLesson?.title}</strong> · Trò chơi:{' '}
               <strong>{getDuelGameLabel(selectedGame)}</strong>
             </p>
-            <p className="text-2xl font-extrabold tabular-nums text-[#005BB5]">
+            <p className="text-2xl font-extrabold tabular-nums text-tc-sea-text">
               Còn {computeQueueRemainingSec(waitedSec)} giây
             </p>
-            <p className="text-xs text-[#515154]">
+            <p className="text-xs text-tc-ash">
               Sau {QUEUE_WAIT_BOT_SEC} giây nếu chưa có bạn cùng lớp, hệ thống sẽ
               ghép với <strong>Bạn Máy</strong>.
             </p>
@@ -985,7 +985,7 @@ export default function DuelRoomView() {
               <button
                 type="button"
                 onClick={() => void handleCancelQueue()}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-black/25 bg-white px-6 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-6 text-xs font-bold text-tc-ink hover:bg-tc-paper"
               >
                 Hủy tìm
               </button>
@@ -997,13 +997,13 @@ export default function DuelRoomView() {
         {phase === 'ready' && room && mePlayer && oppPlayer && (
           <section
             aria-label="Phòng chờ sẵn sàng"
-            className="space-y-5 border border-black/15 bg-white p-4 sm:p-6"
+            className="space-y-5 border border-tc-line bg-tc-card p-4 sm:p-6"
           >
             <div className="text-center">
-              <span className="inline-flex items-center rounded-full border border-[#005BB5]/30 bg-[#EEF5FF] px-3 py-1 text-xs font-bold text-[#004A94]">
+              <span className="inline-flex items-center rounded-full border border-tc-sea-line bg-tc-sea-surface px-3 py-1 text-xs font-bold text-tc-sea-text">
                 {getDuelGameLabel(room.game)} · {room.questionCount} câu
               </span>
-              <h1 className="mt-2 break-words text-lg font-bold text-[#1D1D1F]">
+              <h1 className="mt-2 break-words text-lg font-bold text-tc-ink">
                 {room.lessonTitle}
               </h1>
             </div>
@@ -1012,14 +1012,14 @@ export default function DuelRoomView() {
               {[mePlayer, oppPlayer].map((p) => (
                 <div
                   key={p.seat}
-                  className="flex flex-wrap items-center justify-between gap-2.5 border border-black/15 bg-[#F5F5F7] p-4"
+                  className="flex flex-wrap items-center justify-between gap-2.5 border border-tc-line bg-tc-paper p-4"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
                         p.isBot
-                          ? 'bg-[#EEF5FF] text-[#004A94]'
-                          : 'bg-[#1D1D1F] text-white'
+                          ? 'bg-tc-sea-surface text-tc-sea-text'
+                          : 'bg-tc-straw text-tc-on-straw'
                       }`}
                     >
                       {p.isBot ? (
@@ -1029,11 +1029,11 @@ export default function DuelRoomView() {
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#1D1D1F]">
+                      <p className="truncate text-sm font-bold text-tc-ink">
                         {p.nickname}
                         {p.isMe ? ' (Em)' : ''}
                       </p>
-                      <p className="text-xs text-[#515154]">
+                      <p className="text-xs text-tc-ash">
                         {p.isBot ? 'Đối thủ máy (Bot)' : 'Bạn cùng lớp'}
                       </p>
                     </div>
@@ -1041,15 +1041,15 @@ export default function DuelRoomView() {
 
                   <div className="flex flex-wrap items-center gap-1.5">
                     {p.away && !p.isMe && (
-                      <span className="rounded-full border border-[#B45309]/40 bg-[#FFF7E0] px-2.5 py-1 text-xs font-bold text-[#92400E]">
+                      <span className="rounded-full border border-tc-sea-line bg-tc-sea-surface px-2.5 py-1 text-xs font-bold text-tc-sea-text">
                         Mất kết nối
                       </span>
                     )}
                     <span
                       className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold ${
                         p.ready
-                          ? 'border-[#1B7A43]/40 bg-[#EAF6EE] text-[#14532D]'
-                          : 'border-black/20 bg-white text-[#515154]'
+                          ? 'border-tc-success bg-tc-success-surface text-tc-success'
+                          : 'border-tc-line-strong bg-tc-card text-tc-ash'
                       }`}
                     >
                       {p.ready ? 'Đã sẵn sàng' : 'Chưa sẵn sàng'}
@@ -1061,23 +1061,23 @@ export default function DuelRoomView() {
 
             {countdownSec !== null ? (
               <div className="py-3 text-center">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#515154]">
+                <p className="text-xs font-bold uppercase tracking-wider text-tc-ash">
                   Trận đấu bắt đầu sau
                 </p>
-                <p className="mt-1 text-4xl font-extrabold tabular-nums text-[#005BB5]">
+                <p className="mt-1 text-4xl font-extrabold tabular-nums text-tc-sea-text">
                   {countdownSec}
                 </p>
               </div>
             ) : waitingForRoomStart ? (
               <div className="space-y-3 py-3 text-center">
                 <Loader2
-                  className="mx-auto h-7 w-7 animate-spin text-[#005BB5]"
+                  className="mx-auto h-7 w-7 animate-spin text-tc-sea-text"
                   aria-hidden="true"
                 />
                 <p
                   role="status"
                   aria-live="polite"
-                  className="text-sm font-bold text-[#1D1D1F]"
+                  className="text-sm font-bold text-tc-ink"
                 >
                   {room.status === 'waiting'
                     ? 'Đang chờ bạn bấm Sẵn sàng...'
@@ -1087,7 +1087,7 @@ export default function DuelRoomView() {
                   <button
                     type="button"
                     onClick={() => void handleRefreshReadyRoom()}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#005BB5]/40 bg-[#EEF5FF] px-5 text-xs font-bold text-[#004A94] hover:bg-[#E0EEFF]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-sea-line bg-tc-sea-surface px-5 text-xs font-bold text-tc-sea-text hover:bg-tc-sea-surface"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     <span>Thử lại</span>
@@ -1095,7 +1095,7 @@ export default function DuelRoomView() {
                   <button
                     type="button"
                     onClick={() => void handleLeaveRoom()}
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-black/25 bg-white px-5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-5 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                   >
                     Rời phòng
                   </button>
@@ -1106,14 +1106,14 @@ export default function DuelRoomView() {
                 <button
                   type="button"
                   onClick={() => void handleLeaveRoom()}
-                  className="inline-flex min-h-[44px] items-center rounded-full border border-black/25 bg-white px-5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-5 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                 >
                   Rời phòng
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleReadyClick()}
-                  className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full bg-[#14532D] px-6 text-sm font-bold text-white hover:opacity-95"
+                  className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full bg-tc-success-surface px-6 text-sm font-bold text-tc-success hover:opacity-95"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                   <span>Sẵn sàng</span>
@@ -1148,15 +1148,15 @@ export default function DuelRoomView() {
         {phase === 'playing' && !gameScene && room && mePlayer && oppPlayer && currentQuestion && (
           <section
             aria-label="Đang đấu 1-1"
-            className="space-y-4 border border-black/15 bg-white p-4 sm:p-6"
+            className="space-y-4 border border-tc-line bg-tc-card p-4 sm:p-6"
           >
             {/* Thanh 2 người chơi + đồng hồ */}
-            <div className="space-y-3 border-b border-black/10 pb-4">
+            <div className="space-y-3 border-b border-tc-line pb-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-bold text-[#004A94]">
+                <span className="font-bold text-tc-sea-text">
                   {getDuelGameLabel(room.game)} · Câu {currentIdx + 1}/{totalQ}
                 </span>
-                <span className="inline-flex items-center gap-1 font-bold tabular-nums text-[#1D1D1F]">
+                <span className="inline-flex items-center gap-1 font-bold tabular-nums text-tc-ink">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{formatClockMmSs(remainingMatchSec)}</span>
                 </span>
@@ -1164,19 +1164,19 @@ export default function DuelRoomView() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* Tiến độ của mình */}
-                <div className="space-y-1.5 border border-black/10 bg-[#F5F5F7] p-3">
+                <div className="space-y-1.5 border border-tc-line bg-tc-paper p-3">
                   <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold">
-                    <span className="flex min-w-0 items-center gap-1.5 text-[#1D1D1F]">
+                    <span className="flex min-w-0 items-center gap-1.5 text-tc-ink">
                       <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span className="break-words">{mePlayer.nickname} (Em)</span>
                     </span>
-                    <span className="shrink-0 tabular-nums text-[#14532D]">
+                    <span className="shrink-0 tabular-nums text-tc-success">
                       {myCorrectCount}/{totalQ} đúng
                     </span>
                   </div>
-                  <div className="h-2.5 w-full bg-[#E5E5EA]">
+                  <div className="h-2.5 w-full bg-tc-paper">
                     <div
-                      className="h-full bg-[#005BB5] transition-all"
+                      className="h-full bg-tc-straw transition-all"
                       style={{
                         width: `${Math.round((myAnsweredCount / totalQ) * 100)}%`,
                       }}
@@ -1185,12 +1185,12 @@ export default function DuelRoomView() {
                 </div>
 
                 {/* Tiến độ đối thủ (hiện rõ Bạn Máy + robot ngay trong trận) */}
-                <div className="space-y-1.5 border border-black/10 bg-[#F5F5F7] p-3">
+                <div className="space-y-1.5 border border-tc-line bg-tc-paper p-3">
                   <div className="flex flex-wrap items-center justify-between gap-1.5 text-xs font-bold">
-                    <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-[#1D1D1F]">
+                    <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-tc-ink">
                       {oppPlayer.isBot ? (
                         <Bot
-                          className="h-4 w-4 shrink-0 text-[#005BB5]"
+                          className="h-4 w-4 shrink-0 text-tc-sea-text"
                           aria-hidden="true"
                         />
                       ) : (
@@ -1201,18 +1201,18 @@ export default function DuelRoomView() {
                         {oppPlayer.isBot ? ' (Máy)' : ''}
                       </span>
                       {oppPlayer.away && (
-                        <span className="rounded-full border border-[#B45309]/40 bg-[#FFF7E0] px-2 py-0.5 text-[11px] font-bold text-[#92400E]">
+                        <span className="rounded-full border border-tc-sea-line bg-tc-sea-surface px-2 py-0.5 text-[11px] font-bold text-tc-sea-text">
                           Mất kết nối
                         </span>
                       )}
                     </span>
-                    <span className="shrink-0 tabular-nums text-[#515154]">
+                    <span className="shrink-0 tabular-nums text-tc-ash">
                       {oppProgress.correct}/{totalQ} đúng
                     </span>
                   </div>
-                  <div className="h-2.5 w-full bg-[#E5E5EA]">
+                  <div className="h-2.5 w-full bg-tc-paper">
                     <div
-                      className="h-full bg-[#92400E] transition-all"
+                      className="h-full bg-tc-straw transition-all"
                       style={{
                         width: `${Math.round((oppProgress.answered / totalQ) * 100)}%`,
                       }}
@@ -1224,14 +1224,14 @@ export default function DuelRoomView() {
 
             {/* Câu hỏi trắc nghiệm */}
             <div className="py-2 text-center">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#515154]">
+              <p className="text-xs font-bold uppercase tracking-wider text-tc-ash">
                 Chọn nghĩa tiếng Việt đúng
               </p>
-              <h2 className="mt-1.5 break-words text-2xl font-extrabold text-[#1D1D1F]">
+              <h2 className="mt-1.5 break-words text-2xl font-extrabold text-tc-ink">
                 {currentQuestion.prompt}
               </h2>
               {currentQuestion.promptIpa && (
-                <p className="mt-1 text-sm font-medium text-[#005BB5]">
+                <p className="mt-1 text-sm font-medium text-tc-sea-text">
                   {currentQuestion.promptIpa}
                 </p>
               )}
@@ -1241,14 +1241,14 @@ export default function DuelRoomView() {
               {currentQuestion.choices.map((c) => {
                 const isPicked = pickedWordId === c.wordId;
                 let cls =
-                  'border-black/25 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]';
+                  'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper';
                 if (hasAnswered) {
                   if (c.isCorrect) {
-                    cls = 'border-[#1B7A43] bg-[#EAF6EE] text-[#14532D]';
+                    cls = 'border-tc-success bg-tc-success-surface text-tc-success';
                   } else if (isPicked) {
-                    cls = 'border-[#B42318] bg-[#FEF2F2] text-[#991B1B]';
+                    cls = 'border-tc-danger bg-tc-danger-surface text-tc-danger';
                   } else {
-                    cls = 'border-black/15 bg-[#F5F5F7] text-[#515154]';
+                    cls = 'border-tc-line bg-tc-paper text-tc-ash';
                   }
                 }
                 return (
@@ -1272,8 +1272,8 @@ export default function DuelRoomView() {
             </div>
 
             {hasAnswered && (
-              <div className="flex flex-wrap items-center justify-between gap-3 border border-black/15 bg-[#F5F5F7] p-3.5">
-                <p className="text-xs font-semibold text-[#1D1D1F]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border border-tc-line bg-tc-paper p-3.5">
+                <p className="text-xs font-semibold text-tc-ink">
                   {pickedWordId === currentQuestion.wordId
                     ? 'Chính xác!'
                     : `Đáp án đúng: ${currentQuestion.wordEn} — ${currentQuestion.wordVi}`}
@@ -1281,7 +1281,7 @@ export default function DuelRoomView() {
                 <button
                   type="button"
                   onClick={handleNextQuestion}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
                 >
                   <span>
                     {currentIdx + 1 < questions.length
@@ -1300,16 +1300,16 @@ export default function DuelRoomView() {
           <section
             role="status"
             aria-label="Phòng đã bị hủy"
-            className="space-y-4 border border-[#B42318]/35 bg-white p-6 text-center"
+            className="space-y-4 border border-tc-danger bg-tc-card p-6 text-center"
           >
             <AlertTriangle
-              className="mx-auto h-10 w-10 text-[#991B1B]"
+              className="mx-auto h-10 w-10 text-tc-danger"
               aria-hidden="true"
             />
-            <h1 className="text-lg font-extrabold text-[#1D1D1F]">
+            <h1 className="text-lg font-extrabold text-tc-ink">
               Phòng chơi đã kết thúc
             </h1>
-            <p className="text-sm font-semibold text-[#3A3A3C]">
+            <p className="text-sm font-semibold text-tc-ash">
               {getRoomCancelReasonMessage(cancelReason)}
             </p>
             <div className="flex flex-wrap justify-center gap-2.5 pt-2">
@@ -1323,14 +1323,14 @@ export default function DuelRoomView() {
                   setCountdownSec(null);
                   setPhase('pick');
                 }}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-xs font-bold text-white hover:bg-[#004A94]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Chọn bài khác</span>
               </button>
               <Link
                 href={backHomeHref}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-5 text-xs font-bold text-tc-ink hover:bg-tc-paper"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Về bài</span>
@@ -1343,7 +1343,7 @@ export default function DuelRoomView() {
         {phase === 'result' && result && (
           <section
             aria-label="Kết quả đấu 1-1"
-            className="space-y-5 border border-black/15 bg-white p-5 sm:p-7"
+            className="space-y-5 border border-tc-line bg-tc-card p-5 sm:p-7"
           >
             {result.pending || result.outcome === null ? (
               <div
@@ -1352,15 +1352,15 @@ export default function DuelRoomView() {
                 className="space-y-3 text-center"
               >
                 <Loader2
-                  className="mx-auto h-10 w-10 animate-spin text-[#005BB5]"
+                  className="mx-auto h-10 w-10 animate-spin text-tc-sea-text"
                   aria-hidden="true"
                 />
-                <h1 className="break-words text-xl font-extrabold text-[#1D1D1F]">
+                <h1 className="break-words text-xl font-extrabold text-tc-ink">
                   {result.opponent.isBot || room?.hasBot
                     ? 'Bạn Máy đang làm nốt...'
                     : 'Đang chờ bạn nộp bài...'}
                 </h1>
-                <p className="break-words text-xs font-semibold text-[#515154]">
+                <p className="break-words text-xs font-semibold text-tc-ash">
                   {result.opponent.isBot || room?.hasBot
                     ? 'Bạn Máy sẽ hoàn thành theo nhịp riêng (tối đa khoảng 2,5 phút). Em có thể chờ xem kết quả hoặc rời phòng ngay mà không bị phạt.'
                     : 'Hệ thống sẽ tự cập nhật thắng/thua ngay khi bạn nộp bài xong.'}
@@ -1369,39 +1369,39 @@ export default function DuelRoomView() {
             ) : (
               <div className="space-y-2 text-center">
                 <Trophy
-                  className="mx-auto h-10 w-10 text-[#005BB5]"
+                  className="mx-auto h-10 w-10 text-tc-sea-text"
                   aria-hidden="true"
                 />
-                <h1 className="text-2xl font-extrabold text-[#1D1D1F]">
+                <h1 className="text-2xl font-extrabold text-tc-ink">
                   {result.outcome === 'win'
                     ? 'Em đã thắng!'
                     : result.outcome === 'lose'
                       ? 'Em thua sát nút — cố lên nhé!'
                       : 'Hai bên hòa nhau!'}
                 </h1>
-                <p className="text-xs font-semibold text-[#14532D]">
+                <p className="text-xs font-semibold text-tc-success">
                   Kết quả đã được tính vào tiến độ Bài đã học của em.
                 </p>
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="border border-black/15 bg-[#F5F5F7] p-4">
-                <p className="text-xs font-bold text-[#515154]">
+              <div className="border border-tc-line bg-tc-paper p-4">
+                <p className="text-xs font-bold text-tc-ash">
                   {result.me.nickname} (Em)
                 </p>
-                <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#005BB5]">
+                <p className="mt-1 text-2xl font-extrabold tabular-nums text-tc-sea-text">
                   {result.me.correct}/{result.me.total}
                 </p>
               </div>
-              <div className="border border-black/15 bg-[#F5F5F7] p-4">
-                <p className="flex items-center justify-center gap-1 text-xs font-bold text-[#515154]">
+              <div className="border border-tc-line bg-tc-paper p-4">
+                <p className="flex items-center justify-center gap-1 text-xs font-bold text-tc-ash">
                   {result.opponent.isBot && (
-                    <Bot className="h-4 w-4 text-[#005BB5]" aria-hidden="true" />
+                    <Bot className="h-4 w-4 text-tc-sea-text" aria-hidden="true" />
                   )}
                   <span>{result.opponent.nickname}</span>
                 </p>
-                <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#1D1D1F]">
+                <p className="mt-1 text-2xl font-extrabold tabular-nums text-tc-ink">
                   {result.pending || result.outcome === null
                     ? 'Đang làm...'
                     : `${result.opponent.correct}/${result.opponent.total}`}
@@ -1410,11 +1410,11 @@ export default function DuelRoomView() {
             </div>
 
             {result.me.wrongWordIds.length > 0 ? (
-              <div className="space-y-2 border border-[#B42318]/30 bg-[#FEF2F2] p-4">
-                <h2 className="text-sm font-bold text-[#991B1B]">
+              <div className="space-y-2 border border-tc-danger bg-tc-danger-surface p-4">
+                <h2 className="text-sm font-bold text-tc-danger">
                   Từ sai của em để ôn lại ({result.me.wrongWordIds.length} từ):
                 </h2>
-                <ul className="divide-y divide-[#B42318]/15">
+                <ul className="divide-y divide-tc-danger">
                   {result.me.wrongWordIds.map((wid) => {
                     const w = wordById.get(wid);
                     if (!w) return null;
@@ -1423,17 +1423,17 @@ export default function DuelRoomView() {
                         key={wid}
                         className="flex flex-wrap justify-between gap-2 py-2 text-sm"
                       >
-                        <strong className="font-bold text-[#1D1D1F]">
+                        <strong className="font-bold text-tc-ink">
                           {w.en}
                         </strong>
-                        <span className="text-[#3A3A3C]">{w.vi}</span>
+                        <span className="text-tc-ash">{w.vi}</span>
                       </li>
                     );
                   })}
                 </ul>
               </div>
             ) : (
-              <p className="border border-[#1B7A43]/40 bg-[#EAF6EE] p-4 text-center text-sm font-bold text-[#14532D]">
+              <p className="border border-tc-success bg-tc-success-surface p-4 text-center text-sm font-bold text-tc-success">
                 Xuất sắc! Em không sai từ nào trong trận này.
               </p>
             )}
@@ -1443,7 +1443,7 @@ export default function DuelRoomView() {
                 <button
                   type="button"
                   onClick={() => void handleLeaveRoom()}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-5 py-2 text-center text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-5 py-2 text-center text-xs font-bold text-tc-ink hover:bg-tc-paper"
                 >
                   <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Rời phòng (không bị phạt)</span>
@@ -1458,7 +1458,7 @@ export default function DuelRoomView() {
                     setWaitingForRoomStart(false);
                     setPhase('pick');
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-xs font-bold text-white hover:bg-[#004A94]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>Đấu lại</span>
@@ -1467,14 +1467,14 @@ export default function DuelRoomView() {
               {result.me.wrongWordIds.length > 0 && (
                 <Link
                   href={`/flashcard-demo/luyen-nhanh?lessonId=${encodeURIComponent(selectedLessonId)}&mode=weak${isApiMode ? '&source=api' : ''}`}
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#92400E] px-5 text-xs font-bold text-white hover:bg-[#78350F]"
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
                 >
                   Ôn từ sai
                 </Link>
               )}
               <Link
                 href={backHomeHref}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-5 text-xs font-bold text-tc-ink hover:bg-tc-paper"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Về bài</span>

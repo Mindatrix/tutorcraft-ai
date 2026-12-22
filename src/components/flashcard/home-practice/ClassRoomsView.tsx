@@ -52,24 +52,24 @@ function getStatusMeta(status: RoomStatus): { label: string; cls: string } {
     case 'playing':
       return {
         label: 'Đang chơi',
-        cls: 'border-[#1B7A43]/40 bg-[#EAF6EE] text-[#14532D]',
+        cls: 'border-tc-success bg-tc-success-surface text-tc-success',
       };
     case 'waiting':
     case 'ready':
       return {
         label: 'Chờ sẵn sàng',
-        cls: 'border-[#005BB5]/35 bg-[#EEF5FF] text-[#004A94]',
+        cls: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
       };
     case 'finished':
       return {
         label: 'Vừa xong',
-        cls: 'border-black/20 bg-[#F5F5F7] text-[#3A3A3C]',
+        cls: 'border-tc-line-strong bg-tc-paper text-tc-ash',
       };
     case 'cancelled':
     case 'expired':
       return {
         label: 'Đã hủy',
-        cls: 'border-[#B42318]/35 bg-[#FEF2F2] text-[#991B1B]',
+        cls: 'border-tc-danger bg-tc-danger-surface text-tc-danger',
       };
   }
 }
@@ -182,29 +182,29 @@ export default function ClassRoomsView() {
     : `Lớp ${FIXTURE_CLASS_CODE}`;
 
   return (
-    <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
+    <div className="min-h-[100dvh] bg-tc-paper text-tc-ink antialiased">
       {/* Header cố định nền sáng */}
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-white">
+      <header className="sticky top-0 z-30 border-b border-tc-line bg-tc-card">
         <div className="mx-auto flex min-h-[56px] max-w-[1040px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <Link
               href={TUTOR_WORKSPACE_HREF}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#1D1D1F]/25 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-base font-semibold text-tc-ink hover:bg-tc-paper"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Về Bàn làm việc</span>
             </Link>
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-base font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-base font-semibold text-tc-ink hover:bg-tc-paper"
             >
               <span>Thư viện</span>
             </Link>
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold uppercase tracking-wider text-[#005BB5]">
+              <p className="truncate text-xs font-bold uppercase tracking-wider text-tc-sea-text">
                 Gia sư · Phòng 1-1
               </p>
-              <p className="truncate text-sm font-bold text-[#1D1D1F]">
+              <p className="truncate text-sm font-bold text-tc-ink">
                 Phòng của {classTitle}
               </p>
             </div>
@@ -216,7 +216,7 @@ export default function ClassRoomsView() {
                 ? '/flashcard-demo/dau-voi-ban?source=api'
                 : '/flashcard-demo/dau-voi-ban'
             }
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#005BB5] px-3.5 text-base font-bold text-white hover:bg-[#004A94]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-tc-straw px-3.5 text-base font-bold text-tc-on-straw hover:bg-tc-straw"
           >
             <Swords className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Thử màn Đấu với bạn</span>
@@ -230,14 +230,14 @@ export default function ClassRoomsView() {
         {!isApiMode && (
           <div
             role="status"
-            className="flex items-start gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:text-sm"
+            className="flex items-start gap-2.5 border border-tc-sea-line bg-tc-sea-surface px-4 py-3 text-xs font-semibold text-tc-ink sm:text-sm"
           >
             <Info
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+              className="mt-0.5 h-4 w-4 shrink-0 text-tc-sea-text"
               aria-hidden="true"
             />
             <p className="break-words">
-              <strong className="text-[#92400E]">
+              <strong className="text-tc-sea-text">
                 Dữ liệu mẫu — chưa nối máy chủ.
               </strong>{' '}
               Bảng hiển thị các phòng 1-1 đang mở và vừa xong của lớp; phòng đấu
@@ -249,26 +249,26 @@ export default function ClassRoomsView() {
         {isApiMode && classesLoading ? (
           <section
             role="status"
-            className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+            className="border border-tc-line bg-tc-card p-6 text-center text-sm font-semibold text-tc-ash"
           >
             Đang tải danh sách lớp của gia sư...
           </section>
         ) : isApiMode && classesError?.code === 'unauthorized' ? (
           <section
             role="alert"
-            className="space-y-4 border border-[#005BB5]/35 bg-white p-6 text-center"
+            className="space-y-4 border border-tc-sea-line bg-tc-card p-6 text-center"
           >
             <LogIn
-              className="mx-auto h-8 w-8 text-[#005BB5]"
+              className="mx-auto h-8 w-8 text-tc-sea-text"
               aria-hidden="true"
             />
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
+            <h1 className="text-lg font-bold text-tc-ink">
               Gia sư cần đăng nhập trước
             </h1>
-            <p className="text-sm text-[#515154]">{classesError.message}</p>
+            <p className="text-sm text-tc-ash">{classesError.message}</p>
             <Link
               href={signInHref}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>Đăng nhập tại trang Gia sư</span>
@@ -277,36 +277,36 @@ export default function ClassRoomsView() {
         ) : isApiMode && classesError ? (
           <section
             role="alert"
-            className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
+            className="space-y-3 border border-tc-danger bg-tc-danger-surface p-5 text-center"
           >
             <AlertTriangle
-              className="mx-auto h-7 w-7 text-[#991B1B]"
+              className="mx-auto h-7 w-7 text-tc-danger"
               aria-hidden="true"
             />
-            <p className="text-sm font-bold text-[#991B1B]">
+            <p className="text-sm font-bold text-tc-danger">
               {classesError.message}
             </p>
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Thử lại</span>
             </button>
           </section>
         ) : isApiMode && classes.length === 0 ? (
-          <section className="space-y-4 border border-black/15 bg-white p-6 text-center">
+          <section className="space-y-4 border border-tc-line bg-tc-card p-6 text-center">
             <BookOpen
-              className="mx-auto h-8 w-8 text-[#005BB5]"
+              className="mx-auto h-8 w-8 text-tc-sea-text"
               aria-hidden="true"
             />
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
+            <h1 className="text-lg font-bold text-tc-ink">
               Chưa có lớp. Tạo lớp ở Lớp của tôi
             </h1>
             <Link
               href="/tutor/classes"
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
             >
               Mở Lớp của tôi
             </Link>
@@ -314,10 +314,10 @@ export default function ClassRoomsView() {
         ) : (
           <>
             {isApiMode && (
-              <section className="border border-black/15 bg-white p-4">
+              <section className="border border-tc-line bg-tc-card p-4">
                 <label
                   htmlFor="class-rooms-select"
-                  className="mb-1 block text-xs font-bold text-[#1D1D1F]"
+                  className="mb-1 block text-xs font-bold text-tc-ink"
                 >
                   Chọn lớp học
                 </label>
@@ -325,7 +325,7 @@ export default function ClassRoomsView() {
                   id="class-rooms-select"
                   value={selectedClassId}
                   onChange={(e) => setSelectedClassId(e.target.value)}
-                  className="min-h-[44px] w-full max-w-md border border-black/25 bg-white px-3 text-base text-[#1D1D1F]"
+                  className="min-h-[44px] w-full max-w-md border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink"
                 >
                   {classes.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -336,9 +336,9 @@ export default function ClassRoomsView() {
               </section>
             )}
 
-            <section className="space-y-4 border border-black/15 bg-white p-4 sm:p-6">
+            <section className="space-y-4 border border-tc-line bg-tc-card p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-base font-bold text-[#1D1D1F] sm:text-lg">
+                <h1 className="text-base font-bold text-tc-ink sm:text-lg">
                   Danh sách phòng 1-1 của lớp ({filteredRooms.length})
                 </h1>
 
@@ -357,8 +357,8 @@ export default function ClassRoomsView() {
                       onClick={() => setFilter(key)}
                       className={`min-h-[44px] rounded-full border px-3.5 text-xs font-bold ${
                         filter === key
-                          ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                          : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                          ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                          : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
                       {label}
@@ -371,20 +371,20 @@ export default function ClassRoomsView() {
                 <p
                   role="status"
                   aria-live="polite"
-                  className="py-6 text-center text-sm text-[#515154]"
+                  className="py-6 text-center text-sm text-tc-ash"
                 >
                   Đang tải danh sách phòng của lớp...
                 </p>
               ) : isApiMode && roomsError ? (
                 <div
                   role="alert"
-                  className="space-y-2 border border-[#B42318]/40 bg-[#FEF2F2] p-4 text-center text-xs font-semibold text-[#991B1B]"
+                  className="space-y-2 border border-tc-danger bg-tc-danger-surface p-4 text-center text-xs font-semibold text-tc-danger"
                 >
                   <p>{roomsError.message}</p>
                   <button
                     type="button"
                     onClick={() => setReloadTick((n) => n + 1)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Thử lại</span>
@@ -392,10 +392,10 @@ export default function ClassRoomsView() {
                 </div>
               ) : filteredRooms.length === 0 ? (
                 <div className="space-y-1 py-6 text-center">
-                  <p className="text-sm font-semibold text-[#1D1D1F]">
+                  <p className="text-sm font-semibold text-tc-ink">
                     Chưa có phòng 1-1 nào trong mục này.
                   </p>
-                  <p className="text-xs text-[#515154]">
+                  <p className="text-xs text-tc-ash">
                     Khi học sinh tạo phòng đấu 1-1 trong lớp, danh sách sẽ hiện tại đây.
                   </p>
                 </div>
@@ -411,14 +411,14 @@ export default function ClassRoomsView() {
                       return (
                         <li
                           key={r.id}
-                          className="space-y-2 border border-black/15 bg-white p-3.5 text-xs"
+                          className="space-y-2 border border-tc-line bg-tc-card p-3.5 text-xs"
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <span className="block text-sm font-bold text-[#1D1D1F]">
+                              <span className="block text-sm font-bold text-tc-ink">
                                 {r.lessonTitle}
                               </span>
-                              <span className="block text-xs text-[#515154]">
+                              <span className="block text-xs text-tc-ash">
                                 {r.topicName} · {r.questionCount} câu
                               </span>
                             </div>
@@ -428,30 +428,30 @@ export default function ClassRoomsView() {
                               {statusMeta.label}
                             </span>
                           </div>
-                          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-black/10 pt-2">
-                            <dt className="font-semibold text-[#515154]">
+                          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 border-t border-tc-line pt-2">
+                            <dt className="font-semibold text-tc-ash">
                               Trò chơi
                             </dt>
-                            <dd className="font-semibold text-[#1D1D1F]">
+                            <dd className="font-semibold text-tc-ink">
                               {getDuelGameLabel(r.game)}
                             </dd>
-                            <dt className="font-semibold text-[#515154]">
+                            <dt className="font-semibold text-tc-ash">
                               Hai người chơi
                             </dt>
                             <dd>
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="inline-flex items-center gap-1 font-bold text-[#1D1D1F]">
+                                <span className="inline-flex items-center gap-1 font-bold text-tc-ink">
                                   <User
                                     className="h-3.5 w-3.5"
                                     aria-hidden="true"
                                   />
                                   <span>{p1?.nickname}</span>
                                 </span>
-                                <span className="text-[#515154]">vs</span>
-                                <span className="inline-flex items-center gap-1 font-bold text-[#1D1D1F]">
+                                <span className="text-tc-ash">vs</span>
+                                <span className="inline-flex items-center gap-1 font-bold text-tc-ink">
                                   {p2?.isBot ? (
                                     <Bot
-                                      className="h-4 w-4 text-[#005BB5]"
+                                      className="h-4 w-4 text-tc-sea-text"
                                       aria-hidden="true"
                                     />
                                   ) : (
@@ -467,13 +467,13 @@ export default function ClassRoomsView() {
                                 </span>
                               </div>
                             </dd>
-                            <dt className="font-semibold text-[#515154]">
+                            <dt className="font-semibold text-tc-ash">
                               Tỷ số
                             </dt>
-                            <dd className="font-bold tabular-nums text-[#1D1D1F]">
+                            <dd className="font-bold tabular-nums text-tc-ink">
                               {p1?.correct ?? 0} – {p2?.correct ?? 0}
                               {r.status === 'finished' && (
-                                <span className="ml-2 font-semibold text-[#14532D]">
+                                <span className="ml-2 font-semibold text-tc-success">
                                   {r.winnerSeat === 1
                                     ? `(Thắng: ${p1?.nickname ?? 'Ghế 1'})`
                                     : r.winnerSeat === 2
@@ -484,17 +484,17 @@ export default function ClassRoomsView() {
                                 </span>
                               )}
                             </dd>
-                            <dt className="font-semibold text-[#515154]">
+                            <dt className="font-semibold text-tc-ash">
                               Thời gian
                             </dt>
-                            <dd className="tabular-nums text-[#515154]">
+                            <dd className="tabular-nums text-tc-ash">
                               {formatTimeVi(r.finishedAt ?? r.createdAt)}
                             </dd>
                           </dl>
                           {(r.status === 'cancelled' ||
                             r.status === 'expired') &&
                             r.cancelReason && (
-                              <p className="break-words text-xs text-[#991B1B]">
+                              <p className="break-words text-xs text-tc-danger">
                                 {getRoomCancelReasonMessage(r.cancelReason)}
                               </p>
                             )}
@@ -502,10 +502,10 @@ export default function ClassRoomsView() {
                       );
                     })}
                   </ul>
-                  <div className="hidden overflow-x-auto border border-black/10 sm:block">
+                  <div className="hidden overflow-x-auto border border-tc-line sm:block">
             <table className="w-full min-w-[580px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
+                <tr className="border-b border-tc-line bg-tc-paper text-tc-ash">
                   <th className="px-3 py-2.5 font-bold">Bài học & Chủ đề</th>
                   <th className="px-3 py-2.5 font-bold">Trò chơi</th>
                   <th className="px-3 py-2.5 font-bold">Hai người chơi</th>
@@ -514,34 +514,34 @@ export default function ClassRoomsView() {
                   <th className="px-3 py-2.5 font-bold">Thời gian</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/10">
+              <tbody className="divide-y divide-tc-line">
                 {filteredRooms.map((r) => {
                   const statusMeta = getStatusMeta(r.status);
                   const [p1, p2] = r.players;
                   return (
-                    <tr key={r.id} className="bg-white">
+                    <tr key={r.id} className="bg-tc-card">
                       <td className="px-3 py-3">
-                        <span className="block font-bold text-[#1D1D1F]">
+                        <span className="block font-bold text-tc-ink">
                           {r.lessonTitle}
                         </span>
-                        <span className="block text-[11px] text-[#515154]">
+                        <span className="block text-[11px] text-tc-ash">
                           {r.topicName} · {r.questionCount} câu
                         </span>
                       </td>
-                      <td className="px-3 py-3 font-semibold text-[#1D1D1F]">
+                      <td className="px-3 py-3 font-semibold text-tc-ink">
                         {getDuelGameLabel(r.game)}
                       </td>
                       <td className="px-3 py-3">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1 font-bold text-[#1D1D1F]">
+                          <span className="inline-flex items-center gap-1 font-bold text-tc-ink">
                             <User className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>{p1?.nickname}</span>
                           </span>
-                          <span className="text-[#515154]">vs</span>
-                          <span className="inline-flex items-center gap-1 font-bold text-[#1D1D1F]">
+                          <span className="text-tc-ash">vs</span>
+                          <span className="inline-flex items-center gap-1 font-bold text-tc-ink">
                             {p2?.isBot ? (
                               <Bot
-                                className="h-4 w-4 text-[#005BB5]"
+                                className="h-4 w-4 text-tc-sea-text"
                                 aria-hidden="true"
                               />
                             ) : (
@@ -557,7 +557,7 @@ export default function ClassRoomsView() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-3 py-3 font-bold tabular-nums text-[#1D1D1F]">
+                      <td className="px-3 py-3 font-bold tabular-nums text-tc-ink">
                         {p1?.correct ?? 0} – {p2?.correct ?? 0}
                       </td>
                       <td className="px-3 py-3">
@@ -567,7 +567,7 @@ export default function ClassRoomsView() {
                           {statusMeta.label}
                         </span>
                         {r.status === 'finished' && (
-                          <span className="mt-1 block text-[11px] font-semibold text-[#14532D]">
+                          <span className="mt-1 block text-[11px] font-semibold text-tc-success">
                             {r.winnerSeat === 1
                               ? `Thắng: ${p1?.nickname ?? 'Ghế 1'}`
                               : r.winnerSeat === 2
@@ -579,12 +579,12 @@ export default function ClassRoomsView() {
                         )}
                         {(r.status === 'cancelled' || r.status === 'expired') &&
                           r.cancelReason && (
-                            <span className="mt-1 block max-w-[220px] break-words text-[11px] text-[#991B1B]">
+                            <span className="mt-1 block max-w-[220px] break-words text-[11px] text-tc-danger">
                               {getRoomCancelReasonMessage(r.cancelReason)}
                             </span>
                           )}
                       </td>
-                      <td className="px-3 py-3 tabular-nums text-[#515154]">
+                      <td className="px-3 py-3 tabular-nums text-tc-ash">
                         {formatTimeVi(r.finishedAt ?? r.createdAt)}
                       </td>
                     </tr>

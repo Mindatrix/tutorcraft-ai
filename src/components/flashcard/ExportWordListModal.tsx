@@ -93,24 +93,24 @@ export default function ExportWordListModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-wordlist-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-tc-ink/50 sm:items-center sm:p-4"
     >
-      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col border border-black/15 bg-white text-[#1D1D1F] shadow-2xl">
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col border border-tc-line bg-tc-card text-tc-ink">
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-black/10 bg-[#F5F5F7] px-4 py-3 sm:px-6">
+        <div className="flex items-center justify-between gap-2 border-b border-tc-line bg-tc-paper px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <FileText
-              className="h-5 w-5 shrink-0 text-[#005BB5]"
+              className="h-5 w-5 shrink-0 text-tc-sea-text"
               aria-hidden="true"
             />
             <div className="min-w-0">
               <h2
                 id="export-wordlist-title"
-                className="truncate text-base font-bold text-[#1D1D1F]"
+                className="truncate text-base font-bold text-tc-ink"
               >
                 Chép danh sách từ
               </h2>
-              <p className="truncate text-xs text-[#515154]">
+              <p className="truncate text-xs text-tc-ash">
                 {deckTitle} · {formatted.lineCount} dòng (chạy hoàn toàn trên máy)
               </p>
             </div>
@@ -119,7 +119,7 @@ export default function ExportWordListModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp chép danh sách"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -128,7 +128,7 @@ export default function ExportWordListModal({
         {/* Body */}
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
           <div>
-            <p className="mb-2 text-xs font-bold text-[#1D1D1F]">
+            <p className="mb-2 text-xs font-bold text-tc-ink">
               Chọn định dạng dấu phân cách:
             </p>
             <div
@@ -145,8 +145,8 @@ export default function ExportWordListModal({
                 }}
                 className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-semibold ${
                   format === 'tab'
-                    ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                    : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                    ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                 }`}
               >
                 Tab (mặc định · dán tốt vào Excel/Sheets)
@@ -160,8 +160,8 @@ export default function ExportWordListModal({
                 }}
                 className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-semibold ${
                   format === 'comma'
-                    ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                    : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                    ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                 }`}
               >
                 Dấu phẩy (CSV đơn giản)
@@ -170,9 +170,9 @@ export default function ExportWordListModal({
           </div>
 
           {format === 'comma' && formatted.quotedLineCount > 0 && (
-            <div className="flex items-start gap-2 border border-[#B45309]/40 bg-[#FFF7E0] px-3 py-2.5 text-xs text-[#1D1D1F]">
+            <div className="flex items-start gap-2 border border-tc-sea-line bg-tc-sea-surface px-3 py-2.5 text-xs text-tc-ink">
               <Info
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-tc-sea-text"
                 aria-hidden="true"
               />
               <span>
@@ -186,7 +186,7 @@ export default function ExportWordListModal({
           <div>
             <label
               htmlFor="export-wordlist-preview"
-              className="mb-1 block text-xs font-bold text-[#1D1D1F]"
+              className="mb-1 block text-xs font-bold text-tc-ink"
             >
               Nội dung xem trước ({formatted.lineCount} từ)
             </label>
@@ -196,7 +196,7 @@ export default function ExportWordListModal({
               rows={8}
               value={formatted.text}
               placeholder="Bộ thẻ chưa có từ nào để xuất."
-              className="w-full border border-black/20 bg-[#F5F5F7] p-3 font-mono text-base leading-relaxed text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+              className="w-full border border-tc-line-strong bg-tc-paper p-3 font-mono text-base leading-relaxed text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
             />
           </div>
 
@@ -204,7 +204,7 @@ export default function ExportWordListModal({
             <p
               role="status"
               aria-live="polite"
-              className="flex items-center gap-1.5 border border-[#1B7A43]/40 bg-[#EAF6EE] px-3 py-2 text-xs font-semibold text-[#14532D]"
+              className="flex items-center gap-1.5 border border-tc-success bg-tc-success-surface px-3 py-2 text-xs font-semibold text-tc-success"
             >
               <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Đã chép {formatted.lineCount} dòng vào khay nhớ tạm!</span>
@@ -213,7 +213,7 @@ export default function ExportWordListModal({
           {copyStatus === 'error' && (
             <p
               role="alert"
-              className="border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#7F1D1D]"
+              className="border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs font-semibold text-tc-danger"
             >
               Trình duyệt chưa cho phép chép tự động — bạn có thể bôi đen ô trên
               để chép hoặc bấm &ldquo;Tải file .txt&rdquo;.
@@ -222,11 +222,11 @@ export default function ExportWordListModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-black/10 bg-[#F5F5F7] px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-tc-line bg-tc-paper px-4 py-3 sm:px-6">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
           >
             Đóng (Esc)
           </button>
@@ -234,7 +234,7 @@ export default function ExportWordListModal({
             type="button"
             disabled={formatted.lineCount === 0}
             onClick={handleDownloadTxt}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF] disabled:cursor-not-allowed disabled:border-black/15 disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper disabled:cursor-not-allowed disabled:border-tc-line disabled:bg-tc-paper disabled:text-tc-ash"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Tải file .txt</span>
@@ -243,7 +243,7 @@ export default function ExportWordListModal({
             type="button"
             disabled={formatted.lineCount === 0}
             onClick={() => void handleCopy()}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-90 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
             <span>Chép vào khay nhớ tạm</span>

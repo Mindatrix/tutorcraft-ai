@@ -303,7 +303,9 @@ test('G15 mobile cards & scroll hints: bảng rộng ở home-practice có thẻ
     'utf8',
   );
   assert.ok(classRooms.includes('sm:hidden'), 'ClassRoomsView cần danh sách thẻ sm:hidden');
-  assert.ok(classRooms.includes('hidden overflow-x-auto border border-black/10 sm:block'));
+  assert.ok(
+    classRooms.includes('hidden overflow-x-auto border border-tc-line sm:block'),
+  );
   assert.ok(
     (classRooms.match(/filteredRooms\.map\(/g) ?? []).length >= 2,
     'ClassRoomsView: dạng thẻ mobile và bảng desktop phải dùng chung filteredRooms',

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import TcSiteBar from '../../src/components/ui/TcSiteBar';
 import ListeningDemoView from '../../src/components/listening/ListeningDemoView';
 
 export const metadata: Metadata = {
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function ListeningDemoPage() {
-  return <ListeningDemoView />;
+  return (
+    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+      <TcSiteBar />
+      <ListeningDemoView />
+    </div>
+  );
 }

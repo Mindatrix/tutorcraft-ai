@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import TcSiteBar from '../../../../../src/components/ui/TcSiteBar';
 import { Suspense } from 'react';
 import FlipStudyView from '../../../../../src/components/flashcard/FlipStudyView';
 
@@ -28,14 +29,17 @@ export default function FlipStudyPage({
   searchParams: Promise<{ assignmentId?: string }>;
 }) {
   return (
+    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+      <TcSiteBar />
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white px-4 py-12 text-center text-sm text-[#6E6E73]">
+        <div className="min-h-screen bg-tc-paper px-4 py-12 text-center text-sm text-tc-ash">
           Đang mở lượt lật thẻ...
         </div>
       }
     >
       <FlipLoader params={params} searchParams={searchParams} />
     </Suspense>
+    </div>
   );
 }

@@ -9,6 +9,7 @@ import { load } from '../../../client/storage';
 import { initAudio } from '../../../client/audio';
 import { initSfx } from '../../../client/sfx';
 import BattleLoader from '../../BattleLoader';
+import TcSiteBar from '../../ui/TcSiteBar';
 import {
   SOLO_BACK_HREF,
   SOLO_LOGIN_HREF,
@@ -32,7 +33,7 @@ type Load =
   | { state: 'playing'; battleId: string; nickname: string };
 
 const BTN =
-  'inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-5 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2';
+  'inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-tc-button px-5 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2';
 
 async function myNickname(): Promise<string> {
   try {
@@ -90,57 +91,60 @@ export default function SoloPlayView({ lessonId }: { lessonId: string }) {
   };
 
   return (
-    <main className="flex min-h-[100dvh] items-center justify-center bg-[#F5F5F7] px-4 py-10 text-[#1D1D1F]" style={{ colorScheme: 'light' }}>
-      <section aria-live="polite" className="w-full max-w-sm rounded-3xl border border-black/10 bg-white p-6 shadow-sm">
-        <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#004A94]">
-          <Gamepad2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-          Chơi một mình
-        </p>
-
-        {load_.state === 'loading' && (
-          <p role="status" className="mt-3 text-base text-[#3A3A3C]">
-            Đang mở trận của bài…
+    <div data-tc-page className="flex min-h-[100dvh] flex-col bg-tc-paper text-tc-ink">
+      <TcSiteBar current="student" />
+      <main className="flex flex-1 items-center justify-center px-4 py-10">
+        <section aria-live="polite" className="w-full max-w-sm rounded-tc-card border border-tc-line bg-tc-card p-6">
+          <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-tc-sea-text">
+            <Gamepad2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+            Chơi một mình
           </p>
-        )}
 
-        {load_.state === 'ready' && (
-          <>
-            <h1 className="mt-2 text-2xl font-extrabold leading-tight">{soloPlayTitle(load_.game)}</h1>
-            <p className="mt-2 text-base text-[#3A3A3C]">Câu hỏi lấy từ các từ trong bài. Kết quả được lưu vào tiến độ bài của em.</p>
-            <button type="button" onClick={enter} className={`${BTN} mt-5 bg-[#005BB5] text-white hover:bg-[#004A94]`}>
-              Vào trận
-            </button>
-          </>
-        )}
-
-        {load_.state === 'error' && (
-          <>
-            <p role="alert" className="mt-3 text-base font-semibold text-[#8A1C1C]">
-              {load_.error.message}
+          {load_.state === 'loading' && (
+            <p role="status" className="mt-3 text-base text-tc-ash">
+              Đang mở trận của bài…
             </p>
-            {load_.error.signIn ? (
-              <Link href={SOLO_LOGIN_HREF} className={`${BTN} mt-5 bg-[#005BB5] text-white hover:bg-[#004A94]`}>
-                <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
-                Đăng nhập
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={retryLoad}
-                className={`${BTN} mt-5 bg-[#005BB5] text-white hover:bg-[#004A94]`}
-              >
-                <RotateCcw className="h-5 w-5 shrink-0" aria-hidden="true" />
-                Thử lại
-              </button>
-            )}
-          </>
-        )}
+          )}
 
-        <Link href={SOLO_BACK_HREF} className={`${BTN} mt-3 border border-[#1D1D1F] bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]`}>
-          <ArrowLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
-          Về Bài của tôi
-        </Link>
-      </section>
-    </main>
+          {load_.state === 'ready' && (
+            <>
+              <h1 className="mt-2 text-2xl font-extrabold leading-tight">{soloPlayTitle(load_.game)}</h1>
+              <p className="mt-2 text-base text-tc-ash">Câu hỏi lấy từ các từ trong bài. Kết quả được lưu vào tiến độ bài của em.</p>
+              <button type="button" onClick={enter} className={`${BTN} mt-5 border border-tc-straw bg-tc-straw text-tc-on-straw hover:brightness-95`}>
+                Vào trận
+              </button>
+            </>
+          )}
+
+          {load_.state === 'error' && (
+            <>
+              <p role="alert" className="mt-3 text-base font-semibold text-tc-danger">
+                {load_.error.message}
+              </p>
+              {load_.error.signIn ? (
+                <Link href={SOLO_LOGIN_HREF} className={`${BTN} mt-5 border border-tc-straw bg-tc-straw text-tc-on-straw hover:brightness-95`}>
+                  <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  Đăng nhập
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={retryLoad}
+                  className={`${BTN} mt-5 border border-tc-straw bg-tc-straw text-tc-on-straw hover:brightness-95`}
+                >
+                  <RotateCcw className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  Thử lại
+                </button>
+              )}
+            </>
+          )}
+
+          <Link href={SOLO_BACK_HREF} className={`${BTN} mt-3 border border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper`}>
+            <ArrowLeft className="h-5 w-5 shrink-0" aria-hidden="true" />
+            Về Bài của tôi
+          </Link>
+        </section>
+      </main>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import TcSiteBar from '../../../src/components/ui/TcSiteBar';
 import { Suspense } from 'react';
 import TutorPracticeReportView from '../../../src/components/flashcard/TutorPracticeReportView';
 
@@ -10,14 +11,17 @@ export const metadata: Metadata = {
 
 export default function FlashcardReportPage() {
   return (
+    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+      <TcSiteBar current="tutor" />
     <Suspense
       fallback={
-        <div className="flex min-h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#515154]">
+        <div className="flex min-h-[100dvh] items-center justify-center bg-tc-paper px-4 text-base text-tc-ash">
           Đang mở màn Báo cáo gia sư...
         </div>
       }
     >
       <TutorPracticeReportView />
     </Suspense>
+    </div>
   );
 }

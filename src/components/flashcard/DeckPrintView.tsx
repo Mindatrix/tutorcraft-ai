@@ -64,7 +64,7 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
 
   if (!deck) {
     return (
-      <div className="min-h-screen bg-white text-[#1D1D1F]">
+      <div className="min-h-screen bg-tc-card text-tc-ink">
         <StorageErrorBanner
           health={storageHealth}
           onRetry={() => setReloadTick((n) => n + 1)}
@@ -78,7 +78,7 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
           <h1 className="text-xl font-bold">Không tìm thấy bộ thẻ để in</h1>
           <Link
             href="/flashcard-demo"
-            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
           >
             Về Thư viện Flashcard
           </Link>
@@ -88,7 +88,7 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
   }
 
   return (
-    <div className="fc-print-root min-h-screen bg-[#F5F5F7] text-[#1D1D1F] antialiased">
+    <div className="fc-print-root min-h-screen bg-tc-paper text-tc-ink antialiased">
       {/* Kiểu in cục bộ cho riêng trang In bộ thẻ — không sửa CSS chung */}
       <style>{`
         @page {
@@ -97,8 +97,8 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
         }
         @media print {
           html, body {
-            background: #ffffff !important;
-            color: #000000 !important;
+            background: white !important;
+            color: black !important;
             margin: 0 !important;
             padding: 0 !important;
           }
@@ -106,7 +106,7 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
             display: none !important;
           }
           .fc-print-root {
-            background: #ffffff !important;
+            background: white !important;
             min-height: auto !important;
           }
           .fc-print-container {
@@ -135,20 +135,20 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
             height: 276mm !important;
           }
           .fc-print-card {
-            border: 1px dashed #000000 !important;
-            background: #ffffff !important;
-            color: #000000 !important;
+            border: 1px dashed black !important;
+            background: white !important;
+            color: black !important;
           }
         }
       `}</style>
 
       {/* Thanh công cụ trên màn hình (ẩn khi in) */}
-      <header className="fc-no-print sticky top-0 z-30 border-b border-black/10 bg-[#FBFBFD]/90 backdrop-blur-xl">
+      <header className="fc-no-print sticky top-0 z-30 border-b border-tc-line bg-tc-paper backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[1000px] items-center justify-between gap-2 px-4">
           <div className="flex min-w-0 items-center gap-2">
             <Link
               href={`/flashcard-demo/deck/${deck.id}`}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 text-sm font-medium text-[#1D1D1F] hover:bg-black/5"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-2 text-sm font-medium text-tc-ink hover:bg-tc-paper"
             >
               <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Quay lại bộ thẻ</span>
@@ -159,7 +159,7 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
             type="button"
             disabled={words.length === 0}
             onClick={() => window.print()}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-sm font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:bg-[#D2D2D7] disabled:text-[#6E6E73]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             <span>In bộ thẻ</span>
@@ -180,31 +180,31 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
       </div>
 
       {/* Dòng hướng dẫn in 1 dòng ở đầu (ẩn khi in) */}
-      <div className="fc-no-print border-b border-black/10 bg-[#EDF5FF] px-4 py-2.5 text-center text-xs font-medium text-[#005BB5]">
+      <div className="fc-no-print border-b border-tc-line bg-tc-sea-surface px-4 py-2.5 text-center text-xs font-medium text-tc-sea-text">
         Hướng dẫn in 2 mặt: chọn khổ giấy A4, in hai mặt lật theo cạnh dài
         (Long-edge) và tỉ lệ 100% — mặt sau đã tự đảo cột để cắt khớp mặt trước.
       </div>
 
       {words.length === 0 ? (
         <main className="mx-auto flex max-w-md flex-col items-center justify-center px-4 py-16 text-center">
-          <Printer className="h-9 w-9 text-[#6E6E73]" aria-hidden="true" />
+          <Printer className="h-9 w-9 text-tc-ash" aria-hidden="true" />
           <h1 className="mt-3 text-xl font-bold">
             Bộ thẻ chưa có thẻ nào để in
           </h1>
-          <p className="mt-2 text-sm text-[#515154]">
+          <p className="mt-2 text-sm text-tc-ash">
             Bộ &ldquo;{deck.title}&rdquo; đang rỗng hoặc chưa có thẻ đủ 2 mặt
             (từ tiếng Anh và nghĩa tiếng Việt).
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
             >
               Thêm thẻ ngay
             </Link>
             <Link
               href={`/flashcard-demo/deck/${deck.id}`}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-5 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-5 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
             >
               Về chi tiết bộ
             </Link>
@@ -213,11 +213,11 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
       ) : (
         <main className="fc-print-container mx-auto flex max-w-[900px] flex-col gap-6 px-3 py-5 sm:px-6">
           {/* Tóm tắt xem trước (ẩn khi in) */}
-          <div className="fc-no-print flex flex-wrap items-center justify-between gap-2 text-xs text-[#515154]">
+          <div className="fc-no-print flex flex-wrap items-center justify-between gap-2 text-xs text-tc-ash">
             <span>
-              <strong className="text-[#1D1D1F]">{deck.title}</strong> ·{' '}
+              <strong className="text-tc-ink">{deck.title}</strong> ·{' '}
               {words.length} thẻ ·{' '}
-              <strong className="text-[#1D1D1F]">{pages.length} trang A4</strong>{' '}
+              <strong className="text-tc-ink">{pages.length} trang A4</strong>{' '}
               ({pages.length / 2} tờ in 2 mặt)
             </span>
             <span>8 thẻ/trang (2 cột × 4 hàng) · đường cắt nét đứt</span>
@@ -231,9 +231,9 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
               aria-label={`Trang ${page.pageNumber} - ${
                 page.side === 'front' ? 'Mặt trước (từ)' : 'Mặt sau (nghĩa)'
               }`}
-              className="fc-print-sheet border border-black/15 bg-white p-3 shadow-sm sm:p-5"
+              className="fc-print-sheet border border-tc-line bg-tc-card p-3 sm:p-5"
             >
-              <div className="fc-no-print mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
+              <div className="fc-no-print mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.06em] text-tc-ash">
                 <span>
                   Trang {page.pageNumber}/{pages.length} ·{' '}
                   {page.side === 'front'
@@ -247,12 +247,12 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
                 {page.slots.map((slot, slotIdx) => (
                   <div
                     key={slotIdx}
-                    className="fc-print-card flex flex-col justify-between overflow-hidden border border-dashed border-black/45 bg-white p-2.5 text-black sm:p-4"
+                    className="fc-print-card flex flex-col justify-between overflow-hidden border border-dashed border-tc-line-strong bg-tc-card p-2.5 text-tc-ink sm:p-4"
                   >
                     {slot ? (
                       page.side === 'front' ? (
                         <>
-                          <div className="flex items-center justify-between text-[10px] font-medium text-black/60">
+                          <div className="flex items-center justify-between text-[10px] font-medium text-tc-ash">
                             <span className="truncate">{deck.title}</span>
                             <span className="shrink-0 font-mono">
                               #{slot.cardNumber}
@@ -260,25 +260,25 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
                           </div>
                           <div className="my-auto flex flex-col items-center justify-center overflow-hidden px-1 text-center">
                             <p
-                              className={`w-full break-words font-bold text-black ${getPrintTermSizeClass(
+                              className={`w-full break-words font-bold text-tc-ink ${getPrintTermSizeClass(
                                 slot.word.english,
                               )}`}
                             >
                               {slot.word.english}
                             </p>
                             {slot.word.ipa && (
-                              <p className="mt-1 max-w-full truncate text-[11px] text-black/75">
+                              <p className="mt-1 max-w-full truncate text-[11px] text-tc-ash">
                                 {slot.word.ipa}
                               </p>
                             )}
                           </div>
-                          <div className="text-center text-[10px] text-black/50">
+                          <div className="text-center text-[10px] text-tc-ash">
                             Mặt trước
                           </div>
                         </>
                       ) : (
                         <>
-                          <div className="flex items-center justify-between text-[10px] font-medium text-black/60">
+                          <div className="flex items-center justify-between text-[10px] font-medium text-tc-ash">
                             <span>Nghĩa</span>
                             <span className="shrink-0 font-mono">
                               #{slot.cardNumber}
@@ -286,7 +286,7 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
                           </div>
                           <div className="my-auto flex flex-col items-center justify-center overflow-hidden px-1 text-center">
                             <p
-                              className={`w-full break-words font-semibold text-black ${getPrintMeaningSizeClass(
+                              className={`w-full break-words font-semibold text-tc-ink ${getPrintMeaningSizeClass(
                                 slot.word.vietnamese,
                               )}`}
                             >
@@ -294,13 +294,13 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
                             </p>
                             {(slot.word.exampleEn.trim() ||
                               slot.word.exampleVi.trim()) && (
-                              <p className="mt-1.5 line-clamp-3 w-full break-words text-[10px] leading-snug text-black/75">
+                              <p className="mt-1.5 line-clamp-3 w-full break-words text-[10px] leading-snug text-tc-ash">
                                 {slot.word.exampleEn.trim() ||
                                   slot.word.exampleVi.trim()}
                               </p>
                             )}
                           </div>
-                          <div className="text-center text-[10px] text-black/50">
+                          <div className="text-center text-[10px] text-tc-ash">
                             Mặt sau
                           </div>
                         </>
