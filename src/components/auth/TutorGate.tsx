@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { useRouter } from 'next/navigation';
 import { browserSupabase } from '../../client/supabaseBrowser';
 import { nextFromSearch } from './safeNext';
+import { signupAsked } from './signupParam';
 import SiteFooter from '../site/SiteFooter';
 import { TcSiteBar } from '../ui/TcSiteBar';
 import { tcButtonClasses } from '../ui/TcButton';
@@ -29,11 +30,20 @@ function translate(msg: string): string {
   return tutorAuthFallback(msg);
 }
 
+const noSubscribe = () => () => undefined;
+
 /** Shows the sign-in form until a tutor session exists; children get a sign-out button via the header slot. */
 export default function TutorGate({ children }: { children: (ctx: { email: string; signOut: () => void }) => ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<Mode>('login');
+  // Added 23/12/2026: ?dang-ky=1 (the home page's "Đăng ký") opens on the sign-up form, once.
+  const wantsSignup = useSyncExternalStore(noSubscribe, () => signupAsked(window.location.search), () => false);
+  const [signupSeen, setSignupSeen] = useState(false);
+  if (wantsSignup && !signupSeen) {
+    setSignupSeen(true);
+    setMode('signup');
+  }
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

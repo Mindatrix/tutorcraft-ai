@@ -263,3 +263,10 @@ html[data-theme="dark"]:has([data-tutor-shell], [data-tc-page]) body {
     outline-offset: 6px;
   }
 }
+
+/* Trang bìa v2 (23/12/2026, added only): the hero's thin scroll line, a short mark sliding down it
+   (My Design's scroll thread). Transform only; used with motion-safe: so "reduce motion" stops it. */
+@keyframes home-thread {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(240%); }
+}

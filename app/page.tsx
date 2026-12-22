@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import SiteFooter from '../src/components/site/SiteFooter';
-import { TcSiteBar } from '../src/components/ui/TcSiteBar';
-import { HomeClosing, HomeGames, HomeHero, HomeSteps, HomeTools } from '../src/components/home/HomePage';
+import { HomeFaq, HomeGames, HomeHero, HomeStart, HomeSteps, HomeTools } from '../src/components/home/HomePage';
+import HomeTopBar from '../src/components/home/HomeTopBar';
 import { HOME_LEAD, HOME_TITLE } from '../src/components/home/homeData';
+import { homeDisplay } from '../src/components/home/homeFont';
 
-// Trang bìa (23/12/2026): on the theme like the other shared pages (data-tc-page), the site bar on top,
-// the site footer at the end. The blocks are in src/components/home/.
+// Trang bìa v2 (23/12/2026): on the theme like the other shared pages (data-tc-page). Its own top bar
+// (HomeTopBar: clear over the hero, frosted glass once scrolled), the full-screen hero, the bands,
+// the site footer. The blocks are in src/components/home/.
 
 export const metadata: Metadata = {
   title: `TutorCraft: ${HOME_TITLE}`,
@@ -15,14 +17,15 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <div data-tc-page className="min-h-screen overflow-x-hidden bg-tc-paper text-tc-ink">
-      <TcSiteBar />
+    <div data-tc-page className={`${homeDisplay.variable} min-h-screen overflow-x-clip bg-tc-paper text-tc-ink`}>
+      <HomeTopBar />
       <main>
         <HomeHero />
         <HomeGames />
         <HomeSteps />
         <HomeTools />
-        <HomeClosing />
+        <HomeStart />
+        <HomeFaq />
       </main>
       <div className="bg-tc-paper">
         <SiteFooter tone="light" />
