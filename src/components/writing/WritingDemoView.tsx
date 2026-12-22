@@ -3,23 +3,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  BarChart3,
   BookOpen,
   Check,
   CheckCircle2,
   Download,
   FileText,
-  GraduationCap,
   Info,
   PenLine,
   Plus,
   RotateCcw,
   Shuffle,
   Upload,
-  User,
   X,
 } from 'lucide-react';
 import StudyBackLink from '../learn/StudyBackLink';
+import { TcButton } from '../ui/TcButton';
+import { TcChip } from '../ui/TcChip';
 import { basicRuleBasedGrader, countWords } from './grader';
 import {
   getPromptById,
@@ -409,14 +408,18 @@ export default function WritingDemoView({
   );
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-tc-card text-tc-ink antialiased">
+    <div
+      data-tc-h1
+      data-tc-zone="tutor"
+      className="min-h-screen overflow-x-hidden bg-tc-paper text-tc-ink antialiased"
+    >
       {/* Sticky Header */}
-      <header className="sticky top-0 z-40 min-h-14 border-b border-tc-line bg-tc-paper backdrop-blur-xl">
+      <header className="sticky top-0 z-40 min-h-14 border-b border-tc-line bg-tc-card backdrop-blur-xl">
         <div className="mx-auto flex min-h-14 max-w-[1280px] flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <StudyBackLink />
             <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tc-straw text-tc-on-straw"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tc-accent text-tc-on-accent"
               aria-hidden="true"
             >
               <PenLine className="h-3.5 w-3.5" />
@@ -426,23 +429,18 @@ export default function WritingDemoView({
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handleExportJson}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+            <TcButton variant="secondary" onClick={handleExportJson}>
+              <Download className="h-4 w-4" aria-hidden="true" />
               <span>Xuất JSON</span>
-            </button>
-            <button
-              type="button"
+            </TcButton>
+            <TcButton
+              variant="secondary"
               onClick={() => importInputRef.current?.click()}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
             >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              <Upload className="h-4 w-4" aria-hidden="true" />
               <span>Nhập JSON</span>
-            </button>
+            </TcButton>
           </div>
         </div>
       </header>
@@ -616,48 +614,30 @@ export default function WritingDemoView({
             role="tablist"
             aria-label="Chọn chế độ làm việc luyện viết"
           >
-            <button
-              type="button"
+            <TcChip
               role="tab"
               aria-selected={viewRole === 'student'}
+              selected={viewRole === 'student'}
               onClick={() => setViewRole('student')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
-                viewRole === 'student'
-                  ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
-                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:border-tc-line-strong hover:bg-tc-paper'
-              }`}
             >
-              <User className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Học sinh</span>
-            </button>
-            <button
-              type="button"
+              Học sinh
+            </TcChip>
+            <TcChip
               role="tab"
               aria-selected={viewRole === 'tutor'}
+              selected={viewRole === 'tutor'}
               onClick={() => setViewRole('tutor')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
-                viewRole === 'tutor'
-                  ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
-                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:border-tc-line-strong hover:bg-tc-paper'
-              }`}
             >
-              <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Gia sư chấm</span>
-            </button>
-            <button
-              type="button"
+              Gia sư chấm
+            </TcChip>
+            <TcChip
               role="tab"
               aria-selected={viewRole === 'summary'}
+              selected={viewRole === 'summary'}
               onClick={() => setViewRole('summary')}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
-                viewRole === 'summary'
-                  ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
-                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:border-tc-line-strong hover:bg-tc-paper'
-              }`}
             >
-              <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Tổng hợp lỗi (Gia sư)</span>
-            </button>
+              Tổng hợp lỗi (Gia sư)
+            </TcChip>
           </div>
 
           {/* Bộ lọc theo cấp độ, loại (ngắn/dài), chủ đề và nút Đề ngẫu nhiên (chỉ hiện khi chọn đề / chấm bài) */}
@@ -1118,15 +1098,15 @@ export default function WritingDemoView({
                 </span>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
+                  <TcButton
+                    variant={
+                      activeSubmission.status === 'submitted'
+                        ? 'secondary'
+                        : 'primary'
+                    }
                     onClick={handleToggleSubmitStatus}
                     disabled={gradeResult.wordCount === 0}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash ${
-                      activeSubmission.status === 'submitted'
-                        ? 'border border-tc-success bg-tc-success-surface text-tc-success'
-                        : 'bg-tc-straw text-tc-on-straw hover:bg-tc-straw'
-                    }`}
+                    data-primary-cta
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                     <span>
@@ -1134,7 +1114,7 @@ export default function WritingDemoView({
                         ? 'Đã nộp bài (bấm để sửa tiếp)'
                         : 'Đánh dấu hoàn thành'}
                     </span>
-                  </button>
+                  </TcButton>
                 </div>
               </div>
             </div>

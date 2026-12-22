@@ -17,7 +17,6 @@ import {
   Pencil,
   Play,
   Plus,
-  RefreshCw,
   RotateCcw,
   Square,
   Trash2,
@@ -25,6 +24,9 @@ import {
   XCircle,
 } from 'lucide-react';
 import StudyBackLink from '../learn/StudyBackLink';
+import { TcButton } from '../ui/TcButton';
+import { TcListState } from '../ui/TcListState';
+import { tcTextInputClasses } from '../ui/TcTextInput';
 import {
   deleteTutorAudio,
   estimateTutorStorageUsage,
@@ -798,14 +800,18 @@ export default function ListeningDemoView() {
     mode === 'quiz' ? Boolean(gradeResult) : Boolean(dictationResult);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-tc-card text-tc-ink">
+    <div
+      data-tc-h1
+      data-tc-zone="tutor"
+      className="min-h-screen overflow-x-hidden bg-tc-paper text-tc-ink"
+    >
       {/* Thanh đầu trang */}
       <header className="sticky top-0 z-20 border-b border-tc-line bg-tc-card backdrop-blur">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
           <div className="flex min-w-0 items-center gap-2">
             <StudyBackLink />
             <span
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tc-sea-surface text-tc-sea-text"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tc-air text-tc-sea-text"
               aria-hidden="true"
             >
               <Headphones className="h-4 w-4" />
@@ -815,20 +821,16 @@ export default function ListeningDemoView() {
                 Luyện nghe tiếng Anh
               </p>
               <p className="truncate text-xs text-tc-ash">
-                Bản thử nghiệm · Beginner đến C2
+                7 cấp độ · Beginner đến C2
               </p>
             </div>
           </div>
 
           {activeLesson && (
-            <button
-              type="button"
-              onClick={backToList}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-sm font-medium text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
-            >
+            <TcButton variant="secondary" onClick={backToList}>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Danh sách bài</span>
-            </button>
+            </TcButton>
           )}
         </div>
       </header>
@@ -856,52 +858,21 @@ export default function ListeningDemoView() {
 
         {/* TRẠNG THÁI ĐANG TẢI */}
         {fetchState.status === 'loading' && (
-          <section
-            aria-live="polite"
-            className="rounded-2xl border border-tc-line bg-tc-paper p-6"
-          >
-            <div className="flex items-center gap-3 text-tc-sea-text">
-              <RefreshCw className="h-5 w-5 animate-spin" aria-hidden="true" />
-              <p className="text-[15px] font-semibold">
-                Đang tải danh sách bài nghe Beginner – C2...
-              </p>
-            </div>
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-hidden="true">
-              <div className="h-24 rounded-xl bg-tc-paper" />
-              <div className="h-24 rounded-xl bg-tc-paper" />
-              <div className="h-24 rounded-xl bg-tc-paper" />
-              <div className="h-24 rounded-xl bg-tc-paper" />
-            </div>
-          </section>
+          <TcListState
+            kind="loading"
+            message="Đang tải danh sách bài nghe Beginner – C2…"
+          />
         )}
 
         {/* TRẠNG THÁI LỖI */}
         {fetchState.status === 'error' && (
-          <section
-            role="alert"
-            className="rounded-2xl border border-tc-danger bg-tc-danger-surface p-6"
-          >
-            <div className="flex items-start gap-3">
-              <AlertCircle
-                className="mt-0.5 h-5 w-5 shrink-0 text-tc-danger"
-                aria-hidden="true"
-              />
-              <div>
-                <h1 className="text-lg font-bold text-tc-ink">
-                  Không thể tải kho bài nghe
-                </h1>
-                <p className="mt-1 text-sm text-tc-ash">{fetchState.message}</p>
-                <button
-                  type="button"
-                  onClick={() => void loadLessons()}
-                  className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw transition-colors hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
-                >
-                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                  <span>Thử tải lại</span>
-                </button>
-              </div>
-            </div>
-          </section>
+          <TcListState
+            kind="error"
+            title="Không thể tải kho bài nghe"
+            message={fetchState.message}
+            onRetry={() => void loadLessons()}
+            retryLabel="Thử lại"
+          />
         )}
 
         {/* MÀN HÌNH TẠO / SỬA BÀI NGHE GIA SƯ */}
@@ -934,26 +905,25 @@ export default function ListeningDemoView() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
+                  <TcButton
+                    variant="primary"
+                    data-primary-cta
                     onClick={() => {
                       setShowBackupPanel(false);
                       setEditingLesson({ mode: 'create' });
                     }}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw transition-colors hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>Tạo bài nghe mới</span>
-                  </button>
-                  <button
-                    type="button"
+                  </TcButton>
+                  <TcButton
+                    variant="secondary"
                     onClick={() => setShowBackupPanel((prev) => !prev)}
                     aria-expanded={showBackupPanel}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-4 text-xs font-semibold text-tc-ink transition-colors hover:border-tc-sea-line hover:text-tc-sea-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
                     <span>Sao lưu / Khôi phục</span>
-                  </button>
+                  </TcButton>
                 </div>
               </div>
 
@@ -1837,7 +1807,7 @@ export default function ListeningDemoView() {
                             setDictationInputs((prev) => ({ ...prev, [idx]: val }));
                           }}
                           placeholder={`Gõ lại câu ${idx + 1} bạn nghe được...`}
-                          className="mt-3 min-h-[44px] w-full rounded-xl border border-tc-line-strong bg-tc-card px-3.5 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-2 focus:outline-offset-0 focus:outline-tc-focus disabled:bg-tc-paper disabled:text-tc-ash"
+                          className={`mt-3 ${tcTextInputClasses()}`}
                         />
 
                         {lineGrade && (
@@ -1922,23 +1892,18 @@ export default function ListeningDemoView() {
 
                   {!dictationResult && (
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                      <button
-                        type="button"
-                        onClick={backToList}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-4 text-sm font-medium text-tc-ink hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
-                      >
+                      <TcButton variant="secondary" onClick={backToList}>
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                         <span>Quay lại</span>
-                      </button>
+                      </TcButton>
 
-                      <button
-                        type="button"
+                      <TcButton
+                        variant="primary"
                         onClick={handleSubmitDictation}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw transition-colors hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                       >
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         <span>Chấm bài nghe chép</span>
-                      </button>
+                      </TcButton>
                     </div>
                   )}
                 </section>

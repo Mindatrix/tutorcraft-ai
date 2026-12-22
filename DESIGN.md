@@ -42,6 +42,10 @@ Danh sách này phải khớp mã: test `tests/huong-1-tokens.test.ts` so mọi 
   - `/student/me` (Của em): `src/components/student/StudentMe.tsx`; khi mở "Đổi PIN", "Lưu PIN mới" là nút vàng duy nhất;
   - `/student/play` (nhập mã trận): `app/student/play/page.tsx`;
   - màn chờ vào trận `/student/play?code=…` và `/student/[id]`: chỉ khung ngoài trong `src/components/BattleLoader.tsx` (đang vào, sai mã, trận đã đóng, mất mạng), khung chờ trong `app/student/[id]/page.tsx`; màn đang chơi giữ nguyên.
+- Luyện viết, Luyện nghe và 2 trang giới thiệu (22/12/2026), `data-tc-h1` + `data-tc-zone="tutor"`:
+  - `/writing-demo` (Luyện viết): `src/components/writing/WritingDemoView.tsx`;
+  - `/listening-demo` (Luyện nghe): `src/components/listening/ListeningDemoView.tsx`;
+  - `/gioi-thieu/luyen-viet` và `/gioi-thieu/luyen-nghe`: khung chung `src/components/intro/FeatureIntroPage.tsx`.
 
 Còn lại trong kế hoạch ba màn đầu: màn đang chơi Đua thuyền.
 

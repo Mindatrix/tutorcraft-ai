@@ -2,14 +2,14 @@ import type { ReactNode } from 'react';
 
 const SECTION = 'mx-auto w-full max-w-5xl px-4';
 const KICKER = 'text-xs font-bold uppercase tracking-[0.18em] text-tc-ash';
-const H2 = 'mt-2 text-3xl font-semibold leading-tight text-tc-ink sm:text-4xl';
+const H2 = 'mt-2 text-3xl font-semibold text-tc-ink sm:text-4xl';
 
-export type IntroBandSurface = 'paper' | 'card' | 'sea';
+export type IntroBandSurface = 'paper' | 'card' | 'air';
 
 const SURFACE_CLASS: Record<IntroBandSurface, string> = {
   paper: 'bg-tc-paper',
   card: 'border-y border-tc-line bg-tc-card',
-  sea: 'border-t border-tc-line bg-tc-sea-surface',
+  air: 'bg-tc-air',
 };
 
 export interface IntroBandProps {
