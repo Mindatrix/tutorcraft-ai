@@ -205,7 +205,7 @@ export default function CustomLessonEditor({
               value={titleVi}
               onChange={(e) => setTitleVi(e.target.value)}
               placeholder="Ví dụ: Hội thoại gọi món buổi sáng"
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-tc-line-strong px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus sm:text-sm"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
             />
           </div>
 
@@ -220,7 +220,7 @@ export default function CustomLessonEditor({
               id="custom-lesson-level"
               value={level}
               onChange={(e) => setLevel(e.target.value as ListeningLevel)}
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus sm:text-sm"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
             >
               {LISTENING_LEVELS.map((lv) => (
                 <option key={lv} value={lv}>
@@ -243,7 +243,7 @@ export default function CustomLessonEditor({
               value={topicVi}
               onChange={(e) => setTopicVi(e.target.value)}
               placeholder="Ví dụ: Giao tiếp hằng ngày"
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-tc-line-strong px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus sm:text-sm"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
             />
           </div>
 
@@ -260,7 +260,7 @@ export default function CustomLessonEditor({
               value={descriptionVi}
               onChange={(e) => setDescriptionVi(e.target.value)}
               placeholder="Mô tả nội dung bài nghe..."
-              className="mt-1 min-h-[44px] w-full rounded-xl border border-tc-line-strong px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus sm:text-sm"
+              className="mt-1 min-h-[44px] w-full rounded-xl border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
             />
           </div>
         </div>
@@ -343,7 +343,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Nhân vật câu ${idx + 1}`}
                 placeholder="Nhân vật (vd: Gia sư, Lan)"
-                className="min-h-[44px] w-full rounded-lg border border-tc-line bg-tc-card px-3 text-base text-tc-ink sm:text-xs"
+                className="min-h-[44px] w-full rounded-lg border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
               />
               <input
                 type="text"
@@ -358,7 +358,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Câu tiếng Anh số ${idx + 1}`}
                 placeholder="Câu tiếng Anh (dùng cho phát âm và chấm nghe chép) *"
-                className="min-h-[44px] w-full rounded-lg border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink sm:text-sm"
+                className="min-h-[44px] w-full rounded-lg border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
               />
               <input
                 type="text"
@@ -373,7 +373,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Bản dịch tiếng Việt câu ${idx + 1}`}
                 placeholder="Bản dịch tiếng Việt (hiện khi xem lại)"
-                className="min-h-[44px] w-full rounded-lg border border-tc-line bg-tc-card px-3 text-base text-tc-ink sm:text-xs"
+                className="min-h-[44px] w-full rounded-lg border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
               />
             </div>
           ))}
@@ -429,7 +429,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Nội dung câu hỏi ${qIdx + 1}`}
                 placeholder="Nhập câu hỏi tiếng Việt *"
-                className="min-h-[44px] w-full rounded-lg border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink sm:text-sm"
+                className="min-h-[44px] w-full rounded-lg border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
               />
 
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -466,7 +466,7 @@ export default function CustomLessonEditor({
                       }}
                       aria-label={`Phương án ${letter} cho câu hỏi ${qIdx + 1}`}
                       placeholder={`Đáp án ${letter}${oIdx < 2 ? ' *' : ''}`}
-                      className="min-h-[44px] w-full rounded-lg border border-tc-line bg-tc-card px-2.5 text-base text-tc-ink sm:text-xs"
+                      className="min-h-[44px] w-full rounded-lg border border-tc-line-strong bg-tc-card px-2.5 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
                     />
                   </div>
                 ))}
@@ -485,7 +485,7 @@ export default function CustomLessonEditor({
                 }}
                 aria-label={`Giải thích cho câu hỏi ${qIdx + 1}`}
                 placeholder="Giải thích ngắn (tuỳ chọn)"
-                className="min-h-[44px] w-full rounded-lg border border-tc-line bg-tc-card px-3 text-base text-tc-ink sm:text-xs"
+                className="min-h-[44px] w-full rounded-lg border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-2 focus:outline-tc-focus"
               />
             </div>
           ))}

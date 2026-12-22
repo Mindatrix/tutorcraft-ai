@@ -24,6 +24,7 @@ import {
   Volume2,
   XCircle,
 } from 'lucide-react';
+import StudyBackLink from '../learn/StudyBackLink';
 import {
   deleteTutorAudio,
   estimateTutorStorageUsage,
@@ -800,8 +801,9 @@ export default function ListeningDemoView() {
     <div className="min-h-screen overflow-x-hidden bg-tc-card text-tc-ink">
       {/* Thanh đầu trang */}
       <header className="sticky top-0 z-20 border-b border-tc-line bg-tc-card backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <StudyBackLink />
             <span
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tc-sea-surface text-tc-sea-text"
               aria-hidden="true"
@@ -822,7 +824,7 @@ export default function ListeningDemoView() {
             <button
               type="button"
               onClick={backToList}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-3.5 text-sm font-medium text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-sm font-medium text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Danh sách bài</span>
@@ -1835,7 +1837,7 @@ export default function ListeningDemoView() {
                             setDictationInputs((prev) => ({ ...prev, [idx]: val }));
                           }}
                           placeholder={`Gõ lại câu ${idx + 1} bạn nghe được...`}
-                          className="mt-3 min-h-[44px] w-full rounded-xl border border-tc-line-strong bg-tc-card px-3.5 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-2 focus:outline-offset-0 focus:outline-tc-focus disabled:bg-tc-paper disabled:text-tc-ash sm:text-[15px]"
+                          className="mt-3 min-h-[44px] w-full rounded-xl border border-tc-line-strong bg-tc-card px-3.5 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-2 focus:outline-offset-0 focus:outline-tc-focus disabled:bg-tc-paper disabled:text-tc-ash"
                         />
 
                         {lineGrade && (
