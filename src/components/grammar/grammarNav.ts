@@ -15,7 +15,30 @@ export interface GrammarNav {
 const TRACK_PARAM: Record<GrammarTrack, string> = { cert: 'chung-chi', school: 'thi-truong' };
 const OWN = ['tab', 'huong', 'ky-thi', 'muc'];
 
+export type GrammarExamItem = (typeof EXAMS)[number];
+
 export const examsOf = (track: GrammarTrack) => EXAMS.filter((e) => e.track === track);
+
+/** Chỉ giữ các kỳ thi có ít nhất 1 chủ điểm trong `topics`, giữ nguyên thứ tự của `exams`. */
+export function examsWithTopics(
+  topics: readonly Pick<GrammarTopic, 'exams'>[],
+  exams: readonly GrammarExamItem[] = EXAMS,
+): GrammarExamItem[] {
+  const present = new Set<GrammarExam>();
+  for (const topic of topics) {
+    for (const id of topic.exams) present.add(id);
+  }
+  return exams.filter((e) => present.has(e.id));
+}
+
+/** Nếu kỳ thi đang chọn không có trong danh sách hiển thị thì quay về `null` ("Tất cả"). */
+export function resolveSelectedExam(
+  selected: GrammarExam | null,
+  visibleExams: readonly Pick<GrammarExamItem, 'id'>[],
+): GrammarExam | null {
+  if (!selected) return null;
+  return visibleExams.some((e) => e.id === selected) ? selected : null;
+}
 
 export function parseNav(search: string): GrammarNav {
   const q = new URLSearchParams(search);
