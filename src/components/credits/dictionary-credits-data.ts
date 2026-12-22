@@ -23,9 +23,9 @@ export const DICTIONARY_CREDIT_SOURCES: readonly DictionaryCreditSource[] = [
     licenseName: 'Creative Commons Ghi công – Chia sẻ tương tự 4.0 (CC BY-SA 4.0)',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/deed.vi',
     dataUsedVi:
-      'Nghĩa tiếng Việt, từ loại, phiên âm IPA (nếu có) và câu ví dụ cho các mục từ tiếng Anh cấp A1–A2 (trích từ bản dump viwiktionary ngày 2026-10-02, giải xuất ngày 2026-11-03).',
+      'Nghĩa tiếng Việt, từ loại, phiên âm IPA (khi có) và câu ví dụ cho các mục từ tiếng Anh cấp A1–C2 (trích từ bản dump viwiktionary ngày 2026-10-02, giải xuất ngày 2026-11-03).',
     modificationsVi:
-      'TutorCraft đã lọc bỏ nghĩa rác/lỗi tách mẫu, chuẩn hóa định dạng IPA, xếp hạng lại thứ tự nghĩa chính theo cấp độ, chia nhỏ thành file tĩnh theo chữ cái đầu; ngoài ra một số mục do TutorCraft tự biên tập (23 từ mẫu và danh sách 47 từ A1 chuẩn bị ghi đè thủ công khi có người duyệt).',
+      'TutorCraft đã lọc bỏ nghĩa rác/lỗi tách mẫu, chuẩn hóa định dạng IPA, xếp hạng lại thứ tự nghĩa chính theo cấp độ, chia nhỏ thành file tĩnh theo cấp độ và chữ cái đầu; ngoài ra một số mục do TutorCraft tự biên tập và bổ sung ví dụ.',
     citationText:
       'Tatu Ylonen: "Wiktextract: Wiktionary as Machine-Readable Structured Data", Proceedings of the 13th LREC, pp. 1317–1325, Marseille, 20–25 June 2022 (https://kaikki.org).',
     licenseNoteVi:
@@ -41,13 +41,13 @@ export const DICTIONARY_CREDIT_SOURCES: readonly DictionaryCreditSource[] = [
     licenseUrl:
       'https://github.com/openlanguageprofiles/olp-en-cefrj#terms-of-use',
     dataUsedVi:
-      'Danh sách phân loại cấp độ từ vựng tiếng Anh theo khung CEFR-J (hiện sử dụng cấp A1 và A2 cùng thông tin từ loại để gắn nhãn cấp độ cho từ điển).',
+      'Danh sách phân loại cấp độ từ vựng tiếng Anh theo khung CEFR-J (cấp A1–B2 cùng thông tin từ loại để gắn nhãn cấp độ cho từ điển).',
     modificationsVi:
-      'TutorCraft lọc lấy tập từ cấp A1–A2, chuẩn hóa chữ thường và tách các biến thể cách nhau bằng dấu gạch chéo (/) để ghép với nghĩa tiếng Việt; giữ nguyên hệ thống cấp độ của CEFR-J 1.5.',
+      'TutorCraft lọc lấy tập từ cấp A1–B2, chuẩn hóa chữ thường và tách các biến thể cách nhau bằng dấu gạch chéo (/) để ghép với nghĩa tiếng Việt; giữ nguyên hệ thống cấp độ của CEFR-J 1.5.',
     citationText:
       'The CEFR-J Wordlist Version 1.5. Compiled by Yukio Tono, Tokyo University of Foreign Studies. Retrieved from http://www.cefr-j.org/download.html on 1/20/2020.',
     licenseNoteVi:
-      'Tập CEFR-J 1.5 (A1–B2) cho phép dùng miễn phí cả mục đích thương mại khi trích dẫn đầy đủ; riêng tập mở rộng C1/C2 của Octanove trong cùng kho (chưa dùng trong từ điển tĩnh A1–A2) áp dụng CC BY-SA 4.0.',
+      'Tập CEFR-J 1.5 (A1–B2) cho phép dùng miễn phí cả mục đích nghiên cứu và thương mại khi trích dẫn đầy đủ; tập mở rộng C1–C2 của Octanove trong cùng kho được ghi công riêng bên dưới theo CC BY-SA 4.0.',
   },
   {
     id: 'octanove-c1-c2',
@@ -56,10 +56,12 @@ export const DICTIONARY_CREDIT_SOURCES: readonly DictionaryCreditSource[] = [
     sourceLabel: 'github.com/openlanguageprofiles/olp-en-cefrj',
     licenseName: 'CC BY-SA 4.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-    dataUsedVi: 'Phân loại cấp độ từ vựng C1–C2.',
-    modificationsVi: '',
+    dataUsedVi: 'Phân loại cấp độ từ vựng tiếng Anh cấp C1–C2.',
+    modificationsVi:
+      'Chuẩn hóa chữ thường và tách biến thể để ghép với nghĩa tiếng Việt trong kho từ điển tĩnh.',
     citationText: 'Octanove Labs',
-    licenseNoteVi: '',
+    licenseNoteVi:
+      'Phát hành theo giấy phép Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) trong kho Open Language Profiles.',
   },
   {
     id: 'cmu-pronouncing-dict',
@@ -68,10 +70,12 @@ export const DICTIONARY_CREDIT_SOURCES: readonly DictionaryCreditSource[] = [
     sourceLabel: '',
     licenseName: 'BSD-2-Clause',
     licenseUrl: 'https://opensource.org/license/bsd-2-clause',
-    dataUsedVi: 'Phát âm.',
-    modificationsVi: '',
+    dataUsedVi: 'Chuẩn hóa phiên âm IPA giọng Mỹ (US) cho hơn 7.600 mục từ.',
+    modificationsVi:
+      'Chuyển đổi ký hiệu ARPABET sang ký tự phiên âm IPA chuẩn và đối chiếu trường hợp nhiều cách đọc.',
     citationText: 'Carnegie Mellon University',
-    licenseNoteVi: '',
+    licenseNoteVi:
+      'Đường dẫn trang gốc chính thức của CMU Pronouncing Dictionary đang chờ bổ sung.',
   },
 ] as const;
 
