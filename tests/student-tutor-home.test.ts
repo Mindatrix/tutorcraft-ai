@@ -68,7 +68,7 @@ describe('Góc học sinh: Tự học has the six tools', () => {
   });
 
   it('three columns on a computer, one on a phone', () => {
-    assert.match(STUDENT, /<ul className="grid grid-cols-1 gap-2 md:grid-cols-3">\s*\{tools\.map/);
+    assert.match(STUDENT, /<ul className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-1">\s*\{tools\.map/);
     assert.match(STUDENT, /href=\{studentStudyHref\(t\.href\)\}/);
   });
 });

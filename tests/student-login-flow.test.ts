@@ -143,6 +143,6 @@ test('G15 on the sign-in page: numeric PIN box, 16 px+ boxes, 44 px targets, lab
     assert.match(cls, /min-h-1[12]\b/, `44 px: ${cls.slice(0, 60)}`);
   }
   assert.match(src, /const go =\s*'inline-flex min-h-12[^']*bg-tc-straw[^']*focus-visible:ring-4/);
-  assert.match(src, /const back =\s*'inline-flex min-h-11[^']*focus-visible:ring-2/);
+  assert.match(src, /const back =\s*'inline-flex min-h-12[^']*focus-visible:ring-2/);
   assert.match(src, /aria-describedby=\{error \? `st-pin-hint \$\{ERROR_ID\}` : 'st-pin-hint'\}/);
 });

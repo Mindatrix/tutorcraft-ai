@@ -397,3 +397,10 @@ html[data-theme="dark"] [data-tc-zone="student"],
     bottom: calc(4.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Hướng 1, khu học sinh (bước 5): each sign-in step slides in (transform and opacity only; the
+   class that uses it is motion-safe, so nothing moves when reduced motion is asked). */
+@keyframes tc-step-in {
+  from { transform: translateX(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}

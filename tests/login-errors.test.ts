@@ -121,7 +121,7 @@ describe('PR N1: a failed student sign-in is always said, in Vietnamese', () => 
     assert.match(login, /error && retry && \(\s*<button type="button"[^>]*onClick=\{\(\) => void signIn\(\)\}/);
     const me = readFileSync('src/components/student/StudentMe.tsx', 'utf8');
     assert.ok(!me.includes('Tải lại trang để thử lại'));
-    assert.match(me, /data-me-retry[\s\S]*Thử lại/);
+    assert.match(me, /data-me-error>\s*<TcListState\s+kind="error"[\s\S]*?onRetry=/);
     assert.match(me, /else setLoad\(\(l\) => \(l\.state === 'ok' \? l : \{ state: 'error', message: who\.message \}\)\);/);
   });
 });
