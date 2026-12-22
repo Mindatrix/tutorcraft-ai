@@ -8,7 +8,7 @@ async function Battle({ params }: { params: Promise<{ id: string }> }) {
 
 export default function StudentBattlePage({ params }: PageProps<'/student/[id]'>) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+    <Suspense fallback={<div data-tc-page className="min-h-screen bg-tc-paper" aria-busy />}>
       <Battle params={params} />
     </Suspense>
   );
