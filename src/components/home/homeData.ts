@@ -10,8 +10,8 @@ import { STUDY_TOOLS } from '../../config/studyTools';
 export const HOME_TITLE = 'Biến mỗi bài học thành một cuộc dạo chơi';
 export const HOME_LEAD = 'Cho gia sư tiếng Anh: soạn bài trong vài phút, giao cho cả lớp chơi như một trò chơi, rồi xem kết quả từng em.';
 
-/** The titles' font (Bricolage Grotesque, loaded in homeFont.ts), falling back to the body font. */
-export const HOME_DISPLAY_FONT = { fontFamily: 'var(--font-home-display), var(--font-tc-body), system-ui, sans-serif' } as const;
+/** The titles' font: Hướng 1's Bricolage Grotesque (app/layout.tsx, --font-h1-display), falling back to the body font. */
+export const HOME_DISPLAY_FONT = { fontFamily: 'var(--font-h1-display), var(--font-body), system-ui, sans-serif' } as const;
 
 /** The two ways in, and no more. */
 export const HOME_TUTOR = { label: 'Mở bàn làm việc', href: '/tutor' } as const;
@@ -140,10 +140,10 @@ export const HOME_PLAY_HREF = '/student';
 export const HOME_HERO_POSTER = { src: '/home/hero-ocean-poster.webp', width: 1280, height: 720, alt: 'Biển đêm, những tấm thẻ từ vựng bay trên dòng nước sáng' } as const;
 export const HOME_HERO_VIDEO = '/home/hero-ocean-motion.mp4';
 /**
- * The one scrim of the site: tc-night (#15130F) at 64 % over the whole hero, flat (no gradient).
- * White words (#F6F3EE, luminance 0.897) over the brightest frame possible (pure white under the
- * scrim → about #696865, luminance 0.138): (0.897 + 0.05) / (0.138 + 0.05) ≈ 5.0 : 1. The least that
- * passes 4.5 : 1 is about 61 % (tests/home-page.test.ts works it out).
+ * The one scrim of the site (Hướng 1, 22/12/2026): the dark page colour (#0B131A, tc-paper inside the
+ * dark hero) at 64 % over the whole hero, flat (no gradient), as light as before so the sea stays clear.
+ * Light words (#F1F5F9) over the brightest frame possible (pure white under the scrim): ≈ 5.15 : 1.
+ * The least that passes 4.5 : 1 is about 61 % (tests/home-page.test.ts works it out).
  */
 export const HOME_HERO_SCRIM = 0.64;
 
