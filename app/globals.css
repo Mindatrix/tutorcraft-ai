@@ -200,6 +200,15 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
   --tc-success-surface: #14261B;
 }
 
+/* Hướng 1 colour names (values at the end of this file). Before the block below, which stays the
+   last @theme inline. */
+@theme inline {
+  --color-tc-air: var(--tc-air);
+  --color-tc-accent: var(--tc-accent);
+  --color-tc-on-accent: var(--tc-on-accent);
+  --color-tc-accent-edge: var(--tc-accent-edge);
+}
+
 @theme inline {
   --color-tc-paper: var(--tc-paper);
   --color-tc-card: var(--tc-card);
@@ -269,4 +278,107 @@ html[data-theme="dark"]:has([data-tutor-shell], [data-tc-page]) body {
 @keyframes home-thread {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(240%); }
+}
+
+/* Hướng 1 "Lục Bích & Nắng Vàng" (Đạt duyệt 22/12/2026, DESIGN.md). Added after the blocks above; it
+   only changes a page that opts in with data-tc-h1 on its root (the whole document then takes the
+   new values, so the page ground and scrollbar match). data-tc-zone="tutor|student" picks the accent
+   of the main button and the selected item: tutor green or student yellow. Every other page keeps the
+   older --tc-* values. When every page is converted, these values move into the blocks above and both
+   attributes go (plan in DESIGN.md). */
+:root {
+  --tc-air: var(--tc-sea-surface);
+  --tc-accent: var(--tc-straw);
+  --tc-on-accent: var(--tc-on-straw);
+  --tc-accent-edge: var(--tc-straw);
+}
+
+html:has([data-tc-h1]) {
+  --tc-paper: #F8FAFC;
+  --tc-card: #FFFFFF;
+  --tc-air: #EEF6F4;
+  --tc-ink: #0F172A;
+  --tc-ash: #475569;
+  --tc-line: #E2E8F0;
+  --tc-line-strong: #64748B;
+  --tc-focus: #0B5FD8;
+  --tc-sea-surface: #EEF6F4;
+  --tc-sea-line: #9CCFC6;
+  --tc-sea-text: #0D6E6E;
+  --tc-straw: #F2B632;
+  --tc-on-straw: #0F172A;
+  --tc-danger: #C2410C;
+  --tc-danger-surface: #FFF4ED;
+  --tc-success: #15803D;
+  --tc-success-surface: #EDF7F0;
+  --font-body: var(--font-h1-body);
+  --font-display: var(--font-h1-display);
+}
+
+html[data-theme="dark"]:has([data-tc-h1]),
+html:has([data-tc-h1]) [data-theme="dark"] {
+  --tc-paper: #0B131A;
+  --tc-card: #13202B;
+  --tc-air: #10222A;
+  --tc-ink: #F1F5F9;
+  --tc-ash: #94A3B8;
+  --tc-line: #1F2F3C;
+  --tc-line-strong: #64748B;
+  --tc-focus: #6AA9FF;
+  --tc-sea-surface: #10222A;
+  --tc-sea-line: #2A5258;
+  --tc-sea-text: #5EEAD4;
+  --tc-straw: #F5C451;
+  --tc-on-straw: #0B131A;
+  --tc-danger: #FB923C;
+  --tc-danger-surface: #2B1A10;
+  --tc-success: #4ADE80;
+  --tc-success-surface: #0F2A1C;
+}
+
+[data-tc-zone="tutor"] {
+  --tc-accent: #0D6E6E;
+  --tc-on-accent: #FFFFFF;
+  --tc-accent-edge: #094848;
+}
+
+[data-tc-zone="student"] {
+  --tc-accent: #F2B632;
+  --tc-on-accent: #0F172A;
+  --tc-accent-edge: #B7841A;
+}
+
+html[data-theme="dark"] [data-tc-zone="tutor"],
+[data-tc-zone="tutor"] [data-theme="dark"],
+[data-tc-zone="tutor"][data-theme="dark"] {
+  --tc-accent: #2DD4BF;
+  --tc-on-accent: #0B131A;
+  --tc-accent-edge: #149A8A;
+}
+
+html[data-theme="dark"] [data-tc-zone="student"],
+[data-tc-zone="student"] [data-theme="dark"],
+[data-tc-zone="student"][data-theme="dark"] {
+  --tc-accent: #F5C451;
+  --tc-on-accent: #0B131A;
+  --tc-accent-edge: #C9962A;
+}
+
+/* Fonts (next/font in app/layout.tsx): titles Bricolage Grotesque, text Plus Jakarta Sans, IPA and
+   room codes Noto Sans. font-tc-display / font-tc-code follow the page: on a Hướng 1 page the display
+   and body variables point at the new fonts (above); elsewhere they stay Baloo 2 / Be Vietnam Pro. */
+@theme static {
+  --font-tc-display: var(--font-display), var(--font-body), system-ui, sans-serif;
+  --font-tc-code: var(--font-h1-code), var(--font-body), system-ui, sans-serif;
+}
+
+/* tc-h1:… classes apply only on a Hướng 1 page (one with data-tc-h1). The shared components (src/components/ui)
+   keep their older classes and add tc-h1: ones, so a page not converted looks exactly as before. */
+@custom-variant tc-h1 (&:where(html:has([data-tc-h1]) *));
+
+/* Titles 1.15 on a Hướng 1 page. In the base layer, so a leading-* class still wins. */
+@layer base {
+  html:has([data-tc-h1]) :is(h1, h2, h3) {
+    line-height: 1.15;
+  }
 }
