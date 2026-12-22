@@ -164,31 +164,31 @@ export default function TutorGradingSection({
     return (
       <section
         aria-label="Kết quả bài viết của em"
-        className="border border-ink/15 bg-white p-4 text-[#1D1D1F] sm:p-5"
+        className="border border-tc-line bg-tc-card p-4 text-tc-ink sm:p-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-tc-line pb-3">
           <div className="flex items-center gap-2">
-            <Award className="h-5 w-5 text-ink" aria-hidden="true" />
+            <Award className="h-5 w-5 text-tc-ink" aria-hidden="true" />
             <div>
-              <h3 className="text-sm font-bold text-ink sm:text-base">
+              <h3 className="text-sm font-bold text-tc-ink sm:text-base">
                 Kết quả bài viết của em
               </h3>
-              <p className="text-xs text-[#515154]">
-                Số lần chỉnh sửa: <strong className="text-[#1D1D1F]">{submission.revisionCount ?? 0}</strong>{' '}
+              <p className="text-xs text-tc-ash">
+                Số lần chỉnh sửa: <strong className="text-tc-ink">{submission.revisionCount ?? 0}</strong>{' '}
                 lần
               </p>
             </div>
           </div>
 
           {review.score !== null && (
-            <span className="rounded-full bg-ink px-3.5 py-1.5 text-xs font-bold text-white">
+            <span className="rounded-full bg-tc-straw px-3.5 py-1.5 text-xs font-bold text-tc-on-straw">
               Điểm tổng: {review.score}/{review.maxScore}
             </span>
           )}
         </div>
 
         {!graded ? (
-          <div className="mt-3 border border-dashed border-ink/25 bg-paper p-4 text-sm text-[#1D1D1F]">
+          <div className="mt-3 border border-dashed border-tc-line-strong bg-tc-paper p-4 text-sm text-tc-ink">
             Bài viết này chưa có điểm hoặc nhận xét từ gia sư. Sau khi em hoàn
             thành và gửi bài (hoặc xuất JSON gửi gia sư), điểm theo 4 tiêu chí
             và các lỗi gia sư đánh dấu sẽ hiện ngay tại đây.
@@ -197,7 +197,7 @@ export default function TutorGradingSection({
           <div className="mt-4 space-y-4">
             {/* Điểm theo 4 tiêu chí */}
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-ink">
+              <p className="text-xs font-bold uppercase tracking-wider text-tc-ink">
                 Điểm theo 4 tiêu chí
               </p>
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -206,12 +206,12 @@ export default function TutorGradingSection({
                   return (
                     <div
                       key={c.id}
-                      className="border border-ink/15 bg-paper px-3 py-2 text-xs"
+                      className="border border-tc-line bg-tc-paper px-3 py-2 text-xs"
                     >
-                      <span className="block font-medium text-[#515154]">
+                      <span className="block font-medium text-tc-ash">
                         {c.labelVi}
                       </span>
-                      <span className="mt-0.5 block text-base font-bold tabular-nums text-ink">
+                      <span className="mt-0.5 block text-base font-bold tabular-nums text-tc-ink">
                         {typeof val === 'number'
                           ? `${val}/${review.maxScore}`
                           : '—'}
@@ -223,12 +223,12 @@ export default function TutorGradingSection({
             </div>
 
             {/* Nhận xét của gia sư */}
-            <div className="border border-[#1B7A43]/35 bg-[#EAF6EE] p-3.5 text-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-ink">
+            <div className="border border-tc-success bg-tc-success-surface p-3.5 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-tc-ink">
                 <span>Nhận xét của gia sư</span>
                 {review.tutorName && <span>Gia sư: {review.tutorName}</span>}
               </div>
-              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[#1D1D1F]">
+              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-tc-ink">
                 {review.comment.trim() ||
                   'Gia sư chưa ghi thêm nhận xét bằng chữ.'}
               </p>
@@ -236,11 +236,11 @@ export default function TutorGradingSection({
 
             {/* Các lỗi gia sư đã đánh dấu */}
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-ink">
+              <p className="text-xs font-bold uppercase tracking-wider text-tc-ink">
                 Các lỗi gia sư đã đánh dấu ({annotations.length})
               </p>
               {annotations.length === 0 ? (
-                <p className="mt-1.5 text-sm text-[#515154]">
+                <p className="mt-1.5 text-sm text-tc-ash">
                   Không có lỗi nào được đánh dấu thêm trên bài này.
                 </p>
               ) : (
@@ -248,23 +248,23 @@ export default function TutorGradingSection({
                   {annotations.map((ann) => (
                     <li
                       key={ann.id}
-                      className="border border-ink/15 bg-paper p-3 text-sm"
+                      className="border border-tc-line bg-tc-paper p-3 text-sm"
                     >
-                      <p className="font-medium text-ink">
+                      <p className="font-medium text-tc-ink">
                         &ldquo;{ann.excerpt}&rdquo;
                       </p>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {ann.tags.map((tagId) => (
                           <span
                             key={tagId}
-                            className="border border-ink/25 bg-sun/60 px-2 py-0.5 text-xs font-bold text-ink"
+                            className="border border-tc-line-strong bg-sun/60 px-2 py-0.5 text-xs font-bold text-tc-ink"
                           >
                             {getErrorTagLabelVi(tagId)}
                           </span>
                         ))}
                       </div>
                       {ann.note && (
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#3A3A3C]">
+                        <p className="mt-1.5 text-xs leading-relaxed text-tc-ash">
                           Ghi chú: {ann.note}
                         </p>
                       )}
@@ -283,15 +283,15 @@ export default function TutorGradingSection({
   return (
     <section
       aria-label="Chấm bài và gắn nhãn lỗi cho gia sư"
-      className="space-y-5 border border-ink/15 bg-white p-4 text-[#1D1D1F] sm:p-5"
+      className="space-y-5 border border-tc-line bg-tc-card p-4 text-tc-ink sm:p-5"
     >
-      <div className="flex items-center gap-2 border-b border-ink/15 pb-3">
-        <GraduationCap className="h-5 w-5 text-ink" aria-hidden="true" />
+      <div className="flex items-center gap-2 border-b border-tc-line pb-3">
+        <GraduationCap className="h-5 w-5 text-tc-ink" aria-hidden="true" />
         <div>
-          <h3 className="text-sm font-bold text-ink sm:text-base">
+          <h3 className="text-sm font-bold text-tc-ink sm:text-base">
             Gia sư chấm điểm &amp; gắn nhãn lỗi (thủ công, không AI)
           </h3>
-          <p className="text-xs text-[#515154]">
+          <p className="text-xs text-tc-ash">
             Lưu cục bộ trên máy và đi kèm khi xuất/nhập tệp JSON.
           </p>
         </div>
@@ -302,7 +302,7 @@ export default function TutorGradingSection({
         <div>
           <label
             htmlFor="tutor-student-name"
-            className="mb-1 block text-xs font-bold text-ink"
+            className="mb-1 block text-xs font-bold text-tc-ink"
           >
             Tên học sinh
           </label>
@@ -317,13 +317,13 @@ export default function TutorGradingSection({
               )
             }
             placeholder="Ví dụ: Minh An"
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
+            className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink placeholder:text-tc-ash"
           />
         </div>
         <div>
           <label
             htmlFor="tutor-class-name"
-            className="mb-1 block text-xs font-bold text-ink"
+            className="mb-1 block text-xs font-bold text-tc-ink"
           >
             Lớp
           </label>
@@ -338,13 +338,13 @@ export default function TutorGradingSection({
               )
             }
             placeholder="Ví dụ: Lớp 6A"
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
+            className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink placeholder:text-tc-ash"
           />
         </div>
         <div>
           <label
             htmlFor="tutor-name-input"
-            className="mb-1 block text-xs font-bold text-ink"
+            className="mb-1 block text-xs font-bold text-tc-ink"
           >
             Tên gia sư
           </label>
@@ -366,7 +366,7 @@ export default function TutorGradingSection({
               )
             }
             placeholder="Ví dụ: Cô Minh Anh"
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
+            className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink placeholder:text-tc-ash"
           />
         </div>
       </div>
@@ -374,10 +374,10 @@ export default function TutorGradingSection({
       {/* Điểm theo 4 tiêu chí + Điểm tổng */}
       <div>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-ink">
+          <p className="text-xs font-bold uppercase tracking-wider text-tc-ink">
             Điểm theo 4 tiêu chí (thang 0 – 10)
           </p>
-          <span className="text-xs font-bold text-ink">
+          <span className="text-xs font-bold text-tc-ink">
             Điểm tổng:{' '}
             {review.score !== null ? `${review.score}/${review.maxScore}` : '—'}
           </span>
@@ -387,7 +387,7 @@ export default function TutorGradingSection({
             <div key={c.id}>
               <label
                 htmlFor={`tutor-score-${c.id}`}
-                className="mb-1 block truncate text-xs font-semibold text-[#3A3A3C]"
+                className="mb-1 block truncate text-xs font-semibold text-tc-ash"
               >
                 {c.labelVi}
               </label>
@@ -402,7 +402,7 @@ export default function TutorGradingSection({
                   handleUpdateCriterionScore(c.id, e.target.value)
                 }
                 placeholder="0–10"
-                className="min-h-[44px] w-full border border-ink/25 bg-white px-2.5 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
+                className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-2.5 text-base text-tc-ink placeholder:text-tc-ash"
               />
             </div>
           ))}
@@ -413,7 +413,7 @@ export default function TutorGradingSection({
       <div>
         <label
           htmlFor="tutor-comment-input"
-          className="mb-1 block text-xs font-bold text-ink"
+          className="mb-1 block text-xs font-bold text-tc-ink"
         >
           Nhận xét chi tiết của gia sư
         </label>
@@ -435,13 +435,13 @@ export default function TutorGradingSection({
             )
           }
           placeholder="Ghi nhận điểm mạnh, lỗi cần sửa và hướng dẫn luyện tập..."
-          className="w-full border border-ink/25 bg-white p-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
+          className="w-full border border-tc-line-strong bg-tc-card p-3 text-base text-tc-ink placeholder:text-tc-ash"
         />
       </div>
 
       {/* Khung gắn nhãn lỗi cho câu/đoạn */}
-      <div className="space-y-3 border-t border-ink/15 pt-4">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink">
+      <div className="space-y-3 border-t border-tc-line pt-4">
+        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-tc-ink">
           <Tag className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Gắn nhãn lỗi cho câu/đoạn</span>
         </div>
@@ -449,7 +449,7 @@ export default function TutorGradingSection({
         {/* Bấm nhanh câu từ bài viết để đưa vào ô trích đoạn */}
         {sentences.length > 0 && (
           <div>
-            <p className="mb-1.5 text-xs text-[#515154]">
+            <p className="mb-1.5 text-xs text-tc-ash">
               Chạm vào một câu trong bài để chọn nhanh:
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -461,7 +461,7 @@ export default function TutorGradingSection({
                     setExcerptInput(s);
                     setTagFormError(null);
                   }}
-                  className="min-h-[44px] max-w-full border border-ink/20 bg-paper px-2.5 py-1.5 text-left text-xs text-ink hover:bg-sun/35"
+                  className="min-h-[44px] max-w-full border border-tc-line-strong bg-tc-paper px-2.5 py-1.5 text-left text-xs text-tc-ink hover:bg-sun/35"
                 >
                   <span className="line-clamp-1">
                     Câu {idx + 1}: {s}
@@ -475,7 +475,7 @@ export default function TutorGradingSection({
         <div>
           <label
             htmlFor="error-excerpt-input"
-            className="mb-1 block text-xs font-semibold text-ink"
+            className="mb-1 block text-xs font-semibold text-tc-ink"
           >
             Câu hoặc đoạn có lỗi
           </label>
@@ -488,12 +488,12 @@ export default function TutorGradingSection({
               setTagFormError(null);
             }}
             placeholder="Dán hoặc chọn câu/đoạn cần đánh dấu..."
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
+            className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink placeholder:text-tc-ash"
           />
         </div>
 
         <div>
-          <p className="mb-1.5 text-xs font-semibold text-ink">
+          <p className="mb-1.5 text-xs font-semibold text-tc-ink">
             Chọn nhãn lỗi (có thể chọn nhiều):
           </p>
           <div
@@ -511,8 +511,8 @@ export default function TutorGradingSection({
                   onClick={() => toggleTag(tag.id)}
                   className={`inline-flex min-h-[44px] items-center rounded-full border px-3 text-xs font-semibold transition-colors ${
                     active
-                      ? 'border-ink bg-ink text-white'
-                      : 'border-ink/25 bg-white text-ink hover:bg-paper'
+                      ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                      : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                   }`}
                 >
                   {tag.labelVi}
@@ -525,7 +525,7 @@ export default function TutorGradingSection({
         <div>
           <label
             htmlFor="error-note-input"
-            className="mb-1 block text-xs font-semibold text-ink"
+            className="mb-1 block text-xs font-semibold text-tc-ink"
           >
             Ghi chú ngắn (tuỳ chọn)
           </label>
@@ -535,12 +535,12 @@ export default function TutorGradingSection({
             value={noteInput}
             onChange={(e) => setNoteInput(e.target.value)}
             placeholder="Ví dụ: Dùng quá khứ đơn vì có Yesterday..."
-            className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E]"
+            className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink placeholder:text-tc-ash"
           />
         </div>
 
         {tagFormError && (
-          <p role="alert" className="text-xs font-semibold text-[#B42318]">
+          <p role="alert" className="text-xs font-semibold text-tc-danger">
             {tagFormError}
           </p>
         )}
@@ -548,7 +548,7 @@ export default function TutorGradingSection({
         <button
           type="button"
           onClick={handleAddAnnotation}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-ink px-4 text-xs font-semibold text-white hover:opacity-90"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:opacity-90"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Thêm nhãn lỗi</span>
@@ -560,31 +560,31 @@ export default function TutorGradingSection({
             {annotations.map((ann) => (
               <li
                 key={ann.id}
-                className="flex items-start justify-between gap-2 border border-ink/15 bg-paper p-3 text-xs"
+                className="flex items-start justify-between gap-2 border border-tc-line bg-tc-paper p-3 text-xs"
               >
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="font-semibold text-ink">
+                  <p className="font-semibold text-tc-ink">
                     &ldquo;{ann.excerpt}&rdquo;
                   </p>
                   <div className="flex flex-wrap gap-1">
                     {ann.tags.map((tagId) => (
                       <span
                         key={tagId}
-                        className="border border-ink/20 bg-sun/60 px-2 py-0.5 font-bold text-ink"
+                        className="border border-tc-line-strong bg-sun/60 px-2 py-0.5 font-bold text-tc-ink"
                       >
                         {getErrorTagLabelVi(tagId)}
                       </span>
                     ))}
                   </div>
                   {ann.note && (
-                    <p className="text-[#3A3A3C]">Ghi chú: {ann.note}</p>
+                    <p className="text-tc-ash">Ghi chú: {ann.note}</p>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => handleRemoveAnnotation(ann.id)}
                   aria-label="Xóa nhãn lỗi này"
-                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-ink/10 hover:text-ink"
+                  className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper hover:text-tc-ink"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>

@@ -409,19 +409,19 @@ export default function WritingDemoView({
   );
 
   return (
-    <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
+    <div className="min-h-screen bg-tc-card text-tc-ink antialiased">
       {/* Sticky Header */}
-      <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 h-14 border-b border-tc-line bg-tc-paper backdrop-blur-xl">
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-2 px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <StudyBackLink />
             <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0071E3] text-white"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tc-straw text-tc-on-straw"
               aria-hidden="true"
             >
               <PenLine className="h-3.5 w-3.5" />
             </span>
-            <span className="truncate text-sm font-bold tracking-tight text-[#1D1D1F] sm:text-[15px]">
+            <span className="truncate text-sm font-bold tracking-tight text-tc-ink sm:text-[15px]">
               Luyện viết
             </span>
           </div>
@@ -430,7 +430,7 @@ export default function WritingDemoView({
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Xuất JSON</span>
@@ -438,7 +438,7 @@ export default function WritingDemoView({
             <button
               type="button"
               onClick={() => importInputRef.current?.click()}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
             >
               <Upload className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Nhập JSON</span>
@@ -462,18 +462,18 @@ export default function WritingDemoView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="writing-import-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-tc-ink/50 p-4"
         >
-          <div className="w-full max-w-md border border-black/15 bg-white p-5 shadow-xl">
+          <div className="w-full max-w-md border border-tc-line bg-tc-card p-5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2
                   id="writing-import-title"
-                  className="text-base font-bold text-[#1D1D1F]"
+                  className="text-base font-bold text-tc-ink"
                 >
                   Nhập bài viết từ tệp JSON
                 </h2>
-                <p className="mt-0.5 break-all text-xs text-[#6E6E73]">
+                <p className="mt-0.5 break-all text-xs text-tc-ash">
                   {pendingImport.fileName} · Phiên bản{' '}
                   {pendingImport.summary.version}
                 </p>
@@ -482,13 +482,13 @@ export default function WritingDemoView({
                 type="button"
                 onClick={() => setPendingImport(null)}
                 aria-label="Đóng hộp thoại nhập JSON"
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5"
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-3 border border-black/10 bg-[#F5F5F7] px-3 py-2 text-xs text-[#1D1D1F]">
+            <div className="mt-3 border border-tc-line bg-tc-paper px-3 py-2 text-xs text-tc-ink">
               Tệp có <strong>{pendingImport.summary.submissionCount} bài viết</strong>{' '}
               (trong đó{' '}
               <strong>{pendingImport.summary.reviewedCount} bài</strong> có nhận
@@ -496,15 +496,15 @@ export default function WritingDemoView({
             </div>
 
             <fieldset className="mt-4 space-y-2.5">
-              <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-[#515154]">
+              <legend className="text-xs font-semibold uppercase tracking-[0.06em] text-tc-ash">
                 Chọn chế độ nhập
               </legend>
 
               <label
                 className={`flex min-h-[48px] cursor-pointer items-start gap-3 border p-3 text-sm ${
                   importMode === 'merge'
-                    ? 'border-[#0071E3] bg-[#EDF5FF]'
-                    : 'border-black/15 bg-white'
+                    ? 'border-tc-sea-line bg-tc-sea-surface'
+                    : 'border-tc-line bg-tc-card'
                 }`}
               >
                 <input
@@ -513,13 +513,13 @@ export default function WritingDemoView({
                   value="merge"
                   checked={importMode === 'merge'}
                   onChange={() => setImportMode('merge')}
-                  className="mt-1 h-4 w-4 accent-[#0071E3]"
+                  className="mt-1 h-4 w-4 accent-tc-focus"
                 />
                 <span>
-                  <span className="block font-bold text-[#1D1D1F]">
+                  <span className="block font-bold text-tc-ink">
                     Thêm vào (giữ bài hiện có)
                   </span>
-                  <span className="mt-0.5 block text-xs text-[#515154]">
+                  <span className="mt-0.5 block text-xs text-tc-ash">
                     Thêm các bài mới và ghép nhận xét gia sư nếu trên máy chưa
                     có.
                   </span>
@@ -529,8 +529,8 @@ export default function WritingDemoView({
               <label
                 className={`flex min-h-[48px] cursor-pointer items-start gap-3 border p-3 text-sm ${
                   importMode === 'replace'
-                    ? 'border-[#D9531E] bg-[#FDF1EB]'
-                    : 'border-black/15 bg-white'
+                    ? 'border-tc-danger bg-tc-danger-surface'
+                    : 'border-tc-line bg-tc-card'
                 }`}
               >
                 <input
@@ -539,13 +539,13 @@ export default function WritingDemoView({
                   value="replace"
                   checked={importMode === 'replace'}
                   onChange={() => setImportMode('replace')}
-                  className="mt-1 h-4 w-4 accent-[#D9531E]"
+                  className="mt-1 h-4 w-4 accent-tc-danger"
                 />
                 <span>
-                  <span className="block font-bold text-[#A63608]">
+                  <span className="block font-bold text-tc-danger">
                     Thay thế toàn bộ
                   </span>
-                  <span className="mt-0.5 block text-xs text-[#515154]">
+                  <span className="mt-0.5 block text-xs text-tc-ash">
                     Tự động lưu bản sao dự phòng trước khi thay toàn bộ danh
                     sách bài viết trên máy.
                   </span>
@@ -556,10 +556,10 @@ export default function WritingDemoView({
             {importMode === 'replace' && (
               <div
                 role="alert"
-                className="mt-3 flex items-start gap-2 border border-[#D9531E]/40 bg-[#FDF1EB] px-3 py-2 text-xs text-[#A63608]"
+                className="mt-3 flex items-start gap-2 border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs text-tc-danger"
               >
                 <AlertTriangle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#D9531E]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-tc-danger"
                   aria-hidden="true"
                 />
                 <span>
@@ -573,17 +573,17 @@ export default function WritingDemoView({
               <button
                 type="button"
                 onClick={() => setPendingImport(null)}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 px-4 text-xs font-semibold text-[#1D1D1F]"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong px-4 text-xs font-semibold text-tc-ink"
               >
                 Hủy (Esc)
               </button>
               <button
                 type="button"
                 onClick={handleConfirmImport}
-                className={`inline-flex min-h-[44px] items-center rounded-full px-5 text-xs font-semibold text-white ${
+                className={`inline-flex min-h-[44px] items-center rounded-full px-5 text-xs font-semibold text-tc-ink ${
                   importMode === 'replace'
-                    ? 'bg-[#D9531E] hover:bg-[#B84316]'
-                    : 'bg-[#0071E3] hover:bg-[#0076DF]'
+                    ? 'bg-tc-danger-surface hover:bg-tc-danger-surface'
+                    : 'bg-tc-straw hover:bg-tc-straw'
                 }`}
               >
                 {importMode === 'replace'
@@ -596,15 +596,15 @@ export default function WritingDemoView({
       )}
 
       {/* Hero Band */}
-      <section className="border-b border-black/10 bg-[#F5F5F7]">
+      <section className="border-b border-tc-line bg-tc-paper">
         <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#005BB5]">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
             Luyện viết tiếng Anh · Lưu cục bộ · Không dùng AI
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-[-0.025em] text-[#1D1D1F] md:text-3xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-[-0.025em] text-tc-ink md:text-3xl">
             Ngân hàng đề &amp; Góc viết bài
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#515154]">
+          <p className="mt-1.5 max-w-2xl text-sm text-tc-ash">
             Chọn trong {WRITING_PROMPTS.length} đề viết theo cấp độ Beginner –
             C1, viết bài kèm đếm từ thời gian thực, tự kiểm 4 tiêu chí, nhận gợi
             ý cơ bản trên máy và xem kết quả / tổng hợp lỗi từ gia sư.
@@ -623,8 +623,8 @@ export default function WritingDemoView({
               onClick={() => setViewRole('student')}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
                 viewRole === 'student'
-                  ? 'border-ink bg-ink text-white'
-                  : 'border-ink/25 bg-white text-ink hover:border-ink/50 hover:bg-paper'
+                  ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:border-tc-line-strong hover:bg-tc-paper'
               }`}
             >
               <User className="h-3.5 w-3.5" aria-hidden="true" />
@@ -637,8 +637,8 @@ export default function WritingDemoView({
               onClick={() => setViewRole('tutor')}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
                 viewRole === 'tutor'
-                  ? 'border-ink bg-ink text-white'
-                  : 'border-ink/25 bg-white text-ink hover:border-ink/50 hover:bg-paper'
+                  ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:border-tc-line-strong hover:bg-tc-paper'
               }`}
             >
               <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
@@ -651,8 +651,8 @@ export default function WritingDemoView({
               onClick={() => setViewRole('summary')}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors ${
                 viewRole === 'summary'
-                  ? 'border-ink bg-ink text-white'
-                  : 'border-ink/25 bg-white text-ink hover:border-ink/50 hover:bg-paper'
+                  ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:border-tc-line-strong hover:bg-tc-paper'
               }`}
             >
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -674,8 +674,8 @@ export default function WritingDemoView({
                 onClick={() => handleSelectLevel('all')}
                 className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                   selectedLevel === 'all'
-                    ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                    : 'border-black/15 bg-white text-[#515154] hover:border-black/35 hover:text-[#1D1D1F]'
+                    ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                    : 'border-tc-line bg-tc-card text-tc-ash hover:border-tc-line-strong hover:text-tc-ink'
                 }`}
               >
                 Tất cả cấp ({WRITING_PROMPTS.length})
@@ -690,8 +690,8 @@ export default function WritingDemoView({
                     onClick={() => handleSelectLevel(lv)}
                     className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                       active
-                        ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                        : 'border-black/15 bg-white text-[#515154] hover:border-black/35 hover:text-[#1D1D1F]'
+                        ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                        : 'border-tc-line bg-tc-card text-tc-ash hover:border-tc-line-strong hover:text-tc-ink'
                     }`}
                   >
                     {lv}
@@ -730,8 +730,8 @@ export default function WritingDemoView({
                     }}
                     className={`inline-flex min-h-[44px] items-center rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                       lengthFilter === opt.id
-                        ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
-                        : 'border-black/15 bg-white text-[#515154]'
+                        ? 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text'
+                        : 'border-tc-line bg-tc-card text-tc-ash'
                     }`}
                   >
                     {opt.label}
@@ -759,7 +759,7 @@ export default function WritingDemoView({
                     );
                     if (first) setSelectedPromptId(first.id);
                   }}
-                  className="min-h-[44px] w-full rounded-full border border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:w-auto"
+                  className="min-h-[44px] w-full rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-base font-semibold text-tc-ink focus:border-tc-focus focus:outline-none sm:w-auto"
                 >
                   <option value="all">Tất cả chủ đề</option>
                   {WRITING_TOPICS.map((topic) => (
@@ -773,7 +773,7 @@ export default function WritingDemoView({
                   type="button"
                   onClick={handlePickRandomPrompt}
                   disabled={filteredPrompts.length === 0}
-                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#0071E3] bg-white px-3.5 text-xs font-semibold text-[#005BB5] transition-colors hover:bg-[#EDF5FF] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-sea-line bg-tc-card px-3.5 text-xs font-semibold text-tc-sea-text transition-colors hover:bg-tc-sea-surface disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Đề ngẫu nhiên</span>
@@ -790,7 +790,7 @@ export default function WritingDemoView({
         {storageWarning && (
           <div
             role="alert"
-            className="flex items-start gap-2 border border-[#D9531E]/40 bg-[#FDF1EB] px-4 py-3 text-xs text-[#A63608]"
+            className="flex items-start gap-2 border border-tc-danger bg-tc-danger-surface px-4 py-3 text-xs text-tc-danger"
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{storageWarning}</span>
@@ -800,14 +800,14 @@ export default function WritingDemoView({
         {importError && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-2 border border-[#C93B2B]/40 bg-[#FDF1F0] px-4 py-3 text-xs font-medium text-[#C93B2B]"
+            className="flex items-center justify-between gap-2 border border-tc-danger bg-tc-danger-surface px-4 py-3 text-xs font-medium text-tc-danger"
           >
             <span>{importError}</span>
             <button
               type="button"
               onClick={() => setImportError(null)}
               aria-label="Đóng thông báo lỗi"
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full hover:bg-tc-paper"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -818,7 +818,7 @@ export default function WritingDemoView({
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-[#0071E3] bg-[#EDF5FF] px-4 py-3 text-xs text-[#1D1D1F] sm:text-sm"
+            className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-tc-sea-line bg-tc-sea-surface px-4 py-3 text-xs text-tc-ink sm:text-sm"
           >
             <span className="min-w-0 flex-1">{notice}</span>
             <div className="flex shrink-0 items-center gap-2">
@@ -826,7 +826,7 @@ export default function WritingDemoView({
                 <button
                   type="button"
                   onClick={handleUndoReplace}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-black"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Hoàn tác</span>
@@ -839,7 +839,7 @@ export default function WritingDemoView({
                   setUndoReplaceKey(null);
                 }}
                 aria-label="Đóng thông báo"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full hover:bg-black/5"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full hover:bg-tc-paper"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -858,25 +858,25 @@ export default function WritingDemoView({
         {/* Danh sách đề trong bộ lọc đang chọn */}
         <section aria-label="Danh sách đề viết">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-[#6E6E73]">
+            <h2 className="text-xs font-bold uppercase tracking-[0.08em] text-tc-ash">
               {selectedLevel === 'all'
                 ? 'Tất cả cấp độ'
                 : WRITING_LEVEL_LABELS_VI[selectedLevel]}{' '}
               · {filteredPrompts.length} đề
               {topicFilter !== 'all' ? ` · ${topicFilter}` : ''}
             </h2>
-            <span className="text-xs text-[#6E6E73]">
+            <span className="text-xs text-tc-ash">
               {loaded ? saveStatus : 'Đang đồng bộ...'}
             </span>
           </div>
 
           {filteredPrompts.length === 0 ? (
-            <div className="border border-dashed border-black/20 bg-[#FBFBFD] p-5 text-center text-sm text-[#515154]">
+            <div className="border border-dashed border-tc-line-strong bg-tc-paper p-5 text-center text-sm text-tc-ash">
               <p>Không có đề nào khớp với bộ lọc hiện tại.</p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-black"
+                className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw"
               >
                 Xem tất cả đề
               </button>
@@ -900,34 +900,34 @@ export default function WritingDemoView({
                     aria-pressed={isSelected}
                     className={`flex min-h-[84px] w-full flex-col items-start justify-between border p-3.5 text-left transition-colors ${
                       isSelected
-                        ? 'border-[#0071E3] bg-[#EDF5FF]/60'
-                        : 'border-black/15 bg-white hover:border-black/35'
+                        ? 'border-tc-sea-line bg-tc-sea-surface'
+                        : 'border-tc-line bg-tc-card hover:border-tc-line-strong'
                     }`}
                   >
                     <div className="flex w-full flex-wrap items-center justify-between gap-1.5 text-[11px]">
-                      <span className="font-bold text-[#0071E3]">
+                      <span className="font-bold text-tc-sea-text">
                         {p.level} ·{' '}
                         {p.lengthKind === 'short' ? 'Đề ngắn' : 'Đề dài'}
                       </span>
-                      <span className="rounded-full border border-black/10 bg-[#F5F5F7] px-2 py-0.5 font-medium text-[#515154]">
+                      <span className="rounded-full border border-tc-line bg-tc-paper px-2 py-0.5 font-medium text-tc-ash">
                         {p.topic}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-sm font-bold leading-snug text-[#1D1D1F]">
+                    <p className="mt-1.5 text-sm font-bold leading-snug text-tc-ink">
                       {p.titleVi}
                     </p>
                     <div className="mt-2 flex w-full flex-wrap items-center justify-between gap-1.5 text-xs">
-                      <span className="text-[#6E6E73]">
+                      <span className="text-tc-ash">
                         {p.minWords}–{p.maxWords} từ
                       </span>
                       <div className="flex flex-wrap items-center gap-1.5">
                         {draftWords > 0 && (
-                          <span className="rounded-full bg-[#EAF6EE] px-2 py-0.5 text-[11px] font-semibold text-[#1B7A43]">
+                          <span className="rounded-full bg-tc-success-surface px-2 py-0.5 text-[11px] font-semibold text-tc-success">
                             {draftWords} từ
                           </span>
                         )}
                         {score !== null && (
-                          <span className="rounded-full bg-[#1D1D1F] px-2 py-0.5 text-[11px] font-semibold text-white">
+                          <span className="rounded-full bg-tc-straw px-2 py-0.5 text-[11px] font-semibold text-tc-on-straw">
                             {score}/{sub?.tutorReview.maxScore ?? 10}
                           </span>
                         )}
@@ -945,10 +945,10 @@ export default function WritingDemoView({
           {/* Cột trái: Đề bài, Câu mẫu & Ô soạn thảo */}
           <section className="space-y-4 lg:col-span-7">
             {/* Thẻ mô tả đề bài */}
-            <div className="border border-black/12 bg-[#F5F5F7] p-4 sm:p-5">
+            <div className="border border-tc-line bg-tc-paper p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-[#005BB5]">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.06em] text-tc-sea-text">
                     <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
                       {activePrompt.level} ·{' '}
@@ -957,32 +957,32 @@ export default function WritingDemoView({
                         : 'Bài đầy đủ'}
                     </span>
                   </span>
-                  <span className="rounded-full border border-black/15 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#515154]">
+                  <span className="rounded-full border border-tc-line bg-tc-card px-2.5 py-0.5 text-[11px] font-semibold text-tc-ash">
                     {activePrompt.topic}
                   </span>
                 </div>
-                <span className="text-xs font-semibold text-[#1D1D1F]">
+                <span className="text-xs font-semibold text-tc-ink">
                   Mục tiêu: {activePrompt.minWords}–{activePrompt.maxWords} từ
                 </span>
               </div>
 
-              <h2 className="mt-2 text-lg font-bold text-[#1D1D1F] sm:text-xl">
+              <h2 className="mt-2 text-lg font-bold text-tc-ink sm:text-xl">
                 {activePrompt.titleVi}
               </h2>
-              <p className="text-xs font-medium text-[#6E6E73]">
+              <p className="text-xs font-medium text-tc-ash">
                 {activePrompt.titleEn}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#1D1D1F]">
+              <p className="mt-2 text-sm leading-relaxed text-tc-ink">
                 {activePrompt.instructionVi}
               </p>
-              <p className="mt-1 text-sm italic leading-relaxed text-[#515154]">
+              <p className="mt-1 text-sm italic leading-relaxed text-tc-ash">
                 {activePrompt.instructionEn}
               </p>
 
               {/* Dàn ý gợi ý */}
-              <div className="mt-3 border-t border-black/10 pt-3">
-                <p className="text-xs font-bold text-[#515154]">Dàn ý gợi ý:</p>
-                <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-[#515154]">
+              <div className="mt-3 border-t border-tc-line pt-3">
+                <p className="text-xs font-bold text-tc-ash">Dàn ý gợi ý:</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-tc-ash">
                   {activePrompt.outlineVi.map((line, i) => (
                     <li key={i}>{line}</li>
                   ))}
@@ -990,8 +990,8 @@ export default function WritingDemoView({
               </div>
 
               {/* Từ gợi ý của đề */}
-              <div className="mt-3 border-t border-black/10 pt-3">
-                <p className="text-xs font-bold text-[#515154]">
+              <div className="mt-3 border-t border-tc-line pt-3">
+                <p className="text-xs font-bold text-tc-ash">
                   Từ gợi ý (nên dùng ít nhất {activePrompt.minKeywordsToUse} từ —{' '}
                   đã dùng {gradeResult.matchedKeywords.length}/
                   {activePrompt.suggestedKeywords.length}):
@@ -1004,8 +1004,8 @@ export default function WritingDemoView({
                         key={kw}
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                           used
-                            ? 'border-[#1B7A43]/40 bg-[#EAF6EE] text-[#1B7A43]'
-                            : 'border-black/15 bg-white text-[#515154]'
+                            ? 'border-tc-success bg-tc-success-surface text-tc-success'
+                            : 'border-tc-line bg-tc-card text-tc-ash'
                         }`}
                       >
                         {used && <Check className="h-3 w-3" aria-hidden="true" />}
@@ -1020,8 +1020,8 @@ export default function WritingDemoView({
             {/* Câu mẫu gợi ý để bấm chèn (cấp thấp Beginner / A2 / B1 ngắn) */}
             {activePrompt.starterSentences &&
               activePrompt.starterSentences.length > 0 && (
-                <div className="border border-[#0071E3]/25 bg-[#EDF5FF]/60 p-4">
-                  <p className="text-xs font-bold text-[#005BB5]">
+                <div className="border border-tc-sea-line bg-tc-sea-surface p-4">
+                  <p className="text-xs font-bold text-tc-sea-text">
                     Câu mẫu gợi ý — bấm để chèn vào bài:
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -1030,10 +1030,10 @@ export default function WritingDemoView({
                         key={idx}
                         type="button"
                         onClick={() => handleInsertStarter(sentence)}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 border border-[#0071E3]/30 bg-white px-3 py-1.5 text-left text-xs font-medium text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF]"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 border border-tc-sea-line bg-tc-card px-3 py-1.5 text-left text-xs font-medium text-tc-ink hover:border-tc-sea-line hover:bg-tc-sea-surface"
                       >
                         <Plus
-                          className="h-3.5 w-3.5 shrink-0 text-[#0071E3]"
+                          className="h-3.5 w-3.5 shrink-0 text-tc-sea-text"
                           aria-hidden="true"
                         />
                         <span>{sentence}</span>
@@ -1044,13 +1044,13 @@ export default function WritingDemoView({
               )}
 
             {/* Ô soạn thảo + Đếm từ thời gian thực */}
-            <div className="border border-black/15 bg-white p-4">
+            <div className="border border-tc-line bg-tc-card p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <label
                   htmlFor="writing-editor-textarea"
-                  className="flex items-center gap-1.5 text-sm font-bold text-[#1D1D1F]"
+                  className="flex items-center gap-1.5 text-sm font-bold text-tc-ink"
                 >
-                  <FileText className="h-4 w-4 text-[#0071E3]" aria-hidden="true" />
+                  <FileText className="h-4 w-4 text-tc-sea-text" aria-hidden="true" />
                   <span>Bài viết tiếng Anh của em</span>
                 </label>
 
@@ -1058,20 +1058,20 @@ export default function WritingDemoView({
                   <span
                     className={`font-bold tabular-nums ${
                       gradeResult.wordCount >= activePrompt.minWords
-                        ? 'text-[#1B7A43]'
-                        : 'text-[#1D1D1F]'
+                        ? 'text-tc-success'
+                        : 'text-tc-ink'
                     }`}
                   >
                     {gradeResult.wordCount} từ
                   </span>
-                  <span className="text-[#6E6E73]">
+                  <span className="text-tc-ash">
                     / mục tiêu {activePrompt.minWords}–{activePrompt.maxWords}
                   </span>
                 </div>
               </div>
 
               <div
-                className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-black/10"
+                className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-tc-paper"
                 role="progressbar"
                 aria-label="Tiến độ số từ so với mục tiêu tối thiểu"
                 aria-valuenow={Math.min(
@@ -1084,8 +1084,8 @@ export default function WritingDemoView({
                 <div
                   className={`h-full rounded-full transition-all duration-200 ${
                     gradeResult.wordCount >= activePrompt.minWords
-                      ? 'bg-[#1B7A43]'
-                      : 'bg-[#0071E3]'
+                      ? 'bg-tc-success-surface'
+                      : 'bg-tc-straw'
                   }`}
                   style={{ width: `${wordCountPct}%` }}
                 />
@@ -1108,11 +1108,11 @@ export default function WritingDemoView({
                   }))
                 }
                 placeholder="Bắt đầu viết bài tiếng Anh tại đây... Bản nháp tự động lưu vào trình duyệt."
-                className="w-full border border-black/20 bg-white p-3.5 text-base leading-relaxed text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20"
+                className="w-full border border-tc-line-strong bg-tc-card p-3.5 text-base leading-relaxed text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none focus:ring-2 focus:ring-tc-focus"
               />
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs text-[#6E6E73]">
+                <span className="text-xs text-tc-ash">
                   {gradeResult.sentenceCount} câu · Số lần sửa:{' '}
                   {activeSubmission.revisionCount ?? 0} · {saveStatus}
                 </span>
@@ -1122,10 +1122,10 @@ export default function WritingDemoView({
                     type="button"
                     onClick={handleToggleSubmitStatus}
                     disabled={gradeResult.wordCount === 0}
-                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A] ${
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash ${
                       activeSubmission.status === 'submitted'
-                        ? 'border border-[#1B7A43] bg-[#EAF6EE] text-[#1B7A43]'
-                        : 'bg-[#0071E3] text-white hover:bg-[#0076DF]'
+                        ? 'border border-tc-success bg-tc-success-surface text-tc-success'
+                        : 'bg-tc-straw text-tc-on-straw hover:bg-tc-straw'
                     }`}
                   >
                     <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -1141,10 +1141,10 @@ export default function WritingDemoView({
 
             {/* Bộ chọn bài học sinh khi gia sư chấm và có nhiều bài cùng đề */}
             {viewRole === 'tutor' && promptSubmissionsForTutor.length > 1 && (
-              <div className="border border-ink/15 bg-paper p-3.5">
+              <div className="border border-tc-line bg-tc-paper p-3.5">
                 <label
                   htmlFor="tutor-submission-picker"
-                  className="mb-1.5 block text-xs font-bold text-ink"
+                  className="mb-1.5 block text-xs font-bold text-tc-ink"
                 >
                   Chọn bài học sinh cần chấm cho đề này (
                   {promptSubmissionsForTutor.length} bài)
@@ -1153,7 +1153,7 @@ export default function WritingDemoView({
                   id="tutor-submission-picker"
                   value={activeSubmission.id}
                   onChange={(e) => setSelectedTutorSubmissionId(e.target.value)}
-                  className="min-h-[44px] w-full border border-ink/25 bg-white px-3 text-base text-[#1D1D1F]"
+                  className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink"
                 >
                   {promptSubmissionsForTutor.map((sub) => (
                     <option key={sub.id} value={sub.id}>
@@ -1181,25 +1181,25 @@ export default function WritingDemoView({
             {/* Kiểm tra cơ bản bằng code thuần (không AI) */}
             <section
               aria-label="Kiểm tra cơ bản tự động"
-              className="border border-black/15 bg-white p-4"
+              className="border border-tc-line bg-tc-card p-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-bold text-[#1D1D1F]">
+                  <h2 className="text-sm font-bold text-tc-ink">
                     Gợi ý kiểm tra cơ bản (trên máy)
                   </h2>
-                  <p className="mt-0.5 text-[11px] font-medium text-[#6E6E73]">
+                  <p className="mt-0.5 text-[11px] font-medium text-tc-ash">
                     Bộ chấm: {gradeResult.graderNameVi}
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-[#F5F5F7] px-2.5 py-1 text-[11px] font-semibold text-[#515154]">
+                <span className="shrink-0 rounded-full bg-tc-paper px-2.5 py-1 text-[11px] font-semibold text-tc-ash">
                   Không AI
                 </span>
               </div>
 
-              <div className="mt-2.5 flex items-start gap-2 border border-black/10 bg-[#F5F5F7] px-3 py-2 text-xs text-[#515154]">
+              <div className="mt-2.5 flex items-start gap-2 border border-tc-line bg-tc-paper px-3 py-2 text-xs text-tc-ash">
                 <Info
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#0071E3]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-tc-sea-text"
                   aria-hidden="true"
                 />
                 <span>{gradeResult.disclaimerVi}</span>
@@ -1207,7 +1207,7 @@ export default function WritingDemoView({
 
               <div className="mt-3 space-y-2">
                 {gradeResult.suggestions.length === 0 ? (
-                  <div className="flex items-start gap-2 border border-[#1B7A43]/30 bg-[#EAF6EE] px-3 py-2.5 text-xs font-medium text-[#1B7A43]">
+                  <div className="flex items-start gap-2 border border-tc-success bg-tc-success-surface px-3 py-2.5 text-xs font-medium text-tc-success">
                     <CheckCircle2
                       className="mt-0.5 h-4 w-4 shrink-0"
                       aria-hidden="true"
@@ -1224,11 +1224,11 @@ export default function WritingDemoView({
                       key={sug.id}
                       className={`border px-3 py-2.5 text-xs ${
                         sug.severity === 'warn'
-                          ? 'border-[#D97706]/35 bg-[#FEF7E6] text-[#92400E]'
-                          : 'border-black/10 bg-[#FBFBFD] text-[#515154]'
+                          ? 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text'
+                          : 'border-tc-line bg-tc-paper text-tc-ash'
                       }`}
                     >
-                      <p className="font-bold text-[#1D1D1F]">{sug.titleVi}</p>
+                      <p className="font-bold text-tc-ink">{sug.titleVi}</p>
                       <p className="mt-0.5 leading-snug">{sug.detailVi}</p>
                     </div>
                   ))
@@ -1239,22 +1239,22 @@ export default function WritingDemoView({
             {/* Bảng tự kiểm 4 tiêu chí */}
             <section
               aria-label="Bảng tự kiểm 4 tiêu chí"
-              className="border border-black/15 bg-white p-4"
+              className="border border-tc-line bg-tc-card p-4"
             >
-              <div className="flex items-center justify-between gap-2 border-b border-black/10 pb-3">
+              <div className="flex items-center justify-between gap-2 border-b border-tc-line pb-3">
                 <div>
-                  <h2 className="text-sm font-bold text-[#1D1D1F]">
+                  <h2 className="text-sm font-bold text-tc-ink">
                     Bảng tự kiểm 4 tiêu chí
                   </h2>
-                  <p className="text-xs text-[#6E6E73]">
+                  <p className="text-xs text-tc-ash">
                     Đánh dấu từng mục sau khi em tự đọc lại bài.
                   </p>
                 </div>
                 <div className="text-right">
-                  <span className="block text-xl font-bold tabular-nums text-[#0071E3]">
+                  <span className="block text-xl font-bold tabular-nums text-tc-sea-text">
                     {gradeResult.overallChecklistPercent}%
                   </span>
-                  <span className="text-[11px] text-[#6E6E73]">Tổng hợp</span>
+                  <span className="text-[11px] text-tc-ash">Tổng hợp</span>
                 </div>
               </div>
 
@@ -1263,19 +1263,19 @@ export default function WritingDemoView({
                 {gradeResult.criteria.map((c) => (
                   <div
                     key={c.id}
-                    className="border border-black/10 bg-[#F5F5F7] px-2.5 py-2 text-xs"
+                    className="border border-tc-line bg-tc-paper px-2.5 py-2 text-xs"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="truncate font-semibold text-[#1D1D1F]">
+                      <span className="truncate font-semibold text-tc-ink">
                         {c.labelVi}
                       </span>
                       <span
                         className={`shrink-0 font-bold tabular-nums ${
                           c.status === 'good'
-                            ? 'text-[#1B7A43]'
+                            ? 'text-tc-success'
                             : c.status === 'fair'
-                              ? 'text-[#0071E3]'
-                              : 'text-[#6E6E73]'
+                              ? 'text-tc-sea-text'
+                              : 'text-tc-ash'
                         }`}
                       >
                         {c.checkedCount}/{c.totalCount}
@@ -1294,13 +1294,13 @@ export default function WritingDemoView({
                   return (
                     <div
                       key={group.id}
-                      className="border-t border-black/10 pt-3"
+                      className="border-t border-tc-line pt-3"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-xs font-bold uppercase tracking-[0.05em] text-[#1D1D1F]">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.05em] text-tc-ink">
                           {group.labelVi}
                         </h3>
-                        <span className="text-xs font-semibold text-[#6E6E73]">
+                        <span className="text-xs font-semibold text-tc-ash">
                           {summary?.percent ?? 0}%
                         </span>
                       </div>
@@ -1313,8 +1313,8 @@ export default function WritingDemoView({
                               key={item.id}
                               className={`flex min-h-[44px] cursor-pointer items-start gap-2.5 border px-2.5 py-2 text-xs leading-snug transition-colors ${
                                 checked
-                                  ? 'border-[#1B7A43]/30 bg-[#EAF6EE]/50 text-[#1D1D1F]'
-                                  : 'border-black/10 bg-white text-[#515154] hover:bg-[#F5F5F7]'
+                                  ? 'border-tc-success bg-tc-success-surface text-tc-success'
+                                  : 'border-tc-line bg-tc-card text-tc-ash hover:bg-tc-paper'
                               }`}
                             >
                               <input
@@ -1323,7 +1323,7 @@ export default function WritingDemoView({
                                 onChange={() =>
                                   handleToggleChecklistItem(item.id)
                                 }
-                                className="mt-0.5 h-4 w-4 shrink-0 accent-[#0071E3]"
+                                className="mt-0.5 h-4 w-4 shrink-0 accent-tc-focus"
                               />
                               <span>{item.labelVi}</span>
                             </label>

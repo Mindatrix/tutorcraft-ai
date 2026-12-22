@@ -167,12 +167,12 @@ export default function TutorBackupPanel({
   return (
     <section
       aria-labelledby="backup-panel-heading"
-      className="rounded-2xl border border-black/15 bg-[#FAFAFC] p-4 sm:p-5"
+      className="rounded-2xl border border-tc-line bg-tc-paper p-4 sm:p-5"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-black/10 pb-3">
+      <div className="flex items-center justify-between gap-2 border-b border-tc-line pb-3">
         <h2
           id="backup-panel-heading"
-          className="text-base font-bold text-[#1D1D1F]"
+          className="text-base font-bold text-tc-ink"
         >
           Sao lưu &amp; Khôi phục dữ liệu gia sư
         </h2>
@@ -180,39 +180,39 @@ export default function TutorBackupPanel({
           type="button"
           onClick={onClose}
           aria-label="Đóng khung sao lưu"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/10 bg-white text-[#1D1D1F] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-tc-line bg-tc-card text-tc-ink hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-tc-focus"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-[#515154]">
+      <p className="mt-3 text-xs leading-relaxed text-tc-ash">
         Bài tự soạn và âm thanh của gia sư chỉ lưu trên trình duyệt máy này (học
         sinh dùng máy khác sẽ chưa nghe được). Hãy xuất file JSON định kỳ để lưu
         dự phòng hoặc chuyển sang máy khác.
       </p>
 
       {storageSummary && (
-        <div className="mt-3 rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-xs text-[#515154]">
+        <div className="mt-3 rounded-xl border border-tc-line bg-tc-card px-3.5 py-2.5 text-xs text-tc-ash">
           <p className="flex flex-wrap items-center gap-1.5">
-            <HardDrive className="h-4 w-4 shrink-0 text-[#0071E3]" aria-hidden="true" />
+            <HardDrive className="h-4 w-4 shrink-0 text-tc-sea-text" aria-hidden="true" />
             <span>
-              Hiện có <strong className="text-[#1D1D1F]">{customLessonCount}</strong> bài
+              Hiện có <strong className="text-tc-ink">{customLessonCount}</strong> bài
               tự soạn ·{' '}
-              <strong className="text-[#1D1D1F]">{storageSummary.tutorAudioCount}</strong>{' '}
+              <strong className="text-tc-ink">{storageSummary.tutorAudioCount}</strong>{' '}
               file âm thanh ({formatBytesVi(storageSummary.tutorAudioBytes)})
             </span>
           </p>
           {storageSummary.supported &&
             storageSummary.usageBytes !== null &&
             storageSummary.quotaBytes !== null && (
-              <p className="mt-1 text-[11px] text-[#6E6E73]">
+              <p className="mt-1 text-[11px] text-tc-ash">
                 Bộ nhớ trình duyệt đang dùng: {formatBytesVi(storageSummary.usageBytes)} /{' '}
                 {formatBytesVi(storageSummary.quotaBytes)}
               </p>
             )}
           {storageSummary.warningVi && (
-            <p role="alert" className="mt-1.5 font-semibold text-[#9A3412]">
+            <p role="alert" className="mt-1.5 font-semibold text-tc-sea-text">
               {storageSummary.warningVi}
             </p>
           )}
@@ -225,7 +225,7 @@ export default function TutorBackupPanel({
           type="button"
           disabled={isBusy}
           onClick={() => void handleExport()}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-xs font-semibold text-white hover:bg-[#0076DF] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           <span>Xuất file sao lưu (.json)</span>
@@ -233,8 +233,8 @@ export default function TutorBackupPanel({
       </div>
 
       {/* Nhập sao lưu */}
-      <div className="mt-4 border-t border-black/10 pt-4">
-        <p className="text-xs font-bold text-[#1D1D1F]">Nhập từ file sao lưu JSON</p>
+      <div className="mt-4 border-t border-tc-line pt-4">
+        <p className="text-xs font-bold text-tc-ink">Nhập từ file sao lưu JSON</p>
         <div
           role="radiogroup"
           aria-label="Chọn chế độ nhập sao lưu"
@@ -250,8 +250,8 @@ export default function TutorBackupPanel({
             }}
             className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold transition-colors ${
               importMode === 'merge'
-                ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
-                : 'border-black/15 bg-white text-[#515154]'
+                ? 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text'
+                : 'border-tc-line bg-tc-card text-tc-ash'
             }`}
           >
             Thêm vào dữ liệu hiện có
@@ -266,8 +266,8 @@ export default function TutorBackupPanel({
             }}
             className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold transition-colors ${
               importMode === 'replace'
-                ? 'border-[#D9531E] bg-[#FFF5F0] text-[#9A3412]'
-                : 'border-black/15 bg-white text-[#515154]'
+                ? 'border-tc-danger bg-tc-danger-surface text-tc-sea-text'
+                : 'border-tc-line bg-tc-card text-tc-ash'
             }`}
           >
             Thay thế toàn bộ (tự sao lưu trước)
@@ -286,7 +286,7 @@ export default function TutorBackupPanel({
           type="button"
           disabled={isBusy}
           onClick={() => fileInputRef.current?.click()}
-          className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-black/15 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+          className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-tc-line bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
         >
           <Upload className="h-4 w-4" aria-hidden="true" />
           <span>Chọn file JSON để nhập</span>
@@ -297,7 +297,7 @@ export default function TutorBackupPanel({
           <div
             role="alertdialog"
             aria-label="Xác nhận thay thế toàn bộ dữ liệu gia sư"
-            className="mt-3 rounded-xl border border-[#D9531E]/40 bg-[#FFF5F0] p-3.5 text-xs text-[#9A3412]"
+            className="mt-3 rounded-xl border border-tc-danger bg-tc-danger-surface p-3.5 text-xs text-tc-sea-text"
           >
             <p className="font-bold">
               Xác nhận thay thế bằng “{pendingImport.fileName}”?
@@ -313,7 +313,7 @@ export default function TutorBackupPanel({
                 type="button"
                 disabled={isBusy}
                 onClick={() => void handleConfirmReplace()}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#D9531E] px-4 text-xs font-semibold text-white hover:bg-[#B84316]"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-tc-danger-surface px-4 text-xs font-semibold text-tc-danger hover:bg-tc-danger-surface"
               >
                 Tự sao lưu &amp; Thay thế
               </button>
@@ -321,7 +321,7 @@ export default function TutorBackupPanel({
                 type="button"
                 disabled={isBusy}
                 onClick={() => setPendingImport(null)}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-black/15 bg-white px-4 text-xs font-semibold text-[#1D1D1F]"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line bg-tc-card px-4 text-xs font-semibold text-tc-ink"
               >
                 Huỷ
               </button>
@@ -333,7 +333,7 @@ export default function TutorBackupPanel({
       {warningMessage && (
         <p
           role="status"
-          className="mt-3 rounded-lg border border-[#E5C88F] bg-[#FBF5EA] px-3 py-2 text-xs font-medium text-[#7A4400]"
+          className="mt-3 rounded-lg border border-tc-sea-line bg-tc-sea-surface px-3 py-2 text-xs font-medium text-tc-sea-text"
         >
           {warningMessage}
         </p>
@@ -342,7 +342,7 @@ export default function TutorBackupPanel({
       {statusMessage && (
         <p
           role="status"
-          className="mt-3 rounded-lg bg-[#EBF7F1] px-3 py-2 text-xs font-medium text-[#116440]"
+          className="mt-3 rounded-lg bg-tc-success-surface px-3 py-2 text-xs font-medium text-tc-success"
         >
           {statusMessage}
         </p>
@@ -351,7 +351,7 @@ export default function TutorBackupPanel({
       {errorMessage && (
         <p
           role="alert"
-          className="mt-3 flex items-start gap-2 rounded-lg border border-[#D9531E]/30 bg-[#FFF5F0] px-3 py-2 text-xs text-[#9A3412]"
+          className="mt-3 flex items-start gap-2 rounded-lg border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs text-tc-sea-text"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMessage}</span>

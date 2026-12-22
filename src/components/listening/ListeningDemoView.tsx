@@ -98,43 +98,43 @@ const LEVEL_META: Record<
     label: 'Cấp Beginner · Mới bắt đầu',
     shortLabel: 'Beginner',
     subtitle: '2–3 câu cực ngắn, từ siêu cơ bản',
-    badgeClass: 'border-[#854D00]/30 bg-[#FBF5EA] text-[#854D00]',
+    badgeClass: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
   },
   A1: {
     label: 'Cấp A1 · Cơ bản',
     shortLabel: 'A1 · Cơ bản',
     subtitle: 'Lời thoại ngắn, quen thuộc hằng ngày',
-    badgeClass: 'border-[#168052]/30 bg-[#EBF7F1] text-[#116440]',
+    badgeClass: 'border-tc-success bg-tc-success-surface text-tc-success',
   },
   A2: {
     label: 'Cấp A2 · Sơ cấp',
     shortLabel: 'A2 · Sơ cấp',
     subtitle: 'Tình huống giao tiếp thực tế',
-    badgeClass: 'border-[#0071E3]/30 bg-[#EDF5FF] text-[#005BB5]',
+    badgeClass: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
   },
   B1: {
     label: 'Cấp B1 · Trung cấp',
     shortLabel: 'B1 · Trung cấp',
     subtitle: '5–7 câu, công việc, du lịch, kế hoạch',
-    badgeClass: 'border-[#6D28D9]/30 bg-[#F5F3FF] text-[#5B21B6]',
+    badgeClass: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
   },
   B2: {
     label: 'Cấp B2 · Trung cao cấp',
     shortLabel: 'B2 · Trung cao',
     subtitle: '7–10 câu, chủ đề rộng & thảo luận',
-    badgeClass: 'border-[#B82560]/30 bg-[#FFF0F6] text-[#9B1C4F]',
+    badgeClass: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
   },
   C1: {
     label: 'Cấp C1 · Cao cấp',
     shortLabel: 'C1 · Cao cấp',
     subtitle: '8–12 câu, hàm ý, kinh tế & học thuật',
-    badgeClass: 'border-[#0F766E]/30 bg-[#F0FDFA] text-[#115E59]',
+    badgeClass: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
   },
   C2: {
     label: 'Cấp C2 · Thành thạo',
     shortLabel: 'C2 · Thành thạo',
     subtitle: '10–14 câu, sắc thái tinh tế & phản biện',
-    badgeClass: 'border-[#9A3412]/30 bg-[#FFF7ED] text-[#9A3412]',
+    badgeClass: 'border-tc-sea-line bg-tc-danger-surface text-tc-sea-text',
   },
 };
 
@@ -797,22 +797,22 @@ export default function ListeningDemoView() {
     mode === 'quiz' ? Boolean(gradeResult) : Boolean(dictationResult);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white text-[#1D1D1F]">
+    <div className="min-h-screen overflow-x-hidden bg-tc-card text-tc-ink">
       {/* Thanh đầu trang */}
-      <header className="sticky top-0 z-20 border-b border-black/10 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-tc-line bg-tc-card backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <span
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDF5FF] text-[#0071E3]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-tc-sea-surface text-tc-sea-text"
               aria-hidden="true"
             >
               <Headphones className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-[15px] font-bold tracking-tight text-[#1D1D1F]">
+              <p className="truncate text-[15px] font-bold tracking-tight text-tc-ink">
                 Luyện nghe tiếng Anh
               </p>
-              <p className="truncate text-xs text-[#6E6E73]">
+              <p className="truncate text-xs text-tc-ash">
                 Bản thử nghiệm · Beginner đến C2
               </p>
             </div>
@@ -822,7 +822,7 @@ export default function ListeningDemoView() {
             <button
               type="button"
               onClick={backToList}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-3.5 text-sm font-medium text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Danh sách bài</span>
@@ -836,7 +836,7 @@ export default function ListeningDemoView() {
         {missingEnglishVoice && (
           <div
             role="status"
-            className="mb-5 flex items-start gap-3 rounded-xl border border-[#E5C88F] bg-[#FBF5EA] px-4 py-3.5 text-sm text-[#7A4400]"
+            className="mb-5 flex items-start gap-3 rounded-xl border border-tc-sea-line bg-tc-sea-surface px-4 py-3.5 text-sm text-tc-sea-text"
           >
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
@@ -856,19 +856,19 @@ export default function ListeningDemoView() {
         {fetchState.status === 'loading' && (
           <section
             aria-live="polite"
-            className="rounded-2xl border border-black/10 bg-[#F5F5F7] p-6"
+            className="rounded-2xl border border-tc-line bg-tc-paper p-6"
           >
-            <div className="flex items-center gap-3 text-[#0071E3]">
+            <div className="flex items-center gap-3 text-tc-sea-text">
               <RefreshCw className="h-5 w-5 animate-spin" aria-hidden="true" />
               <p className="text-[15px] font-semibold">
                 Đang tải danh sách bài nghe Beginner – C2...
               </p>
             </div>
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2" aria-hidden="true">
-              <div className="h-24 rounded-xl bg-black/5" />
-              <div className="h-24 rounded-xl bg-black/5" />
-              <div className="h-24 rounded-xl bg-black/5" />
-              <div className="h-24 rounded-xl bg-black/5" />
+              <div className="h-24 rounded-xl bg-tc-paper" />
+              <div className="h-24 rounded-xl bg-tc-paper" />
+              <div className="h-24 rounded-xl bg-tc-paper" />
+              <div className="h-24 rounded-xl bg-tc-paper" />
             </div>
           </section>
         )}
@@ -877,22 +877,22 @@ export default function ListeningDemoView() {
         {fetchState.status === 'error' && (
           <section
             role="alert"
-            className="rounded-2xl border border-[#D9531E]/30 bg-[#FFF5F0] p-6"
+            className="rounded-2xl border border-tc-danger bg-tc-danger-surface p-6"
           >
             <div className="flex items-start gap-3">
               <AlertCircle
-                className="mt-0.5 h-5 w-5 shrink-0 text-[#D9531E]"
+                className="mt-0.5 h-5 w-5 shrink-0 text-tc-danger"
                 aria-hidden="true"
               />
               <div>
-                <h1 className="text-lg font-bold text-[#1D1D1F]">
+                <h1 className="text-lg font-bold text-tc-ink">
                   Không thể tải kho bài nghe
                 </h1>
-                <p className="mt-1 text-sm text-[#515154]">{fetchState.message}</p>
+                <p className="mt-1 text-sm text-tc-ash">{fetchState.message}</p>
                 <button
                   type="button"
                   onClick={() => void loadLessons()}
-                  className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                  className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw transition-colors hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   <span>Thử tải lại</span>
@@ -917,16 +917,16 @@ export default function ListeningDemoView() {
         {/* MÀN HÌNH DANH SÁCH BÀI NGHE */}
         {fetchState.status === 'ready' && !activeLesson && !editingLesson && (
           <div>
-            <section className="rounded-2xl border border-black/10 bg-[#F5F5F7] p-5 sm:p-6">
+            <section className="rounded-2xl border border-tc-line bg-tc-paper p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h1 className="text-[24px] font-bold leading-tight tracking-tight text-[#1D1D1F] sm:text-[30px]">
+                  <h1 className="text-[24px] font-bold leading-tight tracking-tight text-tc-ink sm:text-[30px]">
                     Luyện nghe theo cấp độ
                   </h1>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#515154] sm:text-[15px]">
+                  <p className="mt-1.5 text-sm leading-relaxed text-tc-ash sm:text-[15px]">
                     Chọn cấp độ từ Beginner đến C2. Mỗi bài hỗ trợ cả{' '}
-                    <strong className="text-[#1D1D1F]">Trắc nghiệm</strong> và{' '}
-                    <strong className="text-[#1D1D1F]">Nghe chép</strong> từng câu,
+                    <strong className="text-tc-ink">Trắc nghiệm</strong> và{' '}
+                    <strong className="text-tc-ink">Nghe chép</strong> từng câu,
                     đổi tốc độ ngay khi đang nghe và bấm từ tra nghĩa sau khi chấm.
                   </p>
                 </div>
@@ -938,7 +938,7 @@ export default function ListeningDemoView() {
                       setShowBackupPanel(false);
                       setEditingLesson({ mode: 'create' });
                     }}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw transition-colors hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                   >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>Tạo bài nghe mới</span>
@@ -947,7 +947,7 @@ export default function ListeningDemoView() {
                     type="button"
                     onClick={() => setShowBackupPanel((prev) => !prev)}
                     aria-expanded={showBackupPanel}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-4 text-xs font-semibold text-tc-ink transition-colors hover:border-tc-sea-line hover:text-tc-sea-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
                     <span>Sao lưu / Khôi phục</span>
@@ -975,21 +975,21 @@ export default function ListeningDemoView() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedLevel(lvl)}
-                      className={`flex min-h-[60px] flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                      className={`flex min-h-[60px] flex-col items-start justify-center rounded-xl border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                         active
-                          ? 'border-[#0071E3] bg-white shadow-xs'
-                          : 'border-black/10 bg-white/70 hover:bg-white'
+                          ? 'border-tc-sea-line bg-tc-card shadow-xs'
+                          : 'border-tc-line bg-tc-card hover:bg-tc-card'
                       }`}
                     >
                       <div className="flex w-full items-center justify-between gap-1.5">
-                        <span className="truncate text-[13px] font-bold text-[#1D1D1F]">
+                        <span className="truncate text-[13px] font-bold text-tc-ink">
                           {meta.shortLabel}
                         </span>
-                        <span className="shrink-0 text-xs font-semibold text-[#0071E3]">
+                        <span className="shrink-0 text-xs font-semibold text-tc-sea-text">
                           {doneInLvl}/{lvlItems.length}
                         </span>
                       </div>
-                      <span className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-[#6E6E73]">
+                      <span className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-tc-ash">
                         {meta.subtitle}
                       </span>
                     </button>
@@ -1014,7 +1014,7 @@ export default function ListeningDemoView() {
             {undoDeleted && (
               <div
                 role="status"
-                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#168052]/30 bg-[#EBF7F1] px-4 py-3 text-xs text-[#116440]"
+                className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-tc-success bg-tc-success-surface px-4 py-3 text-xs text-tc-success"
               >
                 <span>
                   Đã xoá bài tự soạn{' '}
@@ -1024,7 +1024,7 @@ export default function ListeningDemoView() {
                   <button
                     type="button"
                     onClick={() => void handleUndoDelete()}
-                    className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-[#168052] px-4 text-xs font-semibold text-white hover:bg-[#116440]"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-tc-success-surface px-4 text-xs font-semibold text-tc-success hover:bg-tc-success-surface"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Hoàn tác</span>
@@ -1032,7 +1032,7 @@ export default function ListeningDemoView() {
                   <button
                     type="button"
                     onClick={() => setUndoDeleted(null)}
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-black/15 bg-white px-3 text-xs font-medium text-[#1D1D1F]"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line bg-tc-card px-3 text-xs font-medium text-tc-ink"
                   >
                     Đóng
                   </button>
@@ -1042,9 +1042,9 @@ export default function ListeningDemoView() {
 
             {/* Thanh lọc trạng thái + thống kê nhanh */}
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm font-medium text-[#515154]">
+              <p className="text-sm font-medium text-tc-ash">
                 Tiến độ cấp {selectedLevel}:{' '}
-                <strong className="text-[#1D1D1F]">
+                <strong className="text-tc-ink">
                   {completedCountInLevel}/{levelLessons.length} bài đã làm
                 </strong>
               </p>
@@ -1065,10 +1065,10 @@ export default function ListeningDemoView() {
                     type="button"
                     aria-pressed={filterMode === tab.id}
                     onClick={() => setFilterMode(tab.id)}
-                    className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                    className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                       filterMode === tab.id
-                        ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                        : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
+                        ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                        : 'border-tc-line bg-tc-card text-tc-ash hover:bg-tc-paper'
                     }`}
                   >
                     {tab.label}
@@ -1079,15 +1079,15 @@ export default function ListeningDemoView() {
 
             {/* TRẠNG THÁI TRỐNG */}
             {filteredLessons.length === 0 ? (
-              <div className="mt-6 rounded-2xl border border-dashed border-black/20 bg-[#F5F5F7] px-5 py-10 text-center">
+              <div className="mt-6 rounded-2xl border border-dashed border-tc-line-strong bg-tc-paper px-5 py-10 text-center">
                 <BookOpen
-                  className="mx-auto h-8 w-8 text-[#6E6E73]"
+                  className="mx-auto h-8 w-8 text-tc-ash"
                   aria-hidden="true"
                 />
-                <p className="mt-3 text-base font-bold text-[#1D1D1F]">
+                <p className="mt-3 text-base font-bold text-tc-ink">
                   Không có bài nghe nào trong mục này
                 </p>
-                <p className="mt-1 text-sm text-[#515154]">
+                <p className="mt-1 text-sm text-tc-ash">
                   {filterMode === 'done'
                     ? 'Bạn chưa hoàn thành bài nào ở cấp độ này. Hãy bắt đầu từ bài đầu tiên nhé.'
                     : 'Bạn đã làm hết các bài nghe ở cấp độ này rồi!'}
@@ -1095,7 +1095,7 @@ export default function ListeningDemoView() {
                 <button
                   type="button"
                   onClick={() => setFilterMode('all')}
-                  className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                  className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                 >
                   Xem tất cả bài
                 </button>
@@ -1107,7 +1107,7 @@ export default function ListeningDemoView() {
                   const savedDict = progress.dictation[lesson.id];
                   return (
                     <li key={lesson.id}>
-                      <div className="flex h-full flex-col justify-between rounded-2xl border border-black/10 bg-white p-4 transition-colors hover:border-[#0071E3]/60">
+                      <div className="flex h-full flex-col justify-between rounded-2xl border border-tc-line bg-tc-card p-4 transition-colors hover:border-tc-sea-line">
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -1119,7 +1119,7 @@ export default function ListeningDemoView() {
                                   : `${lesson.level} · Bài ${lesson.order}`}
                               </span>
                               {(tutorAudioMap[lesson.id] || lesson.audioUrl) && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-[#168052]/30 bg-[#EBF7F1] px-2 py-0.5 text-[11px] font-semibold text-[#116440]">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-tc-success bg-tc-success-surface px-2 py-0.5 text-[11px] font-semibold text-tc-success">
                                   <Mic className="h-3 w-3" aria-hidden="true" />
                                   Âm thanh gia sư
                                 </span>
@@ -1127,41 +1127,41 @@ export default function ListeningDemoView() {
                             </div>
                             <div className="flex flex-wrap items-center gap-2 text-xs">
                               {savedQuiz && (
-                                <span className="inline-flex items-center gap-1 font-semibold text-[#116440]">
+                                <span className="inline-flex items-center gap-1 font-semibold text-tc-success">
                                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                                   TN: {savedQuiz.bestScore}/{savedQuiz.totalQuestions}
                                 </span>
                               )}
                               {savedDict && (
-                                <span className="inline-flex items-center gap-1 font-semibold text-[#005BB5]">
+                                <span className="inline-flex items-center gap-1 font-semibold text-tc-sea-text">
                                   <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
                                   Chép: {savedDict.bestPercent}%
                                 </span>
                               )}
                               {!savedQuiz && !savedDict && (
-                                <span className="text-[#6E6E73]">Chưa làm</span>
+                                <span className="text-tc-ash">Chưa làm</span>
                               )}
                             </div>
                           </div>
 
-                          <h2 className="mt-2.5 text-[16px] font-bold text-[#1D1D1F]">
+                          <h2 className="mt-2.5 text-[16px] font-bold text-tc-ink">
                             {lesson.titleVi}
                           </h2>
-                          <p className="mt-1 text-sm leading-relaxed text-[#515154]">
+                          <p className="mt-1 text-sm leading-relaxed text-tc-ash">
                             {lesson.descriptionVi}
                           </p>
-                          <p className="mt-2 text-xs text-[#6E6E73]">
+                          <p className="mt-2 text-xs text-tc-ash">
                             {lesson.topicVi} · {lesson.lines.length} câu thoại ·{' '}
                             {lesson.questions.length} câu hỏi
                           </p>
                         </div>
 
-                        <div className="mt-3 space-y-2 border-t border-black/5 pt-3">
+                        <div className="mt-3 space-y-2 border-t border-tc-line pt-3">
                           <div className="flex flex-wrap gap-2">
                             <button
                               type="button"
                               onClick={() => openLesson(lesson, 'quiz')}
-                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0071E3] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-tc-straw px-3.5 text-xs font-semibold text-tc-on-straw transition-colors hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                             >
                               <ListChecks className="h-4 w-4" aria-hidden="true" />
                               <span>Trắc nghiệm</span>
@@ -1169,7 +1169,7 @@ export default function ListeningDemoView() {
                             <button
                               type="button"
                               onClick={() => openLesson(lesson, 'dictation')}
-                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-3.5 text-xs font-semibold text-tc-ink transition-colors hover:border-tc-sea-line hover:text-tc-sea-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                             >
                               <Keyboard className="h-4 w-4" aria-hidden="true" />
                               <span>Nghe chép</span>
@@ -1184,7 +1184,7 @@ export default function ListeningDemoView() {
                                   setEditingLesson({ mode: 'edit', lesson })
                                 }
                                 aria-label={`Sửa bài ${lesson.titleVi}`}
-                                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border border-black/15 bg-[#FAFAFC] px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border border-tc-line bg-tc-paper px-3 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
                               >
                                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Sửa</span>
@@ -1193,7 +1193,7 @@ export default function ListeningDemoView() {
                                 type="button"
                                 onClick={() => setConfirmDeleteId(lesson.id)}
                                 aria-label={`Xoá bài ${lesson.titleVi}`}
-                                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border border-[#D9531E]/35 bg-[#FFF5F0] px-3 text-xs font-semibold text-[#9A3412] hover:bg-[#FFE8DC]"
+                                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-full border border-tc-danger bg-tc-danger-surface px-3 text-xs font-semibold text-tc-sea-text hover:bg-tc-danger-surface"
                               >
                                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Xoá</span>
@@ -1205,7 +1205,7 @@ export default function ListeningDemoView() {
                             <div
                               role="alertdialog"
                               aria-label={`Xác nhận xoá bài ${lesson.titleVi}`}
-                              className="rounded-xl border border-[#D9531E]/35 bg-[#FFF5F0] p-3 text-xs text-[#9A3412]"
+                              className="rounded-xl border border-tc-danger bg-tc-danger-surface p-3 text-xs text-tc-sea-text"
                             >
                               <p className="font-semibold">
                                 Xác nhận xoá bài “{lesson.titleVi}”?
@@ -1216,14 +1216,14 @@ export default function ListeningDemoView() {
                                   onClick={() =>
                                     void handleConfirmDeleteCustomLesson(lesson)
                                   }
-                                  className="inline-flex min-h-[44px] items-center rounded-full bg-[#D9531E] px-4 text-xs font-semibold text-white"
+                                  className="inline-flex min-h-[44px] items-center rounded-full bg-tc-danger-surface px-4 text-xs font-semibold text-tc-danger"
                                 >
                                   Xoá bài
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="inline-flex min-h-[44px] items-center rounded-full border border-black/15 bg-white px-4 text-xs font-semibold text-[#1D1D1F]"
+                                  className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line bg-tc-card px-4 text-xs font-semibold text-tc-ink"
                                 >
                                   Huỷ
                                 </button>
@@ -1244,39 +1244,39 @@ export default function ListeningDemoView() {
         {fetchState.status === 'ready' && activeLesson && (
           <article aria-labelledby="lesson-heading" className="space-y-6">
             {/* Phần tiêu đề bài & chuyển chế độ Trắc nghiệm / Nghe chép */}
-            <div className="border-b border-black/10 pb-4">
+            <div className="border-b border-tc-line pb-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${LEVEL_META[activeLesson.level].badgeClass}`}
                 >
                   {activeLesson.level} · Bài {activeLesson.order}
                 </span>
-                <span className="text-xs font-medium text-[#6E6E73]">
+                <span className="text-xs font-medium text-tc-ash">
                   {activeLesson.topicVi} · {activeLesson.lines.length} câu thoại
                 </span>
               </div>
               <h1
                 id="lesson-heading"
-                className="mt-2 text-[22px] font-bold leading-snug text-[#1D1D1F] sm:text-[28px]"
+                className="mt-2 text-[22px] font-bold leading-snug text-tc-ink sm:text-[28px]"
               >
                 {activeLesson.titleVi}
               </h1>
-              <p className="mt-1 text-sm text-[#515154]">{activeLesson.descriptionVi}</p>
+              <p className="mt-1 text-sm text-tc-ash">{activeLesson.descriptionVi}</p>
 
               <div
                 role="tablist"
                 aria-label="Chọn chế độ luyện nghe"
-                className="mt-4 inline-flex w-full max-w-sm rounded-full border border-black/15 bg-[#F5F5F7] p-1"
+                className="mt-4 inline-flex w-full max-w-sm rounded-full border border-tc-line bg-tc-paper p-1"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={mode === 'quiz'}
                   onClick={() => handleSwitchMode('quiz')}
-                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                     mode === 'quiz'
-                      ? 'bg-white text-[#0071E3] shadow-xs'
-                      : 'text-[#515154] hover:text-[#1D1D1F]'
+                      ? 'bg-tc-card text-tc-sea-text shadow-xs'
+                      : 'text-tc-ash hover:text-tc-ink'
                   }`}
                 >
                   <ListChecks className="h-4 w-4" aria-hidden="true" />
@@ -1287,10 +1287,10 @@ export default function ListeningDemoView() {
                   role="tab"
                   aria-selected={mode === 'dictation'}
                   onClick={() => handleSwitchMode('dictation')}
-                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                     mode === 'dictation'
-                      ? 'bg-white text-[#0071E3] shadow-xs'
-                      : 'text-[#515154] hover:text-[#1D1D1F]'
+                      ? 'bg-tc-card text-tc-sea-text shadow-xs'
+                      : 'text-tc-ash hover:text-tc-ink'
                   }`}
                 >
                   <Keyboard className="h-4 w-4" aria-hidden="true" />
@@ -1302,19 +1302,19 @@ export default function ListeningDemoView() {
             {/* Thanh điều khiển nghe + đổi tốc độ ngay giữa bài */}
             <section
               aria-label="Điều khiển phát bài nghe"
-              className="rounded-2xl border border-black/10 bg-[#F5F5F7] p-4 sm:p-5"
+              className="rounded-2xl border border-tc-line bg-tc-paper p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handleTogglePlay}
                   disabled={!canPlayActiveLesson}
-                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                     !canPlayActiveLesson
-                      ? 'cursor-not-allowed bg-black/10 text-[#6E6E73]'
+                      ? 'cursor-not-allowed bg-tc-paper text-tc-ash'
                       : isPlaying
-                        ? 'bg-[#1D1D1F] text-white hover:bg-black/85'
-                        : 'bg-[#0071E3] text-white hover:bg-[#0076DF]'
+                        ? 'bg-tc-straw text-tc-on-straw hover:bg-tc-straw'
+                        : 'bg-tc-straw text-tc-on-straw hover:bg-tc-straw'
                   }`}
                 >
                   {isPlaying ? (
@@ -1338,10 +1338,10 @@ export default function ListeningDemoView() {
                   type="button"
                   onClick={handleReplay}
                   disabled={!canPlayActiveLesson}
-                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                     !canPlayActiveLesson
-                      ? 'cursor-not-allowed border-black/10 bg-white/60 text-[#6E6E73]'
-                      : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                      ? 'cursor-not-allowed border-tc-line bg-tc-card text-tc-ash'
+                      : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
                   }`}
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
@@ -1352,7 +1352,7 @@ export default function ListeningDemoView() {
                   type="button"
                   onClick={() => setShowTranscript((prev) => !prev)}
                   aria-expanded={showTranscript}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-tc-line bg-tc-card px-4 text-sm font-medium text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                 >
                   {showTranscript ? (
                     <>
@@ -1371,10 +1371,10 @@ export default function ListeningDemoView() {
                   type="button"
                   onClick={() => setShowTutorAudioPanel((prev) => !prev)}
                   aria-expanded={showTutorAudioPanel}
-                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                  className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                     hasTutorAudioForActive
-                      ? 'border-[#168052]/40 bg-[#EBF7F1] text-[#116440]'
-                      : 'border-black/15 bg-white text-[#1D1D1F] hover:bg-black/5'
+                      ? 'border-tc-success bg-tc-success-surface text-tc-success'
+                      : 'border-tc-line bg-tc-card text-tc-ink hover:bg-tc-paper'
                   }`}
                 >
                   <Mic className="h-4 w-4" aria-hidden="true" />
@@ -1384,7 +1384,7 @@ export default function ListeningDemoView() {
 
               {/* Chọn 3 tốc độ 0.7 / 0.85 / 1.0 */}
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-[#515154]">
+                <span className="text-xs font-semibold text-tc-ash">
                   Tốc độ đọc (đổi ngay khi đang nghe):
                 </span>
                 <div
@@ -1398,10 +1398,10 @@ export default function ListeningDemoView() {
                       type="button"
                       aria-pressed={rate === r}
                       onClick={() => handleRateChange(r)}
-                      className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                      className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                         rate === r
-                          ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                          : 'border-black/15 bg-white text-[#1D1D1F] hover:bg-black/5'
+                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          : 'border-tc-line bg-tc-card text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
                       {RATE_LABELS[r]}
@@ -1410,7 +1410,7 @@ export default function ListeningDemoView() {
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#515154]">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-tc-ash">
                 <span aria-live="polite">
                   {isPlaying && currentLineIndex === -1 && hasTutorAudioForActive
                     ? `Đang phát âm thanh gia sư ở tốc độ ${rate}x...`
@@ -1419,7 +1419,7 @@ export default function ListeningDemoView() {
                       : 'Nghe lại thoải mái — không trừ điểm khi nghe nhiều lần.'}
                 </span>
                 {replayCount > 0 && (
-                  <span className="font-medium text-[#1D1D1F]">
+                  <span className="font-medium text-tc-ink">
                     Đã nghe lại: {replayCount} lần
                   </span>
                 )}
@@ -1438,7 +1438,7 @@ export default function ListeningDemoView() {
               {playbackError && (
                 <p
                   role="status"
-                  className="mt-3 rounded-lg border border-[#D9531E]/30 bg-[#FFF5F0] px-3 py-2 text-xs text-[#9A3412]"
+                  className="mt-3 rounded-lg border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs text-tc-sea-text"
                 >
                   {playbackError}
                 </p>
@@ -1446,13 +1446,13 @@ export default function ListeningDemoView() {
 
               {/* Lời thoại bài nghe (sau khi chấm bài, cho phép bấm từng từ để tra nghĩa tĩnh) */}
               {showTranscript && (
-                <div className="mt-4 rounded-xl border border-black/10 bg-white p-4">
+                <div className="mt-4 rounded-xl border border-tc-line bg-tc-card p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-xs font-bold uppercase tracking-wide text-[#6E6E73]">
+                    <h2 className="text-xs font-bold uppercase tracking-wide text-tc-ash">
                       Lời thoại bài nghe
                     </h2>
                     {isCurrentModeGraded && (
-                      <span className="text-xs font-medium text-[#0071E3]">
+                      <span className="text-xs font-medium text-tc-sea-text">
                         Bấm vào từ tiếng Anh để tra nghĩa
                       </span>
                     )}
@@ -1468,16 +1468,16 @@ export default function ListeningDemoView() {
                           key={`${activeLesson.id}-line-${idx}`}
                           className={`flex items-start justify-between gap-3 rounded-lg border p-3 transition-colors ${
                             isCurrent
-                              ? 'border-[#0071E3] bg-[#EDF5FF]'
-                              : 'border-black/10 bg-[#FAFAFC]'
+                              ? 'border-tc-sea-line bg-tc-sea-surface'
+                              : 'border-tc-line bg-tc-paper'
                           }`}
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold text-[#0071E3]">
+                            <p className="text-xs font-semibold text-tc-sea-text">
                               Câu {idx + 1} · {line.speaker}
                             </p>
                             {tokens ? (
-                              <p className="mt-1 flex flex-wrap items-baseline text-[15px] font-medium leading-8 text-[#1D1D1F]">
+                              <p className="mt-1 flex flex-wrap items-baseline text-[15px] font-medium leading-8 text-tc-ink">
                                 {tokens.map((tok, tIdx) =>
                                   tok.lookupWord ? (
                                     <button
@@ -1486,7 +1486,7 @@ export default function ListeningDemoView() {
                                       onClick={() =>
                                         void handleLookupWord(tok.lookupWord!)
                                       }
-                                      className="inline rounded px-0.5 underline decoration-[#0071E3]/60 decoration-dotted underline-offset-4 transition-colors hover:bg-[#EDF5FF] hover:text-[#005BB5] focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                                      className="inline rounded px-0.5 underline decoration-tc-focus decoration-dotted underline-offset-4 transition-colors hover:bg-tc-sea-surface hover:text-tc-sea-text focus-visible:outline-2 focus-visible:outline-tc-focus"
                                     >
                                       {tok.text}
                                     </button>
@@ -1498,12 +1498,12 @@ export default function ListeningDemoView() {
                                 )}
                               </p>
                             ) : (
-                              <p className="mt-0.5 text-[15px] font-medium leading-relaxed text-[#1D1D1F]">
+                              <p className="mt-0.5 text-[15px] font-medium leading-relaxed text-tc-ink">
                                 {line.en}
                               </p>
                             )}
                             {isCurrentModeGraded && (
-                              <p className="mt-1 text-xs leading-relaxed text-[#515154]">
+                              <p className="mt-1 text-xs leading-relaxed text-tc-ash">
                                 {line.vi}
                               </p>
                             )}
@@ -1513,7 +1513,7 @@ export default function ListeningDemoView() {
                               type="button"
                               onClick={() => handlePlaySingleLine(idx)}
                               aria-label={`Nghe câu ${idx + 1}`}
-                              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-tc-line bg-tc-card text-tc-ink transition-colors hover:border-tc-sea-line hover:text-tc-sea-text focus-visible:outline-2 focus-visible:outline-tc-focus"
                             >
                               <Volume2 className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -1532,18 +1532,18 @@ export default function ListeningDemoView() {
                 {gradeResult && (
                   <section
                     aria-live="polite"
-                    className="rounded-2xl border border-[#168052]/30 bg-[#EBF7F1] p-5"
+                    className="rounded-2xl border border-tc-success bg-tc-success-surface p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wide text-[#116440]">
+                        <p className="text-xs font-bold uppercase tracking-wide text-tc-success">
                           Kết quả trắc nghiệm
                         </p>
-                        <p className="mt-1 text-2xl font-bold text-[#1D1D1F]">
+                        <p className="mt-1 text-2xl font-bold text-tc-ink">
                           {gradeResult.correctCount}/{gradeResult.totalQuestions} câu đúng
                           ({gradeResult.percent}%)
                         </p>
-                        <p className="mt-1 text-sm text-[#116440]">
+                        <p className="mt-1 text-sm text-tc-success">
                           {gradeResult.percent === 100
                             ? 'Xuất sắc! Bạn đã hiểu trọn vẹn bài nghe này.'
                             : gradeResult.percent >= 75
@@ -1556,7 +1556,7 @@ export default function ListeningDemoView() {
                         <button
                           type="button"
                           onClick={handleRetryCurrentMode}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-4 text-sm font-semibold text-tc-ink hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                         >
                           <RotateCcw className="h-4 w-4" aria-hidden="true" />
                           <span>Làm lại</span>
@@ -1565,7 +1565,7 @@ export default function ListeningDemoView() {
                           <button
                             type="button"
                             onClick={() => openLesson(nextLesson, mode)}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                           >
                             <span>Bài tiếp theo</span>
                             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1578,11 +1578,11 @@ export default function ListeningDemoView() {
 
                 <section aria-label="Câu hỏi trắc nghiệm" className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-base font-bold text-[#1D1D1F]">
+                    <h2 className="text-base font-bold text-tc-ink">
                       Câu hỏi trắc nghiệm ({activeLesson.questions.length} câu)
                     </h2>
                     {!gradeResult && (
-                      <span className="text-xs font-medium text-[#6E6E73]">
+                      <span className="text-xs font-medium text-tc-ash">
                         Đã chọn {answeredCount}/{activeLesson.questions.length} câu
                       </span>
                     )}
@@ -1597,9 +1597,9 @@ export default function ListeningDemoView() {
                     return (
                       <fieldset
                         key={question.id}
-                        className="rounded-2xl border border-black/10 bg-white p-4 sm:p-5"
+                        className="rounded-2xl border border-tc-line bg-tc-card p-4 sm:p-5"
                       >
-                        <legend className="text-[15px] font-bold leading-snug text-[#1D1D1F]">
+                        <legend className="text-[15px] font-bold leading-snug text-tc-ink">
                           Câu {qIdx + 1}: {question.promptVi}
                         </legend>
 
@@ -1613,20 +1613,20 @@ export default function ListeningDemoView() {
                             const isCorrectOpt = question.correctIndex === optIdx;
 
                             let styleClass =
-                              'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#F8FBFF]';
+                              'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:bg-tc-sea-surface';
                             if (gradeResult) {
                               if (isCorrectOpt) {
                                 styleClass =
-                                  'border-[#168052] bg-[#EBF7F1] text-[#116440] font-semibold';
+                                  'border-tc-success bg-tc-success-surface text-tc-success font-semibold';
                               } else if (isSelected && !isCorrectOpt) {
                                 styleClass =
-                                  'border-[#D9531E] bg-[#FFF5F0] text-[#9A3412]';
+                                  'border-tc-danger bg-tc-danger-surface text-tc-sea-text';
                               } else {
-                                styleClass = 'border-black/10 bg-[#FAFAFC] text-[#6E6E73]';
+                                styleClass = 'border-tc-line bg-tc-paper text-tc-ash';
                               }
                             } else if (isSelected) {
                               styleClass =
-                                'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5] font-semibold';
+                                'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text font-semibold';
                             }
 
                             return (
@@ -1637,7 +1637,7 @@ export default function ListeningDemoView() {
                                 aria-checked={isSelected}
                                 disabled={Boolean(gradeResult)}
                                 onClick={() => handleSelectOption(question.id, optIdx)}
-                                className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${styleClass}`}
+                                className={`flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${styleClass}`}
                               >
                                 <span className="flex items-center gap-2.5">
                                   <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-current text-xs font-bold">
@@ -1648,13 +1648,13 @@ export default function ListeningDemoView() {
 
                                 {gradeResult && isCorrectOpt && (
                                   <CheckCircle2
-                                    className="h-5 w-5 shrink-0 text-[#168052]"
+                                    className="h-5 w-5 shrink-0 text-tc-success"
                                     aria-label="Đáp án đúng"
                                   />
                                 )}
                                 {gradeResult && isSelected && !isCorrectOpt && (
                                   <XCircle
-                                    className="h-5 w-5 shrink-0 text-[#D9531E]"
+                                    className="h-5 w-5 shrink-0 text-tc-danger"
                                     aria-label="Đáp án bạn chọn chưa đúng"
                                   />
                                 )}
@@ -1664,8 +1664,8 @@ export default function ListeningDemoView() {
                         </div>
 
                         {gradedItem && (
-                          <p className="mt-3 rounded-lg bg-[#F5F5F7] px-3 py-2 text-xs leading-relaxed text-[#515154]">
-                            <strong className="text-[#1D1D1F]">Giải thích: </strong>
+                          <p className="mt-3 rounded-lg bg-tc-paper px-3 py-2 text-xs leading-relaxed text-tc-ash">
+                            <strong className="text-tc-ink">Giải thích: </strong>
                             {question.explanationVi}
                           </p>
                         )}
@@ -1676,7 +1676,7 @@ export default function ListeningDemoView() {
                   {submitWarning && (
                     <p
                       role="alert"
-                      className="rounded-xl border border-[#D9531E]/30 bg-[#FFF5F0] px-4 py-3 text-sm font-medium text-[#9A3412]"
+                      className="rounded-xl border border-tc-danger bg-tc-danger-surface px-4 py-3 text-sm font-medium text-tc-sea-text"
                     >
                       {submitWarning}
                     </p>
@@ -1687,7 +1687,7 @@ export default function ListeningDemoView() {
                       <button
                         type="button"
                         onClick={backToList}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-4 text-sm font-medium text-tc-ink hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                       >
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                         <span>Quay lại</span>
@@ -1696,7 +1696,7 @@ export default function ListeningDemoView() {
                       <button
                         type="button"
                         onClick={handleSubmitQuiz}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw transition-colors hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                       >
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         <span>Nộp bài và chấm điểm</span>
@@ -1713,18 +1713,18 @@ export default function ListeningDemoView() {
                 {dictationResult && (
                   <section
                     aria-live="polite"
-                    className="rounded-2xl border border-[#168052]/30 bg-[#EBF7F1] p-5"
+                    className="rounded-2xl border border-tc-success bg-tc-success-surface p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wide text-[#116440]">
+                        <p className="text-xs font-bold uppercase tracking-wide text-tc-success">
                           Kết quả nghe chép
                         </p>
-                        <p className="mt-1 text-2xl font-bold text-[#1D1D1F]">
+                        <p className="mt-1 text-2xl font-bold text-tc-ink">
                           {dictationResult.correctWords}/{dictationResult.totalWords} từ
                           đúng ({dictationResult.percent}%)
                         </p>
-                        <p className="mt-1 text-xs text-[#116440]">
+                        <p className="mt-1 text-xs text-tc-success">
                           Chấm không phân biệt hoa thường và dấu câu. Bạn có thể bấm từ
                           trong lời thoại phía trên để tra nghĩa.
                         </p>
@@ -1734,7 +1734,7 @@ export default function ListeningDemoView() {
                         <button
                           type="button"
                           onClick={handleRetryCurrentMode}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-4 text-sm font-semibold text-tc-ink hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                         >
                           <RotateCcw className="h-4 w-4" aria-hidden="true" />
                           <span>Chép lại</span>
@@ -1743,7 +1743,7 @@ export default function ListeningDemoView() {
                           <button
                             type="button"
                             onClick={() => openLesson(nextLesson, 'dictation')}
-                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                           >
                             <span>Bài tiếp theo</span>
                             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -1756,29 +1756,29 @@ export default function ListeningDemoView() {
 
                 <section aria-label="Bài tập nghe chép từng câu" className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-base font-bold text-[#1D1D1F]">
+                    <h2 className="text-base font-bold text-tc-ink">
                       Nghe và gõ lại từng câu ({activeLesson.lines.length} câu)
                     </h2>
                     {progress.dictation[activeLesson.id] && (
-                      <span className="text-xs font-semibold text-[#005BB5]">
+                      <span className="text-xs font-semibold text-tc-sea-text">
                         Điểm tốt nhất: {progress.dictation[activeLesson.id].bestPercent}%
                       </span>
                     )}
                   </div>
 
                   {dictationResult && (
-                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#F5F5F7] px-3.5 py-2.5 text-xs">
-                      <span className="font-semibold text-[#1D1D1F]">Chú thích:</span>
-                      <span className="rounded bg-[#EBF7F1] px-2 py-0.5 font-medium text-[#116440]">
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-tc-paper px-3.5 py-2.5 text-xs">
+                      <span className="font-semibold text-tc-ink">Chú thích:</span>
+                      <span className="rounded bg-tc-success-surface px-2 py-0.5 font-medium text-tc-success">
                         Đúng
                       </span>
-                      <span className="rounded bg-[#FFF5F0] px-2 py-0.5 font-medium text-[#9A3412]">
+                      <span className="rounded bg-tc-danger-surface px-2 py-0.5 font-medium text-tc-sea-text">
                         Sai (gạch ngang → từ đúng)
                       </span>
-                      <span className="rounded border border-dashed border-[#9A5B00] bg-[#FBF5EA] px-2 py-0.5 font-medium text-[#854D00]">
+                      <span className="rounded border border-dashed border-tc-sea-line bg-tc-sea-surface px-2 py-0.5 font-medium text-tc-sea-text">
                         Thiếu từ
                       </span>
-                      <span className="rounded bg-[#F3E8FF] px-2 py-0.5 font-medium text-[#6B21A8] line-through">
+                      <span className="rounded bg-tc-sea-surface px-2 py-0.5 font-medium text-tc-sea-text line-through">
                         Thừa từ
                       </span>
                     </div>
@@ -1794,14 +1794,14 @@ export default function ListeningDemoView() {
                         key={`${activeLesson.id}-dict-${idx}`}
                         className={`rounded-2xl border p-4 sm:p-5 ${
                           isCurrent
-                            ? 'border-[#0071E3] bg-[#F8FBFF]'
-                            : 'border-black/10 bg-white'
+                            ? 'border-tc-sea-line bg-tc-sea-surface'
+                            : 'border-tc-line bg-tc-card'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <label
                             htmlFor={inputId}
-                            className="text-sm font-bold text-[#1D1D1F]"
+                            className="text-sm font-bold text-tc-ink"
                           >
                             Câu {idx + 1} · {line.speaker}
                           </label>
@@ -1809,10 +1809,10 @@ export default function ListeningDemoView() {
                             type="button"
                             onClick={() => handlePlaySingleLine(idx, true)}
                             disabled={missingEnglishVoice}
-                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                               missingEnglishVoice
-                                ? 'cursor-not-allowed border-black/10 bg-black/5 text-[#6E6E73]'
-                                : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                                ? 'cursor-not-allowed border-tc-line bg-tc-paper text-tc-ash'
+                                : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
                             }`}
                           >
                             <Volume2 className="h-4 w-4" aria-hidden="true" />
@@ -1835,16 +1835,16 @@ export default function ListeningDemoView() {
                             setDictationInputs((prev) => ({ ...prev, [idx]: val }));
                           }}
                           placeholder={`Gõ lại câu ${idx + 1} bạn nghe được...`}
-                          className="mt-3 min-h-[44px] w-full rounded-xl border border-black/20 bg-white px-3.5 text-base text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-2 focus:outline-offset-0 focus:outline-[#0071E3] disabled:bg-[#FAFAFC] disabled:text-[#515154] sm:text-[15px]"
+                          className="mt-3 min-h-[44px] w-full rounded-xl border border-tc-line-strong bg-tc-card px-3.5 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-2 focus:outline-offset-0 focus:outline-tc-focus disabled:bg-tc-paper disabled:text-tc-ash sm:text-[15px]"
                         />
 
                         {lineGrade && (
-                          <div className="mt-3 space-y-2 border-t border-black/10 pt-3">
+                          <div className="mt-3 space-y-2 border-t border-tc-line pt-3">
                             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                              <span className="font-semibold text-[#1D1D1F]">
+                              <span className="font-semibold text-tc-ink">
                                 So sánh từng từ:
                               </span>
-                              <span className="font-semibold text-[#005BB5]">
+                              <span className="font-semibold text-tc-sea-text">
                                 {lineGrade.correctWords}/{lineGrade.totalWords} từ đúng (
                                 {lineGrade.percent}%)
                               </span>
@@ -1856,7 +1856,7 @@ export default function ListeningDemoView() {
                                   return (
                                     <span
                                       key={`${idx}-diff-${tIdx}`}
-                                      className="rounded-md bg-[#EBF7F1] px-2 py-0.5 font-medium text-[#116440]"
+                                      className="rounded-md bg-tc-success-surface px-2 py-0.5 font-medium text-tc-success"
                                     >
                                       {tok.expected}
                                     </span>
@@ -1866,11 +1866,11 @@ export default function ListeningDemoView() {
                                   return (
                                     <span
                                       key={`${idx}-diff-${tIdx}`}
-                                      className="inline-flex items-center gap-1 rounded-md bg-[#FFF5F0] px-2 py-0.5 text-[#9A3412]"
+                                      className="inline-flex items-center gap-1 rounded-md bg-tc-danger-surface px-2 py-0.5 text-tc-sea-text"
                                     >
                                       <span className="line-through">{tok.actual}</span>
                                       <span aria-hidden="true">→</span>
-                                      <strong className="font-semibold text-[#116440]">
+                                      <strong className="font-semibold text-tc-success">
                                         {tok.expected}
                                       </strong>
                                     </span>
@@ -1880,7 +1880,7 @@ export default function ListeningDemoView() {
                                   return (
                                     <span
                                       key={`${idx}-diff-${tIdx}`}
-                                      className="rounded-md border border-dashed border-[#9A5B00] bg-[#FBF5EA] px-2 py-0.5 font-semibold text-[#854D00]"
+                                      className="rounded-md border border-dashed border-tc-sea-line bg-tc-sea-surface px-2 py-0.5 font-semibold text-tc-sea-text"
                                       title="Từ bị thiếu"
                                     >
                                       [thiếu: {tok.expected}]
@@ -1890,7 +1890,7 @@ export default function ListeningDemoView() {
                                 return (
                                   <span
                                     key={`${idx}-diff-${tIdx}`}
-                                    className="rounded-md bg-[#F3E8FF] px-2 py-0.5 text-[#6B21A8] line-through"
+                                    className="rounded-md bg-tc-sea-surface px-2 py-0.5 text-tc-sea-text line-through"
                                     title="Từ gõ thừa"
                                   >
                                     {tok.actual}
@@ -1899,8 +1899,8 @@ export default function ListeningDemoView() {
                               })}
                             </div>
 
-                            <p className="text-xs text-[#515154]">
-                              <strong className="text-[#1D1D1F]">Đáp án chuẩn: </strong>
+                            <p className="text-xs text-tc-ash">
+                              <strong className="text-tc-ink">Đáp án chuẩn: </strong>
                               {line.en} — <span>{line.vi}</span>
                             </p>
                           </div>
@@ -1912,7 +1912,7 @@ export default function ListeningDemoView() {
                   {submitWarning && (
                     <p
                       role="alert"
-                      className="rounded-xl border border-[#D9531E]/30 bg-[#FFF5F0] px-4 py-3 text-sm font-medium text-[#9A3412]"
+                      className="rounded-xl border border-tc-danger bg-tc-danger-surface px-4 py-3 text-sm font-medium text-tc-sea-text"
                     >
                       {submitWarning}
                     </p>
@@ -1923,7 +1923,7 @@ export default function ListeningDemoView() {
                       <button
                         type="button"
                         onClick={backToList}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-4 text-sm font-medium text-tc-ink hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                       >
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                         <span>Quay lại</span>
@@ -1932,7 +1932,7 @@ export default function ListeningDemoView() {
                       <button
                         type="button"
                         onClick={handleSubmitDictation}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw transition-colors hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                       >
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         <span>Chấm bài nghe chép</span>

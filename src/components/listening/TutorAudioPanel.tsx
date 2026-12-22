@@ -259,20 +259,20 @@ export default function TutorAudioPanel({
   };
 
   return (
-    <div className="mt-4 rounded-xl border border-black/10 bg-white p-4">
+    <div className="mt-4 rounded-xl border border-tc-line bg-tc-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xs font-bold uppercase tracking-wide text-[#1D1D1F]">
+        <h2 className="text-xs font-bold uppercase tracking-wide text-tc-ink">
           Âm thanh của gia sư (lưu trên máy này)
         </h2>
         {currentAudio && (
-          <span className="rounded-full bg-[#EBF7F1] px-2.5 py-0.5 text-[11px] font-semibold text-[#116440]">
+          <span className="rounded-full bg-tc-success-surface px-2.5 py-0.5 text-[11px] font-semibold text-tc-success">
             Đang dùng âm thanh gia sư ({formatBytesVi(currentAudio.sizeBytes)})
           </span>
         )}
       </div>
 
       {/* Ghi chú rõ phạm vi lưu trữ cục bộ */}
-      <p className="mt-2 rounded-lg border border-[#E5C88F] bg-[#FBF5EA] px-3 py-2 text-xs leading-relaxed text-[#7A4400]">
+      <p className="mt-2 rounded-lg border border-tc-sea-line bg-tc-sea-surface px-3 py-2 text-xs leading-relaxed text-tc-sea-text">
         Âm thanh này chỉ nằm trên máy này, học sinh dùng máy khác sẽ chưa nghe được.
         Giới hạn tối đa 10 MB mỗi bài (MP3, M4A, WAV hoặc thu âm trực tiếp).
       </p>
@@ -291,7 +291,7 @@ export default function TutorAudioPanel({
           type="button"
           disabled={isBusy || isRecording}
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 text-xs font-semibold text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line bg-tc-card px-4 text-xs font-semibold text-tc-ink transition-colors hover:border-tc-sea-line hover:text-tc-sea-text disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
         >
           <Upload className="h-4 w-4" aria-hidden="true" />
           <span>Đính file (MP3/M4A/WAV)</span>
@@ -302,7 +302,7 @@ export default function TutorAudioPanel({
             type="button"
             disabled={isBusy}
             onClick={() => void handleStartRecording()}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#0076DF] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw transition-colors hover:bg-tc-straw disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
           >
             {currentAudio ? (
               <>
@@ -320,7 +320,7 @@ export default function TutorAudioPanel({
           <button
             type="button"
             onClick={handleStopRecording}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#D9531E] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#B84316] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-danger-surface px-4 text-xs font-semibold text-tc-danger transition-colors hover:bg-tc-danger-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
           >
             <Square className="h-4 w-4" aria-hidden="true" />
             <span>Dừng thu ({recordSeconds}s)</span>
@@ -332,7 +332,7 @@ export default function TutorAudioPanel({
             type="button"
             disabled={isBusy}
             onClick={() => void handleDeleteAudio()}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D9531E]/40 bg-[#FFF5F0] px-4 text-xs font-semibold text-[#9A3412] transition-colors hover:bg-[#FFE8DC] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-danger bg-tc-danger-surface px-4 text-xs font-semibold text-tc-sea-text transition-colors hover:bg-tc-danger-surface disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span>Xoá âm thanh</span>
@@ -342,8 +342,8 @@ export default function TutorAudioPanel({
 
       {/* Nghe thử bản thu / file */}
       {currentAudio && previewObjectUrl && (
-        <div className="mt-3 rounded-lg border border-black/10 bg-[#FAFAFC] p-3">
-          <p className="truncate text-xs font-medium text-[#1D1D1F]">
+        <div className="mt-3 rounded-lg border border-tc-line bg-tc-paper p-3">
+          <p className="truncate text-xs font-medium text-tc-ink">
             Nghe thử: {currentAudio.fileName} ({formatBytesVi(currentAudio.sizeBytes)})
           </p>
           <audio
@@ -358,7 +358,7 @@ export default function TutorAudioPanel({
       {statusMessage && (
         <p
           role="status"
-          className="mt-3 rounded-lg bg-[#EBF7F1] px-3 py-2 text-xs font-medium text-[#116440]"
+          className="mt-3 rounded-lg bg-tc-success-surface px-3 py-2 text-xs font-medium text-tc-success"
         >
           {statusMessage}
         </p>
@@ -367,7 +367,7 @@ export default function TutorAudioPanel({
       {errorMessage && (
         <p
           role="alert"
-          className="mt-3 flex items-start gap-2 rounded-lg border border-[#D9531E]/30 bg-[#FFF5F0] px-3 py-2 text-xs text-[#9A3412]"
+          className="mt-3 flex items-start gap-2 rounded-lg border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs text-tc-sea-text"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMessage}</span>
@@ -376,11 +376,11 @@ export default function TutorAudioPanel({
 
       {/* Dung lượng đang dùng */}
       {storageSummary && (
-        <div className="mt-3 border-t border-black/10 pt-2.5 text-[11px] text-[#6E6E73]">
+        <div className="mt-3 border-t border-tc-line pt-2.5 text-[11px] text-tc-ash">
           <p className="flex flex-wrap items-center gap-1.5">
             <HardDrive className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
-              Âm thanh gia sư: <strong className="text-[#1D1D1F]">{storageSummary.tutorAudioCount} bài</strong> (
+              Âm thanh gia sư: <strong className="text-tc-ink">{storageSummary.tutorAudioCount} bài</strong> (
               {formatBytesVi(storageSummary.tutorAudioBytes)})
             </span>
             {storageSummary.supported &&
@@ -393,7 +393,7 @@ export default function TutorAudioPanel({
               )}
           </p>
           {storageSummary.warningVi && (
-            <p role="alert" className="mt-1.5 font-medium text-[#9A3412]">
+            <p role="alert" className="mt-1.5 font-medium text-tc-sea-text">
               {storageSummary.warningVi}
             </p>
           )}
