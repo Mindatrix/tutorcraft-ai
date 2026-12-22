@@ -1426,7 +1426,7 @@ export default function DictionaryView({
                   )}
 
                 {/* Source & License Metadata Strip */}
-                <footer className="mt-2 rounded-tc-card border border-tc-line bg-tc-paper px-4 py-3.5 text-xs text-tc-ash">
+                <footer className="mt-2 rounded-tc-card border border-tc-line bg-tc-paper px-4 py-3.5 text-base text-tc-ash">
                   <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div>
                       <dt className="inline font-semibold text-tc-ink">
@@ -1453,6 +1453,14 @@ export default function DictionaryView({
                       </div>
                     )}
                   </dl>
+                  <div className="mt-2 border-t border-tc-line pt-2">
+                    <Link
+                      href="/credits"
+                      className="inline-flex min-h-[44px] items-center font-semibold text-tc-ink underline underline-offset-2 hover:text-tc-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                    >
+                      Xem đầy đủ Ghi công &amp; Giấy phép
+                    </Link>
+                  </div>
                 </footer>
               </article>
             )}
