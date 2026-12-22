@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, ChevronRight, X } from 'lucide-react';
+import { TcButton } from '../ui/TcButton';
 import NavLink, { type GoTo } from './NavLink';
 import { scoreQuickCheck, type GrammarNav } from './grammarNav';
 import { EXAMS, GROUPS, QUESTION_KINDS, type GrammarTopic } from './schema';
@@ -11,12 +12,10 @@ export function DraftBadge() {
   return <span className="shrink-0 rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-2 py-0.5 text-xs font-semibold text-tc-sea-text">Chưa duyệt</span>;
 }
 
-const BUTTON = 'inline-flex min-h-[48px] items-center justify-center rounded-tc-button px-5 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus';
-
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-8">
-      <h2 className="text-xl font-bold text-tc-sea-text">{title}</h2>
+    <section className="mt-8 border-t border-tc-line pt-6">
+      <h2 className="font-tc-display text-xl font-bold text-tc-sea-text">{title}</h2>
       {children}
     </section>
   );
@@ -29,7 +28,7 @@ export default function GrammarTopicPage({ topic, nav, go }: { topic: GrammarTop
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   const related = topic.related.map((id) => GRAMMAR_TOPICS.find((t) => t.id === id)).filter((t) => t !== undefined);
   return (
-    <article data-topic-page={topic.id} className="max-w-[760px] rounded-tc-card border border-tc-line bg-tc-card p-5 [overflow-wrap:anywhere] sm:p-6">
+    <article data-topic-page={topic.id} className="max-w-[760px] [overflow-wrap:anywhere]">
       <nav aria-label="Đường dẫn" className="text-sm">
         <ol className="flex flex-wrap items-center gap-x-1.5 text-tc-ash">
           <li>
@@ -42,14 +41,14 @@ export default function GrammarTopicPage({ topic, nav, go }: { topic: GrammarTop
         </ol>
       </nav>
 
-      <h1 ref={heading} tabIndex={-1} lang="en" className="mt-1 text-[30px] font-bold leading-tight text-tc-ink outline-none md:text-4xl">{topic.title_en}</h1>
+      <h1 ref={heading} tabIndex={-1} lang="en" className="font-tc-display mt-1 text-[30px] font-bold leading-tight text-tc-ink outline-none md:text-4xl">{topic.title_en}</h1>
       <p className="mt-1 flex flex-wrap items-center gap-2 text-lg text-tc-ash">
         {topic.title_vi}
         <span className="rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-2 py-0.5 text-sm font-bold text-tc-sea-text">{topic.cefr}</span>
         {topic.reviewStatus === 'draft' && <DraftBadge />}
       </p>
 
-      <section aria-label="Công thức" className="mt-5 rounded-tc-card border border-tc-sea-line bg-tc-sea-surface px-4 py-2 text-tc-ink sm:px-6">
+      <section aria-label="Công thức" className="mt-5 rounded-tc-card bg-tc-air px-4 py-2 text-tc-ink sm:px-6">
         <dl className="divide-y divide-tc-sea-line">
           {([['Khẳng định', topic.form.affirmative], ['Phủ định', topic.form.negative], ['Câu hỏi', topic.form.question]] as const).map(([label, text]) => (
             <div key={label} className="py-3 sm:grid sm:grid-cols-[7.5rem_1fr] sm:gap-4">
@@ -83,15 +82,15 @@ export default function GrammarTopicPage({ topic, nav, go }: { topic: GrammarTop
         </ul>
       </Block>
 
-      <section className="mt-8 rounded-tc-card border border-tc-line bg-tc-paper p-4 sm:p-6" data-traps>
-        <h2 className="text-xl font-bold text-tc-ink">Bẫy trong đề</h2>
+      <section className="mt-8 border-t border-tc-line pt-6" data-traps>
+        <h2 className="font-tc-display text-xl font-bold text-tc-ink">Bẫy trong đề</h2>
         <ul className="mt-2 list-disc space-y-2 pl-5 text-base leading-relaxed text-tc-ink">
           {topic.exam_traps.map((t) => <li key={t}>{t}</li>)}
         </ul>
       </section>
 
-      <section className="mt-4 rounded-tc-card border border-tc-line bg-tc-paper p-4 sm:p-6" data-mistakes>
-        <h2 className="text-xl font-bold text-tc-ink">Dạng sai hay gặp</h2>
+      <section className="mt-8 border-t border-tc-line pt-6" data-mistakes>
+        <h2 className="font-tc-display text-xl font-bold text-tc-ink">Dạng sai hay gặp</h2>
         <ul className="mt-1 divide-y divide-tc-line">
           {topic.common_mistakes.map((m) => (
             <li key={m.wrong} className="space-y-0.5 py-3 text-base">
@@ -131,9 +130,16 @@ function QuickCheck({ topic }: { topic: GrammarTopic }) {
 
   if (!open) {
     return (
-      <button type="button" data-quick-check-open onClick={() => setOpen(true)} className={`${BUTTON} mt-6 w-full border border-tc-straw bg-tc-straw text-tc-on-straw hover:brightness-95 sm:w-auto`}>
+      <TcButton
+        variant="primary"
+        size="student"
+        data-primary-cta
+        data-quick-check-open
+        onClick={() => setOpen(true)}
+        className="mt-6 w-full sm:w-auto"
+      >
         Luyện {total} câu
-      </button>
+      </TcButton>
     );
   }
   return (
@@ -179,9 +185,9 @@ function QuickCheck({ topic }: { topic: GrammarTopic }) {
           {answered === total ? `Đúng ${scoreQuickCheck(topic, picks)}/${total} câu` : `Đã làm ${answered}/${total} câu`}
         </p>
         {answered === total && (
-          <button type="button" data-quick-check-reset onClick={() => setPicks([])} className={`${BUTTON} border border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper`}>
+          <TcButton variant="secondary" data-quick-check-reset onClick={() => setPicks([])}>
             Làm lại
-          </button>
+          </TcButton>
         )}
       </div>
     </section>

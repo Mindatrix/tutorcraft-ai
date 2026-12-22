@@ -25,7 +25,11 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { TcButton } from '../ui/TcButton';
+import { TcChip } from '../ui/TcChip';
+import { TcListState } from '../ui/TcListState';
 import { TcSiteBar } from '../ui/TcSiteBar';
+import { tcTextInputClasses } from '../ui/TcTextInput';
 import {
   getVoicesForAccent,
   isSpeechSupported,
@@ -503,7 +507,7 @@ export default function ReviewView() {
   ]);
 
   return (
-    <div data-tc-page className="min-h-screen bg-tc-paper text-tc-ink antialiased">
+    <div data-tc-page data-tc-h1 data-tc-zone="tutor" className="min-h-screen overflow-x-hidden bg-tc-paper text-tc-ink antialiased">
       <TcSiteBar />
 
       {/* Sub-header navigation */}
@@ -549,9 +553,9 @@ export default function ReviewView() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
-                Demo · Kiểm duyệt nội dung nháp
+                Kiểm duyệt nội dung nháp
               </p>
-              <h1 className="mt-1 text-[26px] font-bold leading-tight tracking-[-0.02em] text-tc-ink md:text-[34px]">
+              <h1 className="font-tc-display mt-1 text-[26px] font-bold leading-tight tracking-[-0.02em] text-tc-ink md:text-[34px]">
                 Rà soát {stats.total} mục chưa duyệt
               </h1>
               <p className="mt-1 text-base text-tc-ash">
@@ -630,7 +634,7 @@ export default function ReviewView() {
                 value={session.reviewerName}
                 onChange={(e) => handleReviewerNameChange(e.target.value)}
                 placeholder="Ví dụ: Cô Minh Anh"
-                className="mt-1 min-h-[44px] w-full rounded-tc-input border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink placeholder:text-tc-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                className={`${tcTextInputClasses(false)} mt-1`}
               />
             </div>
 
@@ -645,14 +649,14 @@ export default function ReviewView() {
                 <span>Chỉ xuất mục Cần sửa</span>
               </label>
 
-              <button
-                type="button"
+              <TcButton
+                variant="primary"
+                data-primary-cta
                 onClick={handleExportJson}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border border-tc-straw bg-tc-straw px-4 text-sm font-semibold text-tc-on-straw hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Xuất JSON</span>
-              </button>
+              </TcButton>
 
               <button
                 type="button"
@@ -771,36 +775,22 @@ export default function ReviewView() {
         )}
 
         {/* Filter & Search Bar */}
-        <div className="space-y-3 rounded-tc-card border border-tc-line bg-tc-card p-4">
+        <div className="space-y-3 border-y border-tc-line py-4">
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc theo nhóm nội dung">
-            <button
-              type="button"
+            <TcChip
+              selected={categoryFilter === 'all'}
               onClick={() => setCategoryFilter('all')}
-              aria-pressed={categoryFilter === 'all'}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-chip border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                categoryFilter === 'all'
-                  ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-              }`}
             >
-              {categoryFilter === 'all' && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-              <span>Tất cả ({stats.total})</span>
-            </button>
+              Tất cả ({stats.total})
+            </TcChip>
             {CATEGORY_ORDER.map((cat) => (
-              <button
+              <TcChip
                 key={cat}
-                type="button"
+                selected={categoryFilter === cat}
                 onClick={() => setCategoryFilter(cat)}
-                aria-pressed={categoryFilter === cat}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-chip border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                  categoryFilter === cat
-                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                }`}
               >
-                {categoryFilter === cat && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                <span>{REVIEW_CATEGORY_LABELS[cat]} ({stats.byCat[cat]})</span>
-              </button>
+                {REVIEW_CATEGORY_LABELS[cat]} ({stats.byCat[cat]})
+              </TcChip>
             ))}
           </div>
 
@@ -816,20 +806,13 @@ export default function ReviewView() {
                   ['has_issues', 'Có cảnh báo'],
                 ] as const
               ).map(([key, label]) => (
-                <button
+                <TcChip
                   key={key}
-                  type="button"
+                  selected={statusFilter === key}
                   onClick={() => setStatusFilter(key)}
-                  aria-pressed={statusFilter === key}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-chip border px-3.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                    statusFilter === key
-                      ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                      : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                  }`}
                 >
-                  {statusFilter === key && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                  <span>{label}</span>
-                </button>
+                  {label}
+                </TcChip>
               ))}
             </div>
 
@@ -849,19 +832,16 @@ export default function ReviewView() {
                 />
               </div>
 
-              <button
-                type="button"
+              <TcChip
+                selected={slowMode}
                 onClick={() => setSlowMode((prev) => !prev)}
-                aria-pressed={slowMode}
-                className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-tc-chip border px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                  slowMode
-                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                }`}
+                className="shrink-0"
               >
-                <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>0.7x</span>
-              </button>
+                <span className="inline-flex items-center gap-1">
+                  <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>0.7x</span>
+                </span>
+              </TcChip>
             </div>
           </div>
 
@@ -880,9 +860,24 @@ export default function ReviewView() {
 
         {/* Review Items Ledger */}
         {filteredItems.length === 0 ? (
-          <div className="mt-4 rounded-tc-card border border-tc-line bg-tc-card p-6 text-center text-base text-tc-ash">
-            <p className="font-semibold text-tc-ink">Không có mục nào khớp bộ lọc hiện tại.</p>
-            <p className="mt-1 text-sm">Thử xóa từ khóa tìm kiếm hoặc chọn “Mọi trạng thái”.</p>
+          <div className="mt-4">
+            <TcListState
+              kind="empty"
+              title="Không có mục nào khớp bộ lọc hiện tại."
+              message="Thử xóa từ khóa tìm kiếm hoặc chọn “Mọi trạng thái”."
+              action={
+                <TcButton
+                  variant="secondary"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setCategoryFilter('all');
+                    setStatusFilter('all');
+                  }}
+                >
+                  Đặt lại bộ lọc
+                </TcButton>
+              }
+            />
           </div>
         ) : (
           <ul className="mt-4 divide-y divide-tc-line rounded-tc-card border border-tc-line bg-tc-card">
@@ -914,7 +909,7 @@ export default function ReviewView() {
                         <span className="rounded-tc-chip border border-tc-line bg-tc-paper px-2 py-0.5 font-medium text-tc-ash">
                           {item.levelLabel}
                         </span>
-                        <span className="font-mono text-tc-ash">
+                        <span className="font-tc-code text-tc-ash">
                           {item.id} · #{item.fingerprint}
                         </span>
                         <span className="rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-1.5 py-0.5 font-semibold text-tc-sea-text">
@@ -1020,8 +1015,8 @@ export default function ReviewView() {
                                 aria-label={`Nghe ${sample.label} giọng Mỹ`}
                                 className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-tc-button border px-2.5 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                                   speakingKey === usKey
-                                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                                    : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-sea-surface'
+                                    ? 'border-tc-accent bg-tc-accent text-tc-on-accent'
+                                    : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-air'
                                 }`}
                               >
                                 <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1040,8 +1035,8 @@ export default function ReviewView() {
                                 aria-label={`Nghe ${sample.label} giọng Anh`}
                                 className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-tc-button border px-2.5 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                                   speakingKey === ukKey
-                                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                                    : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-sea-surface'
+                                    ? 'border-tc-accent bg-tc-accent text-tc-on-accent'
+                                    : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-air'
                                 }`}
                               >
                                 <Volume2 className="h-3 w-3" aria-hidden="true" />
@@ -1174,7 +1169,7 @@ export default function ReviewView() {
                         }
                         aria-label={`Ghi chú cho ${item.id}`}
                         placeholder="Ghi chú cần sửa (tùy chọn)..."
-                        className="min-h-[44px] w-full rounded-tc-input border border-tc-line-strong bg-tc-card px-2.5 text-base text-tc-ink placeholder:text-tc-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                        className={`${tcTextInputClasses(false)} px-2.5`}
                       />
                     </div>
                   </div>

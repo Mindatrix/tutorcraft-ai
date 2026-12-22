@@ -21,7 +21,10 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { TcButton } from '../ui/TcButton';
+import { TcChip } from '../ui/TcChip';
 import { TcSiteBar } from '../ui/TcSiteBar';
+import { tcTextInputClasses } from '../ui/TcTextInput';
 import {
   getMissingAccentMessage,
   getVoicesForAccent,
@@ -475,6 +478,8 @@ export default function ListeningView() {
   return (
     <div
       data-tc-page
+      data-tc-h1
+      data-tc-zone="tutor"
       style={rootStyle}
       className="flex w-full flex-col overflow-hidden bg-tc-paper text-tc-ink antialiased"
     >
@@ -532,7 +537,7 @@ export default function ListeningView() {
                 aria-pressed={accent === 'en-US'}
                 className={`min-h-[44px] min-w-[44px] px-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-tc-focus ${
                   accent === 'en-US'
-                    ? 'bg-tc-straw text-tc-on-straw'
+                    ? 'bg-tc-accent text-tc-on-accent'
                     : 'text-tc-ash hover:text-tc-ink'
                 }`}
               >
@@ -547,7 +552,7 @@ export default function ListeningView() {
                 aria-pressed={accent === 'en-GB'}
                 className={`min-h-[44px] min-w-[44px] px-2 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-tc-focus ${
                   accent === 'en-GB'
-                    ? 'bg-tc-straw text-tc-on-straw'
+                    ? 'bg-tc-accent text-tc-on-accent'
                     : 'text-tc-ash hover:text-tc-ink'
                 }`}
               >
@@ -562,8 +567,8 @@ export default function ListeningView() {
               aria-label="Bật hoặc tắt tốc độ đọc chậm 0.7x"
               className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-tc-chip border px-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2.5 ${
                 slowMode
-                  ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
+                  ? 'border-tc-accent bg-tc-accent text-tc-on-accent'
+                  : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
               }`}
             >
               <Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -576,7 +581,7 @@ export default function ListeningView() {
       {/* Hairline Progress Bar */}
       <div className="h-[3px] w-full shrink-0 bg-tc-line" aria-hidden="true">
         <div
-          className="h-full bg-tc-straw transition-[width] duration-200"
+          className="h-full bg-tc-accent transition-[width] duration-200 motion-reduce:transition-none"
           style={{ width: `${progressPct}%` }}
         />
       </div>
@@ -591,7 +596,7 @@ export default function ListeningView() {
                 <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Luyện nghe · 4 dạng bài</span>
               </div>
-              <h1 className="mt-0.5 text-xl font-bold leading-tight tracking-[-0.02em] text-tc-ink sm:text-3xl">
+              <h1 className="font-tc-display mt-0.5 text-xl font-bold leading-tight tracking-[-0.02em] text-tc-ink sm:text-3xl">
                 Chọn dạng bài luyện nghe
               </h1>
             </div>
@@ -604,15 +609,15 @@ export default function ListeningView() {
                 aria-pressed={mode === 'minimal_pair'}
                 className={`flex flex-col items-start rounded-tc-card border p-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:p-4 ${
                   mode === 'minimal_pair'
-                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
+                    ? 'border-tc-accent bg-tc-accent text-tc-on-accent'
+                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                 }`}
               >
                 <span className="flex items-center gap-1.5 text-sm font-bold sm:text-base">
                   {mode === 'minimal_pair' && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   <span>Cặp âm gần giống</span>
                 </span>
-                <span className={`mt-0.5 text-xs ${mode === 'minimal_pair' ? 'text-tc-on-straw' : 'text-tc-ash'}`}>
+                <span className={`mt-0.5 text-xs ${mode === 'minimal_pair' ? 'text-tc-on-accent' : 'text-tc-ash'}`}>
                   Beginner–B1 · {MINIMAL_PAIR_ITEMS.length} cặp khác 1 âm
                 </span>
               </button>
@@ -623,15 +628,15 @@ export default function ListeningView() {
                 aria-pressed={mode === 'word_choice'}
                 className={`flex flex-col items-start rounded-tc-card border p-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:p-4 ${
                   mode === 'word_choice'
-                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
+                    ? 'border-tc-accent bg-tc-accent text-tc-on-accent'
+                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                 }`}
               >
                 <span className="flex items-center gap-1.5 text-sm font-bold sm:text-base">
                   {mode === 'word_choice' && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   <span>Nghe chọn từ</span>
                 </span>
-                <span className={`mt-0.5 text-xs ${mode === 'word_choice' ? 'text-tc-on-straw' : 'text-tc-ash'}`}>
+                <span className={`mt-0.5 text-xs ${mode === 'word_choice' ? 'text-tc-on-accent' : 'text-tc-ash'}`}>
                   Beginner–A2 · {WORD_CHOICE_ITEMS.length} từ · 4 lựa chọn
                 </span>
               </button>
@@ -642,15 +647,15 @@ export default function ListeningView() {
                 aria-pressed={mode === 'fill_blank'}
                 className={`flex flex-col items-start rounded-tc-card border p-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:p-4 ${
                   mode === 'fill_blank'
-                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
+                    ? 'border-tc-accent bg-tc-accent text-tc-on-accent'
+                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                 }`}
               >
                 <span className="flex items-center gap-1.5 text-sm font-bold sm:text-base">
                   {mode === 'fill_blank' && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   <span>Điền từ câu ngắn</span>
                 </span>
-                <span className={`mt-0.5 text-xs ${mode === 'fill_blank' ? 'text-tc-on-straw' : 'text-tc-ash'}`}>
+                <span className={`mt-0.5 text-xs ${mode === 'fill_blank' ? 'text-tc-on-accent' : 'text-tc-ash'}`}>
                   A2 chọn từ · B1 gõ từ
                 </span>
               </button>
@@ -661,15 +666,15 @@ export default function ListeningView() {
                 aria-pressed={mode === 'dictation'}
                 className={`flex flex-col items-start rounded-tc-card border p-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:p-4 ${
                   mode === 'dictation'
-                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
+                    ? 'border-tc-accent bg-tc-accent text-tc-on-accent'
+                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                 }`}
               >
                 <span className="flex items-center gap-1.5 text-sm font-bold sm:text-base">
                   {mode === 'dictation' && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                   <span>Chép chính tả</span>
                 </span>
-                <span className={`mt-0.5 text-xs ${mode === 'dictation' ? 'text-tc-on-straw' : 'text-tc-ash'}`}>
+                <span className={`mt-0.5 text-xs ${mode === 'dictation' ? 'text-tc-on-accent' : 'text-tc-ash'}`}>
                   A2–B2 · {DICTATION_ITEMS.length} câu ngắn · chấm từng từ
                 </span>
               </button>
@@ -682,32 +687,18 @@ export default function ListeningView() {
                 aria-label="Chọn cấp độ bài điền từ"
                 className="flex flex-wrap items-center justify-center gap-2"
               >
-                <button
-                  type="button"
+                <TcChip
+                  selected={fillBlankVariant === 'a2_choice'}
                   onClick={() => setFillBlankVariant('a2_choice')}
-                  aria-pressed={fillBlankVariant === 'a2_choice'}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-chip border px-4 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                    fillBlankVariant === 'a2_choice'
-                      ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                      : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                  }`}
                 >
-                  {fillBlankVariant === 'a2_choice' && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                  <span>A2 · Chọn từ (4 phương án)</span>
-                </button>
-                <button
-                  type="button"
+                  A2 · Chọn từ (4 phương án)
+                </TcChip>
+                <TcChip
+                  selected={fillBlankVariant === 'b1_typing'}
                   onClick={() => setFillBlankVariant('b1_typing')}
-                  aria-pressed={fillBlankVariant === 'b1_typing'}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-chip border px-4 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                    fillBlankVariant === 'b1_typing'
-                      ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                      : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                  }`}
                 >
-                  {fillBlankVariant === 'b1_typing' && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                  <span>B1 · Gõ từ bị khuyết</span>
-                </button>
+                  B1 · Gõ từ bị khuyết
+                </TcChip>
               </div>
             )}
 
@@ -738,14 +729,16 @@ export default function ListeningView() {
             </div>
 
             <div className="flex justify-center">
-              <button
-                type="button"
+              <TcButton
+                variant="primary"
+                size="student"
+                data-primary-cta
                 onClick={() => startSession(mode)}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-tc-button border border-tc-straw bg-tc-straw px-7 text-base font-bold text-tc-on-straw transition-colors hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:min-h-[52px]"
+                className="px-7"
               >
                 <span>Bắt đầu ({setupQuestionCount} câu)</span>
                 <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
-              </button>
+              </TcButton>
             </div>
           </div>
         )}
@@ -768,7 +761,7 @@ export default function ListeningView() {
                 <p className="text-xs font-semibold uppercase tracking-[0.06em] text-tc-ash">
                   {MODE_TITLES[currentQuestion.mode]} · {currentQuestion.level}
                 </p>
-                <h1 className="mt-0.5 text-base font-bold text-tc-ink sm:text-2xl">
+                <h1 className="font-tc-display mt-0.5 text-base font-bold text-tc-ink sm:text-2xl">
                   {currentQuestion.mode === 'dictation'
                     ? 'Nghe và chép lại câu ngắn'
                     : currentQuestion.mode === 'fill_blank'
@@ -795,7 +788,7 @@ export default function ListeningView() {
                     ? 'border-tc-success bg-tc-success-surface text-tc-success'
                     : voicesLoaded && !currentVoice
                       ? 'border-dashed border-tc-line-strong bg-transparent text-tc-ash'
-                      : 'border-tc-straw bg-tc-straw text-tc-on-straw hover:brightness-95'
+                      : 'border-tc-accent bg-tc-accent text-tc-on-accent hover:brightness-105'
                 }`}
               >
                 <Volume2 className="h-5 w-5" aria-hidden="true" />
@@ -891,7 +884,7 @@ export default function ListeningView() {
 
                       {isAnswered && (
                         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
-                          <span className="font-sans text-xs font-medium opacity-85 sm:text-sm">
+                          <span className="font-tc-code text-xs font-medium opacity-85 sm:text-sm">
                             {optIpa}
                           </span>
                           <span className="text-xs opacity-80">
@@ -940,21 +933,19 @@ export default function ListeningView() {
                         ? 'Gõ lại câu bạn nghe được...'
                         : 'Gõ từ còn thiếu...'
                     }
-                    className="min-h-[48px] flex-1 rounded-tc-input border border-tc-line-strong bg-tc-card px-3.5 text-base font-medium text-tc-ink placeholder:text-tc-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus disabled:bg-tc-paper sm:min-h-[54px] sm:text-lg"
+                    className={`${tcTextInputClasses(false)} min-h-[48px] flex-1 px-3.5 font-medium disabled:bg-tc-paper sm:min-h-[54px] sm:text-lg`}
                   />
                   {!isAnswered && (
-                    <button
+                    <TcButton
                       type="submit"
+                      variant="primary"
+                      size="student"
                       disabled={typedInput.trim().length === 0}
-                      className={`inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-tc-button border px-6 text-base font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:min-h-[54px] ${
-                        typedInput.trim().length === 0
-                          ? 'cursor-not-allowed border-dashed border-tc-line-strong bg-transparent text-tc-ash'
-                          : 'border-tc-straw bg-tc-straw text-tc-on-straw hover:brightness-95'
-                      }`}
+                      className="shrink-0 px-6"
                     >
                       <span>Kiểm tra</span>
                       <Check className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                    </TcButton>
                   )}
                 </form>
 
@@ -1124,10 +1115,10 @@ export default function ListeningView() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
+                  <TcButton
+                    variant="primary"
                     onClick={handleNext}
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-tc-button border border-tc-straw bg-tc-straw px-5 text-base font-semibold text-tc-on-straw hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                    className="shrink-0 px-5"
                   >
                     <span>
                       {currentIdx + 1 < questions.length
@@ -1135,7 +1126,7 @@ export default function ListeningView() {
                         : 'Xem tổng kết'}
                     </span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
+                  </TcButton>
                 </div>
               )}
             </div>
@@ -1149,7 +1140,7 @@ export default function ListeningView() {
               <p className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
                 Hoàn thành lượt luyện nghe
               </p>
-              <h1 className="mt-1 text-3xl font-bold tracking-tight text-tc-ink sm:text-4xl">
+              <h1 className="font-tc-display mt-1 text-3xl font-bold tracking-tight text-tc-ink sm:text-4xl">
                 {correctCount} / {results.length} câu đúng
               </h1>
               <p className="mt-1 text-sm text-tc-ash">
@@ -1170,7 +1161,7 @@ export default function ListeningView() {
                         href={`/ipa-demo?sound=${id}`}
                         className="inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border border-tc-sea-line bg-tc-sea-surface px-3 text-sm font-semibold text-tc-sea-text hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                       >
-                        <span className="font-sans">/{sound.symbol}/</span>
+                        <span className="font-tc-code">/{sound.symbol}/</span>
                         <span className="text-xs font-normal text-tc-ash">
                           ({missCount} lần nhầm)
                         </span>
@@ -1188,39 +1179,38 @@ export default function ListeningView() {
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               {wrongQuestions.length > 0 ? (
                 <>
-                  <button
-                    type="button"
+                  <TcButton
+                    variant="primary"
                     onClick={() => startSession(mode, wrongQuestions)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border border-tc-straw bg-tc-straw px-5 text-base font-semibold text-tc-on-straw hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                    className="px-5"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     <span>Làm lại {wrongQuestions.length} câu sai</span>
-                  </button>
-                  <button
-                    type="button"
+                  </TcButton>
+                  <TcButton
+                    variant="secondary"
                     onClick={() => startSession(mode)}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border border-tc-line-strong bg-tc-card px-5 text-base font-semibold text-tc-ink hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                    className="px-5"
                   >
                     <span>Luyện lượt mới</span>
-                  </button>
+                  </TcButton>
                 </>
               ) : (
-                <button
-                  type="button"
+                <TcButton
+                  variant="primary"
                   onClick={() => startSession(mode)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border border-tc-straw bg-tc-straw px-5 text-base font-semibold text-tc-on-straw hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                  className="px-5"
                 >
                   <span>Luyện lượt mới</span>
-                </button>
+                </TcButton>
               )}
 
-              <button
-                type="button"
+              <TcButton
+                variant="secondary"
                 onClick={() => setPhase('setup')}
-                className="inline-flex min-h-[44px] items-center rounded-tc-button border border-tc-line-strong bg-tc-card px-4 text-base font-semibold text-tc-ink hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
               >
                 Đổi dạng bài
-              </button>
+              </TcButton>
             </div>
           </div>
         )}

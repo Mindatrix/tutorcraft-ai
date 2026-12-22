@@ -2,18 +2,20 @@
 
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
+import { TcButton } from '../ui/TcButton';
+import { TcCard } from '../ui/TcCard';
+import { TcChip } from '../ui/TcChip';
+import { TcListState } from '../ui/TcListState';
+import { tcTextInputClasses } from '../ui/TcTextInput';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   BookmarkPlus,
   BookOpen,
-  Check,
   Clock,
   Download,
   Gauge,
   Layers,
-  RefreshCw,
   Search,
   SlidersHorizontal,
   Trash2,
@@ -568,7 +570,7 @@ export default function DictionaryView({
       <section className="border-b border-tc-line bg-tc-card">
         <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
           <div className="max-w-3xl">
-            <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-tc-ink md:text-[36px]">
+            <h1 className="font-tc-display text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-tc-ink md:text-[36px]">
               Từ điển Anh – Việt
             </h1>
             <p className="mt-2 text-base text-tc-ash">
@@ -619,7 +621,7 @@ export default function DictionaryView({
                   }}
                   onKeyDown={handleInputKeyDown}
                   placeholder="Nhập từ tiếng Anh hoặc nghĩa tiếng Việt... (vd: hospital, bệnh viện)"
-                  className="min-h-[48px] w-full rounded-tc-input border border-tc-line-strong bg-tc-card pl-12 pr-12 text-base text-tc-ink placeholder:text-tc-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                  className={`${tcTextInputClasses(false)} min-h-[48px] pl-12 pr-12`}
                 />
                 {query.length > 0 && (
                   <button
@@ -667,7 +669,7 @@ export default function DictionaryView({
                               <span className="font-semibold text-tc-ink">
                                 {item.word}
                               </span>
-                              <span className="font-sans text-xs text-tc-ash">
+                              <span className="font-tc-code text-xs text-tc-ash">
                                 {item.ipa}
                               </span>
                             </div>
@@ -687,13 +689,16 @@ export default function DictionaryView({
                 )}
               </div>
 
-              <button
+              <TcButton
                 type="submit"
-                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-tc-button border border-tc-straw bg-tc-straw px-6 text-base font-semibold text-tc-on-straw transition-colors hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                variant={viewState.status === 'found' ? 'secondary' : 'primary'}
+                size="student"
+                data-primary-cta={viewState.status === 'found' ? undefined : ''}
+                className="shrink-0 px-6"
               >
                 <span>Tra từ</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              </TcButton>
             </form>
 
             {/* Quick sample links */}
@@ -731,7 +736,7 @@ export default function DictionaryView({
                 {query.trim().length === 0 && wordOfTheDay && (
                   <section
                     aria-label="Từ của ngày"
-                    className="mb-6 rounded-tc-card border border-tc-sea-line bg-tc-sea-surface p-4 sm:p-5"
+                    className="mb-6 rounded-tc-card border-t border-tc-line bg-tc-air p-4 sm:p-5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -750,17 +755,17 @@ export default function DictionaryView({
                     </div>
 
                     <div className="mt-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h2 className="break-words text-[24px] font-bold tracking-tight text-tc-ink sm:text-[26px]">
+                      <h2 className="font-tc-display break-words text-[24px] font-bold tracking-tight text-tc-ink sm:text-[26px]">
                         {wordOfTheDay.entry.word}
                       </h2>
                       {wordOfTheDay.entry.ipa && (
-                        <span className="font-sans text-sm text-tc-ash">
+                        <span className="font-tc-code text-sm text-tc-ash">
                           US {wordOfTheDay.entry.ipa}
                         </span>
                       )}
                       {wordOfTheDay.entry.ipaUk &&
                         wordOfTheDay.entry.ipaUk !== wordOfTheDay.entry.ipa && (
-                          <span className="font-sans text-sm text-tc-ash">
+                          <span className="font-tc-code text-sm text-tc-ash">
                             UK {wordOfTheDay.entry.ipaUk}
                           </span>
                         )}
@@ -787,21 +792,20 @@ export default function DictionaryView({
                     )}
 
                     <div className="mt-4">
-                      <button
-                        type="button"
+                      <TcButton
+                        variant="secondary"
                         onClick={() => void runLookup(wordOfTheDay.entry.word)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border border-tc-line-strong bg-tc-card px-4 text-base font-semibold text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                       >
                         <span>Xem chi tiết</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
+                      </TcButton>
                     </div>
                   </section>
                 )}
 
-                <div className="rounded-tc-card border border-tc-line bg-tc-card p-4 sm:p-5">
+                <div className="border-t border-tc-line pt-5">
                   <div className="border-b border-tc-line pb-4">
-                    <h2 className="text-xl font-bold tracking-tight text-tc-ink">
+                    <h2 className="font-tc-display text-xl font-bold tracking-tight text-tc-ink">
                       Chọn một từ để bắt đầu tra cứu
                     </h2>
                     <p className="mt-1.5 text-base text-tc-ash">
@@ -817,14 +821,14 @@ export default function DictionaryView({
                         key={entry.id}
                         type="button"
                         onClick={() => void runLookup(entry.word)}
-                        className="group flex min-h-[44px] w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2"
+                        className="group flex min-h-[44px] w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:bg-tc-air focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2"
                       >
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-baseline gap-2.5">
                             <span className="text-lg font-bold text-tc-ink group-hover:text-tc-focus">
                               {entry.word}
                             </span>
-                            <span className="font-sans text-sm text-tc-ash">
+                            <span className="font-tc-code text-sm text-tc-ash">
                               {entry.ipa}
                             </span>
                             <span
@@ -850,94 +854,54 @@ export default function DictionaryView({
 
             {/* LOADING STATE */}
             {viewState.status === 'loading' && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="rounded-tc-card border border-tc-line bg-tc-card px-5 py-8"
-              >
-                <div className="flex items-center gap-3 text-tc-sea-text">
-                  <RefreshCw
-                    className="h-5 w-5 animate-spin motion-reduce:animate-none"
-                    aria-hidden="true"
-                  />
-                  <span className="text-base font-semibold text-tc-ink">
-                    Đang tra từ “{viewState.query}”...
-                  </span>
-                </div>
-                <div className="mt-6 space-y-3" aria-hidden="true">
-                  <div className="h-8 w-44 rounded-tc-button bg-tc-paper" />
-                  <div className="h-4 w-64 rounded-tc-button bg-tc-paper" />
-                  <div className="mt-5 h-5 w-full max-w-lg rounded-tc-button bg-tc-paper" />
-                  <div className="h-4 w-full max-w-md rounded-tc-button bg-tc-paper" />
-                </div>
-              </div>
+              <TcListState
+                kind="loading"
+                message={`Đang tra từ “${viewState.query}”...`}
+              />
             )}
 
             {/* ERROR STATE */}
             {viewState.status === 'error' && (
-              <div
-                role="alert"
-                className="rounded-tc-card border border-tc-danger bg-tc-danger-surface px-5 py-6"
-              >
-                <div className="flex items-start gap-3">
-                  <AlertCircle
-                    className="mt-0.5 h-5 w-5 shrink-0 text-tc-danger"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-lg font-bold text-tc-danger">
-                      Có lỗi khi tra từ “{viewState.query}”
-                    </h2>
-                    <p className="mt-1 text-base text-tc-ink">
-                      {viewState.message}
-                    </p>
-                    <div className="mt-4 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => void runLookup(viewState.query)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border border-tc-line-strong bg-tc-card px-5 text-base font-semibold text-tc-ink hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
-                      >
-                        <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                        <span>Thử lại</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setViewState({ status: 'idle' })}
-                        className="inline-flex min-h-[44px] items-center rounded-tc-button border border-tc-line-strong bg-tc-card px-4 text-base font-semibold text-tc-ink hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
-                      >
-                        Quay lại
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <TcListState
+                kind="error"
+                title={`Có lỗi khi tra từ “${viewState.query}”`}
+                message={viewState.message}
+                retryLabel="Thử lại"
+                onRetry={() => void runLookup(viewState.query)}
+              />
             )}
 
             {/* NOT FOUND STATE */}
             {viewState.status === 'not_found' && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="rounded-tc-card border border-tc-line bg-tc-card p-5"
-              >
-                <div className="border-b border-tc-line pb-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-danger">
-                    Chưa có trong kho
-                  </p>
-                  <h2 className="mt-1 text-[22px] font-bold tracking-tight text-tc-ink sm:text-[24px]">
-                    {viewState.query.includes(' ') || viewState.query.includes('-')
+              <div className="space-y-5">
+                <TcListState
+                  kind="empty"
+                  title={
+                    viewState.query.includes(' ') || viewState.query.includes('-')
                       ? `Chưa có cụm '${viewState.query}' trong kho.`
-                      : `Chưa có mục từ '${viewState.query}' trong kho.`}
-                  </h2>
-                  <p className="mt-1.5 text-base text-tc-ash">
-                    {viewState.componentMatches.length > 0
+                      : `Chưa có mục từ '${viewState.query}' trong kho.`
+                  }
+                  message={
+                    viewState.componentMatches.length > 0
                       ? 'Bạn có thể bấm vào từng từ thành phần có sẵn bên dưới hoặc chọn gợi ý gần nhất.'
-                      : 'Thử kiểm tra lại chính tả hoặc tìm bằng từ gốc ngắn gọn hơn.'}
-                  </p>
-                </div>
+                      : 'Thử kiểm tra lại chính tả hoặc tìm bằng từ gốc ngắn gọn hơn.'
+                  }
+                  action={
+                    <TcButton
+                      variant="secondary"
+                      onClick={() => {
+                        setQuery('');
+                        setViewState({ status: 'idle' });
+                        inputRef.current?.focus();
+                      }}
+                    >
+                      Tra từ khác
+                    </TcButton>
+                  }
+                />
 
                 {viewState.componentMatches.length > 0 && (
-                  <div className="mt-5">
+                  <div className="border-t border-tc-line pt-5">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-ash">
                       Từ thành phần có trong kho
                     </h3>
@@ -947,7 +911,7 @@ export default function DictionaryView({
                           key={`${comp.token}-${comp.suggestion.word}`}
                           type="button"
                           onClick={() => void runLookup(comp.suggestion.word)}
-                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2"
+                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-tc-air focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-baseline gap-2">
@@ -959,7 +923,7 @@ export default function DictionaryView({
                                   (từ &lsquo;{comp.token}&rsquo;)
                                 </span>
                               )}
-                              <span className="font-sans text-xs text-tc-ash">
+                              <span className="font-tc-code text-xs text-tc-ash">
                                 {comp.suggestion.ipa}
                               </span>
                             </div>
@@ -979,7 +943,7 @@ export default function DictionaryView({
                 )}
 
                 {viewState.suggestions.length > 0 && (
-                  <div className="mt-5">
+                  <div className="border-t border-tc-line pt-5">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-ash">
                       Có phải bạn muốn tìm...
                     </h3>
@@ -989,14 +953,14 @@ export default function DictionaryView({
                           key={item.word}
                           type="button"
                           onClick={() => void runLookup(item.word)}
-                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2"
+                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-tc-air focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-baseline gap-2">
                               <span className="font-semibold text-tc-ink">
                                 {item.word}
                               </span>
-                              <span className="font-sans text-xs text-tc-ash">
+                              <span className="font-tc-code text-xs text-tc-ash">
                                 {item.ipa}
                               </span>
                             </div>
@@ -1019,10 +983,7 @@ export default function DictionaryView({
 
             {/* FOUND RESULT STATE */}
             {viewState.status === 'found' && (
-              <article
-                aria-labelledby="dict-headword"
-                className="rounded-tc-card border border-tc-line bg-tc-card p-5"
-              >
+              <TcCard as="article" aria-labelledby="dict-headword">
                 {viewState.matchedViaLemma && (
                   <p
                     role="status"
@@ -1048,24 +1009,20 @@ export default function DictionaryView({
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                     <h2
                       id="dict-headword"
-                      className="text-[32px] font-bold leading-[1.1] tracking-[-0.02em] text-tc-ink md:text-[40px]"
+                      className="font-tc-display text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-tc-ink md:text-[40px]"
                     >
                       {viewState.entry.word}
                     </h2>
 
-                    <button
-                      type="button"
+                    <TcButton
+                      variant="primary"
+                      data-primary-cta
                       onClick={() => setShowSavePanel((prev) => !prev)}
                       aria-expanded={showSavePanel}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border px-4 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                        showSavePanel
-                          ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                          : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                      }`}
                     >
                       <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
                       <span>Lưu vào flashcard</span>
-                    </button>
+                    </TcButton>
                   </div>
 
                   {/* Pronunciation Controls */}
@@ -1083,10 +1040,10 @@ export default function DictionaryView({
                       aria-pressed={speakingKey === 'headword-us'}
                       className={`inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border px-4 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                         speakingKey === 'headword-us'
-                          ? 'border-tc-straw bg-tc-straw text-tc-on-straw font-semibold'
+                          ? 'border-tc-accent bg-tc-accent text-tc-on-accent font-semibold'
                           : voicesLoaded && !activeUsVoice
                             ? 'border-dashed border-tc-line-strong bg-transparent text-tc-ash'
-                            : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
+                            : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                       }`}
                     >
                       <Volume2 className="h-4 w-4" aria-hidden="true" />
@@ -1094,7 +1051,7 @@ export default function DictionaryView({
                         US
                       </span>
                       {viewState.entry.ipa && (
-                        <span className="font-sans">{viewState.entry.ipa}</span>
+                        <span className="font-tc-code">{viewState.entry.ipa}</span>
                       )}
                     </button>
 
@@ -1112,54 +1069,46 @@ export default function DictionaryView({
                         aria-pressed={speakingKey === 'headword-uk'}
                         className={`inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border px-4 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                           speakingKey === 'headword-uk'
-                            ? 'border-tc-straw bg-tc-straw text-tc-on-straw font-semibold'
+                            ? 'border-tc-accent bg-tc-accent text-tc-on-accent font-semibold'
                             : voicesLoaded && !activeGbVoice
                               ? 'border-dashed border-tc-line-strong bg-transparent text-tc-ash'
-                              : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
+                              : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                         }`}
                       >
                         <Volume2 className="h-4 w-4" aria-hidden="true" />
                         <span className="text-xs font-bold uppercase tracking-wide">
                           UK
                         </span>
-                        <span className="font-sans">
+                        <span className="font-tc-code">
                           {viewState.entry.ipaUk}
                         </span>
                       </button>
                     )}
 
-                    <button
-                      type="button"
+                    <TcChip
+                      selected={slowMode}
                       onClick={() => setSlowMode((prev) => !prev)}
-                      aria-pressed={slowMode}
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-chip border px-3.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                        slowMode
-                          ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                          : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                      }`}
                     >
-                      {slowMode && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                      <Gauge className="h-4 w-4" aria-hidden="true" />
-                      <span>{slowMode ? 'Đọc chậm (0.7x)' : 'Tốc độ thường'}</span>
-                    </button>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Gauge className="h-4 w-4" aria-hidden="true" />
+                        <span>{slowMode ? 'Đọc chậm (0.7x)' : 'Tốc độ thường'}</span>
+                      </span>
+                    </TcChip>
 
                     {speechAvailable && (
-                      <button
-                        type="button"
+                      <TcChip
+                        selected={showVoiceSettings}
                         onClick={() => setShowVoiceSettings((prev) => !prev)}
                         aria-expanded={showVoiceSettings}
-                        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border px-3.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                          showVoiceSettings
-                            ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                            : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                        }`}
                       >
-                        <SlidersHorizontal
-                          className="h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
-                        <span>Chọn giọng</span>
-                      </button>
+                        <span className="inline-flex items-center gap-1.5">
+                          <SlidersHorizontal
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>Chọn giọng</span>
+                        </span>
+                      </TcChip>
                     )}
                   </div>
 
@@ -1345,7 +1294,7 @@ export default function DictionaryView({
                             })()}
                           {(senseIpaUs || senseIpaUk) && (
                             <span
-                              className="inline-flex flex-wrap items-center gap-1.5 rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-2 py-0.5 font-mono text-xs text-tc-sea-text"
+                              className="inline-flex flex-wrap items-center gap-1.5 rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-2 py-0.5 font-tc-code text-xs text-tc-sea-text"
                               aria-label={`Phiên âm riêng cho từ loại ${pos.vi}`}
                             >
                               {senseIpaUs && <span>US {senseIpaUs}</span>}
@@ -1384,8 +1333,8 @@ export default function DictionaryView({
                                 aria-pressed={speakingKey === exSpeakKey}
                                 className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-tc-button border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                                   speakingKey === exSpeakKey
-                                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
+                                    ? 'border-tc-accent bg-tc-accent text-tc-on-accent'
+                                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                                 }`}
                               >
                                 <Volume2 className="h-4 w-4" aria-hidden="true" />
@@ -1462,19 +1411,19 @@ export default function DictionaryView({
                     </Link>
                   </div>
                 </footer>
-              </article>
+              </TcCard>
             )}
           </section>
 
           {/* Secondary Rail: History + Sample Word Index */}
           <aside
             aria-label="Lịch sử tra từ và kho từ mẫu"
-            className="space-y-6 lg:col-span-4"
+            className="space-y-8 lg:col-span-4"
           >
             {/* Search History */}
             <section
               aria-labelledby="history-heading"
-              className="rounded-tc-card border border-tc-line bg-tc-card p-4"
+              className="border-t border-tc-line pt-4"
             >
               <div className="flex items-center justify-between gap-2 border-b border-tc-line pb-2.5">
                 <h2
@@ -1522,7 +1471,7 @@ export default function DictionaryView({
                             <span className="font-semibold text-tc-ink">
                               {item.word}
                             </span>
-                            <span className="font-sans text-xs text-tc-ash">
+                            <span className="font-tc-code text-xs text-tc-ash">
                               {item.ipa}
                             </span>
                           </div>
@@ -1548,7 +1497,7 @@ export default function DictionaryView({
             {/* Dictionary Index by Level (Beginner – C2) */}
             <section
               aria-labelledby="sample-index-heading"
-              className="rounded-tc-card border border-tc-line bg-tc-card p-4"
+              className="border-t border-tc-line pt-4"
             >
               <div className="border-b border-tc-line pb-2.5">
                 <h2
@@ -1570,34 +1519,20 @@ export default function DictionaryView({
                 aria-label="Lọc từ điển theo cấp độ"
                 className="mt-3 flex flex-wrap gap-1.5"
               >
-                <button
-                  type="button"
+                <TcChip
+                  selected={levelFilter === 'all'}
                   onClick={() => handleSelectLevelFilter('all')}
-                  aria-pressed={levelFilter === 'all'}
-                  className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-tc-chip border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                    levelFilter === 'all'
-                      ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                      : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                  }`}
                 >
-                  {levelFilter === 'all' && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                  <span>Tất cả</span>
-                </button>
+                  Tất cả
+                </TcChip>
                 {CEFR_LEVELS.map((lv) => (
-                  <button
+                  <TcChip
                     key={lv}
-                    type="button"
+                    selected={levelFilter === lv}
                     onClick={() => handleSelectLevelFilter(lv)}
-                    aria-pressed={levelFilter === lv}
-                    className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-tc-chip border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                      levelFilter === lv
-                        ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                        : 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text hover:bg-tc-paper'
-                    }`}
                   >
-                    {levelFilter === lv && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                    <span>{lv}</span>
-                  </button>
+                    {lv}
+                  </TcChip>
                 ))}
               </div>
 
@@ -1612,44 +1547,33 @@ export default function DictionaryView({
                     aria-label="Lọc từ điển theo loại cụm từ"
                     className="flex flex-wrap gap-1.5"
                   >
-                    <button
-                      type="button"
+                    <TcChip
+                      selected={phraseKindFilter === 'all'}
                       onClick={() => handleSelectPhraseKindFilter('all')}
-                      aria-pressed={phraseKindFilter === 'all'}
-                      className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-tc-chip border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                        phraseKindFilter === 'all'
-                          ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                          : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                      }`}
                     >
-                      {phraseKindFilter === 'all' && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                      <span>Tất cả ({Object.keys(phraseKinds.items).length})</span>
-                    </button>
+                      Tất cả ({Object.keys(phraseKinds.items).length})
+                    </TcChip>
                     {Object.entries(phraseKinds.kinds).map(([kindId, label]) => (
-                      <button
+                      <TcChip
                         key={kindId}
-                        type="button"
+                        selected={phraseKindFilter === kindId}
                         onClick={() => handleSelectPhraseKindFilter(kindId)}
-                        aria-pressed={phraseKindFilter === kindId}
                         data-phrase-kind={kindId}
-                        className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-tc-chip border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-                          phraseKindFilter === kindId
-                            ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
-                            : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
-                        }`}
                       >
-                        {phraseKindFilter === kindId && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                        <span>{label} ({phraseKindCounts[kindId] ?? 0})</span>
-                      </button>
+                        {label} ({phraseKindCounts[kindId] ?? 0})
+                      </TcChip>
                     ))}
                   </div>
                 </div>
               )}
 
               {filteredCatalogItems.length === 0 ? (
-                <div className="mt-3 rounded-tc-card border border-tc-line bg-tc-paper p-4 text-sm text-tc-ash">
-                  <p className="font-semibold text-tc-ink">Chưa có mục phù hợp với bộ lọc này.</p>
-                  <p className="mt-1">Thử chọn “Tất cả” ở cấp độ hoặc loại cụm để xem thêm từ.</p>
+                <div className="mt-3">
+                  <TcListState
+                    kind="empty"
+                    title="Chưa có mục phù hợp với bộ lọc này."
+                    message="Thử chọn “Tất cả” ở cấp độ hoặc loại cụm để xem thêm từ."
+                  />
                 </div>
               ) : (
                 <ul className="mt-3 max-h-[340px] divide-y divide-tc-line overflow-y-auto border-t border-tc-line pr-1">
@@ -1701,7 +1625,7 @@ export default function DictionaryView({
             {/* Xuất danh sách từ/cụm chưa có trong kho (localStorage, không gửi máy chủ) */}
             <section
               aria-label="Danh sách truy vấn chưa có trong kho"
-              className="rounded-tc-card border border-tc-line bg-tc-card p-4"
+              className="border-t border-tc-line pt-4"
             >
               <button
                 type="button"
