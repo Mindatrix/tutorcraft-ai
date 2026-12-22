@@ -87,7 +87,7 @@ test('PR D room hosts: nhánh lỗi fallback ở cảnh game phòng 1-1 có nút
     const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.match(src, /role="alert"/, `${rel} thiếu role="alert"`);
     assert.match(src, /Quay lại/, `${rel} thiếu nút Quay lại khi phòng không chơi được`);
-    assert.match(src, /min-h-\[44px\]/, `${rel} nút Quay lại cần min-h-[44px]`);
+    assert.match(src, /min-h-(?:11|12|\[44px\])/, `${rel} nút Quay lại cần >= 44px`);
   }
 });
 

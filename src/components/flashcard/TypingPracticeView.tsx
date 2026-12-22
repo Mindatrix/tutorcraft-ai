@@ -310,7 +310,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
 
   if (!deck) {
     return (
-      <div className="min-h-[100dvh] bg-white text-[#1D1D1F]">
+      <div className="min-h-[100dvh] bg-tc-card text-tc-ink">
         <StorageErrorBanner
           health={storageHealth}
           onRetry={() => setReloadTick((n) => n + 1)}
@@ -322,12 +322,12 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
         />
         <div className="mx-auto flex max-w-md flex-col items-center justify-center px-4 py-16 text-center">
           <h1 className="text-xl font-bold">Không tìm thấy bộ thẻ</h1>
-          <p className="mt-2 text-sm text-[#515154]">
+          <p className="mt-2 text-sm text-tc-ash">
             Bộ thẻ này có thể đã bị xóa hoặc đường dẫn không còn hợp lệ.
           </p>
           <Link
             href="/flashcard-demo"
-            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
           >
             Về Thư viện Flashcard
           </Link>
@@ -338,7 +338,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
 
   if (queue.length === 0) {
     return (
-      <div className="min-h-[100dvh] bg-white text-[#1D1D1F]">
+      <div className="min-h-[100dvh] bg-tc-card text-tc-ink">
         <StorageErrorBanner
           health={storageHealth}
           onRetry={() => setReloadTick((n) => n + 1)}
@@ -350,24 +350,24 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
         />
         <div className="mx-auto flex max-w-md flex-col items-center justify-center px-4 py-16 text-center">
           <Keyboard
-            className="h-9 w-9 text-[#6E6E73]"
+            className="h-9 w-9 text-tc-ash"
             aria-hidden="true"
           />
           <h1 className="mt-3 text-xl font-bold">Chưa có thẻ đủ 2 mặt để gõ</h1>
-          <p className="mt-2 text-sm text-[#515154]">
+          <p className="mt-2 text-sm text-tc-ash">
             Bộ thẻ &ldquo;{deck.title}&rdquo; cần ít nhất 1 thẻ có đủ từ tiếng
             Anh và nghĩa tiếng Việt.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
             >
               Thêm thẻ ngay
             </Link>
             <Link
               href={`/flashcard-demo/deck/${deck.id}`}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 px-5 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong px-5 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
             >
               Quay lại bộ thẻ
             </Link>
@@ -382,9 +382,9 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
     : Math.round(((currentIndex + (feedback ? 1 : 0)) / queue.length) * 100);
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-white text-[#1D1D1F] antialiased">
+    <div className="flex min-h-[100dvh] flex-col bg-tc-card text-tc-ink antialiased">
       {/* Sticky Compact Header */}
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-[#FBFBFD]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-tc-line bg-tc-paper backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[960px] items-center justify-between gap-2 px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-1.5">
             <button
@@ -397,15 +397,15 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                 }
               }}
               aria-label="Thoát chế độ Gõ từ"
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#1D1D1F] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-tc-ink hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
             >
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </button>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-[#1D1D1F]">
+              <p className="truncate text-sm font-bold text-tc-ink">
                 Gõ từ · {deck.title}
               </p>
-              <p className="text-[11px] font-medium text-[#6E6E73]">
+              <p className="text-[11px] font-medium text-tc-ash">
                 {completed
                   ? `Hoàn thành ${queue.length}/${queue.length} từ`
                   : `Từ ${currentIndex + 1}/${queue.length}`}
@@ -417,9 +417,9 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
             <VoiceControl speech={speech} compact />
           </div>
         </div>
-        <div className="h-1 w-full bg-black/5">
+        <div className="h-1 w-full bg-tc-paper">
           <div
-            className="h-full bg-[#0071E3] transition-all duration-200"
+            className="h-full bg-tc-straw transition-all duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -441,29 +441,29 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="exit-typing-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-tc-ink/50 p-4"
         >
-          <div className="w-full max-w-sm border border-black/15 bg-white p-5 shadow-xl">
+          <div className="w-full max-w-sm border border-tc-line bg-tc-card p-5">
             <h2
               id="exit-typing-title"
-              className="text-base font-bold text-[#1D1D1F]"
+              className="text-base font-bold text-tc-ink"
             >
               Rời khỏi phiên Gõ từ?
             </h2>
-            <p className="mt-1.5 text-sm text-[#515154]">
+            <p className="mt-1.5 text-sm text-tc-ash">
               Kết quả các từ bạn đã chấm đều đã được lưu vào lịch ôn.
             </p>
             <div className="mt-5 flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowExitConfirm(false)}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
               >
                 Tiếp tục gõ
               </button>
               <Link
                 href={`/flashcard-demo/deck/${deck.id}`}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white hover:bg-black"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw"
               >
                 Về bộ thẻ
               </Link>
@@ -475,33 +475,33 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-[720px] flex-1 flex-col justify-start px-4 py-5 sm:justify-center sm:py-8">
         {completed ? (
-          <section className="border border-black/10 bg-[#FBFBFD] p-5 sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+          <section className="border border-tc-line bg-tc-paper p-5 sm:p-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
               Hoàn thành phiên Gõ từ
             </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#1D1D1F]">
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-tc-ink">
               Đã luyện xong {queue.length} từ
             </h1>
-            <p className="mt-1.5 text-sm text-[#515154]">
+            <p className="mt-1.5 text-sm text-tc-ash">
               Lịch ôn 1 / 3 / 7 / 14 ngày đã được cập nhật cho từng từ trong bộ.
             </p>
 
-            <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-black/10 py-4 text-center">
+            <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-tc-line py-4 text-center">
               <div>
-                <dt className="text-xs text-[#6E6E73]">Chính xác</dt>
-                <dd className="mt-0.5 text-2xl font-bold text-[#1B7A43]">
+                <dt className="text-xs text-tc-ash">Chính xác</dt>
+                <dd className="mt-0.5 text-2xl font-bold text-tc-success">
                   {exactCount}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#6E6E73]">Gần đúng</dt>
-                <dd className="mt-0.5 text-2xl font-bold text-[#B25E09]">
+                <dt className="text-xs text-tc-ash">Gần đúng</dt>
+                <dd className="mt-0.5 text-2xl font-bold text-tc-sea-text">
                   {closeCount}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#6E6E73]">Chưa thuộc</dt>
-                <dd className="mt-0.5 text-2xl font-bold text-[#C93B2B]">
+                <dt className="text-xs text-tc-ash">Chưa thuộc</dt>
+                <dd className="mt-0.5 text-2xl font-bold text-tc-danger">
                   {wrongCount}
                 </dd>
               </div>
@@ -512,7 +512,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                 <button
                   type="button"
                   onClick={handlePracticeMissed}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>Gõ lại {missedWords.length} từ chưa thuộc</span>
@@ -521,14 +521,14 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
               <button
                 type="button"
                 onClick={handleRestartAll}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-5 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-5 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Luyện lại cả bộ</span>
               </button>
               <Link
                 href={`/flashcard-demo/deck/${deck.id}`}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-5 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-5 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
               >
                 Về bộ thẻ
               </Link>
@@ -538,17 +538,17 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
           currentWord && (
             <section className="flex flex-col gap-4">
               {/* Prompt Card: Nghĩa tiếng Việt + Ảnh / Ví dụ (nếu có) */}
-              <div className="border border-black/10 bg-[#F5F5F7] p-4 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E6E73]">
-                  <span className="font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
+              <div className="border border-tc-line bg-tc-paper p-4 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tc-ash">
+                  <span className="font-semibold uppercase tracking-[0.06em] text-tc-sea-text">
                     Gõ từ tiếng Anh tương ứng
                   </span>
-                  <span className="border border-black/10 bg-white px-2 py-0.5 font-medium text-[#515154]">
+                  <span className="border border-tc-line bg-tc-card px-2 py-0.5 font-medium text-tc-ash">
                     {POS_LABEL_VI[currentWord.partOfSpeech]}
                   </span>
                 </div>
 
-                <h1 className="mt-2.5 break-words text-2xl font-bold leading-snug text-[#1D1D1F] sm:text-3xl">
+                <h1 className="mt-2.5 break-words text-2xl font-bold leading-snug text-tc-ink sm:text-3xl">
                   {currentWord.vietnamese}
                 </h1>
 
@@ -560,23 +560,23 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                     <img
                       src={currentWord.image.url}
                       alt={currentWord.image.alt || currentWord.vietnamese}
-                      className="h-24 w-32 border border-black/10 bg-white object-cover sm:h-28 sm:w-40"
+                      className="h-24 w-32 border border-tc-line bg-tc-card object-cover sm:h-28 sm:w-40"
                     />
                   </div>
                 )}
 
                 {(currentWord.exampleVi.trim() || currentWord.exampleEn.trim()) && (
-                  <div className="mt-3 border-t border-black/10 pt-2.5 text-xs leading-relaxed text-[#515154] sm:text-sm">
+                  <div className="mt-3 border-t border-tc-line pt-2.5 text-xs leading-relaxed text-tc-ash sm:text-sm">
                     {currentWord.exampleVi.trim() && (
                       <p>
-                        <span className="font-semibold text-[#1D1D1F]">
+                        <span className="font-semibold text-tc-ink">
                           Ví dụ:{' '}
                         </span>
                         {currentWord.exampleVi}
                       </p>
                     )}
                     {currentWord.exampleEn.trim() && (
-                      <p className="mt-0.5 italic text-[#6E6E73]">
+                      <p className="mt-0.5 italic text-tc-ash">
                         {maskWordInExample(
                           currentWord.exampleEn,
                           currentWord.english,
@@ -609,7 +609,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                     spellCheck={false}
                     enterKeyHint="done"
                     placeholder="Gõ từ tiếng Anh..."
-                    className="min-h-[48px] w-full border border-black/25 bg-white px-3.5 text-base font-medium text-[#1D1D1F] placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/25 disabled:bg-[#F5F5F7]"
+                    className="min-h-[48px] w-full border border-tc-line-strong bg-tc-card px-3.5 text-base font-medium text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none focus:ring-2 focus:ring-tc-focus disabled:bg-tc-paper"
                   />
                 </div>
 
@@ -618,7 +618,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                     <button
                       type="submit"
                       disabled={!typedInput.trim()}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] disabled:cursor-not-allowed disabled:bg-[#D2D2D7] disabled:text-[#6E6E73] sm:flex-none"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:flex-none"
                     >
                       <Check className="h-4 w-4" aria-hidden="true" />
                       <span>Kiểm tra</span>
@@ -626,7 +626,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                     <button
                       type="button"
                       onClick={() => handleGrade('', true)}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-black/20 bg-white px-4 text-sm font-semibold text-[#515154] hover:border-black/40 hover:text-[#1D1D1F]"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-4 text-sm font-semibold text-tc-ash hover:border-tc-line-strong hover:text-tc-ink"
                     >
                       <HelpCircle className="h-4 w-4" aria-hidden="true" />
                       <span>Em chưa biết</span>
@@ -642,32 +642,32 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                   aria-live="polite"
                   className={`border p-4 ${
                     feedback.grade.verdict === 'exact'
-                      ? 'border-[#1B7A43]/35 bg-[#EAF6EE]'
+                      ? 'border-tc-success bg-tc-success-surface'
                       : feedback.grade.verdict === 'close'
-                        ? 'border-[#D97706]/40 bg-[#FEF7E6]'
-                        : 'border-[#C93B2B]/35 bg-[#FDF1F0]'
+                        ? 'border-tc-sea-line bg-tc-sea-surface'
+                        : 'border-tc-danger bg-tc-danger-surface'
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex items-start gap-2">
                       {feedback.grade.verdict === 'exact' ? (
                         <Check
-                          className="mt-0.5 h-5 w-5 shrink-0 text-[#1B7A43]"
+                          className="mt-0.5 h-5 w-5 shrink-0 text-tc-success"
                           aria-hidden="true"
                         />
                       ) : feedback.grade.verdict === 'close' ? (
                         <AlertCircle
-                          className="mt-0.5 h-5 w-5 shrink-0 text-[#B25E09]"
+                          className="mt-0.5 h-5 w-5 shrink-0 text-tc-sea-text"
                           aria-hidden="true"
                         />
                       ) : (
                         <X
-                          className="mt-0.5 h-5 w-5 shrink-0 text-[#C93B2B]"
+                          className="mt-0.5 h-5 w-5 shrink-0 text-tc-danger"
                           aria-hidden="true"
                         />
                       )}
                       <div>
-                        <p className="text-sm font-bold text-[#1D1D1F]">
+                        <p className="text-sm font-bold text-tc-ink">
                           {feedback.grade.verdict === 'exact'
                             ? 'Chính xác! Đã thuộc từ này.'
                             : feedback.grade.verdict === 'close'
@@ -676,7 +676,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                                 ? 'Xem đáp án để ghi nhớ nhé.'
                                 : 'Chưa đúng — xem chỗ khác bên dưới.'}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#515154]">
+                        <p className="mt-0.5 text-xs text-tc-ash">
                           Lịch ôn tiếp theo: sau {feedback.nextIntervalDays} ngày.
                         </p>
                       </div>
@@ -686,8 +686,8 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                       type="button"
                       onClick={() => speakEnglish(currentWord.english, false)}
                       aria-label={`Nghe phát âm ${currentWord.english}`}
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] ${
-                        speaking ? 'border-[#0071E3] text-[#0071E3]' : ''
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text ${
+                        speaking ? 'border-tc-sea-line text-tc-sea-text' : ''
                       }`}
                     >
                       <Volume2 className="h-4 w-4" aria-hidden="true" />
@@ -696,16 +696,16 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                   </div>
 
                   {/* Từ đúng & đánh dấu chỗ khác */}
-                  <div className="mt-3 space-y-2 border-t border-black/10 pt-3">
+                  <div className="mt-3 space-y-2 border-t border-tc-line pt-3">
                     <div className="text-sm">
-                      <span className="text-xs font-semibold uppercase tracking-[0.05em] text-[#515154]">
+                      <span className="text-xs font-semibold uppercase tracking-[0.05em] text-tc-ash">
                         Đáp án đúng:{' '}
                       </span>
-                      <span className="font-mono text-base font-bold text-[#1D1D1F]">
+                      <span className="font-mono text-base font-bold text-tc-ink">
                         {currentWord.english}
                       </span>
                       {currentWord.ipa && (
-                        <span className="ml-2 text-xs text-[#6E6E73]">
+                        <span className="ml-2 text-xs text-tc-ash">
                           {currentWord.ipa}
                         </span>
                       )}
@@ -714,7 +714,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                     {feedback.grade.verdict !== 'exact' &&
                       !feedback.skipped && (
                         <div className="space-y-1 text-xs">
-                          <p className="font-semibold text-[#515154]">
+                          <p className="font-semibold text-tc-ash">
                             So sánh từng ký tự (chỗ khác được tô màu):
                           </p>
                           <div
@@ -726,7 +726,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                                 return (
                                   <span
                                     key={idx}
-                                    className="px-0.5 text-[#1B7A43]"
+                                    className="px-0.5 text-tc-success"
                                   >
                                     {tok.expectedChar === ' '
                                       ? '\u00A0'
@@ -739,7 +739,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                                   <span
                                     key={idx}
                                     title={`Bạn gõ "${tok.actualChar}", đúng là "${tok.expectedChar}"`}
-                                    className="rounded bg-[#FDE2E1] px-1 font-bold text-[#B42318] underline decoration-2"
+                                    className="rounded bg-tc-danger-surface px-1 font-bold text-tc-danger underline decoration-2"
                                   >
                                     {tok.expectedChar}
                                   </span>
@@ -750,7 +750,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                                   <span
                                     key={idx}
                                     title={`Thiếu ký tự "${tok.expectedChar}"`}
-                                    className="rounded bg-[#FEF0C7] px-1 font-bold text-[#B54708] underline decoration-dashed"
+                                    className="rounded bg-tc-sea-surface px-1 font-bold text-tc-sea-text underline decoration-dashed"
                                   >
                                     {tok.expectedChar}
                                   </span>
@@ -760,7 +760,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                                 <span
                                   key={idx}
                                   title={`Thừa ký tự "${tok.actualChar}"`}
-                                  className="rounded bg-black/10 px-1 text-[#515154] line-through"
+                                  className="rounded bg-tc-paper px-1 text-tc-ash line-through"
                                 >
                                   {tok.actualChar}
                                 </span>
@@ -775,7 +775,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                     <button
                       type="button"
                       onClick={handleNext}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#1D1D1F] px-5 text-sm font-semibold text-white hover:bg-black sm:w-auto"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw sm:w-auto"
                     >
                       {currentIndex + 1 >= queue.length
                         ? 'Xem kết quả'
@@ -785,7 +785,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                 </div>
               )}
 
-              <p className="text-[11px] text-[#6E6E73]">
+              <p className="text-[11px] text-tc-ash">
                 Mẹo bàn phím: nhấn <kbd className="font-semibold">Enter</kbd> để
                 kiểm tra hoặc sang câu mới, <kbd className="font-semibold">Esc</kbd>{' '}
                 để xóa ô nhập hoặc thoát.

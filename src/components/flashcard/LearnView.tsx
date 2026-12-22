@@ -500,13 +500,13 @@ export default function LearnView({
 
   if (!deck) {
     return (
-      <div className="flex h-[100dvh] flex-col items-center justify-center bg-white px-4 text-center text-[#1D1D1F]">
+      <div className="flex h-[100dvh] flex-col items-center justify-center bg-tc-card px-4 text-center text-tc-ink">
         <h1 className="text-2xl font-bold tracking-tight">
           Không tìm thấy bộ thẻ
         </h1>
         <Link
           href="/flashcard-demo"
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -533,22 +533,22 @@ export default function LearnView({
         paddingLeft: 'env(safe-area-inset-left)',
         paddingRight: 'env(safe-area-inset-right)',
       }}
-      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-[#1D1D1F] antialiased"
+      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-tc-card text-tc-ink antialiased"
     >
       {/* Top Bar */}
-      <header className="shrink-0 border-b border-black/12 bg-[#F5F5F7]">
+      <header className="shrink-0 border-b border-tc-line bg-tc-paper">
         <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 md:px-6 md:py-2.5 landscape:py-1.5">
           <Link
             href={mistakesSession ? mistakesSession.backHref : `/flashcard-demo/deck/${deck.id}`}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-tc-sea-text hover:underline md:text-base"
           >
             <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
             <span>Thoát</span>
           </Link>
 
-          <div className="text-sm font-extrabold tabular-nums text-[#1D1D1F] md:text-lg">
+          <div className="text-sm font-extrabold tabular-nums text-tc-ink md:text-lg">
             Thuộc{' '}
-            <span className="text-[#0071E3]">
+            <span className="text-tc-sea-text">
               {masteredCount}/{totalWords}
             </span>{' '}
             <span className="hidden sm:inline">từ</span>
@@ -568,8 +568,8 @@ export default function LearnView({
               onClick={handleToggleNoTyping}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors md:text-sm ${
                 noTyping
-                  ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                  : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3]'
+                  ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                  : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line'
               }`}
             >
               <KeyboardOff className="h-3.5 w-3.5 shrink-0" />
@@ -584,7 +584,7 @@ export default function LearnView({
                 aria-label={
                   isFullscreen ? 'Thoát toàn màn hình' : 'Mở toàn màn hình'
                 }
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-4 w-4" />
@@ -597,7 +597,7 @@ export default function LearnView({
         </div>
 
         <div
-          className="h-1 w-full overflow-hidden bg-black/10"
+          className="h-1 w-full overflow-hidden bg-tc-paper"
           role="progressbar"
           aria-valuenow={progressPct}
           aria-valuemin={0}
@@ -605,7 +605,7 @@ export default function LearnView({
           aria-label="Tiến độ Học khó dần"
         >
           <div
-            className="h-full bg-[#168052] transition-all duration-300"
+            className="h-full bg-tc-success-surface transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -624,7 +624,7 @@ export default function LearnView({
       {stage3Skipped && (
         <div
           role="status"
-          className="shrink-0 border-b border-black/10 bg-[#EDF5FF] px-3 py-1.5 text-center text-xs font-medium text-[#005BB5]"
+          className="shrink-0 border-b border-tc-line bg-tc-sea-surface px-3 py-1.5 text-center text-xs font-medium text-tc-sea-text"
         >
           Thiết bị này chưa có giọng đọc tiếng Anh nên bỏ qua bậc 3
         </div>
@@ -633,17 +633,17 @@ export default function LearnView({
       {/* Main Content */}
       <main className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
         {readyWords.length === 0 ? (
-          <div className="m-auto max-w-lg border border-black/10 bg-[#F5F5F7] p-8 text-center">
-            <GraduationCap className="mx-auto h-7 w-7 text-[#6E6E73]" />
+          <div className="m-auto max-w-lg border border-tc-line bg-tc-paper p-8 text-center">
+            <GraduationCap className="mx-auto h-7 w-7 text-tc-ash" />
             <h1 className="mt-3 text-xl font-bold">
               Chưa có thẻ đủ hai mặt để học
             </h1>
-            <p className="mt-1.5 text-sm text-[#515154]">
+            <p className="mt-1.5 text-sm text-tc-ash">
               Hãy điền đầy đủ cả mặt tiếng Anh và nghĩa tiếng Việt trong trình soạn bộ thẻ.
             </p>
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
             >
               Mở trình soạn bộ thẻ
             </Link>
@@ -653,43 +653,43 @@ export default function LearnView({
           <div className="flex flex-1 items-center justify-center overflow-y-auto p-4 md:p-8">
             <section
               aria-label="Tổng kết Học khó dần"
-              className="w-full max-w-2xl border border-black/10 bg-[#F5F5F7] p-6 md:p-10"
+              className="w-full max-w-2xl border border-tc-line bg-tc-paper p-6 md:p-10"
             >
-              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#168052]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-tc-success">
                 <Check className="h-4 w-4" />
                 <span>Hoàn thành Học khó dần</span>
               </p>
-              <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F] md:text-3xl">
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-tc-ink md:text-3xl">
                 Bạn đã thuộc trọn {totalWords} từ!
               </h1>
-              <p className="mt-1 text-sm text-[#515154]">
+              <p className="mt-1 text-sm text-tc-ash">
                 Mọi lượt trả lời đã được ghi vào thống kê học tập; lịch ôn lặp lại ngắt quãng không thay đổi.
               </p>
 
-              <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-black/10 pt-5">
+              <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-tc-line pt-5">
                 <div>
-                  <dt className="text-xs text-[#6E6E73]">Số từ đã thuộc</dt>
-                  <dd className="mt-0.5 text-2xl font-bold text-[#168052]">
+                  <dt className="text-xs text-tc-ash">Số từ đã thuộc</dt>
+                  <dd className="mt-0.5 text-2xl font-bold text-tc-success">
                     {totalWords}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#6E6E73]">Tổng lượt trả lời</dt>
-                  <dd className="mt-0.5 text-2xl font-bold text-[#1D1D1F]">
+                  <dt className="text-xs text-tc-ash">Tổng lượt trả lời</dt>
+                  <dd className="mt-0.5 text-2xl font-bold text-tc-ink">
                     {totalAttempts}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-[#6E6E73]">Tỷ lệ đúng</dt>
-                  <dd className="mt-0.5 text-2xl font-bold text-[#0071E3]">
+                  <dt className="text-xs text-tc-ash">Tỷ lệ đúng</dt>
+                  <dd className="mt-0.5 text-2xl font-bold text-tc-sea-text">
                     {accuracyPct}%
                   </dd>
                 </div>
               </dl>
 
               {mistakesSession && (
-                <div className="mt-5 border-t border-black/10 pt-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#168052]">
+                <div className="mt-5 border-t border-tc-line pt-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-tc-success">
                     Đã gỡ khỏi danh sách Từ hay sai ({clearedMistakeWords.length}/
                     {totalWords} từ)
                   </p>
@@ -698,17 +698,17 @@ export default function LearnView({
                       {clearedMistakeWords.map((w) => (
                         <li
                           key={w.id}
-                          className="border border-[#168052]/30 bg-white px-2.5 py-1 text-xs font-semibold text-[#1D1D1F]"
+                          className="border border-tc-success bg-tc-card px-2.5 py-1 text-xs font-semibold text-tc-ink"
                         >
                           {w.english}{' '}
-                          <span className="font-normal text-[#515154]">
+                          <span className="font-normal text-tc-ash">
                             — {w.vietnamese}
                           </span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-1.5 text-xs text-[#515154]">
+                    <p className="mt-1.5 text-xs text-tc-ash">
                       Chưa có từ nào đạt đủ 2 lần trả lời đúng gần nhất liên tiếp để gỡ khỏi danh sách. Hãy luyện thêm một lượt nữa nhé.
                     </p>
                   )}
@@ -723,7 +723,7 @@ export default function LearnView({
                         <button
                           type="button"
                           onClick={mistakesSession.onContinueNextBatch}
-                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
                         >
                           <RotateCcw className="h-4 w-4" />
                           <span>
@@ -734,7 +734,7 @@ export default function LearnView({
                       )}
                     <Link
                       href={mistakesSession.backHref}
-                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-tc-line-strong bg-tc-card px-6 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
                     >
                       Về Ôn hôm nay
                     </Link>
@@ -746,14 +746,14 @@ export default function LearnView({
                       onClick={() =>
                         startNewSession(readyWords, noTyping, distractorPool)
                       }
-                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
                     >
                       <RotateCcw className="h-4 w-4" />
                       <span>Học lại lượt mới</span>
                     </button>
                     <Link
                       href={`/flashcard-demo/deck/${deck.id}`}
-                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-tc-line-strong bg-tc-card px-6 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
                     >
                       Về trang bộ thẻ
                     </Link>
@@ -761,7 +761,7 @@ export default function LearnView({
                 )}
                 <Link
                   href="/flashcard-demo"
-                  className="inline-flex min-h-[46px] items-center rounded-full bg-white px-6 text-sm font-semibold text-[#515154] hover:text-[#1D1D1F]"
+                  className="inline-flex min-h-[46px] items-center rounded-full bg-tc-card px-6 text-sm font-semibold text-tc-ash hover:text-tc-ink"
                 >
                   Về Thư viện
                 </Link>
@@ -773,16 +773,16 @@ export default function LearnView({
           prompt && (
             <div className="flex min-h-0 w-full flex-1 flex-col gap-2 p-2 md:gap-3 md:p-3 landscape:gap-1.5 landscape:p-2">
               {/* Khối đề bài trung tâm */}
-              <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-center overflow-hidden border-2 border-black/12 bg-[#18181A] px-4 py-10 text-center text-[#F5F5F7] md:px-10 landscape:py-6">
+              <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-center overflow-hidden border-2 border-tc-line bg-tc-card px-4 py-10 text-center text-tc-ink md:px-10 landscape:py-6">
                 {/* Góc trên trái: Bậc hiện tại */}
                 <div className="absolute left-3 top-3 flex items-center gap-2 text-xs md:left-5 md:top-4">
                   <span
                     className={`px-2.5 py-0.5 font-bold ${
                       prompt.stage === 1
-                        ? 'bg-[#0071E3] text-white'
+                        ? 'bg-tc-straw text-tc-on-straw'
                         : prompt.stage === 2
-                          ? 'bg-[#168052] text-white'
-                          : 'bg-[#7C3AED] text-white'
+                          ? 'bg-tc-success-surface text-tc-success'
+                          : 'bg-tc-straw text-tc-on-straw'
                     }`}
                   >
                     {prompt.stage === 1
@@ -796,7 +796,7 @@ export default function LearnView({
                           : 'Bậc 3/3 · Nghe rồi chọn nghĩa'}
                   </span>
                   {mistakesSession?.wordDeckTitleMap[prompt.word.id] && (
-                    <span className="max-w-[160px] truncate border border-white/20 bg-white/10 px-2 py-0.5 font-semibold text-white/90 sm:max-w-[240px]">
+                    <span className="max-w-[160px] truncate border border-tc-line-strong bg-tc-paper px-2 py-0.5 font-semibold text-tc-ink sm:max-w-[240px]">
                       {mistakesSession.wordDeckTitleMap[prompt.word.id]}
                     </span>
                   )}
@@ -833,8 +833,8 @@ export default function LearnView({
                       }
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                         speaking
-                          ? 'border-[#2997FF] bg-[#0071E3] text-white'
-                          : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
                       <Volume2 className="h-5 w-5" aria-hidden="true" />
@@ -871,7 +871,7 @@ export default function LearnView({
                     {prompt.direction === 'listen_to_en' ||
                     prompt.direction === 'listen_to_vi' ? (
                       <div className="flex flex-col items-center gap-3">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#A1A1A6] md:text-xs">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-tc-ash md:text-xs">
                           {prompt.direction === 'listen_to_en'
                             ? 'Nghe phát âm rồi gõ lại từ tiếng Anh'
                             : 'Nghe phát âm rồi chọn nghĩa tiếng Việt đúng'}
@@ -882,8 +882,8 @@ export default function LearnView({
                           aria-label="Nghe lại từ tiếng Anh"
                           className={`inline-flex h-20 w-20 items-center justify-center rounded-full border-2 transition-transform active:scale-95 md:h-24 md:w-24 landscape:h-16 landscape:w-16 ${
                             speaking
-                              ? 'border-[#2997FF] bg-[#0071E3] text-white'
-                              : 'border-white/30 bg-white/10 text-white hover:border-[#2997FF] hover:bg-white/20'
+                              ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                              : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:border-tc-sea-line hover:bg-tc-paper'
                           }`}
                         >
                           <Volume2 className="h-9 w-9 md:h-10 md:w-10" />
@@ -894,7 +894,7 @@ export default function LearnView({
                             onClick={() =>
                               speakEnglish(prompt.word.english, false)
                             }
-                            className="min-h-[44px] rounded-full border border-white/25 px-4 text-xs font-semibold text-white hover:bg-white/10"
+                            className="min-h-[44px] rounded-full border border-tc-line-strong px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                           >
                             Nghe lại
                           </button>
@@ -903,7 +903,7 @@ export default function LearnView({
                             onClick={() =>
                               speakEnglish(prompt.word.english, true)
                             }
-                            className="min-h-[44px] rounded-full border border-white/25 px-4 text-xs font-semibold text-[#D1D1D6] hover:bg-white/10"
+                            className="min-h-[44px] rounded-full border border-tc-line-strong px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                           >
                             Nghe chậm
                           </button>
@@ -911,7 +911,7 @@ export default function LearnView({
                       </div>
                     ) : (
                       <>
-                        <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#A1A1A6] md:text-xs">
+                        <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-tc-ash md:text-xs">
                           {prompt.direction === 'en_to_vi'
                             ? 'Chọn nghĩa tiếng Việt đúng'
                             : prompt.kind === 'typing'
@@ -925,7 +925,7 @@ export default function LearnView({
                               ? 'clamp(22px, min(4vw, 7dvh), 50px)'
                               : 'clamp(26px, min(5vw, 8.5dvh), 60px)',
                           }}
-                          className="w-full whitespace-normal break-words font-extrabold leading-[1.14] tracking-tight text-white"
+                          className="w-full whitespace-normal break-words font-extrabold leading-[1.14] tracking-tight text-tc-ink"
                         >
                           {prompt.direction === 'en_to_vi'
                             ? prompt.word.english
@@ -939,7 +939,7 @@ export default function LearnView({
                                 "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
                               fontSize: 'clamp(15px, min(2vw, 3.6dvh), 24px)',
                             }}
-                            className="mt-1.5 text-[#2997FF]"
+                            className="mt-1.5 text-tc-sea-text"
                           >
                             {prompt.word.ipa}
                           </p>
@@ -957,8 +957,8 @@ export default function LearnView({
                   aria-live="polite"
                   className={`shrink-0 border-2 p-3 md:p-4 ${
                     feedback.isCorrect
-                      ? 'border-[#168052] bg-[#EBF7F1] text-[#0F5D3B]'
-                      : 'border-[#D9531E] bg-[#FDF1EB] text-[#A63608]'
+                      ? 'border-tc-success bg-tc-success-surface text-tc-success'
+                      : 'border-tc-danger bg-tc-danger-surface text-tc-danger'
                   }`}
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -980,7 +980,7 @@ export default function LearnView({
                     <button
                       type="button"
                       onClick={handleContinue}
-                      className="min-h-[46px] shrink-0 rounded-full bg-[#1D1D1F] px-6 text-sm font-bold text-white hover:bg-black md:text-base"
+                      className="min-h-[46px] shrink-0 rounded-full bg-tc-straw px-6 text-sm font-bold text-tc-on-straw hover:bg-tc-straw md:text-base"
                     >
                       Tiếp tục (Enter)
                     </button>
@@ -1001,10 +1001,10 @@ export default function LearnView({
                           key={opt.id}
                           type="button"
                           onClick={() => handleAnswer(opt.isCorrect)}
-                          className="flex min-h-[60px] items-center justify-center border-2 border-black/15 bg-white px-3 py-2 text-center text-sm font-bold text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF] hover:text-[#005BB5] active:scale-[0.99] md:min-h-[78px] md:text-lg landscape:min-h-[52px] landscape:text-sm"
+                          className="flex min-h-[60px] items-center justify-center border-2 border-tc-line bg-tc-card px-3 py-2 text-center text-sm font-bold text-tc-ink hover:border-tc-sea-line hover:bg-tc-sea-surface hover:text-tc-sea-text active:scale-[0.99] md:min-h-[78px] md:text-lg landscape:min-h-[52px] landscape:text-sm"
                         >
                           <span className="whitespace-normal break-words leading-snug">
-                            <span className="mr-1 text-[#6E6E73]">
+                            <span className="mr-1 text-tc-ash">
                               {idx + 1}.
                             </span>
                             {opt.label}
@@ -1044,12 +1044,12 @@ export default function LearnView({
                         }
                         onChange={(e) => setTypedInput(e.target.value)}
                         placeholder="Nhập từ tiếng Anh..."
-                        className="min-h-[50px] min-w-0 flex-1 border-2 border-black/20 bg-white px-3.5 text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none sm:text-lg md:min-h-[60px] md:px-4 md:text-xl"
+                        className="min-h-[50px] min-w-0 flex-1 border-2 border-tc-line-strong bg-tc-card px-3.5 text-base font-semibold text-tc-ink placeholder:font-normal placeholder:text-tc-ash focus:border-tc-focus focus:outline-none sm:text-lg md:min-h-[60px] md:px-4 md:text-xl"
                       />
                       <button
                         type="submit"
                         disabled={!typedInput.trim()}
-                        className="min-h-[50px] shrink-0 rounded-full bg-[#0071E3] px-4 text-sm font-bold text-white hover:bg-[#0076DF] disabled:cursor-not-allowed disabled:bg-[#D2D2D7] disabled:text-[#6E6E73] sm:px-7 sm:text-base md:min-h-[60px]"
+                        className="min-h-[50px] shrink-0 rounded-full bg-tc-straw px-4 text-sm font-bold text-tc-on-straw hover:bg-tc-straw disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:px-7 sm:text-base md:min-h-[60px]"
                       >
                         Kiểm tra
                       </button>
@@ -1060,7 +1060,7 @@ export default function LearnView({
                     <button
                       type="button"
                       onClick={() => handleAnswer(false, true)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-[#F5F5F7] px-4 text-xs font-bold text-[#1D1D1F] hover:border-[#D9531E] hover:text-[#D9531E] md:text-sm"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-paper px-4 text-xs font-bold text-tc-ink hover:border-tc-danger hover:text-tc-danger md:text-sm"
                     >
                       <HelpCircle className="h-4 w-4" />
                       <span>Em chưa nhớ</span>

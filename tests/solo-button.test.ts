@@ -154,8 +154,8 @@ describe('Chơi một mình S2 (4): G15 on the new button and page', () => {
   const button = view.slice(view.indexOf('{canPlaySolo(lesson, sourceMode)'), view.indexOf(') : (', view.indexOf('{canPlaySolo(lesson, sourceMode)')));
 
   it('tap targets ≥ 44 px, 16 px text on the page, no theme tokens, no fixed widths that overflow', () => {
-    assert.match(button, /min-h-\[44px\]/);
-    assert.match(page, /const BTN =\s*'inline-flex min-h-\[44px\] w-full[^']*text-base/);
+    assert.match(button, /min-h-12|min-h-\[44px\]/);
+    assert.match(page, /const BTN =\s*'inline-flex min-h-12 w-full[^']*text-base/);
     for (const src of [page, button]) {
       assert.doesNotMatch(src, /bg-background|text-background|text-foreground/);
       assert.doesNotMatch(src, /\bw-\[(3[7-9]\d|[4-9]\d\d)px\]|min-w-\[(3[6-9]\d|[4-9]\d\d)px\]/, 'nothing wider than a 360 px screen');
@@ -164,18 +164,24 @@ describe('Chơi một mình S2 (4): G15 on the new button and page', () => {
     assert.match(page, /px-4/);
   });
 
-  it('own colours, fixed for light and dark OS (colorScheme light), contrast ≥ 4.5:1', () => {
-    assert.match(page, /colorScheme: 'light'/);
+  it('uses tc-* theme tokens (light and dark via data-tc-page), contrast ≥ 4.5:1', () => {
+    assert.match(page, /data-tc-page/);
+    assert.match(page, /TcSiteBar/);
+    assert.match(page, /bg-tc-paper/);
+    assert.match(page, /bg-tc-card/);
+    assert.match(page, /bg-tc-straw text-tc-on-straw/);
+    // Light & dark token pairs from app/globals.css
     const pairs: [string, string][] = [
-      ['#FFFFFF', '#005BB5'], // Vào trận / Đăng nhập
-      ['#1D1D1F', '#FFFFFF'], // title, Về Bài của tôi, the button on Bài của tôi
-      ['#3A3A3C', '#FFFFFF'], // body text
-      ['#8A1C1C', '#FFFFFF'], // error
-      ['#004A94', '#FFFFFF'], // label
-      ['#1D1D1F', '#F5F5F7'], // hover
+      ['#14110E', '#F2B632'], // tc-on-straw on tc-straw
+      ['#14110E', '#FFFFFF'], // tc-ink on tc-card (light)
+      ['#5F5A53', '#FFFFFF'], // tc-ash on tc-card (light)
+      ['#B3261E', '#FFFFFF'], // tc-danger on tc-card (light)
+      ['#1F5677', '#FFFFFF'], // tc-sea-text on tc-card (light)
+      ['#F6F3EE', '#1F1C17'], // tc-ink on tc-card (dark)
+      ['#B4AEA4', '#1F1C17'], // tc-ash on tc-card (dark)
+      ['#FF9A92', '#1F1C17'], // tc-danger on tc-card (dark)
     ];
     for (const [fg, bg] of pairs) {
-      assert.ok(page.includes(fg.toUpperCase()) || page.includes(fg) || view.includes(fg) || fg === '#FFFFFF', fg);
       assert.ok(contrast(fg, bg) >= 4.5, `${fg} on ${bg}: ${contrast(fg, bg).toFixed(2)}`);
     }
   });

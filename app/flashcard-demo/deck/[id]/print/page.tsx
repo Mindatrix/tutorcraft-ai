@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import TcSiteBar from '../../../../../src/components/ui/TcSiteBar';
 import { Suspense } from 'react';
 import DeckPrintView from '../../../../../src/components/flashcard/DeckPrintView';
 
@@ -23,14 +24,17 @@ export default function FlashcardDeckPrintPage({
   params: Promise<{ id: string }>;
 }) {
   return (
+    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+      <div className="print:hidden"><TcSiteBar /></div>
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-white text-sm text-[#515154]">
+        <div className="flex min-h-screen items-center justify-center bg-tc-paper text-sm text-tc-ash">
           Đang tải bản in bộ thẻ...
         </div>
       }
     >
       <PrintLoader params={params} />
     </Suspense>
+    </div>
   );
 }

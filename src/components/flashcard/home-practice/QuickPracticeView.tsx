@@ -243,10 +243,10 @@ export default function QuickPracticeView() {
 
   if (isApiMode && apiLoading) {
     return (
-      <div className="min-h-[100dvh] bg-[#F5F5F7] px-4 py-10 text-[#1D1D1F] antialiased">
+      <div className="min-h-[100dvh] bg-tc-paper px-4 py-10 text-tc-ink antialiased">
         <div
           role="status"
-          className="mx-auto max-w-md border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+          className="mx-auto max-w-md border border-tc-line bg-tc-card p-6 text-center text-sm font-semibold text-tc-ash"
         >
           Đang tải bài luyện nhanh...
         </div>
@@ -256,22 +256,22 @@ export default function QuickPracticeView() {
 
   if (isApiMode && apiLoadError) {
     return (
-      <div className="min-h-[100dvh] bg-[#F5F5F7] px-4 py-10 text-[#1D1D1F] antialiased">
+      <div className="min-h-[100dvh] bg-tc-paper px-4 py-10 text-tc-ink antialiased">
         <div
           role="alert"
-          className="mx-auto max-w-md space-y-4 border border-black/15 bg-white p-6 text-center"
+          className="mx-auto max-w-md space-y-4 border border-tc-line bg-tc-card p-6 text-center"
         >
-          <h1 className="text-lg font-bold text-[#1D1D1F]">
+          <h1 className="text-lg font-bold text-tc-ink">
             {apiLoadError.code === 'unauthorized'
               ? 'Đăng nhập bằng mã lớp trước'
               : 'Chưa tải được bài luyện nhanh'}
           </h1>
-          <p className="text-sm text-[#515154]">{apiLoadError.message}</p>
+          <p className="text-sm text-tc-ash">{apiLoadError.message}</p>
           <div className="flex flex-wrap justify-center gap-2">
             {apiLoadError.code === 'unauthorized' ? (
               <Link
                 href="/student/login"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 <span>Đăng nhập học sinh</span>
@@ -280,7 +280,7 @@ export default function QuickPracticeView() {
               <button
                 type="button"
                 onClick={() => setReloadTick((n) => n + 1)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-sm font-bold text-white hover:opacity-95"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:opacity-95"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Thử lại</span>
@@ -288,7 +288,7 @@ export default function QuickPracticeView() {
             )}
             <Link
               href={backToHomeHref}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/25 bg-white px-5 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-5 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Về Bài của tôi</span>
@@ -301,19 +301,19 @@ export default function QuickPracticeView() {
 
   if (!lesson || questions.length === 0) {
     return (
-      <div className="min-h-[100dvh] bg-[#F5F5F7] px-4 py-10 text-[#1D1D1F] antialiased">
-        <div className="mx-auto max-w-md space-y-4 border border-black/15 bg-white p-6 text-center">
-          <h1 className="text-lg font-bold text-[#1D1D1F]">
+      <div className="min-h-[100dvh] bg-tc-paper px-4 py-10 text-tc-ink antialiased">
+        <div className="mx-auto max-w-md space-y-4 border border-tc-line bg-tc-card p-6 text-center">
+          <h1 className="text-lg font-bold text-tc-ink">
             Không tìm thấy bài luyện nhanh
           </h1>
-          <p className="text-sm text-[#515154]">
+          <p className="text-sm text-tc-ash">
             {isApiMode
               ? 'Bài học không thuộc lớp của em, đã bị tắt hoặc chưa đủ tối thiểu 2 từ vựng.'
               : 'Bài học chưa có trong dữ liệu mẫu hoặc chưa đủ tối thiểu 2 từ vựng để tạo câu hỏi trắc nghiệm.'}
           </p>
           <Link
             href={backToHomeHref}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Về Bài của tôi</span>
@@ -328,29 +328,29 @@ export default function QuickPracticeView() {
     : Math.round(((currentIndex + (hasAnsweredCurrent ? 1 : 0)) / questions.length) * 100);
 
   return (
-    <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
+    <div className="min-h-[100dvh] bg-tc-paper text-tc-ink antialiased">
       {/* Header cố định nền sáng */}
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-white">
+      <header className="sticky top-0 z-30 border-b border-tc-line bg-tc-card">
         <div className="mx-auto flex min-h-[56px] max-w-[760px] items-center justify-between gap-2 px-3 sm:px-6">
           <button
             type="button"
             onClick={handleExitMidway}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>{finishedResult ? 'Bài của tôi' : 'Thoát'}</span>
           </button>
 
           <div className="min-w-0 text-center">
-            <p className="truncate text-xs font-bold text-[#005BB5]">
+            <p className="truncate text-xs font-bold text-tc-sea-text">
               {lesson.topicName}
             </p>
-            <p className="truncate text-sm font-bold text-[#1D1D1F]">
+            <p className="truncate text-sm font-bold text-tc-ink">
               {lesson.title}
             </p>
           </div>
 
-          <span className="shrink-0 rounded-full border border-black/15 bg-[#F5F5F7] px-3 py-1 text-xs font-bold tabular-nums text-[#1D1D1F]">
+          <span className="shrink-0 rounded-full border border-tc-line bg-tc-paper px-3 py-1 text-xs font-bold tabular-nums text-tc-ink">
             {finishedResult
               ? `${questions.length}/${questions.length}`
               : `${currentIndex + 1}/${questions.length}`}
@@ -358,9 +358,9 @@ export default function QuickPracticeView() {
         </div>
 
         {/* Thanh tiến độ */}
-        <div className="h-1.5 w-full bg-[#E5E5EA]">
+        <div className="h-1.5 w-full bg-tc-paper">
           <div
-            className="h-full bg-[#005BB5] transition-all duration-200"
+            className="h-full bg-tc-straw transition-all duration-200"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -371,14 +371,14 @@ export default function QuickPracticeView() {
         {!isApiMode && (
           <div
             role="status"
-            className="flex items-start gap-2 border border-[#B45309]/45 bg-[#FFF7E0] px-3.5 py-2.5 text-xs font-semibold text-[#1D1D1F]"
+            className="flex items-start gap-2 border border-tc-sea-line bg-tc-sea-surface px-3.5 py-2.5 text-xs font-semibold text-tc-ink"
           >
             <Info
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+              className="mt-0.5 h-4 w-4 shrink-0 text-tc-sea-text"
               aria-hidden="true"
             />
             <p className="break-words">
-              <strong className="text-[#92400E]">
+              <strong className="text-tc-sea-text">
                 Dữ liệu mẫu — chưa nối máy chủ.
               </strong>{' '}
               Kết quả tạm lưu trên trình duyệt để cập nhật mục Đề xuất cho bạn.
@@ -390,22 +390,22 @@ export default function QuickPracticeView() {
           /* MÀN KẾT QUẢ */
           <section
             aria-label="Kết quả luyện nhanh"
-            className="space-y-5 border border-black/15 bg-white p-5 sm:p-7"
+            className="space-y-5 border border-tc-line bg-tc-card p-5 sm:p-7"
           >
             <div className="space-y-2 text-center">
               <Trophy
-                className="mx-auto h-10 w-10 text-[#005BB5]"
+                className="mx-auto h-10 w-10 text-tc-sea-text"
                 aria-hidden="true"
               />
-              <h1 className="text-xl font-bold text-[#1D1D1F]">
+              <h1 className="text-xl font-bold text-tc-ink">
                 Hoàn thành lượt Luyện nhanh!
               </h1>
-              <p className="text-3xl font-extrabold tabular-nums text-[#005BB5]">
+              <p className="text-3xl font-extrabold tabular-nums text-tc-sea-text">
                 {finishedResult.correct}/{finishedResult.total} câu đúng
               </p>
-              <p className="text-sm font-semibold text-[#515154]">
+              <p className="text-sm font-semibold text-tc-ash">
                 Tỷ lệ đúng:{' '}
-                <strong className="text-[#1D1D1F]">
+                <strong className="text-tc-ink">
                   {Math.round(
                     (finishedResult.correct / finishedResult.total) * 100,
                   )}
@@ -415,11 +415,11 @@ export default function QuickPracticeView() {
             </div>
 
             {finishedResult.wrongWordIds.length > 0 ? (
-              <div className="space-y-2 border border-[#B42318]/30 bg-[#FEF2F2] p-4">
-                <h2 className="text-sm font-bold text-[#991B1B]">
+              <div className="space-y-2 border border-tc-danger bg-tc-danger-surface p-4">
+                <h2 className="text-sm font-bold text-tc-danger">
                   Các từ em cần xem lại ({finishedResult.wrongWordIds.length} từ):
                 </h2>
-                <ul className="divide-y divide-[#B42318]/15">
+                <ul className="divide-y divide-tc-danger">
                   {finishedResult.wrongWordIds.map((wid) => {
                     const w = wordById.get(wid);
                     if (!w) return null;
@@ -428,17 +428,17 @@ export default function QuickPracticeView() {
                         key={wid}
                         className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm"
                       >
-                        <strong className="font-bold text-[#1D1D1F]">
+                        <strong className="font-bold text-tc-ink">
                           {w.en}
                         </strong>
-                        <span className="text-[#3A3A3C]">{w.vi}</span>
+                        <span className="text-tc-ash">{w.vi}</span>
                       </li>
                     );
                   })}
                 </ul>
               </div>
             ) : (
-              <p className="border border-[#1B7A43]/40 bg-[#EAF6EE] p-4 text-center text-sm font-bold text-[#14532D]">
+              <p className="border border-tc-success bg-tc-success-surface p-4 text-center text-sm font-bold text-tc-success">
                 Tuyệt vời! Em trả lời đúng tất cả các từ trong lượt này.
               </p>
             )}
@@ -447,7 +447,7 @@ export default function QuickPracticeView() {
             {isApiMode && submitState === 'submitting' && (
               <p
                 role="status"
-                className="border border-black/15 bg-[#F5F5F7] px-3.5 py-2.5 text-center text-xs font-semibold text-[#515154]"
+                className="border border-tc-line bg-tc-paper px-3.5 py-2.5 text-center text-xs font-semibold text-tc-ash"
               >
                 Đang lưu kết quả lên máy chủ...
               </p>
@@ -455,7 +455,7 @@ export default function QuickPracticeView() {
             {isApiMode && submitState === 'saved' && (
               <p
                 role="status"
-                className="border border-[#1B7A43]/40 bg-[#EAF6EE] px-3.5 py-2.5 text-center text-xs font-semibold text-[#14532D]"
+                className="border border-tc-success bg-tc-success-surface px-3.5 py-2.5 text-center text-xs font-semibold text-tc-success"
               >
                 Đã lưu kết quả lượt luyện lên máy chủ.
               </p>
@@ -463,7 +463,7 @@ export default function QuickPracticeView() {
             {isApiMode && submitState === 'error' && submitError && (
               <div
                 role="alert"
-                className="space-y-2.5 border border-[#B42318]/40 bg-[#FEF2F2] p-3.5 text-xs text-[#991B1B]"
+                className="space-y-2.5 border border-tc-danger bg-tc-danger-surface p-3.5 text-xs text-tc-danger"
               >
                 <p className="flex items-start gap-2 font-semibold">
                   <AlertTriangle
@@ -476,7 +476,7 @@ export default function QuickPracticeView() {
                   {submitError.code === 'unauthorized' ? (
                     <Link
                       href="/student/login"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-4 text-xs font-bold text-white hover:bg-[#004A94]"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
                     >
                       <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Đăng nhập lại</span>
@@ -487,7 +487,7 @@ export default function QuickPracticeView() {
                       onClick={() =>
                         void submitResultToApi(lesson.id, finishedResult, true)
                       }
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:opacity-95"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Thử gửi lại kết quả</span>
@@ -504,7 +504,7 @@ export default function QuickPracticeView() {
                   onClick={() =>
                     startNewRound(direction, finishedResult.wrongWordIds)
                   }
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#92400E] px-5 text-xs font-bold text-white hover:bg-[#78350F]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -515,14 +515,14 @@ export default function QuickPracticeView() {
               <button
                 type="button"
                 onClick={() => startNewRound(direction, undefined)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-5 text-xs font-bold text-tc-ink hover:bg-tc-paper"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Luyện lại cả bài</span>
               </button>
               <Link
                 href={backToHomeHref}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#005BB5] px-5 text-xs font-bold text-white hover:bg-[#004A94]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Về Bài của tôi</span>
@@ -534,11 +534,11 @@ export default function QuickPracticeView() {
           currentQuestion && (
             <section
               aria-label="Câu hỏi luyện nhanh"
-              className="space-y-5 border border-black/15 bg-white p-4 sm:p-6"
+              className="space-y-5 border border-tc-line bg-tc-card p-4 sm:p-6"
             >
               {/* Chuyển chiều hỏi */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-3">
-                <span className="text-xs font-semibold text-[#515154]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-tc-line pb-3">
+                <span className="text-xs font-semibold text-tc-ash">
                   {onlyWordIds && onlyWordIds.length > 0
                     ? 'Đang ôn lại các từ sai'
                     : 'Chọn đáp án đúng nhất'}
@@ -550,8 +550,8 @@ export default function QuickPracticeView() {
                     aria-pressed={direction === 'en-vi'}
                     className={`min-h-[44px] rounded-full border px-3 text-xs font-semibold ${
                       direction === 'en-vi'
-                        ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                        : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                        ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                        : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                     }`}
                   >
                     Anh → Việt
@@ -562,8 +562,8 @@ export default function QuickPracticeView() {
                     aria-pressed={direction === 'vi-en'}
                     className={`min-h-[44px] rounded-full border px-3 text-xs font-semibold ${
                       direction === 'vi-en'
-                        ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                        : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                        ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                        : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                     }`}
                   >
                     Việt → Anh
@@ -573,14 +573,14 @@ export default function QuickPracticeView() {
 
               {/* Từ cần hỏi */}
               <div className="py-3 text-center">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#515154]">
+                <p className="text-xs font-bold uppercase tracking-wider text-tc-ash">
                   {direction === 'en-vi' ? 'Nghĩa tiếng Việt là gì?' : 'Từ tiếng Anh là gì?'}
                 </p>
-                <h1 className="mt-2 break-words text-2xl font-extrabold text-[#1D1D1F] sm:text-3xl">
+                <h1 className="mt-2 break-words text-2xl font-extrabold text-tc-ink sm:text-3xl">
                   {currentQuestion.prompt}
                 </h1>
                 {currentQuestion.promptIpa && (
-                  <p className="mt-1 text-sm font-medium text-[#005BB5]">
+                  <p className="mt-1 text-sm font-medium text-tc-sea-text">
                     {currentQuestion.promptIpa}
                   </p>
                 )}
@@ -591,16 +591,16 @@ export default function QuickPracticeView() {
                 {currentQuestion.choices.map((choice) => {
                   const isPicked = chosenWordId === choice.wordId;
                   let btnClass =
-                    'border-black/25 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]';
+                    'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper';
                   if (hasAnsweredCurrent) {
                     if (choice.isCorrect) {
                       btnClass =
-                        'border-[#1B7A43] bg-[#EAF6EE] text-[#14532D]';
+                        'border-tc-success bg-tc-success-surface text-tc-success';
                     } else if (isPicked) {
                       btnClass =
-                        'border-[#B42318] bg-[#FEF2F2] text-[#991B1B]';
+                        'border-tc-danger bg-tc-danger-surface text-tc-danger';
                     } else {
-                      btnClass = 'border-black/15 bg-[#F5F5F7] text-[#515154]';
+                      btnClass = 'border-tc-line bg-tc-paper text-tc-ash';
                     }
                   }
 
@@ -615,13 +615,13 @@ export default function QuickPracticeView() {
                       <span className="break-words">{choice.text}</span>
                       {hasAnsweredCurrent && choice.isCorrect && (
                         <Check
-                          className="h-4 w-4 shrink-0 text-[#14532D]"
+                          className="h-4 w-4 shrink-0 text-tc-success"
                           aria-hidden="true"
                         />
                       )}
                       {hasAnsweredCurrent && isPicked && !choice.isCorrect && (
                         <X
-                          className="h-4 w-4 shrink-0 text-[#991B1B]"
+                          className="h-4 w-4 shrink-0 text-tc-danger"
                           aria-hidden="true"
                         />
                       )}
@@ -637,8 +637,8 @@ export default function QuickPracticeView() {
                   aria-live="polite"
                   className={`flex flex-col gap-3 border p-4 sm:flex-row sm:items-center sm:justify-between ${
                     chosenWordId === currentQuestion.wordId
-                      ? 'border-[#1B7A43]/40 bg-[#EAF6EE] text-[#14532D]'
-                      : 'border-[#B42318]/40 bg-[#FEF2F2] text-[#991B1B]'
+                      ? 'border-tc-success bg-tc-success-surface text-tc-success'
+                      : 'border-tc-danger bg-tc-danger-surface text-tc-danger'
                   }`}
                 >
                   <div className="space-y-0.5 text-sm">
@@ -647,7 +647,7 @@ export default function QuickPracticeView() {
                         ? 'Chính xác!'
                         : 'Chưa đúng rồi!'}
                     </p>
-                    <p className="text-xs font-semibold text-[#1D1D1F]">
+                    <p className="text-xs font-semibold text-tc-ink">
                       Đáp án đúng: <strong>{currentQuestion.wordEn}</strong> —{' '}
                       {currentQuestion.wordVi}
                     </p>
@@ -656,7 +656,7 @@ export default function QuickPracticeView() {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
                   >
                     <span>
                       {currentIndex + 1 < questions.length

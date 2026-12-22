@@ -362,24 +362,24 @@ export default function PasteDeckModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="paste-deck-modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-tc-ink/50 sm:items-center sm:p-4"
     >
-      <div className="flex max-h-[94dvh] w-full max-w-4xl flex-col border border-black/15 bg-white shadow-2xl">
+      <div className="flex max-h-[94dvh] w-full max-w-4xl flex-col border border-tc-line bg-tc-card">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-black/10 bg-[#F5F5F7] px-4 py-3 sm:px-6">
+        <div className="flex items-center justify-between gap-3 border-b border-tc-line bg-tc-paper px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <ClipboardPaste
-              className="h-5 w-5 shrink-0 text-[#0071E3]"
+              className="h-5 w-5 shrink-0 text-tc-sea-text"
               aria-hidden="true"
             />
             <div className="min-w-0">
               <h2
                 id="paste-deck-modal-title"
-                className="truncate text-base font-bold text-[#1D1D1F]"
+                className="truncate text-base font-bold text-tc-ink"
               >
                 Dán danh sách từ vựng
               </h2>
-              <p className="text-xs text-[#515154]">
+              <p className="text-xs text-tc-ash">
                 Mỗi dòng một thẻ: &ldquo;từ - nghĩa&rdquo; hoặc Tab / dấu phẩy
                 (tối đa {MAX_PASTE_LINES} dòng)
               </p>
@@ -390,7 +390,7 @@ export default function PasteDeckModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp dán danh sách"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -399,7 +399,7 @@ export default function PasteDeckModal({
         {/* Scrollable Body */}
         <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6">
           {/* Chọn đích: Tạo bộ mới hoặc Thêm vào bộ có sẵn */}
-          <div className="space-y-3 border border-black/10 bg-[#FBFBFD] p-3.5 sm:p-4">
+          <div className="space-y-3 border border-tc-line bg-tc-paper p-3.5 sm:p-4">
             <div
               className="flex flex-wrap gap-2"
               role="group"
@@ -411,8 +411,8 @@ export default function PasteDeckModal({
                 onClick={() => setTargetMode('new')}
                 className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-semibold transition-colors ${
                   targetMode === 'new'
-                    ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                    : 'border-black/15 bg-white text-[#515154] hover:text-[#1D1D1F]'
+                    ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                    : 'border-tc-line bg-tc-card text-tc-ash hover:text-tc-ink'
                 }`}
               >
                 Tạo bộ mới
@@ -424,8 +424,8 @@ export default function PasteDeckModal({
                   onClick={() => setTargetMode('existing')}
                   className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-semibold transition-colors ${
                     targetMode === 'existing'
-                      ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                      : 'border-black/15 bg-white text-[#515154] hover:text-[#1D1D1F]'
+                      ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                      : 'border-tc-line bg-tc-card text-tc-ash hover:text-tc-ink'
                   }`}
                 >
                   Thêm vào bộ có sẵn
@@ -453,15 +453,15 @@ export default function PasteDeckModal({
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <label
                       htmlFor="paste-deck-title"
-                      className="font-semibold text-[#1D1D1F]"
+                      className="font-semibold text-tc-ink"
                     >
                       Tên bộ thẻ (bắt buộc)
                     </label>
                     <span
                       className={
                         deckTitle.trim().length > MAX_DECK_TITLE_LENGTH
-                          ? 'font-semibold text-[#991B1B]'
-                          : 'text-[#515154]'
+                          ? 'font-semibold text-tc-danger'
+                          : 'text-tc-ash'
                       }
                     >
                       {deckTitle.trim().length}/{MAX_DECK_TITLE_LENGTH}
@@ -474,13 +474,13 @@ export default function PasteDeckModal({
                     value={deckTitle}
                     onChange={(e) => setDeckTitle(e.target.value)}
                     placeholder="Ví dụ: Từ vựng Unit 5 - Du lịch"
-                    className="min-h-[44px] w-full border border-black/20 bg-white px-3 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+                    className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
                   />
                 </div>
                 <div className="sm:col-span-4">
                   <label
                     htmlFor="paste-deck-level"
-                    className="mb-1 block text-xs font-semibold text-[#1D1D1F]"
+                    className="mb-1 block text-xs font-semibold text-tc-ink"
                   >
                     Trình độ
                   </label>
@@ -488,7 +488,7 @@ export default function PasteDeckModal({
                     id="paste-deck-level"
                     value={deckLevel}
                     onChange={(e) => setDeckLevel(e.target.value as CefrLevel)}
-                    className="min-h-[44px] w-full border border-black/20 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                    className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                   >
                     {CEFR_LEVELS.map((lv) => (
                       <option key={lv} value={lv}>
@@ -503,7 +503,7 @@ export default function PasteDeckModal({
               <div>
                 <label
                   htmlFor="paste-target-deck"
-                  className="mb-1 block text-xs font-semibold text-[#1D1D1F]"
+                  className="mb-1 block text-xs font-semibold text-tc-ink"
                 >
                   Chọn bộ thẻ muốn thêm từ vào
                 </label>
@@ -511,7 +511,7 @@ export default function PasteDeckModal({
                   id="paste-target-deck"
                   value={targetDeckId}
                   onChange={(e) => setTargetDeckId(e.target.value)}
-                  className="min-h-[44px] w-full border border-black/20 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                  className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                 >
                   {existingDecks.map((s) => (
                     <option key={s.deck.id} value={s.deck.id}>
@@ -527,7 +527,7 @@ export default function PasteDeckModal({
           <div>
             <label
               htmlFor="paste-deck-textarea"
-              className="mb-1 block text-xs font-semibold text-[#1D1D1F]"
+              className="mb-1 block text-xs font-semibold text-tc-ink"
             >
               Dán danh sách vào đây (phân cách bằng Tab, &ldquo; - &rdquo;,
               &ldquo; – &rdquo;, &ldquo; — &rdquo;, &ldquo; | &rdquo;, &ldquo; :
@@ -541,16 +541,16 @@ export default function PasteDeckModal({
               placeholder={
                 'ecosystem\thệ sinh thái\nhabitat - môi trường sống\nbreeze, làn gió nhẹ'
               }
-              className="w-full border border-black/20 bg-white p-3 text-base leading-relaxed text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+              className="w-full border border-tc-line-strong bg-tc-card p-3 text-base leading-relaxed text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
             />
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#515154]">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-tc-ash">
               <span>
                 Giới hạn: tối đa {MAX_PASTE_LINES} dòng · từ ≤ {MAX_TERM_LENGTH}{' '}
                 ký tự · nghĩa ≤ {MAX_MEANING_LENGTH} ký tự · Chưa bấm Nhập sẽ
                 không ghi vào thư viện.
               </span>
               {isParsing && (
-                <span className="font-semibold text-[#005BB5]">
+                <span className="font-semibold text-tc-sea-text">
                   Đang phân tích...
                 </span>
               )}
@@ -560,10 +560,10 @@ export default function PasteDeckModal({
           {truncatedCount > 0 && (
             <div
               role="alert"
-              className="flex items-start gap-2 border border-[#D9531E]/35 bg-[#FDF1EB] px-3 py-2 text-xs font-medium text-[#A63608]"
+              className="flex items-start gap-2 border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs font-medium text-tc-danger"
             >
               <AlertTriangle
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#D9531E]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-tc-danger"
                 aria-hidden="true"
               />
               <span>
@@ -578,24 +578,24 @@ export default function PasteDeckModal({
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="font-bold text-[#1D1D1F]">
+                <span className="font-bold text-tc-ink">
                   Xem trước ({evaluatedRows.length} dòng)
                 </span>
-                <span className="rounded-full bg-[#EAF6EE] px-2.5 py-0.5 font-semibold text-[#14532D]">
+                <span className="rounded-full bg-tc-success-surface px-2.5 py-0.5 font-semibold text-tc-success">
                   Chọn nhập: {selectedValidRows.length}/{validRows.length}
                 </span>
                 {errorCount > 0 && (
-                  <span className="rounded-full bg-[#FEF2F2] px-2.5 py-0.5 font-semibold text-[#991B1B]">
+                  <span className="rounded-full bg-tc-danger-surface px-2.5 py-0.5 font-semibold text-tc-danger">
                     {errorCount} dòng lỗi
                   </span>
                 )}
                 {duplicateCount > 0 && (
-                  <span className="rounded-full bg-[#FFFBEB] px-2.5 py-0.5 font-semibold text-[#78350F]">
+                  <span className="rounded-full bg-tc-sea-surface px-2.5 py-0.5 font-semibold text-tc-sea-text">
                     {duplicateCount} trùng từ
                   </span>
                 )}
                 {needsReviewCount > 0 && (
-                  <span className="rounded-full bg-[#FFF7E0] px-2.5 py-0.5 font-semibold text-[#78350F]">
+                  <span className="rounded-full bg-tc-sea-surface px-2.5 py-0.5 font-semibold text-tc-sea-text">
                     {needsReviewCount} cần xem lại
                   </span>
                 )}
@@ -612,7 +612,7 @@ export default function PasteDeckModal({
                         setUncheckedIds(new Set());
                       }
                     }}
-                    className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                    className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                   >
                     {selectedValidRows.length === validRows.length
                       ? 'Bỏ chọn tất cả'
@@ -623,7 +623,7 @@ export default function PasteDeckModal({
                   type="button"
                   onClick={handleAddEmptyRow}
                   disabled={rows.length >= MAX_PASTE_LINES}
-                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-xs font-semibold text-tc-ink hover:bg-tc-paper disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Thêm dòng</span>
@@ -632,19 +632,19 @@ export default function PasteDeckModal({
             </div>
 
             {evaluatedRows.length === 0 ? (
-              <div className="border border-dashed border-black/20 bg-[#F5F5F7] px-4 py-6 text-center text-xs text-[#515154]">
+              <div className="border border-dashed border-tc-line-strong bg-tc-paper px-4 py-6 text-center text-xs text-tc-ash">
                 Dán danh sách ở ô phía trên để xem bảng thẻ, bỏ chọn từng dòng
                 hoặc chỉnh sửa trực tiếp trước khi nhập.
               </div>
             ) : (
               <div>
-                <p className="mb-1.5 text-xs text-[#515154] sm:hidden">
+                <p className="mb-1.5 text-xs text-tc-ash sm:hidden">
                   Vuốt ngang để xem thêm
                 </p>
-                <div className="overflow-x-auto border border-black/15">
+                <div className="overflow-x-auto border border-tc-line">
                 <table className="w-full min-w-[320px] border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-black/10 bg-[#F5F5F7] text-[#3A3A3C]">
+                    <tr className="border-b border-tc-line bg-tc-paper text-tc-ash">
                       <th className="w-12 px-2 py-2 font-semibold">Chọn</th>
                       <th className="px-2 py-2 font-semibold">Từ tiếng Anh</th>
                       <th className="px-2 py-2 font-semibold">
@@ -658,7 +658,7 @@ export default function PasteDeckModal({
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-black/10">
+                  <tbody className="divide-y divide-tc-line">
                     {shownRows.map((row, idx) => {
                       const hasErr = Boolean(row.error);
                       const hasDup = row.duplicateKind !== 'none';
@@ -669,10 +669,10 @@ export default function PasteDeckModal({
                           key={row.id}
                           className={
                             hasErr
-                              ? 'bg-[#FEF2F2]'
+                              ? 'bg-tc-danger-surface'
                               : needsReview || hasDup
-                                ? 'bg-[#FFFBEB]'
-                                : 'bg-white'
+                                ? 'bg-tc-sea-surface'
+                                : 'bg-tc-card'
                           }
                         >
                           <td className="px-2 py-2 align-top">
@@ -683,9 +683,9 @@ export default function PasteDeckModal({
                                 disabled={hasErr}
                                 onChange={() => handleToggleRowSelection(row.id)}
                                 aria-label={`Chọn nhập dòng ${idx + 1}`}
-                                className="h-4 w-4 accent-[#1D1D1F]"
+                                className="h-4 w-4 accent-tc-focus"
                               />
-                              <span className="font-mono text-xs text-[#515154]">
+                              <span className="font-mono text-xs text-tc-ash">
                                 {idx + 1}
                               </span>
                             </label>
@@ -698,15 +698,15 @@ export default function PasteDeckModal({
                                 handleUpdateCell(row.id, 'term', e.target.value)
                               }
                               aria-label={`Từ tiếng Anh dòng ${idx + 1}`}
-                              className="min-h-[44px] w-full min-w-[100px] border border-black/20 bg-white px-2 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                              className="min-h-[44px] w-full min-w-[100px] border border-tc-line-strong bg-tc-card px-2 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                             />
                             {needsReview && (
-                              <p className="mt-1 text-xs font-semibold text-[#78350F]">
+                              <p className="mt-1 text-xs font-semibold text-tc-sea-text">
                                 Cần xem lại: {row.reviewReason}
                               </p>
                             )}
                             {hasDup && (
-                              <p className="mt-1 text-xs font-semibold text-[#78350F]">
+                              <p className="mt-1 text-xs font-semibold text-tc-sea-text">
                                 {row.duplicateKind === 'both'
                                   ? 'Trùng trong bản dán & bộ đích'
                                   : row.duplicateKind === 'in_target_deck'
@@ -715,7 +715,7 @@ export default function PasteDeckModal({
                               </p>
                             )}
                             {hasErr && (
-                              <p className="mt-1 text-xs font-semibold text-[#991B1B]">
+                              <p className="mt-1 text-xs font-semibold text-tc-danger">
                                 {row.error}
                               </p>
                             )}
@@ -732,7 +732,7 @@ export default function PasteDeckModal({
                                 )
                               }
                               aria-label={`Nghĩa tiếng Việt dòng ${idx + 1}`}
-                              className="min-h-[44px] w-full min-w-[110px] border border-black/20 bg-white px-2 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                              className="min-h-[44px] w-full min-w-[110px] border border-tc-line-strong bg-tc-card px-2 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                             />
                             <div className="mt-1.5 sm:hidden">
                               <input
@@ -747,7 +747,7 @@ export default function PasteDeckModal({
                                 }
                                 placeholder="Ví dụ (tuỳ chọn)"
                                 aria-label={`Ví dụ dòng ${idx + 1}`}
-                                className="min-h-[44px] w-full border border-black/15 bg-[#F5F5F7] px-2 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+                                className="min-h-[44px] w-full border border-tc-line bg-tc-paper px-2 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
                               />
                             </div>
                           </td>
@@ -764,7 +764,7 @@ export default function PasteDeckModal({
                               }
                               placeholder="Ví dụ..."
                               aria-label={`Ví dụ dòng ${idx + 1}`}
-                              className="min-h-[44px] w-full min-w-[130px] border border-black/20 bg-white px-2 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+                              className="min-h-[44px] w-full min-w-[130px] border border-tc-line-strong bg-tc-card px-2 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
                             />
                           </td>
                           <td className="px-2 py-2 text-right align-top">
@@ -772,7 +772,7 @@ export default function PasteDeckModal({
                               type="button"
                               onClick={() => handleDeleteRow(row.id)}
                               aria-label={`Xóa dòng ${idx + 1}`}
-                              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5 hover:text-[#991B1B]"
+                              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper hover:text-tc-danger"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -784,13 +784,13 @@ export default function PasteDeckModal({
                 </table>
 
                 {remainingRows > 0 && (
-                  <div className="border-t border-black/10 bg-[#F5F5F7] p-2.5 text-center">
+                  <div className="border-t border-tc-line bg-tc-paper p-2.5 text-center">
                     <button
                       type="button"
                       onClick={() =>
                         setVisibleLimit((n) => n + ROWS_PAGE_STEP)
                       }
-                      className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                      className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                     >
                       Hiển thị thêm {Math.min(remainingRows, ROWS_PAGE_STEP)}{' '}
                       dòng (còn {remainingRows} dòng)
@@ -805,7 +805,7 @@ export default function PasteDeckModal({
           {submitError && (
             <div
               role="alert"
-              className="flex items-start gap-2 border border-[#C93B2B]/40 bg-[#FDF1F0] px-3 py-2 text-xs font-semibold text-[#C93B2B]"
+              className="flex items-start gap-2 border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs font-semibold text-tc-danger"
             >
               <AlertTriangle
                 className="mt-0.5 h-4 w-4 shrink-0"
@@ -817,8 +817,8 @@ export default function PasteDeckModal({
         </div>
 
         {/* Sticky Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/10 bg-[#F5F5F7] px-4 py-3 sm:px-6">
-          <p className="text-xs text-[#515154]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-tc-line bg-tc-paper px-4 py-3 sm:px-6">
+          <p className="text-xs text-tc-ash">
             {errorCount > 0
               ? `Các dòng lỗi (${errorCount}) sẽ tự động bỏ qua khi lưu.`
               : 'Nhấn Esc để đóng.'}
@@ -827,7 +827,7 @@ export default function PasteDeckModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
             >
               Hủy
             </button>
@@ -839,7 +839,7 @@ export default function PasteDeckModal({
                 (targetMode === 'new' &&
                   !validateDeckTopicAndTags({ topicId, tags }).ok)
               }
-              className="inline-flex min-h-[44px] items-center rounded-full bg-[#005BB5] px-5 text-xs font-semibold text-white hover:bg-[#004A94] disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
             >
               {targetMode === 'new'
                 ? `Tạo bộ (${selectedValidRows.length} thẻ)`

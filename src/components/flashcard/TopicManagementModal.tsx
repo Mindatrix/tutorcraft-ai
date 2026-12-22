@@ -176,19 +176,19 @@ export default function TopicManagementModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="topic-manage-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-tc-ink/50 sm:items-center sm:p-4"
     >
-      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col border border-black/15 bg-white text-[#1D1D1F] shadow-2xl">
+      <div className="flex max-h-[92dvh] w-full max-w-2xl flex-col border border-tc-line bg-tc-card text-tc-ink">
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-black/10 bg-[#F5F5F7] px-4 py-3 sm:px-6">
+        <div className="flex items-center justify-between gap-2 border-b border-tc-line bg-tc-paper px-4 py-3 sm:px-6">
           <div className="min-w-0">
             <h2
               id="topic-manage-title"
-              className="truncate text-base font-bold text-[#1D1D1F]"
+              className="truncate text-base font-bold text-tc-ink"
             >
               Quản lý chủ đề bộ thẻ
             </h2>
-            <p className="text-xs text-[#515154]">
+            <p className="text-xs text-tc-ash">
               Gán chủ đề cho dữ liệu cũ hoặc gộp chủ đề riêng bị trùng (không sửa nội dung thẻ)
             </p>
           </div>
@@ -196,14 +196,14 @@ export default function TopicManagementModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp quản lý chủ đề"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-black/10 bg-white px-4 py-2.5 sm:px-6">
+        <div className="flex flex-wrap gap-2 border-b border-tc-line bg-tc-card px-4 py-2.5 sm:px-6">
           <button
             type="button"
             onClick={() => {
@@ -212,8 +212,8 @@ export default function TopicManagementModal({
             }}
             className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-bold ${
               tab === 'unclassified'
-                ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
             }`}
           >
             <Layers className="h-4 w-4" aria-hidden="true" />
@@ -228,8 +228,8 @@ export default function TopicManagementModal({
             }}
             className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-bold ${
               tab === 'merge'
-                ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                : 'border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
             }`}
           >
             <GitMerge className="h-4 w-4" aria-hidden="true" />
@@ -242,7 +242,7 @@ export default function TopicManagementModal({
           {localError && (
             <p
               role="alert"
-              className="flex items-start gap-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#991B1B]"
+              className="flex items-start gap-2 border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs font-semibold text-tc-danger"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{localError}</span>
@@ -251,25 +251,25 @@ export default function TopicManagementModal({
 
           {tab === 'unclassified' ? (
             unclassifiedDecks.length === 0 ? (
-              <div className="border border-[#1B7A43]/40 bg-[#EAF6EE] p-5 text-center text-sm font-semibold text-[#14532D]">
+              <div className="border border-tc-success bg-tc-success-surface p-5 text-center text-sm font-semibold text-tc-success">
                 <Check className="mx-auto mb-1.5 h-6 w-6" aria-hidden="true" />
                 Tất cả bộ thẻ đều đã được gán chủ đề!
               </div>
             ) : (
               <div className="space-y-4">
                 {/* Thanh gán hàng loạt */}
-                <div className="space-y-2.5 border border-black/15 bg-[#F5F5F7] p-3">
+                <div className="space-y-2.5 border border-tc-line bg-tc-paper p-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={handleSelectAll}
-                      className="min-h-[44px] rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+                      className="min-h-[44px] rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                     >
                       {selectedDeckIds.length === unclassifiedDecks.length
                         ? 'Bỏ chọn tất cả'
                         : `Chọn tất cả (${unclassifiedDecks.length})`}
                     </button>
-                    <span className="text-xs font-semibold text-[#515154]">
+                    <span className="text-xs font-semibold text-tc-ash">
                       Đã chọn: {selectedDeckIds.length} bộ
                     </span>
                   </div>
@@ -278,7 +278,7 @@ export default function TopicManagementModal({
                       aria-label="Chọn chủ đề gán hàng loạt"
                       value={bulkTopicId}
                       onChange={(e) => setBulkTopicId(e.target.value)}
-                      className="min-h-[44px] flex-1 border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                      className="min-h-[44px] flex-1 border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                     >
                       <option value="">-- Chọn chủ đề gán hàng loạt --</option>
                       {renderTopicOptions()}
@@ -287,7 +287,7 @@ export default function TopicManagementModal({
                       type="button"
                       disabled={selectedDeckIds.length === 0 || !bulkTopicId}
                       onClick={handleBulkAssign}
-                      className="min-h-[44px] shrink-0 rounded-full bg-[#1D1D1F] px-4 text-xs font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+                      className="min-h-[44px] shrink-0 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
                     >
                       Gán cho {selectedDeckIds.length || ''} bộ đã chọn
                     </button>
@@ -302,20 +302,20 @@ export default function TopicManagementModal({
                     return (
                       <li
                         key={s.deck.id}
-                        className="space-y-2 border border-black/15 bg-white p-3"
+                        className="space-y-2 border border-tc-line bg-tc-card p-3"
                       >
                         <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5">
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleDeckSelect(s.deck.id)}
-                            className="h-5 w-5 shrink-0 accent-[#1D1D1F]"
+                            className="h-5 w-5 shrink-0 accent-tc-focus"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="break-words text-sm font-bold text-[#1D1D1F]">
+                            <p className="break-words text-sm font-bold text-tc-ink">
                               {s.deck.title}
                             </p>
-                            <p className="text-xs text-[#515154]">
+                            <p className="text-xs text-tc-ash">
                               {s.wordCount} thẻ · Cấp {s.deck.level} · Chưa phân loại
                             </p>
                           </div>
@@ -330,7 +330,7 @@ export default function TopicManagementModal({
                                 [s.deck.id]: e.target.value,
                               }))
                             }
-                            className="min-h-[44px] flex-1 border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                            className="min-h-[44px] flex-1 border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                           >
                             <option value="">-- Chọn chủ đề --</option>
                             {renderTopicOptions()}
@@ -339,7 +339,7 @@ export default function TopicManagementModal({
                             type="button"
                             disabled={!picked}
                             onClick={() => handleAssignSingle(s.deck.id)}
-                            className="min-h-[44px] shrink-0 rounded-full border border-[#1D1D1F] bg-white px-4 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7] disabled:cursor-not-allowed disabled:border-black/15 disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+                            className="min-h-[44px] shrink-0 rounded-full border border-tc-line-strong bg-tc-card px-4 text-xs font-bold text-tc-ink hover:bg-tc-paper disabled:cursor-not-allowed disabled:border-tc-line disabled:bg-tc-paper disabled:text-tc-ash"
                           >
                             Gán bộ này
                           </button>
@@ -351,12 +351,12 @@ export default function TopicManagementModal({
               </div>
             )
           ) : customTopics.length === 0 ? (
-            <div className="border border-dashed border-black/20 bg-[#F5F5F7] p-5 text-center text-sm text-[#515154]">
+            <div className="border border-dashed border-tc-line-strong bg-tc-paper p-5 text-center text-sm text-tc-ash">
               Chưa có chủ đề riêng nào do gia sư tạo. Bạn có thể tạo chủ đề riêng khi tạo hoặc sửa bộ thẻ.
             </div>
           ) : (
             <div className="space-y-4">
-              <p className="text-xs leading-relaxed text-[#515154]">
+              <p className="text-xs leading-relaxed text-tc-ash">
                 Nếu có 2 chủ đề riêng bị trùng ý nghĩa, hãy chọn chủ đề nguồn cần xóa và chủ đề đích muốn giữ lại. Mọi bộ thẻ thuộc chủ đề nguồn sẽ được chuyển sang chủ đề đích.
               </p>
 
@@ -364,7 +364,7 @@ export default function TopicManagementModal({
                 <div>
                   <label
                     htmlFor="merge-source-topic"
-                    className="mb-1 block text-xs font-bold text-[#1D1D1F]"
+                    className="mb-1 block text-xs font-bold text-tc-ink"
                   >
                     Chủ đề riêng nguồn (sẽ xóa sau khi gộp)
                   </label>
@@ -376,7 +376,7 @@ export default function TopicManagementModal({
                       setConfirmMerge(false);
                       setLocalError(null);
                     }}
-                    className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                    className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                   >
                     <option value="">-- Chọn chủ đề nguồn --</option>
                     {customTopics.map((t) => (
@@ -390,7 +390,7 @@ export default function TopicManagementModal({
                 <div>
                   <label
                     htmlFor="merge-target-topic"
-                    className="mb-1 block text-xs font-bold text-[#1D1D1F]"
+                    className="mb-1 block text-xs font-bold text-tc-ink"
                   >
                     Chủ đề đích (giữ lại)
                   </label>
@@ -402,7 +402,7 @@ export default function TopicManagementModal({
                       setConfirmMerge(false);
                       setLocalError(null);
                     }}
-                    className="min-h-[44px] w-full border border-black/25 bg-white px-3 text-base text-[#1D1D1F] focus:border-[#005BB5] focus:outline-none"
+                    className="min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-3 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                   >
                     <option value="">-- Chọn chủ đề đích --</option>
                     {renderTopicOptions(sourceTopicId)}
@@ -411,8 +411,8 @@ export default function TopicManagementModal({
               </div>
 
               {confirmMerge && sourceTopic && targetTopic ? (
-                <div className="space-y-3 border border-[#B45309]/40 bg-[#FFF7E0] p-4 text-xs text-[#1D1D1F]">
-                  <p className="font-bold text-[#92400E]">
+                <div className="space-y-3 border border-tc-sea-line bg-tc-sea-surface p-4 text-xs text-tc-ink">
+                  <p className="font-bold text-tc-sea-text">
                     Xác nhận gộp chủ đề
                   </p>
                   <p>
@@ -425,14 +425,14 @@ export default function TopicManagementModal({
                     <button
                       type="button"
                       onClick={() => setConfirmMerge(false)}
-                      className="min-h-[44px] rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+                      className="min-h-[44px] rounded-full border border-tc-line-strong bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                     >
                       Hủy
                     </button>
                     <button
                       type="button"
                       onClick={handleConfirmMerge}
-                      className="min-h-[44px] rounded-full bg-[#B42318] px-5 text-xs font-bold text-white hover:bg-[#911B12]"
+                      className="min-h-[44px] rounded-full bg-tc-danger-surface px-5 text-xs font-bold text-tc-danger hover:bg-tc-danger-surface"
                     >
                       Xác nhận gộp & xóa nguồn
                     </button>
@@ -447,7 +447,7 @@ export default function TopicManagementModal({
                     sourceTopic.id === targetTopic.id
                   }
                   onClick={() => setConfirmMerge(true)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
                 >
                   <GitMerge className="h-4 w-4" aria-hidden="true" />
                   <span>Gộp chủ đề</span>
@@ -458,11 +458,11 @@ export default function TopicManagementModal({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end border-t border-black/10 bg-[#F5F5F7] px-4 py-3 sm:px-6">
+        <div className="flex justify-end border-t border-tc-line bg-tc-paper px-4 py-3 sm:px-6">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] rounded-full border border-black/20 bg-white px-5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#EAEAEF]"
+            className="min-h-[44px] rounded-full border border-tc-line-strong bg-tc-card px-5 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
           >
             Đóng (Esc)
           </button>

@@ -64,27 +64,27 @@ function getKindMeta(kind: HomeSuggestionKind): {
     case 'new-not-practiced':
       return {
         label: 'Bài mới học',
-        badgeClass: 'border-[#005BB5]/35 bg-[#EEF5FF] text-[#004A94]',
+        badgeClass: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
       };
     case 'low-accuracy':
       return {
         label: 'Cần luyện thêm',
-        badgeClass: 'border-[#B42318]/35 bg-[#FEF2F2] text-[#991B1B]',
+        badgeClass: 'border-tc-danger bg-tc-danger-surface text-tc-danger',
       };
     case 'weak-words':
       return {
         label: 'Ôn từ yếu',
-        badgeClass: 'border-[#B45309]/40 bg-[#FFF7E0] text-[#92400E]',
+        badgeClass: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
       };
     case 'due-review':
       return {
         label: 'Đến hạn ôn',
-        badgeClass: 'border-[#1B7A43]/40 bg-[#EAF6EE] text-[#14532D]',
+        badgeClass: 'border-tc-success bg-tc-success-surface text-tc-success',
       };
     case 'unfinished':
       return {
         label: 'Đang làm dở',
-        badgeClass: 'border-[#6D28D9]/35 bg-[#F5F3FF] text-[#5B21B6]',
+        badgeClass: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
       };
   }
 }
@@ -214,23 +214,23 @@ export default function HomePracticeView() {
   );
 
   return (
-    <div className="min-h-[100dvh] bg-[#F5F5F7] text-[#1D1D1F] antialiased">
+    <div className="min-h-[100dvh] bg-tc-paper text-tc-ink antialiased">
       {/* Header cố định nền sáng */}
-      <header className="sticky top-0 z-30 border-b border-black/10 bg-white">
+      <header className="sticky top-0 z-30 border-b border-tc-line bg-tc-card">
         <div className="mx-auto flex min-h-[56px] max-w-[1040px] items-center justify-between gap-2 px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-black/20 bg-white px-3 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Thư viện</span>
             </Link>
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold uppercase tracking-wider text-[#005BB5]">
+              <p className="truncate text-xs font-bold uppercase tracking-wider text-tc-sea-text">
                 Luyện lại bài ở nhà
               </p>
-              <p className="truncate text-sm font-bold text-[#1D1D1F]">
+              <p className="truncate text-sm font-bold text-tc-ink">
                 {isApiMode
                   ? 'Bài của tôi'
                   : `Bài của tôi · ${FIXTURE_STUDENT_NAME}`}
@@ -238,7 +238,7 @@ export default function HomePracticeView() {
             </div>
           </div>
 
-          <span className="max-w-[120px] shrink-0 truncate rounded-full border border-black/15 bg-[#F5F5F7] px-3 py-1 text-xs font-bold text-[#1D1D1F] sm:max-w-none">
+          <span className="max-w-[120px] shrink-0 truncate rounded-full border border-tc-line bg-tc-paper px-3 py-1 text-xs font-bold text-tc-ink sm:max-w-none">
             {isApiMode ? 'Chế độ API' : `Lớp ${FIXTURE_CLASS_CODE}`}
           </span>
         </div>
@@ -249,15 +249,15 @@ export default function HomePracticeView() {
         {!isApiMode && (
           <div
             role="status"
-            className="flex flex-col gap-2.5 border border-[#B45309]/45 bg-[#FFF7E0] px-4 py-3 text-xs font-semibold text-[#1D1D1F] sm:flex-row sm:items-center sm:justify-between sm:text-sm"
+            className="flex flex-col gap-2.5 border border-tc-sea-line bg-tc-sea-surface px-4 py-3 text-xs font-semibold text-tc-ink sm:flex-row sm:items-center sm:justify-between sm:text-sm"
           >
             <div className="flex items-start gap-2.5">
               <Info
-                className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E]"
+                className="mt-0.5 h-4 w-4 shrink-0 text-tc-sea-text"
                 aria-hidden="true"
               />
               <p className="break-words">
-                <strong className="text-[#92400E]">
+                <strong className="text-tc-sea-text">
                   Dữ liệu mẫu — chưa nối máy chủ.
                 </strong>{' '}
                 Màn hình này hiển thị dữ liệu giả của học sinh{' '}
@@ -270,7 +270,7 @@ export default function HomePracticeView() {
             <button
               type="button"
               onClick={handleResetDemoProgress}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#92400E]/45 bg-white px-3.5 text-xs font-bold text-[#92400E] hover:bg-[#FEF3C7]"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-full border border-tc-sea-line bg-tc-card px-3.5 text-xs font-bold text-tc-sea-text hover:bg-tc-sea-surface"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Xóa tiến độ mẫu</span>
@@ -282,7 +282,7 @@ export default function HomePracticeView() {
           <p
             role="status"
             aria-live="polite"
-            className="border border-[#1B7A43]/40 bg-[#EAF6EE] px-4 py-2.5 text-xs font-semibold text-[#14532D]"
+            className="border border-tc-success bg-tc-success-surface px-4 py-2.5 text-xs font-semibold text-tc-success"
           >
             {resetNotice}
           </p>
@@ -292,28 +292,28 @@ export default function HomePracticeView() {
         {isApiMode && apiLoading ? (
           <section
             role="status"
-            className="border border-black/15 bg-white p-6 text-center text-sm font-semibold text-[#515154]"
+            className="border border-tc-line bg-tc-card p-6 text-center text-sm font-semibold text-tc-ash"
           >
             Đang tải bài học và tiến độ của em...
           </section>
         ) : isApiMode && apiError?.code === 'unauthorized' ? (
           <section
             role="alert"
-            className="space-y-4 border border-[#005BB5]/35 bg-white p-6 text-center"
+            className="space-y-4 border border-tc-sea-line bg-tc-card p-6 text-center"
           >
             <LogIn
-              className="mx-auto h-8 w-8 text-[#005BB5]"
+              className="mx-auto h-8 w-8 text-tc-sea-text"
               aria-hidden="true"
             />
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
+            <h1 className="text-lg font-bold text-tc-ink">
               Đăng nhập bằng mã lớp trước
             </h1>
-            <p className="mx-auto max-w-md text-sm text-[#515154]">
+            <p className="mx-auto max-w-md text-sm text-tc-ash">
               {apiError.message}
             </p>
             <Link
               href="/student/login"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#005BB5] px-5 text-sm font-bold text-white hover:bg-[#004A94]"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>Đăng nhập học sinh</span>
@@ -322,34 +322,34 @@ export default function HomePracticeView() {
         ) : isApiMode && apiError ? (
           <section
             role="alert"
-            className="space-y-3 border border-[#B42318]/40 bg-[#FEF2F2] p-5 text-center"
+            className="space-y-3 border border-tc-danger bg-tc-danger-surface p-5 text-center"
           >
             <AlertTriangle
-              className="mx-auto h-7 w-7 text-[#991B1B]"
+              className="mx-auto h-7 w-7 text-tc-danger"
               aria-hidden="true"
             />
-            <p className="text-sm font-bold text-[#991B1B]">
+            <p className="text-sm font-bold text-tc-danger">
               {apiError.message}
             </p>
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Thử lại</span>
             </button>
           </section>
         ) : isApiMode && lessons.length === 0 ? (
-          <section className="space-y-2 border border-black/15 bg-white p-6 text-center">
+          <section className="space-y-2 border border-tc-line bg-tc-card p-6 text-center">
             <BookOpen
-              className="mx-auto h-8 w-8 text-[#005BB5]"
+              className="mx-auto h-8 w-8 text-tc-sea-text"
               aria-hidden="true"
             />
-            <h1 className="text-lg font-bold text-[#1D1D1F]">
+            <h1 className="text-lg font-bold text-tc-ink">
               Gia sư chưa bật Luyện ở nhà hoặc chưa giao bài
             </h1>
-            <p className="mx-auto max-w-md text-sm text-[#515154]">
+            <p className="mx-auto max-w-md text-sm text-tc-ash">
               Khi thầy/cô bật Luyện ở nhà và giao bài cho lớp, bài của em sẽ
               hiện ngay tại đây.
             </p>
@@ -365,17 +365,17 @@ export default function HomePracticeView() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Sparkles
-                className="h-5 w-5 shrink-0 text-[#005BB5]"
+                className="h-5 w-5 shrink-0 text-tc-sea-text"
                 aria-hidden="true"
               />
               <h1
                 id="home-suggestions-heading"
-                className="text-lg font-bold text-[#1D1D1F] sm:text-xl"
+                className="text-lg font-bold text-tc-ink sm:text-xl"
               >
                 Đề xuất cho bạn ({suggestions.length})
               </h1>
             </div>
-            <p className="text-xs font-medium text-[#515154]">
+            <p className="text-xs font-medium text-tc-ash">
               Sắp theo thứ tự nên ôn trước
             </p>
           </div>
@@ -389,7 +389,7 @@ export default function HomePracticeView() {
               return (
                 <article
                   key={`${sug.kind}-${sug.lessonId}`}
-                  className="flex min-w-0 flex-col justify-between gap-4 border border-black/15 bg-white p-4 sm:p-5"
+                  className="flex min-w-0 flex-col justify-between gap-4 border border-tc-line bg-tc-card p-4 sm:p-5"
                 >
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -398,19 +398,19 @@ export default function HomePracticeView() {
                       >
                         {kindMeta.label}
                       </span>
-                      <span className="inline-flex items-center rounded-full border border-black/15 bg-[#F5F5F7] px-2.5 py-0.5 text-xs font-semibold text-[#1D1D1F]">
+                      <span className="inline-flex items-center rounded-full border border-tc-line bg-tc-paper px-2.5 py-0.5 text-xs font-semibold text-tc-ink">
                         {sug.topicName}
                       </span>
-                      <span className="text-xs font-semibold text-[#515154]">
+                      <span className="text-xs font-semibold text-tc-ash">
                         {lesson.words.length} từ
                       </span>
                     </div>
 
-                    <h2 className="break-words text-base font-bold text-[#1D1D1F]">
+                    <h2 className="break-words text-base font-bold text-tc-ink">
                       {lesson.title}
                     </h2>
 
-                    <p className="text-sm leading-relaxed text-[#3A3A3C]">
+                    <p className="text-sm leading-relaxed text-tc-ash">
                       {sug.reason}
                     </p>
 
@@ -421,11 +421,11 @@ export default function HomePracticeView() {
                           {sug.weakWords.map((w) => (
                             <span
                               key={w.wordId}
-                              className="inline-flex items-center gap-1 rounded border border-[#B45309]/30 bg-[#FFF7E0] px-2 py-1 text-xs font-semibold text-[#1D1D1F]"
+                              className="inline-flex items-center gap-1 rounded border border-tc-sea-line bg-tc-sea-surface px-2 py-1 text-xs font-semibold text-tc-ink"
                             >
                               <span>{w.en}</span>
                               {w.vi && (
-                                <span className="font-normal text-[#515154]">
+                                <span className="font-normal text-tc-ash">
                                   ({w.vi})
                                 </span>
                               )}
@@ -436,13 +436,13 @@ export default function HomePracticeView() {
                   </div>
 
                   {/* 3 nút hành động: Luyện nhanh chạy thật, 2 nút còn lại giữ khung */}
-                  <div className="flex flex-wrap gap-2 border-t border-black/10 pt-3">
+                  <div className="flex flex-wrap gap-2 border-t border-tc-line pt-3">
                     <Link
                       href={buildQuickPracticeHref(
                         lesson.id,
                         sug.kind === 'weak-words',
                       )}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#005BB5] px-3.5 text-xs font-bold text-white hover:bg-[#004A94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
+                      className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full bg-tc-straw px-3.5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2"
                     >
                       <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Luyện nhanh</span>
@@ -458,7 +458,7 @@ export default function HomePracticeView() {
                         <Link
                           href={duelHref}
                           aria-label={`Đấu với bạn bài ${lesson.title}`}
-                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
+                          className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-tc-sea-line bg-tc-sea-surface px-3.5 text-xs font-bold text-tc-sea-text hover:bg-tc-sea-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2"
                         >
                           <Swords
                             className="h-4 w-4 shrink-0"
@@ -473,7 +473,7 @@ export default function HomePracticeView() {
                       <Link
                         href={soloPlayHref(lesson.id)!}
                         aria-label={`${SOLO_BUTTON_LABEL} bài ${lesson.title}`}
-                        className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-3.5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
+                        className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-xs font-bold text-tc-ink hover:bg-tc-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2"
                       >
                         <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span>{SOLO_BUTTON_LABEL}</span>
@@ -487,7 +487,7 @@ export default function HomePracticeView() {
                           lessonTitle: lesson.title,
                         })
                       }
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[#1D1D1F] bg-white px-3.5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                      className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-xs font-bold text-tc-ink hover:bg-tc-paper"
                     >
                       <Gamepad2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Chơi game (đấu máy)</span>
@@ -501,7 +501,7 @@ export default function HomePracticeView() {
                           lessonTitle: lesson.title,
                         })
                       }
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-black/25 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                      className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                     >
                       <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Tạo phòng</span>
@@ -516,17 +516,17 @@ export default function HomePracticeView() {
         {/* KHU 2: BÀI CỦA TÔI (NHÓM THEO CHỦ ĐỀ) */}
         <section
           aria-labelledby="my-lessons-heading"
-          className="space-y-4 border border-black/15 bg-white p-4 sm:p-6"
+          className="space-y-4 border border-tc-line bg-tc-card p-4 sm:p-6"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2">
               <BookOpen
-                className="h-5 w-5 shrink-0 text-[#005BB5]"
+                className="h-5 w-5 shrink-0 text-tc-sea-text"
                 aria-hidden="true"
               />
               <h2
                 id="my-lessons-heading"
-                className="text-lg font-bold text-[#1D1D1F]"
+                className="text-lg font-bold text-tc-ink"
               >
                 Bài của tôi ({filteredLessons.length})
               </h2>
@@ -534,7 +534,7 @@ export default function HomePracticeView() {
 
             <div className="relative w-full sm:max-w-xs">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#515154]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tc-ash"
                 aria-hidden="true"
               />
               <input
@@ -543,14 +543,14 @@ export default function HomePracticeView() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Tìm bài học theo tên hoặc chủ đề"
                 placeholder="Tìm bài hoặc chủ đề (vd: dong vat)..."
-                className="min-h-[44px] w-full rounded-full border border-black/25 bg-white pl-9 pr-11 text-base text-[#1D1D1F] placeholder:text-[#59595E] focus:border-[#005BB5] focus:outline-none"
+                className="min-h-12 w-full rounded-full border border-tc-line-strong bg-tc-card pl-9 pr-11 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Xóa từ khóa tìm bài"
-                  className="absolute right-0 top-1/2 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+                  className="absolute right-0 top-1/2 inline-flex min-h-12 min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -559,23 +559,23 @@ export default function HomePracticeView() {
           </div>
 
           {groupedLessons.length === 0 ? (
-            <p className="py-6 text-center text-sm text-[#515154]">
+            <p className="py-6 text-center text-sm text-tc-ash">
               Không tìm thấy bài học nào khớp với &ldquo;{searchQuery}&rdquo;.
             </p>
           ) : (
             <div className="space-y-5">
               {groupedLessons.map((group) => (
                 <div key={group.topicId} className="space-y-2">
-                  <div className="flex items-center justify-between border-b border-black/15 pb-1.5">
-                    <h3 className="text-sm font-bold text-[#004A94]">
+                  <div className="flex items-center justify-between border-b border-tc-line pb-1.5">
+                    <h3 className="text-sm font-bold text-tc-sea-text">
                       {group.topicName}
                     </h3>
-                    <span className="text-xs font-semibold text-[#515154]">
+                    <span className="text-xs font-semibold text-tc-ash">
                       {group.items.length} bài
                     </span>
                   </div>
 
-                  <ul className="divide-y divide-black/10 border border-black/10">
+                  <ul className="divide-y divide-tc-line border border-tc-line">
                     {group.items.map((lesson) => {
                       const prog = progressByLesson[lesson.id];
                       const acc = getLatestAccuracyPercent(prog);
@@ -583,14 +583,14 @@ export default function HomePracticeView() {
                       return (
                         <li
                           key={lesson.id}
-                          className="flex flex-col gap-2 bg-white px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between"
+                          className="flex flex-col gap-2 bg-tc-card px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="min-w-0 flex-1 space-y-1">
-                            <p className="break-words text-sm font-bold text-[#1D1D1F]">
+                            <p className="break-words text-sm font-bold text-tc-ink">
                               {lesson.title}
                             </p>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#515154]">
-                              <span className="font-semibold text-[#1D1D1F]">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-tc-ash">
+                              <span className="font-semibold text-tc-ink">
                                 {lesson.topicName}
                               </span>
                               <span>{lesson.words.length} từ</span>
@@ -608,17 +608,17 @@ export default function HomePracticeView() {
                             <span
                               className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-bold tabular-nums ${
                                 acc === null
-                                  ? 'border-black/20 bg-[#F5F5F7] text-[#3A3A3C]'
+                                  ? 'border-tc-line-strong bg-tc-paper text-tc-ash'
                                   : acc < 70
-                                    ? 'border-[#B42318]/35 bg-[#FEF2F2] text-[#991B1B]'
-                                    : 'border-[#1B7A43]/35 bg-[#EAF6EE] text-[#14532D]'
+                                    ? 'border-tc-danger bg-tc-danger-surface text-tc-danger'
+                                    : 'border-tc-success bg-tc-success-surface text-tc-success'
                               }`}
                             >
                               {acc !== null ? `Gần nhất: ${acc}%` : 'Chưa luyện'}
                             </span>
                             <Link
                               href={buildQuickPracticeHref(lesson.id, false)}
-                              className="inline-flex min-h-[44px] items-center rounded-full border border-[#1D1D1F] bg-white px-3.5 text-xs font-bold text-[#1D1D1F] hover:bg-[#F5F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
+                              className="inline-flex min-h-12 items-center rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-xs font-bold text-tc-ink hover:bg-tc-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2"
                             >
                               Luyện nhanh
                             </Link>
@@ -633,7 +633,7 @@ export default function HomePracticeView() {
                                 <Link
                                   href={duelHref}
                                   aria-label={`Đấu với bạn bài ${lesson.title}`}
-                                  className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#005BB5] bg-[#EEF5FF] px-3.5 text-xs font-bold text-[#004A94] hover:bg-[#DCEBFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005BB5] focus-visible:ring-offset-2"
+                                  className="inline-flex min-h-12 items-center gap-1 rounded-full border border-tc-sea-line bg-tc-sea-surface px-3.5 text-xs font-bold text-tc-sea-text hover:bg-tc-sea-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2"
                                 >
                                   <Swords
                                     className="h-3.5 w-3.5 shrink-0"
@@ -663,13 +663,13 @@ export default function HomePracticeView() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="home-placeholder-modal-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-tc-ink/50 sm:items-center sm:p-4"
         >
-          <div className="w-full max-w-md border border-black/15 bg-white p-5 text-[#1D1D1F] shadow-2xl">
+          <div className="w-full max-w-md border border-tc-line bg-tc-card p-5 text-tc-ink">
             <div className="flex items-start justify-between gap-2">
               <h2
                 id="home-placeholder-modal-title"
-                className="text-base font-bold text-[#1D1D1F]"
+                className="text-base font-bold text-tc-ink"
               >
                 Sẽ nối ở bước sau
               </h2>
@@ -677,12 +677,12 @@ export default function HomePracticeView() {
                 type="button"
                 onClick={() => setModal(null)}
                 aria-label="Đóng thông báo"
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#3A3A3C] hover:bg-black/5"
+                className="inline-flex min-h-12 min-w-[44px] shrink-0 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-[#3A3A3C]">
+            <p className="mt-2 text-sm leading-relaxed text-tc-ash">
               Nút <strong>{modal.actionLabel}</strong> cho bài{' '}
               <strong>&ldquo;{modal.lessonTitle}&rdquo;</strong> là khung xem
               trước trên dữ liệu mẫu. Tính năng chạy thật sẽ được nối khi hoàn
@@ -692,7 +692,7 @@ export default function HomePracticeView() {
               <button
                 type="button"
                 onClick={() => setModal(null)}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#1D1D1F] px-5 text-xs font-bold text-white hover:opacity-95"
+                className="inline-flex min-h-12 items-center rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
               >
                 Đã hiểu
               </button>

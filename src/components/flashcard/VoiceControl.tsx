@@ -288,16 +288,16 @@ export function VoiceControl({
       <div
         role="group"
         aria-label="Chọn giọng Anh–Mỹ hoặc Anh–Anh"
-        className="inline-flex items-center rounded-full border border-black/15 bg-white"
+        className="inline-flex items-center rounded-full border border-tc-line bg-tc-card"
       >
         <button
           type="button"
           onClick={() => speech.setAccent('en-US')}
           aria-pressed={speech.accent === 'en-US'}
-          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0071E3] ${
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tc-focus ${
             speech.accent === 'en-US'
-              ? 'bg-[#1D1D1F] text-white'
-              : 'text-[#515154] hover:text-[#1D1D1F]'
+              ? 'bg-tc-straw text-tc-on-straw'
+              : 'text-tc-ash hover:text-tc-ink'
           }`}
         >
           US
@@ -306,10 +306,10 @@ export function VoiceControl({
           type="button"
           onClick={() => speech.setAccent('en-GB')}
           aria-pressed={speech.accent === 'en-GB'}
-          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0071E3] ${
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tc-focus ${
             speech.accent === 'en-GB'
-              ? 'bg-[#1D1D1F] text-white'
-              : 'text-[#515154] hover:text-[#1D1D1F]'
+              ? 'bg-tc-straw text-tc-on-straw'
+              : 'text-tc-ash hover:text-tc-ink'
           }`}
         >
           UK
@@ -327,12 +327,12 @@ export function VoiceControl({
             ? `Giọng đang dùng: ${speech.activeVoice.name} (${speech.activeVoice.lang})`
             : 'Chọn giọng đọc'
         }
-        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
           compact ? 'px-2.5 sm:px-3' : 'px-3'
         } ${
           open
-            ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-            : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
+            ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+            : 'border-tc-line bg-tc-card text-tc-ash hover:bg-tc-paper'
         }`}
       >
         <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -346,24 +346,24 @@ export function VoiceControl({
         <div
           role="dialog"
           aria-label="Cài đặt giọng đọc Anh–Mỹ và Anh–Anh"
-          className="fixed inset-x-3 top-28 z-50 border border-black/15 bg-white p-3.5 text-left text-xs text-[#1D1D1F] shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[320px]"
+          className="fixed inset-x-3 top-28 z-50 border border-tc-line bg-tc-card p-3.5 text-left text-xs text-tc-ink sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[320px]"
         >
-          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-black/10 pb-2">
-            <span className="font-semibold text-[#1D1D1F]">
+          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-tc-line pb-2">
+            <span className="font-semibold text-tc-ink">
               Giọng đọc tiếng Anh
             </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Đóng cài đặt giọng"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/5 hover:text-[#1D1D1F]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper hover:text-tc-ink"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
 
           {!speech.voicesLoaded ? (
-            <p className="text-[#6E6E73]">
+            <p className="text-tc-ash">
               Đang tải danh sách giọng đọc của trình duyệt...
             </p>
           ) : (
@@ -371,7 +371,7 @@ export function VoiceControl({
               <div>
                 <label
                   htmlFor="fc-voice-us"
-                  className="block font-semibold text-[#1D1D1F]"
+                  className="block font-semibold text-tc-ink"
                 >
                   Anh–Mỹ (en-US) · {speech.usVoices.length} giọng
                 </label>
@@ -390,7 +390,7 @@ export function VoiceControl({
                         });
                       }
                     }}
-                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-2 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                   >
                     {speech.usVoices.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -400,7 +400,7 @@ export function VoiceControl({
                     ))}
                   </select>
                 ) : (
-                  <p className="mt-1 text-[#9A3412]">
+                  <p className="mt-1 text-tc-sea-text">
                     Chưa có giọng Anh–Mỹ (en-US) — khi bấm nghe sẽ dùng giọng
                     tiếng Anh gần nhất nếu có.
                   </p>
@@ -410,7 +410,7 @@ export function VoiceControl({
               <div>
                 <label
                   htmlFor="fc-voice-uk"
-                  className="block font-semibold text-[#1D1D1F]"
+                  className="block font-semibold text-tc-ink"
                 >
                   Anh–Anh (en-GB) · {speech.gbVoices.length} giọng
                 </label>
@@ -429,7 +429,7 @@ export function VoiceControl({
                         });
                       }
                     }}
-                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-2 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                   >
                     {speech.gbVoices.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -439,14 +439,14 @@ export function VoiceControl({
                     ))}
                   </select>
                 ) : (
-                  <p className="mt-1 text-[#9A3412]">
+                  <p className="mt-1 text-tc-sea-text">
                     Chưa có giọng Anh–Anh (en-GB) — khi bấm nghe sẽ dùng giọng
                     tiếng Anh gần nhất nếu có.
                   </p>
                 )}
               </div>
 
-              <p className="text-[11px] leading-snug text-[#6E6E73]">
+              <p className="text-[11px] leading-snug text-tc-ash">
                 Lựa chọn US/UK và giọng đọc được tự động ghi nhớ trên trình
                 duyệt này.
               </p>
@@ -473,11 +473,11 @@ export function AutoReadToggleButton({
   const baseClass =
     variant === 'dark'
       ? active
-        ? 'border-[#2997FF] bg-[#0071E3] text-white'
-        : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+        ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+        : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
       : active
-        ? 'border-[#0071E3] bg-[#0071E3] text-white'
-        : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3]';
+        ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+        : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line';
 
   return (
     <button
@@ -489,7 +489,7 @@ export function AutoReadToggleButton({
         const next = speech.toggleAutoRead();
         onAfterToggle?.(next);
       }}
-      className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${baseClass}`}
+      className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${baseClass}`}
     >
       {active ? (
         <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -513,14 +513,14 @@ export function SpeechNoticeToast({
     <div
       role="status"
       aria-live="polite"
-      className="fixed left-1/2 top-16 z-50 flex w-[min(480px,calc(100vw-24px))] -translate-x-1/2 items-center justify-between gap-2 border border-[#D9531E]/40 bg-[#FFF5F0] py-1.5 pl-3.5 pr-1.5 text-xs text-[#9A3412] shadow-md"
+      className="fixed left-1/2 top-16 z-50 flex w-[min(480px,calc(100vw-24px))] -translate-x-1/2 items-center justify-between gap-2 border border-tc-danger bg-tc-danger-surface py-1.5 pl-3.5 pr-1.5 text-xs text-tc-sea-text"
     >
       <span className="leading-snug">{notice}</span>
       <button
         type="button"
         onClick={onClose}
         aria-label="Đóng thông báo giọng đọc"
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#9A3412] hover:bg-[#D9531E]/10"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-tc-sea-text hover:bg-tc-danger-surface"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

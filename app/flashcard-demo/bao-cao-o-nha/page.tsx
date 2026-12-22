@@ -12,7 +12,7 @@ export default function HomePracticeReportPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#515154]">
+        <div className="flex min-h-[100dvh] items-center justify-center bg-tc-paper px-4 text-base text-tc-ash">
           Đang mở Báo cáo luyện ở nhà...
         </div>
       }

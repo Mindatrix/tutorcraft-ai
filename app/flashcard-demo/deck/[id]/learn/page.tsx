@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import TcSiteBar from '../../../../../src/components/ui/TcSiteBar';
 import { Suspense } from 'react';
 import LearnView from '../../../../../src/components/flashcard/LearnView';
 
@@ -28,14 +29,17 @@ export default function LearnPage({
   searchParams: Promise<{ assignmentId?: string }>;
 }) {
   return (
+    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+      <TcSiteBar />
     <Suspense
       fallback={
-        <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
+        <div className="flex h-[100dvh] items-center justify-center bg-tc-paper px-4 text-sm text-tc-ash">
           Đang mở chế độ Học khó dần...
         </div>
       }
     >
       <LearnLoader params={params} searchParams={searchParams} />
     </Suspense>
+    </div>
   );
 }

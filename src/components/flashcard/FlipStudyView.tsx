@@ -180,7 +180,7 @@ function openFlipSession(deckId: string, dueSession?: MultiDeckFlipSession) {
 
 function FlipLoading() {
   return (
-    <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
+    <div className="flex h-[100dvh] items-center justify-center bg-tc-card px-4 text-sm text-tc-ash">
       Đang chuẩn bị lượt lật thẻ...
     </div>
   );
@@ -541,16 +541,16 @@ function FlipStudySession({
 
   if (!deck) {
     return (
-      <div className="flex h-[100dvh] flex-col items-center justify-center bg-white px-4 text-center text-[#1D1D1F]">
+      <div className="flex h-[100dvh] flex-col items-center justify-center bg-tc-card px-4 text-center text-tc-ink">
         <h1 className="text-2xl font-bold tracking-tight">
           Không tìm thấy bộ thẻ
         </h1>
-        <p className="mt-2 text-sm text-[#515154]">
+        <p className="mt-2 text-sm text-tc-ash">
           Bộ thẻ này không tồn tại hoặc đã bị xóa.
         </p>
         <Link
           href="/flashcard-demo"
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -575,16 +575,16 @@ function FlipStudySession({
         paddingLeft: 'env(safe-area-inset-left)',
         paddingRight: 'env(safe-area-inset-right)',
       }}
-      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-[#1D1D1F] antialiased"
+      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-tc-card text-tc-ink antialiased"
     >
       {/* Full-bleed Compact Top Bar + Progress Hairline */}
-      <header className="shrink-0 border-b border-black/12 bg-[#F5F5F7]">
+      <header className="shrink-0 border-b border-tc-line bg-tc-paper">
         <div className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1.5 px-3 py-2 md:px-6 md:py-2.5 landscape:py-1.5">
           {/* Left: Thoát + Phạm vi */}
           <div className="flex items-center gap-2 md:gap-3">
             <Link
               href={dueSession ? dueSession.backHref : `/flashcard-demo/deck/${deck.id}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-tc-sea-text hover:underline md:text-base"
             >
               <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
               <span>Thoát</span>
@@ -597,8 +597,8 @@ function FlipStudySession({
                   onClick={() => handleScopeChange('all')}
                   className={`min-h-[44px] rounded-full px-3 text-xs font-bold ${
                     scope === 'all'
-                      ? 'bg-[#1D1D1F] text-white'
-                      : 'bg-white text-[#515154] hover:text-[#1D1D1F]'
+                      ? 'bg-tc-straw text-tc-on-straw'
+                      : 'bg-tc-card text-tc-ash hover:text-tc-ink'
                   }`}
                 >
                   Tất cả ({readyItems.length})
@@ -608,8 +608,8 @@ function FlipStudySession({
                   onClick={() => handleScopeChange('starred')}
                   className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full px-2.5 text-xs font-bold ${
                     scope === 'starred'
-                      ? 'bg-[#1D1D1F] text-white'
-                      : 'bg-white text-[#515154] hover:text-[#1D1D1F]'
+                      ? 'bg-tc-straw text-tc-on-straw'
+                      : 'bg-tc-card text-tc-ash hover:text-tc-ink'
                   }`}
                 >
                   <Star className="h-3 w-3" />
@@ -620,12 +620,12 @@ function FlipStudySession({
           </div>
 
           {/* Center: Tiến độ to rõ */}
-          <div className="flex items-center gap-2 text-sm font-extrabold tabular-nums text-[#1D1D1F] md:text-lg">
+          <div className="flex items-center gap-2 text-sm font-extrabold tabular-nums text-tc-ink md:text-lg">
             <span>
               {completedWordIds.length}/{sessionTotalUnique}
             </span>
             {requeuedRemaining > 0 && (
-              <span className="bg-[#FDF1EB] px-2 py-0.5 text-xs font-bold text-[#D9531E]">
+              <span className="bg-tc-danger-surface px-2 py-0.5 text-xs font-bold text-tc-danger">
                 +{requeuedRemaining} ôn lại
               </span>
             )}
@@ -646,7 +646,7 @@ function FlipStudySession({
                 );
                 setIsFlipped(false);
               }}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-black/15 bg-white px-3 text-xs font-bold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] md:text-sm"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-full border border-tc-line bg-tc-card px-3 text-xs font-bold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text md:text-sm"
             >
               <ArrowLeftRight className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">
@@ -665,7 +665,7 @@ function FlipStudySession({
                   isFullscreen ? 'Thoát toàn màn hình' : 'Mở toàn màn hình'
                 }
                 title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-4 w-4" />
@@ -679,7 +679,7 @@ function FlipStudySession({
 
         {/* Thanh tiến độ sát mép dưới thanh trên */}
         <div
-          className="h-1 w-full overflow-hidden bg-black/10"
+          className="h-1 w-full overflow-hidden bg-tc-paper"
           role="progressbar"
           aria-valuenow={progressPct}
           aria-valuemin={0}
@@ -687,7 +687,7 @@ function FlipStudySession({
           aria-label="Tiến độ lượt lật thẻ"
         >
           <div
-            className="h-full bg-[#0071E3] transition-all duration-300"
+            className="h-full bg-tc-straw transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -696,41 +696,41 @@ function FlipStudySession({
       {/* Main Content: Lấp kín 100% không gian dưới thanh trên, không cuộn */}
       <main className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
         {readyItems.length === 0 ? (
-          <div className="m-auto max-w-lg border border-black/10 bg-[#F5F5F7] p-8 text-center">
-            <Layers className="mx-auto h-7 w-7 text-[#6E6E73]" />
-            <h1 className="mt-3 text-xl font-bold text-[#1D1D1F]">
+          <div className="m-auto max-w-lg border border-tc-line bg-tc-paper p-8 text-center">
+            <Layers className="mx-auto h-7 w-7 text-tc-ash" />
+            <h1 className="mt-3 text-xl font-bold text-tc-ink">
               Chưa có thẻ đủ hai mặt để học
             </h1>
-            <p className="mt-1.5 text-sm text-[#515154]">
+            <p className="mt-1.5 text-sm text-tc-ash">
               Chỉ những thẻ đã điền đủ cả mặt tiếng Anh và nghĩa tiếng Việt mới được đưa vào lượt lật thẻ.
             </p>
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
             >
               Mở trình soạn bộ thẻ
             </Link>
           </div>
         ) : scope === 'starred' && starredReadyCount === 0 ? (
-          <div className="m-auto max-w-lg border border-black/10 bg-[#F5F5F7] p-8 text-center">
-            <Star className="mx-auto h-7 w-7 text-[#D99600]" />
-            <h1 className="mt-3 text-xl font-bold text-[#1D1D1F]">
+          <div className="m-auto max-w-lg border border-tc-line bg-tc-paper p-8 text-center">
+            <Star className="mx-auto h-7 w-7 text-tc-sea-text" />
+            <h1 className="mt-3 text-xl font-bold text-tc-ink">
               Bộ thẻ này chưa có thẻ nào được gắn sao
             </h1>
-            <p className="mt-1.5 text-sm text-[#515154]">
+            <p className="mt-1.5 text-sm text-tc-ash">
               Hãy gắn sao các từ cần ưu tiên ở trang bộ thẻ, hoặc chuyển sang học toàn bộ thẻ đủ hai mặt.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
                 onClick={() => handleScopeChange('all')}
-                className="min-h-[44px] rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                className="min-h-[44px] rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
               >
                 Học tất cả ({readyItems.length} thẻ)
               </button>
               <Link
                 href={`/flashcard-demo/deck/${deck.id}`}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-5 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-5 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
               >
                 Về trang bộ thẻ
               </Link>
@@ -742,81 +742,81 @@ function FlipStudySession({
               aria-label="Tổng kết lượt lật thẻ"
               className="mx-auto max-w-4xl space-y-6"
             >
-              <div className="border border-black/10 bg-[#F5F5F7] p-6 md:p-8">
-                <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#168052]">
+              <div className="border border-tc-line bg-tc-paper p-6 md:p-8">
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-tc-success">
                   <Check className="h-4 w-4" />
                   <span>Hoàn thành lượt học</span>
                 </p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#1D1D1F] md:text-3xl">
+                <h1 className="mt-1 text-2xl font-bold tracking-tight text-tc-ink md:text-3xl">
                   Bạn đã hoàn tất {sessionTotalUnique} thẻ!
                 </h1>
-                <p className="mt-1 text-sm text-[#515154]">
+                <p className="mt-1 text-sm text-tc-ash">
                   Mọi lịch ôn tiếp theo và sự kiện trả lời đã được lưu lại.
                 </p>
 
-                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-black/10 pt-5 sm:grid-cols-4">
+                <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-tc-line pt-5 sm:grid-cols-4">
                   <div>
-                    <dt className="text-xs text-[#6E6E73]">Tỷ lệ nhớ đúng</dt>
-                    <dd className="mt-0.5 text-2xl font-bold text-[#168052]">
+                    <dt className="text-xs text-tc-ash">Tỷ lệ nhớ đúng</dt>
+                    <dd className="mt-0.5 text-2xl font-bold text-tc-success">
                       {summaryStats.accuracyPct}%
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#6E6E73]">Tổng lượt chấm</dt>
-                    <dd className="mt-0.5 text-2xl font-bold text-[#1D1D1F]">
+                    <dt className="text-xs text-tc-ash">Tổng lượt chấm</dt>
+                    <dd className="mt-0.5 text-2xl font-bold text-tc-ink">
                       {summaryStats.totalAttempts}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#6E6E73]">Trung bình / lượt</dt>
-                    <dd className="mt-0.5 text-2xl font-bold text-[#1D1D1F]">
+                    <dt className="text-xs text-tc-ash">Trung bình / lượt</dt>
+                    <dd className="mt-0.5 text-2xl font-bold text-tc-ink">
                       {summaryStats.avgSec}s
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#6E6E73]">Chưa nhớ (ôn lại)</dt>
-                    <dd className="mt-0.5 text-2xl font-bold text-[#D9531E]">
+                    <dt className="text-xs text-tc-ash">Chưa nhớ (ôn lại)</dt>
+                    <dd className="mt-0.5 text-2xl font-bold text-tc-danger">
                       {summaryStats.counts.again}
                     </dd>
                   </div>
                 </dl>
 
                 <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold">
-                  <span className="bg-white px-3 py-1.5 text-[#D9531E]">
+                  <span className="bg-tc-card px-3 py-1.5 text-tc-danger">
                     Chưa nhớ: {summaryStats.counts.again}
                   </span>
-                  <span className="bg-white px-3 py-1.5 text-[#A63608]">
+                  <span className="bg-tc-card px-3 py-1.5 text-tc-danger">
                     Khó (1 ngày): {summaryStats.counts.hard}
                   </span>
-                  <span className="bg-white px-3 py-1.5 text-[#0071E3]">
+                  <span className="bg-tc-card px-3 py-1.5 text-tc-sea-text">
                     Được (+1 bậc): {summaryStats.counts.good}
                   </span>
-                  <span className="bg-white px-3 py-1.5 text-[#168052]">
+                  <span className="bg-tc-card px-3 py-1.5 text-tc-success">
                     Dễ (+2 bậc): {summaryStats.counts.easy}
                   </span>
                 </div>
               </div>
 
               <div>
-                <h2 className="mb-3 text-base font-bold text-[#1D1D1F]">
+                <h2 className="mb-3 text-base font-bold text-tc-ink">
                   Lịch ôn kế tiếp đã lưu
                 </h2>
-                <ul className="divide-y divide-black/10 border-y border-black/10">
+                <ul className="divide-y divide-tc-line border-y border-tc-line">
                   {summaryStats.latestCards.map((entry) => (
                     <li
                       key={entry.wordId}
                       className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
                     >
                       <div>
-                        <strong className="font-semibold text-[#1D1D1F]">
+                        <strong className="font-semibold text-tc-ink">
                           {entry.english}
                         </strong>
-                        <span className="mx-2 text-black/25">—</span>
-                        <span className="text-[#515154]">
+                        <span className="mx-2 text-tc-ash">—</span>
+                        <span className="text-tc-ash">
                           {entry.vietnamese}
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3]">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-tc-sea-text">
                         <Clock className="h-3.5 w-3.5" />
                         <span>Ôn lại sau {entry.scheduleLabelVi}</span>
                       </span>
@@ -833,7 +833,7 @@ function FlipStudySession({
                         <button
                           type="button"
                           onClick={dueSession.onContinueNextBatch}
-                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
                         >
                           <RotateCcw className="h-4 w-4" />
                           <span>
@@ -843,7 +843,7 @@ function FlipStudySession({
                       )}
                     <Link
                       href={dueSession.backHref}
-                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-tc-line-strong bg-tc-card px-6 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
                     >
                       Về Ôn hôm nay
                     </Link>
@@ -853,14 +853,14 @@ function FlipStudySession({
                     <button
                       type="button"
                       onClick={handleRestart}
-                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
                     >
                       <RotateCcw className="h-4 w-4" />
                       <span>Học lại lượt mới</span>
                     </button>
                     <Link
                       href={`/flashcard-demo/deck/${deck.id}`}
-                      className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                      className="inline-flex min-h-[46px] items-center rounded-full border border-tc-line-strong bg-tc-card px-6 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
                     >
                       Về trang bộ thẻ
                     </Link>
@@ -868,7 +868,7 @@ function FlipStudySession({
                 )}
                 <Link
                   href="/flashcard-demo"
-                  className="inline-flex min-h-[46px] items-center rounded-full bg-[#F5F5F7] px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA]"
+                  className="inline-flex min-h-[46px] items-center rounded-full bg-tc-paper px-6 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
                 >
                   Về Thư viện
                 </Link>
@@ -891,22 +891,22 @@ function FlipStudySession({
                   }
                 }}
                 aria-label="Chạm để lật thẻ"
-                className="relative flex min-h-0 w-full flex-1 cursor-pointer touch-manipulation flex-col items-center justify-center overflow-hidden border-2 border-black/15 bg-[#18181A] px-4 py-12 text-center text-[#F5F5F7] transition-colors hover:border-[#0071E3] md:px-10 landscape:py-8"
+                className="relative flex min-h-0 w-full flex-1 cursor-pointer touch-manipulation flex-col items-center justify-center overflow-hidden border-2 border-tc-line bg-tc-card px-4 py-12 text-center text-tc-ink transition-colors hover:border-tc-sea-line md:px-10 landscape:py-8"
               >
                 {/* Góc trên trái: Bậc hiện tại & nhãn gặp lại */}
                 <div className="absolute left-3 top-3 flex items-center gap-1.5 text-xs md:left-5 md:top-4">
-                  <span className="border border-white/25 px-2.5 py-0.5 font-bold text-[#E5E5EA]">
+                  <span className="border border-tc-line-strong px-2.5 py-0.5 font-bold text-tc-ink">
                     {currentEntry.currentBox === 0
                       ? 'Thẻ mới'
                       : `Bậc ${currentEntry.currentBox}/4`}
                   </span>
                   {currentEntry.item.deckTitle && (
-                    <span className="max-w-[160px] truncate border border-white/20 bg-white/10 px-2 py-0.5 font-semibold text-white/90 sm:max-w-[240px]">
+                    <span className="max-w-[160px] truncate border border-tc-line-strong bg-tc-paper px-2 py-0.5 font-semibold text-tc-ink sm:max-w-[240px]">
                       {currentEntry.item.deckTitle}
                     </span>
                   )}
                   {currentEntry.isRequeued && (
-                    <span className="bg-[#D9531E] px-2.5 py-0.5 font-bold text-white">
+                    <span className="bg-tc-danger-surface px-2.5 py-0.5 font-bold text-tc-danger">
                       Gặp lại trong lượt
                     </span>
                   )}
@@ -952,8 +952,8 @@ function FlipStudySession({
                       }
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                         speakingWordId === currentEntry.item.word.id
-                          ? 'border-[#2997FF] bg-[#0071E3] text-white'
-                          : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
                       <Volume2 className="h-5 w-5" aria-hidden="true" />
@@ -969,8 +969,8 @@ function FlipStudySession({
                     aria-label="Gắn sao thẻ này"
                     className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                       currentEntry.item.deckWord.starred
-                        ? 'border-[#F5C400] bg-[#F5C400]/20 text-[#F5C400]'
-                        : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                        ? 'border-tc-straw bg-tc-sea-surface text-tc-sea-text'
+                        : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                     }`}
                   >
                     <Star
@@ -987,14 +987,14 @@ function FlipStudySession({
                 {/* Nội dung chính giữa thẻ */}
                 {!isFlipped ? (
                   <div className="flex max-h-full w-full max-w-4xl flex-col items-center justify-center gap-2 overflow-hidden">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#A1A1A6] md:text-xs">
+                    <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-tc-ash md:text-xs">
                       Mặt trước · Chạm thẻ hoặc nhấn Space để lật
                     </span>
                     <p
                       style={{
                         fontSize: 'clamp(28px, min(5.5vw, 9.5dvh), 68px)',
                       }}
-                      className="w-full whitespace-normal break-words font-extrabold leading-[1.12] tracking-tight text-white"
+                      className="w-full whitespace-normal break-words font-extrabold leading-[1.12] tracking-tight text-tc-ink"
                     >
                       {askDirection === 'en_to_vi'
                         ? currentEntry.item.word.english
@@ -1008,7 +1008,7 @@ function FlipStudySession({
                               "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
                             fontSize: 'clamp(16px, min(2.2vw, 4dvh), 26px)',
                           }}
-                          className="text-[#2997FF]"
+                          className="text-tc-sea-text"
                         >
                           {currentEntry.item.word.ipa}
                         </p>
@@ -1041,7 +1041,7 @@ function FlipStudySession({
                           : 'w-full max-w-4xl items-center text-center'
                       }`}
                     >
-                      <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[#A1A1A6] md:text-xs">
+                      <span className="mb-1 text-[11px] font-bold uppercase tracking-[0.08em] text-tc-ash md:text-xs">
                         Mặt sau · Tự chấm bên dưới
                       </span>
                       <p
@@ -1050,7 +1050,7 @@ function FlipStudySession({
                             ? 'clamp(22px, min(4vw, 7dvh), 52px)'
                             : 'clamp(26px, min(4.8vw, 8.5dvh), 60px)',
                         }}
-                        className="w-full whitespace-normal break-words font-extrabold leading-[1.14] tracking-tight text-white"
+                        className="w-full whitespace-normal break-words font-extrabold leading-[1.14] tracking-tight text-tc-ink"
                       >
                         {askDirection === 'en_to_vi'
                           ? currentEntry.item.word.vietnamese
@@ -1065,7 +1065,7 @@ function FlipStudySession({
                                 "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
                               fontSize: 'clamp(15px, min(2vw, 3.6dvh), 24px)',
                             }}
-                            className="mt-1.5 text-[#2997FF]"
+                            className="mt-1.5 text-tc-sea-text"
                           >
                             {currentEntry.item.word.ipa}
                           </p>
@@ -1076,7 +1076,7 @@ function FlipStudySession({
                           style={{
                             fontSize: 'clamp(13px, min(1.5vw, 2.8dvh), 20px)',
                           }}
-                          className="mt-2.5 max-w-2xl whitespace-normal break-words text-[#E5E5EA] landscape:mt-1.5"
+                          className="mt-2.5 max-w-2xl whitespace-normal break-words text-tc-ink landscape:mt-1.5"
                         >
                           &ldquo;{currentEntry.item.word.exampleEn}&rdquo;
                         </p>
@@ -1086,7 +1086,7 @@ function FlipStudySession({
                           style={{
                             fontSize: 'clamp(12px, min(1.25vw, 2.4dvh), 16px)',
                           }}
-                          className="mt-0.5 max-w-2xl whitespace-normal break-words text-[#A1A1A6]"
+                          className="mt-0.5 max-w-2xl whitespace-normal break-words text-tc-ash"
                         >
                           {currentEntry.item.word.exampleVi}
                         </p>
@@ -1103,7 +1103,7 @@ function FlipStudySession({
                       e.stopPropagation();
                       setIsFlipped(true);
                     }}
-                    className="absolute bottom-3 left-1/2 min-h-[44px] -translate-x-1/2 rounded-full bg-[#0071E3] px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#0076DF] active:scale-95 md:bottom-5 md:px-8 md:py-3 md:text-base landscape:bottom-2 landscape:py-2 landscape:text-xs"
+                    className="absolute bottom-3 left-1/2 min-h-[44px] -translate-x-1/2 rounded-full bg-tc-straw px-6 py-2.5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw active:scale-95 md:bottom-5 md:px-8 md:py-3 md:text-base landscape:bottom-2 landscape:py-2 landscape:text-xs"
                   >
                     Lật xem mặt sau (Space)
                   </button>
@@ -1118,12 +1118,12 @@ function FlipStudySession({
                 {ratingPreviews?.map((opt) => {
                   const activeStyle =
                     opt.rating === 'again'
-                      ? 'border-2 border-[#D9531E] bg-[#FDF1EB] text-[#A63608] hover:bg-[#D9531E] hover:text-white'
+                      ? 'border-2 border-tc-danger bg-tc-danger-surface text-tc-danger hover:bg-tc-danger-surface hover:text-tc-danger'
                       : opt.rating === 'hard'
-                        ? 'border-2 border-[#D99600] bg-[#FFF7E0] text-[#8A5D00] hover:bg-[#D99600] hover:text-white'
+                        ? 'border-2 border-tc-straw bg-tc-sea-surface text-tc-sea-text hover:bg-tc-straw hover:text-tc-on-straw'
                         : opt.rating === 'good'
-                          ? 'border-2 border-[#0071E3] bg-[#EDF5FF] text-[#005BB5] hover:bg-[#0071E3] hover:text-white'
-                          : 'border-2 border-[#168052] bg-[#EBF7F1] text-[#0F5D3B] hover:bg-[#168052] hover:text-white';
+                          ? 'border-2 border-tc-sea-line bg-tc-sea-surface text-tc-sea-text hover:bg-tc-straw hover:text-tc-on-straw'
+                          : 'border-2 border-tc-success bg-tc-success-surface text-tc-success hover:bg-tc-success-surface hover:text-tc-success';
 
                   return (
                     <button
@@ -1131,7 +1131,7 @@ function FlipStudySession({
                       type="button"
                       disabled={!isFlipped}
                       onClick={() => handleRate(opt.rating)}
-                      className={`flex min-h-[60px] flex-col items-center justify-center border px-2 py-2 text-center transition-colors active:scale-95 disabled:cursor-not-allowed disabled:border-black/15 disabled:bg-[#EDEDF2] disabled:text-[#636366] md:min-h-[80px] landscape:min-h-[52px] landscape:py-1 ${
+                      className={`flex min-h-[60px] flex-col items-center justify-center border px-2 py-2 text-center transition-colors active:scale-95 disabled:cursor-not-allowed disabled:border-tc-line disabled:bg-tc-paper disabled:text-tc-ash md:min-h-[80px] landscape:min-h-[52px] landscape:py-1 ${
                         isFlipped ? activeStyle : ''
                       }`}
                     >

@@ -504,17 +504,17 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
 
   if (notFound) {
     return (
-      <div className="min-h-screen bg-white px-4 py-16 text-center text-[#1D1D1F]">
+      <div className="min-h-screen bg-tc-card px-4 py-16 text-center text-tc-ink">
         <h1 className="text-2xl font-bold tracking-tight">
           Không tìm thấy bộ thẻ này
         </h1>
-        <p className="mt-2 text-sm text-[#515154]">
+        <p className="mt-2 text-sm text-tc-ash">
           Bộ thẻ có thể đã bị xóa hoặc mã đường dẫn không hợp lệ.
         </p>
         <button
           type="button"
           onClick={() => router.push('/flashcard-demo')}
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -524,21 +524,21 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
+    <div className="min-h-screen bg-tc-card text-tc-ink antialiased">
       {/* Sticky Translucent Apple Header */}
-      <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 h-14 border-b border-tc-line bg-tc-paper backdrop-blur-xl">
         <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-2 px-4 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={handleLeaveToLibrary}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0071E3] hover:underline"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-tc-sea-text hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Thư viện</span>
             </button>
-            <span className="hidden text-black/20 sm:inline">/</span>
-            <span className="hidden truncate text-sm font-semibold text-[#1D1D1F] sm:inline">
+            <span className="hidden text-tc-ash sm:inline">/</span>
+            <span className="hidden truncate text-sm font-semibold text-tc-ink sm:inline">
               {title || 'Bộ thẻ chưa đặt tên'}
             </span>
           </div>
@@ -547,16 +547,16 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             {/* Trạng thái tự lưu */}
             <span
               aria-live="polite"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#515154]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-tc-ash"
             >
               {saveState === 'saving' ? (
                 <>
-                  <span className="h-2 w-2 rounded-full bg-[#0071E3]" />
+                  <span className="h-2 w-2 rounded-full bg-tc-straw" />
                   <span>Đang tự lưu...</span>
                 </>
               ) : (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#168052]" />
+                  <Check className="h-3.5 w-3.5 text-tc-success" />
                   <span className="hidden sm:inline">
                     {lastSavedAt ? `Đã tự lưu ${lastSavedAt}` : 'Tự lưu bật'}
                   </span>
@@ -569,10 +569,10 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               type="button"
               disabled={!validateDeckTopicAndTags({ topicId, tags }).ok}
               onClick={handleToggleStatus}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-transform duration-150 active:scale-95 disabled:cursor-not-allowed disabled:bg-[#E5E5EA] disabled:text-[#48484A] sm:text-sm ${
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-transform duration-150 active:scale-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:text-sm ${
                 status === 'draft'
-                  ? 'bg-[#005BB5] text-white hover:bg-[#004A94]'
-                  : 'border border-black/20 bg-white text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                  ? 'bg-tc-straw text-tc-on-straw hover:bg-tc-straw'
+                  : 'border border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
               }`}
             >
               {status === 'draft' ? 'Lưu & Hoàn tất' : 'Chuyển về nháp'}
@@ -592,20 +592,20 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
       />
 
       {/* Full-Bleed Alabaster Deck Metadata Band */}
-      <section className="border-b border-black/10 bg-[#F5F5F7]">
+      <section className="border-b border-tc-line bg-tc-paper">
         <div className="mx-auto max-w-[1200px] px-4 py-6 md:px-8 md:py-8">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
               Mục 2 · Soạn bộ thẻ hai mặt
             </span>
             {status === 'draft' && (
-              <span className="inline-flex items-center gap-1 bg-[#FDF1EB] px-2 py-0.5 text-[11px] font-bold text-[#A63608]">
+              <span className="inline-flex items-center gap-1 bg-tc-danger-surface px-2 py-0.5 text-[11px] font-bold text-tc-danger">
                 <FileEdit className="h-3 w-3" />
                 Bản nháp
               </span>
             )}
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#515154]">
-              <Lock className="h-3.5 w-3.5 text-[#6E6E73]" />
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-tc-ash">
+              <Lock className="h-3.5 w-3.5 text-tc-ash" />
               {visibility === 'private'
                 ? 'Riêng tư (mặc định)'
                 : visibility === 'class'
@@ -615,19 +615,19 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           </div>
 
           {/* Khu vực Demo riêng — dễ gỡ khi nối database thật */}
-          <div className="mb-4 flex flex-wrap items-center gap-3 border border-dashed border-black/20 bg-white/70 px-3 py-2 text-xs">
-            <span className="font-bold uppercase tracking-wider text-[#6E6E73]">
+          <div className="mb-4 flex flex-wrap items-center gap-3 border border-dashed border-tc-line-strong bg-tc-card px-3 py-2 text-xs">
+            <span className="font-bold uppercase tracking-wider text-tc-ash">
               Demo
             </span>
             <div className="inline-flex items-center gap-1">
-              <span className="text-[#515154]">Vai trò:</span>
+              <span className="text-tc-ash">Vai trò:</span>
               <button
                 type="button"
                 onClick={() => setViewerRole('tutor')}
                 className={`min-h-[44px] rounded-full px-3 font-semibold ${
                   viewerRole === 'tutor'
-                    ? 'bg-[#1D1D1F] text-white'
-                    : 'text-[#515154] hover:text-[#1D1D1F]'
+                    ? 'bg-tc-straw text-tc-on-straw'
+                    : 'text-tc-ash hover:text-tc-ink'
                 }`}
               >
                 Gia sư
@@ -637,19 +637,19 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 onClick={() => setViewerRole('student')}
                 className={`min-h-[44px] rounded-full px-3 font-semibold ${
                   viewerRole === 'student'
-                    ? 'bg-[#1D1D1F] text-white'
-                    : 'text-[#515154] hover:text-[#1D1D1F]'
+                    ? 'bg-tc-straw text-tc-on-straw'
+                    : 'text-tc-ash hover:text-tc-ink'
                 }`}
               >
                 Học sinh
               </button>
             </div>
-            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-[#515154]">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 text-tc-ash">
               <input
                 type="checkbox"
                 checked={demoForceImageError}
                 onChange={(e) => setDemoForceImageError(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[#0071E3]"
+                className="h-3.5 w-3.5 accent-tc-focus"
               />
               <span>Thử trạng thái lỗi tìm ảnh</span>
             </label>
@@ -669,7 +669,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             {!validateDeckTopicAndTags({ topicId, tags }).ok && (
               <p
                 role="alert"
-                className="flex items-center gap-2 border border-[#B42318]/40 bg-[#FEF2F2] px-3 py-2 text-xs font-semibold text-[#991B1B]"
+                className="flex items-center gap-2 border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs font-semibold text-tc-danger"
               >
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
@@ -691,7 +691,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <div className="md:col-span-7">
               <label
                 htmlFor="editor-deck-title"
-                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                className="mb-1 block text-xs font-semibold text-tc-ash"
               >
                 Tên bộ thẻ
               </label>
@@ -701,14 +701,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Nhập tên bộ thẻ..."
-                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-xl font-bold tracking-tight text-[#1D1D1F] placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none md:text-2xl"
+                className="min-h-[46px] w-full border-b border-tc-line-strong bg-transparent text-xl font-bold tracking-tight text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none md:text-2xl"
               />
             </div>
 
             <div className="md:col-span-5">
               <label
                 htmlFor="editor-deck-desc"
-                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                className="mb-1 block text-xs font-semibold text-tc-ash"
               >
                 Mô tả ngắn
               </label>
@@ -718,14 +718,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Ghi chú chủ đề, lớp học..."
-                className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[46px] w-full border-b border-tc-line-strong bg-transparent text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
               />
             </div>
 
             <div className="md:col-span-4">
               <label
                 htmlFor="editor-deck-folder"
-                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                className="mb-1 block text-xs font-semibold text-tc-ash"
               >
                 Thư mục
               </label>
@@ -733,7 +733,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 id="editor-deck-folder"
                 value={folderId ?? ''}
                 onChange={(e) => setFolderId(e.target.value || null)}
-                className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[44px] w-full border-b border-tc-line-strong bg-transparent text-base font-medium text-tc-ink focus:border-tc-focus focus:outline-none"
               >
                 <option value="">Chưa xếp thư mục</option>
                 {folders.map((f) => (
@@ -747,7 +747,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <div className="md:col-span-4">
               <label
                 htmlFor="editor-deck-level"
-                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                className="mb-1 block text-xs font-semibold text-tc-ash"
               >
                 Trình độ
               </label>
@@ -755,7 +755,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 id="editor-deck-level"
                 value={level}
                 onChange={(e) => setLevel(e.target.value as CefrLevel)}
-                className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[44px] w-full border-b border-tc-line-strong bg-transparent text-base font-medium text-tc-ink focus:border-tc-focus focus:outline-none"
               >
                 {CEFR_LEVELS.map((lv) => (
                   <option key={lv} value={lv}>
@@ -768,7 +768,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <div className="md:col-span-4">
               <label
                 htmlFor="editor-deck-visibility"
-                className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                className="mb-1 block text-xs font-semibold text-tc-ash"
               >
                 Quyền xem
               </label>
@@ -778,7 +778,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 onChange={(e) =>
                   setVisibility(e.target.value as DeckVisibility)
                 }
-                className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[44px] w-full border-b border-tc-line-strong bg-transparent text-base font-medium text-tc-ink focus:border-tc-focus focus:outline-none"
               >
                 <option value="private">Riêng tư (chỉ mình tôi)</option>
                 <option value="class">Trong lớp học</option>
@@ -789,13 +789,13 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
       </section>
 
       {/* Editor Toolbar */}
-      <div className="border-b border-black/10 bg-white">
+      <div className="border-b border-tc-line bg-tc-card">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 md:px-8">
           <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="font-bold text-[#1D1D1F]">
+            <span className="font-bold text-tc-ink">
               {cards.length} thẻ hai mặt
             </span>
-            <span className="hidden text-xs text-[#6E6E73] sm:inline">
+            <span className="hidden text-xs text-tc-ash sm:inline">
               Kéo biểu tượng tay cầm hoặc bấm mũi tên để đổi thứ tự
             </span>
           </div>
@@ -803,7 +803,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[180px] flex-1 sm:w-52 sm:flex-none">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tc-ash"
                 aria-hidden="true"
               />
               <label htmlFor="editor-card-search" className="sr-only">
@@ -815,14 +815,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 value={cardSearch}
                 onChange={(e) => setCardSearch(e.target.value)}
                 placeholder="Tìm trong bộ thẻ..."
-                className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-9 pr-11 text-base font-medium text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+                className="min-h-[44px] w-full rounded-full border border-tc-line bg-tc-card pl-9 pr-11 text-base font-medium text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
               />
               {cardSearch && (
                 <button
                   type="button"
                   onClick={() => setCardSearch('')}
                   aria-label="Xóa từ khóa tìm thẻ"
-                  className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6E73] hover:text-[#1D1D1F]"
+                  className="absolute right-0 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-tc-ash hover:text-tc-ink"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -834,8 +834,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               onClick={() => setShowBulkImport((v) => !v)}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors sm:text-sm ${
                 showBulkImport
-                  ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                  : 'border-black/15 text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                  ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                  : 'border-tc-line text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
               }`}
             >
               <FileSpreadsheet className="h-4 w-4" />
@@ -845,7 +845,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <button
               type="button"
               onClick={swapAllCards}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line px-4 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text sm:text-sm"
             >
               <ArrowLeftRight className="h-4 w-4" />
               <span>Đổi nội dung hai mặt cả bộ</span>
@@ -854,7 +854,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <button
               type="button"
               onClick={addCard}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-xs font-semibold text-white hover:bg-[#0076DF] active:scale-95 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw active:scale-95 sm:text-sm"
             >
               <Plus className="h-4 w-4" />
               <span>Thêm thẻ</span>
@@ -876,14 +876,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         {storageError && (
           <div
             role="alert"
-            className="mb-4 flex items-center justify-between gap-3 border-l-2 border-[#D9531E] bg-[#FDF1EB] px-4 py-3 text-sm text-[#A63608]"
+            className="mb-4 flex items-center justify-between gap-3 border-l-2 border-tc-danger bg-tc-danger-surface px-4 py-3 text-sm text-tc-danger"
           >
             <span>{storageError}</span>
             <button
               type="button"
               onClick={() => setStorageError(null)}
               aria-label="Đóng cảnh báo bộ nhớ"
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full hover:bg-black/5"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full hover:bg-tc-paper"
             >
               <X className="h-4 w-4" />
             </button>
@@ -893,14 +893,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         {importNotice && (
           <div
             role="status"
-            className="mb-4 flex items-center justify-between gap-3 border-l-2 border-[#168052] bg-[#EBF7F1] px-4 py-3 text-sm text-[#1D1D1F]"
+            className="mb-4 flex items-center justify-between gap-3 border-l-2 border-tc-success bg-tc-success-surface px-4 py-3 text-sm text-tc-success"
           >
             <span>{importNotice}</span>
             <button
               type="button"
               onClick={() => setImportNotice(null)}
               aria-label="Đóng thông báo nhập hàng loạt"
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-[#515154] hover:bg-black/5"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper"
             >
               <X className="h-4 w-4" />
             </button>
@@ -909,7 +909,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         {deletedUndo && (
           <div
             role="status"
-            className="mb-4 flex flex-wrap items-center justify-between gap-3 border-l-2 border-[#D9531E] bg-[#FDF1EB] px-4 py-3 text-sm text-[#1D1D1F]"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 border-l-2 border-tc-danger bg-tc-danger-surface px-4 py-3 text-sm text-tc-danger"
           >
             <span>
               Đã xóa thẻ{' '}
@@ -921,7 +921,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <button
               type="button"
               onClick={undoDelete}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-xs font-semibold text-white hover:bg-black"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-3.5 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Hoàn tác</span>
@@ -930,24 +930,24 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         )}
 
         {cards.length === 0 ? (
-          <div className="border-b border-black/10 py-14 text-center">
-            <p className="text-base font-semibold text-[#1D1D1F]">
+          <div className="border-b border-tc-line py-14 text-center">
+            <p className="text-base font-semibold text-tc-ink">
               Bộ thẻ chưa có thẻ nào.
             </p>
-            <p className="mt-1 text-sm text-[#6E6E73]">
+            <p className="mt-1 text-sm text-tc-ash">
               Bấm nút bên dưới để thêm thẻ hai mặt đầu tiên.
             </p>
             <button
               type="button"
               onClick={addCard}
-              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
             >
               <Plus className="h-4 w-4" />
               <span>Thêm thẻ đầu tiên</span>
             </button>
           </div>
         ) : (
-          <ol className="divide-y divide-black/12 border-b border-black/12">
+          <ol className="divide-y divide-tc-line border-b border-tc-line">
             {(() => {
               const filteredCards = cards
                 .map((card, index) => ({ card, index }))
@@ -959,13 +959,13 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               if (cardSearch.trim() && filteredCards.length === 0) {
                 return (
                   <li className="py-10 text-center">
-                    <p className="text-sm font-semibold text-[#1D1D1F]">
+                    <p className="text-sm font-semibold text-tc-ink">
                       Không tìm thấy thẻ nào khớp với &ldquo;{cardSearch}&rdquo;.
                     </p>
                     <button
                       type="button"
                       onClick={() => setCardSearch('')}
-                      className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-[#0071E3] px-4 text-xs font-semibold text-[#0071E3] hover:bg-[#EDF5FF]"
+                      className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-tc-sea-line px-4 text-xs font-semibold text-tc-sea-text hover:bg-tc-sea-surface"
                     >
                       Hiện lại tất cả {cards.length} thẻ
                     </button>
@@ -1005,24 +1005,24 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                     setDragOverIndex(null);
                   }}
                   className={`py-5 transition-colors ${
-                    isDragging ? 'bg-[#F5F5F7] opacity-60' : 'bg-white'
-                  } ${isDropTarget ? 'border-t-2 border-t-[#0071E3]' : ''}`}
+                    isDragging ? 'bg-tc-paper opacity-60' : 'bg-tc-card'
+                  } ${isDropTarget ? 'border-t-2 border-t-tc-focus' : ''}`}
                 >
                   {/* Card Row Top Controls */}
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
                         title="Kéo để đổi thứ tự"
-                        className="inline-flex h-9 w-8 cursor-grab items-center justify-center text-[#6E6E73] active:cursor-grabbing"
+                        className="inline-flex h-9 w-8 cursor-grab items-center justify-center text-tc-ash active:cursor-grabbing"
                       >
                         <GripVertical className="h-4 w-4" />
                       </span>
-                      <span className="inline-flex h-7 min-w-[28px] items-center justify-center bg-[#F5F5F7] px-2 text-xs font-bold text-[#1D1D1F]">
+                      <span className="inline-flex h-7 min-w-[28px] items-center justify-center bg-tc-paper px-2 text-xs font-bold text-tc-ink">
                         {index + 1}
                       </span>
 
                       {isCardMissingSide(card) && (
-                        <span className="inline-flex items-center gap-1 bg-[#FDF1EB] px-2 py-0.5 text-[11px] font-bold text-[#A63608]">
+                        <span className="inline-flex items-center gap-1 bg-tc-danger-surface px-2 py-0.5 text-[11px] font-bold text-tc-danger">
                           <AlertTriangle className="h-3 w-3" />
                           <span>Thiếu mặt · Không đưa vào học</span>
                         </span>
@@ -1034,7 +1034,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                           disabled={index === 0}
                           onClick={() => moveCard(index, index - 1)}
                           aria-label={`Đưa thẻ ${index + 1} lên trên`}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/10 text-[#515154] hover:border-black/30 disabled:opacity-35"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-tc-line text-tc-ash hover:border-tc-line-strong disabled:opacity-35"
                         >
                           <ChevronUp className="h-4 w-4" />
                         </button>
@@ -1043,7 +1043,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                           disabled={index === cards.length - 1}
                           onClick={() => moveCard(index, index + 1)}
                           aria-label={`Đưa thẻ ${index + 1} xuống dưới`}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/10 text-[#515154] hover:border-black/30 disabled:opacity-35"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-tc-line text-tc-ash hover:border-tc-line-strong disabled:opacity-35"
                         >
                           <ChevronDown className="h-4 w-4" />
                         </button>
@@ -1061,8 +1061,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                         aria-expanded={imagePickerCardId === card.localId}
                         className={`inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3 text-xs font-semibold ${
                           imagePickerCardId === card.localId
-                            ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
-                            : 'border-black/12 text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                            ? 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text'
+                            : 'border-tc-line text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
                         }`}
                       >
                         <ImagePlus className="h-3.5 w-3.5" />
@@ -1072,7 +1072,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                       <button
                         type="button"
                         onClick={() => swapSingleCard(card.localId)}
-                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-black/12 px-3 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                        className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-tc-line px-3 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
                       >
                         <ArrowLeftRight className="h-3.5 w-3.5" />
                         <span>Đổi nội dung hai mặt</span>
@@ -1084,8 +1084,8 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                         aria-expanded={isExpanded}
                         className={`inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3 text-xs font-semibold ${
                           isExpanded
-                            ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
-                            : 'border-black/12 text-[#515154] hover:border-black/30'
+                            ? 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text'
+                            : 'border-tc-line text-tc-ash hover:border-tc-line-strong'
                         }`}
                       >
                         <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -1097,7 +1097,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                         type="button"
                         onClick={() => deleteCard(index)}
                         aria-label={`Xóa thẻ ${index + 1}`}
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/12 text-[#515154] hover:border-[#D9531E] hover:text-[#D9531E]"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-tc-line text-tc-ash hover:border-tc-danger hover:text-tc-danger"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1109,7 +1109,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                     <div>
                       <label
                         htmlFor={`front-${card.localId}`}
-                        className="mb-1 block text-[11px] font-bold uppercase tracking-[0.06em] text-[#6E6E73]"
+                        className="mb-1 block text-[11px] font-bold uppercase tracking-[0.06em] text-tc-ash"
                       >
                         {sidesSwappedLabel
                           ? 'Mặt trước (đã đảo)'
@@ -1123,14 +1123,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                           updateCard(card.localId, { english: e.target.value })
                         }
                         placeholder="Ví dụ: breeze"
-                        className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base font-semibold text-[#1D1D1F] placeholder:font-normal placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none"
+                        className="min-h-[46px] w-full border-b border-tc-line-strong bg-transparent text-base font-semibold text-tc-ink placeholder:font-normal placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
                       />
                     </div>
 
-                    <div className="md:border-l md:border-black/10 md:pl-8">
+                    <div className="md:border-l md:border-tc-line md:pl-8">
                       <label
                         htmlFor={`back-${card.localId}`}
-                        className="mb-1 block text-[11px] font-bold uppercase tracking-[0.06em] text-[#6E6E73]"
+                        className="mb-1 block text-[11px] font-bold uppercase tracking-[0.06em] text-tc-ash"
                       >
                         {sidesSwappedLabel
                           ? 'Mặt sau (đã đảo)'
@@ -1146,39 +1146,39 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                           })
                         }
                         placeholder="Ví dụ: làn gió nhẹ"
-                        className="min-h-[46px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] placeholder:text-[#636366] focus:border-[#0071E3] focus:outline-none"
+                        className="min-h-[46px] w-full border-b border-tc-line-strong bg-transparent text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Selected Image Preview + Attribution */}
                   {card.image && card.image.url && (
-                    <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-black/10 pt-3">
+                    <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-tc-line pt-3">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={card.image.url}
                         alt={card.image.alt}
-                        className="h-20 w-28 shrink-0 border border-black/12 object-cover"
+                        className="h-20 w-28 shrink-0 border border-tc-line object-cover"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-semibold text-[#1D1D1F]">
+                        <p className="text-xs font-semibold text-tc-ink">
                           Ảnh minh họa đang gắn
                         </p>
-                        <p className="mt-0.5 text-xs text-[#6E6E73]">
+                        <p className="mt-0.5 text-xs text-tc-ash">
                           Nguồn: {card.image.attribution}
                         </p>
                         <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
                           <button
                             type="button"
                             onClick={() => setImagePickerCardId(card.localId)}
-                            className="inline-flex min-h-[44px] items-center font-semibold text-[#0071E3] hover:underline"
+                            className="inline-flex min-h-[44px] items-center font-semibold text-tc-sea-text hover:underline"
                           >
                             Đổi ảnh
                           </button>
                           <button
                             type="button"
                             onClick={() => updateCardImage(card.localId, null)}
-                            className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[#D9531E] hover:underline"
+                            className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-tc-danger hover:underline"
                           >
                             <ImageOff className="h-3.5 w-3.5" />
                             <span>Bỏ ảnh</span>
@@ -1187,7 +1187,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                             type="button"
                             disabled={Boolean(card.image.reported)}
                             onClick={() => reportCardImage(card.localId)}
-                            className="inline-flex min-h-[44px] items-center gap-1 text-[#6E6E73] hover:text-[#D9531E] disabled:text-[#A63608]"
+                            className="inline-flex min-h-[44px] items-center gap-1 text-tc-ash hover:text-tc-danger disabled:text-tc-danger"
                           >
                             <Flag className="h-3.5 w-3.5" />
                             <span>
@@ -1219,11 +1219,11 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
 
                   {/* Expandable Linguistic Fields (IPA, Part of speech, Level, Examples) */}
                   {isExpanded && (
-                    <div className="mt-4 grid grid-cols-1 gap-4 bg-[#F5F5F7] p-4 md:grid-cols-12">
+                    <div className="mt-4 grid grid-cols-1 gap-4 bg-tc-paper p-4 md:grid-cols-12">
                       <div className="md:col-span-4">
                         <label
                           htmlFor={`ipa-${card.localId}`}
-                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                          className="mb-1 block text-xs font-semibold text-tc-ash"
                         >
                           Phiên âm IPA
                         </label>
@@ -1239,14 +1239,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                             fontFamily:
                               "'Noto Sans', 'Lucida Sans Unicode', sans-serif",
                           }}
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#0071E3] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-tc-line-strong bg-transparent text-base text-tc-sea-text focus:border-tc-focus focus:outline-none"
                         />
                       </div>
 
                       <div className="md:col-span-4">
                         <label
                           htmlFor={`pos-${card.localId}`}
-                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                          className="mb-1 block text-xs font-semibold text-tc-ash"
                         >
                           Loại từ
                         </label>
@@ -1258,7 +1258,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                               partOfSpeech: e.target.value as PartOfSpeech,
                             })
                           }
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-tc-line-strong bg-transparent text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                         >
                           {PART_OF_SPEECH_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
@@ -1271,7 +1271,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                       <div className="md:col-span-4">
                         <label
                           htmlFor={`lv-${card.localId}`}
-                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                          className="mb-1 block text-xs font-semibold text-tc-ash"
                         >
                           Cấp độ từ
                         </label>
@@ -1283,7 +1283,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                               level: e.target.value as CefrLevel,
                             })
                           }
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-tc-line-strong bg-transparent text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                         >
                           {CEFR_LEVELS.map((lv) => (
                             <option key={lv} value={lv}>
@@ -1296,7 +1296,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                       <div className="md:col-span-6">
                         <label
                           htmlFor={`ex-en-${card.localId}`}
-                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                          className="mb-1 block text-xs font-semibold text-tc-ash"
                         >
                           Câu ví dụ (Tiếng Anh)
                         </label>
@@ -1310,14 +1310,14 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                             })
                           }
                           placeholder="A cool breeze blew across the park."
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-tc-line-strong bg-transparent text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                         />
                       </div>
 
                       <div className="md:col-span-6">
                         <label
                           htmlFor={`ex-vi-${card.localId}`}
-                          className="mb-1 block text-xs font-semibold text-[#6E6E73]"
+                          className="mb-1 block text-xs font-semibold text-tc-ash"
                         >
                           Dịch câu ví dụ (Tiếng Việt)
                         </label>
@@ -1331,7 +1331,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                             })
                           }
                           placeholder="Một làn gió mát thổi qua công viên."
-                          className="min-h-[44px] w-full border-b border-black/20 bg-transparent text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                          className="min-h-[44px] w-full border-b border-tc-line-strong bg-transparent text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1348,7 +1348,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           <button
             type="button"
             onClick={addCard}
-            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#0071E3] px-6 text-sm font-semibold text-[#0071E3] transition-colors hover:bg-[#0071E3] hover:text-white sm:w-auto"
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-tc-sea-line px-6 text-sm font-semibold text-tc-sea-text transition-colors hover:bg-tc-straw hover:text-tc-on-straw sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             <span>Thêm thẻ mới</span>
@@ -1357,7 +1357,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           <button
             type="button"
             onClick={handleLeaveToLibrary}
-            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#F5F5F7] px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#E5E5EA] sm:w-auto"
+            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-tc-paper px-6 text-sm font-semibold text-tc-ink hover:bg-tc-paper sm:w-auto"
           >
             Về Thư viện
           </button>

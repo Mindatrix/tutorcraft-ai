@@ -25,13 +25,13 @@ export default function RoomArenaHost(props: RoomGameHostProps) {
   if (props.room.game !== 'word_arena' || !game) {
     return (
       <div role="alert" className="mx-auto max-w-md space-y-3 px-4 py-10 text-center">
-        <p className="text-sm font-semibold text-[#515154]">
+        <p className="text-base font-semibold text-tc-ash">
           Phòng này chưa chơi được bằng cảnh game.
         </p>
         <button
           type="button"
           onClick={props.onLeave}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#1D1D1F] bg-white px-5 text-sm font-bold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+          className="inline-flex min-h-12 items-center justify-center rounded-tc-button border border-tc-line-strong bg-tc-card px-5 text-base font-bold text-tc-ink hover:bg-tc-paper"
         >
           Quay lại
         </button>
@@ -79,7 +79,7 @@ function ArenaRoom({ room, dataSource, game, onFinished, onCancelled, onError, o
   );
 
   return (
-    <>
+    <div data-game-scene>
       {m.hiddenNote && (
         <p role="alert" className="fixed inset-x-3 top-3 z-[40] mx-auto max-w-md rounded-2xl bg-amber-300 px-4 py-2 text-center text-sm font-semibold text-slate-950 shadow-lg" data-hidden-tab-note>
           {HIDDEN_TAB_WARNING}
@@ -121,6 +121,6 @@ function ArenaRoom({ room, dataSource, game, onFinished, onCancelled, onError, o
         room={{ foeName: oppName, foeIsBot: opp.isBot }}
         subtitles={subtitles}
       />
-    </>
+    </div>
   );
 }

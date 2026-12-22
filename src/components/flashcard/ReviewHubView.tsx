@@ -292,20 +292,20 @@ export default function ReviewHubView({
   );
 
   return (
-    <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
+    <div className="min-h-screen bg-tc-card text-tc-ink antialiased">
       {/* Sticky Header */}
-      <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 h-14 border-b border-tc-line bg-tc-paper backdrop-blur-xl">
         <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-2 px-4 md:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-[#0071E3] hover:underline"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-tc-sea-text hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Thư viện</span>
             </Link>
-            <span className="hidden text-black/20 sm:inline">/</span>
-            <span className="hidden truncate text-sm font-semibold text-[#1D1D1F] sm:inline">
+            <span className="hidden text-tc-ash sm:inline">/</span>
+            <span className="hidden truncate text-sm font-semibold text-tc-ink sm:inline">
               Ôn hôm nay &amp; Từ hay sai
             </span>
           </div>
@@ -331,57 +331,57 @@ export default function ReviewHubView({
       />
 
       {/* Hero & 3-Metric Simple Progress Strip */}
-      <section className="border-b border-black/10 bg-[#F5F5F7]">
+      <section className="border-b border-tc-line bg-tc-paper">
         <div className="mx-auto max-w-[1200px] px-4 py-6 md:px-8 md:py-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
             Lịch ôn cá nhân
           </p>
-          <h1 className="mt-1 text-2xl font-bold tracking-[-0.025em] text-[#1D1D1F] md:text-4xl">
+          <h1 className="mt-1 text-2xl font-bold tracking-[-0.025em] text-tc-ink md:text-4xl">
             Ôn hôm nay &amp; Từ hay sai
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#515154] md:text-base">
+          <p className="mt-1.5 max-w-2xl text-sm text-tc-ash md:text-base">
             Gộp các từ đến hạn từ mọi bộ thẻ theo nhịp 1–3–7–14 ngày và luyện lại
             những từ bạn thường nhầm trong 14 ngày qua.
           </p>
 
           {/* 3 chỉ số tiến độ đơn giản */}
-          <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-black/10 pt-4 sm:gap-6">
-            <div className="border-l-2 border-[#0071E3] pl-3">
-              <dt className="flex items-center gap-1.5 text-xs font-medium text-[#6E6E73]">
-                <BookOpen className="hidden h-3.5 w-3.5 text-[#0071E3] sm:inline" />
+          <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-tc-line pt-4 sm:gap-6">
+            <div className="border-l-2 border-tc-sea-line pl-3">
+              <dt className="flex items-center gap-1.5 text-xs font-medium text-tc-ash">
+                <BookOpen className="hidden h-3.5 w-3.5 text-tc-sea-text sm:inline" />
                 <span>Từ đã học</span>
               </dt>
-              <dd className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight text-[#1D1D1F] md:text-3xl">
+              <dd className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight text-tc-ink md:text-3xl">
                 {progress.learnedWords}
               </dd>
             </div>
 
-            <div className="border-l-2 border-[#168052] pl-3">
-              <dt className="flex items-center gap-1.5 text-xs font-medium text-[#6E6E73]">
-                <CheckCircle2 className="hidden h-3.5 w-3.5 text-[#168052] sm:inline" />
+            <div className="border-l-2 border-tc-success pl-3">
+              <dt className="flex items-center gap-1.5 text-xs font-medium text-tc-ash">
+                <CheckCircle2 className="hidden h-3.5 w-3.5 text-tc-success sm:inline" />
                 <span>Từ đã thuộc</span>
               </dt>
-              <dd className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight text-[#168052] md:text-3xl">
+              <dd className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight text-tc-success md:text-3xl">
                 {progress.masteredWords}
               </dd>
-              <p className="hidden text-[11px] text-[#6E6E73] sm:block">
+              <p className="hidden text-[11px] text-tc-ash sm:block">
                 Đạt mốc 7–14 ngày
               </p>
             </div>
 
-            <div className="border-l-2 border-[#D9531E] pl-3">
-              <dt className="flex items-center gap-1.5 text-xs font-medium text-[#6E6E73]">
-                <Flame className="hidden h-3.5 w-3.5 text-[#D9531E] sm:inline" />
+            <div className="border-l-2 border-tc-danger pl-3">
+              <dt className="flex items-center gap-1.5 text-xs font-medium text-tc-ash">
+                <Flame className="hidden h-3.5 w-3.5 text-tc-danger sm:inline" />
                 <span>Chuỗi ngày học</span>
               </dt>
-              <dd className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight text-[#1D1D1F] md:text-3xl">
+              <dd className="mt-0.5 text-2xl font-bold tabular-nums tracking-tight text-tc-ink md:text-3xl">
                 {progress.streakDays}{' '}
-                <span className="text-sm font-semibold text-[#515154]">
+                <span className="text-sm font-semibold text-tc-ash">
                   ngày
                 </span>
               </dd>
               {progress.needsStudyTodayToKeepStreak && (
-                <p className="mt-0.5 text-[11px] font-semibold text-[#D9531E]">
+                <p className="mt-0.5 text-[11px] font-semibold text-tc-danger">
                   Học 1 từ hôm nay để giữ chuỗi
                 </p>
               )}
@@ -389,16 +389,16 @@ export default function ReviewHubView({
           </dl>
 
           {/* Mục tiêu hôm nay (nhẹ nhàng, không nhấn mạnh quá mức) */}
-          <div className="mt-4 flex flex-col gap-3 border-t border-black/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-4 flex flex-col gap-3 border-t border-tc-line pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
-                <span className="font-semibold text-[#1D1D1F]">
+                <span className="font-semibold text-tc-ink">
                   Mục tiêu hôm nay:
                 </span>
-                <span className="tabular-nums font-bold text-[#1D1D1F]">
+                <span className="tabular-nums font-bold text-tc-ink">
                   {progress.reviewedTodayWords}/{dailyGoal} từ
                 </span>
-                <span className="text-xs text-[#6E6E73]">
+                <span className="text-xs text-tc-ash">
                   {progress.reviewedTodayWords >= dailyGoal
                     ? '· Đã hoàn thành mục tiêu hôm nay'
                     : progress.reviewedTodayWords === 0
@@ -407,7 +407,7 @@ export default function ReviewHubView({
                 </span>
               </div>
               <div
-                className="mt-2 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-black/10"
+                className="mt-2 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-tc-paper"
                 role="progressbar"
                 aria-label="Tiến độ mục tiêu ôn hôm nay"
                 aria-valuenow={Math.min(progress.reviewedTodayWords, dailyGoal)}
@@ -417,8 +417,8 @@ export default function ReviewHubView({
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     progress.reviewedTodayWords >= dailyGoal
-                      ? 'bg-[#168052]'
-                      : 'bg-[#0071E3]'
+                      ? 'bg-tc-success-surface'
+                      : 'bg-tc-straw'
                   }`}
                   style={{
                     width: `${Math.min(
@@ -435,7 +435,7 @@ export default function ReviewHubView({
               role="group"
               aria-label="Chọn mục tiêu số từ mỗi ngày"
             >
-              <span className="mr-1 text-xs font-medium text-[#6E6E73]">
+              <span className="mr-1 text-xs font-medium text-tc-ash">
                 Mục tiêu/ngày:
               </span>
               {DAILY_GOAL_OPTIONS.map((opt) => {
@@ -446,10 +446,10 @@ export default function ReviewHubView({
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleSelectDailyGoal(opt)}
-                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                    className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                       active
-                        ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                        : 'border-black/15 bg-white text-[#515154] hover:border-black/35 hover:text-[#1D1D1F]'
+                        ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                        : 'border-tc-line bg-tc-card text-tc-ash hover:border-tc-line-strong hover:text-tc-ink'
                     }`}
                   >
                     {opt}
@@ -464,20 +464,20 @@ export default function ReviewHubView({
       {/* Main Content */}
       <main className="mx-auto max-w-[1200px] px-4 py-6 md:px-8 md:py-8">
         {isBrandNewStudent && (
-          <div className="mb-6 border border-[#0071E3]/25 bg-[#F2F7FD] p-5 md:p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#0071E3]">
+          <div className="mb-6 border border-tc-sea-line bg-tc-sea-surface p-5 md:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.06em] text-tc-sea-text">
               Chưa có dữ liệu ôn tập
             </p>
-            <h2 className="mt-1 text-lg font-bold text-[#1D1D1F]">
+            <h2 className="mt-1 text-lg font-bold text-tc-ink">
               Hãy mở một bộ thẻ trong Thư viện để bắt đầu lượt học đầu tiên
             </h2>
-            <p className="mt-1 text-sm text-[#515154]">
+            <p className="mt-1 text-sm text-tc-ash">
               Sau khi bạn lật thẻ, học khó dần hoặc làm bài kiểm tra, các từ đến
               hạn ôn và từ hay sai sẽ tự động tổng hợp tại đây.
             </p>
             <Link
               href="/flashcard-demo"
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
             >
               <Layers className="h-4 w-4" />
               <span>Mở Thư viện bộ thẻ</span>
@@ -489,15 +489,15 @@ export default function ReviewHubView({
           {/* Cột trái: Cần ôn hôm nay */}
           <section
             aria-label="Cần ôn hôm nay"
-            className="border border-black/12 bg-white"
+            className="border border-tc-line bg-tc-card"
           >
-            <div className="border-b border-black/10 bg-[#F5F5F7] p-4 md:p-5">
+            <div className="border-b border-tc-line bg-tc-paper p-4 md:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#0071E3]">
+                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-tc-sea-text">
                     Lật thẻ · Cập nhật lịch ôn
                   </p>
-                  <h2 className="mt-0.5 text-lg font-bold text-[#1D1D1F] md:text-xl">
+                  <h2 className="mt-0.5 text-lg font-bold text-tc-ink md:text-xl">
                     Cần ôn hôm nay ({filteredDueItems.length})
                   </h2>
                 </div>
@@ -506,7 +506,7 @@ export default function ReviewHubView({
                   <button
                     type="button"
                     onClick={() => setMode('due')}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-bold text-white transition-transform hover:bg-[#0076DF] active:scale-[0.98] sm:w-auto"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw transition-transform hover:bg-tc-straw active:scale-[0.98] sm:w-auto"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     <span>
@@ -525,8 +525,8 @@ export default function ReviewHubView({
                     onClick={() => setSelectedDueDeckId('all')}
                     className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold ${
                       selectedDueDeckId === 'all'
-                        ? 'bg-[#1D1D1F] text-white'
-                        : 'border border-black/15 bg-white text-[#515154] hover:text-[#1D1D1F]'
+                        ? 'bg-tc-straw text-tc-on-straw'
+                        : 'border border-tc-line bg-tc-card text-tc-ash hover:text-tc-ink'
                     }`}
                   >
                     Tất cả bộ ({dueItems.length})
@@ -538,8 +538,8 @@ export default function ReviewHubView({
                       onClick={() => setSelectedDueDeckId(opt.id)}
                       className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold ${
                         selectedDueDeckId === opt.id
-                          ? 'bg-[#1D1D1F] text-white'
-                          : 'border border-black/15 bg-white text-[#515154] hover:text-[#1D1D1F]'
+                          ? 'bg-tc-straw text-tc-on-straw'
+                          : 'border border-tc-line bg-tc-card text-tc-ash hover:text-tc-ink'
                       }`}
                     >
                       {opt.title} ({opt.count})
@@ -549,7 +549,7 @@ export default function ReviewHubView({
               )}
 
               {filteredDueItems.length > MAX_REVIEW_SESSION_WORDS && (
-                <p className="mt-2.5 text-xs text-[#515154]">
+                <p className="mt-2.5 text-xs text-tc-ash">
                   Mỗi phiên ôn tối đa {MAX_REVIEW_SESSION_WORDS} từ (ưu tiên từ
                   quá hạn lâu nhất) để giữ nhịp nhẹ nhàng.
                 </p>
@@ -558,33 +558,33 @@ export default function ReviewHubView({
 
             {filteredDueItems.length === 0 ? (
               <div className="p-6 text-center md:p-8">
-                <CalendarClock className="mx-auto h-7 w-7 text-[#168052]" />
-                <p className="mt-2.5 text-base font-bold text-[#1D1D1F]">
+                <CalendarClock className="mx-auto h-7 w-7 text-tc-success" />
+                <p className="mt-2.5 text-base font-bold text-tc-ink">
                   Hôm nay không còn từ nào đến hạn ôn
                 </p>
                 {progress.nextUpcomingReviewAt ? (
-                  <p className="mt-1 text-sm text-[#515154]">
+                  <p className="mt-1 text-sm text-tc-ash">
                     Lượt ôn gần nhất tiếp theo:{' '}
-                    <strong className="font-semibold text-[#1D1D1F]">
+                    <strong className="font-semibold text-tc-ink">
                       {formatUpcomingDate(progress.nextUpcomingReviewAt)}
                     </strong>
                     .
                   </p>
                 ) : (
-                  <p className="mt-1 text-sm text-[#515154]">
+                  <p className="mt-1 text-sm text-tc-ash">
                     Hãy học một bộ thẻ mới trong Thư viện để hệ thống bắt đầu
                     lập lịch ôn cho bạn.
                   </p>
                 )}
                 <Link
                   href="/flashcard-demo"
-                  className="mt-4 inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-4 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                  className="mt-4 inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-4 text-xs font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
                 >
                   Về Thư viện chọn bộ học
                 </Link>
               </div>
             ) : (
-              <ul className="divide-y divide-black/10">
+              <ul className="divide-y divide-tc-line">
                 {filteredDueItems.map((item) => (
                   <li
                     key={`${item.deck.id}-${item.word.id}`}
@@ -592,26 +592,26 @@ export default function ReviewHubView({
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <span className="text-base font-bold text-[#1D1D1F]">
+                        <span className="text-base font-bold text-tc-ink">
                           {item.word.english}
                         </span>
                         {item.word.ipa && (
-                          <span className="text-xs text-[#6E6E73]">
+                          <span className="text-xs text-tc-ash">
                             {item.word.ipa}
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-sm text-[#515154]">
+                      <p className="mt-0.5 text-sm text-tc-ash">
                         {item.word.vietnamese}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                        <span className="border border-black/12 bg-[#F5F5F7] px-2 py-0.5 font-semibold text-[#1D1D1F]">
+                        <span className="border border-tc-line bg-tc-paper px-2 py-0.5 font-semibold text-tc-ink">
                           {item.deck.title}
                         </span>
-                        <span className="font-semibold text-[#D9531E]">
+                        <span className="font-semibold text-tc-danger">
                           {formatOverdueLabel(item.overdueMs)}
                         </span>
-                        <span className="text-[#6E6E73]">
+                        <span className="text-tc-ash">
                           · Bậc {item.review.box}/4
                         </span>
                       </div>
@@ -625,8 +625,8 @@ export default function ReviewHubView({
                       aria-label={`Nghe phát âm từ ${item.word.english}`}
                       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         speakingWordId === item.word.id
-                          ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                          : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
                       }`}
                     >
                       <Volume2 className="h-4 w-4" />
@@ -640,15 +640,15 @@ export default function ReviewHubView({
           {/* Cột phải: Từ hay sai */}
           <section
             aria-label="Từ hay sai"
-            className="border border-black/12 bg-white"
+            className="border border-tc-line bg-tc-card"
           >
-            <div className="border-b border-black/10 bg-[#F5F5F7] p-4 md:p-5">
+            <div className="border-b border-tc-line bg-tc-paper p-4 md:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#D9531E]">
+                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-tc-danger">
                     Học khó dần · Không đổi lịch ôn
                   </p>
-                  <h2 className="mt-0.5 text-lg font-bold text-[#1D1D1F] md:text-xl">
+                  <h2 className="mt-0.5 text-lg font-bold text-tc-ink md:text-xl">
                     Từ hay sai ({missedItems.length})
                   </h2>
                 </div>
@@ -657,7 +657,7 @@ export default function ReviewHubView({
                   <button
                     type="button"
                     onClick={() => setMode('mistakes')}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] px-5 text-sm font-bold text-white transition-transform hover:bg-[#333336] active:scale-[0.98] sm:w-auto"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw transition-transform hover:bg-tc-paper active:scale-[0.98] sm:w-auto"
                   >
                     <GraduationCap className="h-4 w-4" />
                     <span>
@@ -669,7 +669,7 @@ export default function ReviewHubView({
                 )}
               </div>
 
-              <p className="mt-2 text-xs text-[#515154]">
+              <p className="mt-2 text-xs text-tc-ash">
                 Gồm từ sai từ 2 lần trở lên trong 14 ngày (không tính Ghép cặp).
                 Trả lời đúng 2 lần gần nhất liên tiếp sẽ tự gỡ khỏi danh sách.
               </p>
@@ -677,17 +677,17 @@ export default function ReviewHubView({
 
             {missedItems.length === 0 ? (
               <div className="p-6 text-center md:p-8">
-                <AlertTriangle className="mx-auto h-7 w-7 text-[#6E6E73]" />
-                <p className="mt-2.5 text-base font-bold text-[#1D1D1F]">
+                <AlertTriangle className="mx-auto h-7 w-7 text-tc-ash" />
+                <p className="mt-2.5 text-base font-bold text-tc-ink">
                   Chưa có từ nào hay sai trong 14 ngày qua
                 </p>
-                <p className="mt-1 text-sm text-[#515154]">
+                <p className="mt-1 text-sm text-tc-ash">
                   Các từ sai từ 2 lần trở lên khi Lật thẻ, Học khó dần hoặc Kiểm
                   tra sẽ tự động xuất hiện ở đây để bạn luyện riêng.
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-black/10">
+              <ul className="divide-y divide-tc-line">
                 {missedItems.map((item) => (
                   <li
                     key={item.word.id}
@@ -695,21 +695,21 @@ export default function ReviewHubView({
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <span className="text-base font-bold text-[#1D1D1F]">
+                        <span className="text-base font-bold text-tc-ink">
                           {item.word.english}
                         </span>
-                        <span className="bg-[#FDF1EB] px-2 py-0.5 text-[11px] font-bold text-[#D9531E]">
+                        <span className="bg-tc-danger-surface px-2 py-0.5 text-[11px] font-bold text-tc-danger">
                           Sai {item.wrongCount} lần
                         </span>
                       </div>
-                      <p className="mt-0.5 text-sm text-[#515154]">
+                      <p className="mt-0.5 text-sm text-tc-ash">
                         {item.word.vietnamese}
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
                         {item.deckTitles.map((title, idx) => (
                           <span
                             key={item.deckIds[idx]}
-                            className="border border-black/12 bg-[#F5F5F7] px-2 py-0.5 font-semibold text-[#1D1D1F]"
+                            className="border border-tc-line bg-tc-paper px-2 py-0.5 font-semibold text-tc-ink"
                           >
                             {title}
                           </span>
@@ -725,8 +725,8 @@ export default function ReviewHubView({
                       aria-label={`Nghe phát âm từ ${item.word.english}`}
                       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         speakingWordId === item.word.id
-                          ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                          : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
                       }`}
                     >
                       <Volume2 className="h-4 w-4" />

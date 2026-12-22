@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import TcSiteBar from '../../../src/components/ui/TcSiteBar';
 import ReviewHubView, {
   type ReviewHubMode,
 } from '@/src/components/flashcard/ReviewHubView';
@@ -20,14 +21,17 @@ export default function FlashcardReviewPage({
   searchParams: Promise<{ mode?: string }>;
 }) {
   return (
+    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+      <TcSiteBar />
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-white text-sm text-[#6E6E73]">
+        <div className="flex min-h-screen items-center justify-center bg-tc-paper text-sm text-tc-ash">
           Đang tải dữ liệu ôn tập...
         </div>
       }
     >
       <ReviewContent searchParams={searchParams} />
     </Suspense>
+    </div>
   );
 }
