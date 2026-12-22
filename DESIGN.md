@@ -36,6 +36,12 @@ Danh sách này phải khớp mã: test `tests/huong-1-tokens.test.ts` so mọi 
   - `/tutor/match` (khung chờ trong `app/tutor/match/page.tsx`);
   - `/flashcard-demo/giao-bai` (khung chờ trong `app/flashcard-demo/giao-bai/page.tsx`);
   - `/flashcard-demo/bao-cao-o-nha` (khung chờ trong `app/flashcard-demo/bao-cao-o-nha/page.tsx`).
+- Khu học sinh (bước 5, 23/12/2026), `data-tc-h1` + `data-tc-zone="student"` (nút chính vàng, chữ #0F172A sáng / #0B131A tối):
+  - `/student` (Góc học sinh): `src/components/student/StudentHome.tsx`; khung 960px, máy tính 60/40, một nút vàng "Vào trận", "Bắt đầu chơi thử" là nút viền;
+  - `/student/login` (đăng nhập lớp): `src/components/student/StudentLogin.tsx`, khung chờ trong `app/student/login/page.tsx`; ô PIN bàn phím số, nút chính không bị bàn phím che (`keepGoVisible`);
+  - `/student/me` (Của em): `src/components/student/StudentMe.tsx`; khi mở "Đổi PIN", "Lưu PIN mới" là nút vàng duy nhất;
+  - `/student/play` (nhập mã trận): `app/student/play/page.tsx`;
+  - màn chờ vào trận `/student/play?code=…` và `/student/[id]`: chỉ khung ngoài trong `src/components/BattleLoader.tsx` (đang vào, sai mã, trận đã đóng, mất mạng), khung chờ trong `app/student/[id]/page.tsx`; màn đang chơi giữ nguyên.
 
 Còn lại trong kế hoạch ba màn đầu: màn đang chơi Đua thuyền.
 

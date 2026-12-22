@@ -35,7 +35,7 @@ async function fetchBattle(query: string): Promise<ArenaBattle> {
 
 export default function BattleLoader({ battleId, code, autostart }: { battleId?: string; code?: string; autostart?: ArenaAutostart }) {
   const [state, setState] = useState<{ data: ArenaBattle; variant: number | null; prefs: Prefs } | null>(null);
-  const [error, setError] = useState<'not_found' | 'offline' | null>(null);
+  const [error, setError] = useState<'not_found' | 'closed' | 'offline' | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,7 +63,7 @@ export default function BattleLoader({ battleId, code, autostart }: { battleId?:
           }
         }
         const status = (e as { status?: number }).status;
-        if (!cancelled) setError(status === 404 || status === 400 ? 'not_found' : 'offline');
+        if (!cancelled) setError(status === 404 || status === 400 ? 'not_found' : status === 409 || status === 410 ? 'closed' : 'offline');
       }
     })();
     return () => {
@@ -72,27 +72,29 @@ export default function BattleLoader({ battleId, code, autostart }: { battleId?:
   }, [battleId, code]);
 
   // The frame around the game (Đạt, 23/12/2026): loading and errors on the theme, with the site bar.
+  // Hướng 1 (bước 5): the waiting screen is in the student zone; three clear states: đang vào, sai mã,
+  // trận đã đóng (409/410), plus no network with "Thử lại". The game itself (BattleArena) is unchanged.
   if (error) {
     return (
-      <div data-tc-page className="min-h-screen bg-tc-paper text-tc-ink">
+      <div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper text-tc-ink" data-join-state={error}>
         <TcSiteBar current="student" />
         <main className="mx-auto flex w-full max-w-md px-4 py-10">
           {error === 'offline' ? (
             <TcListState
               kind="error"
               className="w-full"
-              title="Không kết nối được máy chủ"
-              message="Kiểm tra kết nối mạng rồi thử lại."
+              title="Chưa vào được trận"
+              message="Em kiểm tra mạng rồi bấm Thử lại nhé."
               onRetry={() => window.location.reload()}
             />
           ) : (
             <TcListState
               kind="empty"
               className="w-full"
-              title={<span role="alert" className="text-tc-danger">Không tìm thấy đấu trường</span>}
-              message="Mã đấu trường không tồn tại hoặc đã bị xóa. Hãy kiểm tra lại mã với Gia sư của bạn!"
+              title={<span role="alert" className="text-tc-danger">{error === 'closed' ? 'Trận đã đóng' : 'Sai mã trận'}</span>}
+              message={error === 'closed' ? 'Thầy cô đã đóng trận này. Em xin mã trận mới nhé.' : 'Không có trận nào với mã này. Em xem lại mã thầy cô gửi nhé.'}
               action={
-                <Link href="/" className={tcButtonClasses({ size: 'student' })}>
+                <Link href="/student/play" className={tcButtonClasses({ size: 'student' })}>
                   Nhập mã khác
                 </Link>
               }
@@ -105,10 +107,10 @@ export default function BattleLoader({ battleId, code, autostart }: { battleId?:
 
   if (!state) {
     return (
-      <div data-tc-page className="min-h-screen bg-tc-paper text-tc-ink">
+      <div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper text-tc-ink" data-join-state="loading">
         <TcSiteBar current="student" />
         <main className="mx-auto flex w-full max-w-md px-4 py-10">
-          <TcListState kind="loading" className="w-full" message="Đang mở cổng đấu trường…" />
+          <TcListState kind="loading" className="w-full" message="Đang vào trận…" />
         </main>
       </div>
     );

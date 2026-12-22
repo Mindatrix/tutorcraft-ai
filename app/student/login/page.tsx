@@ -14,7 +14,7 @@ async function Login({ searchParams }: { searchParams: Promise<LoginParams> }) {
 // the student was signed out (expired, removed, signed_out, archived, bye).
 export default function StudentLoginPage({ searchParams }: { searchParams: Promise<LoginParams> }) {
   return (
-    <Suspense fallback={<div data-tc-page className="min-h-screen bg-tc-paper" />}>
+    <Suspense fallback={<div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper" />}>
       <Login searchParams={searchParams} />
     </Suspense>
   );

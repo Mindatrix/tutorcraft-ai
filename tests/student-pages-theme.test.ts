@@ -32,8 +32,8 @@ const FIXED = /#[0-9a-fA-F]{3,8}\b|\b(?:bg|text|border|ring|outline|placeholder|
 describe('student pages: on the theme, with the site bar', () => {
   it('every page (and its loading screen) is a data-tc-page', () => {
     for (const f of [PLAY, BATTLE, LESSON, LOADER, SOLO]) assert.match(src(f), /data-tc-page/, f);
-    assert.match(src(BATTLE), /<Suspense fallback=\{<div data-tc-page className="min-h-screen bg-tc-paper" aria-busy \/>\}>/);
-    assert.match(src(PLAY), /<Suspense fallback=\{<div data-tc-page className="min-h-screen bg-tc-paper" aria-busy \/>\}>/);
+    assert.match(src(BATTLE), /<Suspense fallback=\{<div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper" aria-busy \/>\}>/);
+    assert.match(src(PLAY), /<Suspense fallback=\{<div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper" aria-busy \/>\}>/);
   });
 
   it('the site bar on the code page, the loader frame (loading and errors) and the solo page', () => {
@@ -70,7 +70,7 @@ describe('student pages: the code page and the loader', () => {
 
   it('the loader has loading, an error with "Thử lại", and "not found" with a next step', () => {
     const s = src(LOADER);
-    assert.match(s, /<TcListState kind="loading"[^>]*message="Đang mở cổng đấu trường…"/);
+    assert.match(s, /<TcListState kind="loading"[^>]*message="Đang vào trận…"/);
     assert.match(s, /kind="error"[\s\S]*?onRetry=/);
     assert.match(s, /kind="empty"[\s\S]*?Nhập mã khác/);
     assert.match(s, /<BattleArena battle=\{data\}/, 'the game itself is unchanged');

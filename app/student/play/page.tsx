@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { Suspense } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { normalizeBattleCode } from '../../../src/engine/code';
 import BattleLoader from '../../../src/components/BattleLoader';
 import JoinForm from '../../../src/components/JoinForm';
@@ -18,14 +20,16 @@ async function Play({ searchParams }: { searchParams: Promise<PlayParams> }) {
   if (!code) {
     // On the theme like Góc học sinh (Đạt, 23/12/2026): the site bar, one card, the code box.
     return (
-      <div data-tc-page className="min-h-screen bg-tc-paper text-tc-ink">
+      <div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen overflow-x-clip bg-tc-paper text-tc-ink">
         <TcSiteBar current="student" />
-        <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-10">
+        <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-8">
+          <Link href="/student" className="inline-flex min-h-12 items-center gap-1 self-start rounded-tc-button text-base font-semibold text-tc-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus">
+            <ArrowLeft size={18} aria-hidden /> Góc học sinh
+          </Link>
           <div data-game-scene aria-hidden className="h-28 overflow-hidden rounded-tc-card border border-tc-line">
             <Scenery id="boat_race" className="h-full w-full" />
           </div>
           <section aria-labelledby="play-join-title" className={tcCardClasses('default', 'space-y-3')}>
-            <p className="text-base font-semibold text-tc-sea-text">Vào trận</p>
             <h1 id="play-join-title" className="font-display text-2xl font-extrabold leading-tight text-tc-ink">
               Nhập mã trận
             </h1>
@@ -36,7 +40,7 @@ async function Play({ searchParams }: { searchParams: Promise<PlayParams> }) {
             )}
             {raw && (
               <p role="alert" className="text-base font-semibold text-tc-danger">
-                Mã “{String(raw).slice(0, 12)}” không hợp lệ, mã gồm 6 ký tự.
+                Mã “{String(raw).slice(0, 12)}” chưa đúng. Mã có 6 chữ và số.
               </p>
             )}
             <p className="text-base text-tc-ash">Mã gồm 6 ký tự, gia sư gửi cho em.</p>
@@ -51,7 +55,7 @@ async function Play({ searchParams }: { searchParams: Promise<PlayParams> }) {
 
 export default function PlayPage({ searchParams }: { searchParams: Promise<PlayParams> }) {
   return (
-    <Suspense fallback={<div data-tc-page className="min-h-screen bg-tc-paper" aria-busy />}>
+    <Suspense fallback={<div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper" aria-busy />}>
       <Play searchParams={searchParams} />
     </Suspense>
   );
