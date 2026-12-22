@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { TcButton } from '../ui/TcButton';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -466,34 +467,25 @@ export default function SaveToFlashcardPanel({
 
       {/* Thanh hành động */}
       <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
+        <TcButton
+          variant="primary"
           onClick={handleSave}
           disabled={
             isSaving || !selectedDeckId || isDuplicateInSelectedDeck || decks.length === 0
           }
-          className={`inline-flex min-h-[44px] items-center gap-2 rounded-tc-button px-5 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
-            isSaving || !selectedDeckId || isDuplicateInSelectedDeck || decks.length === 0
-              ? 'cursor-not-allowed border border-dashed border-tc-line-strong bg-transparent text-tc-ash'
-              : 'border border-tc-straw bg-tc-straw text-tc-on-straw hover:brightness-95'
-          }`}
+          loading={isSaving}
+          loadingLabel="Đang lưu..."
         >
           <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
           <span>
-            {isSaving
-              ? 'Đang lưu...'
-              : isDuplicateInSelectedDeck
-                ? 'Đã có trong bộ này'
-                : 'Lưu vào bộ đã chọn'}
+            {isDuplicateInSelectedDeck
+              ? 'Đã có trong bộ này'
+              : 'Lưu vào bộ đã chọn'}
           </span>
-        </button>
-        <button
-          type="button"
-          onClick={onClose}
-          className="inline-flex min-h-[44px] items-center rounded-tc-button border border-tc-line-strong bg-tc-card px-4 text-base font-semibold text-tc-ink hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
-        >
+        </TcButton>
+        <TcButton variant="secondary" onClick={onClose}>
           Đóng
-        </button>
+        </TcButton>
       </div>
     </section>
   );

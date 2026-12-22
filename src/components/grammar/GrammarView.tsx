@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
+import { TcButton, tcButtonClasses } from '../ui/TcButton';
+import { TcChip } from '../ui/TcChip';
+import { TcListState } from '../ui/TcListState';
 import GrammarTopicPage, { DraftBadge } from './GrammarTopicPage';
 import NavLink, { type GoTo } from './NavLink';
 import { examsOf, examsWithTopics, filterTopics, groupTopics, resolveSelectedExam, type GrammarNav } from './grammarNav';
@@ -11,10 +14,6 @@ import { EXAMS, TRACKS, type GrammarTrack } from './schema';
 import { GRAMMAR_TOPICS } from './topics';
 
 // Tab Ngữ pháp: Hướng → Kỳ thi → danh sách chủ điểm, và trang một chủ điểm.
-
-const PILL = 'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-tc-chip border px-3.5 text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus';
-const ON = 'border-tc-straw bg-tc-straw text-tc-on-straw font-semibold';
-const OFF = 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper';
 
 export default function GrammarView({ nav, go, tabBar }: { nav: GrammarNav; go: GoTo; tabBar: ReactNode }) {
   const topic = nav.topic ? GRAMMAR_TOPICS.find((t) => t.id === nav.topic) : undefined;
@@ -36,10 +35,16 @@ export default function GrammarView({ nav, go, tabBar }: { nav: GrammarNav; go: 
 
 function Missing({ nav, go }: { nav: GrammarNav; go: GoTo }) {
   return (
-    <div className="rounded-tc-card border border-tc-line bg-tc-card p-5">
-      <h1 className="text-2xl font-bold text-tc-ink">Chưa có chủ điểm này</h1>
-      <NavLink to={{ ...nav, topic: null }} go={go} className={`${PILL} ${ON} mt-4`}>Xem danh sách chủ điểm</NavLink>
-    </div>
+    <TcListState
+      kind="empty"
+      title="Chưa có chủ điểm này"
+      message="Chủ điểm bạn mở không có trong danh sách hiện tại."
+      action={
+        <NavLink to={{ ...nav, topic: null }} go={go} className={tcButtonClasses({ variant: 'primary' })}>
+          Xem danh sách chủ điểm
+        </NavLink>
+      }
+    />
   );
 }
 
@@ -58,12 +63,13 @@ function TopicList({ nav, go }: { nav: GrammarNav; go: GoTo }) {
 
   return (
     <>
-      <h1 className="text-[28px] font-bold leading-tight text-tc-ink md:text-4xl">Ngữ pháp</h1>
+      <h1 className="font-tc-display text-[28px] font-bold leading-tight text-tc-ink md:text-4xl">Ngữ pháp</h1>
       <p className="mt-1 text-base text-tc-ash">Chọn kỳ thi, rồi chọn chủ điểm cần ôn.</p>
       <div className="mt-4">
         <Link
           href="/dictionary-demo/dang-bai-ky-thi"
-          className={`${PILL} ${OFF} gap-1.5`}
+          data-primary-cta
+          className={tcButtonClasses({ variant: 'primary' })}
         >
           <span>Dạng bài theo kỳ thi</span>
           <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -73,34 +79,40 @@ function TopicList({ nav, go }: { nav: GrammarNav; go: GoTo }) {
       <fieldset className="mt-5">
         <legend className="mb-2 text-sm font-semibold text-tc-ash">Hướng</legend>
         <div className="grid grid-cols-2 gap-2 sm:flex">
-          {(Object.keys(TRACKS) as GrammarTrack[]).map((t) => {
-            const active = nav.track === t;
-            return (
-              <button key={t} type="button" aria-pressed={active} data-track={t} onClick={() => go({ ...nav, track: t, exam: null }, true)} className={`${PILL} sm:px-6 ${active ? ON : OFF}`}>
-                {active && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                <span>{TRACKS[t]}</span>
-              </button>
-            );
-          })}
+          {(Object.keys(TRACKS) as GrammarTrack[]).map((t) => (
+            <TcChip
+              key={t}
+              selected={nav.track === t}
+              data-track={t}
+              onClick={() => go({ ...nav, track: t, exam: null }, true)}
+              className="justify-center sm:px-6"
+            >
+              {TRACKS[t]}
+            </TcChip>
+          ))}
         </div>
       </fieldset>
 
       <fieldset className="mt-5">
         <legend className="mb-2 text-sm font-semibold text-tc-ash">Kỳ thi</legend>
         <div className="flex flex-wrap gap-2">
-          <button type="button" aria-pressed={!activeExam} data-exam="all" onClick={() => go({ ...nav, exam: null }, true)} className={`${PILL} ${activeExam ? OFF : ON}`}>
-            {!activeExam && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-            <span>Tất cả</span>
-          </button>
-          {visibleExams.map((e) => {
-            const active = activeExam === e.id;
-            return (
-              <button key={e.id} type="button" aria-pressed={active} data-exam={e.id} onClick={() => go({ ...nav, exam: e.id }, true)} className={`${PILL} ${active ? ON : OFF}`}>
-                {active && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                <span>{e.label}</span>
-              </button>
-            );
-          })}
+          <TcChip
+            selected={!activeExam}
+            data-exam="all"
+            onClick={() => go({ ...nav, exam: null }, true)}
+          >
+            Tất cả
+          </TcChip>
+          {visibleExams.map((e) => (
+            <TcChip
+              key={e.id}
+              selected={activeExam === e.id}
+              data-exam={e.id}
+              onClick={() => go({ ...nav, exam: e.id }, true)}
+            >
+              {e.label}
+            </TcChip>
+          ))}
         </div>
       </fieldset>
 
@@ -108,27 +120,28 @@ function TopicList({ nav, go }: { nav: GrammarNav; go: GoTo }) {
         {topics.length > 0 ? `${topics.length} chủ điểm` : `Chưa có chủ điểm cho ${exam?.label ?? TRACKS[nav.track]}.`}
       </p>
       {topics.length === 0 ? (
-        <div className="mt-3 rounded-tc-card border border-tc-line bg-tc-card p-5 text-base text-tc-ash">
-          <p className="font-semibold text-tc-ink">Chưa có chủ điểm cho {exam?.label ?? TRACKS[nav.track]}.</p>
-          <p className="mt-1">Bạn có thể chọn “Tất cả” hoặc đổi sang kỳ thi khác để xem danh sách chủ điểm.</p>
-          {activeExam && (
-            <button
-              type="button"
-              onClick={() => go({ ...nav, exam: null }, true)}
-              className={`${PILL} ${OFF} mt-3`}
-            >
-              Xem tất cả chủ điểm
-            </button>
-          )}
+        <div className="mt-3">
+          <TcListState
+            kind="empty"
+            title={`Chưa có chủ điểm cho ${exam?.label ?? TRACKS[nav.track]}.`}
+            message="Bạn có thể chọn “Tất cả” hoặc đổi sang kỳ thi khác để xem danh sách chủ điểm."
+            action={
+              activeExam ? (
+                <TcButton variant="secondary" onClick={() => go({ ...nav, exam: null }, true)}>
+                  Xem tất cả chủ điểm
+                </TcButton>
+              ) : undefined
+            }
+          />
         </div>
       ) : (
         groupTopics(topics).map((g) => (
-          <section key={g.id} className="mt-4 rounded-tc-card border border-tc-line bg-tc-card p-4 sm:p-5">
-            <h2 className="text-lg font-bold text-tc-sea-text">{g.label}</h2>
+          <section key={g.id} className="mt-6 border-t border-tc-line pt-5">
+            <h2 className="font-tc-display text-lg font-bold text-tc-sea-text">{g.label}</h2>
             <ul className="mt-2 divide-y divide-tc-line border-t border-tc-line">
               {g.topics.map((t) => (
                 <li key={t.id}>
-                  <NavLink to={{ ...nav, exam: activeExam, topic: t.id }} go={go} data-topic={t.id} className="flex min-h-[56px] items-center gap-3 py-2.5 transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus">
+                  <NavLink to={{ ...nav, exam: activeExam, topic: t.id }} go={go} data-topic={t.id} className="flex min-h-[56px] items-center gap-3 py-2.5 transition-colors hover:bg-tc-air focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus">
                     <span className="w-10 shrink-0 rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface py-0.5 text-center text-xs font-bold text-tc-sea-text">{t.cefr}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-tc-ink" lang="en">{t.title_en}</span>

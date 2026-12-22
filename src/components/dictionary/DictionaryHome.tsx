@@ -59,7 +59,7 @@ export default function DictionaryHome() {
               go={go}
               aria-current={on ? 'page' : undefined}
               data-dictionary-tab={t.id}
-              className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-tc-button px-4 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:flex-none sm:px-5 ${on ? 'border border-tc-straw bg-tc-straw text-tc-on-straw' : 'border border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'}`}
+              className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-tc-button px-4 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:flex-none sm:px-5 ${on ? 'border border-tc-accent bg-tc-accent text-tc-on-accent' : 'border border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'}`}
             >
               {t.label}
             </NavLink>
@@ -69,7 +69,7 @@ export default function DictionaryHome() {
     </nav>
   );
   return (
-    <div data-tc-page className="min-h-screen bg-tc-paper text-tc-ink">
+    <div data-tc-page data-tc-h1 data-tc-zone="tutor" className="min-h-screen overflow-x-hidden bg-tc-paper text-tc-ink">
       <TcSiteBar />
       <div hidden={nav.tab !== 'tu-dien'}>
         <DictionaryView tabBar={tabBar} />

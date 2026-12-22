@@ -46,6 +46,12 @@ Danh sách này phải khớp mã: test `tests/huong-1-tokens.test.ts` so mọi 
   - `/writing-demo` (Luyện viết): `src/components/writing/WritingDemoView.tsx`;
   - `/listening-demo` (Luyện nghe): `src/components/listening/ListeningDemoView.tsx`;
   - `/gioi-thieu/luyen-viet` và `/gioi-thieu/luyen-nghe`: khung chung `src/components/intro/FeatureIntroPage.tsx`.
+- Từ điển, Ngữ pháp và IPA (22/12/2026), `data-tc-h1` + `data-tc-zone="tutor"`:
+  - `/dictionary-demo` (Từ điển và Ngữ pháp): `src/components/dictionary/DictionaryHome.tsx`;
+  - `/dictionary-demo/dang-bai-ky-thi` (Dạng bài theo kỳ thi): `src/components/grammar/ExamFormatsPage.tsx`;
+  - `/ipa-demo` (Bảng 44 âm IPA): `src/components/ipa/IpaChartView.tsx`;
+  - `/ipa-demo/listening` (Luyện nghe IPA): `src/components/ipa/ListeningView.tsx`;
+  - `/ipa-demo/review` (Rà nội dung IPA & Nghe): `src/components/ipa/ReviewView.tsx`.
 
 Còn lại trong kế hoạch ba màn đầu: màn đang chơi Đua thuyền.
 

@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CalendarCheck2, Check, FileText } from 'lucide-react';
+import { ArrowLeft, CalendarCheck2, FileText } from 'lucide-react';
+import { tcButtonClasses } from '../ui/TcButton';
+import { TcChip } from '../ui/TcChip';
 import { TcSiteBar } from '../ui/TcSiteBar';
 import { DraftBadge } from './GrammarTopicPage';
 import {
@@ -14,11 +16,6 @@ import {
   type ExamTrackFilter,
 } from './examFormats';
 import { TRACKS } from './schema';
-
-const PILL =
-  'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-tc-chip border px-3.5 text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus';
-const ON = 'border-tc-straw bg-tc-straw text-tc-on-straw font-semibold';
-const OFF = 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper';
 
 const TRACK_FILTERS: readonly { id: ExamTrackFilter; label: string }[] = [
   { id: 'all', label: 'Tất cả' },
@@ -48,7 +45,7 @@ function ValueText({ value }: { value: string | number }) {
 function ExamCard({ exam }: { exam: ExamFormat }) {
   return (
     <article
-      className="rounded-tc-card border border-tc-line bg-tc-card p-4 sm:p-5"
+      className="border-t border-tc-line py-6 first:border-t-0"
       data-exam-card={exam.id}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -153,13 +150,14 @@ export default function ExamFormatsPage() {
   const visibleExams = filterExamFormats(EXAM_FORMATS, track);
 
   return (
-    <div data-tc-page className="min-h-screen bg-tc-paper text-tc-ink antialiased" data-exam-formats>
+    <div data-tc-page data-tc-h1 data-tc-zone="tutor" className="min-h-screen overflow-x-hidden bg-tc-paper text-tc-ink antialiased" data-exam-formats>
       <TcSiteBar />
       <div className="border-b border-tc-line bg-tc-card">
         <div className="mx-auto flex min-h-14 max-w-[1280px] items-center justify-between gap-2 px-4 md:px-8">
           <Link
             href="/dictionary-demo?tab=ngu-phap"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button px-2 text-base font-semibold text-tc-focus hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+            data-primary-cta
+            className={tcButtonClasses({ variant: 'primary' })}
           >
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Quay lại Ngữ pháp</span>
@@ -172,7 +170,7 @@ export default function ExamFormatsPage() {
           <FileText className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Khu Ngữ pháp · Tra cứu nhanh cho gia sư</span>
         </div>
-        <h1 className="mt-1 text-[28px] font-bold leading-tight text-tc-ink md:text-4xl">
+        <h1 className="font-tc-display mt-1 text-[28px] font-bold leading-tight text-tc-ink md:text-4xl">
           Dạng bài theo kỳ thi
         </h1>
         <p className="mt-1.5 text-base text-tc-ash">
@@ -182,22 +180,17 @@ export default function ExamFormatsPage() {
         <fieldset className="mt-5">
           <legend className="mb-2 text-sm font-semibold text-tc-ash">Hướng</legend>
           <div className="flex flex-wrap gap-2">
-            {TRACK_FILTERS.map((f) => {
-              const active = track === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  aria-pressed={active}
-                  data-exam-track={f.id}
-                  onClick={() => setTrack(f.id)}
-                  className={`${PILL} sm:px-5 ${active ? ON : OFF}`}
-                >
-                  {active && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
-                  <span>{f.label}</span>
-                </button>
-              );
-            })}
+            {TRACK_FILTERS.map((f) => (
+              <TcChip
+                key={f.id}
+                selected={track === f.id}
+                data-exam-track={f.id}
+                onClick={() => setTrack(f.id)}
+                className="min-h-[44px] sm:px-5"
+              >
+                {f.label}
+              </TcChip>
+            ))}
           </div>
         </fieldset>
 
@@ -205,13 +198,13 @@ export default function ExamFormatsPage() {
           Đang hiện {visibleExams.length} kỳ thi
         </p>
 
-        <div className="mt-3 space-y-5">
+        <div className="mt-3">
           {visibleExams.map((exam) => (
             <ExamCard key={exam.id} exam={exam} />
           ))}
         </div>
 
-        <aside className="mt-8 rounded-tc-card border border-tc-sea-line bg-tc-sea-surface p-4 text-sm text-tc-ink">
+        <aside className="mt-8 rounded-tc-card bg-tc-air p-4 text-sm text-tc-ink">
           <p className="font-semibold text-tc-sea-text">Các kỳ thi sẽ cập nhật ở đợt sau</p>
           <p className="mt-1 text-tc-ash">
             TOEIC, Cambridge English, Aptis, PTE và SAT chưa nằm trong đợt này; thông tin sẽ được bổ sung sau khi đối chiếu nguồn chính thức.
