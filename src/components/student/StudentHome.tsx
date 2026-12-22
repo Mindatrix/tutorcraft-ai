@@ -6,10 +6,10 @@ import { TcSiteBar } from '../ui/TcSiteBar';
 import { tcButtonClasses } from '../ui/TcButton';
 import { tcCardClasses } from '../ui/TcCard';
 import { ArrowLeft, Play } from 'lucide-react';
-import { GAME_MODES, GameMode, demoBattleId, demoCharacters } from '../../engine';
-import { gamesOn, isGameOn } from '../../config/gameFlags';
+import { GameMode, demoBattleId, demoCharacters } from '../../engine';
+import { isGameOn } from '../../config/gameFlags';
 import { GAME_GUIDES } from '../../config/gameGuides';
-import { STUDY_TOOLS, studyHref } from '../../config/studyTools';
+import { STUDENT_SOON_NOTE, studentGames, studentGamesLine, studentStudyHref, studentStudyTools } from './studentHomeData';
 import { load, save } from '../../client/storage';
 import { initAudio } from '../../client/audio';
 import { initSfx } from '../../client/sfx';
@@ -39,8 +39,12 @@ export default function StudentHome() {
 function StudentHomeInner() {
   const characters = useMemo(() => demoCharacters(), []);
   const saved = useMemo(() => load<Partial<Saved> | null>('tc:demo', null), []);
-  const games = useMemo(() => gamesOn(), []);
-  const [game, setGame] = useState<GameMode>(() => (isGameOn(saved?.game) ? saved.game : (games[0] ?? GameMode.KAYAK_RUSH_3D)));
+  // Every game of the catalog (Đạt, 22/12/2026); only those whose flag is on can be picked.
+  const allGames = useMemo(() => studentGames(), []);
+  const games = useMemo(() => allGames.filter((g) => g.on), [allGames]);
+  const soon = useMemo(() => allGames.filter((g) => !g.on), [allGames]);
+  const tools = useMemo(() => studentStudyTools(), []);
+  const [game, setGame] = useState<GameMode>(() => (isGameOn(saved?.game) ? saved.game : (games[0]?.game ?? GameMode.KAYAK_RUSH_3D)));
   const [name, setName] = useState(saved?.name ?? '');
   const [charId, setCharId] = useState(() => (characters.some((c) => c.id === saved?.character) ? saved!.character! : characters[0]?.id));
   const [started, setStarted] = useState<{ battleId: string; nickname: string; avatar: string; thumb: string; bust: boolean } | null>(null);
@@ -87,12 +91,12 @@ function StudentHomeInner() {
         <section aria-labelledby="study-title" data-study-tools className="space-y-3">
           <div>
             <h2 id="study-title" className="font-display text-xl font-extrabold">Tự học</h2>
-            <p className="text-base text-tc-ash">Ôn từ vựng và phát âm, không cần mã trận.</p>
+            <p className="text-base text-tc-ash">Từ vựng, phát âm, ngữ pháp, nghe và viết. Không cần mã trận.</p>
           </div>
-          <ul className="grid gap-2 sm:grid-cols-3">
-            {STUDY_TOOLS.map((t) => (
-              <li key={t.id}>
-                <Link href={studyHref(t, 'student')} className="flex min-h-16 h-full items-center gap-3 rounded-tc-card border border-tc-line bg-tc-card p-3 text-tc-ink transition hover:border-tc-line-strong focus-visible:outline-2 focus-visible:outline-tc-focus">
+          <ul className="grid grid-cols-1 gap-2 md:grid-cols-3">
+            {tools.map((t) => (
+              <li key={t.id} data-study-tool={t.id}>
+                <Link href={studentStudyHref(t.href)} className="flex min-h-16 h-full items-center gap-3 rounded-tc-card border border-tc-line bg-tc-card p-3 text-tc-ink transition hover:border-tc-line-strong focus-visible:outline-2 focus-visible:outline-tc-focus">
                   <span aria-hidden className="text-3xl">{t.icon}</span>
                   <span className="min-w-0">
                     <span className="block font-bold">{t.title}</span>
@@ -107,6 +111,7 @@ function StudentHomeInner() {
         <section aria-labelledby="demo-title" className={tcCardClasses('default', 'space-y-5')}>
           <div>
             <h2 id="demo-title" className="font-display text-xl font-extrabold">Chơi thử</h2>
+            <p className="text-base text-tc-ink" data-demo-count>{studentGamesLine(allGames)}.</p>
             <p className="text-base text-tc-ash">20 câu tiếng Anh dễ, không cần tài khoản, kết quả không được lưu.</p>
           </div>
 
@@ -115,18 +120,34 @@ function StudentHomeInner() {
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Game chơi thử">
               {games.map((g) => (
                 <button
-                  key={g}
+                  key={g.id}
                   type="button"
                   role="radio"
-                  aria-checked={game === g}
-                  onClick={() => setGame(g)}
-                  className={`flex min-h-12 items-center gap-2 rounded-tc-card border px-3 py-2 text-left text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-tc-focus ${game === g ? 'border-tc-straw bg-tc-straw text-tc-on-straw' : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'}`}
+                  aria-checked={game === g.game}
+                  onClick={() => setGame(g.game)}
+                  data-demo-game={g.id}
+                  className={`flex min-h-12 items-center gap-2 rounded-tc-card border px-3 py-2 text-left text-base font-semibold transition focus-visible:outline-2 focus-visible:outline-tc-focus ${game === g.game ? 'border-tc-straw bg-tc-straw text-tc-on-straw' : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'}`}
                 >
-                  <span aria-hidden className="text-2xl">{GAME_MODES[g].icon}</span>
-                  <span>{GAME_MODES[g].nameVi}</span>
+                  <span aria-hidden className="text-2xl">{g.icon}</span>
+                  <span>{g.name}</span>
                 </button>
               ))}
             </div>
+            {soon.length > 0 && (
+              // Switched off in config/gameFlags: shown so the student knows they are coming, never pickable.
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Trò chơi sắp có">
+                {soon.map((g) => (
+                  <li key={g.id} data-demo-game={g.id} data-soon="true" className="flex min-h-12 flex-col gap-1 rounded-tc-card border border-dashed border-tc-line-strong bg-tc-paper px-3 py-2 text-left">
+                    <span className="flex flex-wrap items-center gap-2 text-base font-semibold text-tc-ink">
+                      <span aria-hidden className="text-2xl opacity-60">{g.icon}</span>
+                      <span>{g.name}</span>
+                      <span className="rounded-tc-chip border border-tc-line-strong px-2 text-base font-semibold text-tc-ink">Sắp có</span>
+                    </span>
+                    <span className="text-base text-tc-ash">{STUDENT_SOON_NOTE}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {GAME_GUIDES[game]?.goal && <p className="text-base text-tc-ash">{GAME_GUIDES[game].goal}</p>}
           </fieldset>
 

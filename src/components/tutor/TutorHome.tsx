@@ -9,8 +9,14 @@ import { tutorSignInHref } from '../auth/safeNext';
 import { createTutorHomePracticeDataSource } from '../flashcard/home-practice/tutor-data-source';
 import { getLessonGameLabel } from '../flashcard/home-practice/lesson-draft';
 import TutorShell from './TutorShell';
+import { tcButtonClasses } from '../ui/TcButton';
+import { TcListState } from '../ui/TcListState';
 import { TUTOR_CREATE, TUTOR_HOME, TUTOR_LESSONS, TUTOR_RESULTS } from './tutorNav';
-import { loadTutorHome, tutorGreetingName, type HomeState } from './tutorHomeData';
+import { loadTutorHome, loadTutorHomeResults, tutorGreetingName, type HomeResultsState, type HomeState, type HomeStats } from './tutorHomeData';
+
+/** Lớp của tôi, and the class-match lobby (Chơi trên lớp starts from the battle list). */
+const TUTOR_CLASSES = '/tutor/classes';
+const TUTOR_PLAY = '/tutor/battles';
 
 // Bàn làm việc (/tutor, N2): the tutor's home. Same frame and colours as the other tutor pages
 // (TutorShell); signed out → the sign-in page with next=/tutor, back here afterwards.
@@ -78,9 +84,33 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tries]);
 
+  // Số liệu + Kết quả mới: the results of the classes shown, loaded once the classes are in.
+  const [results, setResults] = useState<HomeResultsState>({ kind: 'loading' });
+  const [resultTries, setResultTries] = useState(0);
+  const readyClasses = state.kind === 'ready' ? state.classes : null;
+
+  useEffect(() => {
+    if (!readyClasses || readyClasses.length === 0) return;
+    let off = false;
+    void loadTutorHomeResults(createTutorHomePracticeDataSource('api'), readyClasses).then((r) => {
+      if (off) return;
+      if (r.kind === 'signed-out') onSignedOut();
+      else setResults(r);
+    });
+    return () => {
+      off = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readyClasses, resultTries]);
+
   const retry = () => {
     setState({ kind: 'loading' });
+    setResults({ kind: 'loading' });
     setTries((n) => n + 1);
+  };
+  const retryResults = () => {
+    setResults({ kind: 'loading' });
+    setResultTries((n) => n + 1);
   };
 
   return (
@@ -120,13 +150,20 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
 
       {state.kind === 'empty' && (
         <section className={card} data-home-empty>
-          <h2 className="text-lg font-extrabold text-tc-ink">Chưa có bài nào</h2>
-          <p className="text-tc-ash">Soạn bài đầu tiên, rồi tạo lớp để giao bài cho học sinh luyện ở nhà.</p>
-          <Link href={TUTOR_CREATE} className={`${big} bg-tc-straw text-tc-on-straw hover:bg-tc-straw sm:inline-flex`}>
-            Soạn bài đầu tiên
-          </Link>
+          <h2 className="text-lg font-extrabold text-tc-ink">Bắt đầu từ lớp đầu tiên</h2>
+          <p className="text-tc-ash">Tạo lớp để có mã cho học sinh vào, rồi soạn bài đầu tiên và giao cho lớp luyện ở nhà.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href={TUTOR_CLASSES} className={tcButtonClasses()} data-home-first="class">
+              Tạo lớp đầu tiên
+            </Link>
+            <Link href={TUTOR_CREATE} className={tcButtonClasses({ variant: 'secondary' })} data-home-first="lesson">
+              Soạn bài đầu tiên
+            </Link>
+          </div>
         </section>
       )}
+
+      {state.kind === 'ready' && state.classes.length > 0 && <HomeResults state={results} onRetry={retryResults} />}
 
       {state.kind === 'ready' && (
         <div className="grid gap-5 md:grid-cols-2">
@@ -182,12 +219,104 @@ function Desk({ session, onSignedOut }: { session: Session; onSignedOut: () => v
                 ))}
               </ul>
             )}
-            <Link href="/tutor/classes" className={linkCls}>
+            <Link href={TUTOR_CLASSES} className={linkCls}>
               Quản lý lớp
             </Link>
           </section>
         </div>
       )}
+
+      {state.kind === 'ready' && (
+        <section className={card} aria-labelledby="home-play" data-home-play>
+          <h2 id="home-play" className="text-lg font-extrabold text-tc-ink">
+            Chơi trên lớp
+          </h2>
+          <p className="text-tc-ash">Mở trận chơi chung cho cả lớp. Học sinh vào bằng mã 6 ký tự trên màn hình của bạn.</p>
+          <Link href={TUTOR_PLAY} className={tcButtonClasses({ variant: 'secondary' })} data-home-action="play">
+            Mở sảnh chơi
+          </Link>
+        </section>
+      )}
     </TutorShell>
+  );
+}
+
+/** Số liệu (sea card) and Kết quả mới, each with its loading, error + "Thử lại" and empty state. */
+function HomeResults({ state, onRetry }: { state: HomeResultsState; onRetry: () => void }) {
+  if (state.kind === 'loading') return <TcListState kind="loading" message="Đang tải kết quả của lớp…" />;
+  if (state.kind === 'error' || state.kind === 'signed-out') {
+    return <TcListState kind="error" title="Chưa tải được kết quả của lớp." message={state.kind === 'error' ? state.message : undefined} onRetry={onRetry} />;
+  }
+  const { stats } = state;
+  return (
+    <div className="grid gap-5 md:grid-cols-2">
+      <HomeStatsCard stats={stats} />
+      <section className={card} aria-labelledby="home-recent" data-home-recent>
+        <h2 id="home-recent" className="text-lg font-extrabold text-tc-ink">
+          Kết quả mới
+        </h2>
+        {stats.recent.length === 0 ? (
+          <TcListState
+            kind="empty"
+            title="Chưa có kết quả mới."
+            message={stats.students === 0 ? 'Lớp chưa có học sinh. Gửi mã lớp để các em vào.' : 'Khi học sinh luyện bài được giao, kết quả hiện ở đây.'}
+            action={
+              <Link href={stats.students === 0 ? TUTOR_CLASSES : TUTOR_LESSONS} className={tcButtonClasses({ variant: 'secondary' })}>
+                {stats.students === 0 ? 'Xem mã lớp' : 'Giao bài'}
+              </Link>
+            }
+          />
+        ) : (
+          <ul className="space-y-2">
+            {stats.recent.map((r) => (
+              <li key={`${r.className}-${r.studentId}`} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3">
+                <span className="min-w-0">
+                  <span className="block font-bold text-tc-ink break-words">{r.label}</span>
+                  <span className="block text-base text-tc-ash break-words">
+                    {r.className}
+                    {day(r.at) ? ` · luyện ngày ${day(r.at)}` : ''}
+                  </span>
+                </span>
+                <Link href={TUTOR_RESULTS} className={linkCls} aria-label={`Xem kết quả của ${r.label}`}>
+                  Xem
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** The numbers that have data behind them; a number with none is left out (never made up). */
+function HomeStatsCard({ stats }: { stats: HomeStats }) {
+  if (stats.notThisWeek === null && !stats.weakWord) return null;
+  return (
+    <section aria-labelledby="home-stats" data-home-stats className="min-w-0 space-y-3 rounded-tc-card border border-tc-sea-line bg-tc-sea-surface p-4 text-tc-ink">
+      <h2 id="home-stats" className="text-lg font-extrabold">
+        Tuần này
+      </h2>
+      <dl className="grid gap-4">
+        {stats.notThisWeek !== null && (
+          <div data-home-stat="not-this-week">
+            <dt className="text-base text-tc-ash">Em chưa làm bài tuần này</dt>
+            <dd className="text-3xl font-extrabold">
+              {stats.notThisWeek}
+              <span className="text-base font-semibold text-tc-ash"> / {stats.students} em</span>
+            </dd>
+          </div>
+        )}
+        {stats.weakWord && (
+          <div data-home-stat="weak-word" className="min-w-0">
+            <dt className="text-base text-tc-ash">Từ cần ôn nhiều nhất</dt>
+            <dd className="text-2xl font-extrabold break-words">{stats.weakWord.en}</dd>
+            <dd className="text-base text-tc-ash break-words">
+              {stats.weakWord.vi} · {stats.weakWord.studentCount} em sai
+            </dd>
+          </div>
+        )}
+      </dl>
+    </section>
   );
 }

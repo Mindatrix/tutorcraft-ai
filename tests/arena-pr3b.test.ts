@@ -234,11 +234,11 @@ describe('PR 3b (4): the home page card', () => {
     assert.doesNotMatch(art, /bg-background|text-background|text-foreground/);
     assert.match(art, /aria-hidden/, 'a picture only: the card text is below it');
   });
-  it('on the home page only with the flag on', () => {
-    const landing = readFileSync('src/components/landing/Landing.tsx', 'utf8');
-    assert.match(landing, /WORLD_ART\.word_arena = \(\) => <ArenaCardArt \/>/);
-    assert.match(landing, /const WORLDS_ON = WORLD_ORDER\.filter\(isGameOn\)/);
-    assert.match(landing, /\{WORLDS_ON\.map\(/);
+  it('on the home page (trang bìa, 23/12/2026): its drawing; a "Sắp có" card while the flag is off', () => {
+    const landing = readFileSync('src/components/home/HomePage.tsx', 'utf8');
+    assert.match(landing, /word_arena: \(\) => <ArenaCardArt \/>/);
+    assert.match(readFileSync('src/components/home/homeData.ts', 'utf8'), /PLAY_CHOICES\.filter\(\(c\) => c\.game\)\.map[\s\S]*on: open\.has\(c\.id\)/);
+    assert.match(landing, /\{games\.map\(/);
   });
 });
 

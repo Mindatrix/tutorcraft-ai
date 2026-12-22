@@ -216,14 +216,14 @@ describe('PR 3b (3): Giao bài', () => {
 });
 
 describe('PR 3b (4): flag off, the game shows nowhere', () => {
-  const landing = readFileSync('src/components/landing/Landing.tsx', 'utf8');
+  const landing = readFileSync('src/components/home/HomePage.tsx', 'utf8');
   const tryCard = readFileSync('src/components/games/banhmi/BanhMiTryCard.tsx', 'utf8');
   const art = readFileSync('src/components/games/banhmi/BanhMiCardArt.tsx', 'utf8');
 
-  it('home: listed through WORLDS_ON, which keeps only the games switched on', () => {
+  it('home (trang bìa, 23/12/2026): a "Sắp có" card while the flag is off, never a link', () => {
     assert.equal(isGameOn('banh_mi_shop'), false);
-    assert.match(landing, /WORLD_ORDER\.push\('banh_mi_shop'\);\n\/\*\* Games switched on in config\/gameFlags\. \*\/\nconst WORLDS_ON = WORLD_ORDER\.filter\(isGameOn\)/, 'pushed before the filter');
-    assert.match(landing, /WORLD_ART\.banh_mi_shop = \(\) => <BanhMiCardArt \/>/);
+    assert.match(readFileSync('src/components/home/homeData.ts', 'utf8'), /PLAY_CHOICES\.filter\(\(c\) => c\.game\)\.map[\s\S]*on: open\.has\(c\.id\)/);
+    assert.match(landing, /banh_mi_shop: \(\) => <BanhMiCardArt \/>/);
   });
 
   it('home: the try card only while the flag is off, and only with ?thu-banh-mi=1', () => {

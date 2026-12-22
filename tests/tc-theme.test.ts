@@ -345,8 +345,8 @@ describe('shared pages on the theme (Đạt, round 3)', () => {
     }
     // The loading screens before a tutor page shows are on the theme too: no black or white flash.
     assert.match(src('src/components/auth/TutorGate.tsx'), /if \(configured && !ready\) return <div data-tc-page className="min-h-screen bg-tc-paper" aria-busy \/>;/);
-    // The home page is not touched (redesigned in its own PR).
-    assert.doesNotMatch(src('app/page.tsx'), /data-tc-page|TcSiteBar/);
+    // The home page too since the trang bìa PR (23/12/2026): tests/home-page.test.ts.
+    assert.match(src('app/page.tsx'), /data-tc-page[\s\S]*<TcSiteBar \/>/);
   });
 
   it('TcSiteBar: the logo, the two ways in (to pages that exist), the light/dark switch; current place in straw', () => {
