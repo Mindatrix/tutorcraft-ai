@@ -80,14 +80,7 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
   background-image: linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
   background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%); }
 
-.tc-glass { background: linear-gradient(135deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.03)); border: 1px solid rgb(255 255 255 / 0.14);
-  backdrop-filter: blur(14px); box-shadow: 0 20px 60px -20px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.12); }
-
 .tc-gold { background: linear-gradient(180deg, #fde68a, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
-
-.tc-btn { transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
-.tc-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -10px rgb(99 102 241 / 0.8); filter: brightness(1.08); }
-.tc-btn:active { transform: translateY(0) scale(.98); }
 
 .tc-reveal { animation: tc-reveal .7s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes tc-reveal { from { opacity: 0; transform: translateY(18px); } }
@@ -182,7 +175,7 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
    declared later, points the colour utilities at the theme variables. */
 :root,
 [data-theme="light"],
-[data-tc-light-only]:not([data-tutor-shell] *) {
+[data-tc-light-only]:not([data-tutor-shell] *, [data-tc-page] *) {
   --tc-paper: #F6F3EE;
   --tc-card: #FFFFFF;
   --tc-ink: #14110E;
@@ -195,6 +188,10 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
   --tc-sea-text: #1F5677;
   --tc-straw: #F2B632;
   --tc-on-straw: #14110E;
+  --tc-danger: #B3261E;
+  --tc-danger-surface: #FFF1EF;
+  --tc-success: #1B6E3A;
+  --tc-success-surface: #EAF6EE;
 }
 
 [data-theme="dark"] {
@@ -210,6 +207,10 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
   --tc-sea-text: #9CCDE8;
   --tc-straw: #F2B632;
   --tc-on-straw: #14110E;
+  --tc-danger: #FF9A92;
+  --tc-danger-surface: #2A1715;
+  --tc-success: #86D9A3;
+  --tc-success-surface: #14261B;
 }
 
 @theme inline {
@@ -226,37 +227,37 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
   --color-tc-sea-text: var(--tc-sea-text);
   --color-tc-straw: var(--tc-straw);
   --color-tc-on-straw: var(--tc-on-straw);
+  /* Status only (an error, a right or wrong answer): never decoration. */
+  --color-tc-danger: var(--tc-danger);
+  --color-tc-danger-surface: var(--tc-danger-surface);
+  --color-tc-success: var(--tc-success);
+  --color-tc-success-surface: var(--tc-success-surface);
 }
 
-/* Native controls (select lists, scrollbars) follow the theme only inside the tutor frame, so
-   pages not on the theme tokens yet keep their light controls. */
-[data-tutor-shell] {
+/* Native controls (select lists, scrollbars) follow the theme only on themed pages: the tutor frame
+   (data-tutor-shell) and the shared pages that opted in (data-tc-page: /tools, the student pages,
+   sign-in, the legal pages). Pages not on the theme tokens yet keep their light controls. */
+[data-tutor-shell],
+[data-tc-page] {
   color-scheme: light;
 }
-[data-theme="dark"] [data-tutor-shell] {
+[data-theme="dark"] [data-tutor-shell],
+[data-theme="dark"] [data-tc-page] {
   color-scheme: dark;
 }
 
-/* A page holding the tutor frame: the whole page (html, body, overscroll, scrollbar) is on the
-   theme, so the frame never floats on a black or white ground. Other pages are left as they are. */
-html:has([data-tutor-shell]),
-html:has([data-tutor-shell]) body {
+/* A themed page: the whole page (html, body, overscroll, scrollbar) is on the theme, so the content
+   never floats on a black or white ground. No rule on body for the whole site: the home page and the
+   pages not converted yet are left as they are, and opt in later with data-tc-page. */
+html:has([data-tutor-shell], [data-tc-page]),
+html:has([data-tutor-shell], [data-tc-page]) body {
   background: var(--tc-paper);
   color: var(--tc-ink);
   color-scheme: light;
 }
-html[data-theme="dark"]:has([data-tutor-shell]),
-html[data-theme="dark"]:has([data-tutor-shell]) body {
+html[data-theme="dark"]:has([data-tutor-shell], [data-tc-page]),
+html[data-theme="dark"]:has([data-tutor-shell], [data-tc-page]) body {
   color-scheme: dark;
-}
-
-/* The shared footer's light colours inside the dark tutor frame. */
-[data-theme="dark"] [data-tutor-shell] [data-site-footer] {
-  color: var(--tc-ash);
-  border-color: var(--tc-line);
-}
-[data-theme="dark"] [data-tutor-shell] [data-site-footer] a {
-  color: var(--tc-ink);
 }
 
 /* Help deep links (helpFocus.ts): the control the help points at gets a focus-colour ring for ~3 s.

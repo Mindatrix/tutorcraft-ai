@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // What the code does not settle is left out here and listed for Đạt in the PR report.
 
 const mail = `mailto:${CONTACT_EMAIL}`;
-const a = 'inline-flex min-h-11 items-center font-semibold text-[#005BB5] underline break-all';
+const a = 'inline-flex min-h-11 items-center font-semibold text-tc-ink underline break-all';
 
 export default function PrivacyPage() {
   return (

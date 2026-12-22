@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { isTheme, otherTheme, readSavedTheme, resolveTheme, saveTheme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from '../src/components/ui/tcTheme';
 import { TcThemeToggle, THEME_TOGGLE_LABEL } from '../src/components/ui/TcThemeToggle';
 import { LOGO_HREF, TcLogo } from '../src/components/ui/TcLogo';
+import { SITE_BAR_LINKS, TcSiteBar } from '../src/components/ui/TcSiteBar';
 import PlayPicker, { SOON_NOTE } from '../src/components/studio/PlayPicker';
 import { PLAY_CHOICES, playChoicesOn } from '../src/config/playChoices';
 
@@ -171,10 +172,10 @@ describe('the tutor area follows the theme', () => {
     assert.match(match, /data-ended data-game-scene className="[^"]*bg-slate-950 text-slate-100/);
   });
 
-  it('native controls follow the theme only inside the tutor frame; the footer is readable there', () => {
+  it('native controls follow the theme only on themed pages; the footer is on tokens itself', () => {
     const css = src('app/globals.css');
-    assert.match(css, /\[data-theme="dark"\] \[data-tutor-shell\] \{\s*color-scheme: dark;/);
-    assert.match(css, /\[data-theme="dark"\] \[data-tutor-shell\] \[data-site-footer\] a \{\s*color: var\(--tc-ink\);/);
+    assert.match(css, /\[data-theme="dark"\] \[data-tutor-shell\],\n\[data-theme="dark"\] \[data-tc-page\] \{\s*color-scheme: dark;/);
+    assert.doesNotMatch(css, /\[data-site-footer\]/, 'no override: SiteFooter light is on tc-* tokens');
     assert.doesNotMatch(css.slice(css.indexOf('[data-theme="dark"] {'), css.indexOf('}', css.indexOf('[data-theme="dark"] {'))), /color-scheme/);
   });
 });
@@ -248,8 +249,10 @@ describe('dark mode on one family of colours (Đạt, round 2)', () => {
 
   it('the whole page under the tutor frame follows the theme (page ground, text, scrollbar, native controls)', () => {
     const css = src('app/globals.css');
-    assert.match(css, /html:has\(\[data-tutor-shell\]\),\nhtml:has\(\[data-tutor-shell\]\) body \{\s*background: var\(--tc-paper\);\s*color: var\(--tc-ink\);\s*color-scheme: light;/);
-    assert.match(css, /html\[data-theme="dark"\]:has\(\[data-tutor-shell\]\),\nhtml\[data-theme="dark"\]:has\(\[data-tutor-shell\]\) body \{\s*color-scheme: dark;/);
+    assert.match(css, /html:has\(\[data-tutor-shell\], \[data-tc-page\]\),\nhtml:has\(\[data-tutor-shell\], \[data-tc-page\]\) body \{\s*background: var\(--tc-paper\);\s*color: var\(--tc-ink\);\s*color-scheme: light;/);
+    assert.match(css, /html\[data-theme="dark"\]:has\(\[data-tutor-shell\], \[data-tc-page\]\),\nhtml\[data-theme="dark"\]:has\(\[data-tutor-shell\], \[data-tc-page\]\) body \{\s*color-scheme: dark;/);
+    // Never a rule on body for the whole site: the home page and the pages not converted keep theirs.
+    assert.doesNotMatch(css.replace(/html[^{]*body \{/g, ''), /(^|\n)body \{[^}]*--tc-paper/);
     // Before the frame shows (loading, the match page's fallback), the page is already on the theme.
     assert.match(src('src/components/tutor/TutorHome.tsx'), /<div data-tutor-shell className="min-h-screen bg-tc-paper" aria-busy \/>/);
     assert.match(src('app/tutor/match/page.tsx'), /fallback=\{<div data-tutor-shell className="min-h-screen bg-tc-paper" \/>\}/);
@@ -258,7 +261,7 @@ describe('dark mode on one family of colours (Đạt, round 2)', () => {
   it('TopicSelector (shared with the Library) is on tokens but stays light outside the tutor frame', () => {
     const topic = src('src/components/flashcard/TopicSelector.tsx');
     assert.match(topic, /<div data-tc-light-only className="space-y-3 border border-tc-line bg-tc-paper/);
-    assert.match(src('app/globals.css'), /:root,\n\[data-theme="light"\],\n\[data-tc-light-only\]:not\(\[data-tutor-shell\] \*\) \{/);
+    assert.match(src('app/globals.css'), /:root,\n\[data-theme="light"\],\n\[data-tc-light-only\]:not\(\[data-tutor-shell\] \*, \[data-tc-page\] \*\) \{/);
   });
 });
 
@@ -294,5 +297,80 @@ describe('Studio game cards come from the catalog', () => {
     const on = games.filter((c) => open.has(c.id)).length;
     assert.match(html, new RegExp(`data-play-count="true">${games.length} trò chơi · ${on} chơi được ngay`));
     assert.doesNotMatch(src('src/components/studio/PlayPicker.tsx'), /\b6 (?:trò|game)/);
+  });
+});
+
+// The shared pages (Đạt, 22/12/2026): /tools, the student pages, sign-in, the legal pages, the footer.
+const SHARED_PAGES = [
+  'src/components/tools/ToolsHub.tsx',
+  'src/components/student/StudentHome.tsx',
+  'src/components/student/StudentLogin.tsx',
+  'src/components/student/StudentMe.tsx',
+  'src/components/auth/TutorGate.tsx',
+  'src/components/auth/ResetPassword.tsx',
+  'src/components/site/LegalPage.tsx',
+  'src/components/site/SiteFooter.tsx',
+  'src/components/credits/DictionaryCreditsSection.tsx',
+  'app/credits/page.tsx',
+  'app/privacy/page.tsx',
+  'app/terms/page.tsx',
+  'app/student/login/page.tsx',
+  'src/components/ui/TcSiteBar.tsx',
+];
+
+/** Google's own sign-in button colours (their brand rules), like a QR code: left out of the scan. */
+const withoutGoogleBrand = (code: string) =>
+  code.replace(/const GOOGLE_BUTTON =\n\s*'[^']*';/, '').replace(/function GoogleMark\(\)[\s\S]*?\n\}\n/, '');
+
+describe('shared pages on the theme (Đạt, round 3)', () => {
+  it('no fixed colour left (game scenes, QR codes and the Google button aside)', () => {
+    const left: string[] = [];
+    for (const f of SHARED_PAGES) {
+      withoutGoogleBrand(withoutGameScenes(src(f)))
+        .split('\n')
+        .forEach((line, i) => {
+          if (/QRCode\.toDataURL|alt=\{?[`"]QR/.test(line)) return;
+          const code = line.replace(/^\s*(\/\/|\*|\/\*).*$/, '');
+          if (FIXED.test(code) || /\btc-(?:sticker|ticket|aurora|grid|glass|btn)\b|gradient/.test(code)) left.push(`${f}:${i + 1}`);
+        });
+    }
+    assert.deepEqual(left, []);
+  });
+
+  it('each page opts in to the theme (data-tc-page) and has the site bar with the logo', () => {
+    for (const f of ['src/components/tools/ToolsHub.tsx', 'src/components/student/StudentHome.tsx', 'src/components/student/StudentLogin.tsx', 'src/components/student/StudentMe.tsx', 'src/components/auth/TutorGate.tsx', 'src/components/auth/ResetPassword.tsx', 'src/components/site/LegalPage.tsx', 'app/credits/page.tsx']) {
+      const code = src(f);
+      assert.match(code, /data-tc-page/, f);
+      assert.match(code, /<TcSiteBar\b/, f);
+    }
+    // The loading screens before a tutor page shows are on the theme too: no black or white flash.
+    assert.match(src('src/components/auth/TutorGate.tsx'), /if \(configured && !ready\) return <div data-tc-page className="min-h-screen bg-tc-paper" aria-busy \/>;/);
+    // The home page is not touched (redesigned in its own PR).
+    assert.doesNotMatch(src('app/page.tsx'), /data-tc-page|TcSiteBar/);
+  });
+
+  it('TcSiteBar: the logo, the two ways in (to pages that exist), the light/dark switch; current place in straw', () => {
+    const html = renderToStaticMarkup(createElement(TcSiteBar, { current: 'student' }));
+    assert.match(html, /<a [^>]*aria-label="TutorCraft"/);
+    assert.match(html, new RegExp(`aria-label="${THEME_TOGGLE_LABEL}"`));
+    assert.deepEqual(SITE_BAR_LINKS.map((l) => [l.label, l.href]), [['Bàn làm việc', '/tutor'], ['Góc học sinh', '/student']]);
+    for (const l of SITE_BAR_LINKS) {
+      assert.ok(src(`app${l.href}/page.tsx`).length > 0, l.href);
+      assert.match(html, new RegExp(`href="${l.href}"`));
+    }
+    assert.match(html, /<a (?=[^>]*aria-current="page")(?=[^>]*bg-tc-straw text-tc-on-straw)[^>]*>Góc học sinh<\/a>/);
+    assert.equal((html.match(/aria-current="page"/g) ?? []).length, 1);
+    assert.match(html, /min-h-11/);
+  });
+
+  it('errors use the danger tokens: TopicSelector, TcTextInput, TcListState, the student and sign-in pages', () => {
+    const topic = src('src/components/flashcard/TopicSelector.tsx');
+    assert.match(topic, /<span className="text-tc-danger">\(Bắt buộc\)<\/span>/);
+    assert.ok((topic.match(/tc-danger/g) ?? []).length >= 8);
+    assert.match(src('src/components/ui/TcTextInput.tsx'), /hasError \? 'border-2 border-tc-danger'/);
+    assert.match(src('src/components/ui/TcListState.tsx'), /text-tc-danger/);
+    for (const f of ['src/components/student/StudentLogin.tsx', 'src/components/student/StudentMe.tsx', 'src/components/auth/TutorGate.tsx', 'src/components/auth/ResetPassword.tsx']) {
+      assert.match(src(f), /role="alert" className="[^"]*text-tc-danger/, f);
+    }
   });
 });

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import SiteFooter from '../site/SiteFooter';
+import { TcSiteBar } from '../ui/TcSiteBar';
+import { tcButtonClasses } from '../ui/TcButton';
 import { browserSupabase } from '../../client/supabaseBrowser';
 import { PASSWORD_MIN, PASSWORD_RULES, passwordProblem, translatePasswordError } from '../../config/passwordPolicy';
 
@@ -55,45 +58,47 @@ export default function ResetPassword() {
     setState('done');
   };
 
-  const input = 'w-full rounded-xl bg-slate-950/80 border border-slate-700 px-4 py-3 focus:outline-none focus:border-amber-400';
+  const input = 'w-full min-h-12 rounded-tc-input border border-tc-line-strong bg-tc-card px-4 py-3 text-base text-tc-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus';
   return (
-    <main className="relative isolate overflow-hidden min-h-screen bg-slate-950 text-slate-100 grid place-items-center px-4 py-10">
-      <div aria-hidden className="tc-aurora" />
-      <div aria-hidden className="tc-grid" />
-      <div className="tc-glass w-full max-w-md rounded-3xl p-7 space-y-4">
+    <main data-tc-page className="min-h-screen bg-tc-paper text-tc-ink">
+      <TcSiteBar current="tutor" />
+      <div className="grid place-items-center px-4 py-10">
+      <div className="w-full max-w-md rounded-tc-card border border-tc-line bg-tc-card p-7 space-y-4">
         <div>
-          <p className="text-sm uppercase tracking-[0.18em] text-indigo-200">TutorCraft AI · Gia sư</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-tc-ash">TutorCraft AI · Gia sư</p>
           <h1 className="text-3xl font-extrabold mt-1">Đặt mật khẩu mới</h1>
         </div>
-        {state === 'checking' && <p className="text-slate-300" aria-busy>Đang kiểm tra liên kết…</p>}
+        {state === 'checking' && <p className="text-tc-ash" aria-busy>Đang kiểm tra liên kết…</p>}
         {state === 'invalid' && (
           <div role="alert" className="space-y-3">
-            <p className="text-rose-300">Liên kết đã hết hạn hoặc đã được dùng. Hãy gửi lại thư: ở trang đăng nhập gia sư, bấm “Quên mật khẩu?”.</p>
-            <Link href="/tutor/classes" className="tc-sticker !py-2 !px-4 text-sm">Về trang đăng nhập</Link>
+            <p className="rounded-tc-card border border-tc-danger bg-tc-danger-surface px-3 py-2 font-semibold text-tc-danger">Liên kết đã hết hạn hoặc đã được dùng. Hãy gửi lại thư: ở trang đăng nhập gia sư, bấm “Quên mật khẩu?”.</p>
+            <Link href="/tutor/classes" className={tcButtonClasses({ variant: 'secondary' })}>Về trang đăng nhập</Link>
           </div>
         )}
         {state === 'ready' && (
           <form onSubmit={submit} className="space-y-4" noValidate>
-            <label className="block text-sm">Mật khẩu mới
+            <label className="block text-base font-semibold text-tc-ink">Mật khẩu mới
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={PASSWORD_MIN} autoComplete="new-password" aria-describedby="pw-rules" className={`${input} mt-1`} />
             </label>
-            <p id="pw-rules" className="text-sm text-slate-300">{PASSWORD_RULES}</p>
-            <label className="block text-sm">Nhập lại mật khẩu mới
+            <p id="pw-rules" className="text-base text-tc-ash">{PASSWORD_RULES}</p>
+            <label className="block text-base font-semibold text-tc-ink">Nhập lại mật khẩu mới
               <input type="password" value={again} onChange={(e) => setAgain(e.target.value)} minLength={PASSWORD_MIN} autoComplete="new-password" className={`${input} mt-1`} />
             </label>
-            {error && <p role="alert" className="text-rose-300">{error}</p>}
-            <button disabled={busy} className="tc-btn w-full rounded-xl py-3.5 font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-fuchsia-600 disabled:opacity-60">
+            {error && <p role="alert" className="rounded-tc-card border border-tc-danger bg-tc-danger-surface px-3 py-2 font-semibold text-tc-danger">{error}</p>}
+            <button disabled={busy} className={tcButtonClasses({ disabled: busy, className: 'w-full' })}>
               {busy ? 'Đang lưu…' : 'Lưu mật khẩu mới'}
             </button>
           </form>
         )}
         {state === 'done' && (
           <div role="status" className="space-y-3">
-            <p className="text-emerald-300">Đã đặt mật khẩu mới. Bạn đang đăng nhập.</p>
-            <Link href="/tutor/classes" className="tc-sticker !py-2 !px-4 text-sm">Vào Lớp của tôi</Link>
+            <p className="rounded-tc-card border border-tc-success bg-tc-success-surface px-3 py-2 font-semibold text-tc-success">Đã đặt mật khẩu mới. Bạn đang đăng nhập.</p>
+            <Link href="/tutor/classes" className={tcButtonClasses()}>Vào Lớp của tôi</Link>
           </div>
         )}
       </div>
+      </div>
+      <SiteFooter tone="light" />
     </main>
   );
 }

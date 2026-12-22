@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { browserSupabase } from '../../client/supabaseBrowser';
 import { nextFromSearch } from './safeNext';
 import SiteFooter from '../site/SiteFooter';
+import { TcSiteBar } from '../ui/TcSiteBar';
+import { tcButtonClasses } from '../ui/TcButton';
 import { tutorAuthFallback, tutorAuthRetry } from './tutorAuthError';
 import { googleErrorFromUrl, googleRedirectTo, googleRetry, googleStartError, urlWithoutGoogleError } from './googleSignIn';
 import { PASSWORD_MIN, PASSWORD_RULES, passwordProblem, translatePasswordError } from '../../config/passwordPolicy';
@@ -135,28 +137,28 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
   };
 
   const configured = !!browserSupabase();
-  if (configured && !ready) return <div className="min-h-screen bg-slate-950" aria-busy />;
+  if (configured && !ready) return <div data-tc-page className="min-h-screen bg-tc-paper" aria-busy />;
 
   if (!configured) {
     return (
-      <main className="min-h-screen bg-slate-950 text-slate-100 grid place-items-center px-4">
-        <p role="alert" className="max-w-md text-center text-amber-300">Chưa cấu hình Supabase nên chưa đăng nhập được.</p>
+      <main data-tc-page className="min-h-screen bg-tc-paper text-tc-ink grid place-items-center px-4">
+        <p role="alert" className="max-w-md text-center font-semibold text-tc-danger">Chưa cấu hình Supabase nên chưa đăng nhập được.</p>
       </main>
     );
   }
 
   if (!session) {
-    const input = 'w-full rounded-xl bg-slate-950/80 border border-slate-700 px-4 py-3 focus:outline-none focus:border-amber-400';
+    const input = 'w-full min-h-12 rounded-tc-input border border-tc-line-strong bg-tc-card px-4 py-3 text-base text-tc-ink placeholder:text-tc-ash focus:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus';
     return (
       <>
-      <main className="relative isolate overflow-hidden min-h-screen bg-slate-950 text-slate-100 grid place-items-center px-4 py-10">
-        <div aria-hidden className="tc-aurora" />
-        <div aria-hidden className="tc-grid" />
-        <form ref={form} onSubmit={submit} className="tc-glass tc-reveal w-full max-w-md rounded-3xl p-7 space-y-4">
+      <main data-tc-page className="min-h-screen bg-tc-paper text-tc-ink">
+        <TcSiteBar current="tutor" />
+        <div className="grid place-items-center px-4 py-10">
+        <form ref={form} onSubmit={submit} className="w-full max-w-md rounded-tc-card border border-tc-line bg-tc-card p-7 space-y-4">
           <div>
-            <p className="text-sm uppercase tracking-[0.18em] text-indigo-200">TutorCraft AI · Game Studio</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-tc-ash">TutorCraft AI · Game Studio</p>
             <h1 className="text-3xl font-extrabold mt-1">{mode === 'login' ? 'Đăng nhập gia sư' : mode === 'signup' ? 'Tạo tài khoản gia sư' : 'Quên mật khẩu'}</h1>
-            <p className="text-base text-slate-300 mt-1">{mode === 'forgot' ? 'Nhập email bạn dùng để đăng nhập. Chúng tôi gửi thư có liên kết đặt mật khẩu mới.' : 'Trang dành cho gia sư. Học sinh vào trận bằng mã hoặc đăng nhập lớp ở Góc học sinh.'}</p>
+            <p className="text-base text-tc-ash mt-1">{mode === 'forgot' ? 'Nhập email bạn dùng để đăng nhập. Chúng tôi gửi thư có liên kết đặt mật khẩu mới.' : 'Trang dành cho gia sư. Học sinh vào trận bằng mã hoặc đăng nhập lớp ở Góc học sinh.'}</p>
           </div>
           {mode !== 'forgot' && (
             <div className="space-y-3">
@@ -165,7 +167,7 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
                 onClick={() => void google()}
                 disabled={googleBusy}
                 aria-busy={googleBusy || undefined}
-                className="flex w-full min-h-12 items-center justify-center gap-3 rounded-xl border border-[#747775] bg-white px-4 text-base font-medium text-[#1f1f1f] hover:bg-[#f2f2f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-wait disabled:opacity-70"
+                className={GOOGLE_BUTTON}
                 data-google-sign-in
               >
                 <GoogleMark />
@@ -173,64 +175,68 @@ export default function TutorGate({ children }: { children: (ctx: { email: strin
               </button>
               {googleError && (
                 <div role="alert" className="space-y-2" data-google-error>
-                  <p className="text-base text-rose-300">{googleError}</p>
+                  <p className="text-base font-semibold text-tc-danger">{googleError}</p>
                   {(googleRetry(googleError) || tutorAuthRetry(googleError)) && (
-                    <button type="button" disabled={googleBusy} onClick={() => void google()} className="w-full min-h-11 rounded-xl border border-rose-400 text-base font-bold text-rose-200 hover:bg-white/5 disabled:opacity-60" data-google-retry>
+                    <button type="button" disabled={googleBusy} onClick={() => void google()} className={tcButtonClasses({ variant: 'secondary', disabled: googleBusy, className: 'w-full' })} data-google-retry>
                       Thử lại
                     </button>
                   )}
                 </div>
               )}
-              <div className="flex items-center gap-3 text-sm text-slate-300" aria-hidden>
-                <span className="h-px flex-1 bg-slate-600" />
+              <div className="flex items-center gap-3 text-base text-tc-ash" aria-hidden>
+                <span className="h-px flex-1 bg-tc-line" />
                 hoặc
-                <span className="h-px flex-1 bg-slate-600" />
+                <span className="h-px flex-1 bg-tc-line" />
               </div>
             </div>
           )}
           {mode === 'signup' && (
-            <label className="block text-sm">Tên hiển thị
+            <label className="block text-base font-semibold text-tc-ink">Tên hiển thị
               <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} autoComplete="name" className={`${input} mt-1`} placeholder="VD: Cô Lan" />
             </label>
           )}
-          <label className="block text-sm">Email
+          <label className="block text-base font-semibold text-tc-ink">Email
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className={`${input} mt-1`} />
           </label>
           {mode !== 'forgot' && (
-            <label className="block text-sm">Mật khẩu
+            <label className="block text-base font-semibold text-tc-ink">Mật khẩu
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={PASSWORD_MIN} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-describedby={mode === 'signup' ? 'pw-rules' : undefined} className={`${input} mt-1`} />
             </label>
           )}
-          {mode === 'signup' && <p id="pw-rules" className="text-sm text-slate-300">{PASSWORD_RULES}</p>}
-          {error && <p role="alert" className="text-base text-rose-400">{error}</p>}
+          {mode === 'signup' && <p id="pw-rules" className="text-base text-tc-ash">{PASSWORD_RULES}</p>}
+          {error && <p role="alert" className="rounded-tc-card border border-tc-danger bg-tc-danger-surface px-3 py-2 text-base font-semibold text-tc-danger">{error}</p>}
           {error && tutorAuthRetry(error) && (
-            <button type="button" disabled={busy} onClick={() => form.current?.requestSubmit()} className="w-full min-h-11 rounded-xl border border-rose-400 text-base font-bold text-rose-200 hover:bg-white/5 disabled:opacity-60" data-auth-retry>
+            <button type="button" disabled={busy} onClick={() => form.current?.requestSubmit()} className={tcButtonClasses({ variant: 'secondary', disabled: busy, className: 'w-full' })} data-auth-retry>
               Thử lại
             </button>
           )}
-          {info && <p role="status" className="text-base text-emerald-300">{info}</p>}
-          <button disabled={busy} className="tc-btn w-full rounded-xl py-3.5 font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-fuchsia-600 disabled:opacity-60">
+          {info && <p role="status" className="rounded-tc-card border border-tc-success bg-tc-success-surface px-3 py-2 text-base font-semibold text-tc-success">{info}</p>}
+          <button disabled={busy} className={tcButtonClasses({ disabled: busy, className: 'w-full' })}>
             {busy ? 'Đang xử lý…' : mode === 'login' ? 'Đăng nhập' : mode === 'signup' ? 'Tạo tài khoản' : 'Gửi thư đặt lại mật khẩu'}
           </button>
           {mode === 'login' && (
-            <button type="button" onClick={() => { setMode('forgot'); setError(null); setInfo(null); }} className="w-full min-h-11 text-sm text-slate-300 underline hover:text-white">
+            <button type="button" onClick={() => { setMode('forgot'); setError(null); setInfo(null); }} className="w-full min-h-11 rounded-tc-button text-base text-tc-ink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus">
               Quên mật khẩu?
             </button>
           )}
-          <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(null); setInfo(null); }} className="w-full min-h-11 text-sm text-slate-300 hover:text-white">
+          <button type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(null); setInfo(null); }} className="w-full min-h-11 rounded-tc-button text-base text-tc-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus">
             {mode === 'login' ? 'Chưa có tài khoản? Đăng ký' : mode === 'signup' ? 'Đã có tài khoản? Đăng nhập' : 'Quay lại đăng nhập'}
           </button>
         </form>
+        </div>
+        <SiteFooter tone="light" />
       </main>
-      <div className="bg-slate-950">
-        <SiteFooter />
-      </div>
       </>
     );
   }
 
   return <>{children({ email: session.user.email ?? '', signOut: () => void browserSupabase()?.auth.signOut() })}</>;
 }
+
+/** Google's own sign-in button colours (their branding rules: a light button, the 4-colour G): kept
+ * fixed in both themes on purpose, like a QR code. */
+const GOOGLE_BUTTON =
+  'flex w-full min-h-12 items-center justify-center gap-3 rounded-xl border border-[#747775] bg-white px-4 text-base font-medium text-[#1f1f1f] hover:bg-[#f2f2f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2 focus-visible:ring-offset-tc-card disabled:cursor-wait disabled:opacity-70';
 
 /** Google's "G" (their sign-in button branding: the four-colour mark on a light button). */
 function GoogleMark() {
