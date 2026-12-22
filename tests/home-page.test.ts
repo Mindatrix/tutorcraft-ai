@@ -70,12 +70,15 @@ const block = (name: string) => {
 
 describe('home page: the page, its own top bar, the footer', () => {
   it('on the theme (data-tc-page), its own bar, the bands in order, the site footer with "Làm tại Việt Nam"', () => {
-    assert.match(PAGE, /<div data-tc-page className=\{`\$\{homeDisplay\.variable\} min-h-screen overflow-x-clip bg-tc-paper text-tc-ink`\}>\s*<HomeTopBar \/>/);
-    assert.match(PAGE, /<main>\s*<HomeHero \/>\s*<HomeGames \/>\s*<HomeSteps \/>\s*<HomeTools \/>\s*<HomeStart \/>\s*<HomeFaq \/>\s*<\/main>/);
+    assert.match(PAGE, /<div data-tc-page data-tc-h1 data-tc-zone="tutor" className="min-h-screen overflow-x-clip bg-tc-paper text-tc-ink">\s*<HomeTopBar \/>/);
+    assert.match(PAGE, /<main>\s*<HomeHero \/>\s*<HomeGames \/>\s*(?:<HomeWave [^>]*\/>\s*)<HomeSteps \/>\s*(?:<HomeWave [^>]*\/>\s*)<HomeTools \/>\s*(?:<HomeWave [^>]*\/>\s*)<HomeStart \/>\s*(?:<HomeWave [^>]*\/>\s*)<HomeFaq \/>\s*<\/main>/);
     assert.match(PAGE, /<SiteFooter tone="light" \/>/);
     assert.match(PAGE, />Làm tại Việt Nam</);
     assert.equal(HOME_TITLE, 'Biến mỗi bài học thành một cuộc dạo chơi');
-    assert.match(src('src/components/home/homeFont.ts'), /Bricolage_Grotesque\(\{\s*subsets: \['latin', 'vietnamese'\]/);
+    // Hướng 1: the titles use the shared Bricolage Grotesque of app/layout.tsx; the page's own copy is gone.
+    assert.ok(!existsSync(join(ROOT, 'src/components/home/homeFont.ts')));
+    assert.match(src('app/layout.tsx'), /Bricolage_Grotesque\(\{\s*variable: "--font-h1-display",\s*subsets: \["latin", "vietnamese"\]/);
+    assert.match(DATA, /HOME_DISPLAY_FONT = \{ fontFamily: 'var\(--font-h1-display\), /);
   });
 
   it('the bar\'s items in order; "Bàn làm việc" always, then "Đăng nhập / Đăng ký" (guest) or "Đăng xuất" (signed in)', () => {
@@ -181,7 +184,7 @@ describe('home page: the hero', () => {
   });
 
   it('both themes: the night-sea poster at once, the video over it, white words on one flat scrim', () => {
-    assert.match(hero, /<section aria-labelledby="home-title" data-theme="dark" className="relative isolate flex min-h-\[100svh\][^"]*bg-tc-night"/);
+    assert.match(hero, /<section aria-labelledby="home-title" data-theme="dark" className="relative isolate flex min-h-\[100svh\][^"]*bg-tc-paper"/);
     assert.match(hero, /<Image src=\{HOME_HERO_POSTER\.src\} alt=\{HOME_HERO_POSTER\.alt\} fill priority sizes="112vw" className="object-cover object-left" \/>\s*<HomeHeroVideo \/>/);
     assert.doesNotMatch(hero, /\[\[data-theme=dark\]_&\]|data-hero-light|data-hero-dark/, 'no picture per theme any more');
     assert.equal(HOME_HERO_POSTER.src, '/home/hero-ocean-poster.webp');
@@ -189,20 +192,21 @@ describe('home page: the hero', () => {
     for (const f of [HOME_HERO_POSTER.src, HOME_HERO_VIDEO]) assert.ok(existsSync(join(ROOT, 'public', f)), f);
     assert.ok(!existsSync(join(ROOT, 'public/home/hero-sunlit-bay.webp')), 'the sunlit picture is gone');
     assert.doesNotMatch(HOME + DATA, /hero-sunlit/);
-    assert.match(hero, new RegExp(`data-home-scrim className="absolute inset-0 -z-10 bg-tc-night/${Math.round(HOME_HERO_SCRIM * 100)}"`));
-    assert.match(hero, /text-tc-night-text[^"]*">\s*\{HOME_TITLE\}/);
-    assert.match(hero, /text-tc-night-text[^"]*">\{HOME_LEAD\}/);
+    assert.match(hero, new RegExp(`data-home-scrim className="absolute inset-0 -z-10 bg-tc-paper/${Math.round(HOME_HERO_SCRIM * 100)}"`));
+    assert.match(hero, /leading-\[1\.15\][^"]*text-tc-ink[^"]*">\s*\{HOME_TITLE\}/);
+    assert.match(hero, /text-tc-ink[^"]*">\{HOME_LEAD\}/);
     assert.doesNotMatch(hero, /text-shadow|drop-shadow/);
   });
 
   it('the scrim keeps the words ≥ 4.5:1 even on a pure white frame (the brightest a frame can be)', () => {
     const lin = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
     const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-    const night = [0x15, 0x13, 0x0f]; // --color-tc-night
-    const words = [0xf6, 0xf3, 0xee]; // --color-tc-night-text
+    // Hướng 1: the hero is dark (data-theme="dark" under data-tc-h1): tc-paper #0B131A, tc-ink #F1F5F9.
+    const night = [0x0b, 0x13, 0x1a];
+    const words = [0xf1, 0xf5, 0xf9];
     const css = src('app/globals.css');
-    assert.match(css, /--color-tc-night: #15130F;/i);
-    assert.match(css, /--color-tc-night-text: #F6F3EE;/i);
+    const dark = css.slice(css.indexOf('html[data-theme="dark"]:has([data-tc-h1]),'));
+    assert.match(dark, /^[^}]*--tc-paper: #0B131A;[^}]*--tc-ink: #F1F5F9;/);
     const over = (a: number) => night.map((c) => a * c + (1 - a) * 255);
     const ratio = (a: number) => (lum(words) + 0.05) / (lum(over(a)) + 0.05);
     assert.ok(ratio(HOME_HERO_SCRIM) >= 4.5, `${ratio(HOME_HERO_SCRIM).toFixed(2)}:1`);
@@ -234,7 +238,7 @@ describe('home page: the hero', () => {
     assert.match(HOME, /kind === 'hero' \? 'w-\[112%\]' : 'w-\[118%\]'/);
     assert.equal((HOME.match(/className="object-cover object-left"/g) ?? []).length, 2);
     for (let w = 200; w <= 520; w += 4) {
-      assert.ok(visibleWidthShare(w, (w * 3) / 4, HOME_GAME_IMAGE_SIZE.width, HOME_GAME_IMAGE_SIZE.height, HOME_OVERSCAN.game) < HOME_MARK_FROM.game, `card ${w}`);
+      assert.ok(visibleWidthShare(w, (w * 9) / 16, HOME_GAME_IMAGE_SIZE.width, HOME_GAME_IMAGE_SIZE.height, HOME_OVERSCAN.game) < HOME_MARK_FROM.game, `card ${w}`);
     }
   });
 });
@@ -253,7 +257,7 @@ describe('home page: "Trò chơi" (the band right after the hero)', () => {
     assert.doesNotMatch(DATA, /'Kéo co'|'Đua thuyền'|'Cờ vua'/, 'names are read from the catalog, not written again');
   });
 
-  it('a game switched on is a link to Góc học sinh; the 4 switched off: "Sắp có", dashed, not a link, no focus', () => {
+  it('a game switched on is a link to Góc học sinh; the 4 switched off: "Sắp có", unframed on the air colour, not a link, no focus', () => {
     assert.equal(HOME_PLAY_HREF, '/student');
     let soonCount = 0;
     for (const c of cards) {
@@ -263,7 +267,8 @@ describe('home page: "Trò chơi" (the band right after the hero)', () => {
       assert.equal(c.body.includes('Sắp có'), soon, c.id);
       if (soon) {
         assert.doesNotMatch(c.body, /<a\b|<button\b|href=|tabindex/, `${c.id}: not a link`);
-        assert.match(c.body, /border-dashed/, c.id);
+        assert.match(c.body, /data-home-game-off="true" class="[^"]*bg-tc-air/, c.id);
+        assert.doesNotMatch(c.body, /data-home-game-off="true" class="[^"]*\bborder\b/, `${c.id}: not framed, it cannot be pressed`);
       } else {
         assert.equal((c.body.match(/<a\b/g) ?? []).length, 1, c.id);
         assert.match(c.body, /<a [^>]*href="\/student"/, c.id);
@@ -314,10 +319,10 @@ describe('home page: "Trò chơi" (the band right after the hero)', () => {
 });
 
 describe('home page: the bands after the games', () => {
-  it('bands take turns: games paper, steps sea, tools paper, start sea, questions paper; one big title each', () => {
+  it('bands take turns: games paper, steps air, tools paper, start air, questions paper; one big title each', () => {
     assert.match(STAGE, /className=\{`scroll-mt-16 bg-tc-paper /);
-    const bands = [...HOME.matchAll(/className=\{`(bg-tc-(?:paper|sea-surface)) \$\{BAND\}`\} data-home-band="(\w+)"/g)].map((m) => [m[2], m[1]]);
-    assert.deepEqual(bands, [['steps', 'bg-tc-sea-surface'], ['tools', 'bg-tc-paper'], ['start', 'bg-tc-sea-surface'], ['faq', 'bg-tc-paper']]);
+    const bands = [...HOME.matchAll(/className=\{`(bg-tc-(?:paper|air)) \$\{BAND\}`\} data-home-band="(\w+)"/g)].map((m) => [m[2], m[1]]);
+    assert.deepEqual(bands, [['steps', 'bg-tc-air'], ['tools', 'bg-tc-paper'], ['start', 'bg-tc-air'], ['faq', 'bg-tc-paper']]);
     for (const b of ['HomeSteps', 'HomeTools', 'HomeStart', 'HomeFaq']) assert.equal((block(b).match(/<h2\b/g) ?? []).length, 1, b);
   });
 
@@ -388,7 +393,6 @@ describe('home page: the house rules', () => {
     'src/components/home/homeData.ts',
     'src/components/home/HomeHeroVideo.tsx',
     'src/components/home/HomeArt.tsx',
-    'src/components/home/homeFont.ts',
     'src/components/home/HomeTopBar.tsx',
     'src/components/home/HomeGamesStage.tsx',
     'src/components/home/HomeMagneticLink.tsx',
@@ -423,13 +427,13 @@ describe('home page: the house rules', () => {
     assert.match(src('app/globals.css'), /@keyframes home-thread \{\s*0% \{ transform: translateY\(-100%\); \}/);
   });
 
-  it('no external call or picture; next/image for pictures; the video and the font each in their own file', () => {
+  it('no external call or picture; next/image for pictures; the video in its own file; no font loaded here (Hướng 1 fonts are in app/layout.tsx)', () => {
     const all = FILES.map(src).join('\n');
     assert.doesNotMatch(all, /https?:\/\//);
     assert.doesNotMatch(all, /<img\b/);
     for (const f of FILES) {
       if (f !== 'src/components/home/HomeHeroVideo.tsx') assert.doesNotMatch(src(f), /<video\b/, f);
-      if (f !== 'src/components/home/homeFont.ts') assert.doesNotMatch(src(f), /from 'next\/font/, f);
+      assert.doesNotMatch(src(f), /from 'next\/font/, f);
     }
     assert.doesNotMatch(all, /\bđ\/tháng|VNĐ|\bgiá\b(?! sẽ)|\d+\s*(?:\+|k)\s*(?:gia sư|học sinh)/i);
   });

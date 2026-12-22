@@ -29,7 +29,7 @@ Component dùng chung (`src/components/ui`) giữ nguyên lớp cũ và thêm l�
 ### Trang đã chuyển sang Hướng 1
 Danh sách này phải khớp mã: test `tests/huong-1-tokens.test.ts` so mọi file có `data-tc-h1` với danh sách bên dưới.
 
-- (chưa có trang nào: bước 1 chỉ khai báo token, font và luật)
+- Trang bìa `/`: `app/page.tsx` (`data-tc-h1`, `data-tc-zone="tutor"`; bước 3, 22/12/2026). Hero vẫn là rạp chiếu tối (`data-theme="dark"`), các dải dưới theo Sáng/Tối của người dùng.
 
 Kế hoạch ba màn đầu, mỗi màn một PR:
 - trang bìa `/`;

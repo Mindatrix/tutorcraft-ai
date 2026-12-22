@@ -33,7 +33,8 @@ export default function HomeMagneticLink({ href, className, children, ...data }:
       onPointerLeave={() => setPull({ x: 0, y: 0, on: false })}
       style={{
         transform: `translate3d(${pull.x.toFixed(1)}px, ${pull.y.toFixed(1)}px, 0)`,
-        transition: `transform ${pull.on ? 160 : 420}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+        // translate: the 2px press of the main button (TcButton, Hướng 1), kept at its 120ms.
+        transition: `transform ${pull.on ? 160 : 420}ms cubic-bezier(0.22, 1, 0.36, 1), translate 120ms ease-out`,
       }}
     >
       {children}

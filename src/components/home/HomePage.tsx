@@ -41,9 +41,11 @@ import {
 // Trang bìa v2 (23/12/2026), Đạt's design (My Design: HomeClientPage, LivingCinemaHeroBackdrop,
 // MagneticFramelessCta, SculptedGamePortal). A full-screen hero on the living picture (the title and
 // two buttons only, no boxes), then full-width bands taking turns between tc-paper and
-// tc-sea-surface, one big title each. Colours, lines and buttons stay on the tc-* tokens (light or
-// dark with the switch) so the whole site matches: the main buttons are tc-straw, not My Design's
-// blue/amber, and the hero's words sit on a tc-paper scrim instead of a text shadow.
+// tc-air, one big title each, joined by a light wave. Colours, lines and buttons stay on the tc-*
+// tokens (light or dark with the switch) so the whole site matches.
+// Hướng 1 (22/12/2026, DESIGN.md; the page has data-tc-h1 and data-tc-zone="tutor"): the main buttons
+// take the tutor green (tc-accent, a 3px bottom edge), the other buttons are outlines; only what can be
+// pressed is framed; the steps are a hairline timeline; game scenes are 16:9; badges are pills.
 
 const WRAP = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
 const BAND = 'py-16 sm:py-24';
@@ -61,7 +63,7 @@ export function HomeHero() {
   return (
     // data-theme="dark" on the hero: its tc-* tokens are the dark ones in both themes (white words,
     // dark outline button), as the hero is always the night sea. The page's theme starts below it.
-    <section aria-labelledby="home-title" data-theme="dark" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-tc-night" data-home-hero>
+    <section aria-labelledby="home-title" data-theme="dark" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-tc-paper" data-home-hero>
       <div className="absolute inset-0 -z-20" data-home-hero-media>
         {/* The poster shows at once (no black flash) and stays if the video cannot play. */}
         <Overscan kind="hero">
@@ -69,15 +71,15 @@ export function HomeHero() {
           <HomeHeroVideo />
         </Overscan>
       </div>
-      {/* The one scrim of the site: flat tc-night at 64 % (HOME_HERO_SCRIM), enough for white words
-          on the brightest frame (≈ 4.9 : 1), light enough to keep the sea clear. */}
-      <div aria-hidden="true" data-home-scrim className="absolute inset-0 -z-10 bg-tc-night/64" />
+      {/* The one scrim of the site: flat, the dark page colour at 64 % (HOME_HERO_SCRIM), enough for
+          light words on the brightest frame (≈ 5.15 : 1), light enough to keep the sea clear. */}
+      <div aria-hidden="true" data-home-scrim className="absolute inset-0 -z-10 bg-tc-paper/64" />
 
       <div className={`${WRAP} flex flex-1 flex-col items-center pt-28 text-center sm:pt-32 lg:pt-36`}>
-        <h1 id="home-title" style={HOME_DISPLAY_FONT} className="max-w-4xl text-balance break-words text-[40px] font-bold leading-[1.12] tracking-tight text-tc-night-text sm:text-6xl lg:text-[64px]">
+        <h1 id="home-title" style={HOME_DISPLAY_FONT} className="max-w-4xl text-balance break-words text-[40px] font-bold leading-[1.15] tracking-tight text-tc-ink sm:text-6xl lg:text-[64px]">
           {HOME_TITLE}
         </h1>
-        <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-tc-night-text sm:text-xl">{HOME_LEAD}</p>
+        <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-tc-ink sm:text-xl">{HOME_LEAD}</p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <HomeMagneticLink href={HOME_TUTOR.href} className={tcButtonClasses({ size: 'student', className: `${PILL} px-7 text-lg` })} data-home-cta="tutor">
             {HOME_TUTOR.label}
@@ -97,6 +99,22 @@ export function HomeHero() {
         </a>
       </div>
     </section>
+  );
+}
+
+/**
+ * The light wave between two bands (Hướng 1): a 2 KB SVG, the next band's colour over the one above.
+ * Flat fills only (no gradient, no shade); hidden from screen readers.
+ */
+const WAVE_GROUND = { paper: 'bg-tc-paper', air: 'bg-tc-air' } as const;
+const WAVE_FILL = { paper: 'text-tc-paper', air: 'text-tc-air' } as const;
+export function HomeWave({ from, to }: { from: keyof typeof WAVE_GROUND; to: keyof typeof WAVE_FILL }) {
+  return (
+    <div aria-hidden="true" data-home-wave className={WAVE_GROUND[from]}>
+      <svg viewBox="0 0 1440 48" preserveAspectRatio="none" className={`block h-6 w-full sm:h-10 ${WAVE_FILL[to]}`} focusable="false">
+        <path fill="currentColor" d="M0 30c120-16 240-24 360-18s240 26 360 26 240-20 360-26 240 2 360 14v22H0z" />
+      </svg>
+    </div>
   );
 }
 
@@ -136,14 +154,15 @@ function GameCard({ g, i }: { g: HomeGame; i: number }) {
     <>
       <div className="relative">
         {i % 3 === 2 && <span aria-hidden="true" className="pointer-events-none absolute inset-0 translate-x-2 translate-y-2 rounded-tc-card border border-tc-sea-line" />}
-        <div data-game-scene className={`relative aspect-[4/3] overflow-hidden bg-tc-sea-surface ${shape} ${g.on ? '' : 'opacity-60'}`}>
+        {/* The stage: 16:9 (Hướng 1). */}
+        <div data-game-scene className={`relative aspect-video overflow-hidden bg-tc-air ${shape} ${g.on ? '' : 'opacity-60'}`}>
           <GamePicture game={g.game} />
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-2 px-1 pb-1 pt-4">
         <h3 style={HOME_DISPLAY_FONT} className="flex flex-wrap items-center gap-2 text-2xl font-bold text-tc-ink">
           {g.name}
-          {!g.on && <span className="rounded-full border border-tc-line-strong px-3 py-0.5 font-tc-body text-base font-semibold text-tc-ink">Sắp có</span>}
+          {!g.on && <span className="rounded-full bg-tc-card px-3 py-0.5 font-tc-body text-base font-semibold text-tc-ink">Sắp có</span>}
         </h3>
         <p className="line-clamp-3 text-base leading-relaxed text-tc-ash">{g.blurb}</p>
       </div>
@@ -153,12 +172,13 @@ function GameCard({ g, i }: { g: HomeGame; i: number }) {
     <Link
       href={HOME_PLAY_HREF}
       aria-label={`${g.name}: chơi thử ở Góc học sinh`}
-      className="flex w-full flex-col rounded-tc-card border border-tc-line bg-tc-card p-4 text-tc-ink hover:border-tc-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+      className="flex w-full flex-col rounded-tc-card border border-tc-line-strong bg-tc-card p-4 text-tc-ink hover:bg-tc-air focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
     >
       {body}
     </Link>
   ) : (
-    <div className="flex w-full flex-col rounded-tc-card border border-dashed border-tc-line-strong bg-tc-card p-4">{body}</div>
+    // Not a link: no frame, on the air colour (only what can be pressed is framed).
+    <div data-home-game-off className="flex w-full flex-col rounded-tc-card bg-tc-air p-4">{body}</div>
   );
 }
 
@@ -191,10 +211,11 @@ export function HomeGames() {
 
 function NumberedSteps({ steps }: { steps: readonly { n: string; title: string; text: string }[] }) {
   return (
-    <ol className="mt-12 grid gap-3 md:grid-cols-3">
+    // A timeline on a hairline, not boxes (they cannot be pressed); the number is a pill badge.
+    <ol className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
       {steps.map((s) => (
-        <li key={s.n} className="flex min-w-0 flex-col gap-2 rounded-tc-card border border-tc-sea-line bg-tc-card p-6">
-          <p className="font-mono text-base font-semibold text-tc-sea-text">{s.n}</p>
+        <li key={s.n} className="flex min-w-0 flex-col gap-2 border-t border-tc-sea-line pt-5">
+          <p className="w-fit rounded-full bg-tc-card px-3 py-0.5 text-base font-semibold tabular-nums text-tc-sea-text">{s.n}</p>
           <h3 className="text-xl font-semibold text-tc-ink">{s.title}</h3>
           <p className="text-base leading-relaxed text-tc-ash">{s.text}</p>
         </li>
@@ -205,7 +226,7 @@ function NumberedSteps({ steps }: { steps: readonly { n: string; title: string; 
 
 export function HomeSteps() {
   return (
-    <section aria-labelledby="home-steps" className={`bg-tc-sea-surface ${BAND}`} data-home-band="steps">
+    <section aria-labelledby="home-steps" className={`bg-tc-air ${BAND}`} data-home-band="steps">
       <div className={WRAP}>
         <div className="text-center">
           <h2 id="home-steps" style={HOME_DISPLAY_FONT} className={TITLE}>
@@ -236,7 +257,7 @@ export function HomeTools() {
               <Link
                 href={t.href}
                 data-home-tool={t.id}
-                className="flex w-full min-h-11 flex-col gap-1 rounded-tc-card border border-tc-line bg-tc-card p-6 text-tc-ink hover:border-tc-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-0.5"
+                className="flex w-full min-h-11 flex-col gap-1 rounded-tc-card border border-tc-line-strong bg-tc-card p-6 text-tc-ink hover:bg-tc-air focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:-translate-y-0.5"
               >
                 <span className="text-xl font-semibold">{t.title}</span>
                 <span className="text-base text-tc-ash">{t.blurb}</span>
@@ -251,7 +272,7 @@ export function HomeTools() {
 
 export function HomeStart() {
   return (
-    <section aria-labelledby="home-start" className={`bg-tc-sea-surface ${BAND}`} data-home-band="start">
+    <section aria-labelledby="home-start" className={`bg-tc-air ${BAND}`} data-home-band="start">
       <div className={WRAP}>
         <div className="text-center">
           <h2 id="home-start" style={HOME_DISPLAY_FONT} className={TITLE}>
