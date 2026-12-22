@@ -142,11 +142,10 @@ describe('Võ Đài (b): switched off, nothing is offered', () => {
     assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'word_arena'));
   });
 
-  it('a battle saved as Võ Đài plays as the classic battle; Landing lists only the games on', () => {
+  it('a battle saved as Võ Đài plays as the classic battle; the home page marks the games off "Sắp có"', () => {
     const cfg = withPlayableGame({ gameMode: E.GameMode.WORD_ARENA as E.GameMode | null, scenarioKey: null as string | null });
     assert.notEqual(cfg.gameMode, E.GameMode.WORD_ARENA);
-    const landing = readFileSync('src/components/landing/Landing.tsx', 'utf8');
-    assert.match(landing, /WORLD_ORDER\.filter\(isGameOn\)/);
+    assert.match(readFileSync('src/components/home/homeData.ts', 'utf8'), /PLAY_CHOICES\.filter\(\(c\) => c\.game\)\.map[\s\S]*on: open\.has\(c\.id\)/);
   });
 
   it('the name is "Võ Đài Từ Vựng", last in the list after Đại chiến Boss', () => {

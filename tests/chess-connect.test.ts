@@ -252,7 +252,7 @@ describe('Cờ vua PR 4c: the try card and the flag', () => {
     assert.equal(chessTryAsked('1', false), true);
     assert.equal(chessTryAsked(null, false), false);
     assert.equal(chessTryAsked('1', true), false, 'once on, no try card');
-    const landing = readFileSync('src/components/landing/Landing.tsx', 'utf8');
+    const landing = readFileSync('src/components/home/HomePage.tsx', 'utf8');
     assert.match(landing, /\{!isGameOn\('chess'\) && <CoVuaTryCard /);
     const card = readFileSync('src/components/games/chess/CoVuaTryCard.tsx', 'utf8');
     assert.match(card, /chessTryAsked\(new URLSearchParams\(window\.location\.search\)\.get\(CHESS_TRY_PARAM\)\)/);

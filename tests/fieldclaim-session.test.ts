@@ -149,9 +149,9 @@ describe('Chiếm Ô PR 3 (1): registered, flag off', () => {
     assert.equal(musicFor('field_claim'), null, 'its own tune in code (fieldClaimMusic.ts), no file');
     assert.equal(ambienceFor('field_claim').synth, 'wind');
     assert.equal(surfaceFor('field_claim'), 'grass');
-    const landing = readFileSync('src/components/landing/Landing.tsx', 'utf8');
+    const landing = readFileSync('src/components/home/HomePage.tsx', 'utf8');
     assert.match(landing, /!isGameOn\('field_claim'\) && <FieldClaimTryCard/);
-    assert.match(landing, /WORLD_ORDER\.push\('field_claim'\)/);
+    assert.match(landing, /field_claim: \(\) => <FieldClaimCardArt \/>/);
   });
 });
 
@@ -548,9 +548,9 @@ describe('Chiếm Ô PR 3b (2): a field_claim session side by side with every ot
 });
 
 describe('Chiếm Ô PR 3b (3): flag off, the game shows nowhere', () => {
-  it('home: not in the list (WORLDS_ON keeps games switched on); its card only with ?thu-chiem-o=1', () => {
-    const landing = readFileSync('src/components/landing/Landing.tsx', 'utf8');
-    assert.match(landing, /if \(isGameOn\('field_claim'\)\) WORLDS_ON\.push\('field_claim'\);/);
+  it('home (trang bìa): a "Sắp có" card while off (never a link); its try card only with ?thu-chiem-o=1', () => {
+    const landing = readFileSync('src/components/home/HomePage.tsx', 'utf8');
+    assert.match(readFileSync('src/components/home/homeData.ts', 'utf8'), /PLAY_CHOICES\.filter\(\(c\) => c\.game\)\.map[\s\S]*on: open\.has\(c\.id\)/);
     assert.match(landing, /\{!isGameOn\('field_claim'\) && <FieldClaimTryCard /);
     const card = readFileSync('src/components/games/chiemo/FieldClaimTryCard.tsx', 'utf8');
     assert.match(card, /if \(!asked\) return null;/);
