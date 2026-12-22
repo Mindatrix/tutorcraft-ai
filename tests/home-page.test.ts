@@ -119,13 +119,17 @@ describe('home page: for tutors, free tools, the closing button', () => {
     assert.doesNotMatch(html, /<a\b|<button\b/);
   });
 
-  it('five tool cards, the same links and lines as /tools, each to a page that exists', () => {
+  it('five tool cards, Luyện nghe & Luyện viết link to their intro pages, others match /tools, each exists', () => {
     const html = renderToStaticMarkup(createElement(HomeTools));
     const links = [...html.matchAll(/<a ([^>]*)>/g)].map((m) => [m[1].match(/data-home-tool="([a-z]+)"/)?.[1] ?? '', (m[1].match(/href="([^"]+)"/)?.[1] ?? '').replace(/&amp;/g, '&')]);
     assert.deepEqual(links.map((l) => l[0]), [...HOME_TOOL_IDS]);
+    const expectedIntro: Partial<Record<string, string>> = {
+      listening: '/gioi-thieu/luyen-nghe',
+      writing: '/gioi-thieu/luyen-viet',
+    };
     for (const [id, href] of links) {
       const tool = TOOL_CARDS.find((t) => t.id === id)!;
-      assert.equal(href, tool.href, id);
+      assert.equal(href, expectedIntro[id] ?? tool.href, id);
       assert.ok(html.includes(tool.title) && existsSync(pageOf(href)), id);
     }
   });
