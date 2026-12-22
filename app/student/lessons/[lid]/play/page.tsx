@@ -15,7 +15,7 @@ export default function SoloLessonPlayPage({ params }: PageProps<'/student/lesso
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-[100dvh] items-center justify-center bg-[#F5F5F7] px-4 text-base text-[#3A3A3C]" style={{ colorScheme: 'light' }}>
+        <main data-tc-page role="status" className="flex min-h-[100dvh] items-center justify-center bg-tc-paper px-4 text-base text-tc-ash">
           Đang mở trận của bài…
         </main>
       }

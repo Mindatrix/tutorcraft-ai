@@ -37,12 +37,15 @@ export default function StudyBackLink() {
     }
   }, []);
   const back = STUDY_BACK[from];
+  // Theme tokens (23/12/2026). data-tc-light-only: on a page not yet on the theme (Luyện viết) it
+  // stays light; inside a data-tc-page it follows the light/dark choice.
   return (
     <Link
       href={back.href}
       data-study-back={from}
       aria-label={`Quay về ${back.label}`}
-      className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-full px-2 text-sm font-semibold text-[#0071E3] transition-colors hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] sm:justify-start sm:pr-3"
+      data-tc-light-only
+      className="inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1 rounded-tc-button px-2 text-base font-semibold text-tc-ink underline-offset-2 transition-colors hover:bg-tc-paper hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:justify-start sm:pr-3"
     >
       <ArrowLeft className="h-5 w-5" aria-hidden="true" />
       <span className="hidden sm:inline">{back.label}</span>

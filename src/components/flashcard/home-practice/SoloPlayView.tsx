@@ -95,7 +95,7 @@ export default function SoloPlayView({ lessonId }: { lessonId: string }) {
       <TcSiteBar current="student" />
       <main className="flex flex-1 items-center justify-center px-4 py-10">
         <section aria-live="polite" className="w-full max-w-sm rounded-tc-card border border-tc-line bg-tc-card p-6">
-          <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-tc-sea-text">
+          <p className="flex items-center gap-2 text-base font-bold uppercase tracking-wide text-tc-sea-text">
             <Gamepad2 className="h-5 w-5 shrink-0" aria-hidden="true" />
             Chơi một mình
           </p>
