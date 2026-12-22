@@ -1,0 +1,210 @@
+[
+  {
+    "id": "thpt-2026",
+    "ten": "Tốt nghiệp THPT 2026 (Tiếng Anh)",
+    "huong": "school",
+    "tongThoiGian": "50 phút",
+    "phanThi": [
+      {
+        "ten": "Đọc điền thông báo / biển báo",
+        "soCau": 6,
+        "thoiGian": "Gộp trong 50 phút"
+      },
+      {
+        "ten": "Đọc điền tờ rơi / quảng cáo",
+        "soCau": 6,
+        "thoiGian": "Gộp trong 50 phút"
+      },
+      {
+        "ten": "Sắp xếp đoạn văn / hội thoại",
+        "soCau": 5,
+        "thoiGian": "Gộp trong 50 phút"
+      },
+      {
+        "ten": "Điền thông tin vào đoạn văn",
+        "soCau": 5,
+        "thoiGian": "Gộp trong 50 phút"
+      },
+      {
+        "ten": "Đọc hiểu 1",
+        "soCau": 8,
+        "thoiGian": "Gộp trong 50 phút"
+      },
+      {
+        "ten": "Đọc hiểu 2",
+        "soCau": 10,
+        "thoiGian": "Gộp trong 50 phút"
+      }
+    ],
+    "thangDiem": "Thang 10 (40 câu trắc nghiệm 4 lựa chọn; 0,25 điểm/câu)",
+    "lePhi": "chưa xác minh",
+    "lichThi": "chưa xác minh",
+    "nguon": "Tổng hợp từ báo chí (chưa đối chiếu văn bản chính thức của Bộ GD&ĐT)",
+    "verifiedAt": "2026-12-18",
+    "reviewStatus": "draft",
+    "ghiChu": [
+      "Giữ nguyên cấu trúc Chương trình GDPT 2018 áp dụng từ năm 2025; Bộ không công bố đề minh họa riêng cho năm 2026.",
+      "Không còn các dạng câu ngữ âm/trọng âm, đồng nghĩa/trái nghĩa, tìm lỗi sai, hoàn thành hội thoại và viết lại câu.",
+      "Phân bổ số câu từng phần ở bảng trên dựa theo một nguồn tổng hợp báo chí, cần gia sư đối chiếu khi có văn bản chính thức."
+    ]
+  },
+  {
+    "id": "vao-10-ha-noi-2026",
+    "ten": "Tuyển sinh vào lớp 10 Hà Nội 2026 (Tiếng Anh)",
+    "huong": "school",
+    "tongThoiGian": "60 phút",
+    "phanThi": [
+      {
+        "ten": "Trắc nghiệm tổng hợp (40 câu)",
+        "soCau": 40,
+        "thoiGian": "60 phút",
+        "ghiChu": "Gồm 9 dạng: trọng âm, phát âm, từ vựng – ngữ pháp, giao tiếp, sửa lỗi, nối câu, viết lại câu, điền đoạn và đọc hiểu."
+      }
+    ],
+    "thangDiem": "Thang 10 (0,25 điểm/câu)",
+    "lePhi": "chưa xác minh",
+    "lichThi": "30/05/2026",
+    "nguon": "Tổng hợp từ thông tin báo chí (tra ngày 13/12/2026), chưa đối chiếu văn bản chính thức của Sở GD&ĐT Hà Nội",
+    "verifiedAt": "2026-12-13",
+    "reviewStatus": "draft",
+    "ghiChu": [
+      "Mỗi tỉnh/thành một đề, không áp dụng chung."
+    ]
+  },
+  {
+    "id": "vao-10-tphcm-2026",
+    "ten": "Tuyển sinh vào lớp 10 TP.HCM 2026 (Tiếng Anh)",
+    "huong": "school",
+    "tongThoiGian": "90 phút",
+    "phanThi": [
+      {
+        "ten": "Cấu trúc chi tiết các phần",
+        "soCau": "chưa xác minh",
+        "thoiGian": "90 phút"
+      }
+    ],
+    "thangDiem": "chưa xác minh",
+    "lePhi": "chưa xác minh",
+    "lichThi": "chưa xác minh",
+    "nguon": "Thông tin thời lượng thi 90 phút; cấu trúc chi tiết chưa xác minh",
+    "verifiedAt": "chưa xác minh",
+    "reviewStatus": "draft",
+    "ghiChu": [
+      "Mỗi tỉnh/thành một đề, không áp dụng chung.",
+      "Cấu trúc chi tiết từng phần và thang điểm đang để ở trạng thái chưa xác minh, chờ đối chiếu văn bản chính thức."
+    ]
+  },
+  {
+    "id": "toefl-ibt-2026",
+    "ten": "TOEFL iBT (từ 21/01/2026)",
+    "huong": "cert",
+    "tongThoiGian": "chưa xác minh",
+    "phanThi": [
+      {
+        "ten": "Reading (thi thích ứng theo năng lực)",
+        "soCau": "chưa xác minh",
+        "thoiGian": "chưa xác minh"
+      },
+      {
+        "ten": "Listening (thi thích ứng theo năng lực)",
+        "soCau": "chưa xác minh",
+        "thoiGian": "chưa xác minh"
+      },
+      {
+        "ten": "Speaking",
+        "soCau": "chưa xác minh",
+        "thoiGian": "chưa xác minh"
+      },
+      {
+        "ten": "Writing",
+        "soCau": "chưa xác minh",
+        "thoiGian": "chưa xác minh"
+      }
+    ],
+    "thangDiem": "Thang 1–6 cho từng kỹ năng (bước 0,5), quy đổi song song thang 0–120 đến tháng 01/2028",
+    "lePhi": "chưa xác minh",
+    "lichThi": "Áp dụng phiên bản mới từ 21/01/2026",
+    "nguon": "Claude tra ngày 13/12/2026, chưa đối chiếu văn bản chính thức",
+    "verifiedAt": "2026-12-13",
+    "reviewStatus": "draft",
+    "ghiChu": [
+      "Reading và Listening chuyển sang hình thức thi thích ứng (adaptive).",
+      "Số câu và thời gian chi tiết từng phần đang để chưa xác minh cho đến khi đối chiếu bản mô tả đầy đủ."
+    ]
+  },
+  {
+    "id": "ielts",
+    "ten": "IELTS (4 kỹ năng)",
+    "huong": "cert",
+    "tongThoiGian": "Khoảng 161–164 phút",
+    "phanThi": [
+      {
+        "ten": "Listening",
+        "soCau": "chưa xác minh",
+        "thoiGian": "30 phút"
+      },
+      {
+        "ten": "Reading",
+        "soCau": "chưa xác minh",
+        "thoiGian": "60 phút"
+      },
+      {
+        "ten": "Writing",
+        "soCau": "2 bài",
+        "thoiGian": "60 phút"
+      },
+      {
+        "ten": "Speaking",
+        "soCau": "chưa xác minh",
+        "thoiGian": "11–14 phút"
+      }
+    ],
+    "thangDiem": "Thang 0–9 (Writing và Speaking đều chấm theo 4 tiêu chí)",
+    "lePhi": "4.664.000 đ tại IDP (áp dụng đến 31/12/2026, đã gồm VAT 8%)",
+    "lichThi": "Nhiều đợt trong tháng theo lịch từng trung tâm",
+    "nguon": "Lệ phí: IDP 2026 (xác minh 13/12/2026); cấu trúc 4 kỹ năng theo kiến thức chung, Claude ghi 20/12/2026, cần gia sư rà",
+    "verifiedAt": "2026-12-13",
+    "reviewStatus": "draft",
+    "ghiChu": [
+      "Lệ phí 4.664.000 đ đã xác minh ngày 13/12/2026 cho IDP 2026 (đến 31/12/2026, gồm VAT 8%).",
+      "Phần thời lượng và cấu trúc 4 kỹ năng được ghi theo kiến thức chung ngày 20/12/2026, cần gia sư rà soát thêm."
+    ]
+  },
+  {
+    "id": "vstep",
+    "ten": "VSTEP (Đánh giá năng lực tiếng Anh bậc 3–5)",
+    "huong": "cert",
+    "tongThoiGian": "Khoảng 172 phút",
+    "phanThi": [
+      {
+        "ten": "Nghe (Listening)",
+        "soCau": 35,
+        "thoiGian": "Khoảng 40 phút"
+      },
+      {
+        "ten": "Đọc (Reading)",
+        "soCau": "4 bài (40 câu)",
+        "thoiGian": "60 phút"
+      },
+      {
+        "ten": "Viết (Writing)",
+        "soCau": "2 bài",
+        "thoiGian": "60 phút"
+      },
+      {
+        "ten": "Nói (Speaking)",
+        "soCau": "3 phần",
+        "thoiGian": "12 phút"
+      }
+    ],
+    "thangDiem": "Thang 10 quy đổi bậc B1 – B2 – C1 (chưa xác minh ngưỡng điểm chi tiết theo từng trường)",
+    "lePhi": "1.800.000 đ tại ĐHQGHN (23/05/2026); các trường tổ chức khác có mức thu khác nhau",
+    "lichThi": "Theo lịch từng đơn vị được Bộ GD&ĐT cấp phép",
+    "nguon": "Cấu trúc theo ĐH Sư phạm Kỹ thuật TP.HCM; lệ phí tham khảo tại ĐHQGHN (23/05/2026)",
+    "verifiedAt": "2026-12-13",
+    "reviewStatus": "draft",
+    "ghiChu": [
+      "Lệ phí và lịch thi thay đổi tùy trường đại học tổ chức thi."
+    ]
+  }
+]

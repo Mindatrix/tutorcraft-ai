@@ -42,9 +42,9 @@ export default function ScenarioPicker({ game, value, onChange }: { game: GameMo
   return (
     <div className="mt-6">
       <div className="text-sm font-bold">Kịch bản trong {GAME_MODES[game].nameVi}</div>
-      <p className="text-xs text-slate-400">Mỗi kịch bản có 6 chặng chính × 5 phút, nhân vật và phụ đề riêng.</p>
-      {failed && <p className="mt-2 text-xs text-amber-400">Chưa tải được danh sách kịch bản — trận vẫn chơi được, chỉ không có cốt truyện và phụ đề.</p>}
-      {!failed && !list.length && <p className="mt-2 text-xs text-slate-500">Đang tải kịch bản…</p>}
+      <p className="text-xs text-tc-ash">Mỗi kịch bản có 6 chặng chính × 5 phút, nhân vật và phụ đề riêng.</p>
+      {failed && <p className="mt-2 text-xs text-tc-ink">Chưa tải được danh sách kịch bản — trận vẫn chơi được, chỉ không có cốt truyện và phụ đề.</p>}
+      {!failed && !list.length && <p className="mt-2 text-xs text-tc-ash">Đang tải kịch bản…</p>}
       <div role="radiogroup" aria-label="Kịch bản" className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((s) => {
           const on = s.id === value;
@@ -55,13 +55,13 @@ export default function ScenarioPicker({ game, value, onChange }: { game: GameMo
               role="radio"
               aria-checked={on}
               onClick={() => onChange(s.id)}
-              className={`min-h-11 border-2 px-3 py-2 text-left transition ${on ? 'border-amber-300 bg-amber-300/10' : 'border-slate-700 hover:border-slate-500'}`}
+              className={`min-h-11 rounded-tc-card border px-3 py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${on ? 'border-tc-straw bg-tc-straw text-tc-on-straw' : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'}`}
             >
-              <div className="flex items-center gap-2 text-sm font-extrabold leading-tight">
-                <span className="text-slate-400">{s.seq}.</span> {s.title}
-                {s.subtitleStages > 0 && <span className="ml-auto shrink-0 bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold text-sky-300">Phụ đề 6 mức</span>}
+              <div className="flex items-center gap-2 text-base font-bold leading-tight">
+                <span>{s.seq}.</span> {s.title}
+                {s.subtitleStages > 0 && <span className="ml-auto shrink-0 rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-1.5 py-0.5 text-sm font-semibold text-tc-sea-text">Phụ đề 6 mức</span>}
               </div>
-              <div className="mt-1 line-clamp-2 text-xs text-slate-400">{s.story}</div>
+              <div className="mt-1 line-clamp-2 text-base">{s.story}</div>
             </button>
           );
         })}

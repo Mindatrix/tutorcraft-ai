@@ -1,0 +1,152 @@
+{
+  "id": "subject-verb-agreement",
+  "title_vi": "Hòa hợp chủ ngữ – động từ (Subject–Verb Agreement)",
+  "title_en": "Subject–Verb Agreement",
+  "group": "sentences",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Chủ ngữ số ít / không đếm được + V số ít (is / was / has / V-s)\nChủ ngữ số nhiều + V số nhiều (are / were / have / V)\nNeither A nor B / Either A or B + V theo chủ ngữ gần nhất (B)\nA along with / as well as B + V theo chủ ngữ đầu (A)",
+    "negative": "Chủ ngữ số ít + doesn't / isn't / wasn't / hasn't\nChủ ngữ số nhiều + don't / aren't / weren't / haven't",
+    "question": "Does / Is / Has + chủ ngữ số ít + ...?\nDo / Are / Have + chủ ngữ số nhiều + ...?"
+  },
+  "usage": [
+    "Động từ chia theo danh từ trung tâm của chủ ngữ, không chia theo danh từ đứng sau giới từ (of, in, with, along with).",
+    "Các đại từ bất định (everyone, somebody, nothing, each, every + N số ít) luôn đi với động từ số ít.",
+    "Cặp either...or, neither...nor, not only...but also chia động từ theo chủ ngữ đứng gần động từ hơn.",
+    "Cụm a number of + N số nhiều dùng động từ số nhiều; the number of + N số nhiều dùng động từ số ít.",
+    "Tiền bạc, thời gian, khoảng cách tính thành một tổng khối (five kilometers, two million dong) thường dùng động từ số ít."
+  ],
+  "signals": [
+    "Chủ ngữ dài có cụm giới từ xen giữa: The box of glass jars..., One of the students...",
+    "A number of + N (V số nhiều) đối lập The number of + N (V số ít)",
+    "Neither...nor / Either...or / As well as / Together with",
+    "Each / Every / Everyone / Nobody + V số ít"
+  ],
+  "exam_traps": [
+    "Chia động từ theo danh từ số nhiều ngay sát động từ trong cụm \"One of the + N số nhiều\": đúng phải chia số ít theo \"One\" (One of the bicycles IS missing).",
+    "Nhầm \"the number of\" (số lượng — chia số ít) với \"a number of\" (nhiều — chia số nhiều).",
+    "Cộng dồn hai chủ ngữ nối bởi \"as well as / along with / together with\": những cụm này chỉ là phần bổ sung, động từ chia theo chủ ngữ đứng trước."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "One of the lantern makers are demonstrating how to bend bamboo.",
+      "right": "One of the lantern makers is demonstrating how to bend bamboo.",
+      "note": "Chủ ngữ chính là One (số ít), không chia theo lantern makers."
+    },
+    {
+      "wrong": "The number of cyclists on this river trail have doubled since March.",
+      "right": "The number of cyclists on this river trail has doubled since March.",
+      "note": "The number of + N số nhiều luôn đi với động từ số ít (has)."
+    },
+    {
+      "wrong": "Neither the coach nor the players was informed about the schedule change.",
+      "right": "Neither the coach nor the players were informed about the schedule change.",
+      "note": "Với neither...nor, động từ chia theo chủ ngữ gần nhất là the players (số nhiều)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Every shelf in the neighborhood library is labeled clearly by topic.",
+      "vi": "Mỗi kệ sách trong thư viện khu phố đều được dán nhãn rõ ràng theo chủ đề."
+    },
+    {
+      "en": "The manager, along with two junior engineers, inspects the water pump every Friday.",
+      "vi": "Người quản lý, cùng với hai kỹ sư trẻ, kiểm tra máy bơm nước vào mỗi thứ Sáu."
+    },
+    {
+      "en": "A number of local bakeries have switched to paper bags this year.",
+      "vi": "Nhiều tiệm bánh địa phương đã chuyển sang dùng túi giấy trong năm nay."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "One of the ceramic vases on the top shelf ___ a tiny crack.",
+      "options": [
+        "have",
+        "has",
+        "are having",
+        "were"
+      ],
+      "answerIndex": 1,
+      "explanation": "Chủ ngữ chính là One (số ít), nên động từ chia số ít là has."
+    },
+    {
+      "question": "The number of students joining the robotics club ___ grown rapidly.",
+      "options": [
+        "have",
+        "are",
+        "has",
+        "were"
+      ],
+      "answerIndex": 2,
+      "explanation": "The number of + N số nhiều luôn đi với động từ số ít (has)."
+    },
+    {
+      "question": "Neither the soup nor the spring rolls ___ too salty for the guests.",
+      "options": [
+        "were",
+        "was",
+        "is",
+        "has been"
+      ],
+      "answerIndex": 0,
+      "explanation": "Với neither...nor, động từ chia theo chủ ngữ gần nhất là the spring rolls (số nhiều)."
+    },
+    {
+      "question": "My aunt, together with her two cousins, ___ planning a trip to Da Lat.",
+      "options": [
+        "are",
+        "were",
+        "have been",
+        "is"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cụm together with chỉ là thành phần phụ; động từ chia theo chủ ngữ chính My aunt (số ít)."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG về hòa hợp chủ ngữ – động từ.",
+      "options": [
+        "Everyone in the choir know the opening melody.",
+        "Five kilometers are too far to walk in midday heat.",
+        "A number of volunteers have signed up for Sunday's beach cleanup.",
+        "Each of the paintings were framed in dark wood."
+      ],
+      "answerIndex": 2,
+      "explanation": "A number of + N số nhiều đi với động từ số nhiều (have signed up); ba câu còn lại đều chia sai số."
+    }
+  ],
+  "related": [
+    "present-simple",
+    "countable-vs-uncountable-nouns",
+    "each-every-all-both-either-neither",
+    "word-order-adverb-position"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}

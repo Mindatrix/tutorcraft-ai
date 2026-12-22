@@ -1,0 +1,149 @@
+{
+  "id": "used-to-be-used-to-get-used-to",
+  "title_vi": "Phân biệt used to + V0, be used to + V-ing và get used to + V-ing",
+  "title_en": "Used to vs be used to vs get used to",
+  "group": "verb-patterns",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "used to + V nguyên mẫu (đã từng làm trong quá khứ, nay không còn)\nbe used to + N / V-ing (đã quen với việc gì — trạng thái)\nget used to + N / V-ing (đang dần quen với việc gì — quá trình)",
+    "negative": "didn't use to + V nguyên mẫu (bỏ -d ở use)\nbe not used to + N / V-ing\ndon't / didn't / can't get used to + N / V-ing",
+    "question": "Did you use to live near the market?\nAre you used to waking up at five?"
+  },
+  "usage": [
+    "Used to + V0 chỉ thói quen hoặc trạng thái kéo dài trong quá khứ nhưng nay đã chấm dứt (chỉ dùng cho quá khứ, không có dạng hiện tại).",
+    "Be used to + N/V-ing (= be accustomed to) diễn tả trạng thái ĐÃ QUEN thuộc với điều gì đó; chia được ở hiện tại, quá khứ và tương lai.",
+    "Get used to + N/V-ing nhấn mạnh QUÁ TRÌNH thích nghi, làm quen dần với môi trường hoặc thói quen mới.",
+    "Chú ý: to trong be/get used to là GIỚI TỪ, vì vậy theo sau luôn là danh từ, đại từ hoặc V-ing."
+  ],
+  "signals": [
+    "Không có be/get trước used to -> sau đó là V nguyên mẫu (chỉ quá khứ)",
+    "Có am/is/are/was/were hoặc get/getting/got trước used to -> sau đó là V-ing hoặc danh từ",
+    "Phân biệt thêm với bị động: be used to + V0 mang nghĩa \"được dùng để làm gì\" (A compass is used to find north)"
+  ],
+  "exam_traps": [
+    "Nhầm to trong be/get used to là to-infinitive nên chia V nguyên mẫu: viết sai \"I am used to wake up early\" -> phải là \"I am used to waking up early\".",
+    "Giữ nguyên -d sau didn't hoặc Did: viết sai \"Did she used to play?\" -> đúng chuẩn phải bỏ -d: \"Did she use to play?\".",
+    "Nhầm \"be used to + V-ing\" (quen với) với câu bị động \"be used to + V0\" (được dùng để): chủ ngữ người thường là quen với (V-ing), chủ ngữ đồ vật thường là được dùng để (V0)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "After two winters in Hanoi, Minh is used to cycle in cold drizzle.",
+      "right": "After two winters in Hanoi, Minh is used to cycling in cold drizzle.",
+      "note": "To trong be used to là giới từ nên động từ theo sau phải thêm -ing (cycling)."
+    },
+    {
+      "wrong": "Did your grandparents used to grow jasmine near the front gate?",
+      "right": "Did your grandparents use to grow jasmine near the front gate?",
+      "note": "Trong câu hỏi và phủ định với did/didn't, viết use to (không có -d)."
+    },
+    {
+      "wrong": "I am used to live in a small coastal town when I was ten.",
+      "right": "I used to live in a small coastal town when I was ten.",
+      "note": "Kể thói quen/nơi ở cũ trong quá khứ dùng used to + V0, không thêm am."
+    }
+  ],
+  "examples": [
+    {
+      "en": "There used to be a quiet wooden ferry dock where the concrete bridge now stands.",
+      "vi": "Trước đây từng có một bến phà gỗ yên tĩnh ngay chỗ cây cầu bê tông bây giờ."
+    },
+    {
+      "en": "Bakers are used to starting their shifts long before sunrise.",
+      "vi": "Các thợ làm bánh đã quen với việc bắt đầu ca làm từ rất lâu trước bình minh."
+    },
+    {
+      "en": "It took her three weeks to get used to driving on the left side of the road.",
+      "vi": "Cô ấy mất ba tuần để dần quen với việc lái xe ở làn đường bên trái."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Since moving to the highlands, our family has quickly got used to ___ under thick blankets.",
+      "options": [
+        "sleep",
+        "sleeping",
+        "slept",
+        "be slept"
+      ],
+      "answerIndex": 1,
+      "explanation": "Get used to + V-ing diễn tả quá trình làm quen dần với việc gì (sleeping)."
+    },
+    {
+      "question": "My uncle ___ collect vintage postage stamps when he was in high school.",
+      "options": [
+        "used to",
+        "is used to",
+        "got used to",
+        "was used to"
+      ],
+      "answerIndex": 0,
+      "explanation": "Thói quen trong quá khứ (when he was in high school) + V nguyên mẫu (collect) -> used to."
+    },
+    {
+      "question": "This brass thermometer is used to ___ the water temperature inside the tank.",
+      "options": [
+        "measuring",
+        "measured",
+        "measure",
+        "measures"
+      ],
+      "answerIndex": 2,
+      "explanation": "Chủ ngữ là đồ vật (thermometer) -> câu bị động \"được dùng để làm gì\": be used to + V0 (measure)."
+    },
+    {
+      "question": "Did your neighborhood ___ have a night market on Friday evenings?",
+      "options": [
+        "used to",
+        "using to",
+        "be used to",
+        "use to"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau trợ động từ Did trong câu hỏi quá khứ, viết use to (không thêm -d)."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG ngữ pháp.",
+      "options": [
+        "She isn't used to speak into a microphone yet.",
+        "He didn't used to enjoy green tea, but now he loves it.",
+        "Nurses on night duty are used to working quiet overnight hours.",
+        "I am getting used to wake up without an alarm clock."
+      ],
+      "answerIndex": 2,
+      "explanation": "Be used to + V-ing (working) đúng chuẩn; các câu còn lại chia sai sau be/get used to hoặc giữ -d sau didn't."
+    }
+  ],
+  "related": [
+    "modals-habits-preferences",
+    "verbs-followed-by-gerund",
+    "passive-present-past-simple"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

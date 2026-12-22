@@ -1,0 +1,148 @@
+{
+  "id": "present-perfect-continuous",
+  "title_vi": "Thì hiện tại hoàn thành tiếp diễn",
+  "title_en": "Present perfect continuous",
+  "group": "tenses",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + have / has + been + V-ing",
+    "negative": "S + haven't / hasn't + been + V-ing",
+    "question": "Have / Has + S + been + V-ing?"
+  },
+  "usage": [
+    "Việc bắt đầu trong quá khứ và còn tiếp diễn đến nay, nhấn mạnh sự kéo dài: I've been waiting for an hour.",
+    "Việc vừa dừng lại nhưng còn dấu vết thấy được: Her eyes are red. She has been crying.",
+    "Việc lặp lại trong thời gian gần đây: I've been going to the gym lately.",
+    "Hỏi bao lâu với How long…?"
+  ],
+  "signals": [
+    "for, since",
+    "all day, all morning",
+    "How long…?",
+    "lately, recently, these days"
+  ],
+  "exam_traps": [
+    "Động từ trạng thái (know, like, be, have nghĩa là \"có\") không chia tiếp diễn: \"I have known her for years\".",
+    "Nhấn mạnh kết quả hoặc số lượng đã xong thì dùng hiện tại hoàn thành: \"I've written three emails\", không phải \"I've been writing three emails\".",
+    "Với live, work, study, wait đi với for / since, cả hai thì đều đúng; bẫy nằm ở động từ trạng thái."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I am waiting for you since eight o'clock.",
+      "right": "I have been waiting for you since eight o'clock.",
+      "note": "since cần thì hoàn thành, không dùng hiện tại tiếp diễn."
+    },
+    {
+      "wrong": "She has been knowing him for years.",
+      "right": "She has known him for years.",
+      "note": "know là động từ trạng thái."
+    },
+    {
+      "wrong": "He has been wrote the report all day.",
+      "right": "He has been writing the report all day.",
+      "note": "Sau been dùng V-ing."
+    }
+  ],
+  "examples": [
+    {
+      "en": "It has been raining since this morning.",
+      "vi": "Trời mưa từ sáng đến giờ."
+    },
+    {
+      "en": "We've been learning English for three years.",
+      "vi": "Chúng tôi học tiếng Anh được ba năm rồi."
+    },
+    {
+      "en": "\"Why are your hands so dirty?\" \"I've been repairing my bike.\"",
+      "vi": "\"Sao tay bạn bẩn thế?\" \"Mình vừa sửa xe đạp.\""
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "I ___ for you since eight o'clock.",
+      "options": [
+        "wait",
+        "have been waiting",
+        "am waiting",
+        "waited"
+      ],
+      "answerIndex": 1,
+      "explanation": "since + mốc thời gian và việc còn kéo dài: have been waiting."
+    },
+    {
+      "question": "How long ___ English?",
+      "options": [
+        "has she been learning",
+        "is she learning",
+        "does she learn",
+        "she has been learning"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hỏi How long: Has + she + been + V-ing."
+    },
+    {
+      "question": "\"Your shoes are muddy!\" \"Yes, I ___ in the garden.\"",
+      "options": [
+        "work",
+        "have been working",
+        "am working",
+        "worked"
+      ],
+      "answerIndex": 1,
+      "explanation": "Việc vừa dừng, dấu vết còn thấy: hiện tại hoàn thành tiếp diễn."
+    },
+    {
+      "question": "I ___ Mr Hung for ten years.",
+      "options": [
+        "have been knowing",
+        "am knowing",
+        "know",
+        "have known"
+      ],
+      "answerIndex": 3,
+      "explanation": "know là động từ trạng thái; đi với for thì dùng hiện tại hoàn thành."
+    },
+    {
+      "question": "She ___ three emails this morning.",
+      "options": [
+        "has written",
+        "has been writing",
+        "is writing",
+        "writes"
+      ],
+      "answerIndex": 0,
+      "explanation": "Có số lượng (three emails) nên nhấn mạnh kết quả: hiện tại hoàn thành."
+    }
+  ],
+  "related": [
+    "present-perfect",
+    "present-continuous"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}

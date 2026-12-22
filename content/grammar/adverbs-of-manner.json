@@ -1,0 +1,149 @@
+{
+  "id": "adverbs-of-manner",
+  "title_vi": "Trạng từ cách thức (quickly, well, fast, hard/hardly, late/lately)",
+  "title_en": "Adverbs of manner",
+  "group": "adjectives",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Quy tắc chung: tính từ + -ly (quick -> quickly, careful -> carefully, easy -> easily, gentle -> gently, basic -> basically)\nBất quy tắc: good -> well | fast -> fast | hard -> hard | late -> late | early -> early | straight -> straight\nCặp đổi nghĩa hoàn toàn khi thêm -ly:\nhard (chăm chỉ / mạnh) vs hardly (hầu như không)\nlate (muộn) vs lately (gần đây)\nnear (gần) vs nearly (suýt / gần như)",
+    "negative": "KHÔNG có các từ: fastly, goodly (cho nghĩa giỏi), hard-ly (cho nghĩa chăm chỉ).",
+    "question": "Bổ nghĩa cho hành động (động từ thường) dùng trạng từ cách thức; nhớ kiểm tra cặp đặc biệt hard/hardly và late/lately."
+  },
+  "usage": [
+    "Trạng từ cách thức trả lời câu hỏi How? (làm theo cách nào) và thường đứng SAU động từ hoặc SAU tân ngữ trực tiếp: Hoa folded the silk scarf neatly. He rides his bicycle carefully.",
+    "Một số trạng từ có dạng GIỐNG HỆT tính từ (KHÔNG thêm -ly): fast, hard, late, early, high, straight (She runs fast. They worked hard all afternoon).",
+    "PHÂN BIỆT CẶP DỄ BẪY: (1) hard = chăm chỉ / mạnh tay vs hardly = hầu như không (I could hardly hear the flute over the wind); (2) late = trễ giờ vs lately = gần đây (Have you visited the pottery studio lately?); (3) good là tính từ, trạng từ tương ứng là WELL (He cooks well)."
+  ],
+  "signals": [
+    "Động từ hành động (speak, write, walk, paint, cook, drive) + tân ngữ + trạng từ cách thức",
+    "Hardly đứng trước động từ và mang nghĩa phủ định (hầu như không) -> không đi với not",
+    "Lately thường xuất hiện với thì hiện tại hoàn thành (= recently)"
+  ],
+  "exam_traps": [
+    "Viết \"work hardly\" khi muốn nói \"làm việc chăm chỉ\": \"He works hardly\" nghĩa là anh ấy HẦU NHƯ KHÔNG LÀM VIỆC -> phải viết \"He works hard\".",
+    "Viết \"fastly\" hoặc dùng \"good\" làm trạng từ: phải viết \"run fast\" và \"speak English well\".",
+    "Nhầm late (muộn) với lately (gần đây): \"The ferry arrived late\" (trễ), còn \"I haven't seen him lately\" (gần đây)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Minh practiced hardly for three weeks before the flute recital.",
+      "right": "Minh practiced hard for three weeks before the flute recital.",
+      "note": "Chăm chỉ dùng trạng từ hard; hardly mang nghĩa \"hầu như không\"."
+    },
+    {
+      "wrong": "Our neighbor fixes old clocks very good.",
+      "right": "Our neighbor fixes old clocks very well.",
+      "note": "Bổ nghĩa cho động từ fixes phải dùng trạng từ well (không dùng tính từ good)."
+    },
+    {
+      "wrong": "The coastal train moves quite fastly along the flat valley.",
+      "right": "The coastal train moves quite fast along the flat valley.",
+      "note": "Fast là cả tính từ lẫn trạng từ; không có từ fastly."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The carpenter sanded the cedar tabletop smoothly before brushing on clear oil.",
+      "vi": "Người thợ mộc chà nhám mặt bàn gỗ tuyết tùng thật mịn trước khi quét dầu bóng."
+    },
+    {
+      "en": "Because the mist was so dense, we could hardly see the stone markers ahead.",
+      "vi": "Vì sương mù dày quá nên chúng tôi hầu như không nhìn thấy các cột mốc đá phía trước."
+    },
+    {
+      "en": "Lan trained hard all autumn and swam remarkably well at the regional meet.",
+      "vi": "Lan tập luyện chăm chỉ suốt mùa thu và đã bơi rất tốt ở giải khu vực."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Everyone in the pottery studio worked ___ all week to finish the festival display.",
+      "options": [
+        "hardly",
+        "hard",
+        "harder than",
+        "hardness"
+      ],
+      "answerIndex": 1,
+      "explanation": "Làm việc chăm chỉ dùng trạng từ hard (hardly nghĩa là hầu như không)."
+    },
+    {
+      "question": "The wooden boat glided ___ across the calm morning lagoon.",
+      "options": [
+        "silent",
+        "silence",
+        "silently",
+        "more silent"
+      ],
+      "answerIndex": 2,
+      "explanation": "Bổ nghĩa cho động từ hành động glided dùng trạng từ cách thức silently."
+    },
+    {
+      "question": "The library has been staying open later ___ so students can finish group projects.",
+      "options": [
+        "lately",
+        "late",
+        "latest",
+        "hardly"
+      ],
+      "answerIndex": 0,
+      "explanation": "Đi với thì hiện tại hoàn thành tiếp diễn (has been staying) mang nghĩa \"gần đây\" -> dùng lately."
+    },
+    {
+      "question": "My grandmother plays traditional folk songs on the zither exceptionally ___.",
+      "options": [
+        "good",
+        "goodly",
+        "better than",
+        "well"
+      ],
+      "answerIndex": 3,
+      "explanation": "Trạng từ của good bổ nghĩa cho động từ plays là well."
+    },
+    {
+      "question": "Chọn câu dùng trạng từ ĐÚNG nghĩa và ngữ pháp.",
+      "options": [
+        "He cycled fastly down the lane to catch the mail van.",
+        "She spoke so softly that I could hardly hear her instructions.",
+        "The evening ferry arrived lately because of low tide.",
+        "We packed the ceramic mugs careful into straw boxes."
+      ],
+      "answerIndex": 1,
+      "explanation": "Hardly = hầu như không (hợp nghĩa với spoke so softly); các câu còn lại sai fastly, lately, careful."
+    }
+  ],
+  "related": [
+    "adjectives-after-linking-verbs",
+    "word-order-adverb-position",
+    "adverbs-of-frequency"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

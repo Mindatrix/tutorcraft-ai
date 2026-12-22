@@ -1,6 +1,11 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
+import TutorHome from '../../src/components/tutor/TutorHome';
 
-// The tutor dashboard moved into the 3-step Game Studio.
+export const metadata: Metadata = {
+  title: 'Bàn làm việc (Gia sư) | TutorCraft',
+};
+
+// Bàn làm việc (N2, 21/12/2026): the tutor's home page (it used to redirect to the Game Studio).
 export default function TutorPage() {
-    redirect('/tutor/create');
+  return <TutorHome />;
 }

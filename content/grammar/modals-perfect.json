@@ -1,0 +1,149 @@
+{
+  "id": "modals-perfect",
+  "title_vi": "Động từ khuyết thiếu hoàn thành (should have, could have, might have, must have, can't have)",
+  "title_en": "Perfect modals",
+  "group": "modals",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + should / could / might / must + have + V3/ed",
+    "negative": "S + shouldn't / couldn't / might not / can't / needn't + have + V3/ed",
+    "question": "Could / Should + S + have + V3/ed?"
+  },
+  "usage": [
+    "Should have + V3/ed diễn tả sự hối tiếc hoặc phê bình về việc ĐÁNG LẼ NÊN LÀM trong quá khứ nhưng đã không làm (và shouldn't have = đáng lẽ không nên làm): I should have written down the gate number.",
+    "Could have + V3/ed diễn tả khả năng TỪNG CÓ THỂ LÀM trong quá khứ nhưng cuối cùng không thực hiện: We could have taken the shortcut, but we wanted to see the river.",
+    "Must have / might have / can't have + V3/ed dùng để suy đoán về sự việc đã xảy ra trong quá khứ dựa trên dấu vết hiện tại.",
+    "Needn't have + V3/ed nghĩa là \"đáng lẽ không cần làm\" (thực tế đã làm rồi mới biết là thừa): You needn't have brought extra chairs; the hall already has plenty."
+  ],
+  "signals": [
+    "Bối cảnh nhìn lại quá khứ kèm sự tiếc nuối, trách nhẹ hoặc đánh giá lại (unfortunately, what a pity, too late now)",
+    "Cấu trúc cố định: modal + have (luôn nguyên mẫu, KHÔNG đổi thành has/had) + V3/ed",
+    "Phân biệt needn't have done (đã làm nhưng không cần thiết) với didn't need to do (biết không cần nên có thể đã không làm)"
+  ],
+  "exam_traps": [
+    "Chia have thành has theo chủ ngữ ngôi thứ ba: viết sai \"She must has forgotten\" -> đúng là \"She must have forgotten\".",
+    "Nhầm shouldn't have (đã làm một việc sai/đáng tiếc) với can't have (không thể nào đã làm): \"You shouldn't have stayed up so late\" (trách/tiếc), còn \"You can't have read 500 pages in ten minutes\" (suy đoán bất khả thi).",
+    "Dùng V2 thay vì V3 sau have: viết \"could have went\" thay vì \"could have gone\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "He should has checked the tire pressure before the long ride.",
+      "right": "He should have checked the tire pressure before the long ride.",
+      "note": "Sau động từ khuyết thiếu, have luôn ở dạng nguyên mẫu, không chia has."
+    },
+    {
+      "wrong": "I forgot my raincoat and got soaked; I must have brought it.",
+      "right": "I forgot my raincoat and got soaked; I should have brought it.",
+      "note": "Tiếc nuối điều đáng lẽ nên làm dùng should have + V3/ed, không dùng must have."
+    },
+    {
+      "wrong": "You shouldn't have bought milk because we already had two cartons; thanks anyway.",
+      "right": "You needn't have bought milk because we already had two cartons; thanks anyway.",
+      "note": "Nói lịch sự rằng ai đó đã làm việc không cần thiết (không có ý trách lỗi) dùng needn't have + V3/ed."
+    }
+  ],
+  "examples": [
+    {
+      "en": "I should have left ten minutes earlier to avoid the rush near the bridge.",
+      "vi": "Đáng lẽ tôi nên rời nhà sớm hơn mười phút để tránh kẹt xe gần cầu."
+    },
+    {
+      "en": "She could have joined the autumn choir, but she chose to focus on pottery instead.",
+      "vi": "Cô ấy từng có thể tham gia đội hợp xướng mùa thu, nhưng lại chọn tập trung làm gốm."
+    },
+    {
+      "en": "You needn't have carried all those water bottles; there is a clean refill station here.",
+      "vi": "Bạn đáng lẽ không cần mang từng đó chai nước đâu; ở đây có sẵn trạm rót nước sạch rồi."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My phone died halfway through the hike; I ___ brought a portable charger.",
+      "options": [
+        "must have",
+        "should have",
+        "can't have",
+        "needn't have"
+      ],
+      "answerIndex": 1,
+      "explanation": "Tiếc nuối việc đáng lẽ nên làm trước khi đi leo núi dùng should have + V3/ed."
+    },
+    {
+      "question": "You ___ spent hours ironing the tablecloths—the catering team brought fresh ones.",
+      "options": [
+        "mustn't have",
+        "can't have",
+        "needn't have",
+        "should have"
+      ],
+      "answerIndex": 2,
+      "explanation": "Đã làm một việc mất công nhưng hóa ra không cần thiết -> needn't have + V3/ed."
+    },
+    {
+      "question": "We ___ caught the early ferry if we hadn't stopped for coffee along the way.",
+      "options": [
+        "could have",
+        "must have",
+        "needn't have",
+        "shouldn't have"
+      ],
+      "answerIndex": 0,
+      "explanation": "Khả năng từng có thể đạt được trong quá khứ (nhưng thực tế không xảy ra) dùng could have + V3/ed."
+    },
+    {
+      "question": "Why did you carry that heavy ladder alone? You ___ hurt your back!",
+      "options": [
+        "must have",
+        "needn't have",
+        "should have",
+        "could have"
+      ],
+      "answerIndex": 3,
+      "explanation": "Nhắc lại nguy cơ từng có thể xảy ra trong quá khứ dùng could have + V3/ed."
+    },
+    {
+      "question": "Chọn câu viết đúng ngữ pháp.",
+      "options": [
+        "She might has left her sketchbook in the studio.",
+        "She might have left her sketchbook in the studio.",
+        "She might have leave her sketchbook in the studio.",
+        "She might left her sketchbook in the studio."
+      ],
+      "answerIndex": 1,
+      "explanation": "Cấu trúc chuẩn là modal + have (nguyên mẫu) + V3/ed (left)."
+    }
+  ],
+  "related": [
+    "modals-deduction",
+    "modals-advice",
+    "third-conditional"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

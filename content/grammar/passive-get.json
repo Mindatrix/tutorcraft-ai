@@ -1,0 +1,148 @@
+{
+  "id": "passive-get",
+  "title_vi": "Câu bị động với get",
+  "title_en": "Get-passive",
+  "group": "passive",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + get / gets / got (hoặc trợ động từ + get) + V3/ed",
+    "negative": "S + do / does / did + not + get + V3/ed",
+    "question": "Do / Does / Did + S + get + V3/ed?"
+  },
+  "usage": [
+    "Dùng trong văn nói tự nhiên cho những sự việc bất ngờ, tai nạn hoặc kết quả không mong muốn: My backpack got soaked in the sudden rain.",
+    "Nhấn mạnh sự thay đổi trạng thái hoặc quá trình xảy ra với chủ ngữ: He got promoted after leading the community project.",
+    "Dùng trong các cụm cố định diễn tả việc tự làm cho mình hoặc sự kiện đời thường: get dressed, get married, get lost, get stuck."
+  ],
+  "signals": [
+    "Ngữ cảnh giao tiếp thân mật, kể chuyện hằng ngày",
+    "Động từ chỉ hành động/biến cố (hurt, damaged, stolen, stuck, fired, promoted, invited)",
+    "Không đi kèm động từ chỉ trạng thái tĩnh (know, believe, own, understand)"
+  ],
+  "exam_traps": [
+    "Dùng get-passive với động từ chỉ trạng thái tĩnh: không nói \"This poet gets known everywhere\", phải dùng \"This poet is known everywhere\".",
+    "Quên trợ động từ do/does/did khi đặt câu phủ định hoặc câu hỏi: viết \"Did your bike get stolen?\", không viết \"Got your bike stolen?\".",
+    "Dùng get-passive trong văn viết học thuật trang trọng: trong báo cáo hoặc văn bản chính thức nên ưu tiên be + V3/ed."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The rules get understood by everyone.",
+      "right": "The rules are understood by everyone.",
+      "note": "Understand là động từ trạng thái nên không dùng với get-passive."
+    },
+    {
+      "wrong": "Got you hurt when you slipped on the stairs?",
+      "right": "Did you get hurt when you slipped on the stairs?",
+      "note": "Get là động từ thường nên câu hỏi quá khứ phải mượn trợ động từ Did."
+    },
+    {
+      "wrong": "My phone got steal on the crowded bus.",
+      "right": "My phone got stolen on the crowded bus.",
+      "note": "Sau get vẫn phải dùng phân từ hai V3/ed (stolen)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Two ceramic mugs got cracked while we were moving the kitchen boxes.",
+      "vi": "Hai chiếc cốc gốm bị nứt trong lúc chúng tôi chuyển các thùng đồ bếp."
+    },
+    {
+      "en": "Our ferry got delayed for an hour because of thick morning fog.",
+      "vi": "Chuyến phà của chúng tôi bị hoãn một tiếng vì sương mù buổi sáng dày đặc."
+    },
+    {
+      "en": "Did your cousin get invited to perform at the autumn concert?",
+      "vi": "Anh họ bạn có được mời biểu diễn ở buổi hòa nhạc mùa thu không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Drive carefully on this muddy lane or the car might ___ stuck.",
+      "options": [
+        "gets",
+        "got",
+        "get",
+        "getting"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau động từ khuyết thiếu might dùng động từ nguyên mẫu get + V3/ed (get stuck)."
+    },
+    {
+      "question": "Several umbrellas ___ blown inside out during the gusty storm.",
+      "options": [
+        "got",
+        "was",
+        "did",
+        "get"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sự việc bất ngờ trong quá khứ dùng got + V3/ed (got blown)."
+    },
+    {
+      "question": "___ the parcel get damaged during shipping?",
+      "options": [
+        "Was",
+        "Did",
+        "Has",
+        "Were"
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu hỏi quá khứ đơn với get-passive mượn trợ động từ Did + S + get + V3/ed."
+    },
+    {
+      "question": "Câu nào KHÔNG dùng được get-passive?",
+      "options": [
+        "My brother got bitten by a mosquito.",
+        "The wooden gate got painted last week.",
+        "She got hired as a junior illustrator.",
+        "The old castle got owned by the city."
+      ],
+      "answerIndex": 3,
+      "explanation": "Own là động từ chỉ trạng thái sở hữu nên phải dùng was owned, không dùng got owned."
+    },
+    {
+      "question": "Luckily, nobody ___ injured when the shelf fell over.",
+      "options": [
+        "get",
+        "got",
+        "getting",
+        "was get"
+      ],
+      "answerIndex": 1,
+      "explanation": "Quá khứ đơn với get-passive: nobody got injured."
+    }
+  ],
+  "related": [
+    "passive-present-past-simple",
+    "causative-have-get",
+    "passive-modals"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

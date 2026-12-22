@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
 import { defaultBoss, normalizeConfig, sanitizeBoss, sanitizeSubtitleMap } from '../engine';
 import BattleArena, { type ArenaAutostart, type ArenaBattle, type Prefs } from './BattleArena';
 import { load, save } from '../client/storage';
+import { TcSiteBar } from './ui/TcSiteBar';
+import { TcListState } from './ui/TcListState';
+import { tcButtonClasses } from './ui/TcButton';
 
 /** Re-validate the public battle info from the network or cache. Contains no questions or answers. */
 function parse(raw: Record<string, unknown>): ArenaBattle {
@@ -33,7 +35,7 @@ async function fetchBattle(query: string): Promise<ArenaBattle> {
 
 export default function BattleLoader({ battleId, code, autostart }: { battleId?: string; code?: string; autostart?: ArenaAutostart }) {
   const [state, setState] = useState<{ data: ArenaBattle; variant: number | null; prefs: Prefs } | null>(null);
-  const [error, setError] = useState<'not_found' | 'offline' | null>(null);
+  const [error, setError] = useState<'not_found' | 'closed' | 'offline' | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,7 +63,7 @@ export default function BattleLoader({ battleId, code, autostart }: { battleId?:
           }
         }
         const status = (e as { status?: number }).status;
-        if (!cancelled) setError(status === 404 || status === 400 ? 'not_found' : 'offline');
+        if (!cancelled) setError(status === 404 || status === 400 ? 'not_found' : status === 409 || status === 410 ? 'closed' : 'offline');
       }
     })();
     return () => {
@@ -69,32 +71,47 @@ export default function BattleLoader({ battleId, code, autostart }: { battleId?:
     };
   }, [battleId, code]);
 
+  // The frame around the game (Đạt, 23/12/2026): loading and errors on the theme, with the site bar.
+  // Hướng 1 (bước 5): the waiting screen is in the student zone; three clear states: đang vào, sai mã,
+  // trận đã đóng (409/410), plus no network with "Thử lại". The game itself (BattleArena) is unchanged.
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
-        <div className="text-center space-y-3 max-w-md border-l-4 border-rose-400 bg-slate-900 p-8">
-          <div className="text-4xl">{error === 'offline' ? '📴' : '⚠️'}</div>
-          <h1 className="text-xl font-bold text-rose-400">
-            {error === 'offline' ? 'Không kết nối được máy chủ' : 'Không tìm thấy đấu trường'}
-          </h1>
-          <p className="text-slate-400 text-sm">
-            {error === 'offline'
-              ? 'Kiểm tra kết nối mạng rồi thử lại.'
-              : 'Mã đấu trường không tồn tại hoặc đã bị xóa. Hãy kiểm tra lại mã với Gia sư của bạn!'}
-          </p>
-          <Link href="/" className="tc-sticker mt-2 !py-2.5 !text-sm">Nhập mã khác</Link>
-        </div>
+      <div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper text-tc-ink" data-join-state={error}>
+        <TcSiteBar current="student" />
+        <main className="mx-auto flex w-full max-w-md px-4 py-10">
+          {error === 'offline' ? (
+            <TcListState
+              kind="error"
+              className="w-full"
+              title="Chưa vào được trận"
+              message="Em kiểm tra mạng rồi bấm Thử lại nhé."
+              onRetry={() => window.location.reload()}
+            />
+          ) : (
+            <TcListState
+              kind="empty"
+              className="w-full"
+              title={<span role="alert" className="text-tc-danger">{error === 'closed' ? 'Trận đã đóng' : 'Sai mã trận'}</span>}
+              message={error === 'closed' ? 'Thầy cô đã đóng trận này. Em xin mã trận mới nhé.' : 'Không có trận nào với mã này. Em xem lại mã thầy cô gửi nhé.'}
+              action={
+                <Link href="/student/play" className={tcButtonClasses({ size: 'student' })}>
+                  Nhập mã khác
+                </Link>
+              }
+            />
+          )}
+        </main>
       </div>
     );
   }
 
   if (!state) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
-        <div className="text-center space-y-3">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500 mx-auto" />
-          <p className="text-slate-400 font-medium">Đang mở cổng đấu trường…</p>
-        </div>
+      <div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper text-tc-ink" data-join-state="loading">
+        <TcSiteBar current="student" />
+        <main className="mx-auto flex w-full max-w-md px-4 py-10">
+          <TcListState kind="loading" className="w-full" message="Đang vào trận…" />
+        </main>
       </div>
     );
   }

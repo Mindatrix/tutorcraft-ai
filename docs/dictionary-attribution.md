@@ -6,11 +6,13 @@
 
 ## 1. Văn bản gợi ý hiển thị trên trang Ghi công (bản tiếng Việt)
 
-> **Dữ liệu từ điển Anh – Việt (cấp độ A1–A2)**
+> **Dữ liệu từ điển Anh – Việt (cấp độ A1–C2)**
 >
 > - **Nghĩa tiếng Việt, phiên âm IPA và ví dụ**: trích xuất từ **Wiktionary tiếng Việt** (`https://vi.wiktionary.org`), phát hành theo giấy phép **Creative Commons Ghi công – Chia sẻ tương tự 4.0 Quốc tế (CC BY-SA 4.0)** (`https://creativecommons.org/licenses/by-sa/4.0/`). Dữ liệu được chuyển đổi sang dạng cấu trúc máy đọc được thông qua **Kaikki.org** (`https://kaikki.org/viwiktionary/rawdata.html`) bằng công cụ **Wiktextract** (Tatu Ylonen, LREC 2022).
-> - **Phân loại cấp độ từ vựng CEFR (A1–A2)**: sử dụng **The CEFR-J Wordlist Version 1.5**, biên soạn bởi Yukio Tono, Tono Laboratory, Tokyo University of Foreign Studies (TUFS), phân phối qua Open Language Profiles (`https://github.com/openlanguageprofiles/olp-en-cefrj`).
-> - **Nội dung biên tập & mẫu tự soạn**: các mục từ mẫu và bản chỉnh sửa đã duyệt thuộc bản quyền nội bộ dự án TutorCraft.
+> - **Phân loại cấp độ từ vựng CEFR (A1–B2)**: sử dụng **The CEFR-J Wordlist Version 1.5**, biên soạn bởi Yukio Tono, Tono Laboratory, Tokyo University of Foreign Studies (TUFS), phân phối qua Open Language Profiles (`https://github.com/openlanguageprofiles/olp-en-cefrj`).
+> - **Phân loại cấp độ từ vựng CEFR (C1–C2)**: sử dụng **Octanove Vocabulary Profile C1/C2 1.0** (Octanove Labs), phát hành theo giấy phép **CC BY-SA 4.0** trong kho Open Language Profiles (`https://github.com/openlanguageprofiles/olp-en-cefrj`).
+> - **Phát âm (IPA giọng Mỹ)**: CMU Pronouncing Dictionary, Carnegie Mellon University, giấy phép BSD-2-Clause (URL trang gốc chính thức chờ bổ sung).
+> - **Nội dung biên tập & mẫu tự soạn**: các mục từ mẫu, phân loại cụm từ và bản chỉnh sửa đã duyệt thuộc bản quyền nội bộ dự án TutorCraft (phần phái sinh từ Wiktionary kế thừa CC BY-SA 4.0).
 
 ---
 

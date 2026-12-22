@@ -80,20 +80,8 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
   background-image: linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
   background-size: 44px 44px; mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%); }
 
-.tc-glass { background: linear-gradient(135deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.03)); border: 1px solid rgb(255 255 255 / 0.14);
-  backdrop-filter: blur(14px); box-shadow: 0 20px 60px -20px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.12); }
 
-.tc-gold { background: linear-gradient(180deg, #fde68a, #f59e0b); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
-.tc-btn { transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
-.tc-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -10px rgb(99 102 241 / 0.8); filter: brightness(1.08); }
-.tc-btn:active { transform: translateY(0) scale(.98); }
-
-.tc-reveal { animation: tc-reveal .7s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes tc-reveal { from { opacity: 0; transform: translateY(18px); } }
-
-.tc-marquee { display: flex; width: max-content; animation: tc-marquee 40s linear infinite; }
-@keyframes tc-marquee { to { transform: translateX(-50%); } }
 
 /* Scenery animation hooks */
 .tc-twinkle { animation: tc-twinkle 3.2s ease-in-out infinite; }
@@ -112,7 +100,7 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
 @keyframes tc-wave { to { transform: translateX(200px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .tc-aurora, .tc-reveal, .tc-marquee, .tc-twinkle, .tc-float, .tc-bob, .tc-drift, .tc-sweep, .tc-sweep-r, .tc-wave, .tc-wave-r { animation: none !important; }
+  .tc-aurora, .tc-twinkle, .tc-float, .tc-bob, .tc-drift, .tc-sweep, .tc-sweep-r, .tc-wave, .tc-wave-r { animation: none !important; }
 }
 
 /* ---- Sticker / ticket / paper shapes (no soft rounded rectangles) ---- */
@@ -120,18 +108,12 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
   border: 2px solid #1b1448; box-shadow: 5px 5px 0 #1b1448; transition: transform .12s ease, box-shadow .12s ease; }
 .tc-sticker:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #1b1448; }
 .tc-sticker:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #1b1448; }
-.tc-sticker--ghost { background: transparent; color: #fff; border-color: #fff; box-shadow: 5px 5px 0 rgb(255 255 255 / .35); }
-.tc-sticker--ghost:hover { box-shadow: 7px 7px 0 rgb(255 255 255 / .45); }
 .tc-sticker--coral { background: #fb7185; color: #fff; }
 
 .tc-ticket { --r: 11px; background: #fff7e0; color: #1b1448;
   -webkit-mask: radial-gradient(circle var(--r) at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
   mask: radial-gradient(circle var(--r) at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; }
 
-.tc-stripes { background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / .28) 0 8px, transparent 8px 16px); }
-.tc-doodle { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.tc-spin-slow { animation: tc-spin 40s linear infinite; }
-@keyframes tc-spin { to { transform: rotate(360deg); } }
 
 /* Floating damage / feedback text over the 3D worlds. */
 @keyframes tc-pop {
@@ -141,5 +123,284 @@ h1, h2, h3 { font-family: var(--font-display), var(--font-body), system-ui, sans
   100% { opacity: 0; transform: translateY(-38px) scale(1); }
 }
 .tc-pop { animation: tc-pop 1.3s ease-out forwards; }
-.tc-band { transform: rotate(-1.4deg); }
-@media (prefers-reduced-motion: reduce) { .tc-spin-slow { animation: none !important; } }
+
+/* Design tokens (DESIGN.md, approved 21/12/2026), PR A: tokens only, no page uses them yet.
+   Every name carries "tc-" so nothing older (--ink, --color-ink, --color-night, --color-paper,
+   --background, --foreground) is overridden. "static" keeps every variable in the CSS even
+   before a class uses it. Straw is a background only (buttons, selected item, progress), never
+   a text colour. */
+@theme static {
+  --color-tc-ink: #14110E;
+  --color-tc-paper: #F6F3EE;
+  --color-tc-card: #FFFFFF;
+  --color-tc-ash: #5F5A53;
+  --color-tc-line: #E4DFD8;
+  --color-tc-line-input: #8A847B;
+  --color-tc-straw: #F2B632;
+  --color-tc-night: #15130F;
+  --color-tc-night-text: #F6F3EE;
+  --color-tc-night-text-muted: #A8A196;
+  --color-tc-focus: #0B5FD8;
+
+  --radius-tc-card: 16px;
+  --radius-tc-button: 8px;
+  --radius-tc-input: 10px;
+  --radius-tc-chip: 8px;
+
+  --spacing-tc-button: 44px;
+  --spacing-tc-button-student: 48px;
+  --spacing-tc-input: 48px;
+
+  --font-tc-body: var(--font-body), system-ui, sans-serif;
+  --font-weight-tc-regular: 400;
+  --font-weight-tc-semibold: 600;
+}
+
+/* Theme tokens (DESIGN bản 2, 22/12/2026): the same tc-* names, now light or dark by the
+   data-theme attribute on <html> (set before the first paint by the script in app/layout.tsx).
+   Straw and the ink on it stay the same in both. The block above keeps the first values; this one,
+   declared later, points the colour utilities at the theme variables. */
+:root,
+[data-theme="light"],
+[data-tc-light-only]:not([data-tutor-shell] *, [data-tc-page] *) {
+  --tc-paper: #F6F3EE;
+  --tc-card: #FFFFFF;
+  --tc-ink: #14110E;
+  --tc-ash: #5F5A53;
+  --tc-line: #B5ADA2;
+  --tc-line-strong: #8A847B;
+  --tc-focus: #0B5FD8;
+  --tc-sea-surface: #EAF4FA;
+  --tc-sea-line: #94C5E2;
+  --tc-sea-text: #1F5677;
+  --tc-straw: #F2B632;
+  --tc-on-straw: #14110E;
+  --tc-danger: #B3261E;
+  --tc-danger-surface: #FFF1EF;
+  --tc-success: #1B6E3A;
+  --tc-success-surface: #EAF6EE;
+}
+
+[data-theme="dark"] {
+  --tc-paper: #15130F;
+  --tc-card: #1F1C17;
+  --tc-ink: #F6F3EE;
+  --tc-ash: #B4AEA4;
+  --tc-line: #4A443C;
+  --tc-line-strong: #8F887E;
+  --tc-focus: #6AA9FF;
+  --tc-sea-surface: #14232D;
+  --tc-sea-line: #2F5A73;
+  --tc-sea-text: #9CCDE8;
+  --tc-straw: #F2B632;
+  --tc-on-straw: #14110E;
+  --tc-danger: #FF9A92;
+  --tc-danger-surface: #2A1715;
+  --tc-success: #86D9A3;
+  --tc-success-surface: #14261B;
+}
+
+/* Hướng 1 colour names (values at the end of this file). Before the block below, which stays the
+   last @theme inline. */
+@theme inline {
+  --color-tc-air: var(--tc-air);
+  --color-tc-accent: var(--tc-accent);
+  --color-tc-on-accent: var(--tc-on-accent);
+  --color-tc-accent-edge: var(--tc-accent-edge);
+}
+
+@theme inline {
+  --color-tc-paper: var(--tc-paper);
+  --color-tc-card: var(--tc-card);
+  --color-tc-ink: var(--tc-ink);
+  --color-tc-ash: var(--tc-ash);
+  --color-tc-line: var(--tc-line);
+  --color-tc-line-strong: var(--tc-line-strong);
+  --color-tc-line-input: var(--tc-line-strong);
+  --color-tc-focus: var(--tc-focus);
+  --color-tc-sea-surface: var(--tc-sea-surface);
+  --color-tc-sea-line: var(--tc-sea-line);
+  --color-tc-sea-text: var(--tc-sea-text);
+  --color-tc-straw: var(--tc-straw);
+  --color-tc-on-straw: var(--tc-on-straw);
+  /* Status only (an error, a right or wrong answer): never decoration. */
+  --color-tc-danger: var(--tc-danger);
+  --color-tc-danger-surface: var(--tc-danger-surface);
+  --color-tc-success: var(--tc-success);
+  --color-tc-success-surface: var(--tc-success-surface);
+}
+
+/* Native controls (select lists, scrollbars) follow the theme only on themed pages: the tutor frame
+   (data-tutor-shell) and the shared pages that opted in (data-tc-page: /tools, the student pages,
+   sign-in, the legal pages). Pages not on the theme tokens yet keep their light controls. */
+[data-tutor-shell],
+[data-tc-page] {
+  color-scheme: light;
+}
+[data-theme="dark"] [data-tutor-shell],
+[data-theme="dark"] [data-tc-page] {
+  color-scheme: dark;
+}
+
+/* A themed page: the whole page (html, body, overscroll, scrollbar) is on the theme, so the content
+   never floats on a black or white ground. No rule on body for the whole site: the home page and the
+   pages not converted yet are left as they are, and opt in later with data-tc-page. */
+html:has([data-tutor-shell], [data-tc-page]),
+html:has([data-tutor-shell], [data-tc-page]) body {
+  background: var(--tc-paper);
+  color: var(--tc-ink);
+  color-scheme: light;
+}
+html[data-theme="dark"]:has([data-tutor-shell], [data-tc-page]),
+html[data-theme="dark"]:has([data-tutor-shell], [data-tc-page]) body {
+  color-scheme: dark;
+}
+
+/* Help deep links (helpFocus.ts): the control the help points at gets a focus-colour ring for ~3 s.
+   A gentle pulse only when the tutor has not asked for reduced motion. */
+[data-help-flash] {
+  outline: 3px solid var(--tc-focus) !important;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-help-flash] {
+    animation: tc-help-pulse 1s ease-in-out 3;
+  }
+}
+@keyframes tc-help-pulse {
+  50% {
+    outline-offset: 6px;
+  }
+}
+
+/* Trang bìa v2 (23/12/2026, added only): the hero's thin scroll line, a short mark sliding down it
+   (My Design's scroll thread). Transform only; used with motion-safe: so "reduce motion" stops it. */
+@keyframes home-thread {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(240%); }
+}
+
+/* Hướng 1 "Lục Bích & Nắng Vàng" (Đạt duyệt 22/12/2026, DESIGN.md). Added after the blocks above; it
+   only changes a page that opts in with data-tc-h1 on its root (the whole document then takes the
+   new values, so the page ground and scrollbar match). data-tc-zone="tutor|student" picks the accent
+   of the main button and the selected item: tutor green or student yellow. Every other page keeps the
+   older --tc-* values. When every page is converted, these values move into the blocks above and both
+   attributes go (plan in DESIGN.md). */
+:root {
+  --tc-air: var(--tc-sea-surface);
+  --tc-accent: var(--tc-straw);
+  --tc-on-accent: var(--tc-on-straw);
+  --tc-accent-edge: var(--tc-straw);
+}
+
+html:has([data-tc-h1]) {
+  --tc-paper: #F8FAFC;
+  --tc-card: #FFFFFF;
+  --tc-air: #EEF6F4;
+  --tc-ink: #0F172A;
+  --tc-ash: #475569;
+  --tc-line: #E2E8F0;
+  --tc-line-strong: #64748B;
+  --tc-focus: #0B5FD8;
+  --tc-sea-surface: #EEF6F4;
+  --tc-sea-line: #9CCFC6;
+  --tc-sea-text: #0D6E6E;
+  --tc-straw: #F2B632;
+  --tc-on-straw: #0F172A;
+  --tc-danger: #C2410C;
+  --tc-danger-surface: #FFF4ED;
+  --tc-success: #15803D;
+  --tc-success-surface: #EDF7F0;
+  --font-body: var(--font-h1-body);
+  --font-display: var(--font-h1-display);
+}
+
+html[data-theme="dark"]:has([data-tc-h1]),
+html:has([data-tc-h1]) [data-theme="dark"] {
+  --tc-paper: #0B131A;
+  --tc-card: #13202B;
+  --tc-air: #10222A;
+  --tc-ink: #F1F5F9;
+  --tc-ash: #94A3B8;
+  --tc-line: #1F2F3C;
+  --tc-line-strong: #64748B;
+  --tc-focus: #6AA9FF;
+  --tc-sea-surface: #10222A;
+  --tc-sea-line: #2A5258;
+  --tc-sea-text: #5EEAD4;
+  --tc-straw: #F5C451;
+  --tc-on-straw: #0B131A;
+  --tc-danger: #FB923C;
+  --tc-danger-surface: #2B1A10;
+  --tc-success: #4ADE80;
+  --tc-success-surface: #0F2A1C;
+}
+
+[data-tc-zone="tutor"] {
+  --tc-accent: #0D6E6E;
+  --tc-on-accent: #FFFFFF;
+  --tc-accent-edge: #094848;
+}
+
+[data-tc-zone="student"] {
+  --tc-accent: #F2B632;
+  --tc-on-accent: #0F172A;
+  --tc-accent-edge: #B7841A;
+}
+
+html[data-theme="dark"] [data-tc-zone="tutor"],
+[data-tc-zone="tutor"] [data-theme="dark"],
+[data-tc-zone="tutor"][data-theme="dark"] {
+  --tc-accent: #2DD4BF;
+  --tc-on-accent: #0B131A;
+  --tc-accent-edge: #149A8A;
+}
+
+html[data-theme="dark"] [data-tc-zone="student"],
+[data-tc-zone="student"] [data-theme="dark"],
+[data-tc-zone="student"][data-theme="dark"] {
+  --tc-accent: #F5C451;
+  --tc-on-accent: #0B131A;
+  --tc-accent-edge: #C9962A;
+}
+
+/* Fonts (next/font in app/layout.tsx): titles Bricolage Grotesque, text Plus Jakarta Sans, IPA and
+   room codes Noto Sans. font-tc-display / font-tc-code follow the page: on a Hướng 1 page the display
+   and body variables point at the new fonts (above); elsewhere they stay Baloo 2 / Be Vietnam Pro. */
+@theme static {
+  --font-tc-display: var(--font-display), var(--font-body), system-ui, sans-serif;
+  --font-tc-code: var(--font-h1-code), var(--font-body), system-ui, sans-serif;
+}
+
+/* tc-h1:… classes apply only on a Hướng 1 page (one with data-tc-h1). The shared components (src/components/ui)
+   keep their older classes and add tc-h1: ones, so a page not converted looks exactly as before. */
+@custom-variant tc-h1 (&:where(html:has([data-tc-h1]) *));
+
+/* Titles 1.15 on a Hướng 1 page. In the base layer, so a leading-* class still wins. */
+@layer base {
+  html:has([data-tc-h1]) :is(h1, h2, h3) {
+    line-height: 1.15;
+  }
+}
+
+/* Hướng 1, khu gia sư (22/12/2026): the phone drawer "Thêm" of TutorShell slides up 16px and fades in
+   (transform and opacity, 240ms; used with motion-safe: so "reduce motion" shows it at once). */
+@keyframes tc-sheet-in {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* On a phone the tutor frame has a bar at the bottom (TutorShell, md:hidden): a bar of the page that
+   sticks to the bottom (the Studio's preview buttons) sits above it instead of under it. */
+@media (width < 48rem) {
+  [data-tutor-shell] :is(.sticky.bottom-0, .sticky.bottom-3) {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Hướng 1, khu học sinh (bước 5): each sign-in step slides in (transform and opacity only; the
+   class that uses it is motion-safe, so nothing moves when reduced motion is asked). */
+@keyframes tc-step-in {
+  from { transform: translateX(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}

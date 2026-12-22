@@ -203,6 +203,7 @@ export function rebuildClassSession(base: BattleCtx, sched: ClassSchedule, start
     if (s.phase !== 'playing') break;
     // The solo cast flow (session.ts) has no part in a class match: its pace is the schedule's.
     if (e.t === 'flow' || e.t === 'ready' || e.t === 'next') continue;
+    if (e.t === 'move' || e.t === 'bot' || e.t === 'draw' || e.t === 'resign') continue; // Cờ vua (PR 4b): never in a class match
     if (e.t === 'cast') {
       const before = s;
       s = reduce(s, { type: 'CAST', skill: e.skill });
@@ -303,6 +304,7 @@ export function appendClassEntry(base: BattleCtx, sched: ClassSchedule, startedA
   const slot = before.slot;
   if (entry.t === 'flow' || entry.t === 'ready') return { ok: false, status: 400, reason: 'Trận lớp không dùng bước quăng câu.' };
   if (entry.t === 'next') return { ok: false, status: 400, reason: 'Trận lớp đi theo lịch chung.' };
+  if (entry.t === 'move' || entry.t === 'bot' || entry.t === 'draw' || entry.t === 'resign') return { ok: false, status: 400, reason: 'Trận lớp không có Cờ vua.' };
   if (entry.t === 'cast') {
     const after = rebuildClassSession(base, sched, startedAt, [...log, entry], at);
     if (after.state.mp === before.state.mp && after.state.casts.length === before.state.casts.length) return { ok: false, status: 409, reason: 'Không thể dùng kỹ năng (thiếu MP hoặc đang có hiệu lực).' };
@@ -342,4 +344,9 @@ export function isClassFishing(config: BattleCtx['config']): boolean {
 
 export function classQuestionTotal(sched: ClassSchedule): number {
   return matchSlots(sched.plan, sched.time.extended, sched.time.extraStages).reduce((n, s) => n + s.questions, 0);
+}
+
+/** The questions of the core time only: what "Thêm giờ" never changes (Leo núi's mountain, 10/12/2026). */
+export function coreQuestionTotal(sched: ClassSchedule): number {
+  return classQuestionTotal({ ...sched, time: { ...sched.time, extended: false } });
 }

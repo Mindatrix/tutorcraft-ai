@@ -1,0 +1,148 @@
+{
+  "id": "adjective-order",
+  "title_vi": "Trật tự tính từ trong cụm danh từ (OSASCOMP)",
+  "title_en": "Adjective order",
+  "group": "adjectives",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Mẹo nhớ OSASCOMP (từ ngoài vào sát danh từ):\n1. Opinion (ý kiến: lovely, useful, sturdy)\n2. Size (kích cỡ: large, tiny, tall)\n3. Age (tuổi tác: old, ancient, new)\n4. Shape (hình dáng: round, square, narrow)\n5. Color (màu sắc: green, cream, dark blue)\n6. Origin (xuất xứ: Vietnamese, Japanese, local)\n7. Material (chất liệu: wooden, bamboo, silk, ceramic)\n8. Purpose (mục đích: reading lamp, hiking boots, sleeping bag) + DANH TỪ",
+    "negative": "Không đặt chất liệu (wooden, silk) hoặc xuất xứ (Vietnamese) lên trước ý kiến/kích cỡ/màu sắc.",
+    "question": "Thứ tự chung: đánh giá chủ quan (opinion) đứng xa danh từ nhất, còn chất liệu và mục đích bám sát danh từ nhất."
+  },
+  "usage": [
+    "Khi có từ hai tính từ trở lên đứng trước một danh từ, tiếng Anh xếp theo thứ tự tự nhiên từ đánh giá chủ quan -> đặc điểm vật lý -> xuất xứ -> chất liệu -> mục đích: a lovely small round wooden tea table.",
+    "Trong văn viết và nói tự nhiên, thường chỉ ghép 2 đến 3 tính từ trước một danh từ để câu không quá nặng nề: an old blue cotton jacket, a sturdy Japanese folding saw.",
+    "Chỉ dùng dấu phẩy giữa hai tính từ CÙNG nhóm (hai tính từ ý kiến: a calm, thoughtful mentor); KHÔNG dùng dấu phẩy giữa các tính từ khác nhóm (a small green ceramic bowl)."
+  ],
+  "signals": [
+    "Nhiều tính từ đứng liền trước một danh từ (a + adj1 + adj2 + adj3 + N)",
+    "Tính từ mục đích (sleeping, walking, writing, cooking) luôn dính sát danh từ nhất",
+    "Tính từ ý kiến (beautiful, cozy, neat, charming) luôn đứng đầu tiên trong dãy tính từ"
+  ],
+  "exam_traps": [
+    "Đảo ngược màu sắc và chất liệu: viết sai \"a wooden brown shelf\" -> đúng là \"a brown wooden shelf\" (Color trước Material).",
+    "Đặt kích cỡ trước ý kiến: viết sai \"a small charming cottage\" -> đúng là \"a charming small cottage\" (Opinion trước Size).",
+    "Tách tính từ mục đích ra khỏi danh từ: viết sai \"a sleeping warm bag\" -> đúng là \"a warm sleeping bag\" (Purpose sát danh từ)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "My aunt gave me a silk lovely red scarf from Hoi An.",
+      "right": "My aunt gave me a lovely red silk scarf from Hoi An.",
+      "note": "Thứ tự chuẩn: Opinion (lovely) -> Color (red) -> Material (silk) + scarf."
+    },
+    {
+      "wrong": "We sat around a round large wooden table on the porch.",
+      "right": "We sat around a large round wooden table on the porch.",
+      "note": "Kích cỡ (large) đứng trước hình dáng (round), sau đó đến chất liệu (wooden)."
+    },
+    {
+      "wrong": "He bought a leather old Japanese camera strap.",
+      "right": "He bought an old Japanese leather camera strap.",
+      "note": "Thứ tự: Age (old) -> Origin (Japanese) -> Material (leather) -> Purpose (camera) + strap."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Grandma keeps dried lotus seeds in a charming round blue ceramic jar.",
+      "vi": "Bà nội đựng hạt sen khô trong một chiếc hũ gốm tròn màu xanh lam rất duyên dáng."
+    },
+    {
+      "en": "We packed two lightweight green sleeping bags for our weekend camp in the hills.",
+      "vi": "Chúng tôi gói hai chiếc túi ngủ màu xanh lá nhẹ tênh cho chuyến cắm trại cuối tuần trên đồi."
+    },
+    {
+      "en": "An ancient narrow stone footbridge connects the market lane to the temple garden.",
+      "vi": "Một cây cầu đá hẹp cổ kính nối con hẻm chợ với khu vườn chùa."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Lan sketched a ___ lantern hanging outside the corner tea house.",
+      "options": [
+        "red silk delicate",
+        "delicate red silk",
+        "silk delicate red",
+        "red delicate silk"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thứ tự OSASCOMP: Opinion (delicate) -> Color (red) -> Material (silk)."
+    },
+    {
+      "question": "Uncle Nam carved a ___ bowl from a single block of jackfruit wood.",
+      "options": [
+        "wooden large round",
+        "round wooden large",
+        "large round wooden",
+        "wooden round large"
+      ],
+      "answerIndex": 2,
+      "explanation": "Thứ tự: Size (large) -> Shape (round) -> Material (wooden)."
+    },
+    {
+      "question": "My brother wears ___ boots whenever we hike through muddy bamboo trails.",
+      "options": [
+        "sturdy brown hiking",
+        "hiking brown sturdy",
+        "brown sturdy hiking",
+        "sturdy hiking brown"
+      ],
+      "answerIndex": 0,
+      "explanation": "Thứ tự: Opinion (sturdy) -> Color (brown) -> Purpose (hiking) + boots."
+    },
+    {
+      "question": "She found an ___ teapot tucked inside her grandmother's cupboard.",
+      "options": [
+        "ceramic antique Vietnamese",
+        "Vietnamese antique ceramic",
+        "ceramic Vietnamese antique",
+        "antique Vietnamese ceramic"
+      ],
+      "answerIndex": 3,
+      "explanation": "Thứ tự: Age (antique) -> Origin (Vietnamese) -> Material (ceramic)."
+    },
+    {
+      "question": "Chọn cụm danh từ xếp đúng trật tự tính từ.",
+      "options": [
+        "a small cozy brick reading room",
+        "a cozy small brick reading room",
+        "a brick cozy small reading room",
+        "a cozy reading small brick room"
+      ],
+      "answerIndex": 1,
+      "explanation": "Opinion (cozy) -> Size (small) -> Material (brick) -> Purpose (reading) + room."
+    }
+  ],
+  "related": [
+    "compound-adjectives",
+    "adjectives-ed-vs-ing",
+    "nominalized-adjectives-and-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

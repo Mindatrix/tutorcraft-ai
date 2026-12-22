@@ -1,0 +1,149 @@
+{
+  "id": "subject-vs-object-questions",
+  "title_vi": "Câu hỏi chủ ngữ và câu hỏi tân ngữ (Who left? vs Who did you see?)",
+  "title_en": "Subject vs object questions",
+  "group": "sentences",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Câu hỏi CHỦ NGỮ (hỏi AI/CÁI GÌ làm hành động): Who / What / Which + N + V (chia thì trực tiếp, KHÔNG mượn do/does/did)?\nCâu hỏi TÂN NGỮ (hỏi làm hành động lên AI/CÁI GÌ): Who / What / Which + N + do / does / did + S + V nguyên mẫu?",
+    "negative": "Câu hỏi chủ ngữ phủ định vẫn cần trợ động từ phủ định: Who didn't sign the attendance sheet?",
+    "question": "Thử thay câu trả lời vào chỗ của Who/What: nếu nằm ĐẦU câu -> câu hỏi chủ ngữ (không dùng do/does/did)."
+  },
+  "usage": [
+    "Trong câu hỏi CHỦ NGỮ, chính Who / What / Which đóng vai trò chủ ngữ nên KHÔNG mượn trợ động từ do/does/did và động từ theo sau chia thì như câu khẳng định (mặc định số ít ở hiện tại đơn): Who painted this mural? (= Lan painted it.) What happened to the gate?",
+    "Trong câu hỏi TÂN NGỮ, câu đã có chủ ngữ riêng (you, Minh, they) nên BẮT BUỘC mượn trợ động từ do/does/did đảo lên trước chủ ngữ: Who did you meet at the pier? (= I met Minh.)",
+    "So sánh trực tiếp để thấy khác biệt: \"Who called Hoa?\" (Ai đã gọi cho Hoa? -> hỏi người gọi) vs \"Who did Hoa call?\" (Hoa đã gọi cho ai? -> hỏi người được gọi)."
+  ],
+  "signals": [
+    "Không có chủ ngữ nào khác đứng giữa Who/What và động từ chính -> câu hỏi CHỦ NGỮ",
+    "Có chủ ngữ rõ ràng đứng sau Who/What (you, she, the team) -> câu hỏi TÂN NGỮ (phải có do/does/did)",
+    "Động từ ở hiện tại đơn trong câu hỏi chủ ngữ thường thêm -s/-es (Who lives here? What makes that noise?)"
+  ],
+  "exam_traps": [
+    "Thêm thừa did/does vào câu hỏi chủ ngữ: viết sai \"Who did break the vase?\" hoặc \"What did happen yesterday?\" -> đúng là \"Who broke the vase?\", \"What happened yesterday?\".",
+    "Quên trợ động từ do/does/did ở câu hỏi tân ngữ: viết sai \"Who you invited to the picnic?\" -> đúng là \"Who did you invite to the picnic?\".",
+    "Quên chia -s ở hiện tại đơn cho câu hỏi chủ ngữ: viết sai \"Who own this wooden boat?\" -> đúng là \"Who owns this wooden boat?\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "What did happen to the lantern on the front porch?",
+      "right": "What happened to the lantern on the front porch?",
+      "note": "What là chủ ngữ của happen nên không mượn did; chia thẳng quá khứ happened."
+    },
+    {
+      "wrong": "Who did bake these warm sesame rolls?",
+      "right": "Who baked these warm sesame rolls?",
+      "note": "Hỏi người thực hiện hành động nướng bánh (chủ ngữ) -> bỏ did, dùng baked."
+    },
+    {
+      "wrong": "Who Minh met at the coastal train station yesterday?",
+      "right": "Who did Minh meet at the coastal train station yesterday?",
+      "note": "Minh đã là chủ ngữ, Who hỏi tân ngữ -> bắt buộc mượn did và đưa meet về nguyên mẫu."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Who left this folded map on the library counter?",
+      "vi": "Ai đã để lại tấm bản đồ gấp này trên quầy thư viện?"
+    },
+    {
+      "en": "Who did you ask for directions to the ceramic kiln?",
+      "vi": "Bạn đã hỏi ai đường tới lò gốm vậy?"
+    },
+    {
+      "en": "Which train stops at the hillside village before noon?",
+      "vi": "Chuyến tàu nào dừng ở ngôi làng sườn đồi trước buổi trưa?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ designed the wooden footbridge over the lotus pond?",
+      "options": [
+        "Who did",
+        "Who",
+        "Whom did",
+        "Who was"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hỏi chủ ngữ thực hiện hành động designed -> chỉ dùng Who + V2/ed, không mượn did."
+    },
+    {
+      "question": "Who ___ at the autumn book fair yesterday afternoon? — I met my former math teacher.",
+      "options": [
+        "met you",
+        "you met",
+        "did you meet",
+        "did met you"
+      ],
+      "answerIndex": 2,
+      "explanation": "Câu trả lời \"I met my former math teacher\" cho thấy hỏi TÂN NGỮ -> Who did you meet?"
+    },
+    {
+      "question": "What ___ that rhythmic tapping sound against the bamboo blinds?",
+      "options": [
+        "causes",
+        "does cause",
+        "cause",
+        "is cause"
+      ],
+      "answerIndex": 0,
+      "explanation": "What làm chủ ngữ ở hiện tại đơn -> chia động từ số ít causes, không mượn does."
+    },
+    {
+      "question": "Which student ___ the librarian lend the rare botanical atlas to?",
+      "options": [
+        "Ø (không dùng)",
+        "was",
+        "does",
+        "did"
+      ],
+      "answerIndex": 3,
+      "explanation": "Đã có chủ ngữ the librarian và động từ nguyên mẫu lend -> câu hỏi tân ngữ quá khứ dùng did."
+    },
+    {
+      "question": "Câu nào hỏi đúng cho phần gạch chân trong: \"[Hoa] lent her compass to Tuan\"?",
+      "options": [
+        "Who did lend her compass to Tuan?",
+        "Who lent her compass to Tuan?",
+        "Who did Hoa lend her compass to?",
+        "Who was lent her compass to Tuan?"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hoa là chủ ngữ của lent nên đặt câu hỏi chủ ngữ: Who lent her compass to Tuan?"
+    }
+  ],
+  "related": [
+    "wh-questions",
+    "yes-no-questions-auxiliaries",
+    "indirect-embedded-questions"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "id": "question-tags",
+  "title_vi": "Câu hỏi đuôi (Question tags)",
+  "title_en": "Question tags",
+  "group": "sentences",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Mệnh đề khẳng định, + trợ động từ phủ định (viết tắt) + đại từ chủ ngữ?\n(You like ginger tea, don't you?)",
+    "negative": "Mệnh đề phủ định, + trợ động từ khẳng định + đại từ chủ ngữ?\n(She hasn't called yet, has she?)",
+    "question": "Các trường hợp đặc biệt:\nI am ..., aren't I? | Let's ..., shall we? | Câu mệnh lệnh ..., will you?\nNever / hardly / seldom / nobody / nothing (mang nghĩa phủ định) -> đuôi KHẲNG ĐỊNH"
+  },
+  "usage": [
+    "Câu hỏi đuôi gắn ở cuối câu trần thuật để xác nhận thông tin hoặc mời người nghe đồng tình: The coastal breeze feels cool today, doesn't it?",
+    "Quy tắc đối dấu: vế chính khẳng định -> đuôi phủ định; vế chính phủ định -> đuôi khẳng định. Trợ động từ ở đuôi phải KHỚP thì với vế chính và chủ ngữ ở đuôi luôn là ĐẠI TỪ (he, she, it, they, we, you, there), không lặp danh từ.",
+    "Trường hợp đặc biệt hay thi: I am -> aren't I? (I'm late, aren't I?); Let's -> shall we? (Let's walk by the canal, shall we?); mệnh lệnh -> will you? (Close the shutters, will you?); everyone/someone/nobody -> đại từ đuôi là THEY (Nobody called, did they?).",
+    "Câu chứa từ phủ định ngầm (never, rarely, seldom, hardly, little, few, nobody, nothing) được tính là vế PHỦ ĐỊNH nên đuôi phải là KHẲNG ĐỊNH: He rarely misses practice, does he?"
+  ],
+  "signals": [
+    "Dấu phẩy ngăn cách vế chính với phần đuôi 2 từ và dấu hỏi cuối câu",
+    "Từ phủ định ngầm: never, hardly, seldom, rarely, nobody, nothing -> đuôi khẳng định",
+    "Đại từ đuôi: everyone/someone/nobody -> they; everything/nothing -> it; this/that -> it; there is/are -> there"
+  ],
+  "exam_traps": [
+    "Viết \"amn't I?\" cho I am: chuẩn mực luôn là \"I am ..., aren't I?\" (nhưng phủ định I am not thì đuôi lại là \"am I?\").",
+    "Quên rằng hardly / never / seldom / nobody đã mang nghĩa phủ định nên chia đuôi phủ định kép: viết sai \"She hardly ever complains, doesn't she?\" -> đúng là \"does she?\".",
+    "Lặp lại tên riêng hoặc danh từ ở đuôi thay vì dùng đại từ: viết sai \"Minh lives nearby, doesn't Minh?\" -> đúng là \"doesn't he?\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I'm on the right bus for the harbor, amn't I?",
+      "right": "I'm on the right bus for the harbor, aren't I?",
+      "note": "Câu hỏi đuôi đặc biệt của I am là aren't I."
+    },
+    {
+      "wrong": "He never forgets to water the orchids, doesn't he?",
+      "right": "He never forgets to water the orchids, does he?",
+      "note": "Never đã mang nghĩa phủ định nên câu hỏi đuôi phải ở dạng khẳng định (does he)."
+    },
+    {
+      "wrong": "Everyone enjoyed the acoustic evening, didn't he?",
+      "right": "Everyone enjoyed the acoustic evening, didn't they?",
+      "note": "Chủ ngữ everyone / someone / nobody dùng đại từ thay thế là they ở câu hỏi đuôi."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Let's pack some sliced pomelo for the train ride, shall we?",
+      "vi": "Chúng ta gói thêm ít bưởi tách múi mang lên tàu nhé?"
+    },
+    {
+      "en": "There weren't many bicycles parked outside the library, were there?",
+      "vi": "Bên ngoài thư viện không có nhiều xe đạp đậu lắm phải không?"
+    },
+    {
+      "en": "Nobody left the greenhouse door unlocked overnight, did they?",
+      "vi": "Không ai để cửa nhà kính mở khóa qua đêm đâu, phải không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "I'm still in time to join the morning sketching group, ___?",
+      "options": [
+        "am not I",
+        "aren't I",
+        "isn't I",
+        "don't I"
+      ],
+      "answerIndex": 1,
+      "explanation": "Đuôi đặc biệt của I am (khẳng định) là aren't I."
+    },
+    {
+      "question": "Lan seldom drinks strong coffee after four o'clock, ___?",
+      "options": [
+        "doesn't she",
+        "isn't she",
+        "does she",
+        "did she"
+      ],
+      "answerIndex": 2,
+      "explanation": "Seldom mang nghĩa phủ định nên đuôi phải là khẳng định ở hiện tại đơn: does she."
+    },
+    {
+      "question": "Let's walk along the shaded river path instead of the main road, ___?",
+      "options": [
+        "shall we",
+        "will we",
+        "don't we",
+        "aren't we"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu rủ rê mở đầu bằng Let's luôn có câu hỏi đuôi là shall we."
+    },
+    {
+      "question": "Everything in the craft booth looked neatly arranged, ___?",
+      "options": [
+        "didn't they",
+        "wasn't it",
+        "did it",
+        "didn't it"
+      ],
+      "answerIndex": 3,
+      "explanation": "Everything dùng đại từ it và động từ thường quá khứ looked đi với trợ động từ didn't."
+    },
+    {
+      "question": "Someone knocked lightly on the wooden shutter just now, ___?",
+      "options": [
+        "didn't he",
+        "didn't they",
+        "did they",
+        "wasn't it"
+      ],
+      "answerIndex": 1,
+      "explanation": "Someone dùng đại từ they ở đuôi; vế chính khẳng định quá khứ đơn (knocked) -> didn't they."
+    }
+  ],
+  "related": [
+    "yes-no-questions-auxiliaries",
+    "modals-ability",
+    "word-order-adverb-position"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

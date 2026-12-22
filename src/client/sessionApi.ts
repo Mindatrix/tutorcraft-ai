@@ -1,7 +1,9 @@
 'use client';
 
 import type { ClassSlotView } from '../engine/classSession';
-import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, RaceOutcome, SkillId } from '../engine';
+import type { AnswerReveal, BattleScore, BattleState, ClimbOutcome, PublicQuestion, TugOutcome, RaidOutcome, RaceOutcome, SkillId } from '../engine';
+// Cờ vua (PR 4b): types only (erased from the bundle).
+import type { ChessOutcome, ChessView } from '../server/chessSession';
 
 // Thin client for the server-authoritative battle session API.
 
@@ -18,6 +20,12 @@ export interface SessionView {
   slot?: ClassSlotView | null;
   /** Cast flow (Câu Cá Trại Hè, solo / demo): the question is served when the student casts. */
   cast?: { awaitingCast: boolean; elapsedMs: number };
+  /** Leo núi cả lớp: the class mountain ("Thêm giờ" keeps it). */
+  climbHeight?: number;
+  /** Cắm Cờ Đồng Làng: the server's match clock (ms since the first question; running once it started). */
+  fieldClock?: { elapsedMs: number; running: boolean };
+  /** Cờ vua: the board, the turn and the clocks, replayed by the server. */
+  chess?: ChessView;
 }
 
 export interface ActResponse {
@@ -37,6 +45,11 @@ export interface FinalizeResponse {
   race?: RaceOutcome | null;
   /** Leo núi: steps and the top, decided by the server. */
   climb?: ClimbOutcome | null;
+  /** Kéo co alone: the rope against the computer, decided by the server. */
+  tug?: TugOutcome | null;
+  raid?: RaidOutcome | null;
+  /** Cờ vua alone: the game against the bot, decided by the server. */
+  chess?: ChessOutcome | null;
   error?: string;
 }
 
@@ -66,7 +79,7 @@ async function call<T>(path: string, init: RequestInit & { token?: string }): Pr
 }
 
 export const sessionApi = {
-  start: (body: { battleId: string; variant: number | null; nickname: string; avatar: string; studentKey: string; castFlow?: boolean }) =>
+  start: (body: { battleId: string; variant: number | null; nickname: string; avatar: string; studentKey: string; castFlow?: boolean; tryArena?: boolean; tryBanhMi?: boolean; tryChess?: boolean }) =>
     call<{ token: string; view: SessionView }>('/api/session', { method: 'POST', body: JSON.stringify(body) }),
   current: (token: string) => call<{ view: SessionView }>('/api/session', { method: 'GET', token }),
   /** mcq: { chosenIdx } (-1 = timeout). Other formats: { response } — graded on the server. */
@@ -81,4 +94,10 @@ export const sessionApi = {
   next: (token: string, questionId: number) => call<{ open: boolean }>('/api/session/next', { method: 'POST', token, body: JSON.stringify({ questionId }) }),
   cast: (token: string, skill: SkillId) => call<ActResponse>('/api/session/cast', { method: 'POST', token, body: JSON.stringify({ skill }) }),
   finalize: (token: string) => call<FinalizeResponse>('/api/battle-result', { method: 'POST', token, body: '{}' }),
+  /** Cờ vua: a move after a right answer (`ply` = half-turns the board showed). A repeat answers the current board. */
+  move: (token: string, ply: number, uci: string) =>
+    call<{ view: SessionView; applied: boolean; repeat?: true; late?: true }>('/api/session/move', { method: 'POST', token, body: JSON.stringify({ action: 'move', ply, uci }) }),
+  /** Cờ vua: offer a draw (the bot may refuse: accepted false) or resign. */
+  chessOffer: (token: string, action: 'draw' | 'resign') =>
+    call<{ view: SessionView; accepted: boolean }>('/api/session/move', { method: 'POST', token, body: JSON.stringify({ action }) }),
 };

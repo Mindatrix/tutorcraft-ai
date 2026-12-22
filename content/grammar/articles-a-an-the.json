@@ -1,0 +1,149 @@
+{
+  "id": "articles-a-an-the",
+  "title_vi": "Mạo từ a, an và the",
+  "title_en": "Articles: a, an, the",
+  "group": "nouns",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "a + danh từ đếm được số ít bắt đầu bằng ÂM phụ âm (a book, a university /juː/)\nan + danh từ đếm được số ít bắt đầu bằng ÂM nguyên âm (an apple, an hour /aʊ/)\nthe + danh từ đã xác định (số ít, số nhiều hoặc không đếm được)",
+    "negative": "Không dùng a / an trước danh từ số nhiều (a books) hoặc danh từ không đếm được (an advice).",
+    "question": "Người nghe đã biết chính xác đó là vật nào chưa? Chưa -> a/an; Rồi hoặc duy nhất -> the."
+  },
+  "usage": [
+    "Dùng a / an khi nhắc tới một đối tượng đếm được số ít LẦN ĐẦU TIÊN, chưa xác định rõ, hoặc nói nghề nghiệp (My cousin is an architect) và đơn vị đo lường (twice a week).",
+    "Chọn a hay an dựa vào ÂM ĐỌC ĐẦU TIÊN chứ không phải chữ cái viết: an hour (âm h câm), an honest man, nhưng a university (âm /j/), a European town, a one-way street (âm /w/).",
+    "Dùng the khi: (1) vật đã được nhắc ở câu trước (I bought a lantern. The lantern glows warmly); (2) cả người nói và người nghe đều biết rõ (Close the front gate); (3) vật duy nhất (the sun, the moon, the sky); (4) so sánh nhất, số thứ tự (the first, the tallest), nhạc cụ (play the piano), tên sông/biển/dãy núi (the Mekong River, the Pacific Ocean)."
+  ],
+  "signals": [
+    "Nhắc lần đầu / một chiếc bất kỳ -> a / an; nhắc lại lần hai -> the",
+    "Âm đọc đầu tiên: an hour / an umbrella vs a uniform / a European city",
+    "So sánh nhất (the best), số thứ tự (the second), nhạc cụ (play the guitar), duy nhất (the earth)"
+  ],
+  "exam_traps": [
+    "Nhìn chữ cái u/h mà chọn sai a/an: viết sai \"an university\" (đọc /juː/ là phụ âm -> a university) hoặc \"a hour\" (h câm -> an hour).",
+    "Dùng a/an với danh từ không đếm được quen thuộc (information, advice, equipment, luggage, weather): phải viết \"a piece of advice\", không viết \"an advice\".",
+    "Quên the trước nhạc cụ (play the flute) hoặc thêm nhầm the trước môn thể thao (chơi thể thao không dùng the: play badminton)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "She hopes to study at an university near the coast.",
+      "right": "She hopes to study at a university near the coast.",
+      "note": "University bắt đầu bằng âm phụ âm /j/ nên dùng a, không dùng an."
+    },
+    {
+      "wrong": "We waited for a hour until the fog cleared over the pier.",
+      "right": "We waited for an hour until the fog cleared over the pier.",
+      "note": "Hour có âm h câm, đọc bắt đầu bằng nguyên âm /aʊ/ nên dùng an."
+    },
+    {
+      "wrong": "My teacher gave me an useful advice about essay structure.",
+      "right": "My teacher gave me some useful advice about essay structure.",
+      "note": "Advice là danh từ không đếm được nên không dùng a/an; hơn nữa useful đọc bằng âm /j/."
+    }
+  ],
+  "examples": [
+    {
+      "en": "I found a stray kitten near the bakery; the kitten now sleeps on our porch.",
+      "vi": "Tôi tìm thấy một chú mèo con đi lạc gần tiệm bánh; chú mèo ấy giờ ngủ ở hiên nhà tôi."
+    },
+    {
+      "en": "It takes an hour by boat to cross the bay when the wind is calm.",
+      "vi": "Mất một tiếng đi thuyền để băng qua vịnh khi trời lặng gió."
+    },
+    {
+      "en": "Minh has been learning to play the bamboo flute since last autumn.",
+      "vi": "Minh đã học thổi sáo trúc từ mùa thu năm ngoái."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My aunt is ___ honest shopkeeper whom everyone in the lane trusts.",
+      "options": [
+        "a",
+        "an",
+        "the",
+        "no article"
+      ],
+      "answerIndex": 1,
+      "explanation": "Honest có âm h câm (bắt đầu bằng âm nguyên âm) và nhắc chung nghề nghiệp -> dùng an."
+    },
+    {
+      "question": "Every student at this camp wears ___ uniform with a woven cotton scarf.",
+      "options": [
+        "an",
+        "the",
+        "a",
+        "no article"
+      ],
+      "answerIndex": 2,
+      "explanation": "Uniform bắt đầu bằng âm phụ âm /j/ nên dùng a."
+    },
+    {
+      "question": "Could you pass me ___ wooden spoon sitting beside the kettle?",
+      "options": [
+        "the",
+        "a",
+        "an",
+        "no article"
+      ],
+      "answerIndex": 0,
+      "explanation": "Chiếc thìa gỗ đã được xác định rõ bằng cụm sitting beside the kettle -> dùng the."
+    },
+    {
+      "question": "Hoa visits her grandparents in the countryside twice ___ month.",
+      "options": [
+        "the",
+        "an",
+        "no article",
+        "a"
+      ],
+      "answerIndex": 3,
+      "explanation": "Chỉ tần suất theo đơn vị thời gian dùng twice a month."
+    },
+    {
+      "question": "Chọn câu dùng mạo từ ĐÚNG.",
+      "options": [
+        "The Mekong River flows through several provinces before reaching the sea.",
+        "Mekong River flows through several provinces before reaching a sea.",
+        "A Mekong River flows through several provinces before reaching the sea.",
+        "The Mekong River flows through several provinces before reaching sea."
+      ],
+      "answerIndex": 0,
+      "explanation": "Tên sông (the Mekong River) và biển xác định (the sea) đều dùng mạo từ the."
+    }
+  ],
+  "related": [
+    "zero-article",
+    "some-any-no-much-many",
+    "comparatives-and-superlatives"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

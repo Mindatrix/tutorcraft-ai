@@ -88,10 +88,12 @@ export interface ClimbOutcome {
   answered: number;
 }
 
-/** The finished climb, as the server stores it with the score. */
-export function climbOutcome(questions: Pick<Question, 'id' | 'correct_idx'>[], answers: Pick<AnswerRecord, 'questionId' | 'chosenIdx' | 'score'>[]): ClimbOutcome {
+/**
+ * The finished climb, as the server stores it with the score. `height`: a class climb's mountain
+ * (classClimb.ts: the class schedule's question total), else as tall as the questions played.
+ */
+export function climbOutcome(questions: Pick<Question, 'id' | 'correct_idx'>[], answers: Pick<AnswerRecord, 'questionId' | 'chosenIdx' | 'score'>[], height = mountainHeight(questions.length)): ClimbOutcome {
   const p = climbProgress(questions, answers);
-  const height = mountainHeight(questions.length);
   const stations = climbStations(height);
   const steps = Math.min(p.steps, height);
   return {

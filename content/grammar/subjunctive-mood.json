@@ -1,0 +1,151 @@
+{
+  "id": "subjunctive-mood",
+  "title_vi": "Thức giả định (suggest that + V0, It's high time, as if / as though)",
+  "title_en": "Subjunctive mood and unreal expressions",
+  "group": "conditionals",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S1 + suggest / recommend / insist / demand + that + S2 + (should) + V0\nIt is essential / vital / important / advisable + that + S + (should) + V0\nIt is (high / about) time + S + V2/ed\nS + V + as if / as though + S + V2/ed (trái hiện tại) hoặc had + V3 (trái quá khứ)",
+    "negative": "S1 + suggest / insist + that + S2 + NOT + V0\n(KHÔNG dùng don't / doesn't / didn't trong mệnh đề giả định!)",
+    "question": "Did the doctor recommend that he be admitted overnight?\nIsn't it time we started packing?"
+  },
+  "usage": [
+    "Giả định mệnh lệnh/đề xuất: sau suggest, recommend, insist, demand, propose, request và các tính từ essential, vital, necessary, urgent + that, động từ ở dạng nguyên mẫu không to (V0) hoặc be cho mọi ngôi (kể cả he/she/it).",
+    "Lưu ý Anh-Anh vs Anh-Mỹ: Anh-Mỹ ưa dùng trực tiếp V0 (insist that he attend); Anh-Anh trang trọng hay thêm should + V0 (insist that he should attend) — cả hai đều chuẩn.",
+    "It is (high/about) time + S + V2/ed diễn tả điều lẽ ra phải làm từ trước rồi (dùng quá khứ đơn dù đang nói về hiện tại).",
+    "As if / as though (như thể là) đi với quá khứ đơn khi mô tả điều không có thật ở hiện tại, và quá khứ hoàn thành khi trái với quá khứ."
+  ],
+  "signals": [
+    "suggest / recommend / insist / demand / propose + that + S + (not) V0",
+    "It is essential / vital / important / imperative + that + S + (be) ...",
+    "It's (high / about) time + S + V2/ed",
+    "as if / as though + S + were / V2 / had + V3"
+  ],
+  "exam_traps": [
+    "Chia -s hoặc -ed cho động từ trong mệnh đề giả định: viết sai \"recommended that he takes / took a break\" -> đúng là \"recommended that he take a break\" (hoặc should take).",
+    "Dùng doesn't / don't khi phủ định mệnh đề giả định: viết sai \"insisted that she doesn't leave\" -> đúng là \"insisted that she not leave\".",
+    "Chia hiện tại đơn sau \"It's high time + S\": viết sai \"It's high time we go\" -> phải lùi thì thành quá khứ đơn \"It's high time we went\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The coach insisted that every runner arrives thirty minutes before sunrise.",
+      "right": "The coach insisted that every runner arrive thirty minutes before sunrise.",
+      "note": "Sau insist that dùng động từ nguyên mẫu không chia -s (arrive hoặc should arrive)."
+    },
+    {
+      "wrong": "It is vital that the lab door is not left unlocked overnight.",
+      "right": "It is vital that the lab door not be left unlocked overnight.",
+      "note": "Thức giả định phủ định bị động dùng not be + V3/ed (hoặc should not be left)."
+    },
+    {
+      "wrong": "It is high time the town repairs the wooden bridge over the stream.",
+      "right": "It is high time the town repaired the wooden bridge over the stream.",
+      "note": "Sau It is high time + S luôn lùi về quá khứ đơn (repaired)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The safety officer recommended that every lab bench be cleared before five o'clock.",
+      "vi": "Cán bộ an toàn khuyến nghị rằng mọi bàn thí nghiệm phải được dọn sạch trước năm giờ."
+    },
+    {
+      "en": "It is high time our neighborhood set up separate bins for glass and compost.",
+      "vi": "Đã đến lúc khu phố chúng ta bố trí thùng riêng cho thủy tinh và rác hữu cơ rồi."
+    },
+    {
+      "en": "He described the ancient harbor as if he had walked its stone piers himself.",
+      "vi": "Ông ấy mô tả thương cảng cổ như thể chính mình từng bước đi trên những bến đá đó."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The committee proposed that the new bicycle lane ___ opened before summer.",
+      "options": [
+        "is",
+        "be",
+        "was",
+        "will be"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sau propose that dùng thức giả định bị động: be + V3/ed (hoặc should be opened)."
+    },
+    {
+      "question": "It is essential that visitors ___ the fragile coral while snorkeling.",
+      "options": [
+        "not touch",
+        "don't touch",
+        "didn't touch",
+        "aren't touching"
+      ],
+      "answerIndex": 0,
+      "explanation": "Phủ định trong mệnh đề giả định dùng not + V0 (not touch), không mượn don't."
+    },
+    {
+      "question": "It is high time you ___ a realistic revision schedule for the final exams.",
+      "options": [
+        "make",
+        "will make",
+        "made",
+        "have made"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cấu trúc It is high time + S + V2/ed (made) mang nghĩa \"đã đến lúc phải làm gì\"."
+    },
+    {
+      "question": "She talks about the mountain village as though she ___ there all her life, though she only visited once.",
+      "options": [
+        "lives",
+        "is living",
+        "has lived",
+        "had lived"
+      ],
+      "answerIndex": 3,
+      "explanation": "Trái với sự thật quá khứ (chỉ ghé thăm một lần) sau as though dùng quá khứ hoàn thành (had lived)."
+    },
+    {
+      "question": "Chọn câu dùng thức giả định ĐÚNG chuẩn.",
+      "options": [
+        "The pharmacist advised that he takes the syrup after dinner.",
+        "It is imperative that every passenger wear a seat belt during takeoff.",
+        "It's about time we leave the library before it locks.",
+        "They demanded that the manager doesn't cancel the warranty."
+      ],
+      "answerIndex": 1,
+      "explanation": "It is imperative that + S + V0 (wear) đúng thức giả định; ba câu còn lại sai chia động từ hoặc phủ định."
+    }
+  ],
+  "related": [
+    "wish-if-only",
+    "wish-would",
+    "second-conditional",
+    "reporting-verbs-patterns"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}

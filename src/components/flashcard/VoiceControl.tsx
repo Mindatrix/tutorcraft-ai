@@ -1,60 +1,68 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react';
 import {
-  getAllEnglishVoices,
-  getMissingAccentMessage,
-  getVoicesForAccent,
-  isSpeechSupported,
-  loadPreferredAccent,
-  loadVoicePreferences,
-  savePreferredAccent,
-  saveVoicePreference,
-  speakEnglish,
-  stopSpeaking,
-  subscribeVoices,
-  type SpeechAccent,
-  type SpeakResult,
-  type VoiceOption,
-  type VoicePreferences,
-} from './speech';
+  getAllEnglishPronunciationVoices,
+  getVoicesForPronunciationAccent,
+  isPronunciationSupported,
+  loadAutoReadPreference,
+  loadPronunciationPreference,
+  saveAutoReadPreference,
+  savePronunciationAccent,
+  savePronunciationVoice,
+  speakPronunciation,
+  stopPronunciation,
+  subscribePronunciationVoices,
+  type PronunciationAccent,
+  type PronunciationVoiceMap,
+  type PronunciationVoiceOption,
+  type SpeakPronunciationResult,
+} from './pronunciation';
 
 export interface FlashcardSpeechController {
-  accent: SpeechAccent;
-  setAccent: (next: SpeechAccent) => void;
+  accent: PronunciationAccent;
+  setAccent: (next: PronunciationAccent) => void;
+  autoRead: boolean;
+  setAutoRead: (next: boolean) => void;
+  toggleAutoRead: () => boolean;
   speechAvailable: boolean;
   voicesLoaded: boolean;
   /** true khi trình duyệt có ít nhất 1 giọng đọc tiếng Anh (lang bắt đầu bằng "en") */
   hasEnglishVoice: boolean;
-  usVoices: VoiceOption[];
-  gbVoices: VoiceOption[];
-  activeUsVoice: VoiceOption | null;
-  activeGbVoice: VoiceOption | null;
-  activeVoice: VoiceOption | null;
+  isSpeaking: boolean;
+  usVoices: PronunciationVoiceOption[];
+  gbVoices: PronunciationVoiceOption[];
+  activeUsVoice: PronunciationVoiceOption | null;
+  activeGbVoice: PronunciationVoiceOption | null;
+  activeVoice: PronunciationVoiceOption | null;
   speechNotice: string | null;
   clearNotice: () => void;
-  selectVoice: (targetAccent: SpeechAccent, voiceId: string) => void;
+  selectVoice: (targetAccent: PronunciationAccent, voiceId: string) => void;
+  stop: () => void;
   speak: (
     text: string,
     opts?: {
-      accent?: SpeechAccent;
+      accent?: PronunciationAccent;
       voiceId?: string;
       slow?: boolean;
+      isAutoRead?: boolean;
       onStart?: () => void;
       onEnd?: () => void;
     },
-  ) => Promise<SpeakResult>;
+  ) => Promise<SpeakPronunciationResult>;
 }
 
 export function useFlashcardSpeech(): FlashcardSpeechController {
-  const [accent, setAccentState] = useState<SpeechAccent>('en-US');
+  const [accent, setAccentState] = useState<PronunciationAccent>('en-US');
+  const [autoRead, setAutoReadState] = useState<boolean>(false);
   const [speechAvailable, setSpeechAvailable] = useState(true);
   const [voicesLoaded, setVoicesLoaded] = useState(false);
-  const [usVoices, setUsVoices] = useState<VoiceOption[]>([]);
-  const [gbVoices, setGbVoices] = useState<VoiceOption[]>([]);
+  const [usVoices, setUsVoices] = useState<PronunciationVoiceOption[]>([]);
+  const [gbVoices, setGbVoices] = useState<PronunciationVoiceOption[]>([]);
   const [hasEnglishVoice, setHasEnglishVoice] = useState(true);
-  const [voicePrefs, setVoicePrefs] = useState<VoicePreferences>({});
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [voicePrefs, setVoicePrefs] = useState<PronunciationVoiceMap>({});
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -62,12 +70,20 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
     let unsubscribe = () => {};
     let fallbackTimer = 0;
 
+    const onPageHide = () => {
+      stopPronunciation();
+      setIsSpeaking(false);
+    };
+    window.addEventListener('pagehide', onPageHide);
+
     queueMicrotask(() => {
       if (cancelled) return;
-      const supported = isSpeechSupported();
+      const supported = isPronunciationSupported();
       setSpeechAvailable(supported);
-      setAccentState(loadPreferredAccent());
-      setVoicePrefs(loadVoicePreferences());
+      const savedPref = loadPronunciationPreference();
+      setAccentState(savedPref.accent);
+      setVoicePrefs(savedPref.voices);
+      setAutoReadState(loadAutoReadPreference());
 
       if (!supported) {
         setHasEnglishVoice(false);
@@ -75,19 +91,21 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
         return;
       }
 
-      unsubscribe = subscribeVoices((rawVoices) => {
+      unsubscribe = subscribePronunciationVoices((rawVoices) => {
         if (cancelled) return;
-        setUsVoices(getVoicesForAccent('en-US', rawVoices));
-        setGbVoices(getVoicesForAccent('en-GB', rawVoices));
+        setUsVoices(getVoicesForPronunciationAccent('en-US', rawVoices));
+        setGbVoices(getVoicesForPronunciationAccent('en-GB', rawVoices));
         if (rawVoices.length > 0) {
-          setHasEnglishVoice(getAllEnglishVoices(rawVoices).length > 0);
+          setHasEnglishVoice(
+            getAllEnglishPronunciationVoices(rawVoices).length > 0,
+          );
           setVoicesLoaded(true);
         }
       });
 
       fallbackTimer = window.setTimeout(() => {
         if (cancelled) return;
-        setHasEnglishVoice(getAllEnglishVoices().length > 0);
+        setHasEnglishVoice(getAllEnglishPronunciationVoices().length > 0);
         setVoicesLoaded(true);
       }, 1500);
     });
@@ -95,8 +113,9 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
     return () => {
       cancelled = true;
       window.clearTimeout(fallbackTimer);
+      window.removeEventListener('pagehide', onPageHide);
       unsubscribe();
-      stopSpeaking();
+      stopPronunciation();
     };
   }, []);
 
@@ -120,16 +139,38 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
 
   const activeVoice = accent === 'en-GB' ? activeGbVoice : activeUsVoice;
 
-  const setAccent = useCallback((next: SpeechAccent) => {
-    savePreferredAccent(next);
-    setAccentState(next);
+  const setAccent = useCallback((next: PronunciationAccent) => {
+    const saved = savePronunciationAccent(next);
+    setAccentState(saved.accent);
     setSpeechNotice(null);
   }, []);
 
+  const setAutoRead = useCallback((next: boolean) => {
+    const saved = saveAutoReadPreference(next);
+    setAutoReadState(saved);
+    if (!saved) {
+      stopPronunciation();
+      setIsSpeaking(false);
+    }
+    setSpeechNotice(null);
+  }, []);
+
+  const toggleAutoRead = useCallback(() => {
+    const next = !autoRead;
+    const saved = saveAutoReadPreference(next);
+    setAutoReadState(saved);
+    if (!saved) {
+      stopPronunciation();
+      setIsSpeaking(false);
+    }
+    setSpeechNotice(null);
+    return saved;
+  }, [autoRead]);
+
   const selectVoice = useCallback(
-    (targetAccent: SpeechAccent, voiceId: string) => {
-      const next = saveVoicePreference(targetAccent, voiceId);
-      setVoicePrefs(next);
+    (targetAccent: PronunciationAccent, voiceId: string) => {
+      const saved = savePronunciationVoice(targetAccent, voiceId);
+      setVoicePrefs(saved.voices);
       setSpeechNotice(null);
     },
     [],
@@ -139,29 +180,41 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
     setSpeechNotice(null);
   }, []);
 
+  const stop = useCallback(() => {
+    stopPronunciation();
+    setIsSpeaking(false);
+  }, []);
+
   const speak = useCallback(
     async (
       text: string,
       opts: {
-        accent?: SpeechAccent;
+        accent?: PronunciationAccent;
         voiceId?: string;
         slow?: boolean;
+        isAutoRead?: boolean;
         onStart?: () => void;
         onEnd?: () => void;
       } = {},
-    ): Promise<SpeakResult> => {
+    ): Promise<SpeakPronunciationResult> => {
       setSpeechNotice(null);
       const targetAccent = opts.accent ?? accent;
       const targetVoiceId = opts.voiceId ?? voicePrefs[targetAccent];
-      return speakEnglish(text, {
+      return speakPronunciation(text, {
         accent: targetAccent,
         voiceId: targetVoiceId,
         slow: opts.slow,
-        onStart: opts.onStart,
-        onEnd: opts.onEnd,
-        onError: (msg) => {
-          setSpeechNotice(msg);
+        isAutoRead: opts.isAutoRead,
+        onStart: () => {
+          setIsSpeaking(true);
+          opts.onStart?.();
+        },
+        onEnd: () => {
+          setIsSpeaking(false);
           opts.onEnd?.();
+        },
+        onNotice: (msg) => {
+          setSpeechNotice(msg);
         },
       });
     },
@@ -171,9 +224,13 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
   return {
     accent,
     setAccent,
+    autoRead,
+    setAutoRead,
+    toggleAutoRead,
     speechAvailable,
     voicesLoaded,
     hasEnglishVoice,
+    isSpeaking,
     usVoices,
     gbVoices,
     activeUsVoice,
@@ -182,6 +239,7 @@ export function useFlashcardSpeech(): FlashcardSpeechController {
     speechNotice,
     clearNotice,
     selectVoice,
+    stop,
     speak,
   };
 }
@@ -230,16 +288,16 @@ export function VoiceControl({
       <div
         role="group"
         aria-label="Chọn giọng Anh–Mỹ hoặc Anh–Anh"
-        className="inline-flex items-center rounded-full border border-black/15 bg-white"
+        className="inline-flex items-center rounded-full border border-tc-line bg-tc-card"
       >
         <button
           type="button"
           onClick={() => speech.setAccent('en-US')}
           aria-pressed={speech.accent === 'en-US'}
-          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0071E3] ${
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tc-focus ${
             speech.accent === 'en-US'
-              ? 'bg-[#1D1D1F] text-white'
-              : 'text-[#515154] hover:text-[#1D1D1F]'
+              ? 'bg-tc-straw text-tc-on-straw'
+              : 'text-tc-ash hover:text-tc-ink'
           }`}
         >
           US
@@ -248,10 +306,10 @@ export function VoiceControl({
           type="button"
           onClick={() => speech.setAccent('en-GB')}
           aria-pressed={speech.accent === 'en-GB'}
-          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0071E3] ${
+          className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tc-focus ${
             speech.accent === 'en-GB'
-              ? 'bg-[#1D1D1F] text-white'
-              : 'text-[#515154] hover:text-[#1D1D1F]'
+              ? 'bg-tc-straw text-tc-on-straw'
+              : 'text-tc-ash hover:text-tc-ink'
           }`}
         >
           UK
@@ -269,12 +327,12 @@ export function VoiceControl({
             ? `Giọng đang dùng: ${speech.activeVoice.name} (${speech.activeVoice.lang})`
             : 'Chọn giọng đọc'
         }
-        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
           compact ? 'px-2.5 sm:px-3' : 'px-3'
         } ${
           open
-            ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-            : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
+            ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+            : 'border-tc-line bg-tc-card text-tc-ash hover:bg-tc-paper'
         }`}
       >
         <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -288,24 +346,24 @@ export function VoiceControl({
         <div
           role="dialog"
           aria-label="Cài đặt giọng đọc Anh–Mỹ và Anh–Anh"
-          className="fixed inset-x-3 top-28 z-50 border border-black/15 bg-white p-3.5 text-left text-xs text-[#1D1D1F] shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[320px]"
+          className="fixed inset-x-3 top-28 z-50 border border-tc-line bg-tc-card p-3.5 text-left text-xs text-tc-ink sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[320px]"
         >
-          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-black/10 pb-2">
-            <span className="font-semibold text-[#1D1D1F]">
+          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-tc-line pb-2">
+            <span className="font-semibold text-tc-ink">
               Giọng đọc tiếng Anh
             </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Đóng cài đặt giọng"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/5 hover:text-[#1D1D1F]"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-tc-ash hover:bg-tc-paper hover:text-tc-ink"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
 
           {!speech.voicesLoaded ? (
-            <p className="text-[#6E6E73]">
+            <p className="text-tc-ash">
               Đang tải danh sách giọng đọc của trình duyệt...
             </p>
           ) : (
@@ -313,7 +371,7 @@ export function VoiceControl({
               <div>
                 <label
                   htmlFor="fc-voice-us"
-                  className="block font-semibold text-[#1D1D1F]"
+                  className="block font-semibold text-tc-ink"
                 >
                   Anh–Mỹ (en-US) · {speech.usVoices.length} giọng
                 </label>
@@ -332,7 +390,7 @@ export function VoiceControl({
                         });
                       }
                     }}
-                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-2 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                   >
                     {speech.usVoices.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -342,8 +400,9 @@ export function VoiceControl({
                     ))}
                   </select>
                 ) : (
-                  <p className="mt-1 text-[#9A3412]">
-                    {getMissingAccentMessage('en-US')}
+                  <p className="mt-1 text-tc-sea-text">
+                    Chưa có giọng Anh–Mỹ (en-US) — khi bấm nghe sẽ dùng giọng
+                    tiếng Anh gần nhất nếu có.
                   </p>
                 )}
               </div>
@@ -351,7 +410,7 @@ export function VoiceControl({
               <div>
                 <label
                   htmlFor="fc-voice-uk"
-                  className="block font-semibold text-[#1D1D1F]"
+                  className="block font-semibold text-tc-ink"
                 >
                   Anh–Anh (en-GB) · {speech.gbVoices.length} giọng
                 </label>
@@ -370,7 +429,7 @@ export function VoiceControl({
                         });
                       }
                     }}
-                    className="mt-1 min-h-[44px] w-full border border-black/20 bg-white px-2 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                    className="mt-1 min-h-[44px] w-full border border-tc-line-strong bg-tc-card px-2 text-base text-tc-ink focus:border-tc-focus focus:outline-none"
                   >
                     {speech.gbVoices.map((v) => (
                       <option key={v.id} value={v.id}>
@@ -380,13 +439,14 @@ export function VoiceControl({
                     ))}
                   </select>
                 ) : (
-                  <p className="mt-1 text-[#9A3412]">
-                    {getMissingAccentMessage('en-GB')}
+                  <p className="mt-1 text-tc-sea-text">
+                    Chưa có giọng Anh–Anh (en-GB) — khi bấm nghe sẽ dùng giọng
+                    tiếng Anh gần nhất nếu có.
                   </p>
                 )}
               </div>
 
-              <p className="text-[11px] leading-snug text-[#6E6E73]">
+              <p className="text-[11px] leading-snug text-tc-ash">
                 Lựa chọn US/UK và giọng đọc được tự động ghi nhớ trên trình
                 duyệt này.
               </p>
@@ -395,6 +455,49 @@ export function VoiceControl({
         </div>
       )}
     </div>
+  );
+}
+
+export function AutoReadToggleButton({
+  speech,
+  onAfterToggle,
+  variant = 'dark',
+}: {
+  speech: FlashcardSpeechController;
+  onAfterToggle?: (nextEnabled: boolean) => void;
+  variant?: 'dark' | 'light';
+}) {
+  if (!speech.speechAvailable) return null;
+
+  const active = speech.autoRead;
+  const baseClass =
+    variant === 'dark'
+      ? active
+        ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+        : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
+      : active
+        ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+        : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line';
+
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      aria-label={active ? 'Tắt chế độ Tự đọc' : 'Bật chế độ Tự đọc'}
+      onClick={(e) => {
+        e.stopPropagation();
+        const next = speech.toggleAutoRead();
+        onAfterToggle?.(next);
+      }}
+      className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${baseClass}`}
+    >
+      {active ? (
+        <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+      ) : (
+        <VolumeX className="h-4 w-4 shrink-0" aria-hidden="true" />
+      )}
+      <span>Tự đọc</span>
+    </button>
   );
 }
 
@@ -410,14 +513,14 @@ export function SpeechNoticeToast({
     <div
       role="status"
       aria-live="polite"
-      className="fixed left-1/2 top-16 z-50 flex w-[min(480px,calc(100vw-24px))] -translate-x-1/2 items-center justify-between gap-2 border border-[#D9531E]/40 bg-[#FFF5F0] py-1.5 pl-3.5 pr-1.5 text-xs text-[#9A3412] shadow-md"
+      className="fixed left-1/2 top-16 z-50 flex w-[min(480px,calc(100vw-24px))] -translate-x-1/2 items-center justify-between gap-2 border border-tc-danger bg-tc-danger-surface py-1.5 pl-3.5 pr-1.5 text-xs text-tc-sea-text"
     >
       <span className="leading-snug">{notice}</span>
       <button
         type="button"
         onClick={onClose}
         aria-label="Đóng thông báo giọng đọc"
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#9A3412] hover:bg-[#D9531E]/10"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-tc-sea-text hover:bg-tc-danger-surface"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

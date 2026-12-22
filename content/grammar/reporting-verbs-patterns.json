@@ -1,0 +1,150 @@
+{
+  "id": "reporting-verbs-patterns",
+  "title_vi": "Cấu trúc động từ tường thuật (suggest, admit, deny, promise, apologize...)",
+  "title_en": "Reporting verb patterns",
+  "group": "reported-speech",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Nhóm + to V: promise, offer, agree, refuse, threaten + to V\nNhóm + V-ing: suggest, admit, deny, recommend + V-ing\nNhóm + giới từ + V-ing: apologize (to sb) for + V-ing | insist on + V-ing | accuse sb of + V-ing | congratulate sb on + V-ing | blame sb for + V-ing\nNhóm + that: suggest / recommend / insist + that + S + (should) + V nguyên mẫu",
+    "negative": "Đặt not ngay trước to V hoặc V-ing (promised not to tell, apologized for not calling)",
+    "question": "Mỗi động từ tường thuật đi kèm mẫu riêng: to V, V-ing, giới từ + V-ing, hay mệnh đề that."
+  },
+  "usage": [
+    "Thay vì lặp lại said/told, dùng động từ tường thuật chính xác giúp câu ngắn gọn và giàu sắc thái hơn (hứa, từ chối, thừa nhận, phủ nhận, xin lỗi, gợi ý).",
+    "Nhóm promise / offer / agree / refuse đi trực tiếp với to V (KHÔNG cần tân ngữ chỉ người): He offered to carry our luggage. She refused to sign the blank form.",
+    "Nhóm suggest / admit / deny / recommend đi với V-ing (hoặc mệnh đề that): Minh suggested taking the riverside path. He denied breaking the ceramic vase.",
+    "Nhóm có giới từ cố định (apologize for, insist on, accuse someone of, congratulate someone on, thank someone for) luôn theo sau bằng V-ing."
+  ],
+  "signals": [
+    "\"Let's...\" / \"Why don't we...?\" -> suggest + V-ing / suggest that S + (should) + V",
+    "\"I'm sorry I...\" -> apologize (to sb) for + V-ing",
+    "\"I'll definitely...\" -> promise + to V | \"Shall I...?\" -> offer + to V | \"No, I won't\" -> refuse + to V",
+    "\"I didn't do it\" -> deny + V-ing | \"Yes, it was me\" -> admit + V-ing"
+  ],
+  "exam_traps": [
+    "Viết sai \"suggest someone to do something\": TUYỆT ĐỐI KHÔNG dùng suggest + người + to V; phải dùng \"suggest + V-ing\" hoặc \"suggest (that) + S + (should) + V\".",
+    "Quên giới từ hoặc sai giới từ đi kèm: apologize FOR (không phải apologize about/to + V-ing), accuse someone OF, congratulate someone ON, insist ON.",
+    "Dùng V-ing sau promise/offer/refuse: nhóm này luôn đi với to V."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "My teacher suggested me to read more short biographies.",
+      "right": "My teacher suggested that I read more short biographies.",
+      "note": "Suggest không đi với tân ngữ người + to V; dùng suggest + V-ing hoặc suggest that + S + (should) + V."
+    },
+    {
+      "wrong": "He apologized to arrive twenty minutes late for the rehearsal.",
+      "right": "He apologized for arriving twenty minutes late for the rehearsal.",
+      "note": "Cấu trúc chuẩn là apologize (to someone) for + V-ing."
+    },
+    {
+      "wrong": "The boy denied to break the greenhouse window.",
+      "right": "The boy denied breaking the greenhouse window.",
+      "note": "Deny đi với V-ing (hoặc having + V3/ed), không đi với to V."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Hoa suggested packing homemade rice balls instead of buying snacks at the pier.",
+      "vi": "Hoa gợi ý gói cơm nắm tự làm thay vì mua đồ ăn vặt ở bến phà."
+    },
+    {
+      "en": "The delivery driver apologized for leaving the parcel outside the wrong gate.",
+      "vi": "Người giao hàng xin lỗi vì đã để bưu kiện trước nhầm cổng."
+    },
+    {
+      "en": "Our neighbor offered to lend us his folding ladder while we trimmed the hedge.",
+      "vi": "Bác hàng xóm đề nghị cho chúng tôi mượn thang xếp trong lúc cắt tỉa hàng rào."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My cousin suggested ___ the early ferry to avoid the midday heat.",
+      "options": [
+        "to take",
+        "taking",
+        "us to take",
+        "take"
+      ],
+      "answerIndex": 1,
+      "explanation": "Suggest đi trực tiếp với V-ing (taking), không dùng to V hay suggest + người + to V."
+    },
+    {
+      "question": "She apologized to the host ___ the chipped teacup by accident.",
+      "options": [
+        "to break",
+        "about break",
+        "for breaking",
+        "of breaking"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cấu trúc cố định: apologize (to sb) for + V-ing (for breaking)."
+    },
+    {
+      "question": "The apprentice promised ___ the workshop tools neatly before locking up.",
+      "options": [
+        "to clean",
+        "cleaning",
+        "clean",
+        "for cleaning"
+      ],
+      "answerIndex": 0,
+      "explanation": "Promise đi trực tiếp với to V (to clean)."
+    },
+    {
+      "question": "Everyone congratulated Linh ___ winning the regional calligraphy prize.",
+      "options": [
+        "for",
+        "about",
+        "of",
+        "on"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cấu trúc chuẩn là congratulate someone on + V-ing."
+    },
+    {
+      "question": "Chọn câu tường thuật viết đúng cho: \"No, I didn't touch the thermostat,\" Nam said.",
+      "options": [
+        "Nam denied to touch the thermostat.",
+        "Nam denied touching the thermostat.",
+        "Nam refused touching the thermostat.",
+        "Nam admitted not touching the thermostat."
+      ],
+      "answerIndex": 1,
+      "explanation": "Phủ nhận việc đã làm dùng deny + V-ing (denied touching)."
+    }
+  ],
+  "related": [
+    "reported-statements-backshift",
+    "reported-commands-requests",
+    "impersonal-reporting-passive"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

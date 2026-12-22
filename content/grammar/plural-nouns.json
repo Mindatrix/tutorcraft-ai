@@ -1,0 +1,150 @@
+{
+  "id": "plural-nouns",
+  "title_vi": "Danh từ số nhiều (quy tắc và bất quy tắc)",
+  "title_en": "Plural nouns (regular & irregular)",
+  "group": "nouns",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Thông thường: + -s (books, tables)\nTận cùng -s, -ss, -sh, -ch, -x, -z: + -es (boxes, benches, dishes)\nPhụ âm + y -> đổi y thành -ies (stories, berries) | Nguyên âm + y -> + -s (days, keys)\nTận cùng -f / -fe -> đổi thành -ves (leaves, knives, loaves, shelves) — ngoại lệ: roofs, chefs, cliffs\nBất quy tắc: child -> children | man -> men | woman -> women | person -> people | foot -> feet | tooth -> teeth | mouse -> mice | goose -> geese\nGiữ nguyên số ít = số nhiều: sheep, deer, fish, species, series, aircraft",
+    "negative": "Không thêm -s vào danh từ số nhiều bất quy tắc (không viết: childrens, peoples, mens, sheeps).",
+    "question": "Danh từ này theo quy tắc đuôi (-s / -es / -ies / -ves), bất quy tắc hay giữ nguyên dạng?"
+  },
+  "usage": [
+    "Danh từ đếm được khi có từ 2 trở lên phải đổi sang dạng số nhiều và đi kèm động từ số nhiều (are, were, have, V nguyên mẫu): Two wooden benches sit beneath the banyan tree.",
+    "Một số danh từ quen thuộc đổi nguyên âm hoặc đuôi đặc biệt: child -> children, person -> people, foot -> feet, tooth -> teeth, mouse -> mice.",
+    "Một số danh từ có dạng số ít và số nhiều GIỐNG HỆT NHAU (không thêm -s): one sheep / ten sheep, one deer / five deer, one series / three series.",
+    "Một số danh từ chỉ vật gồm hai phần đối xứng luôn ở dạng số nhiều và chia động từ số nhiều (glasses, scissors, trousers, jeans, headphones): These kitchen scissors are very sharp (muốn đếm cụ thể dùng a pair of scissors)."
+  ],
+  "signals": [
+    "Số đếm từ 2 trở lên (two, five, dozens of), many, several, a few, these, those -> danh từ số nhiều",
+    "Động từ chia theo chủ ngữ số nhiều (are, were, have)",
+    "Chú ý các đuôi dễ viết sai: -y (stories vs trays), -f/-fe (shelves vs roofs), bất quy tắc (children, people)"
+  ],
+  "exam_traps": [
+    "Thêm thừa -s vào danh từ bất quy tắc: viết sai \"childrens\", \"peoples\", \"mens\", \"womens\" -> phải bỏ -s.",
+    "Thêm -s vào sheep / deer hoặc chia động từ số ít cho people / police: \"People are waiting\" và \"The police were helpful\" luôn chia SỐ NHIỀU.",
+    "Đổi sai đuôi -f ở các ngoại lệ như roof -> roofs, chef -> chefs, belief -> beliefs (không đổi thành rooves/cheves)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Many childrens were flying kites along the river dike.",
+      "right": "Many children were flying kites along the river dike.",
+      "note": "Children đã là số nhiều của child nên không thêm -s."
+    },
+    {
+      "wrong": "Three brown sheeps grazed quietly near the pine fence.",
+      "right": "Three brown sheep grazed quietly near the pine fence.",
+      "note": "Sheep có dạng số ít và số nhiều giống hệt nhau (không thêm -s)."
+    },
+    {
+      "wrong": "Where is my reading glasses? I left it on the shelf.",
+      "right": "Where are my reading glasses? I left them on the shelf.",
+      "note": "Glasses luôn ở dạng số nhiều nên chia are và thay bằng đại từ them."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Autumn leaves drifted down onto the wooden benches around the courtyard.",
+      "vi": "Lá mùa thu rơi lả tả xuống những chiếc ghế băng gỗ quanh khoảng sân."
+    },
+    {
+      "en": "Twenty local people volunteered to repair the bamboo shelves in the reading room.",
+      "vi": "Hai mươi người dân địa phương tình nguyện sửa lại các kệ tre trong phòng đọc."
+    },
+    {
+      "en": "We bought two loaves of rye bread and a pair of kitchen scissors at the market.",
+      "vi": "Chúng tôi mua hai ổ bánh mì lúa mạch đen và một chiếc kéo nhà bếp ở chợ."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Several ___ were sketching the old stone bridge from the opposite bank.",
+      "options": [
+        "childrens",
+        "children",
+        "childs",
+        "child"
+      ],
+      "answerIndex": 1,
+      "explanation": "Số nhiều bất quy tắc của child là children (không thêm -s)."
+    },
+    {
+      "question": "After the heavy storm, our neighbors checked the ___ of all four garden sheds.",
+      "options": [
+        "rooves",
+        "roofes",
+        "roofs",
+        "roof"
+      ],
+      "answerIndex": 2,
+      "explanation": "Roof là ngoại lệ không đổi f thành ves -> số nhiều là roofs."
+    },
+    {
+      "question": "A flock of twenty ___ crossed the narrow mountain lane ahead of our bus.",
+      "options": [
+        "sheep",
+        "sheeps",
+        "sheepes",
+        "a sheep"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sheep giữ nguyên dạng ở cả số ít lẫn số nhiều."
+    },
+    {
+      "question": "These sharp tailor's scissors ___ kept on the highest wooden shelf.",
+      "options": [
+        "is",
+        "was",
+        "has been",
+        "are"
+      ],
+      "answerIndex": 3,
+      "explanation": "Scissors luôn ở dạng số nhiều nên chia động từ số nhiều: are."
+    },
+    {
+      "question": "Chọn cặp danh từ số ít -> số nhiều ĐÚNG cả hai.",
+      "options": [
+        "knife -> knifes | story -> storys",
+        "loaf -> loaves | tooth -> teeth",
+        "mouse -> mouses | key -> keies",
+        "person -> peoples | foot -> foots"
+      ],
+      "answerIndex": 1,
+      "explanation": "Loaf -> loaves (f đổi ves) và tooth -> teeth (bất quy tắc) đều đúng chuẩn."
+    }
+  ],
+  "related": [
+    "countable-vs-uncountable-nouns",
+    "possessive-s-and-of",
+    "demonstratives-and-one-ones"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

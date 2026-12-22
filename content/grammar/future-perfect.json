@@ -1,0 +1,147 @@
+{
+  "id": "future-perfect",
+  "title_vi": "Thì tương lai hoàn thành",
+  "title_en": "Future perfect",
+  "group": "tenses",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + will have + V3 (V-ed)",
+    "negative": "S + won't have + V3",
+    "question": "Will + S + have + V3?"
+  },
+  "usage": [
+    "Việc sẽ hoàn thành trước một thời điểm trong tương lai: By six p.m., I will have finished the report.",
+    "Việc sẽ xong trước một việc khác trong tương lai: By the time you arrive, I will have left.",
+    "Suy đoán chắc chắn về điều đã xảy ra: They will have heard the news by now."
+  ],
+  "signals": [
+    "by + mốc tương lai (by tomorrow, by 2030, by the end of June)",
+    "by the time, before",
+    "by then"
+  ],
+  "exam_traps": [
+    "by the time, before, when chỉ thời gian chia hiện tại đơn, không dùng will. Khi việc ở mệnh đề chính xong trước mốc đó thì dùng will have + V3: \"By the time you arrive, I will have left\". Nếu việc ở mệnh đề chính xảy ra sau mốc thì dùng tương lai đơn: \"I will call you before I leave\".",
+    "by + mốc thời gian đi với việc đã xong trước mốc; until đi với việc kéo dài tới mốc: \"I will have finished by nine\" khác \"I will wait until nine\".",
+    "Phân biệt với tương lai đơn: will have + V3 nhấn mạnh việc đã xong trước mốc, will + V chỉ việc làm sau này."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "By the time you will arrive, I will have left.",
+      "right": "By the time you arrive, I will have left.",
+      "note": "Mệnh đề by the time dùng hiện tại đơn."
+    },
+    {
+      "wrong": "I will have finish the report by five.",
+      "right": "I will have finished the report by five.",
+      "note": "Sau will have dùng V3."
+    },
+    {
+      "wrong": "She will has graduated by 2028.",
+      "right": "She will have graduated by 2028.",
+      "note": "Sau will dùng have, không dùng has."
+    }
+  ],
+  "examples": [
+    {
+      "en": "By this time next year, I will have finished my first year at university.",
+      "vi": "Giờ này năm sau tôi đã học xong năm nhất đại học."
+    },
+    {
+      "en": "She will have left before you arrive.",
+      "vi": "Cô ấy sẽ đã đi trước khi bạn đến."
+    },
+    {
+      "en": "By the end of June, we will have learned 500 new words.",
+      "vi": "Đến cuối tháng Sáu, chúng tôi sẽ đã học được 500 từ mới."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "By the time you arrive, I ___ dinner.",
+      "options": [
+        "will have cook",
+        "have cooked",
+        "will cooking",
+        "will have cooked"
+      ],
+      "answerIndex": 3,
+      "explanation": "Việc xong trước mốc tương lai: will have + V3."
+    },
+    {
+      "question": "By next June, she ___ her degree.",
+      "options": [
+        "will has finished",
+        "has finished",
+        "finishing",
+        "will have finished"
+      ],
+      "answerIndex": 3,
+      "explanation": "Mốc là by next June: will have + V3."
+    },
+    {
+      "question": "I will have finished my homework ___ nine o'clock.",
+      "options": [
+        "until",
+        "by",
+        "since",
+        "for"
+      ],
+      "answerIndex": 1,
+      "explanation": "Việc xong trước mốc dùng by."
+    },
+    {
+      "question": "By the time the film ___, we will have eaten.",
+      "options": [
+        "will start",
+        "would start",
+        "starts",
+        "will have started"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau by the time chỉ tương lai dùng hiện tại đơn."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "She will have leave before you come.",
+        "She will have left before you come.",
+        "She will has left before you come.",
+        "She will had left before you come."
+      ],
+      "answerIndex": 1,
+      "explanation": "Will have + V3: left."
+    }
+  ],
+  "related": [
+    "future-simple",
+    "present-perfect",
+    "future-perfect-continuous"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}

@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -79,31 +85,95 @@ function gridClassForPairs(pairCount: number): string {
   }
 }
 
-export default function MatchGameView({
-  deckId,
-  assignmentId = null,
-}: {
+interface MatchGameViewProps {
   deckId: string;
   assignmentId?: string | null;
-}) {
-  const repoRef = useRef<FlashcardRepository | null>(null);
+}
+
+const subscribeNothing = () => () => {};
+const subscribeFullscreen = (onChange: () => void) => {
+  document.addEventListener('fullscreenchange', onChange);
+  return () => document.removeEventListener('fullscreenchange', onChange);
+};
+const fullscreenSupported = () =>
+  Boolean(document.fullscreenEnabled) &&
+  typeof document.documentElement.requestFullscreen === 'function';
+
+/** Chọn tối đa 6 cặp ngẫu nhiên và xáo các ô. */
+function buildRound(words: Word[]): { tiles: MatchTile[]; pairTotal: number } {
+  const chosen = shuffleArray(words).slice(0, MAX_PAIRS);
+  const builtTiles: MatchTile[] = [];
+  for (const w of chosen) {
+    builtTiles.push({
+      tileId: `en-${w.id}`,
+      wordId: w.id,
+      side: 'en',
+      text: w.english,
+      ipa: w.ipa,
+    });
+    builtTiles.push({
+      tileId: `vi-${w.id}`,
+      wordId: w.id,
+      side: 'vi',
+      text: w.vietnamese,
+    });
+  }
+  return { tiles: shuffleArray(builtTiles), pairTotal: chosen.length };
+}
+
+/** Mở bàn chơi từ thư viện thẻ (localStorage): chỉ gọi ở trình duyệt, một lần cho mỗi bộ thẻ. */
+function openMatchGame(deckId: string) {
+  const repo = createMockFlashcardRepository();
+  const deck: Deck | null = repo.getDeckById(deckId) ?? null;
+  if (!deck) {
+    return { repo, deck, readyWords: [] as Word[], best: null, tiles: [] as MatchTile[], pairTotal: 0, startMs: 0 };
+  }
+  const readyWords = repo
+    .getDeckWords(deckId)
+    .map((it) => it.word)
+    .filter((w) => isCardReadyForStudy(w));
+  const best = repo.getBestMatchTimeMs(deckId);
+  const round =
+    readyWords.length >= MIN_PAIRS ? buildRound(readyWords) : { tiles: [], pairTotal: 0 };
+  return { repo, deck, readyWords, best, ...round, startMs: round.pairTotal > 0 ? Date.now() : 0 };
+}
+
+export default function MatchGameView(props: MatchGameViewProps) {
+  // Thẻ nằm trong localStorage: máy chủ và lần hydrate đầu chỉ hiện dòng "Đang chuẩn bị".
+  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  if (!hydrated) {
+    return (
+      <div className="flex h-[100dvh] items-center justify-center bg-tc-card px-4 text-sm text-tc-ash">
+        Đang chuẩn bị bàn ghép cặp...
+      </div>
+    );
+  }
+  return <MatchGame key={props.deckId} {...props} />;
+}
+
+function MatchGame({ deckId, assignmentId = null }: MatchGameViewProps) {
+  const [initial] = useState(() => openMatchGame(deckId));
+  const repoRef = useRef<FlashcardRepository | null>(initial.repo);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const roundStartMsRef = useRef<number>(0);
-  const lastActionMsRef = useRef<number>(0);
+  const roundStartMsRef = useRef<number>(initial.startMs);
+  const lastActionMsRef = useRef<number>(initial.startMs);
   const mistakesRef = useRef<number>(0);
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [loaded, setLoaded] = useState(false);
-  const [deck, setDeck] = useState<Deck | null>(null);
-  const [readyWords, setReadyWords] = useState<Word[]>([]);
+  const deck = initial.deck;
+  const readyWords = initial.readyWords;
 
   // Trạng thái toàn màn hình trình duyệt (ẩn nút nếu thiết bị không hỗ trợ)
-  const [canFullscreen, setCanFullscreen] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const canFullscreen = useSyncExternalStore(subscribeNothing, fullscreenSupported, () => false);
+  const isFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () => Boolean(document.fullscreenElement),
+    () => false,
+  );
 
   // Trạng thái ván chơi
-  const [tiles, setTiles] = useState<MatchTile[]>([]);
-  const [pairTotal, setPairTotal] = useState(0);
+  const [tiles, setTiles] = useState<MatchTile[]>(initial.tiles);
+  const [pairTotal, setPairTotal] = useState(initial.pairTotal);
   const [matchedWordIds, setMatchedWordIds] = useState<string[]>([]);
   const [selectedTileId, setSelectedTileId] = useState<string | null>(null);
   const [mismatchPair, setMismatchPair] = useState<[string, string] | null>(
@@ -115,7 +185,7 @@ export default function MatchGameView({
   const [mistakes, setMistakes] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
-  const [bestTimeMs, setBestTimeMs] = useState<number | null>(null);
+  const [bestTimeMs, setBestTimeMs] = useState<number | null>(initial.best);
   const [isNewRecord, setIsNewRecord] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<string>(
     'Chạm một ô thuật ngữ rồi chạm ô nghĩa tương ứng.',
@@ -124,30 +194,14 @@ export default function MatchGameView({
   const startRound = useCallback(
     (words: Word[], currentBest: number | null) => {
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-      const chosen = shuffleArray(words).slice(0, MAX_PAIRS);
-      const builtTiles: MatchTile[] = [];
-      for (const w of chosen) {
-        builtTiles.push({
-          tileId: `en-${w.id}`,
-          wordId: w.id,
-          side: 'en',
-          text: w.english,
-          ipa: w.ipa,
-        });
-        builtTiles.push({
-          tileId: `vi-${w.id}`,
-          wordId: w.id,
-          side: 'vi',
-          text: w.vietnamese,
-        });
-      }
+      const round = buildRound(words);
 
       const now = Date.now();
       roundStartMsRef.current = now;
       lastActionMsRef.current = now;
       mistakesRef.current = 0;
-      setTiles(shuffleArray(builtTiles));
-      setPairTotal(chosen.length);
+      setTiles(round.tiles);
+      setPairTotal(round.pairTotal);
       setMatchedWordIds([]);
       setSelectedTileId(null);
       setMismatchPair(null);
@@ -162,57 +216,22 @@ export default function MatchGameView({
     [],
   );
 
+  // Rời bàn chơi: huỷ hẹn giờ hiệu ứng còn chờ.
   useEffect(() => {
-    const supported =
-      typeof document !== 'undefined' &&
-      Boolean(document.fullscreenEnabled) &&
-      typeof document.documentElement.requestFullscreen === 'function';
-    setCanFullscreen(supported);
-
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, []);
-
-  useEffect(() => {
-    const repo = createMockFlashcardRepository();
-    repoRef.current = repo;
-    const found = repo.getDeckById(deckId);
-    if (!found) {
-      setDeck(null);
-      setLoaded(true);
-      return;
-    }
-
-    const items = repo.getDeckWords(deckId);
-    const validWords = items
-      .map((it) => it.word)
-      .filter((w) => isCardReadyForStudy(w));
-    const best = repo.getBestMatchTimeMs(deckId);
-
-    setDeck(found);
-    setReadyWords(validWords);
-    setBestTimeMs(best);
-    if (validWords.length >= MIN_PAIRS) {
-      startRound(validWords, best);
-    }
-    setLoaded(true);
-
+    const timer = feedbackTimerRef;
     return () => {
-      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      if (timer.current) clearTimeout(timer.current);
     };
-  }, [deckId, startRound]);
+  }, []);
 
   // Đồng hồ đếm lên trong lúc chơi
   useEffect(() => {
-    if (!loaded || !deck || pairTotal < MIN_PAIRS || isFinished) return;
+    if (!deck || pairTotal < MIN_PAIRS || isFinished) return;
     const interval = setInterval(() => {
       setElapsedMs(Date.now() - roundStartMsRef.current);
     }, 100);
     return () => clearInterval(interval);
-  }, [loaded, deck, pairTotal, isFinished]);
+  }, [deck, pairTotal, isFinished]);
 
   const handleToggleFullscreen = async () => {
     if (!canFullscreen) return;
@@ -228,7 +247,7 @@ export default function MatchGameView({
     }
   };
 
-  const handleSelectTile = (tile: MatchTile) => {
+  const handleSelectTile = useCallback((tile: MatchTile) => {
     if (isFinished) return;
     if (matchedWordIds.includes(tile.wordId)) return;
     if (mismatchPair || justMatchedWordId) return;
@@ -332,28 +351,20 @@ export default function MatchGameView({
         setSelectedTileId(null);
       }, 480);
     }
-  };
-
-  if (!loaded) {
-    return (
-      <div className="flex h-[100dvh] items-center justify-center bg-white px-4 text-sm text-[#6E6E73]">
-        Đang chuẩn bị bàn ghép cặp...
-      </div>
-    );
-  }
+  }, [isFinished, matchedWordIds, mismatchPair, justMatchedWordId, selectedTileId, tiles, pairTotal, deckId, assignmentId]);
 
   if (!deck) {
     return (
-      <div className="flex h-[100dvh] flex-col items-center justify-center bg-white px-4 text-center text-[#1D1D1F]">
+      <div className="flex h-[100dvh] flex-col items-center justify-center bg-tc-card px-4 text-center text-tc-ink">
         <h1 className="text-2xl font-bold tracking-tight">
           Không tìm thấy bộ thẻ
         </h1>
-        <p className="mt-2 text-sm text-[#515154]">
+        <p className="mt-2 text-sm text-tc-ash">
           Bộ thẻ này không tồn tại hoặc đã bị xóa khỏi thư viện.
         </p>
         <Link
           href="/flashcard-demo"
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -373,49 +384,49 @@ export default function MatchGameView({
         paddingLeft: 'env(safe-area-inset-left)',
         paddingRight: 'env(safe-area-inset-right)',
       }}
-      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white text-[#1D1D1F] antialiased"
+      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-tc-card text-tc-ink antialiased"
     >
       {/* Full-bleed Top Bar: Chứa Thoát, Đồng hồ/Số cặp/Số sai to rõ, Toàn màn hình, Ván mới */}
-      <header className="shrink-0 border-b border-black/12 bg-[#F5F5F7]">
+      <header className="shrink-0 border-b border-tc-line bg-tc-paper">
         <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2 md:px-6 md:py-2.5 landscape:py-1.5">
           {/* Left: Thoát + Tên bộ (ẩn tên ở màn hẹp để nhường chỗ cho chỉ số to) */}
           <div className="flex items-center gap-2.5">
             <Link
               href={`/flashcard-demo/deck/${deck.id}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-[#0071E3] hover:underline md:text-base"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1 text-sm font-bold text-tc-sea-text hover:underline md:text-base"
             >
               <ArrowLeft className="h-4 w-4 md:h-5 md:w-5" />
               <span>Thoát</span>
             </Link>
-            <span className="hidden max-w-[220px] truncate text-sm font-semibold text-[#515154] lg:inline">
+            <span className="hidden max-w-[220px] truncate text-sm font-semibold text-tc-ash lg:inline">
               · {deck.title}
             </span>
           </div>
 
           {/* Center: Đồng hồ, Số cặp, Số sai to rõ */}
           <div className="flex items-center gap-3 sm:gap-5 md:gap-7">
-            <span className="inline-flex items-center gap-1.5 text-base font-extrabold tabular-nums text-[#1D1D1F] sm:text-xl md:text-2xl">
-              <Clock className="h-4 w-4 text-[#0071E3] sm:h-5 sm:w-5" />
+            <span className="inline-flex items-center gap-1.5 text-base font-extrabold tabular-nums text-tc-ink sm:text-xl md:text-2xl">
+              <Clock className="h-4 w-4 text-tc-sea-text sm:h-5 sm:w-5" />
               <span>{formatClockMmSs(totalDisplayMs)}</span>
               {mismatchPair && (
-                <span className="bg-[#D9531E] px-2 py-0.5 text-xs font-extrabold text-white sm:text-sm">
+                <span className="bg-tc-danger-surface px-2 py-0.5 text-xs font-extrabold text-tc-danger sm:text-sm">
                   +1 giây
                 </span>
               )}
             </span>
 
-            <span className="text-sm font-bold text-[#1D1D1F] sm:text-lg md:text-xl">
+            <span className="text-sm font-bold text-tc-ink sm:text-lg md:text-xl">
               <span className="hidden sm:inline">Cặp: </span>
-              <span className="tabular-nums text-[#0071E3]">
+              <span className="tabular-nums text-tc-sea-text">
                 {matchedWordIds.length}/{pairTotal}
               </span>
             </span>
 
-            <span className="text-sm font-bold text-[#515154] sm:text-lg md:text-xl">
+            <span className="text-sm font-bold text-tc-ash sm:text-lg md:text-xl">
               Sai:{' '}
               <span
                 className={`tabular-nums ${
-                  mistakes > 0 ? 'text-[#D9531E]' : 'text-[#1D1D1F]'
+                  mistakes > 0 ? 'text-tc-danger' : 'text-tc-ink'
                 }`}
               >
                 {mistakes}
@@ -423,7 +434,7 @@ export default function MatchGameView({
             </span>
 
             {bestTimeMs !== null && (
-              <span className="hidden items-center gap-1 text-sm font-bold text-[#168052] lg:inline-flex">
+              <span className="hidden items-center gap-1 text-sm font-bold text-tc-success lg:inline-flex">
                 <Award className="h-4 w-4" />
                 <span className="tabular-nums">
                   {formatDurationVi(bestTimeMs)}
@@ -442,7 +453,7 @@ export default function MatchGameView({
                   isFullscreen ? 'Thoát toàn màn hình' : 'Mở toàn màn hình'
                 }
                 title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-4 w-4" />
@@ -456,7 +467,7 @@ export default function MatchGameView({
               type="button"
               disabled={readyWords.length < MIN_PAIRS}
               onClick={() => startRound(readyWords, bestTimeMs)}
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-full border border-black/15 bg-white px-3 text-xs font-bold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] disabled:opacity-40 md:px-4 md:text-sm"
+              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-full border border-tc-line bg-tc-card px-3 text-xs font-bold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text disabled:opacity-40 md:px-4 md:text-sm"
             >
               <RotateCcw className="h-3.5 w-3.5 md:h-4 md:w-4" />
               <span className="hidden sm:inline">Ván mới</span>
@@ -469,12 +480,12 @@ export default function MatchGameView({
           <div
             role="status"
             aria-live="polite"
-            className={`flex min-h-[26px] w-full items-center justify-center gap-1.5 border-t border-black/8 px-3 py-1 text-center text-xs font-semibold sm:text-sm ${
+            className={`flex min-h-[26px] w-full items-center justify-center gap-1.5 border-t border-tc-line px-3 py-1 text-center text-xs font-semibold sm:text-sm ${
               mismatchPair
-                ? 'bg-[#D9531E] text-white'
+                ? 'bg-tc-danger-surface text-tc-danger'
                 : justMatchedWordId
-                  ? 'bg-[#168052] text-white'
-                  : 'bg-white text-[#515154]'
+                  ? 'bg-tc-success-surface text-tc-success'
+                  : 'bg-tc-card text-tc-ash'
             }`}
           >
             {mismatchPair && (
@@ -491,25 +502,25 @@ export default function MatchGameView({
       {/* Main Play Area: Lấp kín 100% phần còn lại dưới thanh trên, không bó bề ngang, không cuộn */}
       <main className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
         {readyWords.length < MIN_PAIRS ? (
-          <div className="m-auto max-w-lg border border-black/10 bg-[#F5F5F7] p-8 text-center">
-            <Grid2x2 className="mx-auto h-7 w-7 text-[#6E6E73]" />
-            <h1 className="mt-3 text-xl font-bold text-[#1D1D1F]">
+          <div className="m-auto max-w-lg border border-tc-line bg-tc-paper p-8 text-center">
+            <Grid2x2 className="mx-auto h-7 w-7 text-tc-ash" />
+            <h1 className="mt-3 text-xl font-bold text-tc-ink">
               Cần ít nhất {MIN_PAIRS} thẻ đủ hai mặt để chơi Ghép cặp
             </h1>
-            <p className="mt-1.5 text-sm text-[#515154]">
+            <p className="mt-1.5 text-sm text-tc-ash">
               Bộ thẻ hiện mới có <strong>{readyWords.length}</strong> thẻ đủ cả
               mặt tiếng Anh và nghĩa tiếng Việt.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <Link
                 href={`/flashcard-demo/edit/${deck.id}`}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
               >
                 Thêm thẻ trong trình soạn
               </Link>
               <Link
                 href={`/flashcard-demo/deck/${deck.id}`}
-                className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-5 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-tc-line-strong bg-tc-card px-5 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
               >
                 Về trang bộ thẻ
               </Link>
@@ -519,53 +530,53 @@ export default function MatchGameView({
           <div className="flex flex-1 items-center justify-center overflow-y-auto p-4 md:p-8">
             <section
               aria-label="Kết quả ván ghép cặp"
-              className="w-full max-w-3xl border border-black/10 bg-[#F5F5F7] p-6 md:p-10"
+              className="w-full max-w-3xl border border-tc-line bg-tc-paper p-6 md:p-10"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-[#168052]">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-tc-success">
                   <Check className="h-4 w-4" />
                   <span>Hoàn thành {pairTotal} cặp</span>
                 </span>
                 {isNewRecord && (
-                  <span className="bg-[#0071E3] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                  <span className="bg-tc-straw px-2.5 py-0.5 text-[11px] font-bold text-tc-on-straw">
                     Kỷ lục mới
                   </span>
                 )}
               </div>
 
-              <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1D1D1F] md:text-3xl">
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-tc-ink md:text-3xl">
                 Bạn đã ghép xong toàn bộ bàn chơi!
               </h1>
-              <p className="mt-1 text-sm text-[#515154]">
+              <p className="mt-1 text-sm text-tc-ash">
                 Lịch ôn lặp lại ngắt quãng của các từ không bị thay đổi.
               </p>
 
-              <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-black/10 pt-5 sm:grid-cols-4">
-                <div className="border-l-2 border-black/25 pl-3">
-                  <dt className="text-xs text-[#6E6E73]">Thời gian chơi</dt>
-                  <dd className="mt-0.5 text-xl font-bold tabular-nums text-[#1D1D1F] md:text-2xl">
+              <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-tc-line pt-5 sm:grid-cols-4">
+                <div className="border-l-2 border-tc-line-strong pl-3">
+                  <dt className="text-xs text-tc-ash">Thời gian chơi</dt>
+                  <dd className="mt-0.5 text-xl font-bold tabular-nums text-tc-ink md:text-2xl">
                     {formatDurationVi(elapsedMs)}
                   </dd>
                 </div>
-                <div className="border-l-2 border-[#D9531E] pl-3">
-                  <dt className="text-xs text-[#6E6E73]">
+                <div className="border-l-2 border-tc-danger pl-3">
+                  <dt className="text-xs text-tc-ash">
                     Thời gian phạt ({mistakes} lần sai)
                   </dt>
-                  <dd className="mt-0.5 text-xl font-bold tabular-nums text-[#D9531E] md:text-2xl">
+                  <dd className="mt-0.5 text-xl font-bold tabular-nums text-tc-danger md:text-2xl">
                     +{mistakes} giây
                   </dd>
                 </div>
-                <div className="border-l-2 border-[#0071E3] pl-3">
-                  <dt className="text-xs text-[#6E6E73]">Tổng thời gian</dt>
-                  <dd className="mt-0.5 text-xl font-bold tabular-nums text-[#0071E3] md:text-2xl">
+                <div className="border-l-2 border-tc-sea-line pl-3">
+                  <dt className="text-xs text-tc-ash">Tổng thời gian</dt>
+                  <dd className="mt-0.5 text-xl font-bold tabular-nums text-tc-sea-text md:text-2xl">
                     {formatDurationVi(totalDisplayMs)}
                   </dd>
                 </div>
-                <div className="border-l-2 border-[#168052] pl-3">
-                  <dt className="text-xs text-[#6E6E73]">
+                <div className="border-l-2 border-tc-success pl-3">
+                  <dt className="text-xs text-tc-ash">
                     Thành tích tốt nhất (theo tổng)
                   </dt>
-                  <dd className="mt-0.5 text-xl font-bold tabular-nums text-[#168052] md:text-2xl">
+                  <dd className="mt-0.5 text-xl font-bold tabular-nums text-tc-success md:text-2xl">
                     {bestTimeMs !== null ? formatDurationVi(bestTimeMs) : '—'}
                   </dd>
                 </div>
@@ -575,20 +586,20 @@ export default function MatchGameView({
                 <button
                   type="button"
                   onClick={() => startRound(readyWords, bestTimeMs)}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#0071E3] px-6 text-sm font-semibold text-white hover:bg-[#0076DF]"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>Chơi lại</span>
                 </button>
                 <Link
                   href={`/flashcard-demo/deck/${deck.id}`}
-                  className="inline-flex min-h-[46px] items-center rounded-full border border-black/20 bg-white px-6 text-sm font-semibold text-[#1D1D1F] hover:bg-[#F5F5F7]"
+                  className="inline-flex min-h-[46px] items-center rounded-full border border-tc-line-strong bg-tc-card px-6 text-sm font-semibold text-tc-ink hover:bg-tc-paper"
                 >
                   Về trang bộ thẻ
                 </Link>
                 <Link
                   href="/flashcard-demo"
-                  className="inline-flex min-h-[46px] items-center rounded-full bg-white px-6 text-sm font-semibold text-[#515154] hover:text-[#1D1D1F]"
+                  className="inline-flex min-h-[46px] items-center rounded-full bg-tc-card px-6 text-sm font-semibold text-tc-ash hover:text-tc-ink"
                 >
                   Về Thư viện
                 </Link>
@@ -616,27 +627,27 @@ export default function MatchGameView({
                   <div
                     key={tile.tileId}
                     aria-hidden="true"
-                    className="h-full min-h-0 w-full border border-dashed border-black/8 bg-[#F5F5F7]/35"
+                    className="h-full min-h-0 w-full border border-dashed border-tc-line bg-tc-paper"
                   />
                 );
               }
 
               let stateClasses =
                 tile.side === 'en'
-                  ? 'border-2 border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3]'
-                  : 'border-2 border-black/15 bg-[#F5F5F7] text-[#1D1D1F] hover:border-[#0071E3]';
+                  ? 'border-2 border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line'
+                  : 'border-2 border-tc-line bg-tc-paper text-tc-ink hover:border-tc-sea-line';
 
               if (isSelected) {
                 stateClasses =
-                  'border-[3px] border-[#005BB5] bg-[#0071E3] text-white shadow-inner';
+                  'border-[3px] border-tc-sea-line bg-tc-straw text-tc-on-straw shadow-inner';
               }
               if (isJustMatched) {
                 stateClasses =
-                  'border-[3px] border-[#0F5D3B] bg-[#168052] text-white';
+                  'border-[3px] border-tc-success bg-tc-success-surface text-tc-success';
               }
               if (isMismatched) {
                 stateClasses =
-                  'border-[3px] border-[#A63608] bg-[#D9531E] text-white';
+                  'border-[3px] border-tc-danger bg-tc-danger-surface text-tc-danger';
               }
 
               return (
@@ -645,13 +656,13 @@ export default function MatchGameView({
                   type="button"
                   onClick={() => handleSelectTile(tile)}
                   aria-pressed={isSelected}
-                  className={`flex h-full min-h-0 w-full touch-manipulation flex-col items-center justify-center overflow-hidden px-2.5 py-2 text-center transition-colors focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-[#0071E3] md:px-5 ${stateClasses}`}
+                  className={`flex h-full min-h-0 w-full touch-manipulation flex-col items-center justify-center overflow-hidden px-2.5 py-2 text-center transition-colors focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-tc-focus md:px-5 ${stateClasses}`}
                 >
                   <span
                     className={`mb-1 text-[10px] font-bold uppercase tracking-[0.08em] md:text-xs ${
                       isSelected || isJustMatched || isMismatched
-                        ? 'text-white/90'
-                        : 'text-[#6E6E73]'
+                        ? 'text-tc-ink'
+                        : 'text-tc-ash'
                     }`}
                   >
                     {tile.side === 'en' ? 'Tiếng Anh' : 'Nghĩa Việt'}
@@ -679,8 +690,8 @@ export default function MatchGameView({
                       }}
                       className={`mt-1 hidden text-sm md:block landscape:hidden lg:landscape:block ${
                         isSelected || isJustMatched || isMismatched
-                          ? 'text-white/90'
-                          : 'text-[#0071E3]'
+                          ? 'text-tc-ink'
+                          : 'text-tc-sea-text'
                       }`}
                     >
                       {tile.ipa}

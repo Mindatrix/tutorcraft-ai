@@ -1,0 +1,152 @@
+{
+  "id": "be-going-to-and-future-plans",
+  "title_vi": "Tương lai gần với be going to và phân biệt will / hiện tại tiếp diễn",
+  "title_en": "Be going to vs will and present continuous for future",
+  "group": "tenses",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + am / is / are + going to + V nguyên mẫu",
+    "negative": "S + am not / isn't / aren't + going to + V nguyên mẫu",
+    "question": "Am / Is / Are + S + going to + V nguyên mẫu?"
+  },
+  "usage": [
+    "Dùng be going to + V cho kế hoạch, dự định đã có từ trước lúc nói (I'm going to repaint my desk this weekend).",
+    "Dùng be going to + V cho dự đoán dựa trên dấu hiệu nhìn thấy rõ ngay lúc nói (Look at those dark clouds! It's going to rain).",
+    "Phân biệt với will: will dùng cho quyết định tức thì ngay lúc nói, lời hứa hoặc dự đoán theo ý kiến cá nhân (I think it will be fun).",
+    "Phân biệt với hiện tại tiếp diễn (be + V-ing): dùng cho lịch hẹn đã chốt giờ, địa điểm hoặc đã đặt vé (We're meeting the dentist at four tomorrow)."
+  ],
+  "signals": [
+    "Dấu hiệu thực tế trước mắt (Look!, Watch out!, Listen!) -> be going to",
+    "Đã có ý định từ trước (have decided, plan to, intend to) -> be going to",
+    "Quyết định đột xuất ngay lúc nói hoặc có I think / probably / I promise -> will",
+    "Lịch hẹn cố định có giờ/vé sẵn -> present continuous (be + V-ing)"
+  ],
+  "exam_traps": [
+    "Quên động từ to be trước going to: viết sai \"She going to visit Hue\" -> phải có is (She is going to visit Hue).",
+    "Dùng will khi có bằng chứng vật lý ngay trước mắt: \"Look at that wobbly stack of plates! It is going to fall\" (tự nhiên và chính xác hơn will fall).",
+    "Dùng be going to cho quyết định bật ra ngay tại thời điểm nói: \"The doorbell is ringing. — I'll answer it!\" (không nói I'm going to answer it)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Look at the thick grey sky! It will rain any minute now.",
+      "right": "Look at the thick grey sky! It is going to rain any minute now.",
+      "note": "Dự đoán dựa vào dấu hiệu rõ ràng nhìn thấy trước mắt dùng be going to."
+    },
+    {
+      "wrong": "Oh, I forgot my umbrella! — Don't worry, I am going to lend you mine.",
+      "right": "Oh, I forgot my umbrella! — Don't worry, I will lend you mine.",
+      "note": "Lời đề nghị giúp đỡ nảy ra ngay lúc nói dùng will ('ll)."
+    },
+    {
+      "wrong": "They going to plant young bamboo along the fence next Sunday.",
+      "right": "They are going to plant young bamboo along the fence next Sunday.",
+      "note": "Luôn chia đủ to be (am/is/are) trước going to."
+    }
+  ],
+  "examples": [
+    {
+      "en": "We saved up our allowance because we are going to buy a sturdy tent for autumn camping.",
+      "vi": "Chúng tôi đã để dành tiền tiêu vặt vì chúng tôi dự định mua một chiếc lều chắc chắn cho chuyến cắm trại mùa thu."
+    },
+    {
+      "en": "Watch out! That loose flower pot on the railing is going to slip off.",
+      "vi": "Coi chừng! Chậu hoa lỏng lẻo trên lan can sắp trượt xuống rồi."
+    },
+    {
+      "en": "Our dentist appointment is confirmed; I am seeing Dr. Hai at three tomorrow afternoon.",
+      "vi": "Lịch khám răng đã xác nhận rồi; tôi sẽ gặp bác sĩ Hải lúc ba giờ chiều mai."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Look at how fast the river is rising! The lower footbridge ___ flood soon.",
+      "options": [
+        "will",
+        "is going to",
+        "is flooding",
+        "floods"
+      ],
+      "answerIndex": 1,
+      "explanation": "Có dấu hiệu thực tế nhìn thấy ngay lúc nói (the river is rising) -> dùng be going to."
+    },
+    {
+      "question": "This suitcase is too heavy for the stairs. — Hold on, I ___ carry it up for you.",
+      "options": [
+        "will",
+        "am going to",
+        "am carrying",
+        "carry"
+      ],
+      "answerIndex": 0,
+      "explanation": "Quyết định giúp đỡ nảy ra tức thì ngay lúc nói dùng will."
+    },
+    {
+      "question": "My sister has already bought the fabric because she ___ sew a tote bag this weekend.",
+      "options": [
+        "will",
+        "sews",
+        "is going to",
+        "going to"
+      ],
+      "answerIndex": 2,
+      "explanation": "Dự định đã chuẩn bị từ trước (bought the fabric) dùng is going to + V."
+    },
+    {
+      "question": "We already booked the studio room; our choir ___ there at five tomorrow.",
+      "options": [
+        "rehearses to",
+        "will rehearsing",
+        "going to rehearse",
+        "is rehearsing"
+      ],
+      "answerIndex": 3,
+      "explanation": "Lịch hẹn đã chốt phòng và giờ cụ thể (booked the studio room, at five tomorrow) dùng hiện tại tiếp diễn (is rehearsing)."
+    },
+    {
+      "question": "Chọn câu dùng dạng tương lai ĐÚNG ngữ cảnh.",
+      "options": [
+        "Watch out! You will step on that wet paint!",
+        "I promise I am going to return your dictionary tonight.",
+        "Are you going to join the weekend river cleanup next month?",
+        "He going to start evening guitar lessons in September."
+      ],
+      "answerIndex": 2,
+      "explanation": "Hỏi về dự định sắp tới dùng Are you going to + V; các câu còn lại thiếu to be hoặc chọn sai will/going to."
+    }
+  ],
+  "related": [
+    "future-simple",
+    "present-continuous",
+    "future-continuous"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

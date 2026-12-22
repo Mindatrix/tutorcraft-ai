@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Body không phải JSON hợp lệ.' }, { status: 400 });
   }
   try {
-    const res = await sessions.act(token, { kind: 'answer', questionId: body.questionId, chosenIdx: body.chosenIdx, response: body.response }, answerGuard(token), answerGolden);
+    const res = await sessions.act(token, { kind: 'answer', questionId: body.questionId, chosenIdx: body.chosenIdx, response: body.response, ...{ cell: body.cell } }, answerGuard(token), answerGolden);
     const task = matchAnswerTask(res);
     if (task) after(task);
     // C4.16 coins, from the server's own grading, timing and streak (wrong = 0, never negative).

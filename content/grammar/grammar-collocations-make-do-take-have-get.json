@@ -1,0 +1,150 @@
+{
+  "id": "grammar-collocations-make-do-take-have-get",
+  "title_vi": "Collocation ngữ pháp dễ nhầm: make / do / take / have / get",
+  "title_en": "Core grammatical collocations: make, do, take, have, get",
+  "group": "verb-patterns",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "MAKE (tạo ra kết quả / quyết định): make a decision, make a mistake, make progress, make an effort\nDO (thực hiện công việc / nhiệm vụ): do homework, do housework, do research, do a favor\nTAKE (hành động / cơ hội / thời gian): take a break, take notes, take responsibility, take an exam\nHAVE (trải nghiệm / hoạt động): have a conversation, have a shower, have difficulty (in) + V-ing\nGET (thay đổi trạng thái / nhận được): get dressed, get lost, get ready, get permission",
+    "negative": "Chia phủ định bình thường theo thì của động từ chính:\nHe didn't make a mistake. | She hasn't done her research yet.",
+    "question": "Did you take notes during the lecture?\nHave they made a decision yet?"
+  },
+  "usage": [
+    "Nguyên tắc phân biệt MAKE vs DO: dùng MAKE khi nhấn mạnh tạo ra sản phẩm, kế hoạch, quyết định hoặc tác động mới; dùng DO cho công việc, nhiệm vụ, việc nhà hoặc hoạt động chung không tạo ra vật phẩm cụ thể.",
+    "Dùng TAKE với các hành động chủ động mang tính bước đi hoặc tiếp nhận (take notes, take a risk, take advantage of, take part in).",
+    "Dùng HAVE khi nói về bữa ăn, nghỉ ngơi, tương tác hoặc khó khăn (have a chat, have a rest, have trouble + V-ing).",
+    "Dùng GET để diễn tả sự chuyển đổi trạng thái (get tired, get married, get used to) hoặc đạt được thứ gì (get a degree, get feedback).",
+    "Lưu ý Anh-Anh và Anh-Mỹ: Anh-Anh thường nói have a shower / have a break / sit an exam; Anh-Mỹ phổ biến take a shower / take a break / take an exam."
+  ],
+  "signals": [
+    "Danh từ chỉ kết quả / quyết định / nỗ lực -> thường đi với MAKE",
+    "Danh từ chỉ bài tập / việc nhà / nghiên cứu -> thường đi với DO",
+    "Cụm cố định có giới từ đi kèm: take part in, take care of, have difficulty + V-ing"
+  ],
+  "exam_traps": [
+    "Dịch thẳng từng chữ từ tiếng Việt \"làm bài tập / làm lỗi / làm quyết định\": nói sai \"make homework\", \"do a mistake\", \"do a decision\" -> đúng là do homework, make a mistake, make a decision.",
+    "Nhầm động từ với research và progress: nói \"do research\" (không nói make research) và \"make progress\" (không nói do progress).",
+    "Dùng to V sau \"have difficulty / have trouble\": đúng ngữ pháp là have difficulty / trouble + (in) + V-ing."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "After comparing both offers, Minh finally did a clear decision.",
+      "right": "After comparing both offers, Minh finally made a clear decision.",
+      "note": "Decision luôn đi với động từ make (make a decision)."
+    },
+    {
+      "wrong": "Our biology group will make research on urban pollinators this semester.",
+      "right": "Our biology group will do research on urban pollinators this semester.",
+      "note": "Research đi với động từ do (do research hoặc conduct research), không dùng make."
+    },
+    {
+      "wrong": "Newcomers sometimes have difficulty to understand fast local accents.",
+      "right": "Newcomers sometimes have difficulty understanding fast local accents.",
+      "note": "Sau have difficulty / have trouble dùng V-ing (understanding), không dùng to V."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Even small daily reviews help learners make steady progress in listening.",
+      "vi": "Ngay cả những buổi ôn ngắn hằng ngày cũng giúp người học tiến bộ đều trong kỹ năng nghe."
+    },
+    {
+      "en": "Could you do me a quick favor and water the basil pots while I am away?",
+      "vi": "Bạn có thể giúp tôi một việc nhỏ là tưới mấy chậu húng quế lúc tôi đi vắng không?"
+    },
+    {
+      "en": "Students who take clear notes during science labs rarely miss key measurements.",
+      "vi": "Học sinh ghi chép rõ ràng trong giờ thí nghiệm khoa học hiếm khi bỏ sót các số đo quan trọng."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Everyone in the design team ___ a genuine effort to finish the prototype on time.",
+      "options": [
+        "did",
+        "made",
+        "took",
+        "got"
+      ],
+      "answerIndex": 1,
+      "explanation": "Cụm cố định mang nghĩa \"nỗ lực\" là make an effort."
+    },
+    {
+      "question": "Before writing the report, the interns need to ___ thorough research on solar costs.",
+      "options": [
+        "do",
+        "make",
+        "have",
+        "get"
+      ],
+      "answerIndex": 0,
+      "explanation": "Research luôn kết hợp với động từ do (do research)."
+    },
+    {
+      "question": "The team captain refused to ___ responsibility for missing the registration deadline.",
+      "options": [
+        "do",
+        "make",
+        "take",
+        "get"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cụm \"chịu trách nhiệm\" trong tiếng Anh là take responsibility."
+    },
+    {
+      "question": "Some hikers had trouble ___ the narrow trail markers in thick morning fog.",
+      "options": [
+        "spot",
+        "to spot",
+        "spotted",
+        "spotting"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cấu trúc chuẩn là have trouble / have difficulty + (in) + V-ing (spotting)."
+    },
+    {
+      "question": "Chọn câu kết hợp động từ – danh từ ĐÚNG chuẩn.",
+      "options": [
+        "Let's do a quick break before reviewing chapter four.",
+        "She made remarkable progress after joining the weekly speaking club.",
+        "He did two spelling mistakes on the invitation card.",
+        "Please make your homework before turning on the television."
+      ],
+      "answerIndex": 1,
+      "explanation": "Make progress đúng chuẩn; các câu còn lại sai collocation (take/have a break, make mistakes, do homework)."
+    }
+  ],
+  "related": [
+    "causative-have-get",
+    "bare-infinitive-patterns",
+    "phrasal-verbs-grammar"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}

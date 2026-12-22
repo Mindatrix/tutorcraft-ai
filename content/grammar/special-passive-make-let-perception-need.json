@@ -1,0 +1,151 @@
+{
+  "id": "special-passive-make-let-perception-need",
+  "title_vi": "Bị động đặc biệt: make / let, động từ tri giác và need + V-ing",
+  "title_en": "Special passive forms: make/let, perception verbs, and need + V-ing",
+  "group": "passive",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "make: S + be + made + TO V\nlet: S + be + allowed + TO V (không dùng be let + V)\nTri giác (see / hear / watch): S + be + seen/heard + TO V (trọn vẹn) HOẶC V-ing (đang diễn ra)\nneed (vật làm chủ ngữ): S (vật) + need(s) + V-ing = need(s) + to be + V3/ed",
+    "negative": "S + be not made + to V | S + be not allowed + to V\nS (vật) + doesn't/don't need + V-ing (hoặc to be + V3/ed)",
+    "question": "Were they made to wait? / Does the roof need repairing?"
+  },
+  "usage": [
+    "Make ở chủ động đi với V0 (make O V), nhưng sang bị động BẮT BUỘC trả lại to: be made to V.",
+    "Let hiếm khi chia bị động trực tiếp với động từ theo sau; hãy chuyển sang be allowed to V.",
+    "Động từ tri giác (see, hear, watch, notice): khi chủ động là V0 (chứng kiến cả hành động) thì bị động đổi thành to V; khi chủ động là V-ing (đang diễn ra) thì bị động giữ nguyên V-ing.",
+    "Với chủ ngữ là đồ vật, need + V-ing mang nghĩa bị động tương đương need + to be + V3/ed (The chain needs oiling = needs to be oiled)."
+  ],
+  "signals": [
+    "be made + to V (trả lại to ở bị động)",
+    "Chuyển câu có let sang bị động -> dùng be allowed to V",
+    "Chủ ngữ là đồ vật + need(s) + V-ing / to be V3/ed",
+    "be seen / be heard / be watched + to V hoặc V-ing"
+  ],
+  "exam_traps": [
+    "Quên trả lại to sau be made và be seen/heard (khi diễn tả hành động trọn vẹn): viết sai \"was made sign\" hay \"was seen enter\" -> phải là \"was made to sign\", \"was seen to enter\".",
+    "Dùng \"was let to go\" thay cho \"was allowed to go\" khi đổi câu có let sang bị động.",
+    "Nhầm chủ ngữ người và vật với need: người cần làm gì dùng need + to V (I need to fix the hinge); vật cần được làm gì dùng need + V-ing / to be V3 (The hinge needs fixing)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Every visitor was made leave backpacks in the entrance locker.",
+      "right": "Every visitor was made to leave backpacks in the entrance locker.",
+      "note": "Make ở thể bị động luôn đi với to V (to leave)."
+    },
+    {
+      "wrong": "The broken wooden bench in the courtyard needs to repaint soon.",
+      "right": "The broken wooden bench in the courtyard needs repainting soon.",
+      "note": "Chủ ngữ là đồ vật (bench) mang nghĩa bị động nên dùng needs repainting hoặc needs to be repainted."
+    },
+    {
+      "wrong": "Children under twelve are not let enter the chemistry lab alone.",
+      "right": "Children under twelve are not allowed to enter the chemistry lab alone.",
+      "note": "Chuyển let sang thể bị động phải dùng be allowed to V."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Before the bridge opened, cyclists were made to dismount and walk across.",
+      "vi": "Trước khi cây cầu thông xe hoàn toàn, người đi xe đạp được yêu cầu xuống xe dắt bộ qua cầu."
+    },
+    {
+      "en": "The suspect was seen climbing over the garden wall shortly after midnight.",
+      "vi": "Nghi phạm bị trông thấy đang trèo qua bức tường vườn ngay sau nửa đêm."
+    },
+    {
+      "en": "These library headphones need cleaning because dozens of students share them daily.",
+      "vi": "Những chiếc tai nghe thư viện này cần được vệ sinh vì hàng chục học sinh dùng chung mỗi ngày."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Because the storm knocked out power, passengers were made ___ inside the terminal.",
+      "options": [
+        "wait",
+        "to wait",
+        "waiting",
+        "waited"
+      ],
+      "answerIndex": 1,
+      "explanation": "Bị động của make bắt buộc trả lại to: be made + to V."
+    },
+    {
+      "question": "Your bicycle brakes squeak loudly; they really need ___ before the downhill ride.",
+      "options": [
+        "to adjust",
+        "adjust",
+        "adjusting",
+        "adjusted"
+      ],
+      "answerIndex": 2,
+      "explanation": "Chủ ngữ là đồ vật (brakes) + need + V-ing (adjusting) mang nghĩa bị động \"cần được chỉnh lại\"."
+    },
+    {
+      "question": "The stray fox was heard ___ through the dry leaves behind the cabin.",
+      "options": [
+        "rustling",
+        "rustle",
+        "to rustled",
+        "rustled"
+      ],
+      "answerIndex": 0,
+      "explanation": "Động từ tri giác ở bị động đi với V-ing khi diễn tả hành động đang diễn ra (was heard rustling)."
+    },
+    {
+      "question": "Câu bị động nào viết lại ĐÚNG cho \"The curator didn't let tourists touch the scrolls\"?",
+      "options": [
+        "Tourists weren't let touch the scrolls.",
+        "Tourists weren't let to touch the scrolls.",
+        "Tourists weren't allowed touching the scrolls.",
+        "Tourists weren't allowed to touch the scrolls."
+      ],
+      "answerIndex": 3,
+      "explanation": "Bị động tương ứng của let + O + V là be allowed + to V."
+    },
+    {
+      "question": "The antique wall clock needs ___ by a specialist rather than repaired at home.",
+      "options": [
+        "to inspect",
+        "to be inspected",
+        "inspecting to be",
+        "inspect"
+      ],
+      "answerIndex": 1,
+      "explanation": "Với chủ ngữ là vật, need + to be + V3/ed (to be inspected) tương đương need + V-ing."
+    }
+  ],
+  "related": [
+    "passive-present-past-simple",
+    "passive-modals",
+    "causative-have-get",
+    "bare-infinitive-patterns"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}

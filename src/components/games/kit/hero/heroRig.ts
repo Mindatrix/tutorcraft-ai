@@ -42,7 +42,9 @@ export function heroShoulders(f: HeroFrame): { front: Pt; back: Pt } {
 }
 
 export const add = (a: Pt, b: Pt, k = 1): Pt => ({ x: a.x + b.x * k, y: a.y + b.y * k });
-export const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
+// Math.sqrt, not Math.hypot: hypot's last bit is not the same in every browser, and these numbers
+// end up in the SVG (a hydration warning on Safari; kit/svgNum.ts). sqrt is exact in IEEE 754.
+export const dist = (a: Pt, b: Pt) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 
 /** Two equal segments from `s` to `h`: the elbow bends down (or the arm is straight when too far). */
 export function elbow(s: Pt, h: Pt, seg: number): Pt {

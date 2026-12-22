@@ -143,8 +143,16 @@ export default function ImagePickerPanel({
       });
     } catch (err) {
       if (!mountedRef.current || uploadId !== uploadRequestIdRef.current) return;
+      const rawMsg = err instanceof Error ? err.message : '';
+      const isFriendlyVi =
+        rawMsg.length > 0 &&
+        /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(
+          rawMsg,
+        );
       setUploadError(
-        err instanceof Error ? err.message : 'Không thể tải ảnh từ máy.',
+        isFriendlyVi
+          ? rawMsg
+          : 'Không thể tải ảnh từ máy. Vui lòng chọn tệp ảnh khác và thử lại.',
       );
     } finally {
       if (mountedRef.current && uploadId === uploadRequestIdRef.current) {
@@ -160,15 +168,15 @@ export default function ImagePickerPanel({
   return (
     <div
       aria-label="Chọn ảnh minh họa cho thẻ"
-      className="mt-4 border-t-2 border-[#0071E3] bg-[#F5F5F7] p-4 md:p-5"
+      className="mt-4 border-t-2 border-tc-sea-line bg-tc-paper p-4 md:p-5"
     >
       {/* Header */}
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#0071E3]">
+          <p className="text-base font-bold uppercase tracking-[0.08em] text-tc-sea-text">
             Mục 4 · Chọn ảnh minh họa
           </p>
-          <p className="mt-0.5 text-xs text-[#515154]">
+          <p className="mt-0.5 text-base text-tc-ash">
             Tìm trong kho ảnh giữ chỗ cục bộ (sẵn sàng nối Pixabay) hoặc tải ảnh từ máy (tự thu nhỏ cạnh dài tối đa 600px).
           </p>
         </div>
@@ -176,7 +184,7 @@ export default function ImagePickerPanel({
           type="button"
           onClick={onClose}
           aria-label="Đóng khung chọn ảnh"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/15 bg-white text-[#515154] hover:text-[#1D1D1F]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-tc-line bg-tc-card text-tc-ash hover:text-tc-ink"
         >
           <X className="h-4 w-4" />
         </button>
@@ -189,7 +197,7 @@ export default function ImagePickerPanel({
       >
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6E73]"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-tc-ash"
             aria-hidden="true"
           />
           <label htmlFor="image-search-input" className="sr-only">
@@ -201,13 +209,13 @@ export default function ImagePickerPanel({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Nhập từ tiếng Anh hoặc nghĩa tiếng Việt..."
-            className="min-h-[44px] w-full rounded-full border border-black/15 bg-white pl-10 pr-4 text-sm text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-none"
+            className="min-h-[44px] w-full rounded-full border border-tc-line bg-tc-card pl-10 pr-4 text-base text-tc-ink placeholder:text-tc-ash focus:border-tc-focus focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] active:scale-95"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-tc-straw px-5 text-base font-semibold text-tc-on-straw hover:bg-tc-straw active:scale-95"
         >
           Tìm ảnh
         </button>
@@ -217,7 +225,7 @@ export default function ImagePickerPanel({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {suggestedKeywords.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-[#6E6E73]">Gợi ý:</span>
+            <span className="text-base text-tc-ash">Gợi ý:</span>
             {suggestedKeywords.map((kw) => (
               <button
                 key={kw}
@@ -226,7 +234,7 @@ export default function ImagePickerPanel({
                   setQuery(kw);
                   void runSearch(kw);
                 }}
-                className="min-h-[44px] rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+                className="min-h-[44px] rounded-full border border-tc-line bg-tc-card px-3.5 text-base font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
               >
                 {kw}
               </button>
@@ -246,7 +254,7 @@ export default function ImagePickerPanel({
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3] disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-base font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text disabled:opacity-50"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>{uploading ? 'Đang thu nhỏ...' : 'Tải ảnh từ máy'}</span>
@@ -256,7 +264,7 @@ export default function ImagePickerPanel({
             <button
               type="button"
               onClick={() => onSelectImage(null)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#D9531E]/40 bg-white px-3.5 text-xs font-semibold text-[#D9531E] hover:bg-[#FDF1EB]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-danger bg-tc-card px-3.5 text-base font-semibold text-tc-danger hover:bg-tc-danger-surface"
             >
               <ImageOff className="h-3.5 w-3.5" />
               <span>Bỏ ảnh</span>
@@ -268,7 +276,7 @@ export default function ImagePickerPanel({
       {uploadError && (
         <div
           role="alert"
-          className="mt-3 flex items-center gap-2 border-l-2 border-[#D9531E] bg-[#FDF1EB] px-3 py-2 text-xs text-[#A63608]"
+          className="mt-3 flex items-center gap-2 border-l-2 border-tc-danger bg-tc-danger-surface px-3 py-2 text-base text-tc-danger"
         >
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{uploadError}</span>
@@ -278,22 +286,29 @@ export default function ImagePickerPanel({
       {/* States: Loading / Error / Empty / Grid (4-8 images) */}
       <div className="mt-4">
         {status === 'loading' && (
-          <div className="flex items-center justify-center gap-2 border border-black/10 bg-white py-10 text-sm text-[#515154]">
-            <Loader2 className="h-4 w-4 animate-spin text-[#0071E3]" />
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-center gap-2 border border-tc-line bg-tc-card py-10 text-base text-tc-ash"
+          >
+            <Loader2 className="h-4 w-4 animate-spin text-tc-sea-text" />
             <span>Đang tìm ảnh phù hợp...</span>
           </div>
         )}
 
         {status === 'error' && (
-          <div className="border border-[#D9531E]/30 bg-white p-6 text-center">
-            <AlertCircle className="mx-auto h-6 w-6 text-[#D9531E]" />
-            <p className="mt-2 text-sm font-semibold text-[#1D1D1F]">
+          <div
+            role="alert"
+            className="border border-tc-danger bg-tc-card p-6 text-center"
+          >
+            <AlertCircle className="mx-auto h-6 w-6 text-tc-danger" />
+            <p className="mt-2 text-base font-semibold text-tc-ink">
               {errorMsg}
             </p>
             <button
               type="button"
               onClick={() => void runSearch(query)}
-              className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0071E3] px-4 text-xs font-semibold text-white hover:bg-[#0076DF]"
+              className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-base font-semibold text-tc-on-straw hover:bg-tc-straw"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Thử tìm lại</span>
@@ -302,11 +317,11 @@ export default function ImagePickerPanel({
         )}
 
         {status === 'empty' && (
-          <div className="border border-black/10 bg-white p-6 text-center">
-            <p className="text-sm font-semibold text-[#1D1D1F]">
+          <div className="border border-tc-line bg-tc-card p-6 text-center">
+            <p className="text-base font-semibold text-tc-ink">
               Không có kết quả cho &ldquo;{query}&rdquo;.
             </p>
-            <p className="mt-1 text-xs text-[#6E6E73]">
+            <p className="mt-1 text-base text-tc-ash">
               Thử đổi từ khóa ngắn hơn, tải ảnh từ máy hoặc xem toàn bộ kho ảnh giữ chỗ.
             </p>
             <button
@@ -315,7 +330,7 @@ export default function ImagePickerPanel({
                 setQuery('');
                 void runSearch('');
               }}
-              className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-[#0071E3] px-4 text-xs font-semibold text-[#0071E3] hover:bg-[#EDF5FF]"
+              className="mt-3 inline-flex min-h-[44px] items-center rounded-full border border-tc-sea-line px-4 text-base font-semibold text-tc-sea-text hover:bg-tc-sea-surface"
             >
               Xem toàn bộ ảnh giữ chỗ
             </button>
@@ -331,10 +346,10 @@ export default function ImagePickerPanel({
               return (
                 <div
                   key={item.id}
-                  className={`flex flex-col border bg-white transition-colors ${
+                  className={`flex flex-col border bg-tc-card transition-colors ${
                     isSelected
-                      ? 'border-2 border-[#0071E3]'
-                      : 'border-black/12 hover:border-black/30'
+                      ? 'border-2 border-tc-sea-line'
+                      : 'border-tc-line hover:border-tc-line-strong'
                   }`}
                 >
                   <button
@@ -349,7 +364,7 @@ export default function ImagePickerPanel({
                       className="h-28 w-full object-cover"
                     />
                     {isSelected && (
-                      <span className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#0071E3] text-white">
+                      <span className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-tc-straw text-tc-on-straw">
                         <Check className="h-3.5 w-3.5" />
                       </span>
                     )}
@@ -357,19 +372,19 @@ export default function ImagePickerPanel({
 
                   <div className="flex flex-1 flex-col justify-between p-2.5">
                     <div>
-                      <p className="text-xs font-semibold text-[#1D1D1F]">
+                      <p className="text-base font-semibold text-tc-ink">
                         {item.title}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#6E6E73]">
+                      <p className="mt-0.5 text-base text-tc-ash">
                         {item.image.attribution}
                       </p>
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between gap-1 border-t border-black/10 pt-1">
+                    <div className="mt-2 flex items-center justify-between gap-1 border-t border-tc-line pt-1">
                       <button
                         type="button"
                         onClick={() => onSelectImage({ ...item.image })}
-                        className="inline-flex min-h-[44px] items-center px-1 text-xs font-semibold text-[#0071E3] hover:underline"
+                        className="inline-flex min-h-[44px] items-center px-1 text-base font-semibold text-tc-sea-text hover:underline"
                       >
                         {isSelected ? 'Đang chọn' : 'Chọn ảnh'}
                       </button>
@@ -383,7 +398,7 @@ export default function ImagePickerPanel({
                           }))
                         }
                         disabled={isReported}
-                        className="inline-flex min-h-[44px] items-center gap-1 px-1 text-[11px] text-[#6E6E73] hover:text-[#D9531E] disabled:text-[#A63608]"
+                        className="inline-flex min-h-[44px] items-center gap-1 px-1 text-base text-tc-ash hover:text-tc-danger disabled:text-tc-danger"
                       >
                         <Flag className="h-3 w-3" />
                         <span>{isReported ? 'Đã báo cáo' : 'Báo cáo'}</span>
@@ -398,24 +413,24 @@ export default function ImagePickerPanel({
       </div>
 
       {/* Footer: Tutor-only Google Search */}
-      <div className="mt-4 flex flex-col gap-2 border-t border-black/10 pt-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-4 flex flex-col gap-2 border-t border-tc-line pt-3 sm:flex-row sm:items-center sm:justify-between">
         {viewerRole === 'tutor' ? (
           <div className="flex flex-wrap items-center gap-2.5">
             <a
               href={googleSearchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/20 bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3.5 text-base font-semibold text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               <span>Tìm trên Google</span>
             </a>
-            <span className="text-[11px] text-[#515154]">
+            <span className="text-base text-tc-ash">
               Chỉ dành cho gia sư — nhớ kiểm tra bản quyền và quyền dùng ảnh trước khi lưu.
             </span>
           </div>
         ) : (
-          <span className="text-[11px] text-[#6E6E73]">
+          <span className="text-base text-tc-ash">
             Chế độ học sinh: chỉ chọn từ kho ảnh kiểm duyệt hoặc ảnh tải lên.
           </span>
         )}

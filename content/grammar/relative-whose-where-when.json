@@ -1,0 +1,149 @@
+{
+  "id": "relative-whose-where-when",
+  "title_vi": "Đại từ và trạng từ quan hệ whose, where, when",
+  "title_en": "Relative words: whose, where, when",
+  "group": "clauses",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Sở hữu: Danh từ + whose + danh từ + V / S + V\nNơi chốn: Danh từ nơi chốn + where + S + V\nThời gian: Danh từ thời gian + when + S + V",
+    "negative": "Danh từ + whose / where / when + S + trợ động từ phủ định + V",
+    "question": "Trợ động từ + S + V + danh từ + whose / where / when + ...?"
+  },
+  "usage": [
+    "Dùng whose để chỉ sự sở hữu cho cả người lẫn vật (thay cho his, her, their, its): I spoke to a student whose notebook was left in the lab.",
+    "Dùng where thay cho trạng ngữ chỉ nơi chốn (in/at/on + which) khi mệnh đề sau đã đủ chủ ngữ và tân ngữ: This is the coastal town where my parents met.",
+    "Dùng when thay cho trạng ngữ chỉ thời gian (on/in/at + which): Autumn is the season when the hillsides turn golden."
+  ],
+  "signals": [
+    "Ngay sau whose luôn là một danh từ không có mạo từ (whose brother, whose roof)",
+    "Sau where / when luôn là một mệnh đề hoàn chỉnh (S + V) và không lặp lại giới từ in/at/on/there",
+    "Danh từ trước where chỉ địa điểm (village, cafe, room); trước when chỉ thời gian (day, year, summer)"
+  ],
+  "exam_traps": [
+    "Nhầm where với which khi địa điểm đóng vai trò chủ ngữ hoặc tân ngữ: \"The cafe which we visited\" (visit cần tân ngữ nên dùng which), còn \"The cafe where we studied\" (study ở đó nên dùng where).",
+    "Lặp lại từ there hoặc giới từ thừa cuối câu khi đã dùng where: không viết \"The park where we walk in\" hay \"where we walk there\".",
+    "Nhầm whose (sở hữu) với who's (viết tắt của who is / who has)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "That is the village where my grandfather grew up in.",
+      "right": "That is the village where my grandfather grew up.",
+      "note": "Where đã mang nghĩa in which nên không giữ lại giới từ in ở cuối câu."
+    },
+    {
+      "wrong": "This is the museum where we visited last Sunday.",
+      "right": "This is the museum which we visited last Sunday.",
+      "note": "Động từ visit cần tân ngữ trực tiếp (visit a museum), nên phải dùng which/that."
+    },
+    {
+      "wrong": "The boy who's bicycle was repaired thanked the mechanic.",
+      "right": "The boy whose bicycle was repaired thanked the mechanic.",
+      "note": "Whose chỉ sự sở hữu, còn who's là viết tắt của who is hoặc who has."
+    }
+  ],
+  "examples": [
+    {
+      "en": "We stayed at a guesthouse whose balcony looked straight out over the pine valley.",
+      "vi": "Chúng tôi ở một nhà nghỉ có ban công nhìn thẳng ra thung lũng thông."
+    },
+    {
+      "en": "That quiet alley is where I first learned to ride a bicycle.",
+      "vi": "Con hẻm yên tĩnh kia là nơi tôi lần đầu học đi xe đạp."
+    },
+    {
+      "en": "I still remember the afternoon when the whole class planted flowers in the yard.",
+      "vi": "Tôi vẫn nhớ buổi chiều hôm cả lớp cùng trồng hoa ngoài sân."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The photographer ___ pictures won first prize lives down our street.",
+      "options": [
+        "who",
+        "whose",
+        "who's",
+        "which"
+      ],
+      "answerIndex": 1,
+      "explanation": "Trước danh từ pictures cần đại từ quan hệ chỉ sở hữu whose."
+    },
+    {
+      "question": "This is the library ___ I usually prepare for my group presentations.",
+      "options": [
+        "which",
+        "when",
+        "where",
+        "whose"
+      ],
+      "answerIndex": 2,
+      "explanation": "Mệnh đề sau đã đầy đủ (I prepare for my group presentations tại thư viện đó) nên dùng trạng từ quan hệ where."
+    },
+    {
+      "question": "This is the library ___ opened two blocks from our apartment last month.",
+      "options": [
+        "which",
+        "where",
+        "when",
+        "whose"
+      ],
+      "answerIndex": 0,
+      "explanation": "Chỗ trống làm chủ ngữ cho động từ opened nên phải dùng which (không dùng where)."
+    },
+    {
+      "question": "Sunday morning is the only time ___ the whole family can eat breakfast together.",
+      "options": [
+        "which",
+        "where",
+        "whose",
+        "when"
+      ],
+      "answerIndex": 3,
+      "explanation": "Bổ nghĩa cho danh từ chỉ thời gian the only time với mệnh đề hoàn chỉnh phía sau: dùng when."
+    },
+    {
+      "question": "Chọn câu viết đúng.",
+      "options": [
+        "The bakery where we bought warm rolls there is closed today.",
+        "The bakery where we bought warm rolls is closed today.",
+        "The bakery when we bought warm rolls is closed today.",
+        "The bakery whose we bought warm rolls is closed today."
+      ],
+      "answerIndex": 1,
+      "explanation": "Dùng where cho địa điểm the bakery và không lặp lại từ there."
+    }
+  ],
+  "related": [
+    "relative-pronouns-who-which-that",
+    "defining-relative-clauses",
+    "relative-preposition-whom-which"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
