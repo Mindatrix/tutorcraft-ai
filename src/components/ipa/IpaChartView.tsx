@@ -14,6 +14,7 @@ import {
   AlertCircle,
   AudioLines,
   BookOpen,
+  Check,
   Gauge,
   Headphones,
   Layers,
@@ -24,6 +25,7 @@ import {
   Trash2,
   Volume2,
 } from 'lucide-react';
+import { TcSiteBar } from '../ui/TcSiteBar';
 import {
   getMissingAccentMessage,
   getVoicesForAccent,
@@ -459,85 +461,72 @@ export default function IpaChartView() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
-      {/* Sticky Translucent Apple-Style Header */}
-      <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 md:px-8">
+    <div data-tc-page className="min-h-screen bg-tc-paper text-tc-ink antialiased">
+      <TcSiteBar />
+
+      {/* Sub-header navigation for IPA */}
+      <div className="border-b border-tc-line bg-tc-card">
+        <div className="mx-auto flex min-h-14 max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-1.5 md:px-8">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <StudyBackLink />
             <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0071E3] text-white"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-tc-button border border-tc-sea-line bg-tc-sea-surface text-tc-sea-text"
               aria-hidden="true"
             >
               <AudioLines className="h-4 w-4" />
             </span>
-            <span className="hidden text-[15px] font-bold tracking-tight text-[#1D1D1F] sm:inline">
-              TutorCraft
-            </span>
-            <span className="hidden text-xs text-[#6E6E73] sm:inline">
-              / Bảng 44 âm IPA
+            <span className="hidden text-base font-bold tracking-tight text-tc-ink sm:inline">
+              Bảng 44 âm IPA
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <span className="hidden items-center border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-1 text-xs font-medium text-[#854D00] lg:inline-flex">
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">
+            <span className="hidden items-center rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-2.5 py-1 text-xs font-medium text-tc-sea-text lg:inline-flex">
               Mẹo đặt miệng · chưa duyệt
             </span>
             <Link
               href="/ipa-demo/review"
-              className="hidden min-h-[44px] items-center border border-black/15 bg-[#F5F5F7] px-2.5 text-xs font-medium text-[#515154] transition-colors hover:border-[#0071E3] hover:text-[#005BB5] md:inline-flex"
+              className="hidden min-h-[44px] items-center rounded-tc-button border border-tc-line-strong bg-tc-card px-2.5 text-sm font-medium text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus md:inline-flex"
             >
               Demo · Rà nội dung
             </Link>
             <Link
               href="/ipa-demo/listening"
-              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0071E3] px-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#0076DF]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-tc-button border border-tc-line-strong bg-tc-card px-3.5 text-sm font-semibold text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
             >
-              <Headphones className="h-4 w-4" aria-hidden="true" />
+              <Headphones className="h-4 w-4 text-tc-sea-text" aria-hidden="true" />
               <span>Luyện nghe</span>
             </Link>
             <Link
               href="/dictionary-demo"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-tc-button border border-tc-line-strong bg-tc-card px-3 text-sm font-semibold text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
             >
-              <BookOpen className="h-4 w-4 text-[#0071E3]" aria-hidden="true" />
+              <BookOpen className="h-4 w-4 text-tc-sea-text" aria-hidden="true" />
               <span className="hidden sm:inline">Từ điển</span>
             </Link>
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7]"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-tc-button border border-tc-line-strong bg-tc-card px-3 text-sm font-semibold text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
             >
-              <Layers className="h-4 w-4 text-[#0071E3]" aria-hidden="true" />
+              <Layers className="h-4 w-4 text-tc-sea-text" aria-hidden="true" />
               <span className="hidden sm:inline">Flashcard</span>
             </Link>
           </div>
         </div>
-      </header>
+      </div>
 
-      {/* Full-Bleed Alabaster Hero Band */}
-      <section className="relative border-b border-black/10 bg-[#F5F5F7]">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1200 150"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 w-full opacity-55"
-        >
-          <path
-            d="M0 150 C260 95, 520 112, 780 134 C960 146, 1100 108, 1200 124 L1200 150 Z"
-            fill="#E7F1FC"
-          />
-        </svg>
-
-        <div className="relative mx-auto max-w-[1280px] px-4 py-7 md:px-8 md:py-9">
+      {/* Hero Band */}
+      <section className="border-b border-tc-line bg-tc-card">
+        <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
-                Nhánh 4 · Phát âm &amp; Nghe 2D
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
+                Phát âm &amp; Nghe
               </p>
-              <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1D1D1F] md:text-[40px]">
+              <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-tc-ink md:text-[36px]">
                 Bảng 44 âm IPA tiếng Anh
               </h1>
-              <p className="mt-2 text-[15px] text-[#515154] md:text-[17px]">
+              <p className="mt-2 text-base text-tc-ash">
                 Chọn một ký hiệu để xem mẹo đặt miệng, nghe 3 từ ví dụ bằng giọng
                 Anh–Mỹ / Anh–Anh và tự ghi âm so sánh ngay trên trang.
               </p>
@@ -549,12 +538,13 @@ export default function IpaChartView() {
                 type="button"
                 onClick={() => setSlowMode((prev) => !prev)}
                 aria-pressed={slowMode}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-chip border px-3.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                   slowMode
-                    ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
-                    : 'border-black/15 bg-white text-[#515154] hover:bg-black/5'
+                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                 }`}
               >
+                {slowMode && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                 <Gauge className="h-4 w-4" aria-hidden="true" />
                 <span>{slowMode ? 'Đọc chậm (0.7x)' : 'Tốc độ thường'}</span>
               </button>
@@ -564,10 +554,10 @@ export default function IpaChartView() {
                   type="button"
                   onClick={() => setShowVoiceSettings((prev) => !prev)}
                   aria-expanded={showVoiceSettings}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border px-3.5 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                     showVoiceSettings
-                      ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                      : 'border-black/15 bg-white text-[#1D1D1F] hover:bg-black/5'
+                      ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                      : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                   }`}
                 >
                   <SlidersHorizontal
@@ -581,7 +571,7 @@ export default function IpaChartView() {
           </div>
 
           {/* Category Filter + Active Voice Indicator */}
-          <div className="mt-5 flex flex-col gap-3 border-t border-black/10 pt-4 md:flex-row md:items-center md:justify-between">
+          <div className="mt-5 flex flex-col gap-3 border-t border-tc-line pt-4 md:flex-row md:items-center md:justify-between">
             <div
               role="group"
               aria-label="Lọc nhóm âm IPA"
@@ -591,13 +581,14 @@ export default function IpaChartView() {
                 type="button"
                 onClick={() => setCategoryFilter('all')}
                 aria-pressed={categoryFilter === 'all'}
-                className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-chip border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                   categoryFilter === 'all'
-                    ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                    : 'border-black/15 bg-white text-[#515154] hover:bg-black/5'
+                    ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                 }`}
               >
-                Tất cả (44)
+                {categoryFilter === 'all' && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                <span>Tất cả (44)</span>
               </button>
               {CATEGORIES_ORDER.map((cat) => {
                 const meta = IPA_CATEGORY_LABELS[cat];
@@ -608,33 +599,34 @@ export default function IpaChartView() {
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
                     aria-pressed={active}
-                    className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-chip border px-3 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                       active
-                        ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                        : 'border-black/15 bg-white text-[#515154] hover:bg-black/5'
+                        ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                        : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                     }`}
                   >
-                    {meta.vi} ({meta.count})
+                    {active && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    <span>{meta.vi} ({meta.count})</span>
                   </button>
                 );
               })}
             </div>
 
             {speechAvailable && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6E6E73]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-tc-ash">
                 {!voicesLoaded ? (
                   <span>Đang tải danh sách giọng đọc...</span>
                 ) : (
                   <>
                     <span>
                       US:{' '}
-                      <strong className="font-semibold text-[#1D1D1F]">
+                      <strong className="font-semibold text-tc-ink">
                         {activeUsVoice ? activeUsVoice.name : 'Chưa có en-US'}
                       </strong>
                     </span>
                     <span>
                       UK:{' '}
-                      <strong className="font-semibold text-[#1D1D1F]">
+                      <strong className="font-semibold text-tc-ink">
                         {activeGbVoice ? activeGbVoice.name : 'Chưa có en-GB'}
                       </strong>
                     </span>
@@ -648,13 +640,13 @@ export default function IpaChartView() {
           {speechAvailable && showVoiceSettings && (
             <div
               aria-label="Cài đặt giọng đọc Anh–Mỹ và Anh–Anh"
-              className="mt-4 border border-black/15 bg-white px-4 py-3.5 text-xs"
+              className="mt-4 rounded-tc-card border border-tc-line bg-tc-paper px-4 py-3.5 text-sm"
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="ipa-voice-us"
-                    className="block font-semibold text-[#1D1D1F]"
+                    className="block font-semibold text-tc-ink"
                   >
                     Giọng Anh–Mỹ (en-US) · {usVoices.length} giọng
                   </label>
@@ -672,7 +664,7 @@ export default function IpaChartView() {
                           nextId,
                         );
                       }}
-                      className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:text-xs"
+                      className="mt-1.5 min-h-[44px] w-full rounded-tc-input border border-tc-line-strong bg-tc-card px-2.5 text-base text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                     >
                       {usVoices.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -682,7 +674,7 @@ export default function IpaChartView() {
                       ))}
                     </select>
                   ) : (
-                    <p className="mt-1.5 text-[#854D00]">
+                    <p className="mt-1.5 text-tc-ash">
                       {getMissingAccentMessage('en-US')}
                     </p>
                   )}
@@ -691,7 +683,7 @@ export default function IpaChartView() {
                 <div>
                   <label
                     htmlFor="ipa-voice-uk"
-                    className="block font-semibold text-[#1D1D1F]"
+                    className="block font-semibold text-tc-ink"
                   >
                     Giọng Anh–Anh (en-GB) · {gbVoices.length} giọng
                   </label>
@@ -709,7 +701,7 @@ export default function IpaChartView() {
                           nextId,
                         );
                       }}
-                      className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-base text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none sm:text-xs"
+                      className="mt-1.5 min-h-[44px] w-full rounded-tc-input border border-tc-line-strong bg-tc-card px-2.5 text-base text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                     >
                       {gbVoices.map((v) => (
                         <option key={v.id} value={v.id}>
@@ -719,13 +711,13 @@ export default function IpaChartView() {
                       ))}
                     </select>
                   ) : (
-                    <p className="mt-1.5 text-[#854D00]">
+                    <p className="mt-1.5 text-tc-ash">
                       {getMissingAccentMessage('en-GB')}
                     </p>
                   )}
                 </div>
               </div>
-              <p className="mt-2 text-[11px] text-[#6E6E73]">
+              <p className="mt-2 text-xs text-tc-ash">
                 Dùng chung lựa chọn giọng đọc với màn Từ điển và tự động ghi nhớ
                 trên trình duyệt này.
               </p>
@@ -736,37 +728,41 @@ export default function IpaChartView() {
 
       {/* Main Content: Left 44-Sound Chart + Right Sticky Practice Panel */}
       <main className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left Column: IPA Chart */}
-          <div className="space-y-8 lg:col-span-7">
+          <div className="space-y-6 lg:col-span-7">
             {visibleCategories.map((cat) => {
               const meta = IPA_CATEGORY_LABELS[cat];
               const list = groupedSounds[cat];
               return (
-                <section key={cat} aria-labelledby={`ipa-cat-${cat}`}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-black/15 pb-2.5">
+                <section
+                  key={cat}
+                  aria-labelledby={`ipa-cat-${cat}`}
+                  className="rounded-tc-card border border-tc-line bg-tc-card p-4"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-tc-line pb-2.5">
                     <h2
                       id={`ipa-cat-${cat}`}
-                      className="text-base font-bold tracking-tight text-[#1D1D1F]"
+                      className="text-base font-bold tracking-tight text-tc-ink"
                     >
                       {meta.vi}{' '}
-                      <span className="text-xs font-medium text-[#6E6E73]">
+                      <span className="text-xs font-medium text-tc-ash">
                         · {meta.en} ({list.length})
                       </span>
                     </h2>
 
                     {cat === 'consonant' && (
-                      <div className="flex items-center gap-3 text-[11px] text-[#6E6E73]">
+                      <div className="flex items-center gap-3 text-xs text-tc-ash">
                         <span className="inline-flex items-center gap-1.5">
                           <span
-                            className="inline-block h-2 w-2 rounded-full border border-[#6E6E73] bg-white"
+                            className="inline-block h-2 w-2 rounded-full border border-tc-line-strong bg-tc-card"
                             aria-hidden="true"
                           />
                           Vô thanh
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <span
-                            className="inline-block h-2 w-2 rounded-full bg-[#168052]"
+                            className="inline-block h-2 w-2 rounded-full bg-tc-success"
                             aria-hidden="true"
                           />
                           Hữu thanh
@@ -775,8 +771,8 @@ export default function IpaChartView() {
                     )}
                   </div>
 
-                  {/* Flat 2D Hairline Grid — no puffy rounded cards */}
-                  <div className="mt-3 grid grid-cols-4 gap-px border border-black/15 bg-black/15 sm:grid-cols-6">
+                  {/* Flat 2D Hairline Grid */}
+                  <div className="mt-3 grid grid-cols-4 gap-px overflow-hidden rounded-tc-button border border-tc-line bg-tc-line sm:grid-cols-6">
                     {list.map((sound) => {
                       const isSelected = sound.id === selectedSound.id;
                       return (
@@ -786,10 +782,10 @@ export default function IpaChartView() {
                           onClick={() => handleSelectSound(sound)}
                           aria-pressed={isSelected}
                           aria-label={`Âm /${sound.symbol}/, ví dụ ${sound.examples[0].word}`}
-                          className={`relative flex min-h-[72px] flex-col items-center justify-center px-1.5 py-2.5 text-center transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0071E3] ${
+                          className={`relative flex min-h-[72px] flex-col items-center justify-center px-1.5 py-2.5 text-center transition-colors focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-tc-focus ${
                             isSelected
-                              ? 'bg-[#0071E3] text-white'
-                              : 'bg-white text-[#1D1D1F] hover:bg-[#EDF5FF]'
+                              ? 'bg-tc-straw text-tc-on-straw'
+                              : 'bg-tc-card text-tc-ink hover:bg-tc-paper'
                           }`}
                         >
                           {sound.voicing && (
@@ -803,11 +799,11 @@ export default function IpaChartView() {
                               className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ${
                                 sound.voicing === 'voiced'
                                   ? isSelected
-                                    ? 'bg-white'
-                                    : 'bg-[#168052]'
+                                    ? 'bg-tc-on-straw'
+                                    : 'bg-tc-success'
                                   : isSelected
-                                    ? 'border border-white/80 bg-transparent'
-                                    : 'border border-[#6E6E73] bg-white'
+                                    ? 'border border-tc-on-straw bg-transparent'
+                                    : 'border border-tc-line-strong bg-tc-card'
                               }`}
                             />
                           )}
@@ -815,8 +811,8 @@ export default function IpaChartView() {
                             {sound.symbol}
                           </span>
                           <span
-                            className={`mt-1.5 max-w-full truncate text-[11px] font-medium ${
-                              isSelected ? 'text-white/90' : 'text-[#6E6E73]'
+                            className={`mt-1.5 max-w-full truncate text-xs font-medium ${
+                              isSelected ? 'text-tc-on-straw' : 'text-tc-ash'
                             }`}
                           >
                             {sound.examples[0].word}
@@ -834,20 +830,20 @@ export default function IpaChartView() {
           <aside
             ref={detailRef}
             aria-label="Chi tiết âm IPA và luyện ghi âm"
-            className="border-t border-black/10 pt-8 lg:sticky lg:top-20 lg:col-span-5 lg:self-start lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
+            className="rounded-tc-card border border-tc-line bg-tc-card p-5 lg:sticky lg:top-6 lg:col-span-5 lg:self-start"
           >
             {/* Sound Header */}
-            <div className="border-b border-black/15 pb-5">
+            <div className="border-b border-tc-line pb-5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="border border-[#0071E3]/30 bg-[#EDF5FF] px-2.5 py-0.5 text-xs font-semibold text-[#005BB5]">
+                <span className="rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-2.5 py-0.5 text-xs font-semibold text-tc-sea-text">
                   {IPA_CATEGORY_LABELS[selectedSound.category].vi}
                 </span>
                 {selectedSound.voicing && (
                   <span
-                    className={`border px-2.5 py-0.5 text-xs font-semibold ${
+                    className={`rounded-tc-chip border px-2.5 py-0.5 text-xs font-semibold ${
                       selectedSound.voicing === 'voiced'
-                        ? 'border-[#168052]/30 bg-[#EBF7F1] text-[#116440]'
-                        : 'border-black/15 bg-[#F5F5F7] text-[#515154]'
+                        ? 'border-tc-success bg-tc-success-surface text-tc-success'
+                        : 'border-tc-line bg-tc-paper text-tc-ash'
                     }`}
                   >
                     {selectedSound.voicing === 'voiced'
@@ -858,12 +854,12 @@ export default function IpaChartView() {
               </div>
 
               <div className="mt-3 flex items-baseline gap-3">
-                <h2 className="font-sans text-[44px] font-bold leading-none tracking-tight text-[#1D1D1F]">
+                <h2 className="font-sans text-[44px] font-bold leading-none tracking-tight text-tc-ink">
                   /{selectedSound.symbol}/
                 </h2>
               </div>
 
-              {/* Sample Audio Slot (Polly / Human file when available, fallback notice otherwise) */}
+              {/* Sample Audio Slot */}
               {(() => {
                 const phonemeUs = resolveIpaAudioSource(audioManifest, {
                   kind: 'phoneme',
@@ -881,22 +877,22 @@ export default function IpaChartView() {
                   phonemeUs.reviewStatus === 'approved' &&
                   phonemeUk.reviewStatus === 'approved';
                 return (
-                  <div className="mt-4 flex items-start gap-2.5 border border-dashed border-black/20 bg-[#F5F5F7] px-3.5 py-3 text-xs text-[#515154]">
+                  <div className="mt-4 flex items-start gap-2.5 rounded-tc-card border border-dashed border-tc-line-strong bg-tc-paper px-3.5 py-3 text-xs text-tc-ash">
                     <Headphones
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#6E6E73]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-tc-ash"
                       aria-hidden="true"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-semibold text-[#1D1D1F]">
+                        <p className="font-semibold text-tc-ink">
                           Âm thanh mẫu /{selectedSound.symbol}/
                         </p>
                         {hasSampleFile && (
                           <span
-                            className={`border px-1.5 py-0.5 text-[10px] font-semibold ${
+                            className={`rounded-tc-chip border px-1.5 py-0.5 text-xs font-semibold ${
                               allApproved
-                                ? 'border-[#168052]/30 bg-[#EBF7F1] text-[#116440]'
-                                : 'border-[#E5C88F] bg-[#FBF5EA] text-[#854D00]'
+                                ? 'border-tc-success bg-tc-success-surface text-tc-success'
+                                : 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text'
                             }`}
                           >
                             {allApproved ? 'đã duyệt' : 'chưa duyệt'}
@@ -920,10 +916,10 @@ export default function IpaChartView() {
                                 'en-US',
                               )
                             }
-                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border px-3.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                               speakingKey === `phoneme-${selectedSound.id}-us`
-                                ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                                : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:text-[#0071E3]'
+                                ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                                : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                             }`}
                           >
                             <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -938,10 +934,10 @@ export default function IpaChartView() {
                                 'en-GB',
                               )
                             }
-                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
+                            className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border px-3.5 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                               speakingKey === `phoneme-${selectedSound.id}-uk`
-                                ? 'border-[#168052] bg-[#168052] text-white'
-                                : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#168052] hover:text-[#116440]'
+                                ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                                : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                             }`}
                           >
                             <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -949,7 +945,7 @@ export default function IpaChartView() {
                           </button>
                         </div>
                       ) : (
-                        <p className="mt-0.5 text-[#6E6E73]">
+                        <p className="mt-0.5 text-tc-ash">
                           Chưa có file âm thanh mẫu trong{' '}
                           <code>public/audio/ipa/</code> — đang dùng giọng trình
                           duyệt khi nghe 3 từ ví dụ bên dưới.
@@ -964,22 +960,22 @@ export default function IpaChartView() {
             {/* Mouth Tip (Draft / Chưa duyệt) */}
             <section
               aria-labelledby="mouth-tip-heading"
-              className="mt-5 border-l-2 border-[#0071E3] bg-[#F5F5F7] px-4 py-3.5"
+              className="mt-5 rounded-tc-card border border-tc-sea-line bg-tc-sea-surface px-4 py-3.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3
                   id="mouth-tip-heading"
-                  className="text-xs font-bold uppercase tracking-[0.06em] text-[#005BB5]"
+                  className="text-xs font-bold uppercase tracking-[0.06em] text-tc-sea-text"
                 >
                   Mẹo đặt miệng
                 </h3>
                 {selectedSound.reviewStatus === 'draft' && (
-                  <span className="border border-[#E5C88F] bg-[#FBF5EA] px-2 py-0.5 text-[11px] font-semibold text-[#854D00]">
+                  <span className="rounded-tc-chip border border-tc-sea-line bg-tc-card px-2 py-0.5 text-xs font-semibold text-tc-sea-text">
                     chưa duyệt
                   </span>
                 )}
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#1D1D1F]">
+              <p className="mt-1.5 text-sm leading-relaxed text-tc-ink">
                 {selectedSound.mouthTip}
               </p>
             </section>
@@ -988,7 +984,7 @@ export default function IpaChartView() {
             {speechNotice && (
               <p
                 role="status"
-                className="mt-4 border-l-2 border-[#D9531E] bg-[#FFF5F0] px-3 py-2 text-xs text-[#9A3412]"
+                className="mt-4 rounded-tc-card border border-tc-danger bg-tc-danger-surface px-3 py-2 text-xs text-tc-danger"
               >
                 {speechNotice}
               </p>
@@ -996,19 +992,19 @@ export default function IpaChartView() {
 
             {/* 3 Example Words with US/UK Playback */}
             <section aria-labelledby="ipa-examples-heading" className="mt-6">
-              <div className="flex items-center justify-between border-b border-black/15 pb-2">
+              <div className="flex items-center justify-between border-b border-tc-line pb-2">
                 <h3
                   id="ipa-examples-heading"
-                  className="text-xs font-bold uppercase tracking-[0.06em] text-[#1D1D1F]"
+                  className="text-xs font-bold uppercase tracking-[0.06em] text-tc-ink"
                 >
                   3 từ ví dụ (nghe US / UK)
                 </h3>
-                <span className="text-[11px] text-[#6E6E73]">
+                <span className="text-xs text-tc-ash">
                   Chọn 1 từ để tập ghi âm
                 </span>
               </div>
 
-              <ul className="divide-y divide-black/10">
+              <ul className="divide-y divide-tc-line">
                 {selectedSound.examples.map((ex, idx) => {
                   const isPracticeTarget = idx === practiceExampleIdx;
                   const usKey = `${selectedSound.id}-${ex.word}-us`;
@@ -1018,16 +1014,16 @@ export default function IpaChartView() {
                     <li
                       key={ex.word}
                       className={`py-3.5 transition-colors ${
-                        isPracticeTarget ? 'bg-[#EDF5FF]/60 px-2.5 -mx-2.5' : ''
+                        isPracticeTarget ? '-mx-2.5 rounded-tc-button bg-tc-sea-surface px-2.5' : ''
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-baseline gap-2">
-                            <span className="text-base font-bold text-[#1D1D1F]">
+                            <span className="text-base font-bold text-tc-ink">
                               {ex.word}
                             </span>
-                            <span className="text-sm text-[#515154]">
+                            <span className="text-sm text-tc-ash">
                               — {ex.vietnamese}
                             </span>
                           </div>
@@ -1037,13 +1033,14 @@ export default function IpaChartView() {
                           type="button"
                           onClick={() => setPracticeExampleIdx(idx)}
                           aria-pressed={isPracticeTarget}
-                          className={`inline-flex min-h-[44px] shrink-0 items-center border px-3 text-xs font-semibold transition-colors ${
+                          className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-tc-chip border px-3 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                             isPracticeTarget
-                              ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                              : 'border-black/15 bg-white text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]'
+                              ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                              : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                           }`}
                         >
-                          {isPracticeTarget ? 'Đang tập' : 'Tập từ này'}
+                          {isPracticeTarget && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                          <span>{isPracticeTarget ? 'Đang tập' : 'Tập từ này'}</span>
                         </button>
                       </div>
 
@@ -1055,12 +1052,12 @@ export default function IpaChartView() {
                           }
                           aria-label={`Nghe ${ex.word} giọng Mỹ`}
                           aria-pressed={speakingKey === usKey}
-                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors ${
+                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border px-3.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                             speakingKey === usKey
-                              ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                              ? 'border-tc-straw bg-tc-straw text-tc-on-straw font-semibold'
                               : voicesLoaded && !activeUsVoice
-                                ? 'border-[#C7C7CC] bg-[#E5E5EA] text-[#6E6E73]'
-                                : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF]'
+                                ? 'border-dashed border-tc-line-strong bg-transparent text-tc-ash'
+                                : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                           }`}
                         >
                           <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1075,12 +1072,12 @@ export default function IpaChartView() {
                           }
                           aria-label={`Nghe ${ex.word} giọng Anh`}
                           aria-pressed={speakingKey === ukKey}
-                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors ${
+                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border px-3.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                             speakingKey === ukKey
-                              ? 'border-[#168052] bg-[#168052] text-white'
+                              ? 'border-tc-straw bg-tc-straw text-tc-on-straw font-semibold'
                               : voicesLoaded && !activeGbVoice
-                                ? 'border-[#C7C7CC] bg-[#E5E5EA] text-[#6E6E73]'
-                                : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#168052] hover:bg-[#EBF7F1]'
+                                ? 'border-dashed border-tc-line-strong bg-transparent text-tc-ash'
+                                : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                           }`}
                         >
                           <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1097,21 +1094,21 @@ export default function IpaChartView() {
             {/* In-Memory Self Recording & Side-by-Side Comparison (No Scoring) */}
             <section
               aria-labelledby="ipa-record-heading"
-              className="mt-6 border-t border-black/15 pt-5"
+              className="mt-6 border-t border-tc-line pt-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3
                   id="ipa-record-heading"
-                  className="text-xs font-bold uppercase tracking-[0.06em] text-[#1D1D1F]"
+                  className="text-xs font-bold uppercase tracking-[0.06em] text-tc-ink"
                 >
                   Ghi âm giọng mình &amp; nghe so sánh
                 </h3>
-                <span className="text-xs font-semibold text-[#0071E3]">
+                <span className="text-xs font-semibold text-tc-sea-text">
                   Từ đang tập: {practiceExample.word}
                 </span>
               </div>
 
-              <p className="mt-1 text-xs text-[#6E6E73]">
+              <p className="mt-1 text-xs text-tc-ash">
                 Nghe mẫu rồi tự đọc lại để đối chiếu bằng tai (không chấm điểm).
                 Bản ghi chỉ giữ tạm trong bộ nhớ trang, không lưu và không gửi
                 đi.
@@ -1124,10 +1121,10 @@ export default function IpaChartView() {
                     type="button"
                     onClick={() => void handleStartRecording()}
                     disabled={!recordingSupported}
-                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors ${
+                    className={`inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border px-4 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                       !recordingSupported
-                        ? 'cursor-not-allowed border border-[#C7C7CC] bg-[#E5E5EA] text-[#6E6E73]'
-                        : 'bg-[#0071E3] text-white hover:bg-[#0076DF] active:scale-[0.98]'
+                        ? 'cursor-not-allowed border-dashed border-tc-line-strong bg-transparent text-tc-ash'
+                        : 'border-tc-straw bg-tc-straw text-tc-on-straw hover:brightness-95'
                     }`}
                   >
                     <Mic className="h-4 w-4" aria-hidden="true" />
@@ -1137,7 +1134,7 @@ export default function IpaChartView() {
                   <button
                     type="button"
                     onClick={handleStopRecording}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#D9531E] px-4 text-sm font-semibold text-white hover:bg-[#B84316]"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border border-tc-danger bg-tc-danger-surface px-4 text-base font-semibold text-tc-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                   >
                     <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                     <span>
@@ -1151,7 +1148,7 @@ export default function IpaChartView() {
                   <button
                     type="button"
                     onClick={clearRecording}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#515154] hover:border-[#D9531E] hover:text-[#D9531E]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border border-tc-line-strong bg-tc-card px-3.5 text-sm font-semibold text-tc-ink hover:border-tc-danger hover:text-tc-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Xóa bản ghi</span>
@@ -1163,7 +1160,7 @@ export default function IpaChartView() {
               {micError && (
                 <div
                   role="alert"
-                  className="mt-3 flex items-start gap-2 border-l-2 border-[#D9531E] bg-[#FFF5F0] px-3.5 py-2.5 text-xs text-[#9A3412]"
+                  className="mt-3 flex items-start gap-2 rounded-tc-card border border-tc-danger bg-tc-danger-surface px-3.5 py-2.5 text-xs text-tc-danger"
                 >
                   <AlertCircle
                     className="mt-0.5 h-4 w-4 shrink-0"
@@ -1175,8 +1172,8 @@ export default function IpaChartView() {
 
               {/* Side-by-Side Comparison Strip (Sample vs Own Recording) */}
               {recording && !isRecording && (
-                <div className="mt-4 border border-black/15 bg-[#F5F5F7] p-3.5">
-                  <p className="text-xs font-semibold text-[#1D1D1F]">
+                <div className="mt-4 rounded-tc-card border border-tc-line bg-tc-paper p-3.5">
+                  <p className="text-xs font-semibold text-tc-ink">
                     Nghe đối chiếu cạnh mẫu ({practiceExample.word})
                   </p>
                   <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -1184,10 +1181,10 @@ export default function IpaChartView() {
                       type="button"
                       onClick={handleTogglePlaySelf}
                       aria-pressed={isPlayingSelf}
-                      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border px-4 text-xs font-semibold transition-colors ${
+                      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-tc-button border px-4 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                         isPlayingSelf
-                          ? 'border-[#168052] bg-[#168052] text-white'
-                          : 'border-[#168052]/40 bg-white text-[#116440] hover:bg-[#EBF7F1]'
+                          ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                          : 'border-tc-success bg-tc-success-surface text-tc-success'
                       }`}
                     >
                       {isPlayingSelf ? (
@@ -1218,10 +1215,10 @@ export default function IpaChartView() {
                             'en-US',
                           )
                         }
-                        className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                        className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-tc-button border px-3 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                           speakingKey === 'compare-us'
-                            ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                            : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF]'
+                            ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                            : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                         }`}
                       >
                         <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1237,10 +1234,10 @@ export default function IpaChartView() {
                             'en-GB',
                           )
                         }
-                        className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                        className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-tc-button border px-3 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                           speakingKey === 'compare-uk'
-                            ? 'border-[#168052] bg-[#168052] text-white'
-                            : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#168052] hover:bg-[#EBF7F1]'
+                            ? 'border-tc-straw bg-tc-straw text-tc-on-straw'
+                            : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                         }`}
                       >
                         <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
