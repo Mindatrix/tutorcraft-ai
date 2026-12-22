@@ -26,6 +26,7 @@ import {
   type RosterStep,
 } from './loginFlow';
 import { keepGoVisible } from './keepGoVisible';
+import { studentNextPath } from './studentNext';
 import { TcListState } from '../ui/TcListState';
 
 // Student sign-in (step A 07/12, step B 08/12, S1 B3 16/12/2026) in three steps:
@@ -54,7 +55,7 @@ const REASONS: Record<string, string> = {
 
 const noop = () => () => {};
 
-export default function StudentLogin(props: { initialCode?: string; reason?: string }) {
+export default function StudentLogin(props: { initialCode?: string; reason?: string; next?: string }) {
   // The remembered class code lives in this browser only: render after hydration.
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   if (!mounted) return <main data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper" aria-busy />;
@@ -75,8 +76,10 @@ const ERROR_ID = 'st-error';
 /** A new step comes in (Hướng 1 motion: 260ms, transform and opacity, none when reduced motion is asked). */
 const STEP_IN = 'motion-safe:animate-[tc-step-in_260ms_cubic-bezier(0.22,1,0.36,1)]';
 
-function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; reason?: string }) {
+function LoginForm({ initialCode = '', reason = '', next = '' }: { initialCode?: string; reason?: string; next?: string }) {
   const router = useRouter();
+  // Cổng đăng nhập: back to the page the gate stopped (own learner/public paths only), else "của em".
+  const after = studentNextPath(next);
   // The link's ?code= wins; else the class code this device used last time.
   const [code, setCode] = useState(() => cleanCode(initialCode || String(load<unknown>(CLASS_CODE_KEY, '') ?? '')));
   const [step, setStep] = useState<Step>('code');
@@ -96,12 +99,12 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
     let off = false;
     fetch('/api/student/me', { cache: 'no-store' })
       .then((r) => r.json())
-      .then((b) => !off && b?.me && router.replace('/student/me'))
+      .then((b) => !off && b?.me && router.replace(after))
       .catch(() => {});
     return () => {
       off = true;
     };
-  }, [router]);
+  }, [router, after]);
 
   const toStep = (next: Step) => {
     setError(null);
@@ -164,7 +167,7 @@ function LoginForm({ initialCode = '', reason = '' }: { initialCode?: string; re
       // The sign-in must be kept by this browser: if not, say so here (it used to bounce to step 1 in silence).
       const who = await askMe();
       if (who.kind === 'none' || who.kind === 'out') return setError(COOKIE_LOST);
-      router.replace('/student/me');
+      router.replace(after);
     } catch {
       setError(LOGIN_MESSAGES.offline);
       setRetry(true);
