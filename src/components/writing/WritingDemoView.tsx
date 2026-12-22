@@ -409,10 +409,10 @@ export default function WritingDemoView({
   );
 
   return (
-    <div className="min-h-screen bg-tc-card text-tc-ink antialiased">
+    <div className="min-h-screen overflow-x-hidden bg-tc-card text-tc-ink antialiased">
       {/* Sticky Header */}
-      <header className="sticky top-0 z-40 h-14 border-b border-tc-line bg-tc-paper backdrop-blur-xl">
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-2 px-3 sm:px-6">
+      <header className="sticky top-0 z-40 min-h-14 border-b border-tc-line bg-tc-paper backdrop-blur-xl">
+        <div className="mx-auto flex min-h-14 max-w-[1280px] flex-wrap items-center justify-between gap-2 px-3 py-1.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
             <StudyBackLink />
             <span
