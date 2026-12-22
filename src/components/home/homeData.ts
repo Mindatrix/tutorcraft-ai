@@ -34,8 +34,16 @@ export const HOME_STEPS = [
   { n: '03', title: 'Xem kết quả', text: 'Biết em nào đã luyện, đúng bao nhiêu câu, và tải bảng kết quả của lớp về máy.' },
 ] as const;
 
-/** The five free tools, as on /tools (same titles, links and one-line descriptions). */
+/** The five free tools on the home page (Luyện nghe & Luyện viết open their intro pages first). */
 export const HOME_TOOL_IDS = ['dictionary', 'grammar', 'ipa', 'listening', 'writing'] as const;
+const HOME_TOOL_HREF_OVERRIDES: Partial<Record<(typeof HOME_TOOL_IDS)[number], { href: string }>> = {
+  listening: { href: '/gioi-thieu/luyen-nghe' },
+  writing: { href: '/gioi-thieu/luyen-viet' },
+};
 export function homeTools() {
-  return HOME_TOOL_IDS.map((id) => TOOL_CARDS.find((t) => t.id === id)!);
+  return HOME_TOOL_IDS.map((id) => {
+    const card = TOOL_CARDS.find((t) => t.id === id)!;
+    const override = HOME_TOOL_HREF_OVERRIDES[id];
+    return override ? { ...card, href: override.href } : card;
+  });
 }
