@@ -77,7 +77,7 @@ describe('Bàn làm việc: actions and links go to real pages', () => {
   it('"Soạn bài mới" (straw) goes to the Studio; Tạo lớp, Mở sảnh chơi go to pages that exist', () => {
     assert.equal(TUTOR_CREATE, '/tutor/create');
     assert.ok(existsSync(pageOf(TUTOR_CREATE)));
-    assert.match(TUTOR, /href=\{TUTOR_CREATE\} className=\{`\$\{big\} bg-tc-straw[^>]*data-home-action="create">\s*Soạn bài mới/);
+    assert.match(TUTOR, /href=\{TUTOR_CREATE\} className=\{tcButtonClasses\(\)\} data-home-action="create">\s*Soạn bài mới/);
     assert.match(TUTOR, /const TUTOR_CLASSES = '\/tutor\/classes';/);
     assert.match(TUTOR, /const TUTOR_PLAY = '\/tutor\/battles';/);
     for (const p of ['/tutor/classes', '/tutor/battles']) assert.ok(existsSync(pageOf(p)), p);

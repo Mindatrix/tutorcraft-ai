@@ -254,8 +254,8 @@ describe('dark mode on one family of colours (Đạt, round 2)', () => {
     // Never a rule on body for the whole site: the home page and the pages not converted keep theirs.
     assert.doesNotMatch(css.replace(/html[^{]*body \{/g, ''), /(^|\n)body \{[^}]*--tc-paper/);
     // Before the frame shows (loading, the match page's fallback), the page is already on the theme.
-    assert.match(src('src/components/tutor/TutorHome.tsx'), /<div data-tutor-shell className="min-h-screen bg-tc-paper" aria-busy \/>/);
-    assert.match(src('app/tutor/match/page.tsx'), /fallback=\{<div data-tutor-shell className="min-h-screen bg-tc-paper" \/>\}/);
+    assert.match(src('src/components/tutor/TutorHome.tsx'), /<div data-tutor-shell data-tc-h1 data-tc-zone="tutor" className="min-h-screen bg-tc-paper" aria-busy \/>/);
+    assert.match(src('app/tutor/match/page.tsx'), /fallback=\{<div data-tutor-shell data-tc-h1 data-tc-zone="tutor" className="min-h-screen bg-tc-paper" \/>\}/);
   });
 
   it('TopicSelector (shared with the Library) is on tokens but stays light outside the tutor frame', () => {

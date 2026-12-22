@@ -12,7 +12,7 @@ async function Match({ searchParams }: { searchParams: Promise<{ battle?: string
 
 export default function TutorMatchRoute({ searchParams }: { searchParams: Promise<{ battle?: string | string[] }> }) {
   return (
-    <Suspense fallback={<div data-tutor-shell className="min-h-screen bg-tc-paper" />}>
+    <Suspense fallback={<div data-tutor-shell data-tc-h1 data-tc-zone="tutor" className="min-h-screen bg-tc-paper" />}>
       <Match searchParams={searchParams} />
     </Suspense>
   );
