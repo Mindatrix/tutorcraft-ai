@@ -182,3 +182,70 @@ export function thinkingNow(step: ChessStep, stage: BotStage | null): ChessColor
   if (stage?.kind === 'think') return 'b';
   return step === 'ask' || step === 'move' ? 'w' : null;
 }
+
+// Bật cờ Cờ vua (Đạt, 01/01/2027): the student's move is drawn at once with chess.ts (the rules the
+// server replays with), so the piece never jumps back to wait for the server. The board stays
+// locked; the server has the last word: accepted, its board replaces this one (the same, as a rule);
+// refused or no network, this one is dropped and the server's board is shown again.
+
+/** The board right after the student's move, before the server answers. */
+export interface MoveGhost {
+  /** The half-turn it follows (`states[ply]` of the timeline). */
+  ply: number;
+  uci: string;
+  state: ChessState;
+  last: { from: number; to: number };
+  ink: { sq: number; key: number } | null;
+}
+
+/** The ghost of `uci` on the timeline's last board, or null (not a legal move there, or the board is behind). */
+export function moveGhost(t: ChessTimeline, ply: number, uci: string): MoveGhost | null {
+  if (ply !== t.states.length - 1) return null;
+  const state = t.states[ply];
+  const move = moveFromUci(state, uci);
+  if (!move) return null;
+  const ink = move.captured
+    ? { sq: move.flag === 'en_passant' ? move.to + (state.turn === 'w' ? -16 : 16) : move.to, key: t.log.length + 1 }
+    : t.inkAt[ply];
+  return { ply, uci, state: applyMove(state, move), last: { from: move.from, to: move.to }, ink };
+}
+
+/** The ghost while the board still shows the half-turn it follows; else nothing. */
+export function ghostShown(g: MoveGhost | null, at: number): MoveGhost | null {
+  return g && g.ply === at ? g : null;
+}
+
+/** Past the student's own half-turns at once (as revealStep), so the accepted move never flickers back. */
+export function shownPastOwn(played: readonly ChessPlayed[], shown: number): number {
+  let s = Math.min(shown, played.length);
+  while (s < played.length && played[s].by === 'w') s += 1;
+  return s;
+}
+
+export interface ShownMoveIo {
+  show: (g: MoveGhost | null) => void;
+  /** The call to the server; it adopts the server's board when it is accepted. */
+  send: () => Promise<void>;
+  /** Reads the game again (the existing way back to the server's board). */
+  reload: () => Promise<void>;
+  /** The HTTP status of a failed call (0 = no network). */
+  statusOf: (e: unknown) => number;
+}
+
+/**
+ * One move: the ghost drawn at once, then the server. Refused (not 409, which the caller's run()
+ * reads again itself): the game read again; no network: the board the server last sent. Either
+ * way the ghost goes at once and the error is thrown on, for the short notice as before.
+ */
+export async function sendShownMove(io: ShownMoveIo, ghost: MoveGhost | null): Promise<void> {
+  io.show(ghost);
+  try {
+    await io.send();
+  } catch (e) {
+    io.show(null);
+    const status = io.statusOf(e);
+    if (status !== 0 && onMoveError(status) === 'error') await io.reload().catch(() => {});
+    throw e;
+  }
+  io.show(null);
+}

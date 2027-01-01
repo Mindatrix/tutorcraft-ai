@@ -523,7 +523,16 @@ describe('Chiếm Ô PR 3b (2): a field_claim session side by side with every ot
       const other = battle(g, { n: 15, id: `iso-${g ?? 'boss'}`, scenario: g === E.GameMode.KAYAK_RUSH_3D ? 'boat_race' : 'homework' });
       const field = battle(E.GameMode.FIELD_CLAIM, { id: 'iso-field' });
       const pattern = (i: number) => i % 3 !== 1;
-      const startOther = (s: Svc) => withIds([`iso-o-${g ?? 'boss'}`], () => s.svc.start({ battleId: other.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an', castFlow: true }));
+      // Cờ vua on since 01/01/2027: its battle would need a move after each answer, so it keeps the
+      // classic battle it played here before (the flag off for its start).
+      const startOther = async (s: Svc) => {
+        if (g === E.GameMode.CHESS) GAME_FLAGS.chess = false;
+        try {
+          return await withIds([`iso-o-${g ?? 'boss'}`], () => s.svc.start({ battleId: other.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an', castFlow: true }));
+        } finally {
+          GAME_FLAGS.chess = true;
+        }
+      };
 
       // Side by side: one answer of the other game, then one of Chiếm Ô; the clock moves the field's steps.
       const both = sharedService([other, field]);

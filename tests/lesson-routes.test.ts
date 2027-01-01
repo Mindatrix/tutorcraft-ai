@@ -234,7 +234,7 @@ test('lessons create: bad data 400 in Vietnamese; archived class 409', async () 
     [{ words: words(201) }, /từ 1 đến 200 từ/],
     [{ words: [] }, /từ 1 đến 200 từ/],
     [{ title: '' }, /Tên bài không được để trống/],
-    [{ game: 'chess' }, /Game của bài không hợp lệ/],
+    [{ game: 'checkers' }, /Game của bài không hợp lệ/],
     [{ settings: [] }, /Cài đặt bài/],
     [{ words: [{ id: 'a', en: '', vi: 'x' }] }, /Từ tiếng Anh thứ 1/],
   ];
@@ -309,7 +309,7 @@ test('lessons patch: title, topic (server name), game and settings change; words
   assert.equal(game.status, 200);
   assert.equal(((await game.json()) as { lesson: { game: string } }).lesson.game, 'tug_of_war');
   assert.equal((await patch({ game: 'kayak_rush' })).status, 200);
-  const badGame = await patch({ game: 'chess' });
+  const badGame = await patch({ game: 'checkers' });
   assert.equal(badGame.status, 400);
   assert.match(((await badGame.json()) as { error: string }).error, /Game của bài không hợp lệ/);
   assert.equal((await patch({ topicId: 'chua-phan-loai' })).status, 400);

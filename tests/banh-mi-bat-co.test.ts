@@ -29,7 +29,7 @@ describe('Quán Bánh Mì: flag on', () => {
     assert.equal(GAME_FLAGS.banh_mi_shop, true);
     assert.equal(isGameOn(E.GameMode.BANH_MI_SHOP), true);
     assert.equal(GAME_FLAGS.word_arena, true);
-    for (const g of ['chess'] as const) assert.equal(GAME_FLAGS[g], false, g);
+    for (const g of ['chess'] as const) assert.equal(GAME_FLAGS[g], true, `${g} on since 01/01/2027`);
     for (const [k, v] of Object.entries(ARENA_ROOM_FLAGS)) assert.equal(v, false, k);
     assert.equal(arenaRoomOn(), false);
   });
@@ -42,24 +42,24 @@ describe('Quán Bánh Mì: flag on', () => {
   it('Giao bài lists Quán Bánh Mì ("banhmi"), and the server accepts it', () => {
     assert.ok(LESSON_GAME_OPTIONS.some((g) => g.id === 'banhmi' && g.label === 'Quán Bánh Mì Từ Vựng'));
     assert.ok(lessonGames().includes('banh_mi_shop'));
-    assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'covua'));
+    assert.ok(LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'covua'), 'Cờ vua on since 01/01/2027');
   });
 
   it('"Chơi một mình": a Bánh Mì lesson can be played alone; the server agrees', () => {
     assert.ok(SOLO_GAMES.includes(E.GameMode.BANH_MI_SHOP));
     assert.equal(soloGameOf({ game: 'banh_mi_shop' }), E.GameMode.BANH_MI_SHOP);
     for (const gameId of ['banhmi', 'banh_mi_shop']) assert.equal(canPlaySolo({ gameId, words: words(6) }, 'api'), true, gameId);
-    assert.equal(canPlaySolo({ gameId: 'chess', words: words(6) }, 'api'), false, 'Cờ vua still off');
+    assert.equal(canPlaySolo({ gameId: 'chess', words: words(6) }, 'api'), true, 'Cờ vua on since 01/01/2027');
   });
 
   it('the cover and Góc học sinh: Bánh Mì playable (no "Sắp có"), 7 playable and 2 coming', () => {
     const home = homeGames();
     assert.equal(home.find((g) => g.game === E.GameMode.BANH_MI_SHOP)?.on, true);
-    assert.equal(home.filter((g) => g.on).length, 8);
-    assert.equal(home.filter((g) => !g.on).length, 1);
+    assert.equal(home.filter((g) => g.on).length, 9, 'Cờ vua on since 01/01/2027');
+    assert.equal(home.filter((g) => !g.on).length, 0, 'Cờ vua on since 01/01/2027');
     const student = studentGames();
     assert.equal(student.find((g) => g.game === E.GameMode.BANH_MI_SHOP)?.on, true);
-    assert.equal(studentGamesLine(student), '9 trò chơi, 8 chơi thử được ngay');
+    assert.equal(studentGamesLine(student), '9 trò chơi, 9 chơi thử được ngay');
   });
 });
 

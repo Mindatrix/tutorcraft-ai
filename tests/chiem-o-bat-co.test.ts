@@ -33,7 +33,7 @@ describe('Chiếm Ô: flag on', () => {
     assert.equal(isGameOn(E.GameMode.FIELD_CLAIM), true);
     assert.equal(GAME_FLAGS.word_arena, true);
     assert.equal(GAME_FLAGS.banh_mi_shop, true);
-    assert.equal(GAME_FLAGS.chess, false);
+    assert.equal(GAME_FLAGS.chess, true, 'Cờ vua on since 01/01/2027');
     for (const [k, v] of Object.entries(ARENA_ROOM_FLAGS)) assert.equal(v, false, k);
     assert.equal(arenaRoomOn(), false);
   });
@@ -46,7 +46,7 @@ describe('Chiếm Ô: flag on', () => {
   it('Giao bài lists Cắm Cờ Đồng Làng ("chiemo"), and the server accepts it; Cờ vua not listed', () => {
     assert.ok(LESSON_GAME_OPTIONS.some((g) => g.id === 'chiemo' && g.label === 'Cắm Cờ Đồng Làng'));
     assert.ok(lessonGames().includes('field_claim'));
-    assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'covua'));
+    assert.ok(LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'covua'), 'Cờ vua on since 01/01/2027');
   });
 
   it(`"Chơi một mình": a Chiếm Ô lesson with ${SOLO_MIN_WORDS}+ words, not with fewer; the server agrees`, () => {
@@ -62,11 +62,11 @@ describe('Chiếm Ô: flag on', () => {
   it('the cover and Góc học sinh: Chiếm Ô playable (no "Sắp có"), 8 playable and 1 coming', () => {
     const home = homeGames();
     assert.equal(home.find((g) => g.game === E.GameMode.FIELD_CLAIM)?.on, true);
-    assert.equal(home.filter((g) => g.on).length, 8);
-    assert.equal(home.filter((g) => !g.on).length, 1);
+    assert.equal(home.filter((g) => g.on).length, 9, 'Cờ vua on since 01/01/2027');
+    assert.equal(home.filter((g) => !g.on).length, 0, 'Cờ vua on since 01/01/2027');
     const student = studentGames();
     assert.equal(student.find((g) => g.game === E.GameMode.FIELD_CLAIM)?.on, true);
-    assert.equal(studentGamesLine(student), '9 trò chơi, 8 chơi thử được ngay');
+    assert.equal(studentGamesLine(student), '9 trò chơi, 9 chơi thử được ngay');
   });
 });
 

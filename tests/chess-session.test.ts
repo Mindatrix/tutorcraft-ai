@@ -73,8 +73,17 @@ const rightOf = (b: LoadedBattle, q: E.PublicQuestion) => {
   return q.options!.indexOf(src.options[src.correct_idx]);
 };
 
-const startChess = (s: Svc, b: LoadedBattle, id: string, opts: { tryChess?: boolean; castFlow?: boolean } = {}) =>
-  withIds([id], () => s.svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an', castFlow: opts.castFlow ?? true, ...{ tryChess: opts.tryChess ?? true } }));
+// Cờ vua on since 01/01/2027: these cases play the try (?thu-co-vua=1), which only starts while the flag
+// is off, so the start turns it off for its call and puts it back.
+const startChess = async (s: Svc, b: LoadedBattle, id: string, opts: { tryChess?: boolean; castFlow?: boolean } = {}) => {
+  const was = GAME_FLAGS.chess;
+  GAME_FLAGS.chess = false;
+  try {
+    return await withIds([id], () => s.svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an', castFlow: opts.castFlow ?? true, ...{ tryChess: opts.tryChess ?? true } }));
+  } finally {
+    GAME_FLAGS.chess = was;
+  }
+};
 
 /** The seed of a tried session (chessTryBattle keeps the battle id): the bot's answers come from it. */
 const seedOf = (b: LoadedBattle, sid: string) => `${b.id}:0:${sid}`;
@@ -419,7 +428,9 @@ describe('Cờ vua PR 4b (10): the try', () => {
 
 describe('Cờ vua PR 4b (11): flag off', () => {
   it('chess=false; a battle saved with it plays the classic battle; without ?thu-co-vua nothing of chess', async () => {
-    assert.equal(GAME_FLAGS.chess, false);
+    assert.equal(GAME_FLAGS.chess, true, 'on since 01/01/2027: this case turns it off itself');
+    GAME_FLAGS.chess = false;
+    try {
     assert.equal(withPlayableGame({ gameMode: E.GameMode.CHESS, scenarioKey: 'x' }).gameMode, undefined);
     const raw = battle(E.GameMode.CHESS, { id: 'cv-raw' });
     const s = service([raw]);
@@ -428,6 +439,9 @@ describe('Cờ vua PR 4b (11): flag off', () => {
     const rec = (await s.store.get('sess-raw'))!;
     assert.equal(chessTried(rec), false);
     await assert.rejects(s.svc.chessMove(token, { ply: 0, uci: 'e2e4' }), (e: Error & { status?: number }) => e.status === 400);
+    } finally {
+      GAME_FLAGS.chess = true;
+    }
   });
 });
 

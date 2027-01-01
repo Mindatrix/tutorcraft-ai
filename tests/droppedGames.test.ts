@@ -23,7 +23,7 @@ test('only Đua thuyền, Câu cá, Leo núi, Kéo co and Đại chiến Boss ar
   assert.deepEqual([...REMOVED_GAMES].sort(), REMOVED);
   assert.deepEqual([...GAME_MODE_IDS].sort(), [...ON, GameMode.WORD_ARENA, GameMode.BANH_MI_SHOP, GameMode.FIELD_CLAIM, GameMode.CHESS].sort());
   assert.deepEqual(Object.keys(GAME_FLAGS).sort(), [...ON, GameMode.WORD_ARENA, GameMode.BANH_MI_SHOP, GameMode.FIELD_CLAIM, GameMode.CHESS].sort());
-  assert.deepEqual(gamesOn().sort(), [...ON, GameMode.WORD_ARENA, GameMode.BANH_MI_SHOP, GameMode.FIELD_CLAIM].sort(), 'Võ Đài, Bánh Mì and Chiếm Ô on since 01/01/2027');
+  assert.deepEqual(gamesOn().sort(), [...ON, GameMode.WORD_ARENA, GameMode.BANH_MI_SHOP, GameMode.FIELD_CLAIM, GameMode.CHESS].sort(), 'Võ Đài, Bánh Mì, Chiếm Ô and Cờ vua on since 01/01/2027');
   for (const g of REMOVED) {
     assert.equal(isRemovedGame(g), true, g);
     assert.equal(isGameMode(g), false, g);

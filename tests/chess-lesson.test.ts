@@ -39,18 +39,18 @@ describe('Cờ vua PR 5a: a lesson with Cờ vua', () => {
   });
 
   it('while the flag is off: not a lesson game, "Game của bài không hợp lệ" on create and edit, no choice in Giao bài', () => {
-    assert.equal(GAME_FLAGS.chess, false);
-    assert.ok(!lessonGames().includes('chess'));
-    assert.equal(normalizeLessonGame('covua'), null);
-    for (const r of [validateLessonInput(body()), validateLessonPatch({ game: 'covua' })]) {
+    assert.equal(GAME_FLAGS.chess, true, 'on since 01/01/2027: the off case is a game list without chess');
+    assert.ok(lessonGames().includes('chess'), 'on since 01/01/2027');
+    assert.equal(normalizeLessonGame('covua', lessonGames().filter((g) => g !== 'chess')), null);
+    for (const r of [validateLessonInput(body(), lessonGames().filter((g) => g !== 'chess')), validateLessonPatch({ game: 'covua' }, lessonGames().filter((g) => g !== 'chess'))]) {
       assert.equal(r.ok, false);
       assert.ok(!r.ok && r.issues.some((i) => i.field === 'game' && i.message === 'Game của bài không hợp lệ.'));
     }
-    assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'covua'));
+    assert.ok(LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'covua'), 'on since 01/01/2027');
     assert.deepEqual(chessLessonOption(false), []);
     assert.deepEqual(chessLessonOption(true), [{ id: 'covua', label: 'Cờ vua' }]);
     const draft = validateLessonDraft({ classId: 'c1', title: 'Cờ', topicId: 'gia-dinh', words: [{ id: 'a', en: 'cat', vi: 'mèo' }], gameId: 'covua' });
-    assert.ok(draft.errors.gameId, 'the draft refuses it too');
+    assert.ok(!draft.errors.gameId, 'on since 01/01/2027: the draft accepts it');
   });
 
   it('minutes: 10/20/30, missing = 30; anything else is an error', () => {

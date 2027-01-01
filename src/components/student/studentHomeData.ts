@@ -31,7 +31,7 @@ export function studentGames(): StudentGame[] {
   }));
 }
 
-/** "9 trò chơi, 8 chơi thử được ngay" (01/01/2027, with Bánh Mì and Chiếm Ô on). */
+/** "9 trò chơi, 9 chơi thử được ngay" (01/01/2027, all nine on). */
 export function studentGamesLine(games: readonly StudentGame[]): string {
   return `${games.length} trò chơi, ${games.filter((g) => g.on).length} chơi thử được ngay`;
 }

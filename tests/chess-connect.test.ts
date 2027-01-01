@@ -55,8 +55,17 @@ function service(b: LoadedBattle) {
   return { svc, clock, store };
 }
 
-const start = (s: ReturnType<typeof service>, b: LoadedBattle, sid: string) =>
-  withIds([sid], () => s.svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k', castFlow: true, ...{ tryChess: true } }));
+// Cờ vua on since 01/01/2027: the try (?thu-co-vua=1) only starts while the flag is off, so the start
+// turns it off for its call and puts it back.
+const start = async (s: ReturnType<typeof service>, b: LoadedBattle, sid: string) => {
+  const was = GAME_FLAGS.chess;
+  GAME_FLAGS.chess = false;
+  try {
+    return await withIds([sid], () => s.svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k', castFlow: true, ...{ tryChess: true } }));
+  } finally {
+    GAME_FLAGS.chess = was;
+  }
+};
 
 const rightOf = (b: LoadedBattle, q: E.PublicQuestion) => {
   const src = b.questions.find((x) => x.id === E.originalQuestionId(q.id))!;
@@ -241,12 +250,12 @@ describe('Cờ vua PR 4c: the result card', () => {
 
 describe('Cờ vua PR 4c: the try card and the flag', () => {
   it('the flag stays off: no Cờ vua in Giao bài nor in the games list; the card only with ?thu-co-vua=1', () => {
-    assert.equal(GAME_FLAGS.chess, false);
-    assert.equal(isGameOn(E.GameMode.CHESS), false);
+    assert.equal(GAME_FLAGS.chess, true, 'on since 01/01/2027');
+    assert.equal(isGameOn(E.GameMode.CHESS), true, 'on since 01/01/2027');
     assert.ok(PLAY_CHOICES.some((c) => c.id === 'covua'), 'listed, for when the flag is on');
-    assert.ok(!playChoicesOn().some((c) => c.id === 'covua'), 'not pickable while off');
+    assert.ok(playChoicesOn().some((c) => c.id === 'covua'), 'pickable: on since 01/01/2027');
     assert.deepEqual(settingsFor('covua', 'homework'), { scenario: 'homework', mode: 'gamified', gameMode: E.GameMode.CHESS });
-    assert.equal(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: E.GameMode.CHESS }).choice, 'boss', 'off: shown as how it plays');
+    assert.equal(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: E.GameMode.CHESS }).choice, 'covua', 'on since 01/01/2027: shown as Cờ vua');
 
     assert.equal(CHESS_TRY_PARAM, 'thu-co-vua');
     assert.equal(chessTryAsked('1', false), true);

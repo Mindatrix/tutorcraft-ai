@@ -127,7 +127,9 @@ export function homeFaq(): HomeFaq[] {
 /** "Chơi được những trò nào?" counted from the catalog and the flags, never written by hand. */
 export function homeGamesAnswer(games: readonly Pick<HomeGame, 'on'>[] = homeGames()): string {
   const open = games.filter((g) => g.on).length;
-  return `${games.length} trò: ${open} trò chơi được ngay, ${games.length - open} trò sắp có.`;
+  // All on (Cờ vua, 01/01/2027): no "0 trò sắp có".
+  const soon = games.length - open;
+  return `${games.length} trò: ${open} trò chơi được ngay${soon > 0 ? `, ${soon} trò sắp có` : ''}.`;
 }
 
 /** Where a game card that is switched on leads: Góc học sinh, where any student can try it. */

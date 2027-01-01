@@ -86,9 +86,9 @@ test('lesson: games come from gameFlags plus practice, kayak included, aliases m
   assert.equal(normalizeLessonGame('fishing'), 'river_fishing');
   assert.equal(normalizeLessonGame('kayak'), 'kayak_rush');
   assert.equal(normalizeLessonGame('Practice'), 'practice');
-  assert.equal(normalizeLessonGame('chess'), null);
+  assert.equal(normalizeLessonGame('checkers'), null);
   assert.equal(normalizeLessonGame('toString'), null);
-  assert.deepEqual(fields(validateLessonInput(lessonBody({ game: 'chess' }))), ['game']);
+  assert.deepEqual(fields(validateLessonInput(lessonBody({ game: 'checkers' }))), ['game']);
   // A game switched off is not offered.
   assert.equal(normalizeLessonGame('kayak_rush', ['practice']), null);
 });
