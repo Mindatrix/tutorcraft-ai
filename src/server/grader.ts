@@ -4,6 +4,16 @@ import { GeminiError, PRIMARY_MODEL, SECONDARY_MODEL, callGeminiJson } from './g
 // AI rubric grading for essay / reading answers (Grammar · Vocabulary · Ideas).
 // Falls back to the rule-based grader if the AI is missing, slow or returns junk,
 // so a battle never stalls on grading.
+//
+// Off by default (Đạt, 02/01/2027): Gemini's terms do not allow an app used by people under 18, and the
+// students are. The AI grades a student's answer only when STUDENT_AI_GRADING is '1'; otherwise the
+// rule-based grader answers, as with no GEMINI_API_KEY, and no call leaves the server. The tutor's
+// question writing (gemini.ts, generate-battle) is not this switch's business.
+
+/** The switch for AI grading of students' answers (server only): '1' on, anything else off. */
+export function studentAiGradingOn(): boolean {
+  return process.env.STUDENT_AI_GRADING === '1';
+}
 
 const GRADE_SCHEMA = {
   type: 'OBJECT',
@@ -57,6 +67,8 @@ export async function gradeOpenResponse(q: Question, input: unknown): Promise<Gr
   const fallback = gradeOpenFallback(q, text);
   if (!words) return fallback;
 
+  // AI grading of students' answers is off unless switched on: the rule-based grade, no network.
+  if (!studentAiGradingOn()) return fallback;
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return fallback;
 
