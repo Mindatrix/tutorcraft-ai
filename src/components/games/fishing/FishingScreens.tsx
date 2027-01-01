@@ -13,7 +13,7 @@ import { useFxLevel } from '../kit/fight/useFightKit';
 import { HEROES, HeroPortrait } from '../kit/fight/heroes';
 import { isHeroId, type HeroId } from '../kit/fight/heroes/heroData';
 import FishingField, { BigFishArt, FISHING_FIELD_CSS, type AnglerPose, type BigFishPose } from './anglerFigures';
-import { POND_FLOOR, POND_GROUND, POND_LEAVES, POND_SCENE_CSS, POND_SKY, PondSun, pondLayers } from './pondScene';
+import { FishingVietnamSky, POND_GROUND, POND_SCENE_CSS, POND_SKY, TRANGAN_FLOOR, TRANGAN_LEAVES, fishingLayers } from './pondScene';
 import type { FishEnd } from './fishLayout';
 import { FISH_RESULT, FISH_WORDS as W, fishRules } from './fishWords';
 
@@ -27,7 +27,7 @@ export function FishingBackdrop({ heroId, pose = 'idle', fish = 'lurk', reeled =
   const [ref, size] = useSize({ w: 375, h: 700 });
   const waterY = Math.round(size.h * 0.78);
   const topY = Math.round(size.h * 0.36);
-  const layers = useMemo(() => pondLayers(), []);
+  const layers = useMemo(() => fishingLayers('trangan'), []);
   const level = fx.level === 'full' ? 'lite' : fx.level;
   return (
     <div ref={ref} className="absolute inset-0" data-fx={fx.level}>
@@ -35,10 +35,10 @@ export function FishingBackdrop({ heroId, pose = 'idle', fish = 'lurk', reeled =
       <ParallaxScene
         layers={layers}
         sky={POND_SKY}
-        skyArt={<PondSun />}
+        skyArt={<FishingVietnamSky still />}
         fx={level}
-        leafColors={fx.level === 'full' ? POND_LEAVES : undefined}
-        ground={{ px: waterY, share: POND_GROUND, floor: POND_FLOOR }}
+        leafColors={fx.level === 'full' ? TRANGAN_LEAVES : undefined}
+        ground={{ px: waterY, share: POND_GROUND, floor: TRANGAN_FLOOR }}
         stage={<FishingField width={size.w} height={size.h} waterY={waterY} topY={topY} heroId={heroId} pose={pose} fish={fish} reeled={reeled} mad={false} inNet={inNet} snapped={snapped} fx={level} />}
       >
         {children}
@@ -85,7 +85,7 @@ export function FishingLobby(p: FishingLobbyProps) {
         </div>
         <LobbyScreen
           title={W.title}
-          subtitle={p.classMatch ? 'Cả lớp chia hai đội, câu chung ao sen của trại hè lúc hoàng hôn.' : 'Ao sen trại hè lúc hoàng hôn: làm Cá khủng hết sức để câu được nó. Chọn nhân vật rồi ra bến.'}
+          subtitle={p.classMatch ? 'Cả lớp chia hai đội, câu chung một khúc sông Tràng An lúc hoàng hôn.' : 'Sông Tràng An lúc hoàng hôn: làm Cá khủng hết sức để câu được nó. Chọn nhân vật rồi ra sàn tre.'}
           levels={[p.level]}
           level={p.level.id}
           onLevel={() => {}}

@@ -946,7 +946,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
     ? { name: '⛰️ Leo núi', unit: 'câu', note: classOpen ? 'Cả lớp leo chung một ngọn núi theo đội: mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. Đội có số bậc trung bình mỗi bạn cao nhất thắng.' : `Mỗi câu đúng leo một bậc, đúng liền từ câu thứ ba leo hai bậc. Sai chỉ đứng yên, không bị rơi. ${climbBest ? `Kỷ lục của em: ${climbBest.steps}/${mountainHeight(battle.totalQuestions)} bậc.` : 'Lên đỉnh để lập kỷ lục đầu tiên!'}`, cta: '⛰️ Bắt đầu leo' }
     : lobbyGame === 'kayak_rush'
     ? { name: '🛶 Đua thuyền', unit: 'chặng', note: classOpen ? 'Hai đội đua nhau: thuyền mỗi đội đi theo số câu đúng trung bình của các bạn trong đội.' : 'Mỗi câu đúng là một chặng chèo. Về đích trước thuyền Bot là thắng.', cta: '🛶 Xuất phát' }
-    : { name: '🎣 Câu cá', unit: 'câu', note: classOpen ? 'Hai đội câu chung một hồ: mỗi câu đúng thêm một con cá vào giỏ của đội. Cả đội cùng câu Cá khủng.' : 'Mỗi câu đúng kéo một con cá vào giỏ. Trả lời tốt để câu được Cá khủng.', cta: '🎣 Ra hồ câu cá' };
+    : { name: '🎣 Câu cá', unit: 'câu', note: classOpen ? 'Hai đội câu chung một khúc sông: mỗi câu đúng thêm một con cá vào giỏ của đội. Cả đội cùng câu Cá khủng.' : 'Mỗi câu đúng kéo một con cá vào giỏ. Trả lời tốt để câu được Cá khủng.', cta: '🎣 Ra hồ câu cá' };
 
   // The lobby's class notes and the student's name (the usual lobby, and the Boss's kit lobby).
   const lobbyNotes = (
