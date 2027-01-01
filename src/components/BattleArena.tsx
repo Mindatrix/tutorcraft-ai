@@ -939,7 +939,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   // button; no Boss, "Battle" or theme name. Other battles keep the Boss lobby.
   const lobbyGame = kayakGame ? 'kayak_rush' : fishGame ? 'river_fishing' : climbGame ? 'mountain_climb' : tugGame ? 'tug_of_war' : raidGame ? 'boss_raid' : null;
   const lobbyLook = lobbyGame === 'boss_raid'
-    ? { name: '🌩️ Đại chiến Boss', unit: 'câu', note: classOpen ? 'Cả lớp chung sức đánh Bông Sấm, chú mây sấm đã nuốt mất bài học. Mỗi câu đúng đánh 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Hạ Bông Sấm trước khi hết giờ là cả lớp thắng.' : `Mỗi câu đúng đánh Bông Sấm 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Bông Sấm có ${raidSoloHp(battle.totalQuestions)} máu: hạ nó trước khi hết câu là thắng.`, cta: '🌩️ Vào đánh Boss' }
+    ? { name: '🐯 Đại chiến Boss', unit: 'câu', note: classOpen ? 'Cả lớp chung sức đánh Hổ Ba Mươi, con hổ đã cướp mất bài học. Mỗi câu đúng đánh 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Hạ Hổ Ba Mươi trước khi hết giờ là cả lớp thắng.' : `Mỗi câu đúng đánh Hổ Ba Mươi 10, đúng 3 câu liền trở lên đánh 15. Sai không bị trừ gì. Hổ Ba Mươi có ${raidSoloHp(battle.totalQuestions)} máu: hạ nó trước khi hết câu là thắng.`, cta: '🐯 Vào đánh Boss' }
     : lobbyGame === 'tug_of_war'
     ? { name: '🪢 Kéo co', unit: 'câu', note: classOpen ? 'Cả lớp chia hai đội kéo co: mỗi câu đúng kéo dây về phía đội em. Sai không bị kéo ngược. Đội kéo bằng số câu đúng trung bình mỗi bạn, nên đội đông không được lợi. Dây qua vạch thì đội đó thắng ngay.' : `Mỗi câu đúng kéo dây về phía em một nấc, máy (${levelLabel(config.level).split(' · ')[0]}) cũng kéo theo câu trả lời của nó. Sai không bị kéo ngược. Kéo dây qua vạch (${tugSoloLine(battle.totalQuestions)} nấc) là thắng ngay.`, cta: '🪢 Bắt đầu kéo' }
     : lobbyGame === 'mountain_climb'
@@ -2171,7 +2171,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                         : raidDone
                         ? (
                             <div className="grid gap-2">
-                              <Stat label={raidDone.result === 'win' ? 'Em đã đánh (Bông Sấm hết máu)' : 'Em đã đánh / máu Bông Sấm'} value={`${raidDone.dealt} / ${raidDone.maxHp}`} className="text-amber-300" />
+                              <Stat label={raidDone.result === 'win' ? 'Em đã đánh (Hổ Ba Mươi hết máu)' : 'Em đã đánh / máu Hổ Ba Mươi'} value={`${raidDone.dealt} / ${raidDone.maxHp}`} className="text-amber-300" />
                               <Stat label="Chuỗi đúng dài nhất · số đòn trúng" value={`${raidDone.bestStreak} câu · ${raidDone.hits} đòn`} className="text-sky-400" />
                             </div>
                           )

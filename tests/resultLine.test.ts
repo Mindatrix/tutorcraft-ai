@@ -10,7 +10,7 @@ describe('Đúng x / n on the result screen', () => {
     assert.equal(correctLine({ correct: 12, answered: 18, total: 18 }), 'Đúng 12 / 18 câu');
   });
   it('stopped early: x / the questions played, and why', () => {
-    assert.equal(correctLine({ correct: 7, answered: 7, total: 30, early: 'raid' }), 'Đúng 7 / 7 câu đã làm (Bông Sấm hết máu trước câu cuối, bài có 30 câu)');
+    assert.equal(correctLine({ correct: 7, answered: 7, total: 30, early: 'raid' }), 'Đúng 7 / 7 câu đã làm (Hổ Ba Mươi hết máu trước câu cuối, bài có 30 câu)');
     assert.equal(correctLine({ correct: 5, answered: 6, total: 20, early: 'tug' }), 'Đúng 5 / 6 câu đã làm (dây qua vạch trước câu cuối, bài có 20 câu)');
     assert.equal(correctLine({ correct: 4, answered: 9, total: 18 }), 'Đúng 4 / 9 câu đã làm (trận dừng trước câu cuối, bài có 18 câu)');
   });

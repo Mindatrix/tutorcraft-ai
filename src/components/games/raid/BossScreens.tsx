@@ -15,7 +15,7 @@ import { useFxLevel } from '../kit/fight/useFightKit';
 import { HEROES, HeroPortrait } from '../kit/fight/heroes';
 import { isHeroId, type HeroId } from '../kit/fight/heroes/heroData';
 import { BOSS_FIGURE_CSS, BossPortrait, bossLook } from './bossFigure';
-import { STORM_CSS, STORM_FLOOR, STORM_GROUND, STORM_LEAVES, STORM_SKY, StormGlow, stormLayers } from './stormScene';
+import { BOSS_HERO_SPREAD, BOSS_VN_SKY, BossVietnamSky, STORM_CSS, STORM_FLOOR, STORM_GROUND, STORM_LEAVES, bossNearLayers } from './stormScene';
 import { KIT_RESULT, RAID_WORDS as W, raidRules } from './raidWords';
 
 // Đại chiến Boss on the game kit (owner, 11/12/2026, step 3A): the lobby and the result card, over
@@ -27,18 +27,18 @@ export function StormBackdrop({ heroId, poses, form = 1, children }: { heroId: H
   const fx = useFxLevel(false);
   const [ref, size] = useSize({ w: 375, h: 700 });
   const floorY = Math.round(size.h * 0.78);
-  const layers = useMemo(() => stormLayers(), []);
+  const layers = useMemo(() => bossNearLayers(), []);
   return (
     <div ref={ref} className="absolute inset-0" data-fx={fx.level}>
       <style>{FIGHT_CSS + BOSS_FIGURE_CSS + STORM_CSS}</style>
       <ParallaxScene
         layers={layers}
-        sky={STORM_SKY}
-        skyArt={<StormGlow />}
+        sky={BOSS_VN_SKY}
+        skyArt={<BossVietnamSky still />}
         fx={fx.level === 'full' ? 'lite' : fx.level}
         leafColors={fx.level === 'full' ? STORM_LEAVES : undefined}
         ground={{ px: floorY - 6, share: STORM_GROUND, floor: STORM_FLOOR }}
-        stage={<FightStage width={size.w} height={size.h} floorY={floorY} topY={Math.round(size.h * 0.3)} me={heroId} foe={bossLook(form)} poses={poses} act={null} fx={fx.level === 'full' ? 'lite' : fx.level} />}
+        stage={<FightStage width={size.w} height={size.h} floorY={floorY} topY={Math.round(size.h * 0.3)} me={heroId} foe={bossLook(form)} poses={poses} act={null} fx={fx.level === 'full' ? 'lite' : fx.level} heroSpread={BOSS_HERO_SPREAD} />}
       >
         {children}
       </ParallaxScene>
@@ -78,7 +78,7 @@ export function BossLobby(p: BossLobbyProps) {
         </div>
         <LobbyScreen
           title={W.title}
-          subtitle={p.classMatch ? 'Cả lớp chung sức hạ Bông Sấm, chú mây sấm đã nuốt mất bài học.' : 'Hạ Bông Sấm để lấy lại bài học. Chọn nhân vật rồi vào trận.'}
+          subtitle={p.classMatch ? 'Cả lớp chung sức hạ Hổ Ba Mươi, con hổ đã cướp mất bài học.' : 'Hạ Hổ Ba Mươi để lấy lại bài học. Chọn nhân vật rồi vào trận.'}
           levels={[p.level]}
           level={p.level.id}
           onLevel={() => {}}

@@ -21,10 +21,10 @@ export default function TeamRaid({ view, big = false }: { view: Pick<MatchView, 
   const ended = view.status === 'ended';
   const result = ended && view.result?.kind === 'class' ? (view.result.raid ?? null) : null;
   const pose = raidPose(board.phase, board.down, result?.result ?? null);
-  const spoken = board.down || result?.result === 'win' ? 'Cả lớp đã hạ Bông Sấm' : result?.result === 'escaped' ? 'Bông Sấm đã bay đi' : `${PHASE_TEXT[board.phase]}, còn ${board.hp} trên ${board.maxHp} máu`;
+  const spoken = board.down || result?.result === 'win' ? 'Cả lớp đã hạ Hổ Ba Mươi' : result?.result === 'escaped' ? 'Hổ Ba Mươi đã bỏ chạy vào núi' : `${PHASE_TEXT[board.phase]}, còn ${board.hp} trên ${board.maxHp} máu`;
   return (
     <div data-team-raid="" className={big ? 'space-y-4' : 'space-y-2'}>
-      <div className={`relative overflow-hidden rounded-lg ring-1 ring-violet-500/30 ${big ? 'h-[40vh] min-h-64' : 'h-56'}`} role="img" aria-label={`Bông Sấm của cả lớp: ${spoken}`}>
+      <div className={`relative overflow-hidden rounded-lg ring-1 ring-violet-500/30 ${big ? 'h-[40vh] min-h-64' : 'h-56'}`} role="img" aria-label={`Hổ Ba Mươi của cả lớp: ${spoken}`}>
         <RaidStage heroes={classHeroes()} pose={pose} hp={board.hp} maxHp={board.maxHp} showHp />
       </div>
       <RaidClassPanel board={board} result={result} ended={ended} big={big} />

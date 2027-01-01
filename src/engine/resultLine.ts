@@ -7,7 +7,7 @@ export type EarlyStop = 'tug' | 'raid' | null;
 
 const WHY: Record<Exclude<EarlyStop, null> | 'other', string> = {
   tug: 'dây qua vạch trước câu cuối',
-  raid: 'Bông Sấm hết máu trước câu cuối',
+  raid: 'Hổ Ba Mươi hết máu trước câu cuối',
   other: 'trận dừng trước câu cuối',
 };
 
