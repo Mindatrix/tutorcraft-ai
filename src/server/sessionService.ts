@@ -367,6 +367,13 @@ export function peekSession(token: unknown): { sid: string; bid: string } | null
 export type ActGuard = Promise<{ ok: boolean; retryAfterSec: number }>;
 
 /**
+ * Tốc độ trả lời (01/01/2027): the guard chosen by the session's class match, without a database
+ * call. `matchId` comes from this process's copy of the session row: null = no class match (played
+ * alone), a string = in a class match, undefined = no copy here (unknown: the durable check).
+ */
+export type ActGuardFor = (matchId: string | null | undefined) => ActGuard | undefined;
+
+/**
  * The coin step's read, started by the route before the answer is written (06/12/2026) so it runs
  * in parallel with the write: whether this right answer carries the golden ×2 marker. Only asked
  * for a right answer. undefined = unknown (the coin step reads it itself).
@@ -645,6 +652,18 @@ export function createSessionService(deps: SessionDeps) {
    * ahead: the write it leads to is refused when the row moved on (version, match, team), and every
    * caller then reads the row again (`fromCache` = redo with a fresh read on any refusal).
    */
+  /** The class match on this process's copy of the session row; undefined when there is no copy. */
+  function peekMatchId(token: unknown): string | null | undefined {
+    const p = open<TokenPayload>(token);
+    if (!p || typeof p.sid !== 'string' || typeof p.bid !== 'string') return undefined;
+    try {
+      const hit = deps.storeFor(p.bid).peek?.(p.sid) ?? null;
+      return hit ? (hit.matchId ?? null) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   async function resolve(token: unknown, opts: { cached?: boolean } = {}) {
     const p = open<TokenPayload>(token);
     if (!p || typeof p.sid !== 'string' || typeof p.bid !== 'string') throw new SessionError(401, 'Phiên đấu không hợp lệ.');
@@ -1048,7 +1067,7 @@ export function createSessionService(deps: SessionDeps) {
       return { id: rec.id, battleId: rec.battleId, studentKey: rec.studentKey, nickname: rec.nickname, avatar: rec.avatar, matchId: rec.matchId ?? null };
     },
 
-    async act(token: unknown, raw: RawAction, guard?: ActGuard, prefetch?: AnswerPrefetch) {
+    async act(token: unknown, raw: RawAction, guard?: ActGuard | ActGuardFor, prefetch?: AnswerPrefetch) {
       const at = now(); // stamped on arrival — AI grading time doesn't count against the student
       // The durable rate limit runs in parallel with loading the session, not after it, and is
       // awaited before anything is written. First try on this process's copy of the session row
@@ -1056,9 +1075,26 @@ export function createSessionService(deps: SessionDeps) {
       // finding a newer row) and the whole answer is redone once on a fresh read. A written answer
       // is graded once (the grade is kept for the redo).
       const graded = new Map<number, { grade?: Grade; text?: string }>();
+      // A guard chosen by the class match (ActGuardFor): the copy of the row decides, no extra read.
+      const guardFor = typeof guard === 'function' ? guard : null;
+      let known: string | null | undefined;
+      let durableLater = false;
       for (let attempt = 0; ; attempt++) {
-        const [r, limit] = await Promise.all([resolve(token, { cached: attempt === 0 }), attempt === 0 ? (guard ?? null) : null]);
+        let first: ActGuard | null = null;
+        if (attempt === 0) {
+          if (guardFor) {
+            known = peekMatchId(token);
+            first = guardFor(known) ?? null;
+          } else first = (guard as ActGuard | undefined) ?? null;
+        }
+        const [r, limit] = await Promise.all([resolve(token, { cached: attempt === 0 }), first]);
         if (limit && !limit.ok) throw new SessionError(429, `Gửi quá nhanh. Thử lại sau ${limit.retryAfterSec}s.`);
+        // The copy said "no class match" but the row read now has one: the durable check after all.
+        if (guardFor && known === null && r.rec.matchId && !durableLater) {
+          durableLater = true;
+          const late = await (guardFor(r.rec.matchId) ?? null);
+          if (late && !late.ok) throw new SessionError(429, `Gửi quá nhanh. Thử lại sau ${late.retryAfterSec}s.`);
+        }
         try {
           const out = await actOnce(r, raw, at, graded, prefetch);
           if (out) return out;

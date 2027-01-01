@@ -59,6 +59,8 @@ export function BanhMiTrays(p: {
   pending: boolean;
   reveal: AnswerReveal | null;
   onPick: (i: number) => void;
+  /** Tốc độ trả lời (01/01/2027): the tray just tapped, lit at once until the server's verdict. */
+  picked?: number | null;
 }) {
   const options = p.question.options ?? [];
   const graded = p.reveal !== null;
@@ -83,7 +85,8 @@ export function BanhMiTrays(p: {
           if (p.removed.includes(i)) return <span key={i} aria-hidden />;
           const isRight = graded && i === right;
           const isWrongPick = graded && i === chosen && !isRight;
-          const tone = isRight ? 'bg-emerald-700 text-white ring-emerald-950' : isWrongPick ? 'bg-rose-700 text-white ring-rose-950' : 'bg-white text-[#1c1917] ring-[#c2410c]';
+          const tapped = !graded && p.picked === i;
+          const tone = isRight ? 'bg-emerald-700 text-white ring-emerald-950' : isWrongPick ? 'bg-rose-700 text-white ring-rose-950' : tapped ? 'bg-[#fde68a] text-[#1c1917] ring-4 ring-[#7c2d12]' : 'bg-white text-[#1c1917] ring-[#c2410c]';
           return (
             <button
               key={`${p.question.index}-${i}`}
@@ -93,6 +96,7 @@ export function BanhMiTrays(p: {
               aria-label={`${W.trayLabel(i + 1)}: ${text}`}
               className={`flex min-h-12 min-w-0 items-center gap-2 rounded-2xl px-2.5 py-2 text-left text-base font-bold leading-snug ring-2 outline-none focus-visible:ring-4 focus-visible:ring-sky-700 disabled:cursor-default ${tone}`}
               data-tray={i}
+              data-picked={tapped ? '' : undefined}
             >
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#7c2d12] text-base font-black text-white" aria-hidden>
                 {i + 1}
@@ -102,9 +106,17 @@ export function BanhMiTrays(p: {
           );
         })}
       </div>
+      {p.pending && !graded && p.picked != null && (
+        <p role="status" className="mt-2 text-center text-base font-bold text-[#7c2d12]" data-banh-mi-sending>
+          {BANH_MI_SENDING}
+        </p>
+      )}
     </div>
   );
 }
+
+/** Tốc độ trả lời (01/01/2027): shown under the trays while the server grades the tapped one. */
+export const BANH_MI_SENDING = 'Đang giao…';
 
 export interface BanhMiBattleProps {
   heroId: HeroId;
@@ -215,6 +227,14 @@ export default function BanhMiBattle(p: BanhMiBattleProps) {
     return () => clearTimeout(t);
   }, [canCast, shift.items.length]);
 
+  // ---- Tốc độ trả lời (01/01/2027): the tray tapped shows at once, before the server's verdict
+  const [picked, setPicked] = useState<{ q: number; i: number } | null>(null);
+  const pickedNow = picked && p.question && picked.q === p.question.index && !p.feedback ? picked.i : null;
+  const answer = (a: AnswerPayload) => {
+    if (p.question && !p.pending && !p.feedback && typeof a.chosenIdx === 'number' && a.chosenIdx >= 0) setPicked({ q: p.question.index, i: a.chosenIdx });
+    p.onAnswer(a);
+  };
+
   const { cta, questionBox, ready } = useStepFocus(step, answered);
   const advance = () => {
     if (!p.tapFlow || !ready() || ending) return;
@@ -225,7 +245,7 @@ export default function BanhMiBattle(p: BanhMiBattleProps) {
   const tapScene = () => {
     if (canCast || (step === 'scene' && p.castError && !p.casting)) p.onCast();
   };
-  useGameKeys({ step, dialogs, onSceneTap: tapScene, onAdvance: advance, question: p.question, pending: p.pending, removed: p.state.removed, strikeOn: strike.on, onCross: strike.toggle, onAnswer: p.onAnswer });
+  useGameKeys({ step, dialogs, onSceneTap: tapScene, onAdvance: advance, question: p.question, pending: p.pending, removed: p.state.removed, strikeOn: strike.on, onCross: strike.toggle, onAnswer: answer });
   useBodyScrollLock();
   useKitMusic(BANH_MI_THEME, !p.halted);
 
@@ -373,7 +393,8 @@ export default function BanhMiBattle(p: BanhMiBattleProps) {
                       streak={shown.streak}
                       pending={p.pending}
                       reveal={step === 'reveal' ? (p.feedback?.reveal ?? null) : null}
-                      onPick={(i) => p.onAnswer({ chosenIdx: i })}
+                      onPick={(i) => answer({ chosenIdx: i })}
+                      picked={pickedNow}
                     />
                   ) : (
                   <QuestionScreen
@@ -391,7 +412,8 @@ export default function BanhMiBattle(p: BanhMiBattleProps) {
                     pending={p.pending}
                     blurred={p.blurred}
                     reveal={step === 'reveal' ? (p.feedback?.reveal ?? null) : null}
-                    onAnswer={p.onAnswer}
+                    onAnswer={answer}
+                    picked={pickedNow}
                     onPair={p.onPair}
                     strikeMode={strike.on}
                     onStrikeMode={strike.setMode}

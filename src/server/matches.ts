@@ -50,11 +50,19 @@ export function matches(): MatchService {
  * per student session and per class. The in-memory limits in the route stay as a first, free line.
  * Started before the session is loaded and awaited before anything is written.
  */
-export function answerGuard(token: string): ActGuard | undefined {
+export function answerGuard(token: string, matchId?: string | null): ActGuard | undefined {
   const p = peekSession(token);
   if (!p) return undefined;
   // Demo: in-process memory, no Supabase call (06/12/2026).
   if (isDemoBattleId(p.bid)) return Promise.resolve(rateLimit(`answer:${p.sid}`, 60, 60_000));
+  // Tốc độ trả lời (01/01/2027): a session known to have no class match (played alone) is limited in
+  // this process's memory, the same limits; the route's 5 a second and the session's MAX_LOG stay.
+  // In a class match, or not known (undefined): the durable check below, as before.
+  if (matchId === null) {
+    const own = rateLimit(`answer:${p.sid}`, 60, 60_000);
+    const battle = rateLimit(`answer-class:${p.bid}`, 3000, 60_000);
+    return Promise.resolve(!own.ok ? own : !battle.ok ? battle : own);
+  }
   const checks = [rateLimitShared(`answer:${p.sid}`, 60, 60_000)];
   if (!isDemoBattleId(p.bid)) checks.push(rateLimitShared(`answer-class:${p.bid}`, 3000, 60_000));
   return Promise.all(checks).then((r) => r.find((x) => !x.ok) ?? r[0]);
