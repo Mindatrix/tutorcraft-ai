@@ -127,24 +127,24 @@ describe('Võ Đài (a): a whole match through the session service', () => {
 });
 
 describe('Võ Đài (b): switched off, nothing is offered', () => {
-  it('the flag is off by default', () => {
-    assert.equal(GAME_FLAGS.word_arena, false);
-    assert.equal(isGameOn(E.GameMode.WORD_ARENA), false);
+  it('the flag is on (Đạt, 01/01/2027)', () => {
+    assert.equal(GAME_FLAGS.word_arena, true);
+    assert.equal(isGameOn(E.GameMode.WORD_ARENA), true);
   });
 
-  it('not in the games on, not a play choice, not a lesson game (Giao bài)', () => {
-    assert.ok(!gamesOn().includes(E.GameMode.WORD_ARENA));
+  it('in the games on, a play choice, a lesson game (Giao bài)', () => {
+    assert.ok(gamesOn().includes(E.GameMode.WORD_ARENA));
     assert.ok(PLAY_CHOICES.some((c) => c.game === E.GameMode.WORD_ARENA), 'registered…');
-    assert.ok(!playChoicesOn().some((c) => c.game === E.GameMode.WORD_ARENA), '…but not offered');
-    assert.ok(!lessonGames().includes('word_arena'));
-    assert.equal(normalizeLessonGame('word_arena'), null);
-    assert.equal(normalizeLessonGame('arena'), null);
+    assert.ok(playChoicesOn().some((c) => c.game === E.GameMode.WORD_ARENA), '…and offered');
+    assert.ok(lessonGames().includes('word_arena'));
+    assert.equal(normalizeLessonGame('word_arena'), 'word_arena');
+    assert.equal(normalizeLessonGame('arena'), 'word_arena');
     assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'word_arena'));
   });
 
-  it('a battle saved as Võ Đài plays as the classic battle; the home page marks the games off "Sắp có"', () => {
+  it('a battle saved as Võ Đài plays as Võ Đài now; the home page marks the games off "Sắp có"', () => {
     const cfg = withPlayableGame({ gameMode: E.GameMode.WORD_ARENA as E.GameMode | null, scenarioKey: null as string | null });
-    assert.notEqual(cfg.gameMode, E.GameMode.WORD_ARENA);
+    assert.equal(cfg.gameMode, E.GameMode.WORD_ARENA);
     assert.match(readFileSync('src/components/home/homeData.ts', 'utf8'), /PLAY_CHOICES\.filter\(\(c\) => c\.game\)\.map[\s\S]*on: open\.has\(c\.id\)/);
   });
 
@@ -159,16 +159,19 @@ describe('Võ Đài (b): switched off, nothing is offered', () => {
 describe('Võ Đài (c): "?thu-vo-dai=1" while the flag is off', () => {
   it('the switch reads the page address', () => {
     assert.equal(ARENA_TRY_PARAM, 'thu-vo-dai');
-    assert.equal(arenaTryAsked('1'), true);
+    assert.equal(arenaTryAsked('1'), false, 'the flag is on: nothing to try');
     assert.equal(arenaTryAsked('1', false), true);
     assert.equal(arenaTryAsked('1', true), false, 'once the game is on, nothing to try');
     assert.equal(arenaTryAsked(null), false);
     assert.equal(arenaTryAsked('0'), false);
   });
 
-  it('a classic battle tried as Võ Đài: arena rules for that session only', async () => {
+  it('flag on: the try switch is ignored on a classic battle; a Võ Đài battle plays by arena rules', async () => {
     const b = battle(20, 3, E.GameMode.BOSS_RAID);
-    const tried = await playMatch(b, () => 'right', { tryArena: true });
+    const trySvc = createSessionService({ loadBattle: async () => b, storeFor: () => new MemorySessionStore(), persistResult: async () => true, now: () => 1 });
+    const ignored = await trySvc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an', castFlow: true, ...{ tryArena: true } });
+    assert.equal(ignored.view.state.arena, undefined, 'flag on: ?thu-vo-dai=1 is ignored');
+    const tried = await playMatch(battle(20, 3), () => 'right');
     assert.equal(tried.started.view.state.arena?.round, 1);
     assert.equal(tried.started.view.state.questionTime, 6, 'cấp độ 3: 6 s');
     assert.equal(tried.fin.arena?.result, 'won');

@@ -15,7 +15,7 @@ import { MemorySessionStore } from '../src/server/sessionStore';
 
 test('play choices: the seven choices (Leo núi added 07/12/2026, Kéo co and Đại chiến Boss 09/12/2026), in order, all on', () => {
   assert.deepEqual(PLAY_CHOICES.map((c) => c.id), ['kayak', 'fishing', 'climb', 'tug', 'raid', 'boss', 'arena', 'banhmi', 'chiemo', 'covua', 'standard']);
-  assert.deepEqual(playChoicesOn().map((c) => c.id), ['kayak', 'fishing', 'climb', 'tug', 'raid', 'boss', 'standard']);
+  assert.deepEqual(playChoicesOn().map((c) => c.id), ['kayak', 'fishing', 'climb', 'tug', 'raid', 'boss', 'arena', 'standard'], 'Võ Đài on since 01/01/2027');
   assert.deepEqual(PLAY_PLACES.map((p) => p.id), ['homework', 'in_class']);
 });
 

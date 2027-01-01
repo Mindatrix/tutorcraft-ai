@@ -86,6 +86,8 @@ export function soloPlayHref(lessonId: string): string | null {
 
 /** "Bài của tôi" with the real API: where the student goes back to. */
 export const SOLO_BACK_HREF = '/flashcard-demo/bai-cua-toi?source=api';
+/** The way back on every screen of a match played alone (01/01/2027). */
+export const SOLO_LEAVE_LABEL = 'Về Bài của em';
 export const SOLO_LOGIN_HREF = '/student/login';
 
 export type SoloErrorKind = 'signed-out' | 'home-off' | 'not-found' | 'not-playable' | 'too-many' | 'busy' | 'network';

@@ -95,7 +95,8 @@ import TugClassPanel, { classLean } from './games/tug/TugClassBoard';
 import { TUG_RESULT, TUG_WORDS } from './games/tug/tugWords';
 import BossFight from './games/raid/BossFight';
 import ArenaBattle from './games/arena/ArenaBattle';
-import { ArenaLobby, ArenaResultCard } from './games/arena/ArenaScreens';
+import { ARENA_END_ICON, ARENA_END_TITLE, ArenaLobby, ArenaResultCard } from './games/arena/ArenaScreens';
+import { arenaResult } from '../engine/arena';
 import BanhMiBattle from './games/banhmi/BanhMiBattle';
 import { BanhMiLobby, BanhMiResultCard } from './games/banhmi/BanhMiScreens';
 // Cắm Cờ Đồng Làng (Chiếm Ô PR 3): its own lines, added only.
@@ -176,6 +177,11 @@ export interface ArenaAutostart {
   thumbBust?: boolean;
   /** Back to the demo picker. */
   onLeave?: () => void;
+  /**
+   * Chơi một mình từ Bài (01/01/2027): the words of the way back ("Về Bài của em"). Given, the
+   * Võ Đài result keeps its corner buttons and X, and the full result gets a button back.
+   */
+  leaveLabel?: string;
 }
 
 /** secureChannelReady() never changes while the page is open. */
@@ -896,6 +902,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       : RAID_RESULT.classDone
     : null;
   const raidEnd = raidDone ? (raidDone.result === 'win' ? RAID_RESULT.win : RAID_RESULT.escaped) : raidClassEnd;
+  // Võ Đài's full result (01/01/2027): its own title and icon, no boss HP and no chest (the game has none).
+  const arenaEnd = arenaGame && phase === 'result' && display?.arena ? (arenaResult(display.arena) ?? 'lost') : null;
   const roomTeams = classSession && roomView ? teamLegs({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
   // Câu cá cả lớp (round 2): the two teams' baskets and Cá khủng, from the class room's scores.
   const roomLake = fishGame && classSession && roomView ? lakeTeams({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
@@ -1506,6 +1514,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         )}
         {arenaGame && phase === 'result' && display?.arena && !classSession && kitCard && (
           <ArenaResultCard
+            {...(autostart?.leaveLabel ? { onLeave: leave, leaveLabel: autostart.leaveLabel, music: musicOn, onToggleMusic: toggleMusic, muted, onToggleMute: toggleMute } : {})}
             heroId={raidHero}
             arena={display.arena}
             total={display.arena.total}
@@ -2111,9 +2120,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             )}
             {score && (
               <>
-                <div className="text-5xl">{raidEnd ? raidEnd.icon : tugDone ? (tugDone.result === 'win' ? '🏆' : tugDone.result === 'draw' ? '🤝' : '🪢') : tugClassEnd ? tugClassEnd.icon : climbDone ? (climbDone.summit ? '🚩' : '⛰️') : classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
+                <div className="text-5xl">{arenaEnd ? ARENA_END_ICON[arenaEnd] : raidEnd ? raidEnd.icon : tugDone ? (tugDone.result === 'win' ? '🏆' : tugDone.result === 'draw' ? '🤝' : '🪢') : tugClassEnd ? tugClassEnd.icon : climbDone ? (climbDone.summit ? '🚩' : '⛰️') : classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
                 <h1 className="text-2xl md:text-3xl font-black">
-                  {raidEnd ? raidEnd.title : tugDone ? (tugDone.result === 'win' ? (tugDone.crossed ? 'Em kéo dây qua vạch, em thắng!' : 'Em thắng máy!') : tugDone.result === 'draw' ? 'Hoà: dây dừng ở giữa!' : tugDone.crossed ? 'Máy kéo dây qua vạch, thử lại nhé!' : 'Máy nhỉnh hơn một chút, thử lại nhé!') : tugClassEnd ? tugClassEnd.title : climbDone ? (climbDone.summit ? CLIMB_WORDS.summit : `Em leo được ${climbDone.steps}/${climbDone.height} bậc`) : classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
+                  {arenaEnd ? ARENA_END_TITLE[arenaEnd] : raidEnd ? raidEnd.title : tugDone ? (tugDone.result === 'win' ? (tugDone.crossed ? 'Em kéo dây qua vạch, em thắng!' : 'Em thắng máy!') : tugDone.result === 'draw' ? 'Hoà: dây dừng ở giữa!' : tugDone.crossed ? 'Máy kéo dây qua vạch, thử lại nhé!' : 'Máy nhỉnh hơn một chút, thử lại nhé!') : tugClassEnd ? tugClassEnd.title : climbDone ? (climbDone.summit ? CLIMB_WORDS.summit : `Em leo được ${climbDone.steps}/${climbDone.height} bậc`) : classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
                 </h1>
                 {climbDone && !classSession && (
                   <p data-climb-record={climbRecord ? 'new' : 'kept'} className={`text-sm font-bold ${climbRecord ? 'text-violet-300' : muted2}`}>
@@ -2169,6 +2178,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                           )
                         : isRace && final?.race
                         ? <Stat label="Bạn – Bot (chặng đúng)" value={`${final.race.playerDistance} – ${final.race.botDistance}`} className="text-sky-400" />
+                        : arenaEnd ? null
                         : <Stat label={terms ? `${capFirst(terms.heroHp)} còn lại` : 'HP còn lại'} value={`${final?.hpRemaining ?? 0} / ${scaling.playerHp}`} className="text-emerald-400" />}
                     </div>
                     {score.questGems > 0 && <div className="col-span-2 text-xs font-bold text-emerald-400">🏅 Nhiệm vụ phụ: +{score.questGems} Gems</div>}
@@ -2180,7 +2190,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                   <p role="status" className="text-xs font-semibold text-amber-400">⏳ Chưa ghi được vào sổ điểm của lớp — hệ thống đang tự gửi lại, bạn không cần chơi lại.</p>
                 )}
                 {/* Câu cá cả lớp in two teams: Cá khủng is the team's, so no chest of one's own (round 2b). */}
-                {showLootChest({ gamified, bossDefeated: raidGame ? (raidDone ?? raidResult)?.result === 'win' : score.bossDefeated, fishingTeams: fishGame && classSession && roomView?.play?.mode === 'teams' }) && (
+                {!arenaEnd && showLootChest({ gamified, bossDefeated: raidGame ? (raidDone ?? raidResult)?.result === 'win' : score.bossDefeated, fishingTeams: fishGame && classSession && roomView?.play?.mode === 'teams' }) && (
                   <div>
                     {!loot ? (
                       <button onClick={openChest} className="tc-sticker"><Gift className="w-5 h-5" /> Mở rương quà</button>
@@ -2243,6 +2253,11 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             {final && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: classSession }) && (
               <button onClick={start} className="tc-sticker w-full max-w-sm mx-auto !bg-emerald-300">
                 <RotateCcw className="w-5 h-5" /> Chơi lại
+              </button>
+            )}
+            {autostart?.leaveLabel && (
+              <button onClick={leave} className="tc-sticker w-full max-w-sm mx-auto !bg-white" data-solo-back>
+                {autostart.leaveLabel}
               </button>
             )}
           </div>

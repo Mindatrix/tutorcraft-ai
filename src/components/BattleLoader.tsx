@@ -33,7 +33,7 @@ async function fetchBattle(query: string): Promise<ArenaBattle> {
   return parse(await res.json());
 }
 
-export default function BattleLoader({ battleId, code, autostart }: { battleId?: string; code?: string; autostart?: ArenaAutostart }) {
+export default function BattleLoader({ battleId, code, autostart, leaveHref }: { battleId?: string; code?: string; autostart?: ArenaAutostart; leaveHref?: string }) {
   const [state, setState] = useState<{ data: ArenaBattle; variant: number | null; prefs: Prefs } | null>(null);
   const [error, setError] = useState<'not_found' | 'closed' | 'offline' | null>(null);
 
@@ -78,7 +78,7 @@ export default function BattleLoader({ battleId, code, autostart }: { battleId?:
     return (
       <div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-screen bg-tc-paper text-tc-ink" data-join-state={error}>
         <TcSiteBar current="student" />
-        <main className="mx-auto flex w-full max-w-md px-4 py-10">
+        <main className="mx-auto flex w-full max-w-md flex-col px-4 py-10">
           {error === 'offline' ? (
             <TcListState
               kind="error"
@@ -99,6 +99,12 @@ export default function BattleLoader({ battleId, code, autostart }: { battleId?:
                 </Link>
               }
             />
+          )}
+          {leaveHref && (
+            // Chơi một mình từ Bài (01/01/2027): the way back to "Bài của em" on an error too.
+            <Link href={leaveHref} className="mt-3 inline-flex min-h-12 items-center justify-center self-center font-semibold text-tc-ink underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus" data-loader-back>
+              {autostart?.leaveLabel ?? 'Quay lại'}
+            </Link>
           )}
         </main>
       </div>

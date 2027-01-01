@@ -257,7 +257,7 @@ describe('home page: "Trò chơi" (the band right after the hero)', () => {
     assert.doesNotMatch(DATA, /'Kéo co'|'Đua thuyền'|'Cờ vua'/, 'names are read from the catalog, not written again');
   });
 
-  it('a game switched on is a link to Góc học sinh; the 4 switched off: "Sắp có", unframed on the air colour, not a link, no focus', () => {
+  it('a game switched on is a link to Góc học sinh; the 3 switched off (Võ Đài on since 01/01/2027): "Sắp có", unframed on the air colour, not a link, no focus', () => {
     assert.equal(HOME_PLAY_HREF, '/student');
     let soonCount = 0;
     for (const c of cards) {
@@ -274,7 +274,7 @@ describe('home page: "Trò chơi" (the band right after the hero)', () => {
         assert.match(c.body, /<a [^>]*href="\/student"/, c.id);
       }
     }
-    assert.equal(soonCount, 4);
+    assert.equal(soonCount, 3);
   });
 
   it('pictures: the three painted ones, the games\' drawings, framed drawings for Leo núi and Cờ vua', () => {
