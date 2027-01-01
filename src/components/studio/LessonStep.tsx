@@ -28,7 +28,7 @@ import { field, label, type StudioDraft, type StudioSettings } from './types';
 import { authFetch } from '../../client/supabaseBrowser';
 import PlayPicker from './PlayPicker';
 import ScenarioPicker from './ScenarioPicker';
-import { choiceOf, settingsFor, type PlayChoiceId, type PlayPlace } from '../../config/playChoices';
+import { choiceOf, defaultPlayChoice, settingsFor, type PlayChoiceId, type PlayPlace } from '../../config/playChoices';
 import { canInflateInBrowser, inflateRawBrowser } from '../../client/inflate';
 
 const TEXT_TYPES = ['text/plain', 'text/markdown'];
@@ -85,16 +85,14 @@ export const DEFAULT_SETTINGS: StudioSettings = {
   classCode: '',
   cefrLevel: '',
   level: 3,
-  scenario: 'homework',
-  mode: 'gamified',
   themes: ['rpg_classic'],
   durationMinutes: 10,
   studentCount: 1,
   teamSize: 1,
   questionTypes: ['mcq'],
   questionCount: 0,
-  // Đấu Boss, ở nhà (config/playChoices).
-  gameMode: null,
+  // Đấu Boss is no longer offered (01/01/2027): a new battle starts on the default game, ở nhà.
+  ...settingsFor(defaultPlayChoice(), 'homework'),
 };
 
 /** Settings as one of the four choices (an old or switched-off combination is read as what it plays). */
@@ -104,8 +102,8 @@ function asChoice(s: StudioSettings, choice: PlayChoiceId, place: PlayPlace): St
 }
 
 export default function LessonStep({ initial, onGenerated }: { initial: StudioSettings; onGenerated: (d: StudioDraft) => void }) {
-  // What the students play (one choice, 05/12/2026); a draft saved with a game that is now hidden
-  // falls back to the classic Boss battle. "Ở nhà / Trên lớp" is kept while switching choices.
+  // What the students play (one choice, 05/12/2026); a draft saved with a game that is now hidden,
+  // or with Đấu Boss (no longer offered, 01/01/2027), starts on the default game. "Ở nhà / Trên lớp" is kept while switching choices.
   const [picked, setPicked] = useState(() => choiceOf(initial));
   const [s, setS] = useState<StudioSettings>(() => asChoice(initial, picked.choice, picked.place));
   const pick = (choice: PlayChoiceId, place: PlayPlace) => {

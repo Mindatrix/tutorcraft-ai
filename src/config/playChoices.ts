@@ -9,9 +9,11 @@ import { isGameOn } from './gameFlags';
 //   Leo núi          → scenario homework | in_class, gameMode mountain_climb, gamified (Trên lớp: 09/12/2026)
 //   Kéo co           → scenario homework | in_class, gameMode tug_of_war, gamified (09/12/2026)
 //   Đại chiến Boss   → scenario homework | in_class, gameMode boss_raid, gamified (09/12/2026)
-//   Đấu Boss         → scenario homework | in_class, no gameMode (the classic Boss battle), gamified
 //   Làm bài thường   → scenario homework | in_class, no gameMode, standard (no game)
-// "Ở nhà / Trên lớp" (homework / in_class) is asked for the last three.
+// "Ở nhà / Trên lớp" (homework / in_class) is asked for the last two and the games that ask it.
+// Đấu Boss (no gameMode, gamified: the classic Boss battle) is no longer offered (Đạt, 01/01/2027):
+// it is kept as CLASSIC_BOSS_CHOICE only so a battle made with it still opens and plays. A new or
+// old draft is never read back as it: choiceOf gives the default game instead.
 
 export type PlayChoiceId = 'kayak' | 'fishing' | 'climb' | 'tug' | 'raid' | 'boss' | 'standard' | 'arena' | 'banhmi' | 'chiemo' | 'covua';
 export type PlayPlace = 'homework' | 'in_class';
@@ -36,7 +38,6 @@ export const PLAY_CHOICES: PlayChoice[] = [
   { id: 'climb', name: 'Leo núi', icon: '⛰️', blurb: 'Mỗi câu đúng leo một bậc, đúng liền leo hai bậc. Sai chỉ đứng yên, không bị rơi. Ở nhà phá kỷ lục của chính mình; trên lớp cả lớp leo chung một ngọn núi theo đội.', game: GameMode.MOUNTAIN_CLIMB, mode: 'gamified', asksPlace: true },
   { id: 'tug', name: 'Kéo co', icon: '🪢', blurb: 'Mỗi câu đúng kéo dây về phía em một nấc, sai thì không bị kéo ngược. Ở nhà đấu với máy; trên lớp cả lớp chia hai đội kéo co.', game: GameMode.TUG_OF_WAR, mode: 'gamified', asksPlace: true },
   { id: 'raid', name: 'Đại chiến Boss', icon: '🐯', blurb: 'Mỗi câu đúng đánh Hổ Ba Mươi, đúng liền đánh mạnh hơn; sai không bị trừ gì. Ở nhà đánh một Boss nhỏ; trên lớp cả lớp chung sức đánh một Boss lớn.', game: GameMode.BOSS_RAID, mode: 'gamified', asksPlace: true },
-  { id: 'boss', name: 'Đấu Boss', icon: '⚔️', blurb: 'Trả lời đúng để đánh Boss do AI tạo từ chính bài học.', game: null, mode: 'gamified', asksPlace: true },
   // Võ Đài Từ Vựng (PR 3, 18/12/2026): off in gameFlags.ts until Đạt has tried it (playChoicesOn leaves it out). Alone only (Q14).
   { id: 'arena', name: 'Võ Đài Từ Vựng', icon: '🥋', blurb: 'Đấu võ một đối một với máy: đúng thì ra đòn, sai thì bị đánh lại. Ba hiệp, đúng liền đánh mạnh hơn.', game: GameMode.WORD_ARENA, mode: 'gamified', asksPlace: false },
   // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): off in gameFlags.ts until Đạt has tried it (playChoicesOn leaves it out). Alone only.
@@ -47,6 +48,18 @@ export const PLAY_CHOICES: PlayChoice[] = [
   { id: 'covua', name: 'Cờ vua', icon: '♟️', blurb: 'Đấu cờ với máy: trả lời đúng mới được đi một nước, sai thì mất lượt. Chiếu hết, bắt Vua hoặc hơn điểm quân khi hết giờ để thắng.', game: GameMode.CHESS, mode: 'gamified', asksPlace: false },
   { id: 'standard', name: 'Làm bài thường', icon: '📋', blurb: 'Bài kiểm tra gọn, không có game, không gây xao nhãng.', game: null, mode: 'standard', asksPlace: true },
 ];
+
+/**
+ * Đấu Boss, the classic Boss battle: not in PLAY_CHOICES any more (nothing lists it, nobody picks it).
+ * Kept for the id's sake (PlayChoiceId 'boss') and for old battles, which play it unchanged.
+ */
+export const CLASSIC_BOSS_CHOICE: PlayChoice = { id: 'boss', name: 'Đấu Boss', icon: '⚔️', blurb: 'Trả lời đúng để đánh Boss do AI tạo từ chính bài học.', game: null, mode: 'gamified', asksPlace: true };
+
+/** What a new battle plays: Đại chiến Boss (the closest to the old Đấu Boss), else the first game on. */
+export function defaultPlayChoice(): PlayChoiceId {
+  const on = playChoicesOn().filter((c) => c.game);
+  return (on.find((c) => c.id === 'raid') ?? on[0] ?? playChoice('standard')).id;
+}
 
 export const PLAY_PLACES: { id: PlayPlace; name: string; blurb: string }[] = [
   { id: 'homework', name: 'Ở nhà', blurb: 'Học sinh tự làm, được làm lại.' },
@@ -59,10 +72,14 @@ export function playChoicesOn(): PlayChoice[] {
 }
 
 export function playChoice(id: PlayChoiceId): PlayChoice {
-  return PLAY_CHOICES.find((c) => c.id === id)!;
+  return id === 'boss' ? CLASSIC_BOSS_CHOICE : PLAY_CHOICES.find((c) => c.id === id)!;
 }
 
-/** Saved settings → the choice they stand for (old battles included: coop_raid reads as in_class). */
+
+/**
+ * Saved settings → the choice the Studio shows for them (old battles included: coop_raid reads as
+ * in_class). Never 'boss' (01/01/2027): Đấu Boss settings, or a game switched off, read as the default game.
+ */
 export function choiceOf(s: { scenario: string; mode: ExamMode; gameMode?: GameMode | string | null }): { choice: PlayChoiceId; place: PlayPlace } {
   const place: PlayPlace = s.scenario === 'in_class' || s.scenario === 'coop_raid' ? 'in_class' : 'homework';
   let choice: PlayChoiceId;
@@ -78,10 +95,10 @@ export function choiceOf(s: { scenario: string; mode: ExamMode; gameMode?: GameM
   else if (s.gameMode === GameMode.BANH_MI_SHOP) choice = 'banhmi';
   else if (s.gameMode === GameMode.FIELD_CLAIM) choice = 'chiemo';
   else if (s.gameMode === GameMode.CHESS) choice = 'covua';
-  else choice = 'boss';
-  // A game that is switched off is shown as the classic Boss battle (how it plays).
+  else choice = defaultPlayChoice();
+  // A game that is switched off cannot be picked: the default game instead.
   const c = playChoice(choice);
-  return { choice: c.game && !isGameOn(c.game) ? 'boss' : choice, place };
+  return { choice: c.game && !isGameOn(c.game) ? defaultPlayChoice() : choice, place };
 }
 
 /** The place can be picked for this choice ("sắp có" places cannot). */
