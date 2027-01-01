@@ -20,7 +20,7 @@ import { useKitMusic } from '../kit/fight/kitMusic';
 import { heroById, pickFoeHero, type HeroId } from '../kit/fight/heroes/heroData';
 import { TEAM_COLOR } from '../tug/TugClassBoard';
 import RaceField, { KAYAK_ROWER_CSS, raceSpots, waterTop, type RaceBoat, type RowPose } from './kayakRowers';
-import { KAYAK_FLOOR, KAYAK_GROUND, KAYAK_LEAVES, KAYAK_SCENE_CSS, KAYAK_SKY, KayakSun, kayakLayers } from './kayakScene';
+import { KAYAK_BAY_FLOOR, KAYAK_GROUND, KAYAK_LEAVES, KAYAK_SCENE_CSS, KAYAK_SKY, KayakVietnamSky, kayakLayers } from './kayakScene';
 import { KAYAK_THEME } from './kayakMusic';
 import { finishKind, racePan, type FinishKind } from './kayakLayout';
 import { KAYAK_END, KAYAK_WORDS as W, kayakNextMark, strokeWord } from './kayakWords';
@@ -274,7 +274,7 @@ export default function KayakRace(p: KayakRaceProps) {
   const [panelRef, panelH] = useHeight<HTMLDivElement>();
   const reserve = (panelH || size.h - STAGE_MIN) + 18;
   const floorY = Math.round(Math.max(HUD_ROOM + 88, Math.min(size.h * 0.74, size.h - reserve)));
-  const layers = useMemo(() => kayakLayers(), []);
+  const layers = useMemo(() => kayakLayers('bay'), []);
   const lanes = classMatch ? 3 : 2;
   const spots = raceSpots(size.w, floorY, HUD_ROOM, lanes);
   const surface = Math.round(waterTop(floorY, spots.size, spots.gap, lanes));
@@ -328,12 +328,12 @@ export default function KayakRace(p: KayakRaceProps) {
         <ParallaxScene
           layers={layers}
           sky={KAYAK_SKY}
-          skyArt={<KayakSun />}
+          skyArt={<KayakVietnamSky still={fx.level !== 'full'} />}
           fx={fx.level}
           shakeKey={strong && fx.level === 'full' ? myAct!.n : 0}
           zoom={ending?.down && ending.kind !== 'level' ? { scale: 1.08, x: 38, y: (floorY / size.h) * 100 } : null}
           leafColors={KAYAK_LEAVES}
-          ground={{ px: surface, share: KAYAK_GROUND, floor: KAYAK_FLOOR }}
+          ground={{ px: surface, share: KAYAK_GROUND, floor: KAYAK_BAY_FLOOR }}
           pan={racePan(me, p.total)}
           stage={<RaceField width={size.w} height={size.h} floorY={floorY} topY={HUD_ROOM} total={p.total} me={me} boats={boats} fx={fx.level} slow={!!ending && !ending.down} />}
         >
