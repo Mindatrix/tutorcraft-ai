@@ -1412,7 +1412,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
           const steps = Math.min(h, climbDone?.steps ?? display.climb?.steps ?? 0);
           return (
             <div className="relative h-72 overflow-hidden rounded-2xl ring-1 ring-sky-500/30 sm:h-80" data-climb-result="">
-              <ClimbBackdrop heroId={raidHero} steps={steps} height={h} best={classSession ? null : (climbBest?.steps ?? null)} marks={roomClimb ? climbMarks(climbResult?.board ?? roomClimb, roomGroup) : undefined} pose={h > 0 && steps >= h ? 'summit' : 'idle'} safe={{ top: 0.06, bottom: 0.06 }} />
+              <ClimbBackdrop heroId={raidHero} steps={steps} height={h} best={classSession ? null : (climbBest?.steps ?? null)} marks={roomClimb ? climbMarks(climbResult?.board ?? roomClimb, roomGroup) : undefined} pose={h > 0 && steps >= h ? 'summit' : 'idle'} />
             </div>
           );
         })()}

@@ -60,6 +60,39 @@ export function cameraShift(climberY: number, viewBottom: number, margin = 10): 
   return Math.round(d * 100) / 100;
 }
 
+// ---- Leo núi on the Hà Giang road (Đạt, 01/01/2027, Bước 5): the road is the scene's own (its
+// pointAt, read once the picture is in), sampled into px points; the helpers below only read them.
+
+/** How many pieces the scene's road is read in (pointAt(0) … pointAt(1)). */
+export const ROAD_SAMPLES = 120;
+
+/** The climber's height on the Hà Giang road (px), as the scene set asks (game-patch README). */
+export function roadClimberHeight(screenH: number): number {
+  return Math.max(46, Math.min(58, screenH * 0.075));
+}
+
+/** The point at `p` (0 = the foot, 1 = the summit) on the sampled road, and which way the road goes there. */
+export function roadPoint(road: readonly Pt[], p: number): Pt & { facing: 1 | -1 } {
+  if (road.length === 0) return { x: 0, y: 0, facing: 1 };
+  if (road.length === 1) return { ...road[0], facing: 1 };
+  const v = Math.max(0, Math.min(1, p)) * (road.length - 1);
+  const i = Math.min(road.length - 2, Math.floor(v));
+  const k = v - i;
+  const a = road[i];
+  const b = road[i + 1];
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, facing: b.x >= a.x ? 1 : -1 };
+}
+
+/** The points a climb walks through, from `p0` to `p1` along the road (both ends included). */
+export function roadWalk(road: readonly Pt[], p0: number, p1: number, n = 8): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 0; i <= n; i += 1) {
+    const q = roadPoint(road, p0 + ((p1 - p0) * i) / n);
+    out.push({ x: q.x, y: q.y });
+  }
+  return out;
+}
+
 export type ClimbRevealKind = 'hit' | 'miss' | 'timeout';
 
 export interface ClimbReveal {

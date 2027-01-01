@@ -1,7 +1,7 @@
 'use client';
 
 import { meanText, type MatchView } from '../../engine';
-import MountainScene from '../games/climb/MountainScene';
+import HaGiangMountain from '../games/climb/haGiangMountain';
 import ClimbClassPanel, { climbMarks } from '../games/climb/ClimbClassBoard';
 
 // Leo núi cả lớp (09/12/2026), for the tutor's screen and the projector: the class's one mountain, the
@@ -21,8 +21,11 @@ export default function TeamMountain({ view, big = false }: { view: Pick<MatchVi
   const result = ended && view.result?.kind === 'class' ? (view.result.climb ?? null) : null;
   return (
     <div data-team-mountain="" className={big ? 'space-y-4' : 'space-y-2'}>
-      <div className={`relative overflow-hidden rounded-lg ring-1 ring-sky-500/30 ${big ? 'h-[36vh] min-h-64' : 'h-64'}`} role="img" aria-label={`Núi của cả lớp: ${board.height} bậc, cả lớp trung bình bậc ${meanText(board.mean)}, ${board.summit} bạn đã lên đỉnh`}>
-        <MountainScene hero={null} steps={Math.floor(board.mean)} height={board.height} stations={board.stations} best={null} pose="rest" marks={climbMarks(board)} />
+      <div className={`relative overflow-hidden rounded-lg bg-[#1f3327] ring-1 ring-sky-500/30 ${big ? 'h-[36vh] min-h-64' : 'h-64'}`} role="img" aria-label={`Núi của cả lớp: ${board.height} bậc, cả lớp trung bình bậc ${meanText(board.mean)}, ${board.summit} bạn đã lên đỉnh`}>
+        {/* The Hà Giang picture keeps a 16:9 frame in the middle (a wide strip on the projector would crop the road) */}
+        <div className="absolute inset-y-0 left-1/2 max-w-full -translate-x-1/2" style={{ aspectRatio: '16 / 9' }}>
+          <HaGiangMountain hero={null} steps={Math.floor(board.mean)} height={board.height} stations={board.stations} best={null} pose="rest" marks={climbMarks(board)} />
+        </div>
       </div>
       <ClimbClassPanel board={board} result={result} ended={ended} big={big} />
     </div>

@@ -1,22 +1,25 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { climbStations } from '../../../engine/climb';
 import { formatClock, starsFor } from '../../../engine/gameKit';
-import { useSize } from '../stageKit';
 import { GameFrame } from '../kit/GameFrame';
 import { FIGHT_CSS } from '../kit/fight/fightCss';
-import ParallaxScene from '../kit/fight/ParallaxScene';
+import ParallaxScene, { type ParallaxLayer } from '../kit/fight/ParallaxScene';
+
+/** The Hà Giang picture is the whole scene: no parallax layers of the kit behind it. */
+const NO_LAYERS: ParallaxLayer[] = [];
 import { CornerButtons } from '../kit/fight/FightHud';
 import LobbyScreen from '../kit/fight/LobbyScreen';
 import { ResultScreen } from '../kit/fight/FlowOverlays';
 import { useFxLevel } from '../kit/fight/useFightKit';
 import { HEROES, HeroPortrait } from '../kit/fight/heroes';
 import { isHeroId, type HeroId } from '../kit/fight/heroes/heroData';
-import MountainScene, { type MountainMark } from './MountainScene';
+import type { MountainMark } from './MountainScene';
+import HaGiangMountain from './haGiangMountain';
 import type { ClimbPose } from './climbHero';
 import { climbKitResult } from './climbFlow';
-import { CLIMB_PETALS, CLIMB_SKY, ClimbSun, climbLayers } from './climbScene';
+import { CLIMB_PETALS, CLIMB_SKY } from './climbScene';
 import { CLIMB_RESULT, CLIMB_WORDS as W, climbResultTitle, climbRules } from './climbWords';
 
 // Leo núi on the game kit (owner, 15/12/2026): the lobby and the result card, over the mountain with
@@ -32,41 +35,22 @@ export interface ClimbBackdropProps {
   /** Leo núi cả lớp: the class's flags. */
   marks?: MountainMark[];
   pose: ClimbPose;
-  /** Room kept on top and below for the screen over the mountain (shares of the height). */
-  safe?: { top: number; bottom: number };
   children?: ReactNode;
 }
 
-/** The mountain under the kit's sky (behind the lobby and the result card). */
-export function ClimbBackdrop({ heroId, steps, height, best = null, marks, pose, safe = { top: 0.1, bottom: 0.08 }, children }: ClimbBackdropProps) {
+/** The Hà Giang road behind the lobby and the result card (a still picture: no camera, no card over it). */
+export function ClimbBackdrop({ heroId, steps, height, best = null, marks, pose, children }: ClimbBackdropProps) {
   const fx = useFxLevel(false);
-  const [ref, size] = useSize({ w: 375, h: 700 });
-  const layers = useMemo(() => climbLayers(), []);
   const level = fx.level === 'full' ? 'lite' : fx.level;
   return (
-    <div ref={ref} className="absolute inset-0" data-fx={fx.level}>
+    <div className="absolute inset-0" data-fx={fx.level}>
       <style>{FIGHT_CSS}</style>
       <ParallaxScene
-        layers={layers}
+        layers={NO_LAYERS}
         sky={CLIMB_SKY}
-        skyArt={<ClimbSun />}
         fx={level}
         leafColors={fx.level === 'full' ? CLIMB_PETALS : undefined}
-        stage={
-          <MountainScene
-            hero={heroId}
-            steps={steps}
-            height={height}
-            stations={climbStations(height)}
-            best={best}
-            marks={marks}
-            pose={pose}
-            sky={false}
-            fx={level}
-            safeTop={Math.round(size.h * safe.top)}
-            safeBottom={Math.round(size.h * safe.bottom)}
-          />
-        }
+        stage={<HaGiangMountain hero={heroId} steps={steps} height={height} stations={climbStations(height)} best={best} marks={marks} pose={pose} fx={level} still />}
       >
         {children}
       </ParallaxScene>
