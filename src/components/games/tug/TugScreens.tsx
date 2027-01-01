@@ -13,7 +13,7 @@ import { useFxLevel } from '../kit/fight/useFightKit';
 import { HEROES, HeroPortrait } from '../kit/fight/heroes';
 import { heroById, isHeroId, type HeroId } from '../kit/fight/heroes/heroData';
 import TugField, { TUG_PULLER_CSS, type TugPose } from './tugPullers';
-import { TUG_FLOOR, TUG_GROUND, TUG_LEAVES, TUG_SCENE_CSS, TUG_SKY, TugSun, tugLayers } from './tugScene';
+import { TUG_FLOOR, TUG_GROUND, TUG_LEAVES, TUG_SCENE_CSS, TUG_SKY, TugVietnamSky, tugNearLayers } from './tugScene';
 import { TUG_RESULT, TUG_WORDS as W, tugRules } from './tugWords';
 
 // Kéo co on the game kit (owner, 11/12/2026, step 3B): the lobby and the result card, over the river
@@ -25,7 +25,7 @@ export function TugBackdrop({ heroId, foeId, poses, lean = 0, children }: { hero
   const fx = useFxLevel(false);
   const [ref, size] = useSize({ w: 375, h: 700 });
   const floorY = Math.round(size.h * 0.78);
-  const layers = useMemo(() => tugLayers(), []);
+  const layers = useMemo(() => tugNearLayers(), []);
   const level = fx.level === 'full' ? 'lite' : fx.level;
   return (
     <div ref={ref} className="absolute inset-0" data-fx={fx.level}>
@@ -33,7 +33,7 @@ export function TugBackdrop({ heroId, foeId, poses, lean = 0, children }: { hero
       <ParallaxScene
         layers={layers}
         sky={TUG_SKY}
-        skyArt={<TugSun />}
+        skyArt={<TugVietnamSky still />}
         fx={level}
         leafColors={fx.level === 'full' ? TUG_LEAVES : undefined}
         ground={{ px: floorY - 6, share: TUG_GROUND, floor: TUG_FLOOR }}
