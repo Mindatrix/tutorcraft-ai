@@ -12,6 +12,7 @@ import BattleLoader from '../../BattleLoader';
 import TcSiteBar from '../../ui/TcSiteBar';
 import {
   SOLO_BACK_HREF,
+  SOLO_LEAVE_LABEL,
   SOLO_LOGIN_HREF,
   SOLO_NETWORK_ERROR,
   soloPlayTitle,
@@ -78,7 +79,10 @@ export default function SoloPlayView({ lessonId }: { lessonId: string }) {
     return (
       <BattleLoader
         battleId={load_.battleId}
-        autostart={{ nickname: load_.nickname, avatar: look?.emoji ?? '🙂', thumb: look?.thumb, thumbBust: look?.bust, onLeave: () => router.push(SOLO_BACK_HREF) }}
+        autostart={{ nickname: load_.nickname, avatar: look?.emoji ?? '🙂', thumb: look?.thumb, thumbBust: look?.bust, onLeave: () => router.push(SOLO_BACK_HREF), leaveLabel: SOLO_LEAVE_LABEL }}
+        // 01/01/2027: every screen of the match has the way back to "Bài của em" (the result, the full
+        // result, an error), with the same words; the X in the corner stays on the result.
+        leaveHref={SOLO_BACK_HREF}
       />
     );
   }

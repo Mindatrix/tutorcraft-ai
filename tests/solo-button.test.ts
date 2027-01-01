@@ -38,9 +38,10 @@ describe('Chơi một mình S2 (1): when the button shows', () => {
     assert.equal(SOLO_MIN_WORDS, SERVER_MIN_WORDS);
   });
 
-  it('NOT with the flag off (the repo default)', () => {
-    for (const g of ['word_arena', 'banh_mi_shop', 'field_claim'] as const) assert.equal(GAME_FLAGS[g], false, g);
-    for (const id of SOLO_GAME_IDS) assert.equal(canPlaySolo({ gameId: id, words: words(10) }, 'api'), false, id);
+  it('NOT with the flag off (the repo default; Võ Đài on since 01/01/2027)', () => {
+    for (const g of ['banh_mi_shop', 'field_claim'] as const) assert.equal(GAME_FLAGS[g], false, g);
+    assert.equal(GAME_FLAGS.word_arena, true);
+    for (const id of SOLO_GAME_IDS) assert.equal(canPlaySolo({ gameId: id, words: words(10) }, 'api'), id === 'word_arena', id);
     assert.equal(canPlaySolo({ gameId: 'field_claim', words: words(10) }, 'api', (g) => g !== GameMode.FIELD_CLAIM), false);
   });
 

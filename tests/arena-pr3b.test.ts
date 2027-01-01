@@ -118,12 +118,12 @@ describe('PR 3b (1): no class match for Võ Đài', () => {
     await assert.rejects(classSetup(b).match.create(b.tutorId!, b.id), refused);
   });
 
-  it('a session tried as Võ Đài cannot join the class match; a plain session still can', async () => {
+  it('flag on: the try switch is ignored, so that session is plain and joins the class match, like the others', async () => {
     const b = battle(E.GameMode.TUG_OF_WAR);
     const { sess, match } = classSetup(b);
     await match.create(b.tutorId!, b.id);
     const tried = await startTried(sess, b);
-    await assert.rejects(match.join(tried.token), refused);
+    assert.ok(await match.join(tried.token), 'the try switch only worked while the flag was off');
     const plain = await sess.svc.start({ battleId: b.id, variant: null, nickname: 'Bống', avatar: '🐰', studentKey: 'k-bong', castFlow: true });
     const joined = await match.join(plain.token);
     assert.ok(joined, 'the class match goes on as before for the other games');
@@ -138,12 +138,12 @@ describe('PR 3b (1): no class match for Võ Đài', () => {
 });
 
 describe('PR 3b (2): the retry path and a second finalize keep Võ Đài', () => {
-  it('the log keeps the mark: a tried session is Võ Đài whatever the token', async () => {
+  it('the log keeps the mark: a tried session is Võ Đài whatever the token (flag on: no try any more)', async () => {
     const b = battle(E.GameMode.BOSS_RAID);
     const s = service(b);
     const { token } = await startTried(s, b);
     const v = await s.svc.current(token);
-    assert.ok(v.state.arena, 'Võ Đài rules');
+    assert.equal(v.state.arena, undefined, 'flag on: the try switch is ignored');
     const plain = await s.svc.start({ battleId: b.id, variant: null, nickname: 'B', avatar: '🐰', studentKey: 'k-b', castFlow: true });
     assert.equal((await s.svc.current(plain.token)).state.arena, undefined);
     assert.equal(arenaTried({ log: [{ t: 'flow', flow: 'cast', at: 1, arena: 1 }] }), true);
@@ -151,7 +151,7 @@ describe('PR 3b (2): the retry path and a second finalize keep Võ Đài', () =>
   });
 
   it('a result that must be sent again is scored as Võ Đài, and the same each time', async () => {
-    const b = battle(E.GameMode.BOSS_RAID);
+    const b = battle(E.GameMode.WORD_ARENA); // flag on (01/01/2027): a Võ Đài battle, not a tried one
     let fail = true;
     const sent: { game: unknown; defeated: boolean }[] = [];
     const s = service(b, async ({ ctx, score }) => {
@@ -177,7 +177,7 @@ describe('PR 3b (2): the retry path and a second finalize keep Võ Đài', () =>
   });
 
   it('never submitted: the sweep finalizes it by Võ Đài rules, as the student would have', async () => {
-    const b = battle(E.GameMode.BOSS_RAID);
+    const b = battle(E.GameMode.WORD_ARENA); // flag on (01/01/2027): a Võ Đài battle, not a tried one
     const direct = service(b);
     const t1 = await withIds(['sess-same'], () => startTried(direct, b));
     await playAll(direct, b, t1.token);
@@ -199,17 +199,18 @@ describe('PR 3b (2): the retry path and a second finalize keep Võ Đài', () =>
 });
 
 describe('PR 3b (3): Giao bài', () => {
-  it('flag off: not listed, and the server refuses a lesson with it', () => {
-    assert.equal(GAME_FLAGS.word_arena, false);
-    assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'arena'));
+  it('flag off: not listed, and the server refuses a lesson with it (flag on since 01/01/2027: listed)', () => {
+    assert.equal(GAME_FLAGS.word_arena, true);
+    assert.ok(LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'arena'));
     assert.deepEqual(LESSON_GAME_OPTIONS.slice(0, 6).map((g) => g.id), ['practice', 'fishing', 'tug', 'climb', 'boss', 'kayak'], 'the old choices unchanged');
     assert.deepEqual(arenaLessonOption(false), []);
     const body = { title: 'Bài 1', topicId: 'gia-dinh', topicName: 'Gia đình', game: 'arena', words: [{ id: 'a', en: 'cat', vi: 'mèo' }], settings: { roundSize: 10, direction: 'en-vi' } };
+    const off = lessonGames().filter((g) => g !== 'word_arena');
     for (const game of ['arena', 'word_arena']) {
-      const made = validateLessonInput({ ...body, game });
+      const made = validateLessonInput({ ...body, game }, off);
       assert.equal(made.ok, false);
       assert.deepEqual(made.ok ? [] : made.issues.map((i) => i.field), ['game']);
-      const patched = validateLessonPatch({ game });
+      const patched = validateLessonPatch({ game }, off);
       assert.equal(patched.ok, false);
     }
   });

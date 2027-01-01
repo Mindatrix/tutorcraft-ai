@@ -15,8 +15,9 @@ export const GAME_FLAGS: Record<GameMode, boolean> = {
   mountain_climb: true,
   tug_of_war: true,
   boss_raid: true,
-  // Võ Đài Từ Vựng (PR 3, 18/12/2026): off until Đạt has tried it. Tried while off: ?thu-vo-dai=1.
-  word_arena: false,
+  // Võ Đài Từ Vựng (PR 3, 18/12/2026): on since 01/01/2027 (Đạt tried it: sound and first screen OK).
+  // The 1-1 room (ARENA_ROOM_FLAGS.wordArenaRoom) stays off. ?thu-vo-dai=1 only works while this is off.
+  word_arena: true,
   // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): off until Đạt has tried it. Tried while off: ?thu-banh-mi=1.
   banh_mi_shop: false,
   // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): off until Đạt has tried it. Tried while off: ?thu-chiem-o=1.

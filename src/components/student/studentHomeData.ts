@@ -31,7 +31,7 @@ export function studentGames(): StudentGame[] {
   }));
 }
 
-/** "9 trò chơi, 5 chơi thử được ngay". */
+/** "9 trò chơi, 6 chơi thử được ngay" (01/01/2027). */
 export function studentGamesLine(games: readonly StudentGame[]): string {
   return `${games.length} trò chơi, ${games.filter((g) => g.on).length} chơi thử được ngay`;
 }

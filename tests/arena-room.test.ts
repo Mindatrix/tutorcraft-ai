@@ -167,7 +167,7 @@ describe('Võ Đài PR 4: the switch', () => {
   it('is off by default; while off the room page offers nothing new', () => {
     assert.equal(ARENA_ROOM_FLAGS.wordArenaRoom, false);
     assert.equal(arenaRoomOn(), false);
-    assert.equal(GAME_FLAGS.word_arena, false, 'the game itself stays off too');
+    assert.equal(GAME_FLAGS.word_arena, true, 'the game itself is on since 01/01/2027; its 1-1 room stays off');
     assert.deepEqual(DUEL_GAME_OPTIONS.map((g) => g.id), ['tug_of_war', 'kayak_rush']);
     assert.deepEqual(arenaDuelOption(false), []);
     assert.equal(arenaDuelOption(true)[0]?.id, 'word_arena');

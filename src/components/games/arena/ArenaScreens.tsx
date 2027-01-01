@@ -108,6 +108,10 @@ export function ArenaLobby(p: ArenaLobbyProps) {
   );
 }
 
+/** The full result's title and icon (BattleArena), in the words of the result card ("Em thắng rồi!"). */
+export const ARENA_END_TITLE: Record<'won' | 'lost' | 'draw', string> = { won: 'Em thắng rồi!', lost: 'Thua mất rồi', draw: 'Hòa nhau' };
+export const ARENA_END_ICON: Record<'won' | 'lost' | 'draw', string> = { won: '🏆', lost: '🥊', draw: '🤝' };
+
 export interface ArenaResultCardProps {
   heroId: HeroId;
   arena: ArenaState;
@@ -116,15 +120,32 @@ export interface ArenaResultCardProps {
   onAgain: (() => void) | null;
   onDetails: () => void;
   note?: ReactNode;
+  /** The corner buttons stay on the result (music, sound; X when there is a way out). */
+  music?: boolean;
+  onToggleMusic?: () => void;
+  muted?: boolean;
+  onToggleMute?: () => void;
+  /**
+   * Chơi một mình từ Bài (01/01/2027): the way back ("Về Bài của em"). Given: it is the outline
+   * button next to "Đấu lại" and the X in the corner; "Xem chi tiết" becomes a small text link.
+   */
+  onLeave?: () => void;
+  leaveLabel?: string;
 }
 
 export function ArenaResultCard(p: ArenaResultCardProps) {
   const result = arenaResult(p.arena) ?? 'lost';
+  const back = p.leaveLabel && p.onLeave ? p.onLeave : null;
   const stars = arenaStars(p.arena) ?? 1;
   const poses: Record<'me' | 'foe', FighterPose> = result === 'won' ? { me: 'win', foe: 'fall' } : result === 'lost' ? { me: 'idle', foe: 'win' } : { me: 'idle', foe: 'idle' };
   return (
     <GameFrame bg="bg-[#3b2a6b]" label={`${W.title}: kết quả, ${roundsLine(p.arena)}, ${p.arena.correct} trên ${p.arena.answered} câu đúng, ${formatClock(p.timeMs)}`}>
       <ArenaBackdrop heroId={p.heroId} poses={poses}>
+        {p.onToggleMusic && p.onToggleMute && (
+          <div className="absolute inset-x-0 top-0 z-30 flex justify-end px-3 pt-2 sm:px-6 sm:pt-4" data-arena-result-corner>
+            <CornerButtons music={p.music ?? true} sfx={!p.muted} onMusic={p.onToggleMusic} onSfx={p.onToggleMute} onLeave={p.leaveLabel ? p.onLeave : undefined} />
+          </div>
+        )}
         <div data-arena-result={result}>
           <ResultScreen
             result={result}
@@ -137,12 +158,17 @@ export function ArenaResultCard(p: ArenaResultCardProps) {
             ending={p.arena.ending ?? 'out'}
             onAgain={p.onAgain}
             againLabel="Đấu lại"
-            onChangeLevel={p.onDetails}
-            changeLabel="Xem chi tiết"
+            onChangeLevel={back ?? p.onDetails}
+            changeLabel={back ? p.leaveLabel : 'Xem chi tiết'}
             note={
               <>
                 <p className="text-center text-sm font-bold text-amber-100">{roundsLine(p.arena)}</p>
                 {p.note}
+                {back && (
+                  <button type="button" onClick={p.onDetails} className="mx-auto flex min-h-12 items-center px-3 text-base font-semibold text-amber-100 underline underline-offset-4 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white" data-arena-details-link>
+                    Xem chi tiết
+                  </button>
+                )}
               </>
             }
           />
