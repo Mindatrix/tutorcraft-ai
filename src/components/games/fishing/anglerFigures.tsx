@@ -73,7 +73,10 @@ const GEM_COLORS = ['#22d3ee', '#a78bfa', '#f472b6', '#facc15', '#34d399'];
 /** A shadow is one dark colour (matching: the opponent not found yet). */
 const SHADOW = '#1e2436';
 /** The pond's top water, drawn over the lower half of Cá khủng. */
-const WATER = '#3f8696';
+/** The river's colour over Cá khủng's lower half: Tràng An at dusk (01/01/2027; was the pond's teal). */
+const WATER = '#86627a';
+/** Ripples and splashes on it: the sunset's light. */
+const RIPPLE = '#f6d5bd';
 
 interface Rod {
   butt: Pt;
@@ -280,20 +283,30 @@ export interface FishingFieldProps {
   slow?: boolean;
 }
 
-/** The camp's wooden dock, from off the left edge to `end`, its planks at `y`. */
+/**
+ * The bamboo deck (sàn tre) of Tràng An (01/01/2027; was the camp's wooden dock), from off the left
+ * edge to `end`, its floor at `y`: bamboo posts standing in the river, a floor of bamboo lengths.
+ */
 function Dock({ end, y, water, size }: { end: number; y: number; water: number; size: number }) {
   const t = Math.max(6, size * 0.08);
   const posts = [end - 6, end * 0.45];
+  const len = water - y + size * 0.3;
   return (
-    <g data-dock>
+    <g data-dock="tre">
       {posts.map((x) => (
-        <rect key={x} x={x - t * 0.45} y={y} width={t * 0.9} height={water - y + size * 0.3} fill="#6b4423" stroke={OUT} strokeWidth={2} />
+        <g key={x}>
+          <rect x={x - t * 0.45} y={y} width={t * 0.9} height={len} rx={t * 0.3} fill="#8f8a3e" stroke={OUT} strokeWidth={2} />
+          {[0.35, 0.75].map((k) => (
+            <path key={k} d={`M${x - t * 0.45} ${y + len * k} h${t * 0.9}`} stroke="#5f5b24" strokeWidth={2} />
+          ))}
+        </g>
       ))}
-      <rect x={-12} y={y} width={end + 12} height={t} rx={2} fill="#b07a45" stroke={OUT} strokeWidth={2.4} />
+      <rect x={-12} y={y} width={end + 12} height={t} rx={t / 2} fill="#d2b463" stroke={OUT} strokeWidth={2.4} />
+      <path d={`M-12 ${y + t * 0.5} H${end}`} stroke="#a88b3c" strokeWidth={1.6} />
       {Array.from({ length: Math.max(2, Math.floor(end / (size * 0.22))) }, (_, i) => (
-        <path key={i} d={`M${(i + 1) * size * 0.22} ${y + 1.5} v${t - 3}`} stroke="#7c5130" strokeWidth={2} />
+        <path key={i} d={`M${(i + 1) * size * 0.22} ${y + 1.5} v${t - 3}`} stroke="#8c7130" strokeWidth={2} />
       ))}
-      {/* The camp's lantern at the dock's end */}
+      {/* A lantern at the deck's end */}
       <path d={`M${end - 6} ${y} V${y - size * 0.5}`} stroke={OUT} strokeWidth={5} strokeLinecap="round" />
       <path d={`M${end - 6} ${y} V${y - size * 0.5}`} stroke="#8a5a2b" strokeWidth={2.6} strokeLinecap="round" />
       <path d={`M${end - 6} ${y - size * 0.5} h${size * 0.1}`} stroke={OUT} strokeWidth={3} strokeLinecap="round" />
@@ -380,7 +393,7 @@ export default function FishingField(p: FishingFieldProps) {
       {showFish && (
         <g className="fh-fish-pos" style={{ transform: `translate(${fx.toFixed(1)}px, ${p.waterY.toFixed(1)}px)` }} data-big-fish={p.fish} data-mad={p.mad ? 1 : 0}>
           {/* The ripple around it */}
-          <ellipse cx={0} cy={2} rx={fishLen * 1.5} ry={fishLen * 0.16} fill="none" stroke="#c9e9ef" strokeOpacity={0.55} strokeWidth={2} className={moving && !p.shadow ? 'fh-ripple' : undefined} />
+          <ellipse cx={0} cy={2} rx={fishLen * 1.5} ry={fishLen * 0.16} fill="none" stroke={RIPPLE} strokeOpacity={0.55} strokeWidth={2} className={moving && !p.shadow ? 'fh-ripple' : undefined} />
           <g key={`${p.fish}-${p.fishKey ?? 0}`} className={`fh-fish-${p.fish}${p.mad && (p.fish === 'lurk' || p.fish === 'mad') ? ' fh-fast' : ''}`}>
             <g transform={`translate(0 ${lift.toFixed(1)}) rotate(${tilt})`} opacity={p.shadow ? 0.45 : 1}>
               <BigFishArt len={fishLen} pose={p.fish} mad={p.mad} mono={mono} lite={p.fx !== 'full'} />
@@ -390,7 +403,7 @@ export default function FishingField(p: FishingFieldProps) {
           {!landed && (
             <g>
               <rect x={-fishLen * 1.7} y={1} width={fishLen * 3.4} height={fishLen * 1.4} fill={WATER} opacity={0.62} />
-              <path d={`M${-fishLen * 1.7} 1.5 Q${-fishLen * 0.85} -2 0 1.5 T${fishLen * 1.7} 1.5`} stroke="#c9e9ef" strokeWidth={2.2} fill="none" />
+              <path d={`M${-fishLen * 1.7} 1.5 Q${-fishLen * 0.85} -2 0 1.5 T${fishLen * 1.7} 1.5`} stroke={RIPPLE} strokeWidth={2.2} fill="none" />
             </g>
           )}
           {drops > 0 && (

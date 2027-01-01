@@ -25,7 +25,7 @@ import type { HeroId } from '../kit/fight/heroes/heroData';
 import FishCard from './FishCard';
 import { SNAPPED_LINE } from './SnappedLine';
 import FishingField, { FISHING_FIELD_CSS, type AnglerPose, type BigFishPose } from './anglerFigures';
-import { POND_FLOOR, POND_GROUND, POND_LEAVES, POND_SCENE_CSS, POND_SKY, PondSun, pondLayers } from './pondScene';
+import { FishingVietnamSky, POND_GROUND, POND_SCENE_CSS, POND_SKY, TRANGAN_FLOOR, TRANGAN_LEAVES, fishingLayers } from './pondScene';
 import { FISH_THEME } from './fishMusic';
 import { fishEnd, fishX, landedNow, lastAnswer, pondSpots, reeledIn, type FishEnd } from './fishLayout';
 import { FISH_END, FISH_WORDS as W, fishNextMark, reelWord } from './fishWords';
@@ -298,7 +298,7 @@ export default function FishingFight(p: FishingFightProps) {
   // The intro and the end show the pond large (no question card); while fishing, the dock stays put
   // above the card (it does not jump between the questions).
   const waterY = Math.round(introOn || ending ? Math.max(HUD_ROOM + 140, Math.min(box.h * 0.6, box.h - 170)) : Math.max(HUD_ROOM + 96, Math.min(box.h * 0.72, box.h - reserve)));
-  const layers = useMemo(() => pondLayers(), []);
+  const layers = useMemo(() => fishingLayers('trangan'), []);
   const spots = pondSpots(box.w, waterY, HUD_ROOM);
 
   const screen = introOn ? (intro === 0 ? 'matching' : intro === 1 ? 'found' : 'countdown') : ending ? 'ko' : step;
@@ -334,12 +334,12 @@ export default function FishingFight(p: FishingFightProps) {
         <ParallaxScene
           layers={layers}
           sky={POND_SKY}
-          skyArt={<PondSun />}
+          skyArt={<FishingVietnamSky still={fx.level !== 'full'} />}
           fx={fx.level}
           shakeKey={strong && fx.level === 'full' ? act!.n : 0}
           zoom={ending?.down ? { scale: 1.08, x: ending.kind === 'snapped' ? (spots.anglerX / Math.max(1, box.w)) * 100 : (fishX(spots, reeled) / Math.max(1, box.w)) * 100, y: (waterY / box.h) * 100 } : null}
-          leafColors={POND_LEAVES}
-          ground={{ px: waterY, share: POND_GROUND, floor: POND_FLOOR }}
+          leafColors={TRANGAN_LEAVES}
+          ground={{ px: waterY, share: POND_GROUND, floor: TRANGAN_FLOOR }}
           stage={
             <FishingField
               width={box.w}
@@ -555,7 +555,7 @@ function TeamBaskets({ lake, myTeam, boss }: { lake: LakeTeams; myTeam: TeamId |
 function classGuide(g: GameGuide): GameGuide {
   return {
     ...g,
-    goal: 'Cả lớp câu chung một hồ, chia hai đội. Mỗi câu em trả lời đúng thêm một con cá vào giỏ của đội. Cá khủng là của cả đội: khi trung bình mỗi bạn trong đội đúng thêm 5 câu, đội câu được một con Cá khủng, rồi con tiếp theo cắn câu. Đội có số câu đúng trung bình mỗi bạn cao hơn thắng.',
+    goal: 'Cả lớp câu chung một khúc sông, chia hai đội. Mỗi câu em trả lời đúng thêm một con cá vào giỏ của đội. Cá khủng là của cả đội: khi trung bình mỗi bạn trong đội đúng thêm 5 câu, đội câu được một con Cá khủng, rồi con tiếp theo cắn câu. Đội có số câu đúng trung bình mỗi bạn cao hơn thắng.',
     controls: ['Câu hỏi đến theo đồng hồ của cả lớp: chờ trên bến, câu hỏi tự hiện.', ...g.controls.slice(1)],
     tips: [
       'Thanh "Cá khủng đội em" cho biết đội còn cách con Cá khủng tiếp theo bao xa. Hai giỏ cá ở dưới là của hai đội.',

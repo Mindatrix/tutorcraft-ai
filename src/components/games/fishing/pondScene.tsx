@@ -1,5 +1,9 @@
 import type { ParallaxLayer, SceneBit } from '../kit/fight/ParallaxScene';
 import { TILE_W } from '../kit/fight/ParallaxScene';
+import dynamic from 'next/dynamic';
+
+/** The Vietnam scene set (a canvas): loaded in the browser only, with Câu cá's screens. */
+const VietnamScene = dynamic(() => import('../kit/vietnam-scenes/VietnamScene').then((m) => m.VietnamScene), { ssr: false });
 
 // Câu cá on the game kit (owner, 13/12/2026, step 3D): its own scene, "Ao sen trại hè lúc hoàng hôn",
 // the summer camp's lotus pond at sunset, drawn in flat shapes in the kit's style (TutorCraft's own
@@ -332,6 +336,70 @@ export function pondLayers(): ParallaxLayer[] {
       ],
     },
   ];
+}
+
+/**
+ * Cảnh Việt Nam (Đạt, 01/01/2027): the pond, its sky, hills, far shore and near bank give way to
+ * Tràng An seen from above (trangan), at dusk as the pond was at sunset. The water in front is the
+ * river running on towards the student (tranganRiver): no edge line and no fill at the top, in
+ * Tràng An's dusk colours, so there is no cut and no patch of ground of another tone. The scene's
+ * own anglers and their flags are not drawn (the game draws its own angler on its bamboo deck).
+ */
+export const FISH_VN_SCENE = 'trangan' as const;
+
+/**
+ * Tràng An in ParallaxScene's skyArt slot, at dusk, a little less saturated. Still in the light mode;
+ * with reduced motion the set stands still by itself; a picture that fails is drawn in code.
+ */
+export function FishingVietnamSky({ still }: { still: boolean }) {
+  return (
+    <div className="absolute inset-0" style={{ filter: 'saturate(.9)' }} data-vn-scene={FISH_VN_SCENE}>
+      <VietnamScene id={FISH_VN_SCENE} dusk paused={still} />
+    </div>
+  );
+}
+
+/** What falls across Tràng An: leaves of the karst forest, gold in the dusk (no lotus petals). */
+export const TRANGAN_LEAVES = ['#a3b84a', '#d9a441', '#7c9a3a', '#e8b98a'];
+
+/** Under the art on the Tràng An backdrop: the river at dusk, darker lower down. */
+export const TRANGAN_FLOOR = 'linear-gradient(180deg,#6e5068 0%,#56404f 45%,#3a2c38 100%)';
+
+/** The river in front of Tràng An at dusk: clear at the top, the sunset's peach glints on it. */
+function tranganRiver(): ParallaxLayer {
+  return {
+    id: 'river',
+    depth: 1,
+    tile: (
+      <g>
+        <defs>
+          <linearGradient id="fh-trangan" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#a87c92" stopOpacity="0" />
+            <stop offset="0.055" stopColor="#a87c92" stopOpacity="0.6" />
+            <stop offset="0.1" stopColor="#966c84" stopOpacity="0.94" />
+            <stop offset="0.4" stopColor="#6e5068" />
+            <stop offset="1" stopColor="#3a2c38" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y={pond(0) - 24} width={TILE_W} height={900 - pond(0) + 24} fill="url(#fh-trangan)" />
+        {/* The dusk sky on the water, just under the far bank: a soft band, no edge line */}
+        <rect x="0" y={pond(0) - 4} width={TILE_W} height={22} fill="#f3b98f" opacity={0.18} />
+        <g fill="none" stroke="#fcd3b0" strokeLinecap="round">
+          {Array.from({ length: 24 }, (_, i) => {
+            const x = (i * 271) % (TILE_W - 90);
+            const y = pond(x) + 14 + ((i * 53) % 190);
+            return <path key={i} d={`M${x} ${y} q${24 + (i % 3) * 8} -4 ${48 + (i % 3) * 16} 0`} strokeWidth={2 + (i % 2)} strokeOpacity={0.12 + (i % 4) * 0.05} />;
+          })}
+        </g>
+      </g>
+    ),
+    bits: [glint(860, 620, 150, 0), glint(900, 660, 110, 0.9), glint(150, 690, 120, 2.2), glint(1400, 650, 130, 1.2), leaper(700, 660, 0, '#f59e0b'), leaper(1460, 710, 3.4, '#94a3b8')],
+  };
+}
+
+/** Câu cá's layers: the lotus pond of the camp (the card art), or the river on Tràng An (the game). */
+export function fishingLayers(place: 'pond' | 'trangan' = 'pond'): ParallaxLayer[] {
+  return place === 'trangan' ? [tranganRiver()] : pondLayers();
 }
 
 /** Where the pond starts, as a share of the screen's height (the dock stands at it). */

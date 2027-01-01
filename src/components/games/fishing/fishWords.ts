@@ -3,7 +3,7 @@
 // (river_fishing), which also renames "Boss" and "HP" in the engine's text.
 
 export const FISH_WORDS = {
-  title: 'Câu Cá Trại Hè',
+  title: 'Câu Cá Tràng An',
   me: 'Bạn',
   leaveTitle: 'Thoát trận câu cá?',
   leaveSolo: 'Lượt chơi dừng ở đây. Bạn có thể vào lại để chơi tiếp khi phiên còn hiệu lực.',
@@ -15,7 +15,7 @@ export function fishRules(p: { classMatch: boolean; questions: number; level: st
   const boss = p.boss ?? 'Cá khủng';
   if (p.classMatch)
     return [
-      'Cả lớp câu chung một hồ, chia hai đội. Mỗi câu em đúng thêm một con cá vào giỏ đội.',
+      'Cả lớp câu chung một khúc sông, chia hai đội. Mỗi câu em đúng thêm một con cá vào giỏ đội.',
       `${boss} là của cả đội: trung bình mỗi bạn đúng thêm 5 câu thì đội câu được một con.`,
       'Độ bền dây là của riêng em: dây đứt thì em có dây mới ngay, chuỗi về 0, vẫn chơi tiếp.',
       'Câu hỏi đến theo giờ chung của lớp, em chỉ cần trả lời.',
