@@ -1,5 +1,9 @@
 import type { ParallaxLayer, SceneBit } from '../kit/fight/ParallaxScene';
 import { TILE_W } from '../kit/fight/ParallaxScene';
+import dynamic from 'next/dynamic';
+
+/** The Vietnam scene set (a canvas): loaded in the browser only, with Đua thuyền's screens. */
+const VietnamScene = dynamic(() => import('../kit/vietnam-scenes/VietnamScene').then((m) => m.VietnamScene), { ssr: false });
 
 // Đua thuyền on the game kit (owner, 12/12/2026, step 3C): its own scene, "Sông rừng sương sớm", a
 // jungle river at dawn, drawn in flat shapes in the kit's style (TutorCraft's own art; not the Boss's
@@ -198,7 +202,59 @@ export function KayakSun() {
   return <div className="absolute left-[62%] top-[24%] h-28 w-28 rounded-full" style={{ background: 'radial-gradient(circle,#fff7ed 0%,#fed7aa 40%,rgba(254,215,170,0) 70%)' }} />;
 }
 
-export function kayakLayers(): ParallaxLayer[] {
+/**
+ * Cảnh Việt Nam (Đạt, 01/01/2027): the sky, the far ridges, the hills and the bank give way to Hạ Long
+ * bay (halong, by day: Đua thuyền has no dark mode), without the big junk close by (the race has its
+ * own boats). The river is the bay's water running on (kayakLayers('bay'), from the set's game-patch):
+ * no edge line, no fill at the top, so there is no cut between the bay and the course.
+ */
+export const KAYAK_VN_SCENE = 'halong' as const;
+
+/**
+ * Hạ Long in ParallaxScene's skyArt slot, a little less saturated. Still in the light mode; with
+ * reduced motion the set stands still by itself; a picture that fails is drawn in code.
+ */
+export function KayakVietnamSky({ still }: { still: boolean }) {
+  return (
+    <div className="absolute inset-0" style={{ filter: 'saturate(.88)' }} data-vn-scene={KAYAK_VN_SCENE}>
+      <VietnamScene id={KAYAK_VN_SCENE} junkNear={false} paused={still} />
+    </div>
+  );
+}
+
+/** Under the art when the river lies on the Hạ Long backdrop (`water="bay"`). */
+export const KAYAK_BAY_FLOOR = 'linear-gradient(180deg,#165a63 0%,#0f4650 45%,#0a343d 100%)';
+
+/** The river on the Hạ Long backdrop: no fill of its own at the top, so the bay's water runs on. */
+function bayRiver(): ParallaxLayer {
+  return {
+    id: 'river',
+    depth: 1,
+    tile: (
+      <g>
+        <defs>
+          <linearGradient id="ky-bay" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#1b6a72" stopOpacity="0" />
+            <stop offset="0.3" stopColor="#165a63" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#0f4650" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y={water(0) - 20} width={TILE_W} height={900 - water(0) + 20} fill="url(#ky-bay)" />
+        <g fill="none" stroke="#d5f3ee" strokeLinecap="round">
+          {Array.from({ length: 26 }, (_, i) => {
+            const x = (i * 263) % (TILE_W - 90);
+            const y = water(x) + ((i * 47) % 170);
+            return <path key={i} d={`M${x} ${y} q${24 + (i % 3) * 8} -4 ${48 + (i % 3) * 16} 0`} strokeWidth={2 + (i % 2)} strokeOpacity={0.14 + (i % 4) * 0.05} />;
+          })}
+        </g>
+      </g>
+    ),
+    bits: [streak(120, 640, 120, 0), streak(900, 660, 100, 0.7), streak(1300, 720, 140, 2.1)],
+  };
+}
+
+export function kayakLayers(surface: 'river' | 'bay' = 'river'): ParallaxLayer[] {
+  if (surface === 'bay') return [bayRiver()];
   return [
     {
       id: 'sky',

@@ -13,7 +13,7 @@ import { useFxLevel } from '../kit/fight/useFightKit';
 import { HEROES, HeroPortrait } from '../kit/fight/heroes';
 import { heroById, isHeroId, type HeroId } from '../kit/fight/heroes/heroData';
 import RaceField, { KAYAK_ROWER_CSS, raceSpots, waterTop, type RowPose } from './kayakRowers';
-import { KAYAK_FLOOR, KAYAK_GROUND, KAYAK_LEAVES, KAYAK_SCENE_CSS, KAYAK_SKY, KayakSun, kayakLayers } from './kayakScene';
+import { KAYAK_BAY_FLOOR, KAYAK_GROUND, KAYAK_LEAVES, KAYAK_SCENE_CSS, KAYAK_SKY, KayakVietnamSky, kayakLayers } from './kayakScene';
 import { racePan } from './kayakLayout';
 import { KAYAK_RESULT, KAYAK_WORDS as W, kayakRules } from './kayakWords';
 
@@ -27,7 +27,7 @@ export function KayakBackdrop({ heroId, foeId, poses, me = 0, foe = 0, total = 1
   const [ref, size] = useSize({ w: 375, h: 700 });
   const floorY = Math.round(size.h * 0.8);
   const topY = Math.round(size.h * 0.34);
-  const layers = useMemo(() => kayakLayers(), []);
+  const layers = useMemo(() => kayakLayers('bay'), []);
   const level = fx.level === 'full' ? 'lite' : fx.level;
   const spots = raceSpots(size.w, floorY, topY, 2);
   const foeHero = heroById(foeId);
@@ -38,10 +38,10 @@ export function KayakBackdrop({ heroId, foeId, poses, me = 0, foe = 0, total = 1
       <ParallaxScene
         layers={layers}
         sky={KAYAK_SKY}
-        skyArt={<KayakSun />}
+        skyArt={<KayakVietnamSky still />}
         fx={level}
         leafColors={fx.level === 'full' ? KAYAK_LEAVES : undefined}
-        ground={{ px: Math.round(waterTop(floorY, spots.size, spots.gap, 2)), share: KAYAK_GROUND, floor: KAYAK_FLOOR }}
+        ground={{ px: Math.round(waterTop(floorY, spots.size, spots.gap, 2)), share: KAYAK_GROUND, floor: KAYAK_BAY_FLOOR }}
         pan={racePan(me, total)}
         stage={
           <RaceField
