@@ -4,6 +4,8 @@ import {
   type Topic,
 } from '../topics';
 import { GAME_FLAGS } from '../../../config/gameFlags';
+import { GAME_MODES, isGameMode } from '../../../engine/gameModes';
+import { GameMode } from '../../../engine/types';
 import type {
   LessonSnapshot,
   LessonSnapshotSettings,
@@ -115,10 +117,29 @@ const ALLOWED_GAME_IDS = new Set<string>(
   LESSON_GAME_OPTIONS.map((g) => g.id),
 );
 
+/**
+ * The short ids of "Giao bài" and the game each plays, as the server stores it (server/lessons.ts,
+ * LESSON_GAME_ALIASES): a lesson read back carries the stored id (boss_raid, river_fishing…).
+ */
+const LESSON_GAME_MODES: Readonly<Record<string, GameMode>> = {
+  kayak: GameMode.KAYAK_RUSH_3D,
+  fishing: GameMode.RIVER_FISHING,
+  climb: GameMode.MOUNTAIN_CLIMB,
+  tug: GameMode.TUG_OF_WAR,
+  boss: GameMode.BOSS_RAID,
+  arena: GameMode.WORD_ARENA,
+  banhmi: GameMode.BANH_MI_SHOP,
+  chiemo: GameMode.FIELD_CLAIM,
+  covua: GameMode.CHESS,
+};
+
+/** What a lesson's game is called for people (01/01/2027): never a code like boss_raid. */
 export function getLessonGameLabel(gameId: string): string {
-  return (
-    LESSON_GAME_OPTIONS.find((g) => g.id === gameId)?.label ?? gameId
-  );
+  // The same words as the "Giao bài" list, whether the id is the short one or the stored one.
+  const option = LESSON_GAME_OPTIONS.find((g) => g.id === gameId || LESSON_GAME_MODES[g.id] === gameId);
+  if (option) return option.label;
+  const mode = Object.hasOwn(LESSON_GAME_MODES, gameId) ? LESSON_GAME_MODES[gameId] : gameId;
+  return isGameMode(mode) ? GAME_MODES[mode].nameVi : 'Trò chơi';
 }
 
 /** Bản nháp giao bài trước khi chụp thành LessonSnapshot */

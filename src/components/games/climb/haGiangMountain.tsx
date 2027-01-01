@@ -1,9 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FxLevel, StreakLook } from '../../../engine/gameKit';
-import { useSize } from '../stageKit';
 import type { HeroId } from '../kit/fight/heroes/heroData';
 import { round2 } from '../kit/svgNum';
 import type { SceneApi } from '../kit/vietnam-scenes/index';
@@ -13,7 +12,7 @@ import { CLIMB_WORDS as W } from './climbWords';
 import HaGiangMarkers from './haGiangMarkers';
 import type { MountainMark } from './MountainScene';
 
-// Cảnh Việt Nam, Bước 5 (Đạt, 01/01/2027): Leo núi on the Hà Giang road up to Tà Xùa (hagiang, by day:
+// Cảnh Việt Nam, Bước 5 (Đạt, 01/01/2027): Leo núi on the Hà Giang pass road (hagiang, by day:
 // the old scene was a highland morning). The mountain and the sky of the old scene give way to the
 // picture; the road is the scene's own (pointAt, read once the picture is in and again on each resize),
 // and the climber walks along it. The camera (Đạt's choice A) slides the whole picture up, with the
@@ -75,6 +74,23 @@ function shade(c: string, k: number): string {
   return `rgb(${rgb.map((v, i) => Math.round(v + (to[i] - v) * k)).join(',')})`;
 }
 
+/**
+ * The frame's real size (the kit's useSize keeps at least 240 px, taller than a 16:9 card on a phone:
+ * the road would be placed for a frame that is not there).
+ */
+function useFrameSize() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 360, h: 640 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setSize({ w: Math.max(1, Math.round(e.contentRect.width)), h: Math.max(1, Math.round(e.contentRect.height)) }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, size] as const;
+}
+
 export interface HaGiangMountainProps {
   /** The student's character; null: no climber (the projector's class mountain). */
   hero: HeroId | null;
@@ -92,7 +108,7 @@ export interface HaGiangMountainProps {
   streak?: StreakLook;
   poseKey?: number | string;
   fx?: FxLevel;
-  /** The camera: the lowest y seen (the question card's top, px). Left out: no camera. */
+  /** The camera: the lowest y seen (the question card's top, px). Left out: the frame's bottom. */
   viewBottom?: number;
   /** The HUD's bottom (px): no station or flag is drawn under it. */
   clearTop?: number;
@@ -103,7 +119,7 @@ export interface HaGiangMountainProps {
 }
 
 export default function HaGiangMountain({ hero, steps, height, stations, best, pose, from, restKey = 0, marks = [], streak, poseKey, fx = 'full', viewBottom, clearTop = 0, still = false, onPeak }: HaGiangMountainProps) {
-  const [ref, { w, h }] = useSize();
+  const [ref, { w, h }] = useFrameSize();
   const boxRef = useRef<HTMLDivElement>(null);
   const walkRef = useRef<SVGGElement>(null);
   const api = useRef<SceneApi | null>(null);
@@ -150,7 +166,9 @@ export default function HaGiangMountain({ hero, steps, height, stations, best, p
   const p = Math.max(0, Math.min(total, steps)) / total;
   const now = road ? roadPoint(road, p) : null;
   // Whole px: a slide of a fraction would leave a hairline between the picture and the fill under it.
-  const camY = now && viewBottom !== undefined ? Math.round(cameraShift(now.y, viewBottom)) : 0;
+  // With no card (the lobby, the card art): the frame's own bottom, so the climber's feet stay in it
+  // (a small 16:9 card on a phone crops the picture's foot).
+  const camY = now ? Math.round(cameraShift(now.y, viewBottom ?? h)) : 0;
   const FH = Math.round(roadClimberHeight(h));
   const peakY = road ? roadPoint(road, 1).y - camY : null;
 

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { ROAD_SAMPLES, cameraShift, roadClimberHeight, roadPoint, roadWalk } from '../src/components/games/climb/climbFlow';
 
 // Cảnh Việt Nam, Bước 5 (Đạt, 01/01/2027): Leo núi. The mountain and the sky of "Núi mây" give way to
-// the Hà Giang road up to Tà Xùa (hagiang, by day as the old scene was). The road is the scene's own
+// the Hà Giang pass road (hagiang, by day as the old scene was). The road is the scene's own
 // (pointAt, read once the picture is in); the climber walks along it; the camera (Đạt's choice A)
 // slides the whole picture, with the stations and the flags, so the climber stands just above the
 // question card; under the picture a soft fill of its edge's colour. The rules, the steps, the score,
@@ -44,12 +44,20 @@ describe('Leo núi: the Hà Giang road', () => {
     assert.match(TUTOR, /<HaGiangMountain hero=\{null\}/, 'the projector\'s class mountain too');
   });
 
-  it('the old mountain and sky are gone from the game (the card art keeps MountainScene)', () => {
+  it('the old mountain and sky are gone from the game, the card art and the lobby\'s words too', () => {
     for (const [name, f] of [['ClimbFight', FIGHT], ['ClimbScreens', SCREENS]] as const) {
       assert.doesNotMatch(f, /climbLayers\(\)|<ClimbSun|<MountainScene/, name);
       assert.match(f, /layers=\{NO_LAYERS\}/, name);
     }
-    assert.match(src('src/components/games/GameScenePreview.tsx'), /<MountainScene /);
+    // The card art (Game Studio, the waiting screen) is the Hà Giang road too (01/01/2027), still.
+    const card = src('src/components/games/GameScenePreview.tsx');
+    assert.match(card, /<HaGiangMountain hero=\{DEFAULT_CLIMBER\} steps=\{0\} [^>]*\bstill \/>/);
+    assert.doesNotMatch(card, /MountainScene/);
+    assert.match(SCREENS, /'Đường đèo Hà Giang: trả lời đúng để leo từng khúc đèo lên cột cờ trên đỉnh\. Chọn nhân vật rồi bắt đầu leo\.'/);
+    assert.doesNotMatch(SCREENS, /Núi mây buổi sớm/);
+    // Tà Xùa is not in Hà Giang (Đạt, 01/01/2027): the name is gone from everything players see, the scene's name too.
+    assert.match(NATURE, /name: "Hà Giang · Đường đèo", game: "Leo núi"/);
+    for (const f of ['src/components/games/climb/ClimbScreens.tsx', 'src/components/games/climb/climbWords.ts', 'src/components/games/climb/ClimbFight.tsx', 'src/components/games/climb/haGiangMountain.tsx', 'src/components/games/kit/vietnam-scenes/scenes-nature.js', 'src/engine/gameModes.ts', 'src/config/playChoices.ts']) assert.doesNotMatch(src(f), /Tà Xùa/, f);
   });
 
   it('the road is the scene\'s: read with pointAt after the picture is in, and again on a resize', () => {
@@ -96,7 +104,7 @@ describe('Leo núi: the Hà Giang road', () => {
       const top = roadPoint(road, 1);
       assert.ok(top.y - Math.round(cameraShift(top.y, card)) > hud, `${w}: the summit shows`);
     }
-    assert.match(SCENE, /Math\.round\(cameraShift\(now\.y, viewBottom\)\)/);
+    assert.match(SCENE, /Math\.round\(cameraShift\(now\.y, viewBottom \?\? h\)\)/, 'no card: the climber\'s feet stay in the frame');
   });
 
   it('the camera slides the picture with the stations and the flags; with "reduce motion" it moves at once', () => {
