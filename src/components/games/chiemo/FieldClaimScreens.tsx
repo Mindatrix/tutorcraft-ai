@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { X } from 'lucide-react';
 import { fieldClaimCount, fieldClaimResult, fieldClaimStars, type FieldClaimState } from '../../../engine/fieldclaim';
 import { formatClock } from '../../../engine/gameKit';
 import { GameFrame } from '../kit/GameFrame';
@@ -86,10 +87,25 @@ export interface FieldClaimResultCardProps {
   onAgain: (() => void) | null;
   onDetails: () => void;
   note?: ReactNode;
+  music?: boolean;
+  onToggleMusic?: () => void;
+  muted?: boolean;
+  onToggleMute?: () => void;
+  /**
+   * Chơi một mình từ Bài (01/01/2027): the way back ("Về Bài của em"). Given: an X "Đóng" in the
+   * corner, the main button reads "Chơi lại", the outline button goes back to the lesson (the lesson
+   * sets the level, so no level to change) and "Xem chi tiết" becomes a small text link.
+   */
+  onLeave?: () => void;
+  leaveLabel?: string;
 }
+
+/** Main button label when playing alone from a lesson. */
+export const FIELD_SOLO_AGAIN = 'Chơi lại';
 
 export function FieldClaimResultCard(p: FieldClaimResultCardProps) {
   const result = fieldClaimResult(p.field) ?? 'lost';
+  const back = p.leaveLabel && p.onLeave ? p.onLeave : null;
   const stars = fieldClaimStars(p.field) ?? 1;
   const me = fieldClaimCount(p.field, 0);
   const bot = fieldClaimCount(p.field, 1);
@@ -97,6 +113,20 @@ export function FieldClaimResultCard(p: FieldClaimResultCardProps) {
   return (
     <GameFrame bg="bg-[#6fa35a]" label={`${W.frame}: kết quả, ${W.resultCells(me.cells, bot.cells)}, ${formatClock(p.timeMs)}`}>
       <FieldScreenBackdrop>
+        {back && (
+          <div className="absolute inset-x-0 top-0 z-30 flex justify-end gap-2 px-3 pt-2 sm:px-6 sm:pt-4" data-field-result-corner>
+            {p.onToggleMusic && p.onToggleMute && <CornerButtons music={p.music ?? true} sfx={!p.muted} onMusic={p.onToggleMusic} onSfx={p.onToggleMute} />}
+            <button
+              type="button"
+              onClick={back}
+              aria-label="Đóng"
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-950/55 text-white ring-1 ring-white/20 outline-none hover:bg-slate-950/80 focus-visible:ring-2 focus-visible:ring-white"
+              data-field-close
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         <div data-field-claim-result={result}>
           <ResultScreen
             result={result}
@@ -109,9 +139,9 @@ export function FieldClaimResultCard(p: FieldClaimResultCardProps) {
             best={p.field.best[0]}
             ending="out"
             onAgain={p.onAgain}
-            againLabel={W.again}
-            onChangeLevel={p.onDetails}
-            changeLabel={P.details}
+            againLabel={back ? FIELD_SOLO_AGAIN : W.again}
+            onChangeLevel={back ?? p.onDetails}
+            changeLabel={back ? p.leaveLabel : P.details}
             note={
               <>
                 <div className="space-y-1 text-center text-base font-bold text-white">
@@ -119,6 +149,11 @@ export function FieldClaimResultCard(p: FieldClaimResultCardProps) {
                   <p data-result-forts>{W.resultForts(me.fortresses)}</p>
                 </div>
                 {p.note}
+                {back && (
+                  <button type="button" onClick={p.onDetails} className="mx-auto flex min-h-12 items-center px-3 text-base font-semibold text-white underline underline-offset-4 outline-none hover:text-amber-100 focus-visible:ring-2 focus-visible:ring-white" data-field-details-link>
+                    {P.details}
+                  </button>
+                )}
               </>
             }
           />

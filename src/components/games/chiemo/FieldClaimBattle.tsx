@@ -190,7 +190,13 @@ export default function FieldClaimBattle(p: FieldClaimBattleProps) {
   const tapped = tap && tap.q === qIndex ? tap.cell : null;
   const aim = asking ? aimFor(field, tapped) : null;
   const targets = asking ? fieldClaimTargets(field, 0) : [];
-  const answer = (payload: AnswerPayload) => p.onAnswer(withCell(payload, aim));
+  // Tốc độ trả lời (01/01/2027): the tray tapped shows at once, before the server's verdict.
+  const [picked, setPicked] = useState<{ q: number; i: number } | null>(null);
+  const pickedNow = picked && picked.q === qIndex && !p.feedback ? picked.i : null;
+  const answer = (payload: AnswerPayload) => {
+    if (asking && typeof payload.chosenIdx === 'number' && payload.chosenIdx >= 0) setPicked({ q: qIndex, i: payload.chosenIdx });
+    p.onAnswer(withCell(payload, aim));
+  };
 
   useEffect(() => {
     if (!asking || !p.question || !isFieldTray(p.question)) return;
@@ -201,11 +207,11 @@ export default function FieldClaimBattle(p: FieldClaimBattleProps) {
       const i = ({ '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 } as Record<string, number>)[e.key.toLowerCase()];
       if (i === undefined || i >= n) return;
       e.preventDefault();
-      p.onAnswer(withCell({ chosenIdx: i }, aim));
+      answer({ chosenIdx: i });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [asking, p, aim, dialogs.open]);
+  }, [asking, p, aim, dialogs.open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useBodyScrollLock();
   const [frameRef, size] = useSize({ w: 360, h: 640 });
@@ -313,6 +319,7 @@ export default function FieldClaimBattle(p: FieldClaimBattleProps) {
               hint={targets.length > 1 ? W.aimHint : W.prompt}
               locked={!asking || p.blurred}
               onPick={(i) => answer({ chosenIdx: i })}
+              picked={pickedNow}
               still={still}
             />
           )}
@@ -335,6 +342,7 @@ export default function FieldClaimBattle(p: FieldClaimBattleProps) {
                 blurred={p.blurred}
                 reveal={p.feedback?.reveal ?? null}
                 onAnswer={answer}
+                picked={pickedNow}
                 onPair={p.onPair}
                 strikeMode={strike.on}
                 onStrikeMode={strike.setMode}
@@ -388,7 +396,10 @@ export default function FieldClaimBattle(p: FieldClaimBattleProps) {
 }
 
 /** The four trays of a multiple-choice question: 16 px words, 48 px high, a fixed height (PANEL_H). */
-function FieldPlayTrays(p: { question: PublicQuestion; timeLeft: number; questionTime: number; reveal: AnswerReveal | null; line: string | null; right: boolean; hint: string; locked: boolean; onPick: (i: number) => void; still: boolean }) {
+/** Tốc độ trả lời (01/01/2027): the hint line while the server grades the tapped tray. */
+export const FIELD_SENDING = 'Đang cắm cờ…';
+
+function FieldPlayTrays(p: { question: PublicQuestion; timeLeft: number; questionTime: number; reveal: AnswerReveal | null; line: string | null; right: boolean; hint: string; locked: boolean; onPick: (i: number) => void; still: boolean; picked?: number | null }) {
   const graded = p.reveal !== null;
   const options = p.question.options ?? [];
   const left = graded ? 0 : Math.max(0, Math.ceil(p.timeLeft));
@@ -409,13 +420,14 @@ function FieldPlayTrays(p: { question: PublicQuestion; timeLeft: number; questio
           {p.question.question}
         </p>
         <p className="h-6 truncate text-center text-base font-bold leading-6" role="status" aria-live="polite" data-field-verdict={graded ? (p.right ? 'right' : 'wrong') : 'none'}>
-          {graded ? <span className={p.right ? 'text-emerald-800' : 'text-rose-800'}>{p.line}</span> : <span className="text-slate-800">{p.hint}</span>}
+          {graded ? <span className={p.right ? 'text-emerald-800' : 'text-rose-800'}>{p.line}</span> : <span className="text-slate-800">{p.picked != null && p.locked ? FIELD_SENDING : p.hint}</span>}
         </p>
         <div className="mt-1.5 grid grid-cols-2 gap-2" role="group" aria-label={W.kind}>
           {options.slice(0, 4).map((text, i) => {
             const isRight = graded && i === p.reveal!.correctIdx;
             const isWrongPick = graded && p.reveal!.chosenIdx === i && !isRight;
-            const tone = isRight ? 'bg-emerald-700 text-white ring-emerald-950' : isWrongPick ? 'bg-rose-700 text-white ring-rose-950' : 'bg-white text-[#1c1917] ring-[#b45309]';
+            const tapped = !graded && p.locked && p.picked === i;
+            const tone = isRight ? 'bg-emerald-700 text-white ring-emerald-950' : isWrongPick ? 'bg-rose-700 text-white ring-rose-950' : tapped ? 'bg-[#fde68a] text-[#1c1917] ring-4 ring-[#78350f]' : 'bg-white text-[#1c1917] ring-[#b45309]';
             return (
               <button
                 key={`${p.question.index}-${i}`}
@@ -425,6 +437,7 @@ function FieldPlayTrays(p: { question: PublicQuestion; timeLeft: number; questio
                 aria-label={`${W.trayLabel(i + 1)}: ${text}`}
                 className={`flex h-12 min-w-0 items-center gap-2 rounded-2xl px-2.5 text-left text-base font-bold leading-tight ring-2 outline-none focus-visible:ring-4 focus-visible:ring-sky-700 disabled:cursor-default ${tone}`}
                 data-tray={i}
+                data-picked={tapped ? '' : undefined}
               >
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#78350f] text-base font-black text-white" aria-hidden>
                   {i + 1}
