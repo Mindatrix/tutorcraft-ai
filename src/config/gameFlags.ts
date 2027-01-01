@@ -21,8 +21,9 @@ export const GAME_FLAGS: Record<GameMode, boolean> = {
   // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): on since 01/01/2027 ("Chơi một mình" from a lesson and Giao bài).
   // ?thu-banh-mi=1 only works while this is off.
   banh_mi_shop: true,
-  // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): off until Đạt has tried it. Tried while off: ?thu-chiem-o=1.
-  field_claim: false,
+  // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): on since 01/01/2027 ("Chơi một mình" from a lesson and
+  // Giao bài; Đạt tried it on /game-kit-demo). ?thu-chiem-o=1 only works while this is off.
+  field_claim: true,
   // Cờ vua (PR 4a, 20/12/2026): off until Đạt has watched the video after PR 5 (Q10). Tried while off: ?thu-co-vua=1.
   chess: false,
 };

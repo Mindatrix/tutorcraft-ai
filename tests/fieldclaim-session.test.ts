@@ -89,8 +89,16 @@ function service(b: LoadedBattle) {
 }
 type Svc = ReturnType<typeof service>;
 
-const startField = (s: Svc, b: LoadedBattle, opts: { id?: string; tryField?: boolean } = {}) =>
-  withIds([opts.id ?? 'sess-fc'], () => s.svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an', castFlow: true, ...{ tryFieldClaim: opts.tryField } }));
+// ?thu-chiem-o=1 only works while the flag is off; the flag is on since 01/01/2027, so a try turns it
+// off just for its start.
+const startField = async (s: Svc, b: LoadedBattle, opts: { id?: string; tryField?: boolean } = {}) => {
+  if (opts.tryField) GAME_FLAGS.field_claim = false;
+  try {
+    return await withIds([opts.id ?? 'sess-fc'], () => s.svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k-an', castFlow: true, ...{ tryFieldClaim: opts.tryField } }));
+  } finally {
+    GAME_FLAGS.field_claim = true;
+  }
+};
 
 /** One question: cast, wait, answer (right or not, with an aimed cell). false = the match is over. */
 async function step(s: Svc, b: LoadedBattle, token: string, right: boolean, opts: { wait?: number; cell?: unknown } = {}): Promise<{ view: SessionView; after: E.BattleState | null } | false> {
@@ -118,25 +126,26 @@ describe('Chiếm Ô PR 3 (1): registered, flag off', () => {
     assert.equal(E.isFieldClaimGame('banh_mi_shop'), false);
   });
 
-  it('the flag is off: not in gamesOn, the Studio, Giao bài or the lesson games', () => {
-    assert.equal(GAME_FLAGS.field_claim, false);
-    assert.equal(isGameOn(E.GameMode.FIELD_CLAIM), false);
-    assert.ok(!gamesOn().includes(E.GameMode.FIELD_CLAIM));
+  it('the flag is on (01/01/2027): in gamesOn, the Studio, Giao bài and the lesson games', () => {
+    assert.equal(GAME_FLAGS.field_claim, true);
+    assert.equal(isGameOn(E.GameMode.FIELD_CLAIM), true);
+    assert.ok(gamesOn().includes(E.GameMode.FIELD_CLAIM));
     assert.ok(PLAY_CHOICES.some((c) => c.id === 'chiemo' && c.game === E.GameMode.FIELD_CLAIM && !c.asksPlace));
-    assert.ok(!playChoicesOn().some((c) => c.id === 'chiemo'));
-    assert.equal(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: E.GameMode.FIELD_CLAIM }).choice, 'boss', 'off: shown as the classic Boss battle');
+    assert.ok(playChoicesOn().some((c) => c.id === 'chiemo'));
+    assert.equal(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: E.GameMode.FIELD_CLAIM }).choice, 'chiemo', 'on: shown as Chiếm Ô');
     assert.equal(LESSON_GAME_ALIASES.chiemo, 'field_claim');
-    assert.ok(!lessonGames().includes('field_claim'));
-    assert.equal(normalizeLessonGame('chiemo'), null);
+    assert.ok(lessonGames().includes('field_claim'));
+    assert.equal(normalizeLessonGame('chiemo'), 'field_claim');
     assert.equal(normalizeLessonGame('chiemo', [...lessonGames(), 'field_claim']), 'field_claim');
-    assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'chiemo'));
+    assert.ok(LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'chiemo'));
     assert.deepEqual(fieldClaimLessonOption(false), []);
     assert.deepEqual(fieldClaimLessonOption(true), [{ id: 'chiemo', label: 'Cắm Cờ Đồng Làng' }]);
   });
 
   it('?thu-chiem-o=1 asks to try it only while the flag is off', () => {
     assert.equal(FIELD_CLAIM_TRY_PARAM, 'thu-chiem-o');
-    assert.equal(fieldClaimTryAsked('1'), true);
+    assert.equal(fieldClaimTryAsked('1'), false, 'the flag is on (01/01/2027): nothing to try');
+    assert.equal(fieldClaimTryAsked('1', false), true, 'it only worked while the flag was off');
     assert.equal(fieldClaimTryAsked('0'), false);
     assert.equal(fieldClaimTryAsked(null), false);
     assert.equal(fieldClaimTryAsked('1', true), false);
@@ -557,20 +566,21 @@ describe('Chiếm Ô PR 3b (3): flag off, the game shows nowhere', () => {
     assert.equal(fieldClaimTryAsked(null), false);
   });
 
-  it('Giao bài: not offered, and the server refuses a lesson that names it', () => {
-    assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'chiemo'));
+  it('Giao bài: not offered, and the server refuses a lesson that names it (on since 01/01/2027: offered)', () => {
+    assert.ok(LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'chiemo'));
+    const off = lessonGames().filter((g) => g !== 'field_claim');
     const body = { title: 'Bài 1', topicId: 'gia-dinh', topicName: 'Gia đình', words: [{ id: 'a', en: 'cat', vi: 'mèo' }], settings: { roundSize: 10, direction: 'en-vi' } };
     for (const game of ['chiemo', 'field_claim']) {
-      const made = validateLessonInput({ ...body, game });
+      const made = validateLessonInput({ ...body, game }, off);
       assert.equal(made.ok, false, game);
       assert.deepEqual(made.ok ? [] : made.issues.map((i) => i.field), ['game']);
-      assert.equal(validateLessonPatch({ game }).ok, false, game);
+      assert.equal(validateLessonPatch({ game }, off).ok, false, game);
     }
   });
 
   it('class match: a room never plays it, a saved battle with it plays the classic battle', () => {
-    assert.equal(playableMatchGame('field_claim'), null);
-    assert.equal(withPlayableGame({ gameMode: E.GameMode.FIELD_CLAIM, scenarioKey: 'x' }).gameMode, undefined);
-    assert.ok(!playChoicesOn().some((c) => c.game === E.GameMode.FIELD_CLAIM));
+    assert.equal(playableMatchGame('field_claim'), 'field_claim', 'on since 01/01/2027; the class match is still refused (409, PR 3 (6))');
+    assert.equal(withPlayableGame({ gameMode: E.GameMode.FIELD_CLAIM, scenarioKey: 'x' }).gameMode, E.GameMode.FIELD_CLAIM, 'on since 01/01/2027');
+    assert.ok(playChoicesOn().some((c) => c.game === E.GameMode.FIELD_CLAIM));
   });
 });
