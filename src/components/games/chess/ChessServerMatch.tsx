@@ -8,6 +8,7 @@
 // the game up from the server; a refused move (another tab, an old board) reads the game again.
 
 import Link from 'next/link';
+import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { initAudio, setSfxEnabled } from '../../../client/audio';
 import { play as playSfx } from '../../../client/sfx';
@@ -40,6 +41,11 @@ import {
   thinkingNow,
   type BotStage,
   type ChessTimeline,
+  ghostShown,
+  moveGhost,
+  sendShownMove,
+  shownPastOwn,
+  type MoveGhost,
 } from './chessServerPlay';
 import { CHESS_SFX, CHESS_THEME } from './chessSound';
 
@@ -56,11 +62,18 @@ export interface ChessServerMatchProps {
   muted: boolean;
   onToggleMute: () => void;
   /** PR 5b: played from a lesson ("Chơi một mình"): the account's name, no intro, straight into the game; `onLeave` = back to "Bài của tôi". */
-  autostart?: { nickname: string; onLeave?: () => void };
+  autostart?: { nickname: string; onLeave?: () => void; leaveLabel?: string };
 }
 
 /** The leave button's words when the game comes from a lesson. */
 export const CHESS_LEAVE_LABEL = 'Về Bài của tôi';
+
+/**
+ * Bật cờ Cờ vua (01/01/2027): played alone from a lesson the game's root carries data-solo, and every
+ * button a student taps grows from 44 to 48 px with it (CHESS_SOLO_TALL); the try page keeps 44 px.
+ * The way back reads as the lesson page says ("Về Bài của em").
+ */
+export const CHESS_SOLO_TALL = 'group-data-[solo]/cv:min-h-12';
 
 /** The answer just given, shown for VERDICT_MS before the server's next board. */
 interface Graded {
@@ -92,6 +105,10 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
   const [bottom, setBottom] = useState<'w' | 'b'>('w');
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
+  /** The answer tapped, shown at once (with a tick) until the server grades it; every answer locked. */
+  const [picked, setPicked] = useState<number | null>(null);
+  /** The student's move drawn at once, until the server answers (sendShownMove). */
+  const [ghost, setGhost] = useState<MoveGhost | null>(null);
   const promotion = useRef<string | null>(null);
   /** The latest render's driver, run on each tick of the clock. */
   const driveRef = useRef<() => void>(() => {});
@@ -228,26 +245,49 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
     return startKitMusic(CHESS_THEME) ?? undefined;
   }, [muted, stage]);
 
+  // Bật cờ Cờ vua (01/01/2027): a tap shows "Đã chọn" and a short tick at once and locks the answers;
+  // another tap while the call runs sends nothing (busy). Right or wrong waits for the server.
   const answer = async (chosen: number) => {
     const q = view?.question;
-    if (!q || !token) return;
-    await run(async () => {
-      const res = await sessionApi.answer(token, q.id, { chosenIdx: chosen });
-      const right = res.reveal?.correctIdx ?? -1;
-      playSfx(chosen >= 0 && chosen === right ? CHESS_SFX.right : CHESS_SFX.wrong);
-      setGraded({ chosen: chosen >= 0 ? chosen : null, right, correct: chosen >= 0 && chosen === right, at: performance.now(), next: res.view });
-    });
+    if (!q || !token || busy.current || graded) return;
+    if (chosen >= 0) {
+      setPicked(chosen);
+      playSfx(CHESS_SFX.tick);
+    }
+    try {
+      await run(async () => {
+        const res = await sessionApi.answer(token, q.id, { chosenIdx: chosen });
+        const right = res.reveal?.correctIdx ?? -1;
+        playSfx(chosen >= 0 && chosen === right ? CHESS_SFX.right : CHESS_SFX.wrong);
+        setGraded({ chosen: chosen >= 0 ? chosen : null, right, correct: chosen >= 0 && chosen === right, at: performance.now(), next: res.view });
+      });
+    } finally {
+      setPicked(null);
+    }
   };
 
   const sendMove = async (uci: string) => {
     const c = view?.chess;
     if (!c || !token) return;
     promotion.current = null;
-    await run(async () => {
-      const res = await sessionApi.move(token, c.ply, uci);
-      adopt(res.view, performance.now(), !!res.repeat);
-      if (res.late) setNotice('Hết 60 giây: mất lượt.');
-    });
+    const next = timeline ? moveGhost(timeline, Math.min(shown, timeline.states.length - 1), uci) : null;
+    await run(() =>
+      sendShownMove(
+        {
+          show: setGhost,
+          send: async () => {
+            const res = await sessionApi.move(token, c.ply, uci);
+            adopt(res.view, performance.now(), !!res.repeat);
+            const played = res.view.chess?.played;
+            if (played) setShown((s) => shownPastOwn(played, s));
+            if (res.late) setNotice('Hết 60 giây: mất lượt.');
+          },
+          reload: async () => adopt((await sessionApi.current(token)).view, performance.now(), true),
+          statusOf: (e) => (e instanceof ApiError ? e.status : 0),
+        },
+        next,
+      ),
+    );
   };
 
   const offer = async (action: 'draw' | 'resign') => {
@@ -317,13 +357,14 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
   });
 
 
-  if (stage === 'intro' && autostart) return <ChessOpening notice={notice} onRetry={() => void begin()} onLeave={autostart.onLeave} />;
+  if (stage === 'intro' && autostart) return <ChessOpening notice={notice} onRetry={() => void begin()} onLeave={autostart.onLeave} leaveLabel={autostart.leaveLabel} />;
   if (stage === 'intro') return <ChessIntro name={name} onName={setName} starting={starting} notice={notice} onStart={() => void begin()} />;
   if (!view?.chess || !timeline) return <div className="min-h-dvh bg-slate-950 p-4 text-base text-white">Đang mở ván cờ…</div>;
 
   const c = view.chess;
   const at = Math.min(shown, timeline.states.length - 1);
-  const state = timeline.states[at];
+  const drawn = ghostShown(ghost, at);
+  const state = drawn ? drawn.state : timeline.states[at];
   const log = timeline.log.slice(0, timeline.logAt[at]);
   const cap = capturedSummary(log);
   const score = materialScore(state);
@@ -354,7 +395,7 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
         : '');
 
   return (
-    <div className="cv-root relative min-h-dvh overflow-x-hidden pb-6 text-white" data-chess-server>
+    <div className="cv-root group/cv relative min-h-dvh overflow-x-hidden pb-6 text-white" data-chess-server data-solo={autostart ? '' : undefined}>
       <style>{CHESS_CSS}</style>
       <ChessScene />
       <div className="relative z-10">
@@ -367,7 +408,7 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
             type="button"
             onClick={toggleMute}
             aria-pressed={muted}
-            className="min-h-11 min-w-11 rounded-2xl bg-slate-950/85 px-3 text-base font-bold text-white outline-none ring-2 ring-white/15 focus-visible:ring-white"
+            className="min-h-11 group-data-[solo]/cv:min-h-12 min-w-11 rounded-2xl bg-slate-950/85 px-3 text-base font-bold text-white outline-none ring-2 ring-white/15 focus-visible:ring-white"
           >
             {muted ? 'Bật tiếng' : 'Tắt tiếng'}
           </button>
@@ -377,10 +418,10 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
             <button
               type="button"
               onClick={autostart.onLeave}
-              className="min-h-11 rounded-2xl bg-slate-950/85 px-3 text-base font-bold text-white outline-none ring-2 ring-white/15 focus-visible:ring-white"
+              className="min-h-11 group-data-[solo]/cv:min-h-12 rounded-2xl bg-slate-950/85 px-3 text-base font-bold text-white outline-none ring-2 ring-white/15 focus-visible:ring-white"
               data-chess-leave
             >
-              {CHESS_LEAVE_LABEL}
+              {autostart.leaveLabel ?? CHESS_LEAVE_LABEL}
             </button>
           </div>
         ) : null}
@@ -396,9 +437,9 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
                 borderPx={layout.borderPx}
                 player="w"
                 interactive={step === 'move' && !pending}
-                lastMove={timeline.lastAt[at]}
+                lastMove={drawn ? drawn.last : timeline.lastAt[at]}
                 onMove={(uci) => void sendMove(uci)}
-                ink={timeline.inkAt[at]}
+                ink={drawn ? drawn.ink : timeline.inkAt[at]}
                 dimmed={asking}
                 onPromotionPending={(uci) => (promotion.current = uci)}
               />
@@ -413,6 +454,7 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
                     totalMs={Math.max(1, view.state.questionTime) * 1000}
                     hint={c.kingCapturable ? 'Máy mất lượt khi đang bị chiếu: đúng là được bắt Vua!' : null}
                     onPick={(i) => void answer(i)}
+                    picked={picked}
                   />
                 </div>
               ) : null}
@@ -446,15 +488,22 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
         </div>
       </div>
 
-      {stage === 'result' && final ? <ChessResult final={final} onAgain={() => void begin()} onLeave={autostart?.onLeave} /> : null}
+      {stage === 'result' && final ? (
+        <ChessResult
+          final={final}
+          onAgain={() => void begin()}
+          onLeave={autostart?.onLeave}
+          {...(autostart?.onLeave ? { solo: { leaveLabel: autostart.leaveLabel ?? CHESS_LEAVE_LABEL, muted, onToggleMute: toggleMute } } : {})}
+        />
+      ) : null}
     </div>
   );
 }
 
 /** From a lesson: the game opening (no name to type); a failed start can be tried again. */
-function ChessOpening({ notice, onRetry, onLeave }: { notice: string | null; onRetry: () => void; onLeave?: () => void }) {
+function ChessOpening({ notice, onRetry, onLeave, leaveLabel }: { notice: string | null; onRetry: () => void; onLeave?: () => void; leaveLabel?: string }) {
   return (
-    <div className="cv-root relative min-h-dvh overflow-x-hidden p-3 text-white" data-chess-opening>
+    <div className="cv-root group/cv relative min-h-dvh overflow-x-hidden p-3 text-white" data-chess-opening data-solo="">
       <style>{CHESS_CSS}</style>
       <ChessScene />
       <div className="relative z-10 mx-auto mt-8 w-full max-w-md rounded-3xl bg-slate-950/90 p-4 ring-2 ring-amber-300/70" aria-live="polite">
@@ -465,8 +514,8 @@ function ChessOpening({ notice, onRetry, onLeave }: { notice: string | null; onR
           </button>
         ) : null}
         {onLeave ? (
-          <button type="button" onClick={onLeave} className="mt-2 min-h-11 w-full rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white" data-chess-leave>
-            {CHESS_LEAVE_LABEL}
+          <button type="button" onClick={onLeave} className="mt-2 min-h-11 group-data-[solo]/cv:min-h-12 w-full rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white" data-chess-leave>
+            {leaveLabel ?? CHESS_LEAVE_LABEL}
           </button>
         ) : null}
       </div>
@@ -516,12 +565,37 @@ function ChessIntro({ name, onName, starting, notice, onStart }: { name: string;
   );
 }
 
-function ChessResult({ final, onAgain, onLeave }: { final: FinalizeResponse; onAgain: () => void; onLeave?: () => void }) {
+/**
+ * `solo` (played alone from a lesson, 01/01/2027): an X "Đóng" in the corner by the sound button, both
+ * buttons at least 48 px, the way back reads "Về Bài của em". Without it (the try page): unchanged.
+ */
+function ChessResult({ final, onAgain, onLeave, solo }: { final: FinalizeResponse; onAgain: () => void; onLeave?: () => void; solo?: { leaveLabel: string; muted: boolean; onToggleMute: () => void } }) {
   const o = final.chess;
   const card = o ? chessResultCard(o) : null;
   const end = o ? endText(endForCard(o.end)) : null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-3" role="dialog" aria-modal="true" aria-label="Kết thúc ván" data-chess-result>
+      {solo && onLeave ? (
+        <div className="absolute inset-x-0 top-0 flex justify-end gap-2 px-2 py-2" data-chess-result-corner>
+          <button
+            type="button"
+            onClick={solo.onToggleMute}
+            aria-pressed={solo.muted}
+            className="min-h-11 group-data-[solo]/cv:min-h-12 min-w-11 rounded-2xl bg-slate-950/85 px-3 text-base font-bold text-white outline-none ring-2 ring-white/15 focus-visible:ring-white"
+          >
+            {solo.muted ? 'Bật tiếng' : 'Tắt tiếng'}
+          </button>
+          <button
+            type="button"
+            onClick={onLeave}
+            aria-label="Đóng"
+            className="flex h-11 min-h-11 w-11 min-w-11 items-center justify-center self-center rounded-xl bg-slate-950/85 text-base text-white outline-none ring-2 ring-white/15 focus-visible:ring-white"
+            data-chess-close
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+      ) : null}
       <div className="w-full max-w-sm rounded-3xl bg-slate-900 p-4 text-center text-white ring-2 ring-amber-300">
         {card && end ? (
           <>
@@ -542,12 +616,12 @@ function ChessResult({ final, onAgain, onLeave }: { final: FinalizeResponse; onA
           <p className="text-base">{final.flagged ? 'Ván này bị đánh dấu do trả lời quá nhanh.' : (final.error ?? 'Ván đã xong.')}</p>
         )}
         <div className="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" autoFocus onClick={onAgain} className="min-h-11 rounded-2xl bg-lime-200 px-3 text-base font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white">
+          <button type="button" autoFocus onClick={onAgain} className="min-h-11 group-data-[solo]/cv:min-h-12 rounded-2xl bg-lime-200 px-3 text-base font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white">
             Ván mới
           </button>
           {onLeave ? (
-            <button type="button" onClick={onLeave} className="min-h-11 rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white" data-chess-leave>
-              {CHESS_LEAVE_LABEL}
+            <button type="button" onClick={onLeave} className="min-h-11 group-data-[solo]/cv:min-h-12 rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white" data-chess-leave>
+              {solo?.leaveLabel ?? CHESS_LEAVE_LABEL}
             </button>
           ) : (
             <Link href="/" className="flex min-h-11 items-center justify-center rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white">

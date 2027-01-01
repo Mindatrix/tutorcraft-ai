@@ -40,10 +40,10 @@ const loaded = (draft: SoloBattleDraft, id = 'solo-chess-1'): LoadedBattle =>
 
 describe('Cờ vua PR 5b: who sees "Chơi một mình"', () => {
   it('flag off (default): no button, no game; the three games\' lists are unchanged', () => {
-    assert.equal(GAME_FLAGS.chess, false);
-    assert.equal(soloGameOf({ game: 'chess' }), null);
-    assert.equal(canPlaySolo({ gameId: 'covua', words: words(10) }, 'api'), false);
-    assert.equal(canPlaySolo({ gameId: 'chess', words: words(10) }, 'api'), false);
+    assert.equal(GAME_FLAGS.chess, true, 'on since 01/01/2027');
+    assert.equal(soloGameOf({ game: 'chess' }), E.GameMode.CHESS, 'on since 01/01/2027');
+    assert.equal(canPlaySolo({ gameId: 'covua', words: words(10) }, 'api'), true, 'on since 01/01/2027');
+    assert.equal(canPlaySolo({ gameId: 'chess', words: words(10) }, 'api'), true, 'on since 01/01/2027');
     assert.deepEqual([...SOLO_GAMES], [E.GameMode.WORD_ARENA, E.GameMode.BANH_MI_SHOP, E.GameMode.FIELD_CLAIM]);
     assert.deepEqual([...SOLO_GAME_IDS], [...SOLO_GAMES]);
   });

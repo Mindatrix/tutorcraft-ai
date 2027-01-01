@@ -80,7 +80,7 @@ describe('Cờ vua PR 5c: the game\'s deadline (pure)', () => {
     const boss = { config: { gameMode: E.GameMode.WORD_ARENA } } as unknown as LoadedBattle;
     const chess = { config: { gameMode: E.GameMode.CHESS, chessMinutes: 20 } } as unknown as LoadedBattle;
     assert.equal(chessSweepWaits({ status: 'active', log }, boss, 1), false, 'other games: swept as before');
-    assert.equal(chessSweepWaits({ status: 'active', log }, chess, 1), false, 'flag off: not Cờ vua');
+    assert.equal(chessSweepWaits({ status: 'active', log }, chess, 1), true, 'flag on since 01/01/2027: Cờ vua, before its deadline');
     const tried = [{ t: 'flow', chess: 1, at: 0 }, ...log] as unknown as Parameters<typeof chessDeadlineAt>[0];
     assert.equal(chessSweepWaits({ status: 'active', log: tried }, boss, CHESS_TRY_MINUTES * MIN), true, '"?thu-co-vua=1": its 10 minutes');
     assert.equal(chessSweepWaits({ status: 'active', log: tried }, boss, CHESS_TRY_MINUTES * MIN + CHESS_GRACE_MS), false);

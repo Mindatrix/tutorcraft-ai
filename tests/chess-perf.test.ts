@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import * as E from '../src/engine';
+import { GAME_FLAGS } from '../src/config/gameFlags';
 import { createSessionService, chessReplayFor, chessSessionCtx, type SessionView } from '../src/server/sessionService';
 import { MemorySessionStore } from '../src/server/sessionStore';
 import type { LoadedBattle } from '../src/server/battles';
@@ -72,7 +73,9 @@ async function measure(rounds: ReturnType<typeof longRounds> | null) {
   const svc = createSessionService({ loadBattle: async () => b, storeFor: () => store, persistResult: async () => true, now: () => clock.t });
   const real = nodeCrypto.randomUUID;
   nodeCrypto.randomUUID = () => SID;
-  const { token } = await svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k', castFlow: true, ...{ tryChess: true } }).finally(() => (nodeCrypto.randomUUID = real));
+  // Cờ vua on since 01/01/2027: the try only starts while the flag is off, so it is off for the start.
+  GAME_FLAGS.chess = false;
+  const { token } = await svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: 'k', castFlow: true, ...{ tryChess: true } }).finally(() => { nodeCrypto.randomUUID = real; GAME_FLAGS.chess = true; });
   // Room left at the end for one more round (ready, answer, move, bot) measured by (b).
   rounds ??= longRounds(`${b.id}:0:${SID}`, CHESS_MAX_LOG - 1 - 4);
 

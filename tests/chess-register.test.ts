@@ -59,9 +59,9 @@ describe('Cờ vua PR 4a: registered, switched off', () => {
     assert.equal(GAME_MODES.chess.key, 'CHESS');
     assert.equal(GAME_MODES.chess.nameVi, 'Cờ vua');
     assert.deepEqual(GAME_MODES.chess.scenarios, GAME_MODES.field_claim.scenarios);
-    assert.equal(GAME_FLAGS.chess, false);
-    assert.equal(isGameOn(E.GameMode.CHESS), false);
-    assert.ok(!gamesOn().includes(E.GameMode.CHESS));
+    assert.equal(GAME_FLAGS.chess, true, 'Cờ vua on since 01/01/2027');
+    assert.equal(isGameOn(E.GameMode.CHESS), true, 'Cờ vua on since 01/01/2027');
+    assert.ok(gamesOn().includes(E.GameMode.CHESS), 'Cờ vua on since 01/01/2027');
     assert.equal(isChessGame('chess'), true);
     assert.equal(isChessGame('field_claim'), false);
     assert.equal(isChessGame(undefined), false);
@@ -74,7 +74,7 @@ describe('Cờ vua PR 4a: registered, switched off', () => {
     assert.equal(chessTryAsked(''), false);
     assert.equal(chessTryAsked('0'), false);
     assert.equal(chessTryAsked('true'), false);
-    assert.equal(chessTryAsked('1'), true);
+    assert.equal(chessTryAsked('1', false), true, 'only while the flag is off (on since 01/01/2027)');
     assert.equal(chessTryAsked('1', true), false, 'once on, the battle decides');
   });
 

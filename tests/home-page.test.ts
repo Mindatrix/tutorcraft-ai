@@ -274,7 +274,7 @@ describe('home page: "Trò chơi" (the band right after the hero)', () => {
         assert.match(c.body, /<a [^>]*href="\/student"/, c.id);
       }
     }
-    assert.equal(soonCount, 1);
+    assert.equal(soonCount, 0, 'Cờ vua on since 01/01/2027: none switched off');
   });
 
   it('pictures: the three painted ones, the games\' drawings, framed drawings for Leo núi and Cờ vua', () => {
@@ -375,7 +375,7 @@ describe('home page: the bands after the games', () => {
       'Gia sư cần chuẩn bị gì?',
     ]);
     assert.equal(faq[4].a, homeGamesAnswer());
-    assert.equal(homeGamesAnswer(homeGames()), `9 trò: ${playChoicesOn().filter((c) => c.game).length} trò chơi được ngay, ${9 - playChoicesOn().filter((c) => c.game).length} trò sắp có.`);
+    assert.equal(homeGamesAnswer(homeGames()), `9 trò: ${playChoicesOn().filter((c) => c.game).length} trò chơi được ngay.`, 'all 9 on since 01/01/2027: no "0 trò sắp có"');
     assert.ok(existsSync(pageOf(faq[2].link!.href)), 'Chính sách riêng tư exists');
     assert.doesNotMatch(faq.map((f) => f.a).join(' '), /an toàn tuyệt đối|100%|\d+\.\d{3}\s*đ|VNĐ/);
     const html = render(HomeFaq);

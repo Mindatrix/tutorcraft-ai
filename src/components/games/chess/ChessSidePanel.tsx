@@ -2,7 +2,7 @@
 
 // Cờ vua: bảng bên bàn (PR 3a). Quân đã bắt kèm điểm (Tốt 1, Tượng 2, Mã 3, Xe 4, Hậu 5), danh sách
 // nước đi SAN có hình quân nhỏ trước ký hiệu (gập lại được, gập sẵn ở màn hẹp), các nút Xin hoà,
-// Xin thua, Lật bàn (cao ≥ 44 px). Màu chữ ghi rõ, không phụ thuộc giao diện sáng/tối của máy.
+// Xin thua, Lật bàn (cao ≥ 44 px; ≥ 48 px khi chơi một mình từ Bài: data-solo trên gốc ván cờ, 01/01/2027). Màu chữ ghi rõ, không phụ thuộc giao diện sáng/tối của máy.
 
 import { useState } from 'react';
 import type { ChessPiece } from '../../../engine/chess';
@@ -63,7 +63,7 @@ export default function ChessSidePanel({ log, narrow, finished, onOfferDraw, onR
           type="button"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
-          className="flex min-h-11 w-full items-center justify-between rounded-xl bg-slate-800 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-sky-300"
+          className="flex min-h-11 group-data-[solo]/cv:min-h-12 w-full items-center justify-between rounded-xl bg-slate-800 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-sky-300"
           data-chess-moves-toggle
         >
           <span>Nước đi ({log.length})</span>
@@ -88,7 +88,7 @@ export default function ChessSidePanel({ log, narrow, finished, onOfferDraw, onR
           type="button"
           onClick={onOfferDraw}
           disabled={finished}
-          className="min-h-11 rounded-xl bg-sky-200 px-2 text-sm font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white disabled:opacity-50"
+          className="min-h-11 group-data-[solo]/cv:min-h-12 rounded-xl bg-sky-200 px-2 text-sm font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white disabled:opacity-50"
           data-chess-draw
         >
           Xin hoà
@@ -97,7 +97,7 @@ export default function ChessSidePanel({ log, narrow, finished, onOfferDraw, onR
           type="button"
           onClick={onResign}
           disabled={finished}
-          className="min-h-11 rounded-xl bg-rose-200 px-2 text-sm font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white disabled:opacity-50"
+          className="min-h-11 group-data-[solo]/cv:min-h-12 rounded-xl bg-rose-200 px-2 text-sm font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white disabled:opacity-50"
           data-chess-resign
         >
           Xin thua
@@ -105,7 +105,7 @@ export default function ChessSidePanel({ log, narrow, finished, onOfferDraw, onR
         <button
           type="button"
           onClick={onFlip}
-          className="min-h-11 rounded-xl bg-amber-200 px-2 text-sm font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white"
+          className="min-h-11 group-data-[solo]/cv:min-h-12 rounded-xl bg-amber-200 px-2 text-sm font-black text-slate-950 outline-none focus-visible:ring-4 focus-visible:ring-white"
           data-chess-flip
         >
           Lật bàn
