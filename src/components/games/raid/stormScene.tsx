@@ -1,6 +1,10 @@
 import type { ParallaxLayer, SceneBit } from '../kit/fight/ParallaxScene';
 import { TILE_W } from '../kit/fight/ParallaxScene';
 import { round2 } from '../kit/svgNum';
+import dynamic from 'next/dynamic';
+
+/** The Vietnam scene set (a canvas): loaded in the browser only, with the Boss's screens. */
+const VietnamScene = dynamic(() => import('../kit/vietnam-scenes/VietnamScene').then((m) => m.VietnamScene), { ssr: false });
 
 // Đại chiến Boss on the game kit (owner, 11/12/2026): its own scene, "Đồi giông ven làng", a hilltop
 // above a Vietnamese village as a storm comes in at dusk, drawn here in flat shapes in the kit's style
@@ -262,6 +266,37 @@ export function stormLayers(): ParallaxLayer[] {
       bits: tufts,
     },
   ];
+}
+
+/**
+ * Cảnh Việt Nam (Đạt, 01/01/2027): the storm sky, the far mountains and the village hill give way to
+ * the Đồng Văn stone plateau (dongvan, by day: the Boss has no dark mode), where Hổ Ba Mươi lives.
+ * The paddies and the hilltop where the student and the tiger stand stay in front.
+ */
+export const BOSS_VN_SCENE = 'dongvan' as const;
+/** The near layers kept in front of the Vietnam scene. */
+export const BOSS_NEAR_LAYERS = ['paddy', 'hilltop'] as const;
+
+export function bossNearLayers(): ParallaxLayer[] {
+  return stormLayers().filter((l) => (BOSS_NEAR_LAYERS as readonly string[]).includes(l.id));
+}
+
+/** On phones the student stands this much further from the middle: Hổ Ba Mươi is long (tail included). */
+export const BOSS_HERO_SPREAD = 1.7;
+
+/** Under the Đồng Văn picture while it loads: a day sky, not the storm's dusk. */
+export const BOSS_VN_SKY = 'linear-gradient(180deg,#9cc7e6 0%,#c6def0 45%,#e7eedf 75%)';
+
+/**
+ * Đồng Văn in ParallaxScene's skyArt slot, a little less saturated. Still in the light mode; with
+ * reduced motion the set stands still by itself; a picture that fails is drawn in code.
+ */
+export function BossVietnamSky({ still }: { still: boolean }) {
+  return (
+    <div className="absolute inset-0" style={{ filter: 'saturate(.88)' }} data-vn-scene={BOSS_VN_SCENE}>
+      <VietnamScene id={BOSS_VN_SCENE} paused={still} />
+    </div>
+  );
 }
 
 /** Where the hilltop starts, as a share of the screen's height (the characters stand just below). */

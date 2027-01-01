@@ -396,8 +396,8 @@ function TutorMatch({ battleId, email, signOut }: { battleId: string; email: str
               </section>
             )}
             {isRaid && live.view.status !== 'lobby' && (
-              <section aria-label="Cả lớp đánh Bông Sấm" data-game-scene className="rounded-tc-card bg-slate-900 p-4 sm:p-5 space-y-2">
-                <h2 className="font-bold text-white">Đại chiến Boss · máu Bông Sấm và tổng sát thương của cả lớp</h2>
+              <section aria-label="Cả lớp đánh Hổ Ba Mươi" data-game-scene className="rounded-tc-card bg-slate-900 p-4 sm:p-5 space-y-2">
+                <h2 className="font-bold text-white">Đại chiến Boss · máu Hổ Ba Mươi và tổng sát thương của cả lớp</h2>
                 <TeamRaid view={live.view} />
               </section>
             )}

@@ -4,7 +4,7 @@ import { useSize, useSvgId } from '../stageKit';
 import FlatHero, { type HeroArms } from '../kit/hero/FlatHero';
 import type { FlatLook } from '../kit/hero/flatLook';
 import { elbow, heroFrame, heroShoulders } from '../kit/hero/heroRig';
-import BongSam, { BONG_SAM_CSS, type BongSamPose } from './BongSam';
+import BongSam, { BONG_SAM_CSS, BONG_SAM_FEET, BONG_SAM_HEAD, type BongSamPose } from './BongSam';
 
 // Đại chiến Boss (owner, 09/12/2026): the arena, drawn in flat SVG (our own art). A grassy hilltop
 // under a stormy sky; Bông Sấm floats above it, and the student (or, on the projector, a few
@@ -73,9 +73,11 @@ export function RaidField({ W: Wd, H, heroes, pose, hp, maxHp, hitKey = 0, lastH
   const FH = Math.round(Math.max(36, Math.min(free * 0.24, Wd * 0.3, 130)));
   const groundY = Math.round(H - safeBottom - Math.max(10, free * 0.06));
   const hill = groundY - FH * 0.35;
-  const bossW = Math.round(Math.max(80, Math.min(Wd * 0.62, free * 0.5, 360)));
   const bossX = Wd * (Wd > 640 ? 0.6 : 0.62);
-  const bossY = Math.max(safeTop + bossW * 0.42, Math.min(groundY - FH * 1.4 - bossW * 0.2, safeTop + free * 0.4));
+  // The tiger is long (nose to tail): never wider than the room right of the class, so it never touches them.
+  const bossW = Math.round(Math.max(80, Math.min(Wd * 0.62, free * 0.5, 360, 2 * (bossX - Wd * 0.2 - FH * 0.55))));
+  // Hổ Ba Mươi (01/01/2027) stands on the grass, its HP bar over its head (the cloud floated, its bar under it).
+  const bossY = Math.max(safeTop + bossW * (BONG_SAM_HEAD + 0.12), groundY - 4 - bossW * BONG_SAM_FEET);
   const [top, bottom] = SKY[String(pose)] ?? SKY['1'];
   const heroX = (i: number) => Wd * 0.2 - i * FH * 0.42;
   const k = FH / 100;
@@ -84,7 +86,7 @@ export function RaidField({ W: Wd, H, heroes, pose, hp, maxHp, hitKey = 0, lastH
   const starAt = { x: heroX(0) + hand.x * k, y: groundY + hand.y * k };
   const share = maxHp > 0 ? Math.max(0, Math.min(1, hp / maxHp)) : 0;
   const barW = Math.min(bossW * 1.1, Wd * 0.6);
-  const barY = bossY + bossW * 0.38;
+  const barY = bossY - bossW * BONG_SAM_HEAD - Math.max(8, bossW * 0.05) - 6;
   const numSize = Math.round(Math.max(16, Math.min(30, bossW * 0.13)));
   const hitShown = hitKey > 0 && lastHit > 0;
   return (
@@ -129,7 +131,7 @@ export function RaidField({ W: Wd, H, heroes, pose, hp, maxHp, hitKey = 0, lastH
         <path key={i} d={`M${18 + i * 46} ${groundY + 6} l3 -7 3 7`} fill="none" stroke="#84cc16" strokeWidth={2} strokeLinecap="round" />
       ))}
 
-      {/* Bông Sấm, its shadow on the grass, and its HP */}
+      {/* Hổ Ba Mươi (was Bông Sấm), its shadow on the grass, and its HP */}
       <ellipse cx={bossX} cy={groundY - 2} rx={bossW * 0.28} ry={Math.max(3, bossW * 0.03)} fill="#1e1b4b" opacity={0.18} />
       <BongSam pose={pose} x={bossX} y={bossY} size={bossW} hitKey={hitKey} />
       {showHp && maxHp > 0 && (

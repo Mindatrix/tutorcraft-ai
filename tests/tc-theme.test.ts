@@ -240,7 +240,7 @@ describe('dark mode on one family of colours (Đạt, round 2)', () => {
 
   it('the game scenes that keep a dark ground are marked (team scenes, standings, the end of a match, the projector)', () => {
     const match = src('src/components/tutor/TutorMatch.tsx');
-    for (const label of ['Hai đội', 'Hồ chung hai đội', 'Núi chung của cả lớp', 'Kéo co hai đội', 'Cả lớp đánh Bông Sấm']) {
+    for (const label of ['Hai đội', 'Hồ chung hai đội', 'Núi chung của cả lớp', 'Kéo co hai đội', 'Cả lớp đánh Hổ Ba Mươi']) {
       assert.match(match, new RegExp(`aria-label="${label}" data-game-scene`), label);
     }
     assert.match(match, /data-projector data-game-scene/);

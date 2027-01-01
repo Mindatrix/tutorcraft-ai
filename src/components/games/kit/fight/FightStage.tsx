@@ -45,13 +45,16 @@ export interface FightStageProps {
   foeShadow?: boolean;
   /** The K.O.'s slow motion (stretches the blows). */
   slow?: boolean;
+  /** Phones (< 700 px): how many times further from the middle the hero stands (default 1). */
+  heroSpread?: number;
 }
 
 /** Where each side stands and how tall they are (also used to zoom on the one who falls). */
-export function fighterSpots(width: number, floorY: number, topY: number) {
+export function fighterSpots(width: number, floorY: number, topY: number, heroSpread = 1) {
   const gap = Math.min(width * 0.2, 230);
+  const meGap = width < 700 ? Math.min(gap * heroSpread, width / 2 - 52) : gap;
   const height = Math.max(90, Math.min(210, (floorY - topY) * 0.82, width * 0.46));
-  return { me: { x: width / 2 - gap, y: floorY }, foe: { x: width / 2 + gap, y: floorY }, height };
+  return { me: { x: width / 2 - meGap, y: floorY }, foe: { x: width / 2 + gap + (width < 700 ? Math.min(20, width * 0.05) * (heroSpread > 1 ? 1 : 0) : 0), y: floorY }, height };
 }
 
 function Sparks({ n, size, seed }: { n: number; size: number; seed: number }) {
@@ -211,7 +214,7 @@ function useShown(n: number | undefined, ms: number) {
 }
 
 export default function FightStage(p: FightStageProps) {
-  const spots = fighterSpots(p.width, p.floorY, p.topY);
+  const spots = fighterSpots(p.width, p.floorY, p.topY, p.heroSpread);
   const h = spots.height;
   const shown = useShown(p.act?.n, p.slow ? 2200 : 1100);
   const target = p.act ? spots[p.act.target] : null;

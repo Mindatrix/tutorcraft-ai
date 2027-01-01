@@ -22,7 +22,7 @@ import { useKitMusic } from '../kit/fight/kitMusic';
 import { heroById, type HeroId } from '../kit/fight/heroes/heroData';
 import { BOSS_FIGURE_CSS, bossLook } from './bossFigure';
 import { BOSS_THEME } from './bossMusic';
-import { STORM_CSS, STORM_FLOOR, STORM_GROUND, STORM_LEAVES, STORM_SKY, StormGlow, stormLayers } from './stormScene';
+import { BOSS_HERO_SPREAD, BOSS_VN_SKY, BossVietnamSky, STORM_CSS, STORM_FLOOR, STORM_GROUND, STORM_LEAVES, bossNearLayers } from './stormScene';
 import { RAID_WORDS as W, ROUND_WORDS, nextHitText, raidRevealLine } from './raidWords';
 
 // Đại chiến Boss on the game kit (owner, 11/12/2026, step 3A). The same rules, the same server, the
@@ -164,7 +164,7 @@ export default function BossFight(p: BossFightProps) {
   const revealText = !p.feedback
     ? null
     : classMatch
-      ? `${tooFast ? W.tooFastLine : kind === 'hit' ? `Em vừa đánh ${after.lastHit} vào Bông Sấm của cả lớp.` : 'Không sao, em không bị trừ gì.'} ${board ? `Bông Sấm còn ${board.hp}/${board.maxHp} máu.` : ''} ${stop(nextHitText(after.streak))}`
+      ? `${tooFast ? W.tooFastLine : kind === 'hit' ? `Em vừa đánh ${after.lastHit} vào Hổ Ba Mươi của cả lớp.` : 'Không sao, em không bị trừ gì.'} ${board ? `Hổ Ba Mươi còn ${board.hp}/${board.maxHp} máu.` : ''} ${stop(nextHitText(after.streak))}`
       : `${raidRevealLine(kind, after)}${after.down ? '' : ` ${stop(nextHitText(after.streak))}`}`;
   const mark = p.feedback ? streakMarkReached(prev.streak, after.streak) : null;
   const roundTurn = !classMatch && !!p.feedback && raidRound(after.hp, after.maxHp).round > raidRound(prev.hp, prev.maxHp).round;
@@ -242,9 +242,9 @@ export default function BossFight(p: BossFightProps) {
   // Before the first question, the card's room is kept already: the two of them never jump.
   const reserve = (panelH || size.h - STAGE_MIN) + 18;
   const floorY = Math.round(Math.max(HUD_ROOM + 96, Math.min(size.h * 0.74, size.h - reserve)));
-  const spots = fighterSpots(size.w, floorY, HUD_ROOM);
+  const spots = fighterSpots(size.w, floorY, HUD_ROOM, BOSS_HERO_SPREAD);
   const zoom = ending?.down && ending.kind === 'ko' ? { scale: 1.1, x: (spots.foe.x / size.w) * 100, y: (floorY / size.h) * 100 } : null;
-  const layers = useMemo(() => stormLayers(), []);
+  const layers = useMemo(() => bossNearLayers(), []);
 
   const streakNow = p.feedback ? after.streak : raid.streak;
   const screen = introOn ? (intro === 0 ? 'matching' : intro === 1 ? 'found' : 'countdown') : ending ? 'ko' : banner ? 'round' : step;
@@ -267,8 +267,8 @@ export default function BossFight(p: BossFightProps) {
       <div ref={frameRef} className="absolute inset-0" data-boss-fight data-kit-screen={screen} data-round={announced} data-fx={fx.level} data-fps={fx.measuredFps ?? undefined}>
         <ParallaxScene
           layers={layers}
-          sky={STORM_SKY}
-          skyArt={<StormGlow />}
+          sky={BOSS_VN_SKY}
+          skyArt={<BossVietnamSky still={fx.level !== 'full'} />}
           fx={fx.level}
           shakeKey={act?.strong && fx.level === 'full' ? act.n : 0}
           zoom={zoom}
@@ -289,6 +289,7 @@ export default function BossFight(p: BossFightProps) {
               fx={fx.level}
               foeShadow={intro === 0}
               slow={!!ending && !ending.down}
+              heroSpread={BOSS_HERO_SPREAD}
             />
           }
         >

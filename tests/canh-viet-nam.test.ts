@@ -43,6 +43,6 @@ describe('Cảnh Việt Nam, Bước 0: the scenes in the kit, their pictures in
         if (e.isDirectory()) return p.endsWith('vietnam-scenes') ? [] : uses(p);
         return /\.tsx?$/.test(e.name) && readFileSync(p, 'utf8').includes('vietnam-scenes') ? [p] : [];
       });
-    assert.deepEqual(uses(games).map((f) => f.slice(games.length + 1)).sort(), ['games/kayak/kayakScene.tsx', 'games/tug/tugScene.tsx'], 'Bước 2 (01/01/2027): Kéo co and Đua thuyền only');
+    assert.deepEqual(uses(games).map((f) => f.slice(games.length + 1)).sort(), ['games/kayak/kayakScene.tsx', 'games/raid/stormScene.tsx', 'games/tug/tugScene.tsx'], 'Bước 3 (01/01/2027): chỉ Kéo co, Đua thuyền và Boss dùng cảnh');
   });
 });

@@ -43,14 +43,14 @@ export default function RaidClassPanel({
   const b = result?.board ?? board;
   const verdict = ended && result ? result.result : null;
   const head = verdict === 'win' || b.down
-    ? '🌈 Cả lớp đã hạ Bông Sấm! Bài học đã được trả lại'
+    ? '🐯 Cả lớp đã hạ Hổ Ba Mươi! Bài học đã được trả lại'
     : verdict === 'escaped'
-      ? '☁️ Bông Sấm bay đi mất rồi. Cả lớp hẹn đấu lại nhé!'
+      ? '🐯 Hổ Ba Mươi bỏ chạy vào núi mất rồi. Cả lớp hẹn đấu lại nhé!'
       : `⚡ ${PHASE_TEXT[b.phase]}`;
   const text = big ? { head: 'text-4xl', body: 'text-2xl', small: 'text-lg', num: 'text-5xl' } : { head: 'text-base', body: 'text-sm', small: 'text-[11px]', num: 'text-xl' };
   const share = b.maxHp > 0 ? Math.max(0, Math.min(1, b.hp / b.maxHp)) : 0;
   return (
-    <section aria-label="Cả lớp đánh Bông Sấm" data-raid-class="" className={`border-l-4 border-violet-400 bg-white/5 text-left ${big ? 'space-y-4 p-6' : 'space-y-2 p-3'}`}>
+    <section aria-label="Cả lớp đánh Hổ Ba Mươi" data-raid-class="" className={`border-l-4 border-violet-400 bg-white/5 text-left ${big ? 'space-y-4 p-6' : 'space-y-2 p-3'}`}>
       <p className={`text-center font-black ${verdict || b.down ? 'text-amber-300' : ''} ${text.head}`} data-raid-head={verdict ?? (b.down ? 'win' : 'live')}>
         {head}
       </p>
@@ -89,7 +89,7 @@ export default function RaidClassPanel({
         </p>
       )}
       <p className={`text-center text-slate-400 ${big ? 'text-base' : 'text-[11px]'}`}>
-        Máu Bông Sấm theo số bạn lúc bắt đầu. Bảng chỉ hiện của cả lớp; sát thương của từng em chỉ em đó thấy.
+        Máu Hổ Ba Mươi theo số bạn lúc bắt đầu. Bảng chỉ hiện của cả lớp; sát thương của từng em chỉ em đó thấy.
       </p>
     </section>
   );
