@@ -145,7 +145,7 @@ export default function ExportWordListModal({
                 }}
                 className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-semibold ${
                   format === 'tab'
-                    ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                    ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                     : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                 }`}
               >
@@ -160,7 +160,7 @@ export default function ExportWordListModal({
                 }}
                 className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-semibold ${
                   format === 'comma'
-                    ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                    ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                     : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                 }`}
               >
@@ -243,7 +243,7 @@ export default function ExportWordListModal({
             type="button"
             disabled={formatted.lineCount === 0}
             onClick={() => void handleCopy()}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-90 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-90 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
           >
             <Copy className="h-4 w-4" aria-hidden="true" />
             <span>Chép vào khay nhớ tạm</span>

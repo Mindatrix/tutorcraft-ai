@@ -212,7 +212,7 @@ export default function TopicManagementModal({
             }}
             className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-bold ${
               tab === 'unclassified'
-                ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                 : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
             }`}
           >
@@ -228,7 +228,7 @@ export default function TopicManagementModal({
             }}
             className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-bold ${
               tab === 'merge'
-                ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                 : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
             }`}
           >
@@ -287,7 +287,7 @@ export default function TopicManagementModal({
                       type="button"
                       disabled={selectedDeckIds.length === 0 || !bulkTopicId}
                       onClick={handleBulkAssign}
-                      className="min-h-[44px] shrink-0 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+                      className="min-h-[44px] shrink-0 rounded-full bg-tc-accent px-4 text-xs font-bold text-tc-on-accent hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
                     >
                       Gán cho {selectedDeckIds.length || ''} bộ đã chọn
                     </button>
@@ -447,7 +447,7 @@ export default function TopicManagementModal({
                     sourceTopic.id === targetTopic.id
                   }
                   onClick={() => setConfirmMerge(true)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
                 >
                   <GitMerge className="h-4 w-4" aria-hidden="true" />
                   <span>Gộp chủ đề</span>

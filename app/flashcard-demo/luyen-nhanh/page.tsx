@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function QuickPracticePage() {
   return (
-    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+    <div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-[100dvh] bg-tc-paper text-tc-ink">
       <TcSiteBar current="student" />
     <Suspense
       fallback={

@@ -579,7 +579,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
           </p>
           <Link
             href="/flashcard-demo"
-            className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-semibold text-tc-on-straw"
+            className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-semibold text-tc-on-accent"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Về Thư viện bộ thẻ</span>
@@ -810,7 +810,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                     type="button"
                     disabled={!canStartRound}
                     onClick={startNewRound}
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-bold text-tc-on-straw hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-tc-accent px-6 text-sm font-bold text-tc-on-accent hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
                   >
                     <Play className="h-4 w-4" aria-hidden="true" />
                     <span>Bắt đầu vòng</span>
@@ -934,7 +934,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                         }
                         className={`min-h-[44px] rounded-full border px-3.5 text-xs font-semibold ${
                           settings.roundSize === preset
-                            ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                            ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                             : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                         }`}
                       >
@@ -964,7 +964,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                         }
                         className={`min-h-[44px] rounded-full border px-3.5 text-xs font-semibold ${
                           settings.direction === opt.id
-                            ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                            ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                             : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                         }`}
                       >
@@ -1029,7 +1029,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                   }
                   className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-xs font-semibold ${
                     settings.starredOnly
-                      ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                      ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                       : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                   }`}
                 >
@@ -1081,7 +1081,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                   data-testid="practice-streak-badge"
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
                     streakBadge.tier === 'crown15'
-                      ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                      ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                       : streakBadge.tier !== 'none'
                         ? 'border-sun-deep/60 bg-tc-paper text-tc-ink'
                         : 'border-tc-line bg-tc-paper text-tc-ash'
@@ -1111,7 +1111,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                         done
                           ? 'bg-tc-success-surface'
                           : isCurrent
-                            ? 'bg-tc-straw'
+                            ? 'bg-tc-accent'
                             : 'bg-tc-paper'
                       }`}
                     />
@@ -1206,7 +1206,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                       <button
                         type="button"
                         onClick={() => speakWord(currentQuestion.audioText, false)}
-                        className="inline-flex min-h-[56px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-bold text-tc-on-straw hover:opacity-95"
+                        className="inline-flex min-h-[56px] items-center gap-2 rounded-full bg-tc-accent px-6 text-sm font-bold text-tc-on-accent hover:opacity-95"
                       >
                         <Volume2 className="h-5 w-5" aria-hidden="true" />
                         <span>
@@ -1342,7 +1342,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                         type="button"
                         disabled={!typingInput.trim()}
                         onClick={handleSubmitTyping}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
                       >
                         <span>Trả lời (Enter)</span>
                       </button>
@@ -1459,7 +1459,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                       ref={continueBtnRef}
                       type="button"
                       onClick={handleContinue}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95"
                     >
                       <span>Tiếp tục (Enter / Space)</span>
                     </button>
@@ -1594,7 +1594,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
               <button
                 type="button"
                 onClick={startNewRound}
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full bg-tc-straw px-6 text-sm font-bold text-tc-on-straw hover:opacity-95"
+                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full bg-tc-accent px-6 text-sm font-bold text-tc-on-accent hover:opacity-95"
               >
                 <Play className="h-4 w-4" aria-hidden="true" />
                 <span>Vòng tiếp theo</span>

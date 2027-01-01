@@ -174,7 +174,7 @@ export default function ImagePickerPanel({
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
           <p className="text-base font-bold uppercase tracking-[0.08em] text-tc-sea-text">
-            Mục 4 · Chọn ảnh minh họa
+            Chọn ảnh minh họa
           </p>
           <p className="mt-0.5 text-base text-tc-ash">
             Tìm trong kho ảnh giữ chỗ cục bộ (sẵn sàng nối Pixabay) hoặc tải ảnh từ máy (tự thu nhỏ cạnh dài tối đa 600px).
@@ -215,7 +215,7 @@ export default function ImagePickerPanel({
 
         <button
           type="submit"
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-tc-straw px-5 text-base font-semibold text-tc-on-straw hover:bg-tc-straw active:scale-95"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-tc-accent px-5 text-base font-semibold text-tc-on-accent hover:bg-tc-accent active:scale-95"
         >
           Tìm ảnh
         </button>
@@ -308,7 +308,7 @@ export default function ImagePickerPanel({
             <button
               type="button"
               onClick={() => void runSearch(query)}
-              className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-base font-semibold text-tc-on-straw hover:bg-tc-straw"
+              className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-base font-semibold text-tc-on-accent hover:bg-tc-accent"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Thử tìm lại</span>
@@ -364,7 +364,7 @@ export default function ImagePickerPanel({
                       className="h-28 w-full object-cover"
                     />
                     {isSelected && (
-                      <span className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-tc-straw text-tc-on-straw">
+                      <span className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-tc-accent text-tc-on-accent">
                         <Check className="h-3.5 w-3.5" />
                       </span>
                     )}

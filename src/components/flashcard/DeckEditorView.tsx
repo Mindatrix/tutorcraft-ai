@@ -514,7 +514,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         <button
           type="button"
           onClick={() => router.push('/flashcard-demo')}
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -551,7 +551,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             >
               {saveState === 'saving' ? (
                 <>
-                  <span className="h-2 w-2 rounded-full bg-tc-straw" />
+                  <span className="h-2 w-2 rounded-full bg-tc-accent" />
                   <span>Đang tự lưu...</span>
                 </>
               ) : (
@@ -571,7 +571,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               onClick={handleToggleStatus}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-transform duration-150 active:scale-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:text-sm ${
                 status === 'draft'
-                  ? 'bg-tc-straw text-tc-on-straw hover:bg-tc-straw'
+                  ? 'bg-tc-accent text-tc-on-accent hover:bg-tc-accent'
                   : 'border border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
               }`}
             >
@@ -596,7 +596,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
         <div className="mx-auto max-w-[1200px] px-4 py-6 md:px-8 md:py-8">
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
-              Mục 2 · Soạn bộ thẻ hai mặt
+              Soạn bộ thẻ hai mặt
             </span>
             {status === 'draft' && (
               <span className="inline-flex items-center gap-1 bg-tc-danger-surface px-2 py-0.5 text-[11px] font-bold text-tc-danger">
@@ -614,10 +614,10 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             </span>
           </div>
 
-          {/* Khu vực Demo riêng — dễ gỡ khi nối database thật */}
+          {/* Thanh chuyển vai trò xem thử cục bộ */}
           <div className="mb-4 flex flex-wrap items-center gap-3 border border-dashed border-tc-line-strong bg-tc-card px-3 py-2 text-xs">
             <span className="font-bold uppercase tracking-wider text-tc-ash">
-              Demo
+              Chế độ xem
             </span>
             <div className="inline-flex items-center gap-1">
               <span className="text-tc-ash">Vai trò:</span>
@@ -626,7 +626,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 onClick={() => setViewerRole('tutor')}
                 className={`min-h-[44px] rounded-full px-3 font-semibold ${
                   viewerRole === 'tutor'
-                    ? 'bg-tc-straw text-tc-on-straw'
+                    ? 'bg-tc-accent text-tc-on-accent'
                     : 'text-tc-ash hover:text-tc-ink'
                 }`}
               >
@@ -637,7 +637,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
                 onClick={() => setViewerRole('student')}
                 className={`min-h-[44px] rounded-full px-3 font-semibold ${
                   viewerRole === 'student'
-                    ? 'bg-tc-straw text-tc-on-straw'
+                    ? 'bg-tc-accent text-tc-on-accent'
                     : 'text-tc-ash hover:text-tc-ink'
                 }`}
               >
@@ -834,7 +834,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
               onClick={() => setShowBulkImport((v) => !v)}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-colors sm:text-sm ${
                 showBulkImport
-                  ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                  ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                   : 'border-tc-line text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
               }`}
             >
@@ -854,7 +854,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <button
               type="button"
               onClick={addCard}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw active:scale-95 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-semibold text-tc-on-accent hover:bg-tc-accent active:scale-95 sm:text-sm"
             >
               <Plus className="h-4 w-4" />
               <span>Thêm thẻ</span>
@@ -921,7 +921,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <button
               type="button"
               onClick={undoDelete}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-3.5 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-3.5 text-xs font-semibold text-tc-on-accent hover:bg-tc-accent"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Hoàn tác</span>
@@ -940,7 +940,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
             <button
               type="button"
               onClick={addCard}
-              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
             >
               <Plus className="h-4 w-4" />
               <span>Thêm thẻ đầu tiên</span>
@@ -1348,7 +1348,7 @@ export default function DeckEditorView({ deckId }: { deckId: string }) {
           <button
             type="button"
             onClick={addCard}
-            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-tc-sea-line px-6 text-sm font-semibold text-tc-sea-text transition-colors hover:bg-tc-straw hover:text-tc-on-straw sm:w-auto"
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-tc-sea-line px-6 text-sm font-semibold text-tc-sea-text transition-colors hover:bg-tc-accent hover:text-tc-on-accent sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             <span>Thêm thẻ mới</span>

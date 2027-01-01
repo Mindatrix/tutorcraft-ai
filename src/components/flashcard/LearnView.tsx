@@ -506,7 +506,7 @@ export default function LearnView({
         </h1>
         <Link
           href="/flashcard-demo"
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -568,7 +568,7 @@ export default function LearnView({
               onClick={handleToggleNoTyping}
               className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition-colors md:text-sm ${
                 noTyping
-                  ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                  ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                   : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line'
               }`}
             >
@@ -643,7 +643,7 @@ export default function LearnView({
             </p>
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
             >
               Mở trình soạn bộ thẻ
             </Link>
@@ -723,7 +723,7 @@ export default function LearnView({
                         <button
                           type="button"
                           onClick={mistakesSession.onContinueNextBatch}
-                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-accent px-6 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
                         >
                           <RotateCcw className="h-4 w-4" />
                           <span>
@@ -746,7 +746,7 @@ export default function LearnView({
                       onClick={() =>
                         startNewSession(readyWords, noTyping, distractorPool)
                       }
-                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-accent px-6 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
                     >
                       <RotateCcw className="h-4 w-4" />
                       <span>Học lại lượt mới</span>
@@ -779,10 +779,10 @@ export default function LearnView({
                   <span
                     className={`px-2.5 py-0.5 font-bold ${
                       prompt.stage === 1
-                        ? 'bg-tc-straw text-tc-on-straw'
+                        ? 'bg-tc-accent text-tc-on-accent'
                         : prompt.stage === 2
                           ? 'bg-tc-success-surface text-tc-success'
-                          : 'bg-tc-straw text-tc-on-straw'
+                          : 'bg-tc-accent text-tc-on-accent'
                     }`}
                   >
                     {prompt.stage === 1
@@ -833,7 +833,7 @@ export default function LearnView({
                       }
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                         speaking
-                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                           : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
@@ -882,7 +882,7 @@ export default function LearnView({
                           aria-label="Nghe lại từ tiếng Anh"
                           className={`inline-flex h-20 w-20 items-center justify-center rounded-full border-2 transition-transform active:scale-95 md:h-24 md:w-24 landscape:h-16 landscape:w-16 ${
                             speaking
-                              ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                              ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                               : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:border-tc-sea-line hover:bg-tc-paper'
                           }`}
                         >
@@ -980,7 +980,7 @@ export default function LearnView({
                     <button
                       type="button"
                       onClick={handleContinue}
-                      className="min-h-[46px] shrink-0 rounded-full bg-tc-straw px-6 text-sm font-bold text-tc-on-straw hover:bg-tc-straw md:text-base"
+                      className="min-h-[46px] shrink-0 rounded-full bg-tc-accent px-6 text-sm font-bold text-tc-on-accent hover:bg-tc-accent md:text-base"
                     >
                       Tiếp tục (Enter)
                     </button>
@@ -1049,7 +1049,7 @@ export default function LearnView({
                       <button
                         type="submit"
                         disabled={!typedInput.trim()}
-                        className="min-h-[50px] shrink-0 rounded-full bg-tc-straw px-4 text-sm font-bold text-tc-on-straw hover:bg-tc-straw disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:px-7 sm:text-base md:min-h-[60px]"
+                        className="min-h-[50px] shrink-0 rounded-full bg-tc-accent px-4 text-sm font-bold text-tc-on-accent hover:bg-tc-accent disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:px-7 sm:text-base md:min-h-[60px]"
                       >
                         Kiểm tra
                       </button>

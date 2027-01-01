@@ -216,7 +216,7 @@ export default function ClassRoomsView() {
                 ? '/flashcard-demo/dau-voi-ban?source=api'
                 : '/flashcard-demo/dau-voi-ban'
             }
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-tc-straw px-3.5 text-base font-bold text-tc-on-straw hover:bg-tc-straw"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-tc-accent px-3.5 text-base font-bold text-tc-on-accent hover:bg-tc-accent"
           >
             <Swords className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Thử màn Đấu với bạn</span>
@@ -268,7 +268,7 @@ export default function ClassRoomsView() {
             <p className="text-sm text-tc-ash">{classesError.message}</p>
             <Link
               href={signInHref}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-bold text-tc-on-accent hover:bg-tc-accent"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>Đăng nhập tại trang Gia sư</span>
@@ -289,7 +289,7 @@ export default function ClassRoomsView() {
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Thử lại</span>
@@ -306,7 +306,7 @@ export default function ClassRoomsView() {
             </h1>
             <Link
               href="/tutor/classes"
-              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-sm font-bold text-tc-on-accent hover:bg-tc-accent"
             >
               Mở Lớp của tôi
             </Link>
@@ -357,7 +357,7 @@ export default function ClassRoomsView() {
                       onClick={() => setFilter(key)}
                       className={`min-h-[44px] rounded-full border px-3.5 text-xs font-bold ${
                         filter === key
-                          ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                          ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                           : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
@@ -384,7 +384,7 @@ export default function ClassRoomsView() {
                   <button
                     type="button"
                     onClick={() => setReloadTick((n) => n + 1)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-bold text-tc-on-accent"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Thử lại</span>

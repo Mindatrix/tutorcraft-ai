@@ -411,7 +411,7 @@ export default function PasteDeckModal({
                 onClick={() => setTargetMode('new')}
                 className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-semibold transition-colors ${
                   targetMode === 'new'
-                    ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                    ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                     : 'border-tc-line bg-tc-card text-tc-ash hover:text-tc-ink'
                 }`}
               >
@@ -424,7 +424,7 @@ export default function PasteDeckModal({
                   onClick={() => setTargetMode('existing')}
                   className={`inline-flex min-h-[44px] items-center rounded-full border px-4 text-xs font-semibold transition-colors ${
                     targetMode === 'existing'
-                      ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                      ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                       : 'border-tc-line bg-tc-card text-tc-ash hover:text-tc-ink'
                   }`}
                 >
@@ -839,7 +839,7 @@ export default function PasteDeckModal({
                 (targetMode === 'new' &&
                   !validateDeckTopicAndTags({ topicId, tags }).ok)
               }
-              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-xs font-semibold text-tc-on-accent hover:bg-tc-accent disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
             >
               {targetMode === 'new'
                 ? `Tạo bộ (${selectedValidRows.length} thẻ)`

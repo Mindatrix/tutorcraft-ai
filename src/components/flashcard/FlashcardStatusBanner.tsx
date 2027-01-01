@@ -173,7 +173,7 @@ export function StorageErrorBanner({
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-semibold text-tc-on-accent hover:bg-tc-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Thử lại</span>

@@ -240,7 +240,7 @@ export function ExportPracticeProgressModal({
           <button
             type="button"
             onClick={handleDownloadJson}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Tải file .json</span>
@@ -553,7 +553,7 @@ export function ImportPracticeProgressModal({
                 type="button"
                 disabled={!validated}
                 onClick={() => setConfirming(true)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 <span>Tiếp tục nhập</span>
@@ -574,7 +574,7 @@ export function ImportPracticeProgressModal({
                 className={`inline-flex min-h-[44px] items-center rounded-full px-5 text-xs font-bold text-tc-ink ${
                   mode === 'replace'
                     ? 'bg-tc-danger-surface hover:bg-tc-danger-surface'
-                    : 'bg-tc-straw hover:opacity-95'
+                    : 'bg-tc-accent hover:opacity-95'
                 }`}
               >
                 {mode === 'replace' ? 'Xác nhận thay thế' : 'Xác nhận gộp'}

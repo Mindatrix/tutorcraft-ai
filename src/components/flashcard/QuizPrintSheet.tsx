@@ -130,7 +130,7 @@ export default function QuizPrintSheet({
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:bg-tc-accent"
           >
             <Printer className="h-4 w-4" />
             <span>In / Lưu PDF</span>

@@ -347,7 +347,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
         </p>
         <Link
           href="/flashcard-demo"
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -564,7 +564,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <Link
               href={buildAssignLessonHref({ deckId: deck.id })}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-base font-bold text-tc-on-straw hover:bg-tc-straw"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-base font-bold text-tc-on-accent hover:bg-tc-accent"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>Giao bài</span>
@@ -630,7 +630,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             {studyReadyItems.length > 0 ? (
               <Link
                 href={`/flashcard-demo/deck/${deck.id}/practice`}
-                className="flex min-h-[54px] flex-col items-start justify-center bg-tc-straw px-4 py-2.5 text-left text-tc-on-straw transition-transform duration-150 hover:opacity-95 active:scale-[0.98]"
+                className="flex min-h-[54px] flex-col items-start justify-center bg-tc-accent px-4 py-2.5 text-left text-tc-on-accent transition-transform duration-150 hover:opacity-95 active:scale-[0.98]"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                   <Sparkles className="h-4 w-4" />
@@ -657,7 +657,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             {studyReadyItems.length > 0 ? (
               <Link
                 href={`/flashcard-demo/deck/${deck.id}/flip`}
-                className="flex min-h-[54px] flex-col items-start justify-center bg-tc-straw px-4 py-2.5 text-left text-tc-on-straw transition-transform duration-150 hover:bg-tc-straw active:scale-[0.98]"
+                className="flex min-h-[54px] flex-col items-start justify-center bg-tc-accent px-4 py-2.5 text-left text-tc-on-accent transition-transform duration-150 hover:bg-tc-accent active:scale-[0.98]"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                   <Layers className="h-4 w-4" />
@@ -684,7 +684,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             {studyReadyItems.length > 0 ? (
               <Link
                 href={`/flashcard-demo/deck/${deck.id}/learn`}
-                className="flex min-h-[54px] flex-col items-start justify-center border border-tc-line-strong bg-tc-card px-4 py-2.5 text-left text-tc-ink transition-colors hover:bg-tc-straw hover:text-tc-on-straw active:scale-[0.98]"
+                className="flex min-h-[54px] flex-col items-start justify-center border border-tc-line-strong bg-tc-card px-4 py-2.5 text-left text-tc-ink transition-colors hover:bg-tc-accent hover:text-tc-on-accent active:scale-[0.98]"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                   <Layers className="h-4 w-4" />
@@ -711,7 +711,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             {studyReadyItems.length > 0 ? (
               <Link
                 href={`/flashcard-demo/deck/${deck.id}/quiz`}
-                className="flex min-h-[54px] flex-col items-start justify-center border border-tc-line-strong bg-tc-card px-4 py-2.5 text-left text-tc-ink transition-colors hover:bg-tc-straw hover:text-tc-on-straw active:scale-[0.98]"
+                className="flex min-h-[54px] flex-col items-start justify-center border border-tc-line-strong bg-tc-card px-4 py-2.5 text-left text-tc-ink transition-colors hover:bg-tc-accent hover:text-tc-on-accent active:scale-[0.98]"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                   <Layers className="h-4 w-4" />
@@ -738,7 +738,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             {studyReadyItems.length >= 3 ? (
               <Link
                 href={`/flashcard-demo/deck/${deck.id}/match`}
-                className="flex min-h-[54px] flex-col items-start justify-center border border-tc-line-strong bg-tc-card px-4 py-2.5 text-left text-tc-ink transition-colors hover:bg-tc-straw hover:text-tc-on-straw active:scale-[0.98]"
+                className="flex min-h-[54px] flex-col items-start justify-center border border-tc-line-strong bg-tc-card px-4 py-2.5 text-left text-tc-ink transition-colors hover:bg-tc-accent hover:text-tc-on-accent active:scale-[0.98]"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                   <Layers className="h-4 w-4" />
@@ -764,7 +764,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
             {studyReadyItems.length > 0 ? (
               <Link
                 href={`/flashcard-demo/deck/${deck.id}/type`}
-                className="flex min-h-[54px] flex-col items-start justify-center border border-tc-line-strong bg-tc-card px-4 py-2.5 text-left text-tc-ink transition-colors hover:bg-tc-straw hover:text-tc-on-straw active:scale-[0.98]"
+                className="flex min-h-[54px] flex-col items-start justify-center border border-tc-line-strong bg-tc-card px-4 py-2.5 text-left text-tc-ink transition-colors hover:bg-tc-accent hover:text-tc-on-accent active:scale-[0.98]"
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                   <Keyboard className="h-4 w-4" />
@@ -821,7 +821,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
           </p>
           <Link
             href={`/flashcard-demo/edit/${deck.id}`}
-            className="mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+            className="mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-accent px-6 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
           >
             <Pencil className="h-4 w-4" />
             <span>Soạn bộ thẻ ngay</span>
@@ -874,7 +874,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                       aria-pressed={isShuffled}
                       className={`inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3 font-semibold ${
                         isShuffled
-                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                           : 'border-tc-line-strong text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
@@ -949,7 +949,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                       aria-label={`Nghe phát âm ${activeCard.word.english}`}
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                         speakingWordId === activeCard.word.id
-                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                           : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
@@ -967,7 +967,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                       }
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                         activeCard.deckWord.starred
-                          ? 'border-tc-straw bg-tc-sea-surface text-tc-sea-text'
+                          ? 'border-tc-accent bg-tc-sea-surface text-tc-sea-text'
                           : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
@@ -1143,7 +1143,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                                       <div
                                         className={`w-full transition-all ${
                                           day.total > 0
-                                            ? 'bg-tc-straw'
+                                            ? 'bg-tc-accent'
                                             : 'bg-tc-paper'
                                         }`}
                                         style={{ height: `${heightPct}%` }}
@@ -1210,7 +1210,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                     onClick={() => setOnlyStarred(false)}
                     className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold ${
                       !onlyStarred
-                        ? 'bg-tc-straw text-tc-on-straw'
+                        ? 'bg-tc-accent text-tc-on-accent'
                         : 'bg-tc-paper text-tc-ash'
                     }`}
                   >
@@ -1221,7 +1221,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                     onClick={() => setOnlyStarred(true)}
                     className={`inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 text-xs font-semibold ${
                       onlyStarred
-                        ? 'bg-tc-straw text-tc-on-straw'
+                        ? 'bg-tc-accent text-tc-on-accent'
                         : 'bg-tc-paper text-tc-ash'
                     }`}
                   >
@@ -1408,7 +1408,7 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                           aria-label={`Nghe phát âm ${word.english}`}
                           className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors disabled:opacity-35 ${
                             speakingWordId === word.id
-                              ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                              ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                               : 'border-tc-line text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
                           }`}
                         >
@@ -1426,8 +1426,8 @@ export default function DeckDetailView({ deckId }: { deckId: string }) {
                           }
                           className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors ${
                             deckWord.starred
-                              ? 'border-tc-straw bg-tc-sea-surface text-tc-sea-text'
-                              : 'border-tc-line text-tc-ash hover:border-tc-straw hover:text-tc-sea-text'
+                              ? 'border-tc-accent bg-tc-sea-surface text-tc-sea-text'
+                              : 'border-tc-line text-tc-ash hover:border-tc-accent hover:text-tc-sea-text'
                           }`}
                         >
                           <Star

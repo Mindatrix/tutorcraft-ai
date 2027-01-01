@@ -296,7 +296,7 @@ export function VoiceControl({
           aria-pressed={speech.accent === 'en-US'}
           className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tc-focus ${
             speech.accent === 'en-US'
-              ? 'bg-tc-straw text-tc-on-straw'
+              ? 'bg-tc-accent text-tc-on-accent'
               : 'text-tc-ash hover:text-tc-ink'
           }`}
         >
@@ -308,7 +308,7 @@ export function VoiceControl({
           aria-pressed={speech.accent === 'en-GB'}
           className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tc-focus ${
             speech.accent === 'en-GB'
-              ? 'bg-tc-straw text-tc-on-straw'
+              ? 'bg-tc-accent text-tc-on-accent'
               : 'text-tc-ash hover:text-tc-ink'
           }`}
         >
@@ -331,7 +331,7 @@ export function VoiceControl({
           compact ? 'px-2.5 sm:px-3' : 'px-3'
         } ${
           open
-            ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+            ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
             : 'border-tc-line bg-tc-card text-tc-ash hover:bg-tc-paper'
         }`}
       >
@@ -473,10 +473,10 @@ export function AutoReadToggleButton({
   const baseClass =
     variant === 'dark'
       ? active
-        ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+        ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
         : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
       : active
-        ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+        ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
         : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line';
 
   return (

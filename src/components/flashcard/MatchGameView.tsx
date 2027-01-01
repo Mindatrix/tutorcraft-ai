@@ -364,7 +364,7 @@ function MatchGame({ deckId, assignmentId = null }: MatchGameViewProps) {
         </p>
         <Link
           href="/flashcard-demo"
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -514,7 +514,7 @@ function MatchGame({ deckId, assignmentId = null }: MatchGameViewProps) {
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <Link
                 href={`/flashcard-demo/edit/${deck.id}`}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
               >
                 Thêm thẻ trong trình soạn
               </Link>
@@ -538,7 +538,7 @@ function MatchGame({ deckId, assignmentId = null }: MatchGameViewProps) {
                   <span>Hoàn thành {pairTotal} cặp</span>
                 </span>
                 {isNewRecord && (
-                  <span className="bg-tc-straw px-2.5 py-0.5 text-[11px] font-bold text-tc-on-straw">
+                  <span className="bg-tc-accent px-2.5 py-0.5 text-[11px] font-bold text-tc-on-accent">
                     Kỷ lục mới
                   </span>
                 )}
@@ -586,7 +586,7 @@ function MatchGame({ deckId, assignmentId = null }: MatchGameViewProps) {
                 <button
                   type="button"
                   onClick={() => startRound(readyWords, bestTimeMs)}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-accent px-6 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>Chơi lại</span>
@@ -639,7 +639,7 @@ function MatchGame({ deckId, assignmentId = null }: MatchGameViewProps) {
 
               if (isSelected) {
                 stateClasses =
-                  'border-[3px] border-tc-sea-line bg-tc-straw text-tc-on-straw shadow-inner';
+                  'border-[3px] border-tc-sea-line bg-tc-accent text-tc-on-accent shadow-inner';
               }
               if (isJustMatched) {
                 stateClasses =

@@ -537,7 +537,7 @@ export default function LibraryView() {
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <StudyBackLink />
             <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tc-straw text-tc-on-straw"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tc-accent text-tc-on-accent"
               aria-hidden="true"
             >
               <Layers className="h-4 w-4" />
@@ -561,7 +561,7 @@ export default function LibraryView() {
             >
               <span>Ôn hôm nay</span>
               {stats.dueToday > 0 && (
-                <span className="rounded-full bg-tc-straw px-1.5 py-0.5 text-[11px] font-bold leading-none text-tc-on-straw">
+                <span className="rounded-full bg-tc-accent px-1.5 py-0.5 text-[11px] font-bold leading-none text-tc-on-accent">
                   {stats.dueToday}
                 </span>
               )}
@@ -572,7 +572,7 @@ export default function LibraryView() {
                 setShowCreateDeck((prev) => !prev);
                 setShowCreateFolder(false);
               }}
-              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-tc-straw px-3 text-sm sm:px-4 font-semibold text-tc-on-straw transition-transform duration-150 hover:bg-tc-straw active:scale-95 active:bg-tc-straw"
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-full bg-tc-accent px-3 text-sm sm:px-4 font-semibold text-tc-on-accent transition-transform duration-150 hover:bg-tc-accent active:scale-95 active:bg-tc-accent"
             >
               <Plus className="h-4 w-4" />
               <span>Tạo bộ thẻ</span>
@@ -815,7 +815,7 @@ export default function LibraryView() {
                 className={`inline-flex min-h-[44px] items-center rounded-full px-5 text-xs font-semibold text-tc-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                   importMode === 'replace'
                     ? 'bg-tc-danger-surface hover:bg-tc-danger-surface'
-                    : 'bg-tc-straw hover:bg-tc-straw'
+                    : 'bg-tc-accent hover:bg-tc-accent'
                 }`}
               >
                 {importMode === 'replace'
@@ -846,7 +846,7 @@ export default function LibraryView() {
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
-                Nhánh 2 · Mục 1 · Thư viện từ vựng 2D
+                Thư viện từ vựng
               </p>
               <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-tc-ink md:text-[40px]">
                 Thư viện Flashcard
@@ -859,7 +859,7 @@ export default function LibraryView() {
                 <button
                   type="button"
                   onClick={() => setShowPasteModal(true)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-sea-line bg-tc-sea-surface px-3.5 text-xs font-semibold text-tc-sea-text transition-colors hover:bg-tc-straw hover:text-tc-on-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-sea-line bg-tc-sea-surface px-3.5 text-xs font-semibold text-tc-sea-text transition-colors hover:bg-tc-accent hover:text-tc-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                 >
                   <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Dán danh sách</span>
@@ -1097,7 +1097,7 @@ export default function LibraryView() {
                     tags: newDeckTags,
                   }).ok || !newDeckTitle.trim()
                 }
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw active:scale-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent active:scale-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
               >
                 <FileEdit className="h-4 w-4" aria-hidden="true" />
                 <span>Lưu bản nháp riêng tư</span>
@@ -1131,7 +1131,7 @@ export default function LibraryView() {
                 <button
                   type="button"
                   onClick={handleUndoReplace}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-semibold text-tc-on-accent hover:bg-tc-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Hoàn tác</span>
@@ -1141,7 +1141,7 @@ export default function LibraryView() {
                 <button
                   type="button"
                   onClick={handleUndoDelete}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-semibold text-tc-on-accent hover:bg-tc-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Hoàn tác</span>
@@ -1200,7 +1200,7 @@ export default function LibraryView() {
                 />
                 <button
                   type="submit"
-                  className="min-h-[44px] shrink-0 rounded-full bg-tc-straw px-3.5 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw"
+                  className="min-h-[44px] shrink-0 rounded-full bg-tc-accent px-3.5 text-xs font-semibold text-tc-on-accent hover:bg-tc-accent"
                 >
                   Thêm
                 </button>
@@ -1213,7 +1213,7 @@ export default function LibraryView() {
                 onClick={() => setFolderFilter('all')}
                 className={`flex min-h-[44px] shrink-0 items-center justify-between gap-3 rounded-full px-3.5 text-left text-sm transition-colors lg:w-full lg:rounded-none lg:border-l-2 lg:px-3 ${
                   folderFilter === 'all'
-                    ? 'bg-tc-straw font-semibold text-tc-on-straw lg:border-tc-sea-line lg:bg-tc-paper lg:text-tc-on-straw'
+                    ? 'bg-tc-accent font-semibold text-tc-on-accent lg:border-tc-sea-line lg:bg-tc-paper lg:text-tc-on-accent'
                     : 'bg-tc-paper text-tc-ash hover:text-tc-ink lg:border-transparent lg:bg-transparent lg:hover:bg-tc-paper'
                 }`}
               >
@@ -1250,7 +1250,7 @@ export default function LibraryView() {
                     onClick={() => setFolderFilter(folder.id)}
                     className={`flex min-h-[44px] shrink-0 items-center justify-between gap-3 rounded-full px-3.5 text-left text-sm transition-colors lg:w-full lg:rounded-none lg:border-l-2 lg:px-3 ${
                       active
-                        ? 'bg-tc-straw font-semibold text-tc-on-straw lg:border-tc-sea-line lg:bg-tc-sea-surface lg:text-tc-sea-text'
+                        ? 'bg-tc-accent font-semibold text-tc-on-accent lg:border-tc-sea-line lg:bg-tc-sea-surface lg:text-tc-sea-text'
                         : 'bg-tc-paper text-tc-ash hover:text-tc-ink lg:border-transparent lg:bg-transparent lg:hover:bg-tc-paper'
                     }`}
                   >
@@ -1297,7 +1297,7 @@ export default function LibraryView() {
                       <div className="flex items-center gap-1.5">
                         <button
                           type="submit"
-                          className="min-h-[44px] flex-1 rounded-full bg-tc-straw px-3 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw"
+                          className="min-h-[44px] flex-1 rounded-full bg-tc-accent px-3 text-xs font-semibold text-tc-on-accent hover:bg-tc-accent"
                         >
                           Lưu tên
                         </button>
@@ -1495,7 +1495,7 @@ export default function LibraryView() {
                 aria-pressed={groupByTopic}
                 className={`min-h-[44px] rounded-full border px-3.5 text-xs font-semibold ${
                   groupByTopic
-                    ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                    ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                     : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                 }`}
               >
@@ -1572,7 +1572,7 @@ export default function LibraryView() {
                   <button
                     type="button"
                     onClick={() => setShowCreateDeck(true)}
-                    className="min-h-[44px] rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                    className="min-h-[44px] rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
                   >
                     Tạo bản nháp mới
                   </button>
@@ -1756,7 +1756,7 @@ export default function LibraryView() {
                           {isDraft ? (
                             <Link
                               href={`/flashcard-demo/edit/${deck.id}`}
-                              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-tc-sea-line px-5 text-sm font-semibold text-tc-sea-text transition-transform duration-150 hover:bg-tc-straw hover:text-tc-on-straw active:scale-95"
+                              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-tc-sea-line px-5 text-sm font-semibold text-tc-sea-text transition-transform duration-150 hover:bg-tc-accent hover:text-tc-on-accent active:scale-95"
                             >
                               Tiếp tục soạn
                             </Link>
@@ -1764,7 +1764,7 @@ export default function LibraryView() {
                             <>
                               <Link
                                 href={`/flashcard-demo/deck/${deck.id}`}
-                                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw transition-transform duration-150 hover:bg-tc-straw active:scale-95 active:bg-tc-straw"
+                                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent transition-transform duration-150 hover:bg-tc-accent active:scale-95 active:bg-tc-accent"
                               >
                                 Mở bộ thẻ
                               </Link>

@@ -69,7 +69,7 @@ export default function BulkImportPanel({
           <div>
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-tc-sea-text">
               <FileSpreadsheet className="h-3.5 w-3.5" />
-              <span>Mục 3 · Nhập hàng loạt</span>
+              <span>Nhập hàng loạt</span>
             </p>
             <h2 className="mt-1 text-xl font-bold tracking-tight text-tc-ink">
               Dán danh sách từ để tạo nhiều thẻ cùng lúc
@@ -102,7 +102,7 @@ export default function BulkImportPanel({
                 onClick={() => setMode(opt.mode)}
                 className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'bg-tc-straw text-tc-on-straw'
+                    ? 'bg-tc-accent text-tc-on-accent'
                     : 'border border-tc-line-strong bg-transparent text-tc-ink hover:bg-tc-paper'
                 }`}
               >
@@ -248,7 +248,7 @@ export default function BulkImportPanel({
               type="button"
               disabled={result.cards.length === 0}
               onClick={handleConfirm}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw active:scale-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent active:scale-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
             >
               <Plus className="h-4 w-4" />
               <span>

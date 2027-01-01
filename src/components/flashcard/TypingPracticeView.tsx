@@ -327,7 +327,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
           </p>
           <Link
             href="/flashcard-demo"
-            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
           >
             Về Thư viện Flashcard
           </Link>
@@ -361,7 +361,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
             >
               Thêm thẻ ngay
             </Link>
@@ -419,7 +419,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
         </div>
         <div className="h-1 w-full bg-tc-paper">
           <div
-            className="h-full bg-tc-straw transition-all duration-200"
+            className="h-full bg-tc-accent transition-all duration-200"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -463,7 +463,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
               </button>
               <Link
                 href={`/flashcard-demo/deck/${deck.id}`}
-                className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-4 text-xs font-semibold text-tc-on-straw hover:bg-tc-straw"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-4 text-xs font-semibold text-tc-on-accent hover:bg-tc-accent"
               >
                 Về bộ thẻ
               </Link>
@@ -512,7 +512,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                 <button
                   type="button"
                   onClick={handlePracticeMissed}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>Gõ lại {missedWords.length} từ chưa thuộc</span>
@@ -618,7 +618,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                     <button
                       type="submit"
                       disabled={!typedInput.trim()}
-                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:flex-none"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:flex-none"
                     >
                       <Check className="h-4 w-4" aria-hidden="true" />
                       <span>Kiểm tra</span>
@@ -775,7 +775,7 @@ export default function TypingPracticeView({ deckId }: { deckId: string }) {
                     <button
                       type="button"
                       onClick={handleNext}
-                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw sm:w-auto"
+                      className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent sm:w-auto"
                     >
                       {currentIndex + 1 >= queue.length
                         ? 'Xem kết quả'

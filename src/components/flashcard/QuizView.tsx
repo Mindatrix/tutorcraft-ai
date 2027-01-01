@@ -417,7 +417,7 @@ export default function QuizView({
         </h1>
         <Link
           href="/flashcard-demo"
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -512,7 +512,7 @@ export default function QuizView({
             aria-label="Tiến độ bài kiểm tra"
           >
             <div
-              className="h-full bg-tc-straw transition-all duration-300"
+              className="h-full bg-tc-accent transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -553,7 +553,7 @@ export default function QuizView({
               <button
                 type="button"
                 onClick={() => setShowExitConfirm(false)}
-                className="min-h-[44px] rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                className="min-h-[44px] rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
               >
                 Tiếp tục làm bài
               </button>
@@ -582,7 +582,7 @@ export default function QuizView({
             </p>
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
             >
               Mở trình soạn bộ thẻ
             </Link>
@@ -592,7 +592,7 @@ export default function QuizView({
           <div className="flex flex-1 items-center justify-center overflow-y-auto p-4 md:p-8">
             <section className="w-full max-w-xl border border-tc-line bg-tc-paper p-6 md:p-8">
               <p className="text-xs font-bold uppercase tracking-[0.08em] text-tc-sea-text">
-                Mục 8 · Kiểm tra từ vựng
+                Kiểm tra từ vựng
               </p>
               <h1 className="mt-1 text-2xl font-bold tracking-tight text-tc-ink md:text-3xl">
                 {deck.title}
@@ -641,7 +641,7 @@ export default function QuizView({
                         onClick={() => setSelectedLimit(opt.value)}
                         className={`flex min-h-[64px] flex-col items-center justify-center border px-3 py-2 text-center transition-colors ${
                           active
-                            ? 'border-2 border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                            ? 'border-2 border-tc-sea-line bg-tc-accent text-tc-on-accent'
                             : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line'
                         }`}
                       >
@@ -676,7 +676,7 @@ export default function QuizView({
                   onClick={() => setShowImages((v) => !v)}
                   className={`inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-bold transition-colors ${
                     showImages
-                      ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                      ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                       : 'border-tc-line-strong bg-tc-card text-tc-ink hover:border-tc-sea-line'
                   }`}
                 >
@@ -689,7 +689,7 @@ export default function QuizView({
                 <button
                   type="button"
                   onClick={() => startQuiz(readyWords, selectedLimit)}
-                  className="inline-flex min-h-[50px] flex-1 items-center justify-center rounded-full bg-tc-straw px-6 text-base font-bold text-tc-on-straw hover:bg-tc-straw active:scale-[0.99]"
+                  className="inline-flex min-h-[50px] flex-1 items-center justify-center rounded-full bg-tc-accent px-6 text-base font-bold text-tc-on-accent hover:bg-tc-accent active:scale-[0.99]"
                 >
                   Bắt đầu kiểm tra
                 </button>
@@ -748,7 +748,7 @@ export default function QuizView({
                     <button
                       type="button"
                       onClick={() => startQuiz(summary.wrongWords, 'all')}
-                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
                     >
                       <RotateCcw className="h-4 w-4" />
                       <span>
@@ -887,7 +887,7 @@ export default function QuizView({
                       onClick={() => speakWord(currentQuestion.english, false)}
                       className={`inline-flex h-20 w-20 items-center justify-center rounded-full border-2 transition-transform active:scale-95 md:h-24 md:w-24 landscape:h-16 landscape:w-16 ${
                         speaking
-                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                           : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                       }`}
                       aria-label="Nghe lại từ tiếng Anh"
@@ -934,7 +934,7 @@ export default function QuizView({
                           }
                           className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border ${
                             speaking
-                              ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                              ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                               : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                           }`}
                         >
@@ -990,7 +990,7 @@ export default function QuizView({
                           }
                           className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border ${
                             speaking
-                              ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                              ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                               : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                           }`}
                         >
@@ -1037,7 +1037,7 @@ export default function QuizView({
                       type="button"
                       autoFocus
                       onClick={advanceAfterUnknown}
-                      className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-full bg-tc-straw px-6 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
+                      className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-full bg-tc-accent px-6 text-sm font-bold text-tc-on-accent hover:bg-tc-accent"
                     >
                       {unknownReveal.isLast ? 'Xem kết quả' : 'Câu tiếp theo'}
                     </button>
@@ -1138,7 +1138,7 @@ export default function QuizView({
                     <button
                       type="submit"
                       disabled={!typedInput.trim()}
-                      className="min-h-[50px] shrink-0 rounded-full bg-tc-straw px-4 text-sm font-bold text-tc-on-straw hover:bg-tc-straw disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:px-7 sm:text-base md:min-h-[60px]"
+                      className="min-h-[50px] shrink-0 rounded-full bg-tc-accent px-4 text-sm font-bold text-tc-on-accent hover:bg-tc-accent disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash sm:px-7 sm:text-base md:min-h-[60px]"
                     >
                       Tiếp theo
                     </button>

@@ -418,7 +418,7 @@ export default function ReviewHubView({
                   className={`h-full rounded-full transition-all duration-300 ${
                     progress.reviewedTodayWords >= dailyGoal
                       ? 'bg-tc-success-surface'
-                      : 'bg-tc-straw'
+                      : 'bg-tc-accent'
                   }`}
                   style={{
                     width: `${Math.min(
@@ -448,7 +448,7 @@ export default function ReviewHubView({
                     onClick={() => handleSelectDailyGoal(opt)}
                     className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                       active
-                        ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                        ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                         : 'border-tc-line bg-tc-card text-tc-ash hover:border-tc-line-strong hover:text-tc-ink'
                     }`}
                   >
@@ -477,7 +477,7 @@ export default function ReviewHubView({
             </p>
             <Link
               href="/flashcard-demo"
-              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+              className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
             >
               <Layers className="h-4 w-4" />
               <span>Mở Thư viện bộ thẻ</span>
@@ -506,7 +506,7 @@ export default function ReviewHubView({
                   <button
                     type="button"
                     onClick={() => setMode('due')}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw transition-transform hover:bg-tc-straw active:scale-[0.98] sm:w-auto"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-bold text-tc-on-accent transition-transform hover:bg-tc-accent active:scale-[0.98] sm:w-auto"
                   >
                     <Play className="h-4 w-4 fill-current" />
                     <span>
@@ -525,7 +525,7 @@ export default function ReviewHubView({
                     onClick={() => setSelectedDueDeckId('all')}
                     className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold ${
                       selectedDueDeckId === 'all'
-                        ? 'bg-tc-straw text-tc-on-straw'
+                        ? 'bg-tc-accent text-tc-on-accent'
                         : 'border border-tc-line bg-tc-card text-tc-ash hover:text-tc-ink'
                     }`}
                   >
@@ -538,7 +538,7 @@ export default function ReviewHubView({
                       onClick={() => setSelectedDueDeckId(opt.id)}
                       className={`min-h-[44px] rounded-full px-3.5 text-xs font-semibold ${
                         selectedDueDeckId === opt.id
-                          ? 'bg-tc-straw text-tc-on-straw'
+                          ? 'bg-tc-accent text-tc-on-accent'
                           : 'border border-tc-line bg-tc-card text-tc-ash hover:text-tc-ink'
                       }`}
                     >
@@ -625,7 +625,7 @@ export default function ReviewHubView({
                       aria-label={`Nghe phát âm từ ${item.word.english}`}
                       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         speakingWordId === item.word.id
-                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                           : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
                       }`}
                     >
@@ -657,7 +657,7 @@ export default function ReviewHubView({
                   <button
                     type="button"
                     onClick={() => setMode('mistakes')}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw transition-transform hover:bg-tc-paper active:scale-[0.98] sm:w-auto"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-bold text-tc-on-accent transition-transform hover:bg-tc-paper active:scale-[0.98] sm:w-auto"
                   >
                     <GraduationCap className="h-4 w-4" />
                     <span>
@@ -725,7 +725,7 @@ export default function ReviewHubView({
                       aria-label={`Nghe phát âm từ ${item.word.english}`}
                       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors ${
                         speakingWordId === item.word.id
-                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                           : 'border-tc-line bg-tc-card text-tc-ink hover:border-tc-sea-line hover:text-tc-sea-text'
                       }`}
                     >
