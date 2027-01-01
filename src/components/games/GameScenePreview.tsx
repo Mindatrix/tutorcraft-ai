@@ -5,7 +5,7 @@ import { flatLookFor } from './kit/hero/flatLook';
 import type { HeroLook } from './stageKit';
 import KayakCardArt from './kayak/KayakCardArt';
 import FishingCardArt from './fishing/FishingCardArt';
-import MountainScene from './climb/MountainScene';
+import HaGiangMountain from './climb/haGiangMountain';
 import { DEFAULT_CLIMBER } from './climb/climbHero';
 import { climbStations, mountainHeight, raidSoloHp, tugLine, tugSoloLine } from '../../engine';
 import TugStage from './tug/TugStage';
@@ -35,7 +35,8 @@ export default function GameScenePreview({ game, hero, legs = 10, classMatch = f
       ) : game === 'tug_of_war' ? (
         <TugStage {...(classMatch ? classSides(null) : soloSides(flatLookFor(hero)))} lean={0} lineLabel={`${TUG_WORDS.line} · ${classMatch ? tugLine(legs) : tugSoloLine(legs)} nấc`} />
       ) : game === 'mountain_climb' ? (
-        <MountainScene hero={DEFAULT_CLIMBER} steps={0} height={mountainHeight(legs)} stations={climbStations(mountainHeight(legs))} best={null} pose="climb" />
+        // Leo núi on the Hà Giang road (01/01/2027), as the game itself: the climber at the foot, still.
+        <HaGiangMountain hero={DEFAULT_CLIMBER} steps={0} height={mountainHeight(legs)} stations={climbStations(mountainHeight(legs))} best={null} pose="climb" still />
       ) : (
         // Câu cá on the game kit (13/12/2026): its own lotus pond, an angler of the kit and Cá khủng, still.
         <FishingCardArt wide />

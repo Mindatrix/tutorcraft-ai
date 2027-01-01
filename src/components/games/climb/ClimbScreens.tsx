@@ -93,7 +93,7 @@ export function ClimbLobby(p: ClimbLobbyProps) {
         </div>
         <LobbyScreen
           title={W.title}
-          subtitle={p.classMatch ? 'Cả lớp leo chung một ngọn núi theo đội. Chọn nhân vật rồi vào trận.' : 'Núi mây buổi sớm: trả lời đúng để leo từng bậc lên đỉnh. Chọn nhân vật rồi bắt đầu leo.'}
+          subtitle={p.classMatch ? 'Cả lớp leo chung một ngọn núi theo đội. Chọn nhân vật rồi vào trận.' : 'Đường đèo Hà Giang: trả lời đúng để leo từng khúc đèo lên cột cờ trên đỉnh. Chọn nhân vật rồi bắt đầu leo.'}
           levels={[p.level]}
           level={p.level.id}
           onLevel={() => {}}

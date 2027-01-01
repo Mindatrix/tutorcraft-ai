@@ -56,6 +56,15 @@ test('the old choice is kept only to read old battles: same fields as before', (
 test('"Giao bài": no "Đấu Boss"; the same id says what it always played (Đại chiến Boss)', () => {
   assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.label as string) === 'Đấu Boss'));
   assert.equal(getLessonGameLabel('boss'), 'Đại chiến Boss');
+  // A lesson read back carries the stored id (01/01/2027): its name shows, never the code.
+  assert.equal(getLessonGameLabel('boss_raid'), 'Đại chiến Boss');
+  assert.equal(getLessonGameLabel('river_fishing'), 'Câu cá');
+  assert.equal(getLessonGameLabel('mountain_climb'), 'Leo núi');
+  assert.equal(getLessonGameLabel('kayak_rush'), 'Đua thuyền');
+  assert.equal(getLessonGameLabel('tug_of_war'), 'Kéo co');
+  assert.equal(getLessonGameLabel('practice'), 'Luyện tập (Flashcard)');
+  assert.equal(getLessonGameLabel('summer_camp'), 'Trò chơi', 'a removed game: no code either');
+  for (const id of ['word_arena', 'banh_mi_shop', 'field_claim', 'chess']) assert.doesNotMatch(getLessonGameLabel(id), /_|^[a-z]+$/, id);
   assert.equal(normalizeLessonGame('boss', [GameMode.BOSS_RAID, 'practice']), GameMode.BOSS_RAID, 'stored as boss_raid, as before');
   for (const f of ['src/components/studio/PlayPicker.tsx', 'src/components/studio/LessonStep.tsx', 'src/components/studio/PreviewStep.tsx', 'src/components/flashcard/home-practice/AssignLessonView.tsx'])
     assert.doesNotMatch(src(f), /'Đấu Boss'|"Đấu Boss"|>Đấu Boss</, f);

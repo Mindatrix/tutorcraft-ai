@@ -90,7 +90,7 @@ export const ruongbacthang = {
   },
 };
 
-/* ───────── Leo núi: đường đèo Hà Giang lên đỉnh Tà Xùa ───────── */
+/* ───────── Leo núi: đường đèo Hà Giang lên cột cờ trên đỉnh ───────── */
 const ROAD = [[-30, 440, 0], [210, 520, 22], [-205, 600, 68], [178, 675, 120], [-160, 745, 172], [132, 805, 222], [-98, 862, 268], [66, 905, 306], [-24, 945, 342], [4, 990, 372]];
 function roadAt(u) {
   const v = cl(u) * (ROAD.length - 1), i = Math.min(ROAD.length - 2, Math.floor(v)), k = v - i, a = ROAD[i], b = ROAD[i + 1];
@@ -99,7 +99,7 @@ function roadAt(u) {
 }
 const SAMPLES = Array.from({ length: 700 }, (_, i) => roadAt(i / 699));
 export const hagiang = {
-  name: "Hà Giang · Tà Xùa", game: "Leo núi", ground: 0.86,
+  name: "Hà Giang · Đường đèo", game: "Leo núi", ground: 0.86,
   build(d, pre) {
     const cam = camera(140, 640);
     const near = (x, z) => { let best = 1e9, y = 0; if (z < 400 || z > 1040 || x < -280 || x > 280) return [1e9, 0]; for (const p of SAMPLES) { const dx = p[0] - x, dz = p[1] - z, q = dx * dx + dz * dz; if (q < best) { best = q; y = p[2]; } } return [Math.sqrt(best), y]; };
@@ -163,7 +163,7 @@ export const hagiang = {
     const sea = 0.34 + p * 0.66;
     g.globalAlpha = sea * 0.9; scroll(g, W, L.cloud, t * 8 + 120, 790 - p * 200);
     g.globalAlpha = p; scroll(g, W, L.cloud, t * 14 + 520, 700 - p * 130);
-    if (p > 0.02) { /* biển mây Tà Xùa dâng theo tiến độ */
+    if (p > 0.02) { /* biển mây dâng theo tiến độ */
       const y = H - p * 250; g.fillStyle = grad(g, 0, y, 0, y + 130, d ? ["rgba(255,196,170,0)", "rgba(238,172,160,.94)"] : ["rgba(244,249,252,0)", "rgba(236,244,250,.95)"]); g.fillRect(0, y, W, H - y);
       g.globalAlpha = p; scroll(g, W, L.cloud, t * 9 + 300, y + 150); scroll(g, W, L.cloud, t * 16, y + 215); }
     g.globalAlpha = 0.45; scroll(g, W, L.cloud, t * 5 + 700, 300); g.globalAlpha = 1;
