@@ -24,7 +24,10 @@ export const LESSON_GAME_OPTIONS = [
   { id: 'fishing', label: 'Câu cá' },
   { id: 'tug', label: 'Kéo co' },
   { id: 'climb', label: 'Leo núi' },
-  { id: 'boss', label: 'Đấu Boss' },
+  // 'boss' was labelled "Đấu Boss" but the server stores it as boss_raid (LESSON_GAME_ALIASES in
+  // server/lessons.ts): it always played Đại chiến Boss. Đấu Boss is no longer offered (01/01/2027),
+  // so the same id now says what it plays; lessons already given are unchanged.
+  { id: 'boss', label: 'Đại chiến Boss' },
   { id: 'kayak', label: 'Đua thuyền' },
   // Võ Đài Từ Vựng (PR 3b): only while its flag is on (config/gameFlags); off by default.
   ...arenaLessonOption(GAME_FLAGS.word_arena),
