@@ -12,16 +12,16 @@ import QuestionScreen from '../kit/QuestionScreen';
 import { RevealBanner } from '../kit/RevealBanner';
 import { useBodyScrollLock, useGameDialogs, useGameKeys, useStepFocus, useStrike, type KitStep } from '../kit/useGameControls';
 import { FIGHT_CSS } from '../kit/fight/fightCss';
-import ParallaxScene from '../kit/fight/ParallaxScene';
+import ParallaxScene, { type ParallaxLayer } from '../kit/fight/ParallaxScene';
 import { CornerButtons, StreakBadge } from '../kit/fight/FightHud';
 import { CountdownBeat } from '../kit/fight/FlowOverlays';
 import { useFxLevel, useHeight } from '../kit/fight/useFightKit';
 import { useKitMusic } from '../kit/fight/kitMusic';
 import { heroById, type HeroId } from '../kit/fight/heroes/heroData';
-import MountainScene from './MountainScene';
+import HaGiangMountain from './haGiangMountain';
 import type { ClimbPose } from './climbHero';
-import { climbEnd, climbReveal, mountainLayout } from './climbFlow';
-import { CLIMB_PETALS, CLIMB_SKY, ClimbSun, climbLayers } from './climbScene';
+import { climbEnd, climbReveal } from './climbFlow';
+import { CLIMB_PETALS, CLIMB_SKY } from './climbScene';
 import { CLIMB_THEME } from './climbMusic';
 import { ClimbLeaders, climbMarks } from './ClimbClassBoard';
 import { CLIMB_END, CLIMB_WORDS as W, climbLine, climbNextMark, type ClimbEnd } from './climbWords';
@@ -50,6 +50,8 @@ const STAGE_MIN = 130;
 const CARD_GUESS = 0.46;
 
 const INTRO_DONE = COUNTDOWN_BEATS.length;
+/** The Hà Giang picture is the whole scene: no parallax layers of the kit behind it. */
+const NO_LAYERS: ParallaxLayer[] = [];
 
 export interface ClimbFightProps {
   heroId: HeroId;
@@ -221,8 +223,8 @@ export default function ClimbFight(p: ClimbFightProps) {
   const card = step === 'reveal' && panelH > 0 ? Math.max(cardH, panelH) : cardH || Math.round(size.h * CARD_GUESS);
   // The mountain keeps the whole height; the camera keeps the climber above the card.
   const viewBottom = size.h - Math.min(Math.max(0, size.h - safeTop - STAGE_MIN), card);
-  const layers = useMemo(() => climbLayers(), []);
-  const peakY = mountainLayout(size.w, size.h, safeTop, 0).pts[4].y;
+  // The summit's y on the screen (the Hà Giang road's top, after the camera), for the summit's zoom.
+  const [peakY, setPeakY] = useState(0);
   const zoom = ending?.down && ending.kind === 'summit' ? { scale: 1.1, x: 50, y: (peakY / Math.max(1, size.h)) * 100 } : null;
 
   // ---- the climber
@@ -272,15 +274,14 @@ export default function ClimbFight(p: ClimbFightProps) {
       <style>{FIGHT_CSS}</style>
       <div ref={frameRef} className="absolute inset-0" data-climb-fight data-kit-screen={screen} data-fx={fx.level} data-fps={fx.measuredFps ?? undefined} data-steps={shownSteps} data-height={height}>
         <ParallaxScene
-          layers={layers}
+          layers={NO_LAYERS}
           sky={CLIMB_SKY}
-          skyArt={<ClimbSun />}
           fx={fx.level}
           shakeKey={strong && fx.level === 'full' ? answered : 0}
           zoom={zoom}
           leafColors={CLIMB_PETALS}
           stage={
-            <MountainScene
+            <HaGiangMountain
               hero={p.heroId}
               steps={shownSteps}
               from={from}
@@ -292,10 +293,11 @@ export default function ClimbFight(p: ClimbFightProps) {
               poseKey={`${answered}-${ending?.down ? 1 : 0}`}
               restKey={restKey}
               streak={streakLook(streakNow)}
-              sky={false}
               fx={fx.level}
-              safeTop={safeTop}
               viewBottom={viewBottom}
+              clearTop={safeTop}
+              still={fx.level !== 'full'}
+              onPeak={setPeakY}
             />
           }
         >

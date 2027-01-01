@@ -43,6 +43,6 @@ describe('Cảnh Việt Nam, Bước 0: the scenes in the kit, their pictures in
         if (e.isDirectory()) return p.endsWith('vietnam-scenes') ? [] : uses(p);
         return /\.tsx?$/.test(e.name) && readFileSync(p, 'utf8').includes('vietnam-scenes') ? [p] : [];
       });
-    assert.deepEqual(uses(games).map((f) => f.slice(games.length + 1)).sort(), ['games/fishing/pondScene.tsx', 'games/kayak/kayakScene.tsx', 'games/raid/stormScene.tsx', 'games/tug/tugScene.tsx'], 'Bước 4 (01/01/2027): chỉ Kéo co, Đua thuyền, Boss và Câu cá dùng cảnh');
+    assert.deepEqual(uses(games).map((f) => f.slice(games.length + 1)).sort(), ['games/climb/haGiangMountain.tsx', 'games/fishing/pondScene.tsx', 'games/kayak/kayakScene.tsx', 'games/raid/stormScene.tsx', 'games/tug/tugScene.tsx'], 'Bước 5 (01/01/2027): chỉ Kéo co, Đua thuyền, Boss, Câu cá và Leo núi dùng cảnh');
   });
 });
