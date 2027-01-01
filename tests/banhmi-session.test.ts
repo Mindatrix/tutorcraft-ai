@@ -154,19 +154,19 @@ describe('Quán Bánh Mì (b): anti-cheat as the other games', () => {
   });
 });
 
-describe('Quán Bánh Mì (c): switched off, nothing offered; "?thu-banh-mi=1" tries one session', () => {
-  it('the flag is off; not a game on, not a play choice, not a lesson game', () => {
-    assert.equal(GAME_FLAGS.banh_mi_shop, false);
-    assert.equal(isGameOn(E.GameMode.BANH_MI_SHOP), false);
-    assert.ok(!gamesOn().includes(E.GameMode.BANH_MI_SHOP));
+describe('Quán Bánh Mì (c): switched on since 01/01/2027; "?thu-banh-mi=1" tried one session while off', () => {
+  it('the flag is on; a game on, a play choice, a lesson game', () => {
+    assert.equal(GAME_FLAGS.banh_mi_shop, true);
+    assert.equal(isGameOn(E.GameMode.BANH_MI_SHOP), true);
+    assert.ok(gamesOn().includes(E.GameMode.BANH_MI_SHOP));
     assert.ok(PLAY_CHOICES.some((c) => c.game === E.GameMode.BANH_MI_SHOP), 'registered…');
-    assert.ok(!playChoicesOn().some((c) => c.game === E.GameMode.BANH_MI_SHOP), '…but not offered');
-    assert.ok(!lessonGames().includes('banh_mi_shop'));
-    assert.equal(normalizeLessonGame('banh_mi_shop'), null);
-    assert.equal(normalizeLessonGame('banhmi'), null);
-    assert.equal(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: E.GameMode.BANH_MI_SHOP }).choice, 'boss', 'shown as the classic battle while off');
+    assert.ok(playChoicesOn().some((c) => c.game === E.GameMode.BANH_MI_SHOP), '…and offered');
+    assert.ok(lessonGames().includes('banh_mi_shop'));
+    assert.equal(normalizeLessonGame('banh_mi_shop'), 'banh_mi_shop');
+    assert.equal(normalizeLessonGame('banhmi'), 'banh_mi_shop');
+    assert.equal(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: E.GameMode.BANH_MI_SHOP }).choice, 'banhmi', 'shown as the shop now');
     const cfg = withPlayableGame({ gameMode: E.GameMode.BANH_MI_SHOP as E.GameMode | null, scenarioKey: null as string | null });
-    assert.notEqual(cfg.gameMode, E.GameMode.BANH_MI_SHOP);
+    assert.equal(cfg.gameMode, E.GameMode.BANH_MI_SHOP);
   });
 
   it('the name, the guide and the switch', () => {
@@ -177,15 +177,16 @@ describe('Quán Bánh Mì (c): switched off, nothing offered; "?thu-banh-mi=1" t
     assert.ok(g && g.goal.includes('12 món'));
     for (const list of [g.controls, g.skills, g.tips]) assert.ok(list.length > 0 && list.length <= 6);
     assert.equal(BANH_MI_TRY_PARAM, 'thu-banh-mi');
-    assert.equal(banhMiTryAsked('1'), true);
-    assert.equal(banhMiTryAsked('1', true), false, 'once the game is on, nothing to try');
+    assert.equal(banhMiTryAsked('1'), false, 'the flag is on: nothing to try');
+    assert.equal(banhMiTryAsked('1', false), true, 'it only worked while the flag was off');
     assert.equal(banhMiTryAsked(null), false);
     assert.equal(banhMiTryAsked('0'), false);
   });
 
   it('a classic battle tried as the shop: its rules for that session only', async () => {
     const b = battle(E.GameMode.BOSS_RAID, { level: 3 });
-    const tried = await playShift(b, () => true, { tryBanhMi: true });
+    GAME_FLAGS.banh_mi_shop = false; // the switch only worked while the flag was off
+    const tried = await playShift(b, () => true, { tryBanhMi: true }).finally(() => (GAME_FLAGS.banh_mi_shop = true));
     assert.equal(tried.started.view.state.banhMi?.items.length, 0);
     assert.equal(tried.started.view.state.questionTime, 6, 'cấp độ 3: 6 s an item');
     assert.equal(tried.asked, 12);
@@ -216,7 +217,7 @@ describe('Quán Bánh Mì (c): switched off, nothing offered; "?thu-banh-mi=1" t
       GAME_FLAGS.banh_mi_shop = true;
     });
     after(() => {
-      GAME_FLAGS.banh_mi_shop = false;
+      GAME_FLAGS.banh_mi_shop = true; // the repo default since 01/01/2027
     });
     it('a Boss battle with tryBanhMi stays a Boss battle', async () => {
       const b = battle(E.GameMode.BOSS_RAID);

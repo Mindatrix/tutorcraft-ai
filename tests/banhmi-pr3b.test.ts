@@ -72,8 +72,15 @@ async function playAll(s: ReturnType<typeof service>, b: LoadedBattle, token: st
   for (let i = 0; i < 60 && (await step(s, b, token, i, wrongEvery)); i++);
 }
 
-const startTried = (s: ReturnType<typeof service>, b: LoadedBattle, key = 'k-an') =>
-  s.svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: key, castFlow: true, ...{ tryBanhMi: true } });
+// ?thu-banh-mi=1 only works while the flag is off; the flag is on since 01/01/2027, so it is off just for the start.
+const startTried = async (s: ReturnType<typeof service>, b: LoadedBattle, key = 'k-an') => {
+  GAME_FLAGS.banh_mi_shop = false;
+  try {
+    return await s.svc.start({ battleId: b.id, variant: null, nickname: 'An', avatar: '🦊', studentKey: key, castFlow: true, ...{ tryBanhMi: true } });
+  } finally {
+    GAME_FLAGS.banh_mi_shop = true;
+  }
+};
 const startPlain = (s: ReturnType<typeof service>, b: LoadedBattle, key = 'k-bong') =>
   s.svc.start({ battleId: b.id, variant: null, nickname: 'Bống', avatar: '🐰', studentKey: key, castFlow: true });
 
@@ -191,16 +198,17 @@ describe('PR 3b (2): the mark in the session log', () => {
 describe('PR 3b (3): Giao bài', () => {
   const body = { title: 'Bài 1', topicId: 'gia-dinh', topicName: 'Gia đình', game: 'banhmi', words: [{ id: 'a', en: 'cat', vi: 'mèo' }], settings: { roundSize: 10, direction: 'en-vi' } };
 
-  it('flag off: not listed, and the server refuses a lesson with it', () => {
-    assert.equal(GAME_FLAGS.banh_mi_shop, false);
-    assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'banhmi'));
+  it('flag off: not listed, and the server refuses a lesson with it (on since 01/01/2027: listed)', () => {
+    assert.equal(GAME_FLAGS.banh_mi_shop, true);
+    assert.ok(LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'banhmi'));
+    const off = lessonGames().filter((g) => g !== 'banh_mi_shop');
     assert.deepEqual(LESSON_GAME_OPTIONS.slice(0, 6).map((g) => g.id), ['practice', 'fishing', 'tug', 'climb', 'boss', 'kayak'], 'the old choices unchanged');
     assert.deepEqual(banhMiLessonOption(false), []);
     for (const game of ['banhmi', 'banh_mi_shop']) {
-      const made = validateLessonInput({ ...body, game });
+      const made = validateLessonInput({ ...body, game }, off);
       assert.equal(made.ok, false);
       assert.deepEqual(made.ok ? [] : made.issues.map((i) => i.field), ['game']);
-      assert.equal(validateLessonPatch({ game }).ok, false);
+      assert.equal(validateLessonPatch({ game }, off).ok, false);
     }
   });
 
@@ -221,7 +229,7 @@ describe('PR 3b (4): flag off, the game shows nowhere', () => {
   const art = readFileSync('src/components/games/banhmi/BanhMiCardArt.tsx', 'utf8');
 
   it('home (trang bìa, 23/12/2026): a "Sắp có" card while the flag is off, never a link', () => {
-    assert.equal(isGameOn('banh_mi_shop'), false);
+    assert.equal(isGameOn('banh_mi_shop'), true, 'on since 01/01/2027: a link, no "Sắp có"');
     assert.match(readFileSync('src/components/home/homeData.ts', 'utf8'), /PLAY_CHOICES\.filter\(\(c\) => c\.game\)\.map[\s\S]*on: open\.has\(c\.id\)/);
     assert.match(landing, /banh_mi_shop: \(\) => <BanhMiCardArt \/>/);
   });
@@ -233,8 +241,8 @@ describe('PR 3b (4): flag off, the game shows nowhere', () => {
     assert.match(tryCard, /const askedOnServer = \(\) => false;/, 'nothing in the server page');
     assert.match(tryCard, /if \(!asked\) return null;/);
     assert.equal(banhMiTryAsked(null), false);
-    assert.equal(banhMiTryAsked('1'), true);
-    assert.equal(banhMiTryAsked('1', true), false, 'flag on: the list shows it, not the try card');
+    assert.equal(banhMiTryAsked('1'), false, 'flag on (01/01/2027): the list shows it, not the try card');
+    assert.equal(banhMiTryAsked('1', false), true, 'it only worked while the flag was off');
   });
 
   it('the card art: its own SVG, nothing from outside, no theme colour classes (G15)', () => {
@@ -245,8 +253,8 @@ describe('PR 3b (4): flag off, the game shows nowhere', () => {
     assert.doesNotMatch(tryCard, /bg-background|text-background|text-foreground/);
   });
 
-  it('Giao bài and class match: covered above (no choice; 409)', () => {
-    assert.ok(!LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'banhmi'));
+  it('Giao bài and class match: covered above (a choice since 01/01/2027; 409)', () => {
+    assert.ok(LESSON_GAME_OPTIONS.some((g) => (g.id as string) === 'banhmi'));
   });
 });
 

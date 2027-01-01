@@ -160,9 +160,9 @@ describe('Chơi một mình S1 (1): the hidden battle of a lesson', () => {
 });
 
 describe('Chơi một mình S1 (2): flags', () => {
-  it('flags off (default): no game may be played alone, but Võ Đài (on since 01/01/2027)', () => {
-    for (const g of FLAGS) assert.equal(GAME_FLAGS[g], g === 'word_arena', g);
-    for (const g of SOLO_GAMES) assert.equal(soloGameOf({ game: g }), g === 'word_arena' ? g : null, g);
+  it('flags off (default): no game may be played alone, but Võ Đài and Bánh Mì (on since 01/01/2027)', () => {
+    for (const g of FLAGS) assert.equal(GAME_FLAGS[g], g !== 'field_claim', g);
+    for (const g of SOLO_GAMES) assert.equal(soloGameOf({ game: g }), g !== 'field_claim' ? g : null, g);
   });
   describe('flags on (in this test only)', () => {
     flagsOn();

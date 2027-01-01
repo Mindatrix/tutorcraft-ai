@@ -46,7 +46,7 @@ describe('Võ Đài Từ Vựng: flag on', () => {
     assert.equal(isGameOn(E.GameMode.WORD_ARENA), true);
     assert.equal(ARENA_ROOM_FLAGS.wordArenaRoom, false);
     assert.equal(arenaRoomOn(), false);
-    for (const g of ['banh_mi_shop', 'field_claim', 'chess'] as const) assert.equal(GAME_FLAGS[g], false, g);
+    for (const g of ['field_claim', 'chess'] as const) assert.equal(GAME_FLAGS[g], false, g);
   });
 
   it('Giao bài lists Võ Đài ("arena"), and the server accepts it', () => {
@@ -61,7 +61,7 @@ describe('Võ Đài Từ Vựng: flag on', () => {
       assert.equal(canPlaySolo({ gameId, words: words(4) }, 'api'), true, gameId);
       assert.equal(canPlaySolo({ gameId, words: words(3) }, 'api'), false, `${gameId} 3 words`);
     }
-    assert.equal(canPlaySolo({ gameId: 'banhmi', words: words(6) }, 'api'), false, 'Bánh Mì still off');
+    assert.equal(canPlaySolo({ gameId: 'chiemo', words: words(6) }, 'api'), false, 'Chiếm Ô still off');
   });
 
   it('the ?thu-vo-dai=1 try switch no longer does anything', () => {
@@ -72,11 +72,11 @@ describe('Võ Đài Từ Vựng: flag on', () => {
   it('the cover and Góc học sinh: Võ Đài playable (no "Sắp có"), 6 playable and 3 coming', () => {
     const home = homeGames();
     assert.equal(home.find((g) => g.game === E.GameMode.WORD_ARENA)?.on, true);
-    assert.equal(home.filter((g) => g.on).length, 6);
-    assert.equal(home.filter((g) => !g.on).length, 3);
+    assert.equal(home.filter((g) => g.on).length, 7);
+    assert.equal(home.filter((g) => !g.on).length, 2);
     const student = studentGames();
     assert.equal(student.find((g) => g.game === E.GameMode.WORD_ARENA)?.on, true);
-    assert.equal(studentGamesLine(student), '9 trò chơi, 6 chơi thử được ngay');
+    assert.equal(studentGamesLine(student), '9 trò chơi, 7 chơi thử được ngay');
   });
 
   it('still no class match for Võ Đài: 409 arena-no-class', async () => {

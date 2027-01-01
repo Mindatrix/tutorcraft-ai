@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, type ReactNode } from 'react';
+import { X } from 'lucide-react';
 import { banhMiPraise, banhMiStars, type BanhMiState } from '../../../engine/banhmi';
 import { formatClock } from '../../../engine/gameKit';
 import { GameFrame } from '../kit/GameFrame';
@@ -88,15 +89,44 @@ export interface BanhMiResultCardProps {
   onAgain: (() => void) | null;
   onDetails: () => void;
   note?: ReactNode;
+  music?: boolean;
+  onToggleMusic?: () => void;
+  muted?: boolean;
+  onToggleMute?: () => void;
+  /**
+   * Chơi một mình từ Bài (01/01/2027): the way back ("Về Bài của em"). Given: an X "Đóng" in the
+   * corner, the main button reads "Chơi lại", the outline button goes back to the lesson and
+   * "Xem chi tiết" becomes a small text link.
+   */
+  onLeave?: () => void;
+  leaveLabel?: string;
 }
+
+/** Main button label when playing alone from a lesson. */
+export const BANH_MI_SOLO_AGAIN = 'Chơi lại';
 
 export function BanhMiResultCard(p: BanhMiResultCardProps) {
   const won = p.shift.ending === 'won';
+  const back = p.leaveLabel && p.onLeave ? p.onLeave : null;
   const stars = banhMiStars(p.shift) ?? 1;
   const hearts = banhMiPraise(p.shift).map((x) => x.hearts);
   return (
     <GameFrame bg="bg-[#7c4a2a]" label={`${W.frame}: kết quả, ${p.shift.correct} trên ${p.shift.items.length} món đúng, ${formatClock(p.timeMs)}`}>
       <BanhMiBackdrop>
+        {back && (
+          <div className="absolute inset-x-0 top-0 z-30 flex justify-end gap-2 px-3 pt-2 sm:px-6 sm:pt-4" data-banh-mi-result-corner>
+            {p.onToggleMusic && p.onToggleMute && <CornerButtons music={p.music ?? true} sfx={!p.muted} onMusic={p.onToggleMusic} onSfx={p.onToggleMute} />}
+            <button
+              type="button"
+              onClick={back}
+              aria-label="Đóng"
+              className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-950/55 text-white ring-1 ring-white/20 outline-none hover:bg-slate-950/80 focus-visible:ring-2 focus-visible:ring-white"
+              data-banh-mi-close
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         <div data-banh-mi-result={won ? 'won' : 'shift-over'}>
           <ResultScreen
             result={won ? 'won' : 'lost'}
@@ -109,9 +139,9 @@ export function BanhMiResultCard(p: BanhMiResultCardProps) {
             best={p.shift.best}
             ending="out"
             onAgain={p.onAgain}
-            againLabel={W.again}
-            onChangeLevel={p.onDetails}
-            changeLabel={P.details}
+            againLabel={back ? BANH_MI_SOLO_AGAIN : W.again}
+            onChangeLevel={back ?? p.onDetails}
+            changeLabel={back ? p.leaveLabel : P.details}
             note={
               <>
                 <div className="space-y-1 text-center text-base font-bold text-white">
@@ -119,6 +149,11 @@ export function BanhMiResultCard(p: BanhMiResultCardProps) {
                   {!won && <p>{W.shiftOverNote}</p>}
                 </div>
                 {p.note}
+                {back && (
+                  <button type="button" onClick={p.onDetails} className="mx-auto flex min-h-12 items-center px-3 text-base font-semibold text-amber-100 underline underline-offset-4 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white" data-banh-mi-details-link>
+                    {P.details}
+                  </button>
+                )}
               </>
             }
           />
