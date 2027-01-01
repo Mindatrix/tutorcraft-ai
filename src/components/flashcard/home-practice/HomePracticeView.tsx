@@ -313,7 +313,7 @@ export default function HomePracticeView() {
             </p>
             <Link
               href="/student/login"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-bold text-tc-on-accent hover:bg-tc-accent"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>Đăng nhập học sinh</span>
@@ -334,7 +334,7 @@ export default function HomePracticeView() {
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
-              className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Thử lại</span>
@@ -442,7 +442,7 @@ export default function HomePracticeView() {
                         lesson.id,
                         sug.kind === 'weak-words',
                       )}
-                      className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full bg-tc-straw px-3.5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2"
+                      className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full bg-tc-accent px-3.5 text-xs font-bold text-tc-on-accent hover:bg-tc-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus focus-visible:ring-offset-2"
                     >
                       <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Luyện nhanh</span>
@@ -692,7 +692,7 @@ export default function HomePracticeView() {
               <button
                 type="button"
                 onClick={() => setModal(null)}
-                className="inline-flex min-h-12 items-center rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
+                className="inline-flex min-h-12 items-center rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95"
               >
                 Đã hiểu
               </button>

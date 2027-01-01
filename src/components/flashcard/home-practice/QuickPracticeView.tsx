@@ -271,7 +271,7 @@ export default function QuickPracticeView() {
             {apiLoadError.code === 'unauthorized' ? (
               <Link
                 href="/student/login"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-sm font-bold text-tc-on-accent hover:bg-tc-accent"
               >
                 <LogIn className="h-4 w-4" aria-hidden="true" />
                 <span>Đăng nhập học sinh</span>
@@ -280,7 +280,7 @@ export default function QuickPracticeView() {
               <button
                 type="button"
                 onClick={() => setReloadTick((n) => n + 1)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:opacity-95"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-sm font-bold text-tc-on-accent hover:opacity-95"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Thử lại</span>
@@ -313,7 +313,7 @@ export default function QuickPracticeView() {
           </p>
           <Link
             href={backToHomeHref}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-sm font-bold text-tc-on-accent hover:bg-tc-accent"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Về Bài của tôi</span>
@@ -360,7 +360,7 @@ export default function QuickPracticeView() {
         {/* Thanh tiến độ */}
         <div className="h-1.5 w-full bg-tc-paper">
           <div
-            className="h-full bg-tc-straw transition-all duration-200"
+            className="h-full bg-tc-accent transition-all duration-200"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -476,7 +476,7 @@ export default function QuickPracticeView() {
                   {submitError.code === 'unauthorized' ? (
                     <Link
                       href="/student/login"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-bold text-tc-on-accent hover:bg-tc-accent"
                     >
                       <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Đăng nhập lại</span>
@@ -487,7 +487,7 @@ export default function QuickPracticeView() {
                       onClick={() =>
                         void submitResultToApi(lesson.id, finishedResult, true)
                       }
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:opacity-95"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-bold text-tc-on-accent hover:opacity-95"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Thử gửi lại kết quả</span>
@@ -504,7 +504,7 @@ export default function QuickPracticeView() {
                   onClick={() =>
                     startNewRound(direction, finishedResult.wrongWordIds)
                   }
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:bg-tc-accent"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>
@@ -522,7 +522,7 @@ export default function QuickPracticeView() {
               </button>
               <Link
                 href={backToHomeHref}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:bg-tc-accent"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Về Bài của tôi</span>
@@ -550,7 +550,7 @@ export default function QuickPracticeView() {
                     aria-pressed={direction === 'en-vi'}
                     className={`min-h-[44px] rounded-full border px-3 text-xs font-semibold ${
                       direction === 'en-vi'
-                        ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                        ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                         : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                     }`}
                   >
@@ -562,7 +562,7 @@ export default function QuickPracticeView() {
                     aria-pressed={direction === 'vi-en'}
                     className={`min-h-[44px] rounded-full border px-3 text-xs font-semibold ${
                       direction === 'vi-en'
-                        ? 'border-tc-line-strong bg-tc-straw text-tc-on-straw'
+                        ? 'border-tc-line-strong bg-tc-accent text-tc-on-accent'
                         : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-paper'
                     }`}
                   >
@@ -656,7 +656,7 @@ export default function QuickPracticeView() {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95"
                   >
                     <span>
                       {currentIndex + 1 < questions.length

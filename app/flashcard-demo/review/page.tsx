@@ -21,7 +21,7 @@ export default function FlashcardReviewPage({
   searchParams: Promise<{ mode?: string }>;
 }) {
   return (
-    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+    <div data-tc-page data-tc-h1 data-tc-zone="student" className="min-h-[100dvh] bg-tc-paper text-tc-ink">
       <TcSiteBar />
     <Suspense
       fallback={

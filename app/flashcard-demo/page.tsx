@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function FlashcardDemoPage() {
   return (
-    <div data-tc-page className="min-h-[100dvh] bg-tc-paper text-tc-ink">
+    <div data-tc-page data-tc-h1 data-tc-zone="tutor" className="min-h-[100dvh] bg-tc-paper text-tc-ink">
       <TcSiteBar />
       <LibraryView />
     </div>

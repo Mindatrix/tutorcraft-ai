@@ -550,7 +550,7 @@ function FlipStudySession({
         </p>
         <Link
           href="/flashcard-demo"
-          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+          className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Quay lại Thư viện</span>
@@ -597,7 +597,7 @@ function FlipStudySession({
                   onClick={() => handleScopeChange('all')}
                   className={`min-h-[44px] rounded-full px-3 text-xs font-bold ${
                     scope === 'all'
-                      ? 'bg-tc-straw text-tc-on-straw'
+                      ? 'bg-tc-accent text-tc-on-accent'
                       : 'bg-tc-card text-tc-ash hover:text-tc-ink'
                   }`}
                 >
@@ -608,7 +608,7 @@ function FlipStudySession({
                   onClick={() => handleScopeChange('starred')}
                   className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full px-2.5 text-xs font-bold ${
                     scope === 'starred'
-                      ? 'bg-tc-straw text-tc-on-straw'
+                      ? 'bg-tc-accent text-tc-on-accent'
                       : 'bg-tc-card text-tc-ash hover:text-tc-ink'
                   }`}
                 >
@@ -687,7 +687,7 @@ function FlipStudySession({
           aria-label="Tiến độ lượt lật thẻ"
         >
           <div
-            className="h-full bg-tc-straw transition-all duration-300"
+            className="h-full bg-tc-accent transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -706,7 +706,7 @@ function FlipStudySession({
             </p>
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+              className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
             >
               Mở trình soạn bộ thẻ
             </Link>
@@ -724,7 +724,7 @@ function FlipStudySession({
               <button
                 type="button"
                 onClick={() => handleScopeChange('all')}
-                className="min-h-[44px] rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                className="min-h-[44px] rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
               >
                 Học tất cả ({readyItems.length} thẻ)
               </button>
@@ -833,7 +833,7 @@ function FlipStudySession({
                         <button
                           type="button"
                           onClick={dueSession.onContinueNextBatch}
-                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-accent px-6 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
                         >
                           <RotateCcw className="h-4 w-4" />
                           <span>
@@ -853,7 +853,7 @@ function FlipStudySession({
                     <button
                       type="button"
                       onClick={handleRestart}
-                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+                      className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tc-accent px-6 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
                     >
                       <RotateCcw className="h-4 w-4" />
                       <span>Học lại lượt mới</span>
@@ -952,7 +952,7 @@ function FlipStudySession({
                       }
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                         speakingWordId === currentEntry.item.word.id
-                          ? 'border-tc-sea-line bg-tc-straw text-tc-on-straw'
+                          ? 'border-tc-sea-line bg-tc-accent text-tc-on-accent'
                           : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                       }`}
                     >
@@ -969,7 +969,7 @@ function FlipStudySession({
                     aria-label="Gắn sao thẻ này"
                     className={`inline-flex h-11 w-11 items-center justify-center rounded-full border ${
                       currentEntry.item.deckWord.starred
-                        ? 'border-tc-straw bg-tc-sea-surface text-tc-sea-text'
+                        ? 'border-tc-accent bg-tc-sea-surface text-tc-sea-text'
                         : 'border-tc-line-strong bg-tc-paper text-tc-ink hover:bg-tc-paper'
                     }`}
                   >
@@ -1103,7 +1103,7 @@ function FlipStudySession({
                       e.stopPropagation();
                       setIsFlipped(true);
                     }}
-                    className="absolute bottom-3 left-1/2 min-h-[44px] -translate-x-1/2 rounded-full bg-tc-straw px-6 py-2.5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw active:scale-95 md:bottom-5 md:px-8 md:py-3 md:text-base landscape:bottom-2 landscape:py-2 landscape:text-xs"
+                    className="absolute bottom-3 left-1/2 min-h-[44px] -translate-x-1/2 rounded-full bg-tc-accent px-6 py-2.5 text-sm font-bold text-tc-on-accent hover:bg-tc-accent active:scale-95 md:bottom-5 md:px-8 md:py-3 md:text-base landscape:bottom-2 landscape:py-2 landscape:text-xs"
                   >
                     Lật xem mặt sau (Space)
                   </button>
@@ -1120,9 +1120,9 @@ function FlipStudySession({
                     opt.rating === 'again'
                       ? 'border-2 border-tc-danger bg-tc-danger-surface text-tc-danger hover:bg-tc-danger-surface hover:text-tc-danger'
                       : opt.rating === 'hard'
-                        ? 'border-2 border-tc-straw bg-tc-sea-surface text-tc-sea-text hover:bg-tc-straw hover:text-tc-on-straw'
+                        ? 'border-2 border-tc-accent bg-tc-sea-surface text-tc-sea-text hover:bg-tc-accent hover:text-tc-on-accent'
                         : opt.rating === 'good'
-                          ? 'border-2 border-tc-sea-line bg-tc-sea-surface text-tc-sea-text hover:bg-tc-straw hover:text-tc-on-straw'
+                          ? 'border-2 border-tc-sea-line bg-tc-sea-surface text-tc-sea-text hover:bg-tc-accent hover:text-tc-on-accent'
                           : 'border-2 border-tc-success bg-tc-success-surface text-tc-success hover:bg-tc-success-surface hover:text-tc-success';
 
                   return (

@@ -78,7 +78,7 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
           <h1 className="text-xl font-bold">Không tìm thấy bộ thẻ để in</h1>
           <Link
             href="/flashcard-demo"
-            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+            className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
           >
             Về Thư viện Flashcard
           </Link>
@@ -159,7 +159,7 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
             type="button"
             disabled={words.length === 0}
             onClick={() => window.print()}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             <span>In bộ thẻ</span>
@@ -198,7 +198,7 @@ export default function DeckPrintView({ deckId }: { deckId: string }) {
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <Link
               href={`/flashcard-demo/edit/${deck.id}`}
-              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-sm font-semibold text-tc-on-straw hover:bg-tc-straw"
+              className="inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-sm font-semibold text-tc-on-accent hover:bg-tc-accent"
             >
               Thêm thẻ ngay
             </Link>

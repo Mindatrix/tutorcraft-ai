@@ -741,7 +741,7 @@ export default function DuelRoomView() {
               {roomError.code === 'unauthorized' ? (
                 <Link
                   href="/student/login"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-bold text-tc-on-accent hover:bg-tc-accent"
                 >
                   <LogIn className="h-4 w-4" aria-hidden="true" />
                   <span>Đăng nhập học sinh</span>
@@ -753,7 +753,7 @@ export default function DuelRoomView() {
                     setRoomError(null);
                     void handleJoinQueue();
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:opacity-95"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-bold text-tc-on-accent hover:opacity-95"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>Thử lại</span>
@@ -786,7 +786,7 @@ export default function DuelRoomView() {
             <p className="text-sm text-tc-ash">{lessonsError.message}</p>
             <Link
               href="/student/login"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-straw px-5 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-tc-accent px-5 text-sm font-bold text-tc-on-accent hover:bg-tc-accent"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>Đăng nhập học sinh</span>
@@ -803,7 +803,7 @@ export default function DuelRoomView() {
             <button
               type="button"
               onClick={() => setReloadTick((n) => n + 1)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
               <span>Thử lại</span>
@@ -944,7 +944,7 @@ export default function DuelRoomView() {
               <button
                 type="button"
                 onClick={() => void handleJoinQueue()}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-tc-straw px-6 text-sm font-bold text-tc-on-straw hover:bg-tc-straw"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-tc-accent px-6 text-sm font-bold text-tc-on-accent hover:bg-tc-accent"
               >
                 <Swords className="h-4 w-4" aria-hidden="true" />
                 <span>Tìm bạn đấu</span>
@@ -1019,7 +1019,7 @@ export default function DuelRoomView() {
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
                         p.isBot
                           ? 'bg-tc-sea-surface text-tc-sea-text'
-                          : 'bg-tc-straw text-tc-on-straw'
+                          : 'bg-tc-accent text-tc-on-accent'
                       }`}
                     >
                       {p.isBot ? (
@@ -1176,7 +1176,7 @@ export default function DuelRoomView() {
                   </div>
                   <div className="h-2.5 w-full bg-tc-paper">
                     <div
-                      className="h-full bg-tc-straw transition-all"
+                      className="h-full bg-tc-accent transition-all"
                       style={{
                         width: `${Math.round((myAnsweredCount / totalQ) * 100)}%`,
                       }}
@@ -1212,7 +1212,7 @@ export default function DuelRoomView() {
                   </div>
                   <div className="h-2.5 w-full bg-tc-paper">
                     <div
-                      className="h-full bg-tc-straw transition-all"
+                      className="h-full bg-tc-accent transition-all"
                       style={{
                         width: `${Math.round((oppProgress.answered / totalQ) * 100)}%`,
                       }}
@@ -1281,7 +1281,7 @@ export default function DuelRoomView() {
                 <button
                   type="button"
                   onClick={handleNextQuestion}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95"
                 >
                   <span>
                     {currentIdx + 1 < questions.length
@@ -1323,7 +1323,7 @@ export default function DuelRoomView() {
                   setCountdownSec(null);
                   setPhase('pick');
                 }}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:bg-tc-accent"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Chọn bài khác</span>
@@ -1458,7 +1458,7 @@ export default function DuelRoomView() {
                     setWaitingForRoomStart(false);
                     setPhase('pick');
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:bg-tc-accent"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
                   <span>Đấu lại</span>
@@ -1467,7 +1467,7 @@ export default function DuelRoomView() {
               {result.me.wrongWordIds.length > 0 && (
                 <Link
                   href={`/flashcard-demo/luyen-nhanh?lessonId=${encodeURIComponent(selectedLessonId)}&mode=weak${isApiMode ? '&source=api' : ''}`}
-                  className="inline-flex min-h-[44px] items-center rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:bg-tc-straw"
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:bg-tc-accent"
                 >
                   Ôn từ sai
                 </Link>

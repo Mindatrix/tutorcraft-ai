@@ -239,7 +239,7 @@ export default function TutorPracticeReportView() {
                 type="button"
                 disabled={report.validStudentCount === 0}
                 onClick={handleDownloadTxt}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-4 text-xs font-bold text-tc-on-straw hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-4 text-xs font-bold text-tc-on-accent hover:opacity-95 disabled:cursor-not-allowed disabled:bg-tc-paper disabled:text-tc-ash"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span>Tải .txt</span>
@@ -270,7 +270,7 @@ export default function TutorPracticeReportView() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-straw px-5 text-xs font-bold text-tc-on-straw hover:opacity-95"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-tc-accent px-5 text-xs font-bold text-tc-on-accent hover:opacity-95"
             >
               <FileUp className="h-4 w-4" aria-hidden="true" />
               <span>Chọn nhiều file .json</span>
