@@ -99,6 +99,7 @@ import { ARENA_END_ICON, ARENA_END_TITLE, ArenaLobby, ArenaResultCard } from './
 import { arenaResult } from '../engine/arena';
 import BanhMiBattle from './games/banhmi/BanhMiBattle';
 import { BanhMiLobby, BanhMiResultCard } from './games/banhmi/BanhMiScreens';
+import { BANH_MI_WORDS } from './games/banhmi/banhMiWords';
 // Cắm Cờ Đồng Làng (Chiếm Ô PR 3): its own lines, added only.
 import FieldClaimBattle from './games/chiemo/FieldClaimBattle';
 import { FieldClaimLobby, FieldClaimResultCard } from './games/chiemo/FieldClaimScreens';
@@ -904,6 +905,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const raidEnd = raidDone ? (raidDone.result === 'win' ? RAID_RESULT.win : RAID_RESULT.escaped) : raidClassEnd;
   // Võ Đài's full result (01/01/2027): its own title and icon, no boss HP and no chest (the game has none).
   const arenaEnd = arenaGame && phase === 'result' && display?.arena ? (arenaResult(display.arena) ?? 'lost') : null;
+  // Quán Bánh Mì (01/01/2027): the detail screen's title follows the shift, never the Boss words.
+  const banhMiEnd = banhMiGame && phase === 'result' && display?.banhMi ? (display.banhMi.ending === 'won' ? 'won' : 'over') : null;
   const roomTeams = classSession && roomView ? teamLegs({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
   // Câu cá cả lớp (round 2): the two teams' baskets and Cá khủng, from the class room's scores.
   const roomLake = fishGame && classSession && roomView ? lakeTeams({ roster: roomView.roster, correct: roomView.scores.correct }) : null;
@@ -1484,6 +1487,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             timeMs={display.answers.reduce((t, a) => t + Math.max(0, a.timeMs || 0), 0)}
             onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
             onDetails={() => setKitCard(false)}
+            {...(autostart?.leaveLabel ? { onLeave: leave, leaveLabel: autostart.leaveLabel, music: musicOn, onToggleMusic: toggleMusic, muted, onToggleMute: toggleMute } : {})}
             note={
               finalError ? (
                 <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “Xem chi tiết” để nộp lại.</p>
@@ -2120,9 +2124,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             )}
             {score && (
               <>
-                <div className="text-5xl">{arenaEnd ? ARENA_END_ICON[arenaEnd] : raidEnd ? raidEnd.icon : tugDone ? (tugDone.result === 'win' ? '🏆' : tugDone.result === 'draw' ? '🤝' : '🪢') : tugClassEnd ? tugClassEnd.icon : climbDone ? (climbDone.summit ? '🚩' : '⛰️') : classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
+                <div className="text-5xl">{arenaEnd ? ARENA_END_ICON[arenaEnd] : raidEnd ? raidEnd.icon : banhMiEnd ? (banhMiEnd === 'won' ? '🥖' : '🕔') : tugDone ? (tugDone.result === 'win' ? '🏆' : tugDone.result === 'draw' ? '🤝' : '🪢') : tugClassEnd ? tugClassEnd.icon : climbDone ? (climbDone.summit ? '🚩' : '⛰️') : classRace ? classRace.icon : isRace && final?.race ? (final.race.result === 'win' ? '🏆' : final.race.result === 'draw' ? '🤝' : '🌊') : !gamified ? '📋' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeatIcon : score.bossDefeated ? terms.result.winIcon : terms.result.doneIcon) : view?.state.outcome === 'defeat' ? '💀' : score.bossDefeated ? '🏆' : '⚔️'}</div>
                 <h1 className="text-2xl md:text-3xl font-black">
-                  {arenaEnd ? ARENA_END_TITLE[arenaEnd] : raidEnd ? raidEnd.title : tugDone ? (tugDone.result === 'win' ? (tugDone.crossed ? 'Em kéo dây qua vạch, em thắng!' : 'Em thắng máy!') : tugDone.result === 'draw' ? 'Hoà: dây dừng ở giữa!' : tugDone.crossed ? 'Máy kéo dây qua vạch, thử lại nhé!' : 'Máy nhỉnh hơn một chút, thử lại nhé!') : tugClassEnd ? tugClassEnd.title : climbDone ? (climbDone.summit ? CLIMB_WORDS.summit : `Em leo được ${climbDone.steps}/${climbDone.height} bậc`) : classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
+                  {arenaEnd ? ARENA_END_TITLE[arenaEnd] : raidEnd ? raidEnd.title : banhMiEnd ? (banhMiEnd === 'won' ? BANH_MI_WORDS.won : BANH_MI_WORDS.shiftOver) : tugDone ? (tugDone.result === 'win' ? (tugDone.crossed ? 'Em kéo dây qua vạch, em thắng!' : 'Em thắng máy!') : tugDone.result === 'draw' ? 'Hoà: dây dừng ở giữa!' : tugDone.crossed ? 'Máy kéo dây qua vạch, thử lại nhé!' : 'Máy nhỉnh hơn một chút, thử lại nhé!') : tugClassEnd ? tugClassEnd.title : climbDone ? (climbDone.summit ? CLIMB_WORDS.summit : `Em leo được ${climbDone.steps}/${climbDone.height} bậc`) : classRace ? classRace.title : isRace && final?.race ? (final.race.result === 'win' ? 'BẠN THẮNG BOT!' : final.race.result === 'draw' ? 'HÒA — CÙNG VỀ ĐÍCH!' : 'Bot về đích trước — thử lại nhé!') : !gamified ? 'Test Complete' : terms ? (view?.state.outcome === 'defeat' ? terms.result.defeat : score.bossDefeated ? terms.result.win : terms.result.done) : view?.state.outcome === 'defeat' ? 'THUA RỒI!' : score.bossDefeated ? 'ĐÃ HẠ BOSS!' : 'Hoàn thành trận đấu!'}
                 </h1>
                 {climbDone && !classSession && (
                   <p data-climb-record={climbRecord ? 'new' : 'kept'} className={`text-sm font-bold ${climbRecord ? 'text-violet-300' : muted2}`}>
@@ -2178,6 +2182,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                           )
                         : isRace && final?.race
                         ? <Stat label="Bạn – Bot (chặng đúng)" value={`${final.race.playerDistance} – ${final.race.botDistance}`} className="text-sky-400" />
+                        : banhMiEnd ? null
                         : arenaEnd ? null
                         : <Stat label={terms ? `${capFirst(terms.heroHp)} còn lại` : 'HP còn lại'} value={`${final?.hpRemaining ?? 0} / ${scaling.playerHp}`} className="text-emerald-400" />}
                     </div>
@@ -2190,7 +2195,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
                   <p role="status" className="text-xs font-semibold text-amber-400">⏳ Chưa ghi được vào sổ điểm của lớp — hệ thống đang tự gửi lại, bạn không cần chơi lại.</p>
                 )}
                 {/* Câu cá cả lớp in two teams: Cá khủng is the team's, so no chest of one's own (round 2b). */}
-                {!arenaEnd && showLootChest({ gamified, bossDefeated: raidGame ? (raidDone ?? raidResult)?.result === 'win' : score.bossDefeated, fishingTeams: fishGame && classSession && roomView?.play?.mode === 'teams' }) && (
+                {!arenaEnd && showLootChest({ gamified, bossDefeated: raidGame ? (raidDone ?? raidResult)?.result === 'win' : score.bossDefeated, fishingTeams: fishGame && classSession && roomView?.play?.mode === 'teams' }) && !banhMiEnd && (
                   <div>
                     {!loot ? (
                       <button onClick={openChest} className="tc-sticker"><Gift className="w-5 h-5" /> Mở rương quà</button>
