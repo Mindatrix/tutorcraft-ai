@@ -43,6 +43,6 @@ describe('Cảnh Việt Nam, Bước 0: the scenes in the kit, their pictures in
         if (e.isDirectory()) return p.endsWith('vietnam-scenes') ? [] : uses(p);
         return /\.tsx?$/.test(e.name) && readFileSync(p, 'utf8').includes('vietnam-scenes') ? [p] : [];
       });
-    assert.deepEqual(uses(games), []);
+    assert.deepEqual(uses(games).map((f) => f.slice(games.length + 1)), ['games/tug/tugScene.tsx'], 'Bước 1 (01/01/2027): Kéo co only');
   });
 });

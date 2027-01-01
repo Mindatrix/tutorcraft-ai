@@ -1,5 +1,9 @@
 import type { ParallaxLayer, SceneBit } from '../kit/fight/ParallaxScene';
 import { TILE_W } from '../kit/fight/ParallaxScene';
+import dynamic from 'next/dynamic';
+
+/** The Vietnam scene set (a canvas): loaded in the browser only, with Kéo co's screens. */
+const VietnamScene = dynamic(() => import('../kit/vietnam-scenes/VietnamScene').then((m) => m.VietnamScene), { ssr: false });
 
 // Kéo co on the game kit (owner, 11/12/2026, step 3B): its own scene, "Bãi sông ngày hội", a grassy
 // flat by a river on a village festival morning, drawn in flat shapes in the kit's style (TutorCraft's
@@ -286,6 +290,36 @@ export function tugLayers(): ParallaxLayer[] {
       bits: [...tufts, dust(260, 690, 0), dust(980, 720, 3)],
     },
   ];
+}
+
+/**
+ * Cảnh Việt Nam (Đạt, 01/01/2027): the sky, the far peaks and the river (sky, far, mid) give way to the
+ * terraced rice fields of the set (ruongbacthang, by day: Kéo co has no dark mode). The festival row
+ * and the grass flat stay, with the pullers, the HUD and the question card.
+ */
+export const TUG_VN_SCENE = 'ruongbacthang' as const;
+/** The near layers kept in front of the Vietnam scene. */
+export const TUG_NEAR_LAYERS = ['festival', 'flat'] as const;
+
+export function tugNearLayers(): ParallaxLayer[] {
+  return tugLayers()
+    .filter((l) => (TUG_NEAR_LAYERS as readonly string[]).includes(l.id))
+    // The two sails bob on the river, which is gone: on the terraces they would float on rice.
+    .map((l) => (l.bits ? { ...l, bits: l.bits.filter((b) => b.className !== 'tg-bob') } : l));
+}
+
+/**
+ * The Vietnam scene in ParallaxScene's skyArt slot: a little less saturated and a light mist low down,
+ * behind the characters, so the flat shapes in front sit well on it. Still in the light mode; with
+ * reduced motion the set stands still by itself; a picture that fails is drawn in code.
+ */
+export function TugVietnamSky({ still }: { still: boolean }) {
+  return (
+    <div className="absolute inset-0" style={{ filter: 'saturate(.88)' }} data-vn-scene={TUG_VN_SCENE}>
+      <VietnamScene id={TUG_VN_SCENE} paused={still} />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg,rgba(246,239,207,0) 40%,rgba(246,239,207,.28) 62%,rgba(246,239,207,.4) 72%)' }} />
+    </div>
+  );
 }
 
 /** Where the flat starts, as a share of the screen's height (the pullers stand just below). */

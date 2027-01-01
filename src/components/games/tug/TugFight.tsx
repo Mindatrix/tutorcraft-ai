@@ -19,7 +19,7 @@ import { useFxLevel, useHeight } from '../kit/fight/useFightKit';
 import { useKitMusic } from '../kit/fight/kitMusic';
 import { heroById, type HeroId } from '../kit/fight/heroes/heroData';
 import TugField, { TUG_PULLER_CSS, type TugPose } from './tugPullers';
-import { TUG_FLOOR, TUG_GROUND, TUG_LEAVES, TUG_SCENE_CSS, TUG_SKY, TugSun, tugLayers } from './tugScene';
+import { TUG_FLOOR, TUG_GROUND, TUG_LEAVES, TUG_SCENE_CSS, TUG_SKY, TugVietnamSky, tugNearLayers } from './tugScene';
 import { TUG_THEME } from './tugMusic';
 import { TEAM_COLOR, classLean, classRopeText } from './TugClassBoard';
 import { TUG_END, TUG_WORDS as W, nextMarkText, ropeText, tugRevealLine } from './tugWords';
@@ -273,7 +273,7 @@ export default function TugFight(p: TugFightProps) {
   const floorY = Math.round(Math.max(HUD_ROOM + 96, Math.min(size.h * 0.74, size.h - reserve)));
   const loserX = ending?.kind === 'win' ? 0.68 : 0.32;
   const zoom = ending?.down && ending.kind !== 'draw' ? { scale: 1.08, x: loserX * 100, y: (floorY / size.h) * 100 } : null;
-  const layers = useMemo(() => tugLayers(), []);
+  const layers = useMemo(() => tugNearLayers(), []);
 
   const screen = introOn ? (intro === 0 ? 'matching' : intro === 1 ? 'found' : 'countdown') : ending ? 'ko' : step;
   const showPanel = !introOn && !ending && (step === 'question' || step === 'reveal') && !!p.question;
@@ -303,7 +303,7 @@ export default function TugFight(p: TugFightProps) {
         <ParallaxScene
           layers={layers}
           sky={TUG_SKY}
-          skyArt={<TugSun />}
+          skyArt={<TugVietnamSky still={fx.level !== 'full'} />}
           fx={fx.level}
           shakeKey={act?.strong && fx.level === 'full' ? act.n : 0}
           zoom={zoom}

@@ -196,10 +196,19 @@ export interface TugFieldProps {
 
 /** The figures' size and how far the ribbon travels to a win line. */
 export function tugSpots(width: number, floorY: number, topY: number) {
-  const size = Math.max(80, Math.min(190, (floorY - topY) * 0.8, width * 0.3));
-  const span = Math.min(width * 0.27, size * 2.2, 300);
-  return { size, span };
+  // Cảnh Việt Nam (Đạt, 01/01/2027): wider than 700 px, smaller figures and the win lines near the
+  // sides, so the terraced field looks deep. 700 px or less (phones): exactly as before.
+  const wide = width > TUG_WIDE_PX;
+  const cap = wide ? Math.max(110, 190 - (width - TUG_WIDE_PX) * 0.1) : 190;
+  const size = Math.max(80, Math.min(cap, (floorY - topY) * 0.8, width * 0.3));
+  const span = wide ? Math.min(width * 0.33, 520) : Math.min(width * 0.27, size * 2.2, 300);
+  return { size, span, wide };
 }
+
+/** Wider than this (px), the field spreads out (tugSpots); a phone keeps the old field. */
+export const TUG_WIDE_PX = 700;
+/** The win line's flag on a wide field, as a share of the figures' size. */
+export const TUG_WIDE_FLAG = 0.7;
 
 /** The ribbon's x for a lean (a crossed rope goes a little past the line). */
 export const ribbonAt = (width: number, span: number, lean: number) => width / 2 - Math.max(-1.08, Math.min(1.08, lean)) * span;
@@ -211,13 +220,15 @@ export const ribbonAt = (width: number, span: number, lean: number) => width / 2
 export const backRoom = (size: number) => size * 0.36 + 18;
 
 export default function TugField(p: TugFieldProps) {
-  const { size, span } = tugSpots(p.width, p.floorY, p.topY);
+  const { size, span, wide } = tugSpots(p.width, p.floorY, p.topY);
   const k = size / 100;
   const ribbonX = ribbonAt(p.width, span, p.lean);
   const rows = tugRows({ W: p.width, FH: size, ribbonX, left: 1, right: 1, margin: 14 });
   // Never closer to the edge than the body and its yank need (a 360 px phone, the rope at a line).
-  const meX = Math.max(rows.left[0], backRoom(size));
-  const foeX = Math.min(rows.right[0], p.width - backRoom(size));
+  // Wide: they stand far apart (about 70% of the way to each win line) for a long taut rope.
+  const far = wide ? span * 0.7 : 0;
+  const meX = Math.max(Math.min(rows.left[0], ribbonX - far), backRoom(size));
+  const foeX = Math.min(Math.max(rows.right[0], ribbonX + far), p.width - backRoom(size));
   // Nobody holds the rope (the end): it lies on the grass, the ribbon too.
   const slack = !HOLDING.includes(p.poses.me) && !HOLDING.includes(p.poses.foe);
   const ribbonY = slack ? p.floorY - size * 0.07 : p.floorY + ((tugHand(p.me, 'idle').y + tugHand(p.foe, 'idle').y) / 2) * k;
@@ -229,8 +240,8 @@ export default function TugField(p: TugFieldProps) {
   return (
     <svg width={p.width} height={p.height} className="absolute inset-0" style={{ '--kit-speed': p.slow ? 3 : 1 } as CSSProperties} aria-hidden data-tug-field data-rope-lean={p.lean.toFixed(2)}>
       <path d={`M${p.width / 2 - 2} ${p.floorY - size * 0.05} L${p.width / 2 + 2} ${p.floorY - size * 0.05} L${p.width / 2 + 3} ${p.floorY + size * 0.1} L${p.width / 2 - 3} ${p.floorY + size * 0.1} Z`} fill="#f8fafc" opacity={0.6} />
-      <WinLine x={p.width / 2 - span} y={p.floorY} size={size} color={colors.me} label="me" />
-      <WinLine x={p.width / 2 + span} y={p.floorY} size={size} color={colors.foe} label="foe" />
+      <WinLine x={p.width / 2 - span} y={p.floorY} size={wide ? size * TUG_WIDE_FLAG : size} color={colors.me} label="me" />
+      <WinLine x={p.width / 2 + span} y={p.floorY} size={wide ? size * TUG_WIDE_FLAG : size} color={colors.foe} label="foe" />
       <Puller id={p.foe} side="foe" x={foeX} y={p.floorY} size={size} pose={p.poses.foe} poseKey={p.poseKeys?.foe} ropeTo={ribbon} shadow={p.foeShadow} fx={p.fx} puff={puffFor('foe')} />
       <Puller id={p.me} side="me" x={meX} y={p.floorY} size={size} pose={p.poses.me} poseKey={p.poseKeys?.me} ropeTo={ribbon} streak={p.streak} fx={p.fx} puff={puffFor('me')} />
       <g className="tg-pos" style={{ transform: `translate(${ribbonX.toFixed(1)}px, ${ribbonY.toFixed(1)}px)` }} data-ribbon>
