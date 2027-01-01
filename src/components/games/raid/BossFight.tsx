@@ -214,6 +214,14 @@ export default function BossFight(p: BossFightProps) {
     return () => clearTimeout(t);
   }, [canCast, raid.answered]);
 
+  // ---- Tốc độ trả lời (01/01/2027): the answer tapped shows at once (as Leo núi, G05), before the server's verdict
+  const [picked, setPicked] = useState<{ q: number; i: number } | null>(null);
+  const pickedNow = picked && p.question && picked.q === p.question.index && !p.feedback ? picked.i : null;
+  const answer = (a: AnswerPayload) => {
+    if (p.question && !p.pending && !p.feedback && typeof a.chosenIdx === 'number') setPicked({ q: p.question.index, i: a.chosenIdx });
+    p.onAnswer(a);
+  };
+
   const { cta, questionBox, ready } = useStepFocus(step, answered);
   const advance = () => {
     if (!p.tapFlow || !ready() || ending) return;
@@ -224,7 +232,7 @@ export default function BossFight(p: BossFightProps) {
   const tapScene = () => {
     if (canCast || (step === 'scene' && p.castError && !p.casting)) p.onCast();
   };
-  useGameKeys({ step, dialogs, onSceneTap: tapScene, onAdvance: advance, question: p.question, pending: p.pending, removed: p.state.removed, strikeOn: strike.on, onCross: strike.toggle, onAnswer: p.onAnswer });
+  useGameKeys({ step, dialogs, onSceneTap: tapScene, onAdvance: advance, question: p.question, pending: p.pending, removed: p.state.removed, strikeOn: strike.on, onCross: strike.toggle, onAnswer: answer });
   useBodyScrollLock();
   useKitMusic(BOSS_THEME, !p.halted);
 
@@ -356,7 +364,8 @@ export default function BossFight(p: BossFightProps) {
                     pending={p.pending}
                     blurred={p.blurred}
                     reveal={step === 'reveal' ? (p.feedback?.reveal ?? null) : null}
-                    onAnswer={p.onAnswer}
+                    onAnswer={answer}
+                    picked={pickedNow}
                     onPair={p.onPair}
                     strikeMode={strike.on}
                     onStrikeMode={strike.setMode}

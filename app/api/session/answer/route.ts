@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { answerGuard, matchAnswerTask } from '../../../../src/server/matches';
-import { answerCoins, answerGolden } from '../../../../src/server/rewards';
+import { answerCoinsLater, answerCoinsQuote, answerGolden } from '../../../../src/server/rewards';
 import { clientKey, rateLimit } from '../../../../src/server/rateLimit';
 import { SESSION_HEADER, sessionErrorResponse, sessions } from '../../../../src/server/sessions';
 
@@ -26,11 +26,13 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Body không phải JSON hợp lệ.' }, { status: 400 });
   }
   try {
-    const res = await sessions.act(token, { kind: 'answer', questionId: body.questionId, chosenIdx: body.chosenIdx, response: body.response, ...{ cell: body.cell } }, answerGuard(token), answerGolden);
+    const res = await sessions.act(token, { kind: 'answer', questionId: body.questionId, chosenIdx: body.chosenIdx, response: body.response, ...{ cell: body.cell } }, (matchId) => answerGuard(token, matchId), answerGolden);
     const task = matchAnswerTask(res);
     if (task) after(task);
     // C4.16 coins, from the server's own grading, timing and streak (wrong = 0, never negative).
-    const coins = await answerCoins(res);
+    // Tốc độ trả lời (01/01/2027): worked out now with no database call, added after the reply.
+    const coins = answerCoinsQuote(res);
+    if (coins && coins.total > 0) after(() => answerCoinsLater(res));
     const { sessionId: _sid, battleId: _bid, matchId: _mid, studentKey: _key, streak: _streak, golden: _golden, ...out } = res;
     void _sid;
     void _bid;

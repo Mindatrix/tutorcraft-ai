@@ -105,7 +105,7 @@ test('C4.16 the API takes no amount: the server computes coins from its own grad
   // rewardService.answer() has no amount field; its inputs come from sessionService.act()
   // (server clock, server grading, the session's own streak). The route strips the internals.
   const route = readFileSync('app/api/session/answer/route.ts', 'utf8');
-  assert.match(route, /answerCoins\(res\)/);
+  assert.match(route, /answerCoinsQuote\(res\)/);
   assert.doesNotMatch(route, /body\.coins|body\.amount|body\.golden/);
   assert.match(route, /studentKey: _key, streak: _streak/);
 });

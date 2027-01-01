@@ -129,6 +129,8 @@ import { relabel, relabelBeat, relabelQuest, termsFor, type RelabelCtx } from '.
 const wallClock = () => Date.now();
 /** How long a story beat floats over the stage. */
 const BEAT_MS = 4500;
+/** Tốc độ trả lời (01/01/2027): the tap's "tách" (sfx tick, 70 ms) ends before the verdict shows. */
+const PRESS_TICK_MS = 80;
 const RARITY_VI: Record<'common' | 'rare' | 'epic' | 'legendary', string> = { common: 'thường', rare: 'hiếm', epic: 'sử thi', legendary: 'huyền thoại' };
 
 const PETS = ['🐣', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲', '🐧', '🐯', '🦉'];
@@ -557,9 +559,16 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
       const qid = questionId ?? q.id;
       setPending(true);
       setNetError(null);
+      // Tốc độ trả lời (01/01/2027): a short "tách" the moment the answer is sent (the games, not
+      // Cắm Cờ / Cờ vua). Right or wrong still waits for the server; its sound never overlaps the tick.
+      const pressedAt = performance.now();
+      const pressFx = gamified && !fieldGame && !chessGame;
+      if (pressFx) play('tick');
       try {
         if (tapGate.current) await tapGate.current;
         const res = await sessionApi.answer(token, qid, payload);
+        const wait = pressFx ? PRESS_TICK_MS - (performance.now() - pressedAt) : 0;
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
         setRetry(null);
         afterLockIn(res, q, token);
       } catch (e) {
@@ -583,7 +592,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         setPending(false);
       }
     },
-    [token, view, pending, feedback, halted, applyView, afterLockIn, haltSession, kickOut],
+    [token, view, pending, feedback, halted, applyView, afterLockIn, haltSession, kickOut, gamified, fieldGame, chessGame],
   );
 
   /** Matching: each pair is checked by the server; only the last one locks the question in. */
