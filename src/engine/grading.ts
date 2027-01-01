@@ -145,5 +145,5 @@ export function gradeOpenFallback(q: Question, input: unknown): Grade {
   const ideas = Math.round(keyPointCoverage(q, text) * 100);
 
   const criteria = { grammar: Math.max(30, grammar), vocabulary, ideas };
-  return { score: rubricScore(q, criteria, words), by: 'fallback', criteria, feedback: 'Chấm tự động theo ý chính và độ dài — gia sư có thể xem lại bài.' };
+  return { score: rubricScore(q, criteria, words), by: 'fallback', criteria, feedback: 'Chấm tự động theo ý chính và độ dài.' };
 }

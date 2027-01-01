@@ -72,7 +72,7 @@ function RevealBox({ reveal, dark }: { reveal: AnswerReveal | null; dark: boolea
     <div className={`rounded-xl border p-3 space-y-2 text-sm ${pct >= 60 ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'}`}>
       <div className="flex items-center justify-between font-bold">
         <span>{pct >= 90 ? '💥 CRITICAL' : pct >= 60 ? '✅ Đạt' : '❌ Chưa đạt'} · {pct}%</span>
-        {reveal.grade?.by && <span className={`text-xs font-normal ${muted}`}>{reveal.grade.by === 'ai' ? 'AI chấm theo Rubric' : reveal.grade.by === 'fallback' ? 'Chấm tự động (AI bận)' : 'Chấm theo đáp án'}</span>}
+        {reveal.grade?.by && <span className={`text-xs font-normal ${muted}`}>{reveal.grade.by === 'ai' ? 'AI chấm theo Rubric' : reveal.grade.by === 'fallback' ? 'Chấm tự động' : 'Chấm theo đáp án'}</span>}
       </div>
       {c && (
         <div className="grid grid-cols-3 gap-2 text-xs">
