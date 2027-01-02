@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { reportHref } from './reportLinks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -877,7 +878,7 @@ export default function PracticeView({ deckId }: PracticeViewProps) {
                   <span>Nhập tiến độ</span>
                 </button>
                 <Link
-                  href="/flashcard-demo/report"
+                  href={reportHref(deckId)}
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-paper px-4 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
                 >
                   <BarChart3 className="h-4 w-4" aria-hidden="true" />

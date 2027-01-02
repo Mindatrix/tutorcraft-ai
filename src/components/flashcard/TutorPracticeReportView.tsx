@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { reportBack, validReportDeckId } from './reportLinks';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -40,6 +42,9 @@ function formatShortDate(iso: string | null): string {
  * TUYỆT ĐỐI không lưu vào localStorage.
  */
 export default function TutorPracticeReportView() {
+  // ?deck=<id>: back to that deck when it is valid and exists in this browser's library.
+  const deckParam = validReportDeckId(useSearchParams().get('deck'));
+  const [backDeck, setBackDeck] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   // Chỉ giữ trong bộ nhớ phiên hiện tại — không ghi localStorage
   const [loadedFiles, setLoadedFiles] = useState<RawStudentReportFile[]>([]);
@@ -57,6 +62,7 @@ export default function TutorPracticeReportView() {
     const timer = window.setTimeout(() => {
       try {
         const repo = createMockFlashcardRepository();
+        if (deckParam && repo.getDeckById(deckParam)) setBackDeck(deckParam);
         const snap = repo.getReviewSnapshotData();
         const map = new Map<string, Pick<Word, 'english' | 'vietnamese'>>();
         for (const w of snap.words) {
@@ -68,7 +74,8 @@ export default function TutorPracticeReportView() {
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [deckParam]);
+  const back = reportBack(backDeck);
 
   const report = useMemo(
     () => buildTutorClassReport(loadedFiles, { wordsById }),
@@ -167,11 +174,12 @@ export default function TutorPracticeReportView() {
         <div className="mx-auto flex min-h-[56px] max-w-[1040px] items-center justify-between gap-2 px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <Link
-              href="/flashcard-demo"
+              href={back.href}
               className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
+              data-report-back={backDeck ? 'deck' : 'library'}
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Thư viện</span>
+              <span>{back.label}</span>
             </Link>
             <div className="min-w-0">
               <p className="truncate text-xs font-bold uppercase tracking-wider text-tc-sea-text">

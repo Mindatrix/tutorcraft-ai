@@ -200,6 +200,14 @@ export default function ClassRoomsView() {
             >
               <span>Thư viện</span>
             </Link>
+            {/* Nút quay về (02/01/2027): the tutor's class list, always shown. */}
+            <Link
+              href="/tutor/classes"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-base font-semibold text-tc-ink hover:bg-tc-paper"
+              data-rooms-classes
+            >
+              <span>Lớp của tôi</span>
+            </Link>
             <div className="min-w-0">
               <p className="truncate text-xs font-bold uppercase tracking-wider text-tc-sea-text">
                 Gia sư · Phòng 1-1

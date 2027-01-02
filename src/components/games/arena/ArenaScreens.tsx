@@ -10,7 +10,7 @@ import ParallaxScene from '../kit/fight/ParallaxScene';
 import FightStage from '../kit/fight/FightStage';
 import { CornerButtons } from '../kit/fight/FightHud';
 import LobbyScreen, { type KitLevel } from '../kit/fight/LobbyScreen';
-import { ResultScreen } from '../kit/fight/FlowOverlays';
+import { ResultExitLink, ResultScreen } from '../kit/fight/FlowOverlays';
 import type { FighterPose } from '../kit/fight/Fighter';
 import { useFxLevel } from '../kit/fight/useFightKit';
 import { HEROES, HeroPortrait } from '../kit/fight/heroes';
@@ -119,6 +119,8 @@ export interface ArenaResultCardProps {
   timeMs: number;
   onAgain: (() => void) | null;
   onDetails: () => void;
+  /** Nút quay về (02/01/2027): the way out when not played alone ("Về Góc học sinh", a text button). */
+  onExit?: () => void;
   note?: ReactNode;
   /** The corner buttons stay on the result (music, sound; X when there is a way out). */
   music?: boolean;
@@ -164,6 +166,7 @@ export function ArenaResultCard(p: ArenaResultCardProps) {
               <>
                 <p className="text-center text-sm font-bold text-amber-100">{roundsLine(p.arena)}</p>
                 {p.note}
+                {!back && p.onExit && <ResultExitLink onClick={p.onExit} />}
                 {back && (
                   <button type="button" onClick={p.onDetails} className="mx-auto flex min-h-12 items-center px-3 text-base font-semibold text-amber-100 underline underline-offset-4 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white" data-arena-details-link>
                     Xem chi tiết

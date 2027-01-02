@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { TcSiteBar } from '../ui/TcSiteBar';
 import { tcButtonClasses } from '../ui/TcButton';
@@ -14,6 +14,7 @@ import { load, save } from '../../client/storage';
 import { initAudio } from '../../client/audio';
 import { initSfx } from '../../client/sfx';
 import BattleLoader from '../BattleLoader';
+import { STUDENT_HOME_LABEL } from '../games/kit/fight/FlowOverlays';
 import JoinForm from '../JoinForm';
 
 // Student home (2D, 03/12/2026): join a class battle by code, or play a demo battle with no account.
@@ -47,7 +48,19 @@ function StudentHomeInner() {
   const [game, setGame] = useState<GameMode>(() => (isGameOn(saved?.game) ? saved.game : (games[0]?.game ?? GameMode.KAYAK_RUSH_3D)));
   const [name, setName] = useState(saved?.name ?? '');
   const [charId, setCharId] = useState(() => (characters.some((c) => c.id === saved?.character) ? saved!.character! : characters[0]?.id));
-  const [started, setStarted] = useState<{ battleId: string; nickname: string; avatar: string; thumb: string; bust: boolean } | null>(null);
+  const [started, setStarted] = useState<{ battleId: string; nickname: string; avatar: string; thumb: string; bust: boolean; chess: boolean } | null>(null);
+  // Nút quay về (02/01/2027): signed in on this device (as StudentLogin checks) → "Của em" in place of the login line.
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    let off = false;
+    fetch('/api/student/me', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((b) => !off && setSignedIn(!!b?.me))
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, []);
   const selected = characters.find((c) => c.id === charId) ?? characters[0];
 
   const startDemo = () => {
@@ -57,11 +70,11 @@ function StudentHomeInner() {
     // Sound needs the click itself (browser rule), so it is switched on here, before the arena.
     initSfx(load<boolean>('tc:muted', false));
     initAudio();
-    setStarted({ battleId: demoBattleId(game), nickname, avatar: selected.emoji, thumb: selected.thumb, bust: selected.bust });
+    setStarted({ battleId: demoBattleId(game), nickname, avatar: selected.emoji, thumb: selected.thumb, bust: selected.bust, chess: game === GameMode.CHESS });
   };
 
   if (started) {
-    return <BattleLoader battleId={started.battleId} autostart={{ nickname: started.nickname, avatar: started.avatar, thumb: started.thumb, thumbBust: started.bust, onLeave: () => setStarted(null) }} />;
+    return <BattleLoader battleId={started.battleId} autostart={{ nickname: started.nickname, avatar: started.avatar, thumb: started.thumb, thumbBust: started.bust, onLeave: () => setStarted(null), ...(started.chess ? { leaveLabel: STUDENT_HOME_LABEL } : {}) }} />;
   }
 
   // Hướng 1 (bước 5, DESIGN.md + skill tutorcraft-role-layouts): student zone (yellow), a centre frame
@@ -85,12 +98,20 @@ function StudentHomeInner() {
               <h2 id="join-title" className="font-display text-2xl font-extrabold">Vào trận của lớp</h2>
               <p className="mb-3 text-base text-tc-ash">Mã có 6 chữ và số, thầy cô gửi cho em.</p>
               <JoinForm themed />
-              <p className="mt-3 text-base text-tc-ash">
-                Có mã lớp và PIN?{' '}
-                <Link href="/student/login" className="inline-flex min-h-12 items-center font-semibold text-tc-ink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus">
-                  Đăng nhập lớp
-                </Link>
-              </p>
+              {signedIn ? (
+                <p className="mt-3 text-base text-tc-ash">
+                  <Link href="/student/me" className="inline-flex min-h-12 items-center font-semibold text-tc-ink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus" data-student-me-link>
+                    Của em
+                  </Link>
+                </p>
+              ) : (
+                <p className="mt-3 text-base text-tc-ash">
+                  Có mã lớp và PIN?{' '}
+                  <Link href="/student/login" className="inline-flex min-h-12 items-center font-semibold text-tc-ink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tc-focus">
+                    Đăng nhập lớp
+                  </Link>
+                </p>
+              )}
             </section>
 
             <section aria-labelledby="demo-title" className="min-w-0 space-y-5 border-t border-tc-line pt-6" data-student-demo>

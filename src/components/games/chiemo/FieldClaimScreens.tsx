@@ -8,7 +8,7 @@ import { GameFrame } from '../kit/GameFrame';
 import { FIGHT_CSS } from '../kit/fight/fightCss';
 import { CornerButtons } from '../kit/fight/FightHud';
 import LobbyScreen, { type KitLevel } from '../kit/fight/LobbyScreen';
-import { ResultScreen } from '../kit/fight/FlowOverlays';
+import { ResultExitLink, ResultScreen } from '../kit/fight/FlowOverlays';
 import { useFxLevel } from '../kit/fight/useFightKit';
 import { HEROES, HeroPortrait } from '../kit/fight/heroes';
 import { isHeroId, type HeroId } from '../kit/fight/heroes/heroData';
@@ -86,6 +86,8 @@ export interface FieldClaimResultCardProps {
   timeMs: number;
   onAgain: (() => void) | null;
   onDetails: () => void;
+  /** Nút quay về (02/01/2027): the way out when not played alone ("Về Góc học sinh", a text button). */
+  onExit?: () => void;
   note?: ReactNode;
   music?: boolean;
   onToggleMusic?: () => void;
@@ -149,6 +151,7 @@ export function FieldClaimResultCard(p: FieldClaimResultCardProps) {
                   <p data-result-forts>{W.resultForts(me.fortresses)}</p>
                 </div>
                 {p.note}
+                {!back && p.onExit && <ResultExitLink onClick={p.onExit} />}
                 {back && (
                   <button type="button" onClick={p.onDetails} className="mx-auto flex min-h-12 items-center px-3 text-base font-semibold text-white underline underline-offset-4 outline-none hover:text-amber-100 focus-visible:ring-2 focus-visible:ring-white" data-field-details-link>
                     {P.details}

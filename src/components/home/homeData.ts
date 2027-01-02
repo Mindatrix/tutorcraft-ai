@@ -1,7 +1,7 @@
 import { PLAY_CHOICES, playChoicesOn, type PlayChoiceId } from '../../config/playChoices';
 import type { GameMode } from '../../engine';
 import { TOOL_CARDS } from '../tools/toolsList';
-import { STUDY_TOOLS } from '../../config/studyTools';
+import { STUDY_TOOLS, withFrom } from '../../config/studyTools';
 
 // The home page's lists (trang bìa, 23/12/2026), read from the catalogs that already exist, never
 // written out again: the games from PLAY_CHOICES (a game switched off in config/gameFlags is a
@@ -53,10 +53,11 @@ const HOME_TOOL_HREF_OVERRIDES: Partial<Record<HomeToolId, { href: string }>> = 
 };
 export function homeTools(): { id: string; title: string; blurb: string; href: string }[] {
   return HOME_TOOL_IDS.map((id) => {
-    if (id === 'flashcard') return FLASHCARD_CARD;
+    // Nút quay về (02/01/2027): every link from Trang chủ carries from=home (the intro pages pass it on).
+    if (id === 'flashcard') return { ...FLASHCARD_CARD, href: withFrom(FLASHCARD_CARD.href, 'home') };
     const card = TOOL_CARDS.find((t) => t.id === id)!;
     const override = HOME_TOOL_HREF_OVERRIDES[id];
-    return override ? { ...card, href: override.href } : card;
+    return override ? { ...card, href: override.href } : { ...card, href: withFrom(card.href, 'home') };
   });
 }
 
@@ -85,7 +86,7 @@ export function homeNavItems(signedIn: boolean): HomeNavItem[] {
   return [
     { id: 'games', label: 'Trò chơi', kind: 'anchor', href: `#${HOME_GAMES_ANCHOR}` },
     { id: 'tools', label: 'Công cụ', kind: 'menu', items: tools.map((t) => ({ id: t.id, label: t.title, href: t.href })) },
-    { id: 'flashcard', label: 'Flashcard', kind: 'link', href: FLASHCARD.href },
+    { id: 'flashcard', label: 'Flashcard', kind: 'link', href: withFrom(FLASHCARD.href, 'home') },
     { id: 'join', label: 'Nhập mã trận', kind: 'join' },
     { id: 'desk', label: 'Bàn làm việc', kind: 'link', href: HOME_TUTOR.href },
     signedIn ? { id: 'signout', label: 'Đăng xuất', kind: 'signout' } : { id: 'account', label: 'Đăng nhập / Đăng ký', kind: 'outline', href: HOME_SIGNUP_HREF },

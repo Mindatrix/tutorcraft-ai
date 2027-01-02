@@ -25,7 +25,7 @@ const WRITING_INTRO: FeatureIntroConfig = {
   title: 'Luyện viết tiếng Anh có hướng dẫn và nhận xét rõ ràng',
   lead: 'Chọn trong 32 đề viết từ Beginner đến C1, viết ngay trên trình duyệt với bộ đếm từ trực tiếp, tự rà theo 4 tiêu chí và nhận góp ý từ gia sư.',
   primaryLabel: 'Vào luyện viết',
-  primaryHref: '/writing-demo',
+  primaryHref: '/writing-demo?from=home',
   highlightsTitle: 'Tóm tắt nhanh',
   highlights: [
     { label: 'Ngân hàng đề', value: '32 đề (Beginner – C1)' },

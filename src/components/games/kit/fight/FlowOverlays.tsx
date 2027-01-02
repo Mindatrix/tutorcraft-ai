@@ -143,3 +143,18 @@ export function ResultScreen(p: ResultScreenProps) {
     </div>
   );
 }
+
+/** The way back from a game to Góc học sinh (nút quay về, 02/01/2027). */
+export const STUDENT_HOME_LABEL = 'Về Góc học sinh';
+
+/**
+ * Nút quay về (02/01/2027): the result card's way out when the match was not played alone (code,
+ * link, class match, Chơi thử). A text button under the numbers; "Chơi lại" and "Xem chi tiết" stay.
+ */
+export function ResultExitLink({ onClick, label = STUDENT_HOME_LABEL }: { onClick: () => void; label?: string }) {
+  return (
+    <button type="button" onClick={onClick} className="mx-auto flex min-h-12 items-center px-3 text-base font-semibold text-amber-100 underline underline-offset-4 outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white" data-result-exit>
+      {label}
+    </button>
+  );
+}

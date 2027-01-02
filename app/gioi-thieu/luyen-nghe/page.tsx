@@ -25,7 +25,7 @@ const LISTENING_INTRO: FeatureIntroConfig = {
   title: 'Luyện nghe tiếng Anh theo 7 cấp độ từ Beginner đến C2',
   lead: '70 bài nghe chia đều 7 cấp độ, kết hợp Trắc nghiệm và Nghe chép cùng 3 tốc độ đọc, giúp học sinh nghe hiểu chắc từng câu.',
   primaryLabel: 'Vào luyện nghe',
-  primaryHref: '/listening-demo',
+  primaryHref: '/listening-demo?from=home',
   highlightsTitle: 'Tóm tắt nhanh',
   highlights: [
     { label: 'Kho bài nghe', value: '70 bài (7 cấp × 10 bài)' },
