@@ -8,7 +8,7 @@ import { FIGHT_CSS } from '../kit/fight/fightCss';
 import ParallaxScene from '../kit/fight/ParallaxScene';
 import { CornerButtons } from '../kit/fight/FightHud';
 import LobbyScreen from '../kit/fight/LobbyScreen';
-import { ResultScreen } from '../kit/fight/FlowOverlays';
+import { ResultExitLink, ResultScreen } from '../kit/fight/FlowOverlays';
 import { useFxLevel } from '../kit/fight/useFightKit';
 import { HEROES, HeroPortrait } from '../kit/fight/heroes';
 import { isHeroId, type HeroId } from '../kit/fight/heroes/heroData';
@@ -140,6 +140,8 @@ export interface FishingResultProps {
   onAgain: (() => void) | null;
   /** The full result (the server's grading, the board, the review list) under this card. */
   onDetails: () => void;
+  /** Nút quay về (02/01/2027): the way out when not played alone ("Về Góc học sinh", a text button). */
+  onExit?: () => void;
   /** The server has not graded yet, or could not. */
   note?: ReactNode;
 }
@@ -168,7 +170,12 @@ export function FishingResult(p: FishingResultProps) {
             againLabel={FISH_RESULT.again}
             onChangeLevel={p.onDetails}
             changeLabel={FISH_RESULT.details}
-            note={p.note}
+            note={
+              <>
+                {p.note}
+                {p.onExit && <ResultExitLink onClick={p.onExit} />}
+              </>
+            }
           />
         </div>
       </FishingBackdrop>

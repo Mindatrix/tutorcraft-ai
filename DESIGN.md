@@ -55,6 +55,7 @@ Danh sách này phải khớp mã: test `tests/huong-1-tokens.test.ts` so mọi 
 - Khu Flashcard (01/01/2027), `data-tc-h1` + `data-tc-zone` đặt tại trang route:
   - Khu gia sư (`data-tc-zone="tutor"`): `app/flashcard-demo/page.tsx`, `app/flashcard-demo/deck/[id]/page.tsx`, `app/flashcard-demo/edit/[id]/page.tsx`, `app/flashcard-demo/deck/[id]/print/page.tsx`, `app/flashcard-demo/phong-cua-lop/page.tsx`, `app/flashcard-demo/report/page.tsx`;
   - Khu học sinh (`data-tc-zone="student"`): `app/flashcard-demo/bai-cua-toi/page.tsx`, `app/flashcard-demo/luyen-nhanh/page.tsx`, `app/flashcard-demo/dau-voi-ban/page.tsx`, `app/flashcard-demo/review/page.tsx`, `app/flashcard-demo/deck/[id]/flip/page.tsx`, `app/flashcard-demo/deck/[id]/learn/page.tsx`, `app/flashcard-demo/deck/[id]/match/page.tsx`, `app/flashcard-demo/deck/[id]/practice/page.tsx`, `app/flashcard-demo/deck/[id]/quiz/page.tsx`, `app/flashcard-demo/deck/[id]/type/page.tsx`, khung chờ `app/student/lessons/[lid]/play/page.tsx`.
+- Trang lỗi (02/01/2027, nút quay về): `src/components/site/PageProblem.tsx`, dùng cho `app/not-found.tsx`, `app/error.tsx`, `app/global-error.tsx`; một nút chính, một link phụ, không hiện chi tiết lỗi.
 
 Còn lại trong kế hoạch ba màn đầu: màn đang chơi Đua thuyền.
 

@@ -8,6 +8,7 @@
 // the game up from the server; a refused move (another tab, an old board) reads the game again.
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { initAudio, setSfxEnabled } from '../../../client/audio';
@@ -16,6 +17,8 @@ import { ApiError, sessionApi, type FinalizeResponse, type SessionView } from '.
 import { load, remove, save } from '../../../client/storage';
 import { isInCheck, materialScore } from '../../../engine/chess';
 import { startKitMusic } from '../kit/fight/kitMusic';
+import { STUDENT_HOME_LABEL } from '../kit/fight/FlowOverlays';
+import { LeaveDialog } from '../kit/GameFrame';
 import { HERO_IDS, heroById } from '../kit/fight/heroes/heroData';
 import ChessBoard from './ChessBoard';
 import { botHeroFor } from './ChessBoardDemo';
@@ -75,6 +78,10 @@ export const CHESS_LEAVE_LABEL = 'Về Bài của tôi';
  */
 export const CHESS_SOLO_TALL = 'group-data-[solo]/cv:min-h-12';
 
+/** Nút quay về (02/01/2027): leaving a game still running, opened by code or link (no autostart). */
+export const CHESS_LEAVE_TITLE = 'Rời ván cờ?';
+export const CHESS_LEAVE_BODY = 'Ván vẫn tính giờ trên máy chủ. Mở lại đúng đường dẫn này trên máy này để chơi tiếp khi ván còn giờ.';
+
 /** The answer just given, shown for VERDICT_MS before the server's next board. */
 interface Graded {
   chosen: number | null;
@@ -114,6 +121,10 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
   const driveRef = useRef<() => void>(() => {});
   const heroId = HERO_IDS[0];
   const botHeroId = botHeroFor(heroId);
+  // Nút quay về (02/01/2027): by code or link the way back is Góc học sinh; asked first while playing.
+  const router = useRouter();
+  const [askLeave, setAskLeave] = useState(false);
+  const toStudent = () => router.push('/student');
 
   /** A board from the server: the moves rebuilt here; a reload shows them all at once. */
   const adopt = (v: SessionView, at: number, instant = false) => {
@@ -358,7 +369,7 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
 
 
   if (stage === 'intro' && autostart) return <ChessOpening notice={notice} onRetry={() => void begin()} onLeave={autostart.onLeave} leaveLabel={autostart.leaveLabel} />;
-  if (stage === 'intro') return <ChessIntro name={name} onName={setName} starting={starting} notice={notice} onStart={() => void begin()} />;
+  if (stage === 'intro') return <ChessIntro name={name} onName={setName} starting={starting} notice={notice} onStart={() => void begin()} onBack={toStudent} />;
   if (!view?.chess || !timeline) return <div className="min-h-dvh bg-slate-950 p-4 text-base text-white">Đang mở ván cờ…</div>;
 
   const c = view.chess;
@@ -424,7 +435,18 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
               {autostart.leaveLabel ?? CHESS_LEAVE_LABEL}
             </button>
           </div>
-        ) : null}
+        ) : (
+          <div className="flex justify-end px-2 pb-2">
+            <button
+              type="button"
+              onClick={() => (stage === 'playing' && !c.end ? setAskLeave(true) : toStudent())}
+              className="min-h-12 rounded-2xl bg-slate-950/85 px-3 text-base font-bold text-white outline-none ring-2 ring-white/15 focus-visible:ring-white"
+              data-chess-back
+            >
+              {STUDENT_HOME_LABEL}
+            </button>
+          </div>
+        )}
 
         <div className="mx-auto flex flex-col items-center gap-2 lg:flex-row lg:items-start lg:justify-center">
           <div className="flex flex-col gap-2" style={{ width: layout.boardPx + 2 * layout.borderPx, marginInline: layout.marginPx }}>
@@ -496,6 +518,12 @@ export default function ChessServerMatch({ battleId, variant, nickname, avatar, 
           {...(autostart?.onLeave ? { solo: { leaveLabel: autostart.leaveLabel ?? CHESS_LEAVE_LABEL, muted, onToggleMute: toggleMute } } : {})}
         />
       ) : null}
+      {/* LeaveDialog is absolute inset-0: a fixed box over the whole screen, however far the page scrolled. */}
+      {askLeave && stage === 'playing' ? (
+        <div className="fixed inset-0 z-[60]" data-chess-leave-dialog>
+          <LeaveDialog title={CHESS_LEAVE_TITLE} body={CHESS_LEAVE_BODY} idPrefix="cv" onStay={() => setAskLeave(false)} onLeave={toStudent} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -523,7 +551,7 @@ function ChessOpening({ notice, onRetry, onLeave, leaveLabel }: { notice: string
   );
 }
 
-function ChessIntro({ name, onName, starting, notice, onStart }: { name: string; onName: (v: string) => void; starting: boolean; notice: string | null; onStart: () => void }) {
+function ChessIntro({ name, onName, starting, notice, onStart, onBack }: { name: string; onName: (v: string) => void; starting: boolean; notice: string | null; onStart: () => void; onBack: () => void }) {
   return (
     <div className="cv-root relative min-h-dvh overflow-x-hidden p-3 text-white" data-chess-intro>
       <style>{CHESS_CSS}</style>
@@ -559,6 +587,9 @@ function ChessIntro({ name, onName, starting, notice, onStart }: { name: string;
           data-chess-start
         >
           {starting ? 'Đang mở ván…' : 'Bắt đầu ván'}
+        </button>
+        <button type="button" onClick={onBack} className="mt-2 min-h-12 w-full rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white" data-chess-intro-back>
+          {STUDENT_HOME_LABEL}
         </button>
       </div>
     </div>
@@ -624,8 +655,8 @@ function ChessResult({ final, onAgain, onLeave, solo }: { final: FinalizeRespons
               {solo?.leaveLabel ?? CHESS_LEAVE_LABEL}
             </button>
           ) : (
-            <Link href="/" className="flex min-h-11 items-center justify-center rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white">
-              Về trang chủ
+            <Link href="/student" className="flex min-h-12 items-center justify-center rounded-2xl bg-slate-700 px-3 text-base font-bold text-white outline-none focus-visible:ring-4 focus-visible:ring-white" data-chess-result-back>
+              {STUDENT_HOME_LABEL}
             </Link>
           )}
         </div>

@@ -37,7 +37,7 @@ import { STAGE_DEPTHS, STAGE_SCROLL_QUERY, STAGE_SLIDE_QUERY, stageCard, stageCa
 import { MAGNET_MAX, magnetPull } from '../src/components/home/HomeMagneticLink';
 import { signupAsked } from '../src/components/auth/signupParam';
 import { PLAY_CHOICES, playChoicesOn } from '../src/config/playChoices';
-import { STUDY_TOOLS } from '../src/config/studyTools';
+import { STUDY_TOOLS, withFrom } from '../src/config/studyTools';
 import { TOOL_CARDS } from '../src/components/tools/toolsList';
 
 // Trang bìa v2, round 3 (Đạt, 23/12/2026): one hero for both themes (the night sea, its video, white
@@ -94,15 +94,16 @@ describe('home page: the page, its own top bar, the footer', () => {
     const tools = out.find((i) => i.id === 'tools');
     assert.ok(tools && tools.kind === 'menu');
     assert.deepEqual(tools.items.map((t) => [t.label, t.href]), [
-      ['Từ điển', '/dictionary-demo'],
-      ['Ngữ pháp', '/dictionary-demo?tab=ngu-phap'],
-      ['IPA', '/ipa-demo'],
+      // Nút quay về (02/01/2027): links from Trang chủ carry from=home (the back button returns here).
+      ['Từ điển', '/dictionary-demo?from=home'],
+      ['Ngữ pháp', '/dictionary-demo?tab=ngu-phap&from=home'],
+      ['IPA', '/ipa-demo?from=home'],
       ['Luyện nghe', '/gioi-thieu/luyen-nghe'],
       ['Luyện viết', '/gioi-thieu/luyen-viet'],
     ]);
     const href = (id: string, list = out) => (list.find((i) => i.id === id) as { href?: string } | undefined)?.href;
     assert.equal(href('games'), '#tro-choi');
-    assert.equal(href('flashcard'), STUDY_TOOLS.find((t) => t.id === 'flashcard')!.href);
+    assert.equal(href('flashcard'), `${STUDY_TOOLS.find((t) => t.id === 'flashcard')!.href}?from=home`);
     assert.equal(href('desk'), '/tutor');
     assert.equal(href('account'), HOME_SIGNUP_HREF);
     const signedIn = homeNavItems(true);
@@ -340,9 +341,10 @@ describe('home page: the bands after the games', () => {
     const links = [...html.matchAll(/<a ([^>]*)>/g)].map((m) => [m[1].match(/data-home-tool="([a-z]+)"/)?.[1] ?? '', (m[1].match(/href="([^"]+)"/)?.[1] ?? '').replace(/&amp;/g, '&')]);
     assert.deepEqual(links.map((l) => l[0]), ['flashcard', 'dictionary', 'grammar', 'ipa', 'listening', 'writing']);
     assert.deepEqual([...HOME_TOOL_IDS], links.map((l) => l[0]));
-    const expected: Record<string, string> = { flashcard: '/flashcard-demo', listening: '/gioi-thieu/luyen-nghe', writing: '/gioi-thieu/luyen-viet' };
+    const expected: Record<string, string> = { flashcard: '/flashcard-demo?from=home', listening: '/gioi-thieu/luyen-nghe', writing: '/gioi-thieu/luyen-viet' };
     for (const [id, href] of links) {
-      assert.equal(href, expected[id] ?? TOOL_CARDS.find((t) => t.id === id)!.href, id);
+      // Nút quay về (02/01/2027): the tool's path plus from=home.
+      assert.equal(href, expected[id] ?? withFrom(TOOL_CARDS.find((t) => t.id === id)!.href, 'home'), id);
       assert.ok(existsSync(pageOf(href)), href);
     }
     assert.equal(homeTools()[0].blurb, 'Lật thẻ, học, trắc nghiệm và luyện tập bộ từ của bạn.');

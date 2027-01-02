@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Zap, Shield, Snowflake, Eye, Timer, Volume2, VolumeX, Music, RotateCcw, Trophy, Gift, WifiOff, Lock, ScrollText, AlertTriangle, Loader2 } from 'lucide-react';
+import { Zap, Shield, Snowflake, Eye, Timer, Volume2, VolumeX, Music, RotateCcw, Trophy, Gift, WifiOff, Lock, ScrollText, AlertTriangle, Loader2, LogOut } from 'lucide-react';
 import {
   FEEDBACK_MS,
   TAP_MIN_MS,
@@ -119,6 +119,8 @@ import { flatLookFor } from './games/kit/hero/flatLook';
 import { teamLegs, type TeamId } from './games/kayak/raceView';
 import { catches as fishCatches } from './games/fishingRules';
 import ReviewLaterList from './games/kit/ReviewLaterList';
+import { STUDENT_HOME_LABEL } from './games/kit/fight/FlowOverlays';
+import { LeaveDialog } from './games/kit/GameFrame';
 import { playableGame } from '../config/gameFlags';
 import { ARENA_TRY_PARAM, arenaTryAsked } from '../config/gameFlags';
 import { BANH_MI_TRY_PARAM, banhMiTryAsked } from '../config/gameFlags';
@@ -187,6 +189,11 @@ export interface ArenaAutostart {
    */
   leaveLabel?: string;
 }
+
+/** Nút quay về (02/01/2027): leaving an ordinary test (not a full-screen game) while answering. */
+export const QUIZ_LEAVE_TITLE = 'Dừng làm bài?';
+/** The session token stays on this device (resumed on return while the server still knows it). */
+export const QUIZ_LEAVE_BODY = 'Câu đã trả lời vẫn được giữ. Em có thể vào lại trên máy này để làm tiếp khi phiên còn hiệu lực.';
 
 /** secureChannelReady() never changes while the page is open. */
 const noSubscribe = () => () => undefined;
@@ -778,6 +785,8 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const router = useRouter();
   // Demo (U6): /student is the demo entry itself, so leaving goes back to its picker.
   const leave = () => (autostart?.onLeave ? autostart.onLeave() : router.push('/student'));
+  /** Nút quay về (02/01/2027): an ordinary test asks first (LeaveDialog) while a question is open. */
+  const [askLeave, setAskLeave] = useState(false);
   const classSession = view?.slot !== undefined;
   // A class game (step 2): the class room — waiting room, start, pause, end; in Đua thuyền its
   // scores (at most every ~2 s) also move the team boats.
@@ -877,6 +886,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
   const banhMiFull = banhMiGame && phase === 'playing' && !!display;
   const fieldFull = fieldGame && phase === 'playing' && !!display;
   const fullScreen = fishFull || kayakFull || climbFull || tugFull || raidFull || arenaFull || banhMiFull || fieldFull;
+  // The old mode stage brings its own "Rời trận" (ArenaHUD): no second way out on the top bar then.
+  const modeHud = !isRace && gamified && !!world && world !== 'kayak_rush' && !(world === 'river_fishing' && terms?.steps) && !fishFull && !climbGame && !tugGame && !raidGame && !arenaGame && !banhMiGame && !fieldGame;
+  const quizLeaveShown = phase === 'playing' && !fullScreen && !modeHud;
   // Leo núi: the server's climb, and whether it beat the best kept on this device.
   const climbDone = climbGame && final && !final.flagged ? (final.climb ?? null) : null;
   const climbRecord = !!climbDone && !classSession && isNewClimbBest(climbBest, climbDone);
@@ -1035,6 +1047,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             setSwitching(true);
             void switchStudent(token);
           }}
+          onLeave={leave}
         />
       )}
       {phase === 'playing' && classSession && roomStatus !== 'lobby' && <ClassStatusBar paused={roomStatus === 'paused'} offline={roomOffline} />}
@@ -1077,8 +1090,19 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             <button onClick={toggleMute} aria-pressed={!muted} aria-label={muted ? 'Bật hiệu ứng âm thanh' : 'Tắt hiệu ứng âm thanh'} title={muted ? 'Bật hiệu ứng' : 'Tắt hiệu ứng'} className={`grid place-items-center p-2 pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-xl border ${gamified ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-300 hover:bg-slate-100'}`}>
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
+            {quizLeaveShown && (
+              <button type="button" onClick={() => setAskLeave(true)} aria-label="Thoát bài, về Góc học sinh" className={`flex min-h-12 items-center gap-1.5 rounded-xl border px-3 text-sm font-bold ${gamified ? 'border-slate-700 hover:bg-slate-800' : 'border-slate-300 hover:bg-slate-100'}`} data-quiz-leave>
+                <LogOut className="w-4 h-4" aria-hidden /> Thoát
+              </button>
+            )}
           </div>
         </div>
+        {/* LeaveDialog is absolute inset-0: a fixed box covers the whole screen, however far the page scrolled. */}
+        {askLeave && quizLeaveShown && (
+          <div className="fixed inset-0 z-[60] m-0 text-white" data-quiz-leave-dialog>
+            <LeaveDialog title={QUIZ_LEAVE_TITLE} body={QUIZ_LEAVE_BODY} idPrefix="quiz" onStay={() => setAskLeave(false)} onLeave={leave} />
+          </div>
+        )}
 
         {/* Demo (U6): opening the game, or the reason it did not open */}
         {phase === 'lobby' && autostart && (
@@ -1343,6 +1367,9 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               {starting && <Loader2 className="w-5 h-5 animate-spin" />} {classOpen ? (classInfo?.status === 'lobby' ? 'Vào phòng chờ' : 'Vào trận lớp') : lobbyGame ? lobbyLook.cta : gamified ? '⚔️ Enter Battle' : 'Start Test'}
             </button>
             {netError && <p role="alert" className="text-sm text-rose-400">{netError}</p>}
+            <button type="button" onClick={leave} className={`mx-auto flex min-h-12 items-center px-3 text-base font-semibold underline underline-offset-4 ${muted2}`} data-lobby-leave>
+              {STUDENT_HOME_LABEL}
+            </button>
           </div>
         )}
 
@@ -1394,6 +1421,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             best={display.maxCombo ?? 0}
             onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
             onDetails={() => setKitCard(false)}
+            onExit={leave}
             note={
               finalError ? (
                 <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{KAYAK_RESULT.details}” để nộp lại.</p>
@@ -1434,6 +1462,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               bestStreak={climbDone?.bestStreak ?? display.maxCombo ?? 0}
               onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
               onDetails={() => setKitCard(false)}
+              onExit={leave}
               note={
                 finalError ? (
                   <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{CLIMB_RESULT.details}” để nộp lại.</p>
@@ -1480,6 +1509,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               best={display.maxCombo ?? 0}
               onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
               onDetails={() => setKitCard(false)}
+              onExit={leave}
               note={
                 finalError ? (
                   <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{TUG_RESULT.details}” để nộp lại.</p>
@@ -1500,6 +1530,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
             onDetails={() => setKitCard(false)}
             {...(autostart?.leaveLabel ? { onLeave: leave, leaveLabel: autostart.leaveLabel, music: musicOn, onToggleMusic: toggleMusic, muted, onToggleMute: toggleMute } : {})}
+            onExit={autostart?.leaveLabel ? undefined : leave}
             note={
               finalError ? (
                 <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “Xem chi tiết” để nộp lại.</p>
@@ -1518,6 +1549,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
             onDetails={() => setKitCard(false)}
             {...(autostart?.leaveLabel ? { onLeave: leave, leaveLabel: autostart.leaveLabel, music: musicOn, onToggleMusic: toggleMusic, muted, onToggleMute: toggleMute } : {})}
+            onExit={autostart?.leaveLabel ? undefined : leave}
             note={
               finalError ? (
                 <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “Xem chi tiết” để nộp lại.</p>
@@ -1532,6 +1564,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
         {arenaGame && phase === 'result' && display?.arena && !classSession && kitCard && (
           <ArenaResultCard
             {...(autostart?.leaveLabel ? { onLeave: leave, leaveLabel: autostart.leaveLabel, music: musicOn, onToggleMusic: toggleMusic, muted, onToggleMute: toggleMute } : {})}
+            onExit={autostart?.leaveLabel ? undefined : leave}
             heroId={raidHero}
             arena={display.arena}
             total={display.arena.total}
@@ -1560,6 +1593,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             best={display.maxCombo ?? 0}
             onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
             onDetails={() => setKitCard(false)}
+            onExit={leave}
             note={
               finalError ? (
                 <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{FISH_RESULT.details}” để nộp lại.</p>
@@ -1586,6 +1620,7 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
               best={r?.bestStreak ?? 0}
               onAgain={final && !final.flagged && showRetry({ allowRetry: scenario.allowRetry, demo: isDemoBattleId(battle.id), classMatch: false }) ? () => void start() : null}
               onDetails={() => setKitCard(false)}
+              onExit={leave}
               note={
                 finalError ? (
                   <p role="alert" className="rounded-xl bg-rose-950 px-3 py-2 text-sm font-bold text-rose-100">Chưa gửi được kết quả. Bấm “{KIT_RESULT.details}” để nộp lại.</p>
@@ -2277,6 +2312,12 @@ export default function BattleArena({ battle, variant, prefs, autostart }: { bat
             {autostart?.leaveLabel && (
               <button onClick={leave} className="tc-sticker w-full max-w-sm mx-auto !bg-white" data-solo-back>
                 {autostart.leaveLabel}
+              </button>
+            )}
+            {/* Nút quay về (02/01/2027): code, link, class match, Chơi thử: also when flagged or still without final. */}
+            {!autostart?.leaveLabel && (
+              <button onClick={leave} className="tc-sticker w-full max-w-sm mx-auto min-h-12 !bg-white" data-result-back>
+                {STUDENT_HOME_LABEL}
               </button>
             )}
           </div>

@@ -219,12 +219,14 @@ export default function HomePracticeView() {
       <header className="sticky top-0 z-30 border-b border-tc-line bg-tc-card">
         <div className="mx-auto flex min-h-[56px] max-w-[1040px] items-center justify-between gap-2 px-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
+            {/* Nút quay về (02/01/2027): the student's lessons (API) go back to "Của em"; sample data keeps Thư viện. */}
             <Link
-              href="/flashcard-demo"
+              href={isApiMode ? '/student/me' : '/flashcard-demo'}
               className="inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-full border border-tc-line-strong bg-tc-card px-3 text-xs font-semibold text-tc-ink hover:bg-tc-paper"
+              data-practice-back={isApiMode ? 'me' : 'library'}
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Thư viện</span>
+              <span>{isApiMode ? 'Của em' : 'Thư viện'}</span>
             </Link>
             <div className="min-w-0">
               <p className="truncate text-xs font-bold uppercase tracking-wider text-tc-sea-text">
@@ -238,9 +240,16 @@ export default function HomePracticeView() {
             </div>
           </div>
 
+          <div className="flex shrink-0 items-center gap-1">
+          {isApiMode && (
+            <Link href="/flashcard-demo" className="inline-flex min-h-12 items-center px-2 text-xs font-semibold text-tc-ink underline underline-offset-2 hover:no-underline" data-practice-library>
+              Thư viện
+            </Link>
+          )}
           <span className="max-w-[120px] shrink-0 truncate rounded-full border border-tc-line bg-tc-paper px-3 py-1 text-xs font-bold text-tc-ink sm:max-w-none">
             {isApiMode ? 'Chế độ API' : `Lớp ${FIXTURE_CLASS_CODE}`}
           </span>
+          </div>
         </div>
       </header>
 

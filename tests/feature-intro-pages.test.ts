@@ -23,7 +23,8 @@ test('feature-intro: 2 trang giới thiệu có data-tc-page, TcSiteBar, SiteFoo
   const writingHtml = renderToStaticMarkup(createElement(WritingIntroPage));
   assert.match(writingHtml, /data-tc-page/);
   assert.match(writingHtml, /data-tc-site-bar/);
-  assert.match(writingHtml, /href="\/writing-demo"/);
+  // Nút quay về (02/01/2027): the intro pages are reached from Trang chủ, so they pass from=home on.
+  assert.match(writingHtml, /href="\/writing-demo\?from=home"/);
   assert.match(writingHtml, /Vào luyện viết/);
   assert.match(writingHtml, /href="\/"/);
   assert.match(writingHtml, /Về trang chủ/);
@@ -32,7 +33,7 @@ test('feature-intro: 2 trang giới thiệu có data-tc-page, TcSiteBar, SiteFoo
   const listeningHtml = renderToStaticMarkup(createElement(ListeningIntroPage));
   assert.match(listeningHtml, /data-tc-page/);
   assert.match(listeningHtml, /data-tc-site-bar/);
-  assert.match(listeningHtml, /href="\/listening-demo"/);
+  assert.match(listeningHtml, /href="\/listening-demo\?from=home"/);
   assert.match(listeningHtml, /Vào luyện nghe/);
   assert.match(listeningHtml, /href="\/"/);
   assert.match(listeningHtml, /Về trang chủ/);

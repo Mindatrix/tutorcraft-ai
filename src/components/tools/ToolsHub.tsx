@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import SiteFooter from '../site/SiteFooter';
 import { TOOL_CARDS, TOOLS_TOP_LINKS } from './toolsList';
+import { withFrom } from '../../config/studyTools';
 import { TcSiteBar } from '../ui/TcSiteBar';
 import { tcButtonClasses } from '../ui/TcButton';
 import { tcCardClasses } from '../ui/TcCard';
@@ -35,7 +36,8 @@ export default function ToolsHub() {
                 <h2 className="text-xl font-extrabold text-tc-ink break-words">{t.title}</h2>
                 <p className="text-base text-tc-ash">{t.blurb}</p>
               </div>
-              <Link href={t.href} className={`${go} mt-auto self-start`}>
+              {/* Nút quay về (02/01/2027): from=tools, but not on "Bài được giao" (a student's page). */}
+              <Link href={t.id === 'assigned' ? t.href : withFrom(t.href, 'tools')} className={`${go} mt-auto self-start`}>
                 Mở {t.title}
               </Link>
             </li>
