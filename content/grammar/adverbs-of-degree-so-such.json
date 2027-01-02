@@ -1,0 +1,150 @@
+{
+  "id": "adverbs-of-degree-so-such",
+  "title_vi": "Trạng từ mức độ (very, quite, rather, really) và cấu trúc so / such ... that",
+  "title_en": "Adverbs of degree & so / such ... that",
+  "group": "adjectives",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Trạng từ mức độ + tính từ / trạng từ: fairly / quite / pretty / rather / very / really / extremely + adj/adv\nSo ... that: S + V + SO + tính từ / trạng từ + that + S + V (hoặc so many / so much + N + that)\nSuch ... that: S + V + SUCH + (a / an) + tính từ + DANH TỪ + that + S + V",
+    "negative": "KHÔNG dùng very trước tính từ cực độ (không viết: very freezing, very exhausted -> dùng: absolutely freezing, completely exhausted).",
+    "question": "Nhận diện nhanh so vs such: theo sau là TÍNH TỪ/TRẠNG TỪ đứng một mình -> SO; theo sau là CỤM DANH TỪ -> SUCH."
+  },
+  "usage": [
+    "Trạng từ mức độ giúp điều chỉnh sắc thái chính xác hơn: quite / fairly / pretty (khá), rather (khá — hay dùng cho nhận xét hơi tiêu cực hoặc bất ngờ: rather chilly), very / really / extremely (rất / cực kỳ).",
+    "Phân biệt tính từ chia mức được (gradable: cold, tired, big -> đi với very / quite / extremely) và tính từ cực độ (extreme: freezing, exhausted, huge, delicious -> đi với absolutely / completely / totally / really, KHÔNG dùng very).",
+    "Cấu trúc SO ... THAT (quá... đến nỗi mà): đi với tính từ hoặc trạng từ đứng lẻ (The lantern trail was so bright that we didn't need flashlights), và ngoại lệ với lượng từ: so many / so few + N số nhiều, so much / so little + N không đếm được.",
+    "Cấu trúc SUCH ... THAT: luôn đi với CỤM DANH TỪ (nhớ giữ a/an cho danh từ đếm được số ít: It was such a peaceful evening that nobody wanted to leave; không dùng a/an với số nhiều hay không đếm được: such delicious soup)."
+  ],
+  "signals": [
+    "So + tính từ / trạng từ + that | So + many / much / few / little + danh từ + that",
+    "Such + (a / an) + tính từ + danh từ + that",
+    "Tính từ cực độ (freezing, boiling, tiny, furious, exhausted, terrified) -> absolutely / completely / really (không dùng very)"
+  ],
+  "exam_traps": [
+    "Dùng so trước cụm danh từ: viết sai \"It was so a heavy basket that...\" -> phải dùng \"such a heavy basket that...\" (hoặc \"the basket was so heavy that...\").",
+    "Dùng such với many / much: viết sai \"such many books\" -> bắt buộc dùng \"so many books\" / \"so much noise\".",
+    "Dùng very với tính từ cực độ: viết sai \"very exhausted\" hoặc \"very freezing\" -> sửa thành \"utterly/completely exhausted\", \"absolutely freezing\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "It was so a windy afternoon that our kites snapped their strings.",
+      "right": "It was such a windy afternoon that our kites snapped their strings.",
+      "note": "Trước cụm danh từ có mạo từ (a windy afternoon) phải dùng such, không dùng so."
+    },
+    {
+      "wrong": "There were such many visitors at the harbor that the ferry ran twice.",
+      "right": "There were so many visitors at the harbor that the ferry ran twice.",
+      "note": "Đi với many / much / few / little luôn dùng so (so many visitors)."
+    },
+    {
+      "wrong": "After hiking fifteen kilometers in thick mud, we felt very exhausted.",
+      "right": "After hiking fifteen kilometers in thick mud, we felt completely exhausted.",
+      "note": "Exhausted là tính từ cực độ nên đi với completely / utterly / really thay vì very."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The cinnamon tea was so fragrant that we could smell it from the front porch.",
+      "vi": "Ấm trà quế thơm đến nỗi chúng tôi đứng ngoài hiên trước cũng ngửi thấy."
+    },
+    {
+      "en": "Uncle Nam is such a patient craftsman that children love watching him carve wood.",
+      "vi": "Chú Nam là một nghệ nhân kiên nhẫn đến mức lũ trẻ rất thích đứng xem chú chạm gỗ."
+    },
+    {
+      "en": "The mountain stream felt absolutely freezing when we dipped our fingers in.",
+      "vi": "Dòng suối núi lạnh buốt hoàn toàn khi chúng tôi nhúng tay vào."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "It was ___ a clear autumn morning that we could spot the distant lighthouse.",
+      "options": [
+        "so",
+        "such",
+        "very",
+        "too"
+      ],
+      "answerIndex": 1,
+      "explanation": "Trước cụm danh từ đếm được số ít (a clear autumn morning) dùng such ... that."
+    },
+    {
+      "question": "She explained the weaving pattern ___ clearly that even beginners finished early.",
+      "options": [
+        "such",
+        "very",
+        "so",
+        "quite"
+      ],
+      "answerIndex": 2,
+      "explanation": "Trước trạng từ clearly đứng một mình trong cấu trúc ... that dùng so."
+    },
+    {
+      "question": "There was ___ much mist over the bay that the morning boat waited an hour.",
+      "options": [
+        "so",
+        "such",
+        "very",
+        "rather"
+      ],
+      "answerIndex": 0,
+      "explanation": "Trước much / many + danh từ luôn dùng so (so much mist)."
+    },
+    {
+      "question": "The baked sweet potatoes from the clay oven tasted ___ delicious.",
+      "options": [
+        "very",
+        "fairly",
+        "slightly",
+        "absolutely"
+      ],
+      "answerIndex": 3,
+      "explanation": "Delicious là tính từ cực độ nên đi với trạng từ mức độ cực đại: absolutely (hoặc really)."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG cấu trúc so / such ... that.",
+      "options": [
+        "They are so kind neighbors that everyone enjoys chatting with them.",
+        "They are such kind neighbors that everyone enjoys chatting with them.",
+        "They are such a kind neighbors that everyone enjoys chatting with them.",
+        "They are very kind neighbors that everyone enjoys chatting with them."
+      ],
+      "answerIndex": 1,
+      "explanation": "Neighbors là danh từ số nhiều nên dùng such kind neighbors that (không thêm a)."
+    }
+  ],
+  "related": [
+    "enough-and-too",
+    "adverbs-of-manner",
+    "nominalized-adjectives-and-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

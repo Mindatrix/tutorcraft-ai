@@ -1,9 +1,10 @@
 import type { CefrLevel, PartOfSpeech } from '../flashcard/types';
+import { buildPhraseCandidates, cleanLookupQuery } from './lemmatize';
 import type { DictionaryEntry, DictionarySuggestion } from './types';
 
 /**
  * Định dạng tuple gọn trong public/data/dictionary/index.json:
- * [word, level, partOfSpeech, vietnamesePrimary, ipa, shardKey]
+ * [word, level, partOfSpeech, vietnamesePrimary, ipa, levelKey]
  */
 export type DictionaryIndexTuple = [
   word: string,
@@ -11,7 +12,7 @@ export type DictionaryIndexTuple = [
   partOfSpeech: PartOfSpeech,
   vietnamese: string,
   ipa: string,
-  shard: string,
+  levelKey: string,
 ];
 
 export interface DictionaryIndexPayload {
@@ -28,11 +29,21 @@ export interface DictionaryShardPayload {
   entries: DictionaryEntry[];
 }
 
-const INDEX_URL = '/data/dictionary/index.json';
+export interface DictionaryLevelPayload {
+  level: CefrLevel;
+  count: number;
+  entries: DictionaryEntry[];
+}
+
+const INDEX_URL = '/data/dictionary/index.json?v=2';
+const LEVELS_BASE_URL = '/data/dictionary/levels';
 const SHARD_BASE_URL = '/data/dictionary/shards';
 
 let cachedIndex: DictionaryIndexTuple[] | null = null;
 let pendingIndexPromise: Promise<DictionaryIndexTuple[]> | null = null;
+
+const cachedLevels = new Map<string, Map<string, DictionaryEntry>>();
+const pendingLevelPromises = new Map<string, Promise<Map<string, DictionaryEntry>>>();
 
 const cachedShards = new Map<string, Map<string, DictionaryEntry>>();
 const pendingShardPromises = new Map<string, Promise<Map<string, DictionaryEntry>>>();
@@ -91,7 +102,52 @@ export async function loadDictionaryIndex(): Promise<DictionaryIndexTuple[]> {
 }
 
 /**
+ * Tải đúng 1 file từ điển theo cấp độ (ví dụ /data/dictionary/levels/b1.json) và cache trong bộ nhớ.
+ */
+export async function loadDictionaryLevel(
+  levelKey: string,
+): Promise<Map<string, DictionaryEntry>> {
+  const normalizedKey = levelKey.trim().toLowerCase();
+  const existing = cachedLevels.get(normalizedKey);
+  if (existing) return existing;
+
+  const pending = pendingLevelPromises.get(normalizedKey);
+  if (pending) return pending;
+
+  if (typeof fetch === 'undefined') {
+    return new Map();
+  }
+
+  const promise = (async () => {
+    try {
+      const res = await fetch(
+        `${LEVELS_BASE_URL}/${encodeURIComponent(normalizedKey)}.json`,
+        { cache: 'force-cache' },
+      );
+      if (!res.ok) return new Map<string, DictionaryEntry>();
+      const payload = (await res.json()) as Partial<DictionaryLevelPayload>;
+      const map = new Map<string, DictionaryEntry>();
+      if (Array.isArray(payload.entries)) {
+        for (const entry of payload.entries) {
+          map.set(normalizeQueryText(entry.word), entry);
+        }
+      }
+      cachedLevels.set(normalizedKey, map);
+      return map;
+    } catch {
+      return new Map<string, DictionaryEntry>();
+    } finally {
+      pendingLevelPromises.delete(normalizedKey);
+    }
+  })();
+
+  pendingLevelPromises.set(normalizedKey, promise);
+  return promise;
+}
+
+/**
  * Tải đúng 1 shard chữ cái đầu (ví dụ /data/dictionary/shards/a.json) và cache trong bộ nhớ.
+ * Giữ lại để tương thích ngược với tra từ nhanh trong Luyện nghe.
  */
 export async function loadDictionaryShard(
   shardKey: string,
@@ -154,18 +210,85 @@ function tupleToSuggestion(item: DictionaryIndexTuple): DictionarySuggestion {
 }
 
 /**
- * Gợi ý khi gõ từ cả 23 từ mẫu lẫn chỉ mục tĩnh A1–A2 (hỗ trợ tiếng Anh và tiếng Việt).
- * Khi trùng từ, ưu tiên 23 từ mẫu hiện có.
+ * Khoảng cách chỉnh sửa Damerau-Levenshtein có giới hạn (phục vụ gợi ý chính tả nhanh).
+ * Trả về maxDist + 1 nếu vượt ngưỡng.
+ */
+export function boundedEditDistance(a: string, b: string, maxDist = 2): number {
+  const lenA = a.length;
+  const lenB = b.length;
+  if (Math.abs(lenA - lenB) > maxDist) return maxDist + 1;
+  if (a === b) return 0;
+
+  const prev2 = new Array<number>(lenB + 1).fill(0);
+  const prev1 = new Array<number>(lenB + 1).fill(0);
+  const curr = new Array<number>(lenB + 1).fill(0);
+
+  for (let j = 0; j <= lenB; j++) prev1[j] = j;
+
+  for (let i = 1; i <= lenA; i++) {
+    curr[0] = i;
+    let rowMin = curr[0];
+    for (let j = 1; j <= lenB; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(
+        prev1[j] + 1,
+        curr[j - 1] + 1,
+        prev1[j - 1] + cost,
+      );
+      if (
+        i > 1 &&
+        j > 1 &&
+        a[i - 1] === b[j - 2] &&
+        a[i - 2] === b[j - 1]
+      ) {
+        val = Math.min(val, prev2[j - 2] + 1);
+      }
+      curr[j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+    for (let j = 0; j <= lenB; j++) {
+      prev2[j] = prev1[j];
+      prev1[j] = curr[j];
+    }
+  }
+
+  return prev1[lenB];
+}
+
+/**
+ * Gợi ý khi gõ từ cả 23 từ mẫu lẫn chỉ mục tĩnh A1–C2.
+ * Thứ tự xếp hạng:
+ *   0: khớp nguyên cụm / nguyên từ
+ *   1: khớp biến thể (lemma / chuẩn hoá đại từ / gạch nối / viết liền như "getup" -> "get up")
+ *   2: khớp đầu từ / đầu cụm (prefix)
+ *   3: cụm nhiều từ chứa truy vấn hoặc biến thể
+ *   4: chứa chuỗi tiếng Anh
+ *   5–6: khớp nghĩa tiếng Việt (có/không dấu)
+ *   7+: gợi ý chính tả gần đúng (Damerau-Levenshtein)
  */
 export function suggestFromIndexAndSamples(
   query: string,
   indexItems: DictionaryIndexTuple[],
   sampleEntries: DictionaryEntry[],
-  limit = 7,
+  limit = 8,
+  levelFilter: 'all' | CefrLevel = 'all',
 ): DictionarySuggestion[] {
-  const needle = normalizeQueryText(query);
+  const needle = cleanLookupQuery(query);
   if (!needle) return [];
+  const needleJoined = needle.replace(/[\s-]+/g, '');
   const needleVi = normalizeVietnameseText(query);
+  const phraseCandidates = new Set(
+    buildPhraseCandidates(needle, { includeJoined: true }),
+  );
+  const isSingleAsciiWord = /^[a-z][a-z'-]*$/.test(needle);
+  const maxEditDist = isSingleAsciiWord
+    ? needle.length >= 5
+      ? 2
+      : needle.length >= 3
+        ? 1
+        : 0
+    : 0;
 
   const bestByWord = new Map<
     string,
@@ -178,26 +301,56 @@ export function suggestFromIndexAndSamples(
     suggestion: DictionarySuggestion,
     isSample: boolean,
   ) => {
+    if (levelFilter !== 'all' && suggestion.level !== levelFilter) return;
+
     const wordLower = normalizeQueryText(word);
+    const isMultiWordEntry = wordLower.includes(' ') || wordLower.includes('-');
+    const wordJoined = isMultiWordEntry ? wordLower.replace(/[\s-]+/g, '') : '';
     let rank = -1;
 
     if (wordLower === needle) {
       rank = 0;
-    } else if (wordLower.startsWith(needle)) {
+    } else if (
+      phraseCandidates.has(wordLower) ||
+      (isMultiWordEntry && needleJoined.length >= 3 && wordJoined === needleJoined)
+    ) {
       rank = 1;
-    } else if (wordLower.includes(needle)) {
+    } else if (wordLower.startsWith(needle)) {
       rank = 2;
+    } else if (
+      isMultiWordEntry &&
+      (wordLower.includes(needle) ||
+        [...phraseCandidates].some(
+          (cand) => cand.includes(' ') && wordLower.includes(cand),
+        ))
+    ) {
+      rank = 3;
+    } else if (wordLower.includes(needle)) {
+      rank = 4;
     } else if (needleVi.length >= 2) {
       for (const vi of viTexts) {
         const viNorm = normalizeVietnameseText(vi);
         if (!viNorm) continue;
-        if (viNorm === needleVi || viNorm.startsWith(`${needleVi},`) || viNorm.startsWith(`${needleVi};`) || viNorm.startsWith(`${needleVi} `)) {
-          rank = 3;
+        if (
+          viNorm === needleVi ||
+          viNorm.startsWith(`${needleVi},`) ||
+          viNorm.startsWith(`${needleVi};`) ||
+          viNorm.startsWith(`${needleVi} `)
+        ) {
+          rank = 5;
           break;
         }
         if (viNorm.includes(needleVi)) {
-          rank = 4;
+          rank = 6;
         }
+      }
+    }
+
+    if (rank === -1 && maxEditDist > 0) {
+      const dist = boundedEditDistance(needle, wordLower, maxEditDist);
+      if (dist <= maxEditDist) {
+        const sameFirst = wordLower.charAt(0) === needle.charAt(0) ? 0 : 0.5;
+        rank = 7 + dist + sameFirst;
       }
     }
 

@@ -1,0 +1,150 @@
+{
+  "id": "wish-if-only",
+  "title_vi": "Câu ước với wish và if only (hiện tại và quá khứ)",
+  "title_en": "Wish & if only (present and past)",
+  "group": "conditionals",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Ước cho hiện tại: S + wish + S + V2/ed / were / could + V\nƯớc cho quá khứ: S + wish + S + had + V3/ed\nIf only + S + V2/ed (hiện tại) / had + V3/ed (quá khứ)",
+    "negative": "S + wish + S + didn't + V / weren't / hadn't + V3/ed",
+    "question": "Do / Does + S + ever wish + S + V2/ed / had + V3/ed?"
+  },
+  "usage": [
+    "Ước điều trái với thực tế ở HIỆN TẠI (lùi một thì xuống quá khứ đơn): I wish I lived closer to the train station. (Thực tế: tôi sống khá xa.)",
+    "Ước điều trái với sự thật đã xảy ra trong QUÁ KHỨ để bày tỏ tiếc nuối (lùi xuống quá khứ hoàn thành): She wishes she had brought a warmer jacket yesterday.",
+    "If only có cấu trúc và nghĩa giống I wish nhưng nhấn mạnh cảm xúc tiếc nuối hoặc khao khát mạnh hơn: If only we had left ten minutes earlier!"
+  ],
+  "signals": [
+    "Các mốc hiện tại (now, right now, today) đi với wish -> dùng V2/ed, were hoặc could + V",
+    "Các mốc quá khứ (yesterday, last week, earlier) đi với wish -> dùng had + V3/ed",
+    "If only đứng đầu câu, thường dùng một mình không cần mệnh đề chính đi sau"
+  ],
+  "exam_traps": [
+    "Dùng hiện tại đơn sau wish khi ước cho hiện tại: viết sai \"I wish I have a balcony\" -> đúng là \"I wish I had a balcony\".",
+    "Dùng quá khứ đơn thay vì quá khứ hoàn thành khi hối tiếc chuyện đã qua: viết sai \"I wish I didn't forget my keys yesterday\" -> đúng là \"I wish I hadn't forgotten my keys yesterday\".",
+    "Nhầm wish (ước điều trái thực tế) với hope (hy vọng điều có thể xảy ra ở tương lai): dùng \"I hope it doesn't rain tomorrow\", không dùng \"I wish it didn't rain tomorrow\" cho dự đoán thông thường."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I wish I can play the violin like my sister.",
+      "right": "I wish I could play the violin like my sister.",
+      "note": "Ước khả năng trái với hiện tại phải lùi can thành could."
+    },
+    {
+      "wrong": "If only I listened to your advice last week!",
+      "right": "If only I had listened to your advice last week!",
+      "note": "Hối tiếc việc đã xảy ra (last week) phải dùng quá khứ hoàn thành had listened."
+    },
+    {
+      "wrong": "He wishes he is taller so he could reach the top shelf.",
+      "right": "He wishes he were taller so he could reach the top shelf.",
+      "note": "Sau wish ước cho hiện tại, to be lùi thành were."
+    }
+  ],
+  "examples": [
+    {
+      "en": "I wish our neighborhood had a shaded path for evening walks.",
+      "vi": "Tôi ước khu phố mình có một lối đi rợp bóng cây để đi bộ buổi tối."
+    },
+    {
+      "en": "Nam wishes he had written down the recipe while his grandmother was cooking.",
+      "vi": "Nam ước gì cậu ấy đã ghi lại công thức lúc bà ngoại đang nấu."
+    },
+    {
+      "en": "If only I could remember where I tucked the spare padlock key!",
+      "vi": "Giá mà tôi nhớ ra mình đã cất chiếc chìa khóa ổ khóa dự phòng ở đâu!"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "I wish I ___ more free afternoons to practice watercolor painting.",
+      "options": [
+        "have",
+        "had",
+        "will have",
+        "has"
+      ],
+      "answerIndex": 1,
+      "explanation": "Ước điều trái với hiện tại dùng quá khứ đơn: had."
+    },
+    {
+      "question": "If only we ___ our umbrellas before leaving the apartment this morning!",
+      "options": [
+        "checked",
+        "check",
+        "had checked",
+        "would check"
+      ],
+      "answerIndex": 2,
+      "explanation": "Tiếc nuối một việc đã xảy ra sáng nay (quá khứ) dùng quá khứ hoàn thành: had checked."
+    },
+    {
+      "question": "Linh wishes she ___ speak clearly in front of large groups without feeling nervous.",
+      "options": [
+        "could",
+        "can",
+        "will",
+        "may"
+      ],
+      "answerIndex": 0,
+      "explanation": "Ước về khả năng hiện tại dùng could + V."
+    },
+    {
+      "question": "My brother regrets selling his old bicycle. He wishes he ___ it.",
+      "options": [
+        "didn't sell",
+        "doesn't sell",
+        "wouldn't sell",
+        "hadn't sold"
+      ],
+      "answerIndex": 3,
+      "explanation": "Hối tiếc việc đã bán xe trong quá khứ dùng hadn't + V3/ed (hadn't sold)."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "I wish today is Sunday so we can sleep in.",
+        "I wish today were Sunday so we could sleep in.",
+        "I wish today will be Sunday so we could sleep in.",
+        "I wish today had been Sunday right now."
+      ],
+      "answerIndex": 1,
+      "explanation": "Ước trái thực tế hiện tại (today) dùng were và could."
+    }
+  ],
+  "related": [
+    "second-conditional",
+    "third-conditional",
+    "wish-would",
+    "conditional-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

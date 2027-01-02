@@ -1,0 +1,149 @@
+{
+  "id": "connectors-common-mistakes",
+  "title_vi": "Lỗi hay gặp của học sinh Việt khi dùng từ nối",
+  "title_en": "Common connector mistakes",
+  "group": "clauses",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "error-correction",
+    "sentence-rewrite",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "4 quy tắc kiểm lỗi từ nối:\n1. Một câu hai mệnh đề CHỈ DÙNG 1 LIÊN TỪ (bỏ cặp Although...but, Because...so)\n2. Phân biệt nhóm + MỆNH ĐỀ (although, because) vs nhóm + CỤM DANH TỪ/V-ing (despite, in spite of, because of, due to)\n3. Trạng từ liên kết (However, Therefore, Moreover, Nevertheless) cần dấu chấm (.) hoặc chấm phẩy (;) phía trước và dấu phẩy (,) phía sau\n4. Không bỏ trống từ nối chỉ dùng dấu phẩy nối hai câu hoàn chỉnh (lỗi comma splice)",
+    "negative": "Không viết: Although..., but... | Because..., so... | despite of | ... , however, ...",
+    "question": "Giữa hai mệnh đề độc lập đã có đúng 1 liên từ hay dấu chấm/chấm phẩy hợp lệ chưa?"
+  },
+  "usage": [
+    "Lỗi 1 — Ghép đôi hai liên từ trong cùng một câu vì thói quen tiếng Việt (\"Tuy ... nhưng ...\", \"Vì ... nên ...\"): tiếng Anh chỉ chọn một bên (Although it rained, we walked HOẶC It rained, but we walked).",
+    "Lỗi 2 — Lỗi dấu phẩy với trạng từ liên kết (comma splice): However, Therefore, Moreover, As a result KHÔNG phải liên từ như but/so, nên không được viết \"It was late, however, he kept reading\" — phải tách bằng dấu chấm (.) hoặc dấu chấm phẩy (;).",
+    "Lỗi 3 — Nhầm mệnh đề (S + V) với cụm danh từ (N / V-ing) sau because / because of và although / despite / in spite of.",
+    "Lỗi 4 — Quên dấu phẩy sau mệnh đề phụ đứng đầu câu (Although he tried hard, he missed the bus) và sau trạng từ liên kết đầu câu (Therefore, we canceled the trip)."
+  ],
+  "signals": [
+    "Hai liên từ đối lập/nhân quả cùng xuất hiện trong 1 câu -> thừa 1 từ",
+    "Dấu phẩy đứng trước however / therefore / moreover giữa hai câu hoàn chỉnh -> sai dấu câu",
+    "Giới từ kép sai: despite of, because + cụm danh từ, because of + S + V"
+  ],
+  "exam_traps": [
+    "Câu trắc nghiệm đặt bẫy dấu phẩy: \"The path was wet, ___ we walked carefully\" -> chỉ chọn được SO (không chọn therefore hay as a result vì phía trước chỉ là dấu phẩy đơn).",
+    "Câu bẫy \"Despite the fact that + S + V\": cụm này ĐÚNG ngữ pháp vì có the fact that biến mệnh đề thành danh ngữ; còn \"Despite + S + V\" mới là sai.",
+    "Câu bẫy thiếu dấu phẩy sau However / Therefore / In addition khi đứng đầu câu."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The ferry was crowded, however, everyone found a safe place to stand.",
+      "right": "The ferry was crowded; however, everyone found a safe place to stand.",
+      "note": "However là trạng từ liên kết, cần dấu chấm phẩy (;) hoặc dấu chấm (.) đứng trước, không dùng dấu phẩy đơn."
+    },
+    {
+      "wrong": "Because of the road was flooded, the mail van turned back.",
+      "right": "Because the road was flooded, the mail van turned back.",
+      "note": "The road was flooded là mệnh đề đầy đủ (S + V) nên dùng because (bỏ of)."
+    },
+    {
+      "wrong": "Even though she had a tight schedule, but she still baked bread for us.",
+      "right": "Even though she had a tight schedule, she still baked bread for us.",
+      "note": "Một câu hai vế chỉ dùng một liên từ (bỏ but)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The hillside trail was muddy; therefore, the guide suggested wearing waterproof boots.",
+      "vi": "Đường mòn sườn đồi lầy lội; do đó, hướng dẫn viên gợi ý đi ủng chống nước."
+    },
+    {
+      "en": "Despite the fact that the lantern shop is tucked in a tiny alley, customers find it easily.",
+      "vi": "Mặc dù tiệm đèn lồng nằm khuất trong con hẻm nhỏ, khách hàng vẫn tìm ra dễ dàng."
+    },
+    {
+      "en": "Because the morning breeze was gentle, the fishermen sailed farther out into the bay.",
+      "vi": "Vì gió sáng dịu nhẹ, các ngư dân cho thuyền ra xa hơn ngoài vịnh."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The wooden dock was under repair, ___ the morning boat picked up passengers at the stone steps.",
+      "options": [
+        "therefore",
+        "so",
+        "however",
+        "as a result"
+      ],
+      "answerIndex": 1,
+      "explanation": "Trước chỗ trống chỉ có dấu phẩy đơn nối hai mệnh đề độc lập -> chỉ liên từ so hợp lệ (therefore/as a result cần dấu chấm hoặc chấm phẩy)."
+    },
+    {
+      "question": "Chọn câu KHÔNG mắc lỗi từ nối hoặc dấu câu.",
+      "options": [
+        "Although the soup was simple, but it tasted wonderfully rich.",
+        "Despite of the simple recipe, the soup tasted wonderfully rich.",
+        "Although the soup was simple, it tasted wonderfully rich.",
+        "The soup was simple, however, it tasted wonderfully rich."
+      ],
+      "answerIndex": 2,
+      "explanation": "Dùng đúng 1 liên từ Although + mệnh đề, ngăn cách bằng dấu phẩy."
+    },
+    {
+      "question": "___ the fact that the old clock stopped twice, my grandfather still refused to replace it.",
+      "options": [
+        "Despite",
+        "Although",
+        "Even though",
+        "However"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cụm chuẩn là Despite the fact that + S + V (hoặc In spite of the fact that)."
+    },
+    {
+      "question": "Tìm lỗi sai trong câu: \"Because the bakery ran out of rye flour, so we bought oat rolls instead.\"",
+      "options": [
+        "Đổi Because thành Because of",
+        "Đổi so thành therefore",
+        "Bỏ dấu phẩy trước so",
+        "Bỏ từ so (hoặc bỏ từ Because)"
+      ],
+      "answerIndex": 3,
+      "explanation": "Không dùng đồng thời cả Because và so trong cùng một câu; chỉ giữ một liên từ."
+    },
+    {
+      "question": "The library extended its evening hours; ___, more university students stopped by to read.",
+      "options": [
+        "so",
+        "consequently",
+        "because",
+        "although"
+      ],
+      "answerIndex": 1,
+      "explanation": "Giữa dấu chấm phẩy và dấu phẩy cần trạng từ liên kết chỉ kết quả: consequently (hoặc therefore / as a result)."
+    }
+  ],
+  "related": [
+    "connectors-contrast",
+    "connectors-cause-effect",
+    "connectors-addition-sequence"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

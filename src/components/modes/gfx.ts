@@ -11,14 +11,21 @@ export function prefersReducedMotion(): boolean {
   }
 }
 
-/** True if this browser can create a WebGL context at all. */
+let webglChecked: boolean | null = null;
+
+/**
+ * True if this browser can create a WebGL context at all. Checked once per page (15/12/2026): the
+ * game kit asks on every render (useFxLevel → readTier), and a new context each time made Safari
+ * warn "too many active WebGL contexts" and drop the oldest one.
+ */
 export function canUseWebGL(): boolean {
+  if (webglChecked !== null) return webglChecked;
   try {
     const c = document.createElement('canvas');
     const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
-    if (!gl) return false;
+    if (!gl) return (webglChecked = false);
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
+    return (webglChecked = true);
   } catch {
     return false;
   }

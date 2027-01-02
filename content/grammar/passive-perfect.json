@@ -1,0 +1,150 @@
+{
+  "id": "passive-perfect",
+  "title_vi": "Câu bị động các thì hoàn thành",
+  "title_en": "Passive voice: perfect tenses",
+  "group": "passive",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Hiện tại hoàn thành: S + have / has + been + V3/ed\nQuá khứ hoàn thành: S + had + been + V3/ed",
+    "negative": "Hiện tại hoàn thành: S + have / has + not + been + V3/ed\nQuá khứ hoàn thành: S + had + not + been + V3/ed",
+    "question": "Have / Has + S + been + V3/ed?\nHad + S + been + V3/ed?"
+  },
+  "usage": [
+    "Bị động hiện tại hoàn thành nhấn mạnh kết quả hiện tại của việc đã hoàn tất: All the invitations have been sent out.",
+    "Bị động hiện tại hoàn thành dùng cho việc vừa xảy ra hoặc trải nghiệm chưa rõ thời điểm: The museum has just been reopened.",
+    "Bị động quá khứ hoàn thành diễn tả việc đã được hoàn tất trước một mốc quá khứ khác: The hall had been swept before the speakers arrived."
+  ],
+  "signals": [
+    "already, just, yet, recently, since, for (hiện tại hoàn thành)",
+    "before, by the time + quá khứ đơn, already trước một mốc quá khứ (quá khứ hoàn thành)",
+    "Trợ động từ been đứng ngay trước V3/ed"
+  ],
+  "exam_traps": [
+    "Bỏ quên been: viết \"The report has finished\" thay vì \"The report has been finished\".",
+    "Nhầm has và have với chủ ngữ danh từ không đếm được (information, equipment, luggage luôn đi với has).",
+    "Dùng hiện tại hoàn thành bị động khi câu có mốc quá khứ cụ thể (yesterday, in 2020): lúc đó phải dùng quá khứ đơn bị động (was/were + V3/ed)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The broken chair has repaired already.",
+      "right": "The broken chair has been repaired already.",
+      "note": "Thì hoàn thành ở thể bị động bắt buộc có been trước V3/ed."
+    },
+    {
+      "wrong": "All the equipment have been checked.",
+      "right": "All the equipment has been checked.",
+      "note": "Equipment là danh từ không đếm được nên chia số ít với has."
+    },
+    {
+      "wrong": "Before we reached the gate, the tickets have been sold out.",
+      "right": "Before we reached the gate, the tickets had been sold out.",
+      "note": "Xảy ra trước một hành động quá khứ (reached) nên dùng quá khứ hoàn thành bị động had been + V3/ed."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Three hundred saplings have been planted along the canal this month.",
+      "vi": "Ba trăm cây non đã được trồng dọc con kênh trong tháng này."
+    },
+    {
+      "en": "By the time we arrived at the hall, all the front seats had been taken.",
+      "vi": "Lúc chúng tôi tới hội trường, toàn bộ hàng ghế đầu đã có người ngồi hết."
+    },
+    {
+      "en": "Has the schedule for next week's workshop been posted yet?",
+      "vi": "Lịch hội thảo tuần tới đã được đăng lên chưa?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Our classroom projector ___ twice since the start of the semester.",
+      "options": [
+        "has fixed",
+        "has been fixed",
+        "was been fixed",
+        "have been fixed"
+      ],
+      "answerIndex": 1,
+      "explanation": "Có since (hiện tại hoàn thành) và chủ ngữ số ít Our classroom projector chịu tác động: has been fixed."
+    },
+    {
+      "question": "By the time the train stopped, the platform ___ cleared of luggage.",
+      "options": [
+        "has been",
+        "was being",
+        "had been",
+        "had"
+      ],
+      "answerIndex": 2,
+      "explanation": "Hành động hoàn tất trước mốc quá khứ (the train stopped) dùng quá khứ hoàn thành bị động: had been + V3/ed."
+    },
+    {
+      "question": "Have all the library books ___ to the new shelves yet?",
+      "options": [
+        "been moved",
+        "being moved",
+        "moved",
+        "be moved"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu hỏi bị động hiện tại hoàn thành dùng Have + S + been + V3/ed."
+    },
+    {
+      "question": "Important safety information ___ emailed to every parent this morning.",
+      "options": [
+        "have been",
+        "were",
+        "has",
+        "has been"
+      ],
+      "answerIndex": 3,
+      "explanation": "Information là danh từ không đếm được nên dùng has been emailed."
+    },
+    {
+      "question": "Chọn câu bị động viết đúng.",
+      "options": [
+        "The parcel had delivered before noon.",
+        "The parcel had been delivered before noon.",
+        "The parcel had being delivered before noon.",
+        "The parcel has been delivered yesterday."
+      ],
+      "answerIndex": 1,
+      "explanation": "Bị động quá khứ hoàn thành dùng had been + V3/ed; câu cuối sai vì có yesterday không đi với hiện tại hoàn thành."
+    }
+  ],
+  "related": [
+    "present-perfect",
+    "past-perfect",
+    "passive-present-past-simple",
+    "passive-future"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

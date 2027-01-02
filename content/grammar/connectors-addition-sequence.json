@@ -1,0 +1,150 @@
+{
+  "id": "connectors-addition-sequence",
+  "title_vi": "Từ nối thêm ý và trình tự: and, also, besides, moreover, firstly/then/finally",
+  "title_en": "Addition & sequence connectors",
+  "group": "clauses",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "writing",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Thêm ý trong câu: and | not only ... but also | as well as + N / V-ing\nThêm ý giữa hai câu: Besides, / Moreover, / Furthermore, / In addition, + S + V\nTrình tự các bước: First(ly), ... -> Second(ly) / Next / Then, ... -> After that, ... -> Finally, ...",
+    "negative": "Không dùng moreover / besides / furthermore sau dấu phẩy đơn để nối hai mệnh đề độc lập.",
+    "question": "Đang bổ sung thêm một ý cùng chiều (moreover / besides / in addition) hay sắp xếp bước theo thứ tự (firstly / then / finally)?"
+  },
+  "usage": [
+    "And, also, too và as well dùng phổ biến trong giao tiếp và bài viết nhẹ nhàng: also đứng trước động từ thường / sau to be (She also plays the flute); too và as well đứng cuối câu.",
+    "In addition, Besides, Moreover và Furthermore bổ sung thêm luận điểm mạnh hơn ở đầu câu mới (luôn có dấu phẩy theo sau): Cycling saves travel costs. Moreover, it keeps your legs active.",
+    "Phân biệt besides (ngoài ra, thêm vào đó) với beside (bên cạnh về vị trí): \"Besides English, she speaks Japanese\" vs \"Sit beside the window\".",
+    "Nhóm từ trình tự (First / Firstly, Next, Then, After that, Finally) giúp mô tả quy trình, công thức nấu ăn hoặc lập luận mạch lạc theo từng bước."
+  ],
+  "signals": [
+    "Đầu câu mới + dấu phẩy: In addition, / Besides, / Moreover, / Furthermore, / Firstly, / Finally,",
+    "In addition to + danh từ / V-ing (khác với In addition, + S + V)",
+    "Besides + danh từ / V-ing = ngoài ... ra | Besides, + S + V = hơn nữa"
+  ],
+  "exam_traps": [
+    "Nhầm beside (giới từ vị trí = bên cạnh) với besides (thêm vào đó / ngoài ra).",
+    "Nhầm In addition (đứng đầu câu + dấu phẩy + S + V) với In addition to (+ danh từ / V-ing).",
+    "Dùng \"Firstly, ... Secondly, ... At last, ...\" khi liệt kê bước: trong quy trình hoặc liệt kê luận điểm dùng Finally (At last mang nghĩa \"cuối cùng sau thời gian dài chờ đợi sốt ruột\")."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Beside painting watercolors, Lan enjoys folding origami.",
+      "right": "Besides painting watercolors, Lan enjoys folding origami.",
+      "note": "Nghĩa \"ngoài việc... ra\" phải có -s: besides (beside là \"ở bên cạnh\")."
+    },
+    {
+      "wrong": "In addition to the library offers free Wi-Fi, it has quiet booths.",
+      "right": "In addition to offering free Wi-Fi, the library has quiet booths.",
+      "note": "Sau In addition to dùng V-ing hoặc danh từ; nếu theo sau là mệnh đề S + V thì bỏ to."
+    },
+    {
+      "wrong": "First, rinse the rice; next, add water; at last, press the cook button.",
+      "right": "First, rinse the rice; next, add water; finally, press the cook button.",
+      "note": "Bước cuối cùng của quy trình dùng finally, không dùng at last."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The community hall offers free chess lessons; moreover, it lends boards to beginners.",
+      "vi": "Nhà văn hóa khu phố dạy cờ vua miễn phí; hơn nữa, nơi đây còn cho người mới mượn bàn cờ."
+    },
+    {
+      "en": "First, toast the sesame seeds lightly; next, crush them with a pinch of sea salt; finally, sprinkle them over warm sticky rice.",
+      "vi": "Đầu tiên, rang mè vàng nhẹ; tiếp theo, giã cùng một nhúm muối biển; cuối cùng, rắc lên xôi nóng."
+    },
+    {
+      "en": "In addition to carrying extra water, every hiker brought a compact whistle.",
+      "vi": "Ngoài việc mang thêm nước, mỗi người leo núi đều đem theo một chiếc còi nhỏ."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The coastal train is affordable. ___, its wide windows offer lovely views of the bay.",
+      "options": [
+        "Beside",
+        "Moreover",
+        "Although",
+        "Whereas"
+      ],
+      "answerIndex": 1,
+      "explanation": "Bổ sung thêm một ưu điểm cùng chiều ở đầu câu mới có dấu phẩy -> Moreover (hoặc In addition / Furthermore)."
+    },
+    {
+      "question": "___ repairing bicycles, Uncle Nam also sharpens kitchen knives for neighbors.",
+      "options": [
+        "Beside",
+        "Moreover",
+        "Besides",
+        "Furthermore"
+      ],
+      "answerIndex": 2,
+      "explanation": "Đứng trước V-ing (repairing) với nghĩa \"ngoài việc... ra\" dùng giới từ Besides."
+    },
+    {
+      "question": "___ to the evening choir, the cultural center runs a weekend pottery class.",
+      "options": [
+        "In addition",
+        "Moreover",
+        "Also",
+        "Besides"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cụm cố định đi trước giới từ to + danh từ là In addition to."
+    },
+    {
+      "question": "First, soak the bamboo strips; next, bend them into a star frame; ___, glue the colored paper.",
+      "options": [
+        "at last",
+        "besides",
+        "however",
+        "finally"
+      ],
+      "answerIndex": 3,
+      "explanation": "Bước cuối cùng trong chuỗi hướng dẫn dùng finally."
+    },
+    {
+      "question": "Chọn câu đặt vị trí của also ĐÚNG.",
+      "options": [
+        "This corner stall sells fresh mint and it sells also roasted corn.",
+        "This corner stall sells fresh mint and it also sells roasted corn.",
+        "This corner stall sells fresh mint and also it sells roasted corn.",
+        "This corner stall sells fresh mint and it sells roasted corn also."
+      ],
+      "answerIndex": 1,
+      "explanation": "Also đứng ngay trước động từ thường (also sells)."
+    }
+  ],
+  "related": [
+    "connectors-contrast",
+    "connectors-cause-effect",
+    "connectors-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "id": "yes-no-questions-auxiliaries",
+  "title_vi": "Câu hỏi Yes/No và trợ động từ",
+  "title_en": "Yes/No questions & auxiliaries",
+  "group": "sentences",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Trả lời ngắn đồng ý: Yes, S + am / is / are / do / does / did / have / has / can / will.",
+    "negative": "Trả lời ngắn phủ định: No, S + isn't / aren't / don't / doesn't / didn't / haven't / can't / won't.",
+    "question": "Động từ to be: Am / Is / Are / Was / Were + S + ...?\nĐộng từ thường: Do / Does / Did + S + V nguyên mẫu?\nHoàn thành / Modal: Have / Has / Can / Will / Should + S + V?"
+  },
+  "usage": [
+    "Câu hỏi Yes/No dùng để xác nhận thông tin (trả lời Có hoặc Không), luôn bắt đầu bằng động từ to be, trợ động từ (do/does/did/have/has) hoặc động từ khuyết thiếu (can/will/should) đảo lên trước chủ ngữ.",
+    "Khi mượn trợ động từ do / does / did cho động từ thường, ĐỘNG TỪ CHÍNH PHẢI TRỞ VỀ NGUYÊN MẪU (không thêm -s, không chia quá khứ V2): Does your sister live nearby? Did you lock the shed?",
+    "Trong câu trả lời ngắn, lặp lại ĐÚNG trợ động từ đã hỏi ở đầu câu (— \"Did Lan call?\" — \"Yes, she did.\" — KHÔNG trả lời \"Yes, she called\" hay \"Yes, she was\").",
+    "Chú ý động từ have: khi have mang nghĩa \"có / sở hữu\" là động từ thường nên hỏi bằng Do/Does/Did (Do you have a spare pen?); chỉ khi have là trợ động từ hoàn thành mới đảo lên đầu (Have you finished?)."
+  ],
+  "signals": [
+    "Câu hỏi cần câu trả lời Yes / No",
+    "To be (am/is/are/was/were) tự đảo lên đầu, KHÔNG mượn do/does/did",
+    "Sau Do / Does / Did + S luôn là V nguyên mẫu"
+  ],
+  "exam_traps": [
+    "Chia động từ chính thêm -s hoặc quá khứ dù đã có does/did: viết sai \"Did he went home?\" hoặc \"Does she likes tea?\" -> sửa thành \"Did he go home?\", \"Does she like tea?\".",
+    "Mượn do/does/did cho câu có động từ to be: viết sai \"Do you are ready?\" hoặc \"Did she was tired?\" -> đúng là \"Are you ready?\", \"Was she tired?\".",
+    "Trả lời ngắn sai trợ động từ (hỏi Can you...? lại trả lời Yes, I do)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Did you saw the bright rainbow over the harbor?",
+      "right": "Did you see the bright rainbow over the harbor?",
+      "note": "Đã mượn trợ động từ Did nên động từ chính phải trở về nguyên mẫu (see)."
+    },
+    {
+      "wrong": "Does your cousin is a carpenter?",
+      "right": "Is your cousin a carpenter?",
+      "note": "Câu có động từ to be (is) thì đảo thẳng Is lên đầu, không dùng Does."
+    },
+    {
+      "wrong": "— \"Have you packed the camping lantern?\" — \"Yes, I do.\"",
+      "right": "— \"Have you packed the camping lantern?\" — \"Yes, I have.\"",
+      "note": "Câu trả lời ngắn phải lặp lại đúng trợ động từ Have đã dùng trong câu hỏi."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Does this morning ferry stop at the smaller island pier?",
+      "vi": "Chuyến phà sáng nay có dừng ở bến đảo nhỏ hơn không?"
+    },
+    {
+      "en": "Were the clay bowls dry enough to paint yesterday afternoon?",
+      "vi": "Chiều hôm qua những chiếc bát đất sét đã đủ khô để vẽ chưa?"
+    },
+    {
+      "en": "Have your neighbors finished repairing the wooden garden fence?",
+      "vi": "Hàng xóm nhà bạn đã sửa xong hàng rào vườn bằng gỗ chưa?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ your brother remember to pack his raincoat before leaving this morning?",
+      "options": [
+        "Was",
+        "Did",
+        "Has",
+        "Does"
+      ],
+      "answerIndex": 1,
+      "explanation": "Động từ thường remember ở quá khứ đơn (this morning, before leaving) mượn trợ động từ Did."
+    },
+    {
+      "question": "Does the neighborhood library ___ open on Sunday afternoons?",
+      "options": [
+        "stays",
+        "stayed",
+        "stay",
+        "staying"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau Does + chủ ngữ, động từ chính trở về nguyên mẫu: stay."
+    },
+    {
+      "question": "— \"Can Minh repair a punctured bicycle inner tube?\" — \"Yes, ___.\"",
+      "options": [
+        "he can",
+        "he does",
+        "he is",
+        "he repairs"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu hỏi bắt đầu bằng Can thì câu trả lời ngắn lặp lại can: Yes, he can."
+    },
+    {
+      "question": "___ there enough folding stools for all the guests on the porch?",
+      "options": [
+        "Do",
+        "Have",
+        "Did",
+        "Are"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cấu trúc tồn tại there are đảo Are lên đầu câu hỏi với danh từ số nhiều folding stools."
+    },
+    {
+      "question": "Chọn câu hỏi Yes/No viết đúng ngữ pháp.",
+      "options": [
+        "Do you have finished the group poster yet?",
+        "Have you finished the group poster yet?",
+        "Did you finished the group poster yet?",
+        "Are you finish the group poster yet?"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thì hiện tại hoàn thành (yet) đảo trợ động từ Have lên trước chủ ngữ: Have you finished...?"
+    }
+  ],
+  "related": [
+    "wh-questions",
+    "subject-vs-object-questions",
+    "question-tags"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

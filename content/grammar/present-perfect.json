@@ -1,0 +1,155 @@
+{
+  "id": "present-perfect",
+  "title_vi": "Thì hiện tại hoàn thành",
+  "title_en": "Present perfect",
+  "group": "tenses",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction",
+    "sentence-rewrite"
+  ],
+  "form": {
+    "affirmative": "S + have / has + V3 (V-ed)\nI / you / we / they have · he / she / it has",
+    "negative": "S + haven't / hasn't + V3",
+    "question": "Have / Has + S + V3?"
+  },
+  "usage": [
+    "Việc xảy ra trong quá khứ nhưng kết quả còn liên quan đến hiện tại: I've lost my keys.",
+    "Trải nghiệm trong đời, không nói rõ thời điểm: I've been to Hue twice.",
+    "Việc bắt đầu trong quá khứ và còn kéo dài đến nay, đi với for / since.",
+    "Việc vừa mới xảy ra: just, already, yet, recently.",
+    "Sau It is the first time… và so sánh nhất: This is the best film I have ever seen."
+  ],
+  "signals": [
+    "already, just, yet",
+    "ever, never, so far, up to now",
+    "recently, lately",
+    "for + khoảng thời gian, since + mốc thời gian",
+    "How long…?"
+  ],
+  "exam_traps": [
+    "Có mốc thời gian đã qua (yesterday, last week, ago, in 2019) thì dùng quá khứ đơn, không dùng hiện tại hoàn thành.",
+    "for + khoảng thời gian (for three years); since + mốc thời gian (since 2021, since I was ten).",
+    "have been to (đã đến và đã về) khác have gone to (đã đi và chưa về).",
+    "Cột V3 khác V2 ở nhiều động từ: see – saw – seen, write – wrote – written."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I have seen him yesterday.",
+      "right": "I saw him yesterday.",
+      "note": "yesterday là mốc đã qua nên dùng quá khứ đơn."
+    },
+    {
+      "wrong": "She has lived here since five years.",
+      "right": "She has lived here for five years.",
+      "note": "Khoảng thời gian đi với for, mốc thời gian mới đi với since."
+    },
+    {
+      "wrong": "He has went home.",
+      "right": "He has gone home.",
+      "note": "Sau has / have dùng V3: gone."
+    }
+  ],
+  "examples": [
+    {
+      "en": "I've lost my phone. Can you call it?",
+      "vi": "Tôi làm mất điện thoại rồi. Bạn gọi giúp tôi được không?"
+    },
+    {
+      "en": "They have lived in Hanoi since 2019.",
+      "vi": "Họ sống ở Hà Nội từ năm 2019."
+    },
+    {
+      "en": "Have you ever eaten pho in Nam Dinh?",
+      "vi": "Bạn đã bao giờ ăn phở ở Nam Định chưa?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "I ___ this film three times so far.",
+      "options": [
+        "have seen",
+        "see",
+        "saw",
+        "am seeing"
+      ],
+      "answerIndex": 0,
+      "explanation": "so far nối quá khứ với hiện tại: hiện tại hoàn thành."
+    },
+    {
+      "question": "She has worked here ___ 2022.",
+      "options": [
+        "for",
+        "since",
+        "from",
+        "ago"
+      ],
+      "answerIndex": 1,
+      "explanation": "2022 là mốc thời gian nên dùng since."
+    },
+    {
+      "question": "My brother ___ to Japan twice.",
+      "options": [
+        "have been",
+        "has gone",
+        "is going",
+        "has been"
+      ],
+      "answerIndex": 3,
+      "explanation": "Đã đến hai lần tức là đã về: has been; my brother đi với has."
+    },
+    {
+      "question": "___ you finished your homework yet?",
+      "options": [
+        "Have",
+        "Did",
+        "Are",
+        "Do"
+      ],
+      "answerIndex": 0,
+      "explanation": "yet đi với hiện tại hoàn thành; you đi với Have."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "I have visited Hue last month.",
+        "I am visiting Hue last month.",
+        "I have visit Hue last month.",
+        "I visited Hue last month."
+      ],
+      "answerIndex": 3,
+      "explanation": "last month là mốc đã qua nên dùng quá khứ đơn."
+    }
+  ],
+  "related": [
+    "past-simple",
+    "present-perfect-continuous",
+    "past-perfect"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}

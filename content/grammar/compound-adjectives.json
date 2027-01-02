@@ -1,0 +1,149 @@
+{
+  "id": "compound-adjectives",
+  "title_vi": "Tính từ ghép và tính từ có số (a ten-year-old boy, a two-hour lesson)",
+  "title_en": "Compound adjectives",
+  "group": "adjectives",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Số + danh từ SỐ ÍT (có gạch nối) + danh từ chính: a ten-year-old boy, a two-hour lesson, a five-kilometer hike, a three-story house\nTrạng từ / tính từ + V3/ed: well-known, handmade, sun-dried, home-cooked, brightly-lit\nTính từ / danh từ + V-ing: hard-working, English-speaking, time-saving, mouth-watering\nTính từ + danh từ-ed: kind-hearted, open-minded, short-sleeved",
+    "negative": "TUYỆT ĐỐI KHÔNG thêm -s vào danh từ đơn vị bên trong tính từ ghép đứng trước danh từ (KHÔNG viết: a two-hours lesson, a ten-years-old boy).",
+    "question": "Tính từ ghép đứng TRƯỚC danh từ luôn dùng gạch nối và giữ danh từ đơn vị ở dạng SỐ ÍT."
+  },
+  "usage": [
+    "Dùng tính từ ghép có số để mô tả độ tuổi, thời lượng, chiều dài, giá tiền, số lượng một cách ngắn gọn trước danh từ: We took a three-hour ferry ride. She lives in a four-bedroom house.",
+    "So sánh khi đứng trước danh từ vs đứng sau động từ to be: \"He is a ten-year-old boy\" (có gạch nối, year số ít) vs \"The boy is ten years old\" (không gạch nối, years số nhiều).",
+    "Các tính từ ghép tạo từ phân từ giúp câu súc tích và tự nhiên hơn: a hand-woven scarf (khăn dệt tay), a sun-dried persimmon (hồng phơi nắng), an open-minded mentor (người cố vấn cởi mở), a hard-working potter (thợ gốm chăm chỉ)."
+  ],
+  "signals": [
+    "Số đếm từ 2 trở lên + gạch nối + danh từ đơn vị SỐ ÍT + danh từ chính (a 15-minute walk)",
+    "Nghĩa chủ động dùng V-ing (hard-working, English-speaking); nghĩa bị động dùng V3/ed (well-known, home-cooked, handmade)",
+    "Khi cụm well-known / up-to-date đứng SAU động từ to be thì thường bỏ gạch nối (This village is well known for silk)"
+  ],
+  "exam_traps": [
+    "Thêm -s vào danh từ đơn vị trong tính từ ghép có số: viết sai \"a five-days trip\" hoặc \"a ten-years-old niece\" -> phải bỏ -s: \"a five-day trip\", \"a ten-year-old niece\".",
+    "Quên mạo từ a/an trước cụm danh từ đếm được số ít: viết \"It was two-hour drive\" -> phải có a: \"It was a two-hour drive\".",
+    "Nhầm V-ing và V3/ed trong tính từ ghép: \"an English-speaking guide\" (chủ động: hướng dẫn viên nói tiếng Anh) vs \"a widely-spoken language\" (bị động: ngôn ngữ được nói rộng rãi)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "We went on a three-days hiking trip in the pine hills.",
+      "right": "We went on a three-day hiking trip in the pine hills.",
+      "note": "Trong tính từ ghép đứng trước danh từ, danh từ đơn vị (day) luôn để số ít."
+    },
+    {
+      "wrong": "My eight-years-old cousin already folds neat paper boats.",
+      "right": "My eight-year-old cousin already folds neat paper boats.",
+      "note": "Tính từ ghép chỉ tuổi đứng trước danh từ là eight-year-old (không thêm -s vào year)."
+    },
+    {
+      "wrong": "Our neighbor prepared a home-cooking meal of steamed fish and greens.",
+      "right": "Our neighbor prepared a home-cooked meal of steamed fish and greens.",
+      "note": "Bữa ăn được nấu tại nhà (nghĩa bị động) nên dùng phân từ hai home-cooked."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Every Friday afternoon, the community center hosts a two-hour watercolor workshop.",
+      "vi": "Mỗi chiều thứ Sáu, trung tâm cộng đồng tổ chức buổi vẽ màu nước kéo dài hai tiếng."
+    },
+    {
+      "en": "A kind-hearted baker handed us two freshly-baked sesame rolls as the rain began.",
+      "vi": "Một người thợ làm bánh tốt bụng đưa cho chúng tôi hai chiếc bánh mì mè mới nướng khi trời bắt đầu mưa."
+    },
+    {
+      "en": "From the pier, it is only a ten-minute walk along the shaded stone embankment.",
+      "vi": "Từ cầu cảng đi dọc bờ kè đá rợp bóng chỉ mất mười phút đi bộ."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "We took a ___ break under the tamarind tree before climbing the last steep slope.",
+      "options": [
+        "fifteen-minutes",
+        "fifteen-minute",
+        "fifteen minute's",
+        "fifteen-minuted"
+      ],
+      "answerIndex": 1,
+      "explanation": "Tính từ ghép có số đứng trước danh từ break giữ danh từ đơn vị ở số ít: fifteen-minute."
+    },
+    {
+      "question": "My grandmother still prefers ___ cotton shirts during humid summer afternoons.",
+      "options": [
+        "short-sleeve",
+        "short-sleeving",
+        "short-sleeved",
+        "shortly-sleeved"
+      ],
+      "answerIndex": 2,
+      "explanation": "Mẫu tính từ + danh từ-ed mô tả đặc điểm trang phục: short-sleeved (tay ngắn)."
+    },
+    {
+      "question": "The village is home to many ___ potters who have shaped clay since childhood.",
+      "options": [
+        "hard-working",
+        "hard-worked",
+        "hardly-working",
+        "work-harding"
+      ],
+      "answerIndex": 0,
+      "explanation": "Nghĩa chủ động \"làm việc chăm chỉ\" dùng hard-working."
+    },
+    {
+      "question": "Our aunt lives in a quiet ___ apartment overlooking the lotus pond.",
+      "options": [
+        "two-bedrooms",
+        "two bedrooms",
+        "second-bedroom",
+        "two-bedroom"
+      ],
+      "answerIndex": 3,
+      "explanation": "Số + gạch nối + danh từ số ít đứng trước apartment: two-bedroom."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG cả về số ít/số nhiều lẫn gạch nối.",
+      "options": [
+        "She has a seven-years-old sister who plays the flute.",
+        "Her sister is seven years old and plays the flute.",
+        "Her sister is seven-year-old and plays the flute.",
+        "She has seven-year-old sister who plays the flute."
+      ],
+      "answerIndex": 1,
+      "explanation": "Khi đứng sau to be (không có danh từ theo sau), dùng seven years old không gạch nối và có -s."
+    }
+  ],
+  "related": [
+    "adjective-order",
+    "adjectives-ed-vs-ing",
+    "nominalized-adjectives-and-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

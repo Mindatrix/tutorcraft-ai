@@ -2,18 +2,21 @@
 
 import Link from 'next/link';
 import StudyBackLink from '../learn/StudyBackLink';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { TcButton } from '../ui/TcButton';
+import { TcCard } from '../ui/TcCard';
+import { TcChip } from '../ui/TcChip';
+import { TcListState } from '../ui/TcListState';
+import { tcTextInputClasses } from '../ui/TcTextInput';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   BookmarkPlus,
   BookOpen,
   Clock,
+  Download,
   Gauge,
   Layers,
-  RefreshCw,
   Search,
-  ShieldAlert,
   SlidersHorizontal,
   Trash2,
   Volume2,
@@ -32,10 +35,31 @@ import {
   suggestWithStaticIndex,
 } from './lookup';
 import {
+  formatMissingQueriesTxt,
+  loadMissingQueries,
+  recordMissingQuery,
+} from './missing-queries';
+import {
+  countPhraseKinds,
+  filterCatalogByPhraseKind,
+  getCachedPhraseKinds,
+  getPhraseKindLabel,
+  hasPhraseKinds,
+  loadPhraseKinds,
+  type PhraseKindsPayload,
+} from './phrase-kinds';
+import {
   getCachedDictionaryIndex,
   loadDictionaryIndex,
+  loadDictionaryLevel,
   type DictionaryIndexTuple,
 } from './static-store';
+import {
+  buildWordOfTheDayPool,
+  dateKeyFromDate,
+  formatDateKeyVi,
+  pickWordOfTheDay,
+} from './word-of-the-day';
 import SaveToFlashcardPanel from './SaveToFlashcardPanel';
 import {
   getMissingAccentMessage,
@@ -53,6 +77,7 @@ import {
 import {
   CEFR_LEVELS,
   PART_OF_SPEECH_LABELS,
+  type ComponentWordMatch,
   type DictionaryEntry,
   type DictionarySuggestion,
   type HistoryItem,
@@ -61,33 +86,41 @@ import {
 type ViewState =
   | { status: 'idle' }
   | { status: 'loading'; query: string }
-  | { status: 'found'; query: string; entry: DictionaryEntry }
+  | {
+      status: 'found';
+      query: string;
+      entry: DictionaryEntry;
+      matchedViaLemma?: { original: string; lemma: string };
+    }
   | {
       status: 'not_found';
       query: string;
       suggestions: DictionarySuggestion[];
+      componentMatches: ComponentWordMatch[];
     }
   | { status: 'error'; query: string; message: string };
 
 const QUICK_SAMPLE_WORDS = ['curious', 'book', 'take off', 'resilient', 'schedule'];
 
 const LEVEL_STYLES: Record<CefrLevel, string> = {
-  Beginner: 'border-[#168052]/30 bg-[#EBF7F1] text-[#116440]',
-  A1: 'border-[#168052]/30 bg-[#EBF7F1] text-[#116440]',
-  A2: 'border-[#0071E3]/30 bg-[#EDF5FF] text-[#005BB5]',
-  B1: 'border-[#0071E3]/30 bg-[#EDF5FF] text-[#005BB5]',
-  B2: 'border-[#9A5B00]/30 bg-[#FBF5EA] text-[#854D00]',
-  C1: 'border-[#B82560]/30 bg-[#FFF0F6] text-[#9B1C4F]',
-  C2: 'border-[#1D1D1F]/25 bg-[#EDEDF2] text-[#1D1D1F]',
+  Beginner: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
+  A1: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
+  A2: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
+  B1: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
+  B2: 'border-tc-sea-line bg-tc-sea-surface text-tc-sea-text',
+  C1: 'border-tc-sea-text bg-tc-sea-surface text-tc-sea-text',
+  C2: 'border-tc-sea-text bg-tc-sea-surface text-tc-sea-text',
 };
 
 export interface DictionaryViewProps {
   /** Chỉ hiển thị nhãn "chưa duyệt" cho gia sư trên màn hình thật (mặc định true ở bản demo). */
   showReviewBadge?: boolean;
+  /** Thanh tab "Từ điển | Ngữ pháp" (DictionaryHome), ngay dưới header. */
+  tabBar?: ReactNode;
 }
 
 export default function DictionaryView({
-  showReviewBadge = true,
+  tabBar,
 }: DictionaryViewProps = {}) {
   const allEntries = useMemo(() => listSampleEntries(), []);
 
@@ -97,7 +130,17 @@ export default function DictionaryView({
   );
   const [viewState, setViewState] = useState<ViewState>({ status: 'idle' });
   const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [missingQueries, setMissingQueries] = useState<string[]>([]);
   const [levelFilter, setLevelFilter] = useState<'all' | CefrLevel>('all');
+  const [phraseKinds, setPhraseKinds] = useState<PhraseKindsPayload | null>(
+    () => getCachedPhraseKinds(),
+  );
+  const [phraseKindFilter, setPhraseKindFilter] = useState<string>('all');
+  const [browseLimit, setBrowseLimit] = useState(40);
+  const [wordOfTheDay, setWordOfTheDay] = useState<{
+    entry: DictionaryEntry;
+    dateKey: string;
+  } | null>(null);
 
   // Combobox suggestion state
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -128,6 +171,7 @@ export default function DictionaryView({
     queueMicrotask(() => {
       if (!active) return;
       setHistory(loadSearchHistory());
+      setMissingQueries(loadMissingQueries());
       setSpeechAvailable(supported);
       setVoicePrefs(loadVoicePreferences());
       if (!supported) {
@@ -172,6 +216,8 @@ export default function DictionaryView({
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      // Đang ở tab Ngữ pháp: ô tra từ bị ẩn, để phím "/" cho trình duyệt
+      if (!inputRef.current?.offsetParent) return;
       event.preventDefault();
       inputRef.current?.focus();
     };
@@ -203,18 +249,127 @@ export default function DictionaryView({
     });
   }, [staticIndex.length]);
 
+  useEffect(() => {
+    let active = true;
+    const todayKey = dateKeyFromDate(new Date());
+    void Promise.all([
+      loadDictionaryLevel('a2'),
+      loadDictionaryLevel('b1'),
+      loadDictionaryLevel('b2'),
+    ]).then((maps) => {
+      if (!active) return;
+      const candidates: DictionaryEntry[] = [];
+      for (const map of maps) {
+        for (const entry of map.values()) {
+          candidates.push(entry);
+        }
+      }
+      const pool = buildWordOfTheDayPool(candidates);
+      const picked = pickWordOfTheDay(pool, todayKey);
+      if (picked) {
+        setWordOfTheDay({ entry: picked, dateKey: todayKey });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const suggestions = useMemo(
-    () => suggestWithStaticIndex(query, staticIndex, 7),
-    [query, staticIndex],
+    () => suggestWithStaticIndex(query, staticIndex, 8, allEntries, levelFilter),
+    [query, staticIndex, allEntries, levelFilter],
   );
 
-  const filteredSampleEntries = useMemo(() => {
-    if (levelFilter === 'all') return allEntries;
-    return allEntries.filter((entry) => entry.level === levelFilter);
-  }, [allEntries, levelFilter]);
+  const filteredCatalogItems = useMemo(() => {
+    const map = new Map<
+      string,
+      { id: string; word: string; vietnamese: string; level: CefrLevel; partOfSpeech?: string }
+    >();
+    for (const entry of allEntries) {
+      if (levelFilter === 'all' || entry.level === levelFilter) {
+        map.set(entry.word.toLowerCase(), {
+          id: entry.id,
+          word: entry.word,
+          vietnamese: entry.senses[0]?.vietnamese ?? '',
+          level: entry.level,
+          partOfSpeech: entry.senses[0]?.partOfSpeech,
+        });
+      }
+    }
+    if (levelFilter !== 'all' && levelFilter !== 'Beginner') {
+      for (const item of staticIndex) {
+        if (item[1] !== levelFilter) continue;
+        const key = item[0].toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            id: `idx-${item[1]}-${key}`,
+            word: item[0],
+            vietnamese: item[3],
+            level: item[1],
+            partOfSpeech: item[2],
+          });
+        }
+      }
+    } else if (phraseKindFilter !== 'all') {
+      for (const item of staticIndex) {
+        if (levelFilter !== 'all' && item[1] !== levelFilter) continue;
+        const key = item[0].toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            id: `idx-${item[1]}-${key}`,
+            word: item[0],
+            vietnamese: item[3],
+            level: item[1],
+            partOfSpeech: item[2],
+          });
+        }
+      }
+    }
+    const baseItems = [...map.values()];
+    return filterCatalogByPhraseKind(baseItems, phraseKinds, phraseKindFilter);
+  }, [allEntries, staticIndex, levelFilter, phraseKinds, phraseKindFilter]);
+
+  const phraseKindCounts = useMemo(
+    () => countPhraseKinds(phraseKinds),
+    [phraseKinds],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void loadPhraseKinds().then((data) => {
+      if (active && data) {
+        setPhraseKinds(data);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSelectPhraseKindFilter = useCallback(
+    (nextKind: string) => {
+      setPhraseKindFilter(nextKind);
+      setBrowseLimit(40);
+      if (nextKind !== 'all') {
+        ensureIndexLoaded();
+      }
+    },
+    [ensureIndexLoaded],
+  );
+
+  const handleSelectLevelFilter = useCallback(
+    (nextLevel: 'all' | CefrLevel) => {
+      setLevelFilter(nextLevel);
+      setBrowseLimit(40);
+      if (nextLevel !== 'all' && nextLevel !== 'Beginner') {
+        ensureIndexLoaded();
+      }
+    },
+    [ensureIndexLoaded],
+  );
 
   const runLookup = useCallback(
-    async (rawWord: string, options?: { simulateError?: boolean }) => {
+    async (rawWord: string) => {
       const cleaned = rawWord.trim();
       setQuery(cleaned);
       setIsDropdownOpen(false);
@@ -224,17 +379,17 @@ export default function DictionaryView({
       stopSpeaking();
       setSpeakingKey(null);
 
-      if (!cleaned && !options?.simulateError) {
+      if (!cleaned) {
         setViewState({ status: 'idle' });
         return;
       }
 
       const currentRequestId = ++requestIdRef.current;
-      setViewState({ status: 'loading', query: cleaned || 'curious' });
+      setViewState({ status: 'loading', query: cleaned });
 
-      const result = await lookupWithStaticData(cleaned || 'curious', {
-        simulateError: options?.simulateError,
+      const result = await lookupWithStaticData(cleaned, {
         indexItems: staticIndex,
+        levelFilter,
       });
 
       if (currentRequestId !== requestIdRef.current) return;
@@ -244,6 +399,7 @@ export default function DictionaryView({
           status: 'found',
           query: result.query,
           entry: result.entry,
+          matchedViaLemma: result.matchedViaLemma,
         });
         setHistory((prev) => addEntryToHistory(prev, result.entry));
       } else if (result.status === 'not_found') {
@@ -251,7 +407,11 @@ export default function DictionaryView({
           status: 'not_found',
           query: result.query,
           suggestions: result.suggestions,
+          componentMatches: result.componentMatches ?? [],
         });
+        if (cleaned) {
+          setMissingQueries(recordMissingQuery(cleaned));
+        }
       } else {
         setViewState({
           status: 'error',
@@ -260,7 +420,7 @@ export default function DictionaryView({
         });
       }
     },
-    [staticIndex],
+    [staticIndex, levelFilter],
   );
 
   const handleSubmit = (event: React.FormEvent) => {
@@ -376,73 +536,51 @@ export default function DictionaryView({
     viewState.status === 'found' ? viewState.entry.word.toLowerCase() : null;
 
   return (
-    <div className="min-h-screen bg-white text-[#1D1D1F] antialiased">
-      {/* Sticky Translucent Apple-Style Header */}
-      <header className="sticky top-0 z-40 h-14 border-b border-black/10 bg-[#FBFBFD]/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 md:px-8">
+    <div className="min-h-screen bg-tc-paper text-tc-ink antialiased">
+      {/* Sub-header navigation for Dictionary */}
+      <div className="border-b border-tc-line bg-tc-card">
+        <div className="mx-auto flex min-h-14 max-w-[1280px] flex-wrap items-center justify-between gap-3 px-4 py-1.5 md:px-8">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             <StudyBackLink />
             <span
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0071E3] text-white"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-tc-button border border-tc-sea-line bg-tc-sea-surface text-tc-sea-text"
               aria-hidden="true"
             >
               <BookOpen className="h-4 w-4" />
             </span>
-            <span className="text-[15px] font-bold tracking-tight text-[#1D1D1F]">
-              TutorCraft
-            </span>
-            <span className="hidden text-xs text-[#6E6E73] sm:inline">
-              / Từ điển Anh – Việt
+            <span className="text-base font-bold tracking-tight text-tc-ink">
+              Từ điển Anh – Việt
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            {showReviewBadge && (
-              <span className="hidden items-center gap-1.5 border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-1 text-xs font-medium text-[#854D00] md:inline-flex">
-                Kho A1–A2 · có mục chưa duyệt
-              </span>
-            )}
             <Link
               href="/flashcard-demo"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 text-sm font-medium text-[#1D1D1F] transition-colors hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-tc-button border border-tc-line-strong bg-tc-card px-3.5 text-sm font-semibold text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
             >
-              <Layers className="h-4 w-4 text-[#0071E3]" aria-hidden="true" />
+              <Layers className="h-4 w-4 text-tc-sea-text" aria-hidden="true" />
               <span>Flashcard</span>
             </Link>
           </div>
         </div>
-      </header>
+      </div>
+      {tabBar}
 
-      {/* Full-Bleed Alabaster Hero & Search Band */}
-      <section className="relative border-b border-black/10 bg-[#F5F5F7]">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1200 160"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full opacity-55"
-        >
-          <path
-            d="M0 160 C260 105, 520 120, 780 142 C960 156, 1100 116, 1200 132 L1200 160 Z"
-            fill="#E7F1FC"
-          />
-        </svg>
-
-        <div className="relative mx-auto max-w-[1280px] px-4 py-8 md:px-8 md:py-10">
+      {/* Hero & Search Band */}
+      <section className="border-b border-tc-line bg-tc-card">
+        <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
           <div className="max-w-3xl">
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
-              Nhánh 3 · Mục 1 · Tra từ điển 2D
-            </p>
-            <h1 className="text-[28px] font-bold leading-[1.15] tracking-[-0.03em] text-[#1D1D1F] md:text-[40px]">
+            <h1 className="font-tc-display text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-tc-ink md:text-[36px]">
               Từ điển Anh – Việt
             </h1>
-            <p className="mt-2 text-[15px] text-[#515154] md:text-[17px]">
+            <p className="mt-2 text-base text-tc-ash">
               Tra nghĩa Việt – Anh ngắn gọn, nghe phát âm trực tiếp và xem ví dụ
               dễ hiểu theo từng cấp độ.
             </p>
           </div>
 
           {/* Search Combobox */}
-          <div ref={comboboxRef} className="relative mt-6 max-w-3xl">
+          <div ref={comboboxRef} className="relative mt-5 max-w-3xl">
             <form
               onSubmit={handleSubmit}
               role="search"
@@ -451,7 +589,7 @@ export default function DictionaryView({
             >
               <div className="relative flex-1">
                 <Search
-                  className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#6E6E73]"
+                  className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-tc-ash"
                   aria-hidden="true"
                 />
                 <input
@@ -483,7 +621,7 @@ export default function DictionaryView({
                   }}
                   onKeyDown={handleInputKeyDown}
                   placeholder="Nhập từ tiếng Anh hoặc nghĩa tiếng Việt... (vd: hospital, bệnh viện)"
-                  className="min-h-[52px] w-full border border-black/20 bg-white pl-12 pr-12 text-[16px] text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#0071E3] focus:outline-2 focus:outline-offset-0 focus:outline-[#0071E3]"
+                  className={`${tcTextInputClasses(false)} min-h-[48px] pl-12 pr-12`}
                 />
                 {query.length > 0 && (
                   <button
@@ -495,7 +633,7 @@ export default function DictionaryView({
                       inputRef.current?.focus();
                     }}
                     aria-label="Xóa nội dung tìm kiếm"
-                    className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#515154] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                    className="absolute right-1 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-tc-button text-tc-ash hover:bg-tc-paper hover:text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -507,7 +645,7 @@ export default function DictionaryView({
                     id="dictionary-suggestions"
                     role="listbox"
                     aria-label="Gợi ý từ vựng"
-                    className="absolute inset-x-0 top-full z-30 mt-1 border border-black/15 bg-white shadow-sm"
+                    className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-tc-card border border-tc-line-strong bg-tc-card"
                   >
                     {suggestions.map((item, index) => {
                       const isActive = index === activeIndex;
@@ -522,25 +660,25 @@ export default function DictionaryView({
                             event.preventDefault();
                             void runLookup(item.word);
                           }}
-                          className={`flex cursor-pointer items-center justify-between gap-3 border-b border-black/10 px-4 py-3 text-left last:border-b-0 ${
-                            isActive ? 'bg-[#EDF5FF]' : 'hover:bg-[#F5F5F7]'
+                          className={`flex cursor-pointer items-center justify-between gap-3 border-b border-tc-line px-4 py-3 text-left last:border-b-0 ${
+                            isActive ? 'bg-tc-sea-surface' : 'hover:bg-tc-paper'
                           }`}
                         >
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-baseline gap-2">
-                              <span className="font-semibold text-[#1D1D1F]">
+                              <span className="font-semibold text-tc-ink">
                                 {item.word}
                               </span>
-                              <span className="font-sans text-xs text-[#6E6E73]">
+                              <span className="font-tc-code text-xs text-tc-ash">
                                 {item.ipa}
                               </span>
                             </div>
-                            <p className="truncate text-sm text-[#515154]">
+                            <p className="truncate text-sm text-tc-ash">
                               {item.vietnamese}
                             </p>
                           </div>
                           <span
-                            className={`shrink-0 border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[item.level]}`}
+                            className={`shrink-0 rounded-tc-chip border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[item.level]}`}
                           >
                             {item.level}
                           </span>
@@ -551,30 +689,33 @@ export default function DictionaryView({
                 )}
               </div>
 
-              <button
+              <TcButton
                 type="submit"
-                className="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#0071E3] px-6 text-[15px] font-semibold text-white transition-transform duration-150 hover:bg-[#0076DF] active:scale-[0.98] active:bg-[#005BB5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
+                variant={viewState.status === 'found' ? 'secondary' : 'primary'}
+                size="student"
+                data-primary-cta={viewState.status === 'found' ? undefined : ''}
+                className="shrink-0 px-6"
               >
                 <span>Tra từ</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              </TcButton>
             </form>
 
             {/* Quick sample links */}
-            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#515154]">
-              <span className="font-medium text-[#6E6E73]">Thử nhanh:</span>
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tc-ash">
+              <span className="font-medium text-tc-ash">Thử nhanh:</span>
               {QUICK_SAMPLE_WORDS.map((word) => (
                 <button
                   key={word}
                   type="button"
                   onClick={() => void runLookup(word)}
-                  className="inline-flex min-h-[44px] items-center border-b border-black/25 px-1.5 font-medium text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:text-[#0071E3] focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                  className="inline-flex min-h-[44px] items-center border-b border-tc-line-strong px-1.5 font-medium text-tc-ink transition-colors hover:border-tc-focus hover:text-tc-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                 >
                   {word}
                 </button>
               ))}
-              <span className="hidden text-[#6E6E73] sm:inline">
-                · Nhấn <kbd className="border border-black/20 bg-white px-1.5 py-0.5 font-mono text-[11px]">/</kbd> để gõ nhanh
+              <span className="hidden text-tc-ash sm:inline">
+                · Nhấn <kbd className="rounded-tc-chip border border-tc-line-strong bg-tc-paper px-1.5 py-0.5 font-mono text-xs text-tc-ink">/</kbd> để gõ nhanh
               </span>
             </div>
           </div>
@@ -583,7 +724,7 @@ export default function DictionaryView({
 
       {/* Main Content: 2-Column Editorial Layout on 1440px, Single Column on 375px */}
       <main className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Primary Column: Result / States */}
           <section
             aria-label="Kết quả tra từ"
@@ -592,170 +733,243 @@ export default function DictionaryView({
             {/* IDLE STATE */}
             {viewState.status === 'idle' && (
               <div>
-                <div className="border-b border-black/15 pb-5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-[22px] font-bold tracking-tight text-[#1D1D1F]">
+                {query.trim().length === 0 && wordOfTheDay && (
+                  <section
+                    aria-label="Từ của ngày"
+                    className="mb-6 rounded-tc-card border-t border-tc-line bg-tc-air p-4 sm:p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold uppercase tracking-[0.08em] text-tc-sea-text">
+                          Từ của ngày
+                        </span>
+                        <span className="text-xs font-medium text-tc-ash">
+                          {formatDateKeyVi(wordOfTheDay.dateKey)}
+                        </span>
+                      </div>
+                      <span
+                        className={`rounded-tc-chip border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[wordOfTheDay.entry.level]}`}
+                      >
+                        {wordOfTheDay.entry.level}
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <h2 className="font-tc-display break-words text-[24px] font-bold tracking-tight text-tc-ink sm:text-[26px]">
+                        {wordOfTheDay.entry.word}
+                      </h2>
+                      {wordOfTheDay.entry.ipa && (
+                        <span className="font-tc-code text-sm text-tc-ash">
+                          US {wordOfTheDay.entry.ipa}
+                        </span>
+                      )}
+                      {wordOfTheDay.entry.ipaUk &&
+                        wordOfTheDay.entry.ipaUk !== wordOfTheDay.entry.ipa && (
+                          <span className="font-tc-code text-sm text-tc-ash">
+                            UK {wordOfTheDay.entry.ipaUk}
+                          </span>
+                        )}
+                    </div>
+
+                    {wordOfTheDay.entry.senses[0] && (
+                      <div className="mt-2 space-y-2">
+                        <p className="text-base font-medium text-tc-ink">
+                          {wordOfTheDay.entry.senses[0].vietnamese}
+                        </p>
+                        {wordOfTheDay.entry.senses[0].exampleEn && (
+                          <div className="border-l-2 border-tc-sea-line pl-3">
+                            <p className="text-sm text-tc-ink">
+                              {wordOfTheDay.entry.senses[0].exampleEn}
+                            </p>
+                            {wordOfTheDay.entry.senses[0].exampleVi && (
+                              <p className="mt-0.5 text-sm text-tc-ash">
+                                {wordOfTheDay.entry.senses[0].exampleVi}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="mt-4">
+                      <TcButton
+                        variant="secondary"
+                        onClick={() => void runLookup(wordOfTheDay.entry.word)}
+                      >
+                        <span>Xem chi tiết</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </TcButton>
+                    </div>
+                  </section>
+                )}
+
+                <div className="border-t border-tc-line pt-5">
+                  <div className="border-b border-tc-line pb-4">
+                    <h2 className="font-tc-display text-xl font-bold tracking-tight text-tc-ink">
                       Chọn một từ để bắt đầu tra cứu
                     </h2>
-                    {showReviewBadge && (
-                      <span className="border border-[#E5C88F] bg-[#FBF5EA] px-2 py-0.5 text-xs font-medium text-[#854D00]">
-                        chưa duyệt
-                      </span>
-                    )}
+                    <p className="mt-1.5 text-base text-tc-ash">
+                      Tra cứu hơn 8.200 từ CEFR-J &amp; Octanove (A1–C2) kèm{' '}
+                      {allEntries.length} từ mẫu. Gõ từ tiếng Anh (có gợi ý chính tả)
+                      hoặc nghĩa tiếng Việt vào ô tìm kiếm phía trên.
+                    </p>
                   </div>
-                  <p className="mt-1.5 text-[15px] text-[#515154]">
-                    Tra cứu hơn 2.200 từ CEFR-J (A1–A2) kèm {allEntries.length} từ
-                    mẫu. Gõ từ tiếng Anh hoặc nghĩa tiếng Việt vào ô tìm kiếm phía
-                    trên để nhận gợi ý ngay.
-                  </p>
-                </div>
 
-                <div className="divide-y divide-black/10">
-                  {allEntries.slice(0, 5).map((entry) => (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      onClick={() => void runLookup(entry.word)}
-                      className="group flex w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:bg-[#F5F5F7] focus-visible:outline-2 focus-visible:outline-[#0071E3] sm:px-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-baseline gap-2.5">
-                          <span className="text-lg font-bold text-[#1D1D1F] group-hover:text-[#0071E3]">
-                            {entry.word}
-                          </span>
-                          <span className="font-sans text-sm text-[#6E6E73]">
-                            {entry.ipa}
-                          </span>
-                          <span
-                            className={`border px-2 py-0.5 text-[11px] font-semibold ${LEVEL_STYLES[entry.level]}`}
-                          >
-                            {entry.level}
-                          </span>
+                  <div className="divide-y divide-tc-line">
+                    {allEntries.slice(0, 5).map((entry) => (
+                      <button
+                        key={entry.id}
+                        type="button"
+                        onClick={() => void runLookup(entry.word)}
+                        className="group flex min-h-[44px] w-full items-center justify-between gap-4 py-4 text-left transition-colors hover:bg-tc-air focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-baseline gap-2.5">
+                            <span className="text-lg font-bold text-tc-ink group-hover:text-tc-focus">
+                              {entry.word}
+                            </span>
+                            <span className="font-tc-code text-sm text-tc-ash">
+                              {entry.ipa}
+                            </span>
+                            <span
+                              className={`rounded-tc-chip border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[entry.level]}`}
+                            >
+                              {entry.level}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-sm text-tc-ash">
+                            {entry.senses[0]?.vietnamese}
+                          </p>
                         </div>
-                        <p className="mt-0.5 text-sm text-[#515154]">
-                          {entry.senses[0]?.vietnamese}
-                        </p>
-                      </div>
-                      <ArrowRight
-                        className="h-4 w-4 shrink-0 text-[#6E6E73] transition-transform group-hover:translate-x-0.5 group-hover:text-[#0071E3]"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  ))}
+                        <ArrowRight
+                          className="h-4 w-4 shrink-0 text-tc-ash group-hover:text-tc-focus"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
 
             {/* LOADING STATE */}
             {viewState.status === 'loading' && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="border-t-2 border-[#0071E3] bg-[#F5F5F7] px-5 py-8"
-              >
-                <div className="flex items-center gap-3 text-[#0071E3]">
-                  <RefreshCw
-                    className="h-5 w-5 animate-spin motion-reduce:animate-none"
-                    aria-hidden="true"
-                  />
-                  <span className="text-[15px] font-semibold">
-                    Đang tra từ “{viewState.query}”...
-                  </span>
-                </div>
-                <div className="mt-6 space-y-3" aria-hidden="true">
-                  <div className="h-8 w-44 bg-black/10" />
-                  <div className="h-4 w-64 bg-black/10" />
-                  <div className="mt-5 h-5 w-full max-w-lg bg-black/10" />
-                  <div className="h-4 w-full max-w-md bg-black/10" />
-                </div>
-              </div>
+              <TcListState
+                kind="loading"
+                message={`Đang tra từ “${viewState.query}”...`}
+              />
             )}
 
             {/* ERROR STATE */}
             {viewState.status === 'error' && (
-              <div
-                role="alert"
-                className="border-l-4 border-[#D9531E] bg-[#FFF5F0] px-5 py-6"
-              >
-                <div className="flex items-start gap-3">
-                  <AlertCircle
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[#D9531E]"
-                    aria-hidden="true"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-lg font-bold text-[#1D1D1F]">
-                      Có lỗi khi tra từ “{viewState.query}”
-                    </h2>
-                    <p className="mt-1 text-[15px] text-[#515154]">
-                      {viewState.message}
-                    </p>
-                    <div className="mt-4 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => void runLookup(viewState.query)}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white hover:bg-[#0076DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3]"
-                      >
-                        <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                        <span>Thử lại</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setViewState({ status: 'idle' })}
-                        className="inline-flex min-h-[44px] items-center rounded-full border border-black/20 bg-white px-4 text-sm font-medium text-[#1D1D1F] hover:bg-[#F5F5F7]"
-                      >
-                        Quay lại
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <TcListState
+                kind="error"
+                title={`Có lỗi khi tra từ “${viewState.query}”`}
+                message={viewState.message}
+                retryLabel="Thử lại"
+                onRetry={() => void runLookup(viewState.query)}
+              />
             )}
 
             {/* NOT FOUND STATE */}
             {viewState.status === 'not_found' && (
-              <div role="status" aria-live="polite">
-                <div className="border-b border-black/15 pb-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#D9531E]">
-                    Không tìm thấy kết quả
-                  </p>
-                  <h2 className="mt-1 text-[24px] font-bold tracking-tight text-[#1D1D1F]">
-                    Chưa có mục từ khớp chính xác “{viewState.query}”
-                  </h2>
-                  <p className="mt-1.5 text-[15px] text-[#515154]">
-                    Kho hiện gồm các từ CEFR-J cấp A1–A2 và {allEntries.length} từ
-                    mẫu. Nếu bạn vừa tìm bằng tiếng Việt hoặc gõ chưa đúng chính tả,
-                    hãy chọn một từ phù hợp bên dưới.
-                  </p>
-                </div>
+              <div className="space-y-5">
+                <TcListState
+                  kind="empty"
+                  title={
+                    viewState.query.includes(' ') || viewState.query.includes('-')
+                      ? `Chưa có cụm '${viewState.query}' trong kho.`
+                      : `Chưa có mục từ '${viewState.query}' trong kho.`
+                  }
+                  message={
+                    viewState.componentMatches.length > 0
+                      ? 'Bạn có thể bấm vào từng từ thành phần có sẵn bên dưới hoặc chọn gợi ý gần nhất.'
+                      : 'Thử kiểm tra lại chính tả hoặc tìm bằng từ gốc ngắn gọn hơn.'
+                  }
+                  action={
+                    <TcButton
+                      variant="secondary"
+                      onClick={() => {
+                        setQuery('');
+                        setViewState({ status: 'idle' });
+                        inputRef.current?.focus();
+                      }}
+                    >
+                      Tra từ khác
+                    </TcButton>
+                  }
+                />
+
+                {viewState.componentMatches.length > 0 && (
+                  <div className="border-t border-tc-line pt-5">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-ash">
+                      Từ thành phần có trong kho
+                    </h3>
+                    <div className="mt-2 divide-y divide-tc-line border-t border-tc-line">
+                      {viewState.componentMatches.map((comp) => (
+                        <button
+                          key={`${comp.token}-${comp.suggestion.word}`}
+                          type="button"
+                          onClick={() => void runLookup(comp.suggestion.word)}
+                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-tc-air focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-baseline gap-2">
+                              <span className="font-semibold text-tc-ink">
+                                {comp.suggestion.word}
+                              </span>
+                              {comp.matchedViaLemma && (
+                                <span className="text-xs font-medium text-tc-sea-text">
+                                  (từ &lsquo;{comp.token}&rsquo;)
+                                </span>
+                              )}
+                              <span className="font-tc-code text-xs text-tc-ash">
+                                {comp.suggestion.ipa}
+                              </span>
+                            </div>
+                            <p className="truncate text-sm text-tc-ash">
+                              {comp.suggestion.vietnamese}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-tc-chip border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[comp.suggestion.level]}`}
+                          >
+                            {comp.suggestion.level}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {viewState.suggestions.length > 0 && (
-                  <div className="mt-5">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
-                      Gợi ý có thể bạn đang tìm
+                  <div className="border-t border-tc-line pt-5">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-ash">
+                      Có phải bạn muốn tìm...
                     </h3>
-                    <div className="mt-2 divide-y divide-black/10 border-t border-black/10">
+                    <div className="mt-2 divide-y divide-tc-line border-t border-tc-line">
                       {viewState.suggestions.map((item) => (
                         <button
                           key={item.word}
                           type="button"
                           onClick={() => void runLookup(item.word)}
-                          className="flex w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-[#F5F5F7] sm:px-2"
+                          className="flex min-h-[44px] w-full items-center justify-between gap-4 py-3.5 text-left transition-colors hover:bg-tc-air focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus sm:px-2"
                         >
-                          <div>
+                          <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-baseline gap-2">
-                              <span className="font-semibold text-[#1D1D1F]">
+                              <span className="font-semibold text-tc-ink">
                                 {item.word}
                               </span>
-                              <span className="font-sans text-xs text-[#6E6E73]">
+                              <span className="font-tc-code text-xs text-tc-ash">
                                 {item.ipa}
                               </span>
                             </div>
-                            <p className="text-sm text-[#515154]">
+                            <p className="truncate text-sm text-tc-ash">
                               {item.vietnamese}
                             </p>
                           </div>
                           <span
-                            className={`shrink-0 border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[item.level]}`}
+                            className={`shrink-0 rounded-tc-chip border px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLES[item.level]}`}
                           >
                             {item.level}
                           </span>
@@ -769,22 +983,25 @@ export default function DictionaryView({
 
             {/* FOUND RESULT STATE */}
             {viewState.status === 'found' && (
-              <article aria-labelledby="dict-headword">
+              <TcCard as="article" aria-labelledby="dict-headword">
+                {viewState.matchedViaLemma && (
+                  <p
+                    role="status"
+                    className="mb-4 rounded-tc-card border border-tc-sea-line bg-tc-sea-surface px-3.5 py-2.5 text-sm font-medium text-tc-sea-text"
+                  >
+                    Bạn tìm &lsquo;{viewState.matchedViaLemma.original}&rsquo; - dạng của &lsquo;
+                    <strong>{viewState.matchedViaLemma.lemma}</strong>&rsquo;
+                  </p>
+                )}
                 {/* Word Header */}
-                <div className="border-b border-black/15 pb-6">
+                <div className="border-b border-tc-line pb-6">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`border px-2.5 py-0.5 text-xs font-semibold ${LEVEL_STYLES[viewState.entry.level]}`}
+                      className={`rounded-tc-chip border px-2.5 py-0.5 text-xs font-semibold ${LEVEL_STYLES[viewState.entry.level]}`}
                     >
                       Cấp độ {viewState.entry.level}
                     </span>
-                    {showReviewBadge &&
-                      viewState.entry.source.reviewStatus === 'draft' && (
-                        <span className="border border-[#E5C88F] bg-[#FBF5EA] px-2.5 py-0.5 text-xs font-semibold text-[#854D00]">
-                          chưa duyệt
-                        </span>
-                      )}
-                    <span className="text-xs text-[#6E6E73]">
+                    <span className="text-xs text-tc-ash">
                       {viewState.entry.senses.length} nét nghĩa
                     </span>
                   </div>
@@ -792,24 +1009,20 @@ export default function DictionaryView({
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                     <h2
                       id="dict-headword"
-                      className="text-[34px] font-bold leading-[1.1] tracking-[-0.03em] text-[#1D1D1F] md:text-[44px]"
+                      className="font-tc-display text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-tc-ink md:text-[40px]"
                     >
                       {viewState.entry.word}
                     </h2>
 
-                    <button
-                      type="button"
+                    <TcButton
+                      variant="primary"
+                      data-primary-cta
                       onClick={() => setShowSavePanel((prev) => !prev)}
                       aria-expanded={showSavePanel}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
-                        showSavePanel
-                          ? 'border border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
-                          : 'bg-[#0071E3] text-white hover:bg-[#0076DF] active:scale-[0.98]'
-                      }`}
                     >
                       <BookmarkPlus className="h-4 w-4" aria-hidden="true" />
                       <span>Lưu vào flashcard</span>
-                    </button>
+                    </TcButton>
                   </div>
 
                   {/* Pronunciation Controls */}
@@ -825,20 +1038,20 @@ export default function DictionaryView({
                       }
                       aria-label={`Nghe phát âm giọng Anh–Mỹ của từ ${viewState.entry.word}`}
                       aria-pressed={speakingKey === 'headword-us'}
-                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                      className={`inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border px-4 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                         speakingKey === 'headword-us'
-                          ? 'border-[#0071E3] bg-[#0071E3] text-white'
+                          ? 'border-tc-accent bg-tc-accent text-tc-on-accent font-semibold'
                           : voicesLoaded && !activeUsVoice
-                            ? 'border-[#C7C7CC] bg-[#E5E5EA] text-[#6E6E73]'
-                            : 'border-black/15 bg-[#F5F5F7] text-[#1D1D1F] hover:border-[#0071E3] hover:bg-[#EDF5FF]'
+                            ? 'border-dashed border-tc-line-strong bg-transparent text-tc-ash'
+                            : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                       }`}
                     >
                       <Volume2 className="h-4 w-4" aria-hidden="true" />
-                      <span className="text-xs font-bold uppercase tracking-wide opacity-80">
+                      <span className="text-xs font-bold uppercase tracking-wide">
                         US
                       </span>
                       {viewState.entry.ipa && (
-                        <span className="font-sans">{viewState.entry.ipa}</span>
+                        <span className="font-tc-code">{viewState.entry.ipa}</span>
                       )}
                     </button>
 
@@ -854,68 +1067,61 @@ export default function DictionaryView({
                         }
                         aria-label={`Nghe phát âm giọng Anh–Anh của từ ${viewState.entry.word}`}
                         aria-pressed={speakingKey === 'headword-uk'}
-                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
+                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border px-4 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                           speakingKey === 'headword-uk'
-                            ? 'border-[#168052] bg-[#168052] text-white'
+                            ? 'border-tc-accent bg-tc-accent text-tc-on-accent font-semibold'
                             : voicesLoaded && !activeGbVoice
-                              ? 'border-[#C7C7CC] bg-[#E5E5EA] text-[#6E6E73]'
-                              : 'border-black/15 bg-white text-[#1D1D1F] hover:border-[#168052] hover:bg-[#EBF7F1]'
+                              ? 'border-dashed border-tc-line-strong bg-transparent text-tc-ash'
+                              : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                         }`}
                       >
                         <Volume2 className="h-4 w-4" aria-hidden="true" />
-                        <span className="text-xs font-bold uppercase tracking-wide opacity-80">
+                        <span className="text-xs font-bold uppercase tracking-wide">
                           UK
                         </span>
-                        <span className="font-sans">
+                        <span className="font-tc-code">
                           {viewState.entry.ipaUk}
                         </span>
                       </button>
                     )}
 
-                    <button
-                      type="button"
+                    <TcChip
+                      selected={slowMode}
                       onClick={() => setSlowMode((prev) => !prev)}
-                      aria-pressed={slowMode}
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
-                        slowMode
-                          ? 'border-[#0071E3] bg-[#EDF5FF] text-[#005BB5]'
-                          : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
-                      }`}
                     >
-                      <Gauge className="h-4 w-4" aria-hidden="true" />
-                      <span>{slowMode ? 'Đọc chậm (0.7x)' : 'Tốc độ thường'}</span>
-                    </button>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Gauge className="h-4 w-4" aria-hidden="true" />
+                        <span>{slowMode ? 'Đọc chậm (0.7x)' : 'Tốc độ thường'}</span>
+                      </span>
+                    </TcChip>
 
                     {speechAvailable && (
-                      <button
-                        type="button"
+                      <TcChip
+                        selected={showVoiceSettings}
                         onClick={() => setShowVoiceSettings((prev) => !prev)}
                         aria-expanded={showVoiceSettings}
-                        className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071E3] ${
-                          showVoiceSettings
-                            ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                            : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
-                        }`}
                       >
-                        <SlidersHorizontal
-                          className="h-3.5 w-3.5"
-                          aria-hidden="true"
-                        />
-                        <span>Chọn giọng</span>
-                      </button>
+                        <span className="inline-flex items-center gap-1.5">
+                          <SlidersHorizontal
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
+                          <span>Chọn giọng</span>
+                        </span>
+                      </TcChip>
                     )}
                   </div>
 
                   {/* Active Voice Indicator */}
                   {speechAvailable && (
-                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6E6E73]">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-tc-ash">
                       {!voicesLoaded ? (
                         <span>Đang tải danh sách giọng đọc của trình duyệt...</span>
                       ) : (
                         <>
                           <span>
                             Giọng US:{' '}
-                            <strong className="font-semibold text-[#1D1D1F]">
+                            <strong className="font-semibold text-tc-ink">
                               {activeUsVoice
                                 ? `${activeUsVoice.name} (${activeUsVoice.lang})`
                                 : 'Chưa có giọng en-US'}
@@ -923,7 +1129,7 @@ export default function DictionaryView({
                           </span>
                           <span>
                             Giọng UK:{' '}
-                            <strong className="font-semibold text-[#1D1D1F]">
+                            <strong className="font-semibold text-tc-ink">
                               {activeGbVoice
                                 ? `${activeGbVoice.name} (${activeGbVoice.lang})`
                                 : 'Chưa có giọng en-GB'}
@@ -938,13 +1144,13 @@ export default function DictionaryView({
                   {speechAvailable && showVoiceSettings && (
                     <div
                       aria-label="Cài đặt giọng đọc Anh–Mỹ và Anh–Anh"
-                      className="mt-3 border-y border-black/15 bg-[#F5F5F7] px-4 py-3.5 text-xs"
+                      className="mt-3 rounded-tc-card border border-tc-line bg-tc-paper px-4 py-3.5 text-sm"
                     >
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div>
                           <label
                             htmlFor="dict-voice-us"
-                            className="block font-semibold text-[#1D1D1F]"
+                            className="block font-semibold text-tc-ink"
                           >
                             Giọng Anh–Mỹ (en-US) · {usVoices.length} giọng
                           </label>
@@ -962,7 +1168,7 @@ export default function DictionaryView({
                                   nextId,
                                 );
                               }}
-                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full rounded-tc-input border border-tc-line-strong bg-tc-card px-2.5 text-base text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                             >
                               {usVoices.map((v) => (
                                 <option key={v.id} value={v.id}>
@@ -972,7 +1178,7 @@ export default function DictionaryView({
                               ))}
                             </select>
                           ) : (
-                            <p className="mt-1.5 text-[#854D00]">
+                            <p className="mt-1.5 text-tc-ash">
                               {getMissingAccentMessage('en-US')}
                             </p>
                           )}
@@ -981,7 +1187,7 @@ export default function DictionaryView({
                         <div>
                           <label
                             htmlFor="dict-voice-uk"
-                            className="block font-semibold text-[#1D1D1F]"
+                            className="block font-semibold text-tc-ink"
                           >
                             Giọng Anh–Anh (en-GB) · {gbVoices.length} giọng
                           </label>
@@ -999,7 +1205,7 @@ export default function DictionaryView({
                                   nextId,
                                 );
                               }}
-                              className="mt-1.5 min-h-[44px] w-full border border-black/20 bg-white px-2.5 text-xs text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
+                              className="mt-1.5 min-h-[44px] w-full rounded-tc-input border border-tc-line-strong bg-tc-card px-2.5 text-base text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                             >
                               {gbVoices.map((v) => (
                                 <option key={v.id} value={v.id}>
@@ -1009,13 +1215,13 @@ export default function DictionaryView({
                               ))}
                             </select>
                           ) : (
-                            <p className="mt-1.5 text-[#854D00]">
+                            <p className="mt-1.5 text-tc-ash">
                               {getMissingAccentMessage('en-GB')}
                             </p>
                           )}
                         </div>
                       </div>
-                      <p className="mt-2.5 text-[11px] text-[#6E6E73]">
+                      <p className="mt-2.5 text-xs text-tc-ash">
                         Lựa chọn giọng đọc được tự động ghi nhớ trên trình duyệt
                         này.
                       </p>
@@ -1025,7 +1231,7 @@ export default function DictionaryView({
                   {!speechAvailable && (
                     <p
                       role="status"
-                      className="mt-3 text-xs text-[#854D00]"
+                      className="mt-3 text-sm text-tc-ash"
                     >
                       Trình duyệt này không hỗ trợ giọng đọc Web Speech API.
                     </p>
@@ -1034,7 +1240,7 @@ export default function DictionaryView({
                   {speechNotice && (
                     <p
                       role="status"
-                      className="mt-3 border-l-2 border-[#D9531E] bg-[#FFF5F0] px-3 py-2 text-xs text-[#9A3412]"
+                      className="mt-3 rounded-tc-card border border-tc-danger bg-tc-danger-surface px-3 py-2 text-sm text-tc-danger"
                     >
                       {speechNotice}
                     </p>
@@ -1048,36 +1254,74 @@ export default function DictionaryView({
                   )}
                 </div>
 
-                {/* Senses Ledger (hairline rows, no stacked rounded cards) */}
-                <div className="divide-y divide-black/10">
+                {/* Senses Ledger */}
+                <div className="divide-y divide-tc-line">
                   {viewState.entry.senses.map((sense, index) => {
                     const pos = PART_OF_SPEECH_LABELS[sense.partOfSpeech];
                     const exSpeakKey = `example-${sense.id}`;
+                    const senseIpaUs =
+                      sense.ipa && sense.ipa !== viewState.entry.ipa
+                        ? sense.ipa
+                        : undefined;
+                    const senseIpaUk =
+                      sense.ipaUk && sense.ipaUk !== viewState.entry.ipaUk
+                        ? sense.ipaUk
+                        : undefined;
                     return (
                       <div key={sense.id} className="py-6">
-                        <div className="flex items-center gap-2.5">
-                          <span className="font-mono text-xs font-semibold text-[#6E6E73]">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                          <span className="font-mono text-xs font-semibold text-tc-ash">
                             {String(index + 1).padStart(2, '0')}
                           </span>
-                          <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
+                          <span className="text-xs font-semibold uppercase tracking-[0.06em] text-tc-sea-text">
                             {pos.vi} · {pos.en}
                           </span>
+                          {sense.partOfSpeech === 'phrase' &&
+                            (() => {
+                              const kindLabel = getPhraseKindLabel(
+                                phraseKinds,
+                                viewState.entry.word,
+                                viewState.entry.id,
+                              );
+                              return kindLabel ? (
+                                <span
+                                  data-phrase-kind-badge
+                                  className="inline-flex items-center rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-2 py-0.5 text-xs font-semibold text-tc-sea-text"
+                                >
+                                  {kindLabel}
+                                </span>
+                              ) : null;
+                            })()}
+                          {(senseIpaUs || senseIpaUk) && (
+                            <span
+                              className="inline-flex flex-wrap items-center gap-1.5 rounded-tc-chip border border-tc-sea-line bg-tc-sea-surface px-2 py-0.5 font-tc-code text-xs text-tc-sea-text"
+                              aria-label={`Phiên âm riêng cho từ loại ${pos.vi}`}
+                            >
+                              {senseIpaUs && <span>US {senseIpaUs}</span>}
+                              {senseIpaUs && senseIpaUk && (
+                                <span aria-hidden="true" className="text-tc-ash">
+                                  ·
+                                </span>
+                              )}
+                              {senseIpaUk && <span>UK {senseIpaUk}</span>}
+                            </span>
+                          )}
                         </div>
 
-                        <p className="mt-2 text-[20px] font-bold leading-snug text-[#1D1D1F] md:text-[22px]">
+                        <p className="mt-2 text-xl font-bold leading-snug text-tc-ink md:text-[22px]">
                           {sense.vietnamese}
                         </p>
                         {sense.englishDef.trim().length > 0 && (
-                          <p className="mt-1.5 text-[15px] leading-relaxed text-[#515154]">
+                          <p className="mt-1.5 text-base leading-relaxed text-tc-ash">
                             {sense.englishDef}
                           </p>
                         )}
 
                         {/* Example Block */}
                         {sense.exampleEn.trim().length > 0 && (
-                          <div className="mt-4 border-l-2 border-[#0071E3] pl-4">
+                          <div className="mt-4 border-l-2 border-tc-sea-line pl-4">
                             <div className="flex items-start justify-between gap-3">
-                              <p className="text-[15px] font-medium leading-relaxed text-[#1D1D1F]">
+                              <p className="text-base font-medium leading-relaxed text-tc-ink">
                                 {sense.exampleEn}
                               </p>
                               <button
@@ -1087,17 +1331,17 @@ export default function DictionaryView({
                                 }
                                 aria-label={`Nghe câu ví dụ: ${sense.exampleEn}`}
                                 aria-pressed={speakingKey === exSpeakKey}
-                                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-[#0071E3] ${
+                                className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-tc-button border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
                                   speakingKey === exSpeakKey
-                                    ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                                    : 'border-black/15 bg-white text-[#515154] hover:border-[#0071E3] hover:text-[#0071E3]'
+                                    ? 'border-tc-accent bg-tc-accent text-tc-on-accent'
+                                    : 'border-tc-line-strong bg-tc-card text-tc-ink hover:bg-tc-air'
                                 }`}
                               >
                                 <Volume2 className="h-4 w-4" aria-hidden="true" />
                               </button>
                             </div>
                             {sense.exampleVi.trim().length > 0 && (
-                              <p className="mt-1 text-sm text-[#515154]">
+                              <p className="mt-1 text-sm text-tc-ash">
                                 {sense.exampleVi}
                               </p>
                             )}
@@ -1111,8 +1355,8 @@ export default function DictionaryView({
                 {/* Related Words */}
                 {viewState.entry.relatedWords &&
                   viewState.entry.relatedWords.length > 0 && (
-                    <div className="border-t border-black/10 py-5">
-                      <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                    <div className="border-t border-tc-line py-5">
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-tc-ash">
                         Từ liên quan trong kho mẫu
                       </h3>
                       <div className="mt-2.5 flex flex-wrap gap-2">
@@ -1121,7 +1365,7 @@ export default function DictionaryView({
                             key={rel}
                             type="button"
                             onClick={() => void runLookup(rel)}
-                            className="inline-flex min-h-[44px] items-center border border-black/15 bg-white px-3 text-sm font-medium text-[#1D1D1F] transition-colors hover:border-[#0071E3] hover:bg-[#EDF5FF] hover:text-[#005BB5]"
+                            className="inline-flex min-h-[44px] items-center rounded-tc-button border border-tc-line-strong bg-tc-card px-3 text-sm font-medium text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                           >
                             {rel}
                           </button>
@@ -1131,37 +1375,25 @@ export default function DictionaryView({
                   )}
 
                 {/* Source & License Metadata Strip */}
-                <footer className="mt-2 border-t border-black/15 bg-[#F5F5F7] px-4 py-3.5 text-xs text-[#515154]">
+                <footer className="mt-2 rounded-tc-card border border-tc-line bg-tc-paper px-4 py-3.5 text-base text-tc-ash">
                   <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <div>
-                      <dt className="inline font-semibold text-[#1D1D1F]">
+                      <dt className="inline font-semibold text-tc-ink">
                         Nguồn:{' '}
                       </dt>
                       <dd className="inline">{viewState.entry.source.name}</dd>
                     </div>
                     <div>
-                      <dt className="inline font-semibold text-[#1D1D1F]">
+                      <dt className="inline font-semibold text-tc-ink">
                         Giấy phép:{' '}
                       </dt>
                       <dd className="inline">
                         {viewState.entry.source.license}
                       </dd>
                     </div>
-                    {showReviewBadge && (
-                      <div>
-                        <dt className="inline font-semibold text-[#1D1D1F]">
-                          Kiểm duyệt:{' '}
-                        </dt>
-                        <dd className="inline font-medium text-[#854D00]">
-                          {viewState.entry.source.reviewStatus === 'draft'
-                            ? 'chưa duyệt'
-                            : 'đã duyệt'}
-                        </dd>
-                      </div>
-                    )}
                     {viewState.entry.source.plannedPipeline && (
                       <div>
-                        <dt className="inline font-semibold text-[#1D1D1F]">
+                        <dt className="inline font-semibold text-tc-ink">
                           Nguồn dự kiến:{' '}
                         </dt>
                         <dd className="inline">
@@ -1170,31 +1402,42 @@ export default function DictionaryView({
                       </div>
                     )}
                   </dl>
+                  <div className="mt-2 border-t border-tc-line pt-2">
+                    <Link
+                      href="/credits"
+                      className="inline-flex min-h-[44px] items-center font-semibold text-tc-ink underline underline-offset-2 hover:text-tc-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                    >
+                      Xem đầy đủ Ghi công &amp; Giấy phép
+                    </Link>
+                  </div>
                 </footer>
-              </article>
+              </TcCard>
             )}
           </section>
 
           {/* Secondary Rail: History + Sample Word Index */}
           <aside
             aria-label="Lịch sử tra từ và kho từ mẫu"
-            className="space-y-8 border-t border-black/10 pt-8 lg:col-span-4 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
+            className="space-y-8 lg:col-span-4"
           >
             {/* Search History */}
-            <section aria-labelledby="history-heading">
-              <div className="flex items-center justify-between gap-2 border-b border-black/15 pb-2.5">
+            <section
+              aria-labelledby="history-heading"
+              className="border-t border-tc-line pt-4"
+            >
+              <div className="flex items-center justify-between gap-2 border-b border-tc-line pb-2.5">
                 <h2
                   id="history-heading"
-                  className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.06em] text-[#1D1D1F]"
+                  className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.06em] text-tc-ink"
                 >
-                  <Clock className="h-4 w-4 text-[#0071E3]" aria-hidden="true" />
+                  <Clock className="h-4 w-4 text-tc-sea-text" aria-hidden="true" />
                   <span>Lịch sử tra ({history.length})</span>
                 </h2>
                 {history.length > 0 && (
                   <button
                     type="button"
                     onClick={handleClearHistory}
-                    className="inline-flex min-h-[44px] items-center gap-1 px-1 text-xs font-medium text-[#6E6E73] hover:text-[#D9531E]"
+                    className="inline-flex min-h-[44px] items-center gap-1 px-1 text-xs font-medium text-tc-ash hover:text-tc-danger focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Xóa hết</span>
@@ -1203,12 +1446,12 @@ export default function DictionaryView({
               </div>
 
               {history.length === 0 ? (
-                <p className="py-4 text-sm text-[#6E6E73]">
+                <p className="py-4 text-sm text-tc-ash">
                   Chưa có từ nào trong lịch sử. Các từ bạn tra thành công sẽ lưu
                   tại đây trên trình duyệt.
                 </p>
               ) : (
-                <ul className="divide-y divide-black/10">
+                <ul className="divide-y divide-tc-line">
                   {history.map((item) => {
                     const isCurrent =
                       activeWordLower === item.word.toLowerCase();
@@ -1216,23 +1459,23 @@ export default function DictionaryView({
                       <li
                         key={item.word}
                         className={`flex items-center justify-between gap-2 py-2.5 ${
-                          isCurrent ? 'bg-[#EDF5FF] px-2 -mx-2' : ''
+                          isCurrent ? '-mx-2 rounded-tc-button bg-tc-sea-surface px-2' : ''
                         }`}
                       >
                         <button
                           type="button"
                           onClick={() => void runLookup(item.word)}
-                          className="min-h-[44px] min-w-0 flex-1 py-1 text-left focus-visible:outline-2 focus-visible:outline-[#0071E3]"
+                          className="min-h-[44px] min-w-0 flex-1 py-1 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                         >
                           <div className="flex items-baseline gap-2">
-                            <span className="font-semibold text-[#1D1D1F]">
+                            <span className="font-semibold text-tc-ink">
                               {item.word}
                             </span>
-                            <span className="font-sans text-xs text-[#6E6E73]">
+                            <span className="font-tc-code text-xs text-tc-ash">
                               {item.ipa}
                             </span>
                           </div>
-                          <p className="truncate text-xs text-[#515154]">
+                          <p className="truncate text-xs text-tc-ash">
                             {item.vietnamese}
                           </p>
                         </button>
@@ -1240,7 +1483,7 @@ export default function DictionaryView({
                           type="button"
                           onClick={() => handleRemoveHistory(item.word)}
                           aria-label={`Xóa ${item.word} khỏi lịch sử`}
-                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#6E6E73] hover:bg-black/5 hover:text-[#1D1D1F]"
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-tc-button text-tc-ash hover:bg-tc-paper hover:text-tc-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -1251,110 +1494,161 @@ export default function DictionaryView({
               )}
             </section>
 
-            {/* Sample Dictionary Index by Level */}
-            <section aria-labelledby="sample-index-heading">
-              <div className="border-b border-black/15 pb-2.5">
+            {/* Dictionary Index by Level (Beginner – C2) */}
+            <section
+              aria-labelledby="sample-index-heading"
+              className="border-t border-tc-line pt-4"
+            >
+              <div className="border-b border-tc-line pb-2.5">
                 <h2
                   id="sample-index-heading"
-                  className="text-sm font-bold uppercase tracking-[0.06em] text-[#1D1D1F]"
+                  className="text-sm font-bold uppercase tracking-[0.06em] text-tc-ink"
                 >
-                  Kho từ mẫu ({filteredSampleEntries.length}/{allEntries.length})
+                  {levelFilter === 'all'
+                    ? `Kho từ mẫu (${filteredCatalogItems.length})`
+                    : `Cấp ${levelFilter} (${filteredCatalogItems.length} từ)`}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6E6E73]">
-                  Cấp độ: Beginner, A1–C2{showReviewBadge ? ' · chưa duyệt' : ''}
+                <p className="mt-0.5 text-xs text-tc-ash">
+                  Lọc theo cấp Beginner đến C2 (áp dụng cả gợi ý khi gõ)
                 </p>
               </div>
 
               {/* Level Filter Strip */}
               <div
                 role="group"
-                aria-label="Lọc từ mẫu theo cấp độ"
+                aria-label="Lọc từ điển theo cấp độ"
                 className="mt-3 flex flex-wrap gap-1.5"
               >
-                <button
-                  type="button"
-                  onClick={() => setLevelFilter('all')}
-                  aria-pressed={levelFilter === 'all'}
-                  className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
-                    levelFilter === 'all'
-                      ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                      : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
-                  }`}
+                <TcChip
+                  selected={levelFilter === 'all'}
+                  onClick={() => handleSelectLevelFilter('all')}
                 >
                   Tất cả
-                </button>
+                </TcChip>
                 {CEFR_LEVELS.map((lv) => (
-                  <button
+                  <TcChip
                     key={lv}
-                    type="button"
-                    onClick={() => setLevelFilter(lv)}
-                    aria-pressed={levelFilter === lv}
-                    className={`min-h-[44px] border px-3 text-xs font-semibold transition-colors ${
-                      levelFilter === lv
-                        ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                        : 'border-black/15 bg-white text-[#515154] hover:bg-[#F5F5F7]'
-                    }`}
+                    selected={levelFilter === lv}
+                    onClick={() => handleSelectLevelFilter(lv)}
                   >
                     {lv}
-                  </button>
+                  </TcChip>
                 ))}
               </div>
 
-              <ul className="mt-3 max-h-[340px] divide-y divide-black/10 overflow-y-auto border-t border-black/10 pr-1">
-                {filteredSampleEntries.map((entry) => {
-                  const isCurrent =
-                    activeWordLower === entry.word.toLowerCase();
-                  return (
-                    <li key={entry.id}>
-                      <button
-                        type="button"
-                        onClick={() => void runLookup(entry.word)}
-                        aria-current={isCurrent ? 'true' : undefined}
-                        className={`flex min-h-[44px] w-full items-center justify-between gap-3 py-2 text-left transition-colors ${
-                          isCurrent
-                            ? 'bg-[#EDF5FF] px-2 font-semibold text-[#005BB5]'
-                            : 'hover:bg-[#F5F5F7] hover:px-1.5'
-                        }`}
+              {/* Phrase Kind Filter Strip (ẩn hoàn toàn nếu chưa tải hoặc không có mục nào) */}
+              {hasPhraseKinds(phraseKinds) && (
+                <div className="mt-3" data-phrase-kind-filter>
+                  <p className="mb-1.5 text-xs font-semibold text-tc-ash">
+                    Loại cụm
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="Lọc từ điển theo loại cụm từ"
+                    className="flex flex-wrap gap-1.5"
+                  >
+                    <TcChip
+                      selected={phraseKindFilter === 'all'}
+                      onClick={() => handleSelectPhraseKindFilter('all')}
+                    >
+                      Tất cả ({Object.keys(phraseKinds.items).length})
+                    </TcChip>
+                    {Object.entries(phraseKinds.kinds).map(([kindId, label]) => (
+                      <TcChip
+                        key={kindId}
+                        selected={phraseKindFilter === kindId}
+                        onClick={() => handleSelectPhraseKindFilter(kindId)}
+                        data-phrase-kind={kindId}
                       >
-                        <div className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-[#1D1D1F]">
-                            {entry.word}
-                          </span>
-                          <span className="block truncate text-xs text-[#6E6E73]">
-                            {entry.senses[0]?.vietnamese}
-                          </span>
-                        </div>
-                        <span
-                          className={`shrink-0 border px-1.5 py-0.5 text-[11px] font-semibold ${LEVEL_STYLES[entry.level]}`}
+                        {label} ({phraseKindCounts[kindId] ?? 0})
+                      </TcChip>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {filteredCatalogItems.length === 0 ? (
+                <div className="mt-3">
+                  <TcListState
+                    kind="empty"
+                    title="Chưa có mục phù hợp với bộ lọc này."
+                    message="Thử chọn “Tất cả” ở cấp độ hoặc loại cụm để xem thêm từ."
+                  />
+                </div>
+              ) : (
+                <ul className="mt-3 max-h-[340px] divide-y divide-tc-line overflow-y-auto border-t border-tc-line pr-1">
+                  {filteredCatalogItems.slice(0, browseLimit).map((entry) => {
+                    const isCurrent =
+                      activeWordLower === entry.word.toLowerCase();
+                    return (
+                      <li key={entry.id}>
+                        <button
+                          type="button"
+                          onClick={() => void runLookup(entry.word)}
+                          aria-current={isCurrent ? 'true' : undefined}
+                          className={`flex min-h-[44px] w-full items-center justify-between gap-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus ${
+                            isCurrent
+                              ? 'rounded-tc-button bg-tc-sea-surface px-2 font-semibold text-tc-sea-text'
+                              : 'hover:bg-tc-paper hover:px-1.5'
+                          }`}
                         >
-                          {entry.level}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                          <div className="min-w-0">
+                            <span className="block truncate text-sm font-semibold text-tc-ink">
+                              {entry.word}
+                            </span>
+                            <span className="block truncate text-xs text-tc-ash">
+                              {entry.vietnamese}
+                            </span>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-tc-chip border px-1.5 py-0.5 text-xs font-semibold ${LEVEL_STYLES[entry.level]}`}
+                          >
+                            {entry.level}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {filteredCatalogItems.length > browseLimit && (
+                <button
+                  type="button"
+                  onClick={() => setBrowseLimit((prev) => prev + 60)}
+                  className="mt-2 inline-flex min-h-[44px] w-full items-center justify-center rounded-tc-button border border-tc-line-strong bg-tc-card px-3 text-sm font-semibold text-tc-ink hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus"
+                >
+                  Xem thêm ({filteredCatalogItems.length - browseLimit} từ còn lại)
+                </button>
+              )}
             </section>
 
-            {/* Discreet Demo State Trigger for QA — gỡ trước khi phát hành */}
+            {/* Xuất danh sách từ/cụm chưa có trong kho (localStorage, không gửi máy chủ) */}
             <section
-              aria-label="Demo kiểm thử trạng thái lỗi"
-              className="border-t border-black/10 pt-4"
+              aria-label="Danh sách truy vấn chưa có trong kho"
+              className="border-t border-tc-line pt-4"
             >
               <button
                 type="button"
-                onClick={() =>
-                  void runLookup(query || 'curious', { simulateError: true })
-                }
-                className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[#6E6E73] hover:text-[#D9531E]"
+                disabled={missingQueries.length === 0}
+                onClick={() => {
+                  const content = formatMissingQueriesTxt(missingQueries);
+                  if (!content) return;
+                  const blob = new Blob([content], {
+                    type: 'text/plain;charset=utf-8',
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'tu-dien-danh-sach-thieu.txt';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  URL.revokeObjectURL(url);
+                }}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-tc-button border border-tc-line-strong bg-tc-card px-3.5 text-sm font-semibold text-tc-ink transition-colors hover:bg-tc-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-tc-ash"
               >
-                <span className="border border-black/20 bg-[#F5F5F7] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#515154]">
-                  Demo
-                </span>
-                <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="underline decoration-black/25 underline-offset-4">
-                  Mô phỏng trạng thái lỗi tra từ
-                </span>
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Xuất danh sách thiếu ({missingQueries.length})</span>
               </button>
             </section>
           </aside>

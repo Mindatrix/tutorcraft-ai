@@ -1,0 +1,144 @@
+{
+  "id": "hedging-cautious-language",
+  "title_vi": "Ngôn ngữ rào đón trong văn viết học thuật (Hedging)",
+  "title_en": "Hedging and cautious academic language",
+  "group": "modals",
+  "cefr": "C1",
+  "tracks": [
+    "cert"
+  ],
+  "exams": [
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Modal giảm nhẹ: may / might / could + V0\nĐộng từ rào đón: tend to / appear to / seem to + V0 | suggest / indicate + that...\nTrạng từ / lượng từ: arguably, relatively, largely, predominantly, in many cases, a significant proportion of",
+    "negative": "Tránh khẳng định tuyệt đối không có ngoại lệ (always, never, proves beyond doubt, every single person) khi lập luận trong bài luận học thuật.",
+    "question": "Tránh rào đón chồng chất quá nhiều lớp trong cùng một câu (ví dụ \"may possibly perhaps tend to\") vì sẽ làm câu yếu lập luận."
+  },
+  "usage": [
+    "Làm mềm mức độ khẳng định để lập luận khách quan, chính xác và có cơ sở khoa học hơn trong bài luận IELTS, TOEFL, VSTEP.",
+    "Dùng động từ khuyết thiếu (may, might, could) để nêu khả năng hoặc hệ quả tiềm ẩn thay vì khẳng định chắc chắn 100%.",
+    "Dùng tend to, appear to, seem to, suggest that, indicate that để trình bày xu hướng hoặc kết quả nghiên cứu một cách thận trọng.",
+    "Dùng cụm giới hạn phạm vi (in many urban areas, to a certain extent, for the most part) để tránh khái quát hóa quá đà."
+  ],
+  "signals": [
+    "Các động từ học thuật: tend to, appear to, seem to, suggest, indicate, point to",
+    "Động từ khuyết thiếu mức độ vừa: may, might, could (thay cho will / must tuyệt đối)",
+    "Tính từ & trạng từ thận trọng: likely, probable, relatively, largely, arguably"
+  ],
+  "exam_traps": [
+    "Khái quát hóa tuyệt đối trong bài viết (\"Remote work always destroys teamwork\"): dễ bị bắt bẻ vì thiếu ngoại lệ -> nên rào đón (\"Remote work may weaken teamwork in some settings\").",
+    "Rào đón thừa thãi chồng chéo (double hedging): viết sai \"may possibly perhaps lead to\" -> chỉ cần một lớp rào đón gọn gàng (\"may lead to\" hoặc \"is likely to lead to\").",
+    "Dùng sai cấu trúc sau suggest / appear: appear đi với to V (appears to reduce); suggest KHÔNG đi với to V mà đi với that + mệnh đề hoặc V-ing."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Shorter commutes might possibly perhaps improve employee focus.",
+      "right": "Shorter commutes may improve employee focus.",
+      "note": "Tránh chồng nhiều từ rào đón cùng nghĩa (might + possibly + perhaps); chỉ dùng một yếu tố gọn gàng."
+    },
+    {
+      "wrong": "The pilot data suggests to lower evening speed limits near schools.",
+      "right": "The pilot data suggests that lower evening speed limits could improve school-zone safety.",
+      "note": "Suggest không đi với to V; dùng suggest that + mệnh đề (hoặc suggest + V-ing)."
+    },
+    {
+      "wrong": "Online courses always fail to engage teenage learners.",
+      "right": "Online courses tend to struggle with student engagement when interaction is limited.",
+      "note": "Thay trạng từ tuyệt đối always bằng động từ rào đón tend to kèm điều kiện cụ thể."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Expanding shaded walkways appears to encourage more residents to walk for short errands.",
+      "vi": "Việc mở rộng lối đi bộ có bóng mát dường như khuyến khích nhiều cư dân đi bộ hơn cho các việc vặt gần nhà."
+    },
+    {
+      "en": "Early survey findings suggest that flexible library hours may benefit evening shift workers.",
+      "vi": "Kết quả khảo sát ban đầu gợi ý rằng giờ mở cửa thư viện linh hoạt có thể mang lại lợi ích cho người làm ca tối."
+    },
+    {
+      "en": "In many coastal towns, seasonal tourism tends to create jobs while placing pressure on local water supplies.",
+      "vi": "Ở nhiều thị trấn ven biển, du lịch theo mùa có xu hướng tạo việc làm nhưng đồng thời gây áp lực lên nguồn nước địa phương."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Which sentence uses appropriate academic hedging without sounding overly absolute?",
+      "options": [
+        "Every single student hates waking up before seven.",
+        "Later school start times may help adolescents get more consistent sleep.",
+        "Later school start times will definitely solve all classroom fatigue forever.",
+        "Later school start times might possibly maybe help students."
+      ],
+      "answerIndex": 1,
+      "explanation": "Dùng may + V0 thể hiện lập luận thận trọng, rõ ràng và không rào đón thừa."
+    },
+    {
+      "question": "Recent water-quality records ___ that planting riverside reeds helps filter runoff.",
+      "options": [
+        "indicate",
+        "prove forever",
+        "always force",
+        "appear"
+      ],
+      "answerIndex": 0,
+      "explanation": "Indicate that + mệnh đề là cách diễn đạt rào đón chuẩn cho dữ liệu nghiên cứu (appear không đi trực tiếp với that theo cấu trúc chủ ngữ này)."
+    },
+    {
+      "question": "Smaller neighborhood parks ___ to attract more elderly visitors when benches are shaded.",
+      "options": [
+        "suggest",
+        "may",
+        "tend",
+        "likely"
+      ],
+      "answerIndex": 2,
+      "explanation": "Tend + to V (tend to attract) diễn tả xu hướng phổ biến một cách khách quan."
+    },
+    {
+      "question": "Automated grading tools are ___ useful for basic quizzes, though complex essays still require human review.",
+      "options": [
+        "never",
+        "impossibly",
+        "every",
+        "relatively"
+      ],
+      "answerIndex": 3,
+      "explanation": "Trạng từ relatively (tương đối) giúp giới hạn mức độ đánh giá hợp lý trước tính từ useful."
+    },
+    {
+      "question": "Chọn câu sửa lỗi rào đón chồng chéo ĐÚNG chuẩn.",
+      "options": [
+        "Higher parking fees could possibly maybe reduce downtown congestion.",
+        "Higher parking fees are likely to reduce downtown congestion to some extent.",
+        "Higher parking fees must probably certainly reduce downtown congestion.",
+        "Higher parking fees tend to possibly reduce downtown congestion."
+      ],
+      "answerIndex": 1,
+      "explanation": "Be likely to + to some extent diễn đạt thận trọng tự nhiên; các câu còn lại chồng chéo từ rào đón hoặc mâu thuẫn mức độ (must + probably)."
+    }
+  ],
+  "related": [
+    "modals-permission-possibility",
+    "modals-deduction",
+    "nominalisation-academic-style"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import { INSECURE_CLASS_MESSAGE } from '../../client/matchChannel';
 // the tutor to press "Bắt đầu". Their own name and avatar, who else is in, the match length.
 // The game opens by itself when the match starts (BattleArena listens to the class channel).
 
-export default function ClassLobby({ title, name, avatar, roster, meId, minutes, offline, insecure = false, onSwitch, switching }: {
+export default function ClassLobby({ title, name, avatar, roster, meId, minutes, offline, insecure = false, onSwitch, switching, onLeave }: {
   title: string;
   name: string;
   avatar: string;
@@ -20,6 +20,8 @@ export default function ClassLobby({ title, name, avatar, roster, meId, minutes,
   insecure?: boolean;
   onSwitch: () => void;
   switching: boolean;
+  /** Nút quay về (02/01/2027): only leaves the room; the student's turn is kept, so they can come back. */
+  onLeave?: () => void;
 }) {
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => head.current?.focus(), []);
@@ -74,9 +76,16 @@ export default function ClassLobby({ title, name, avatar, roster, meId, minutes,
           )}
         </section>
 
-        <button type="button" onClick={onSwitch} disabled={switching} className="mt-auto self-start min-h-11 text-sm text-slate-300 underline hover:text-white disabled:opacity-50">
-          Không phải {name}? Đổi người
-        </button>
+        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2">
+          <button type="button" onClick={onSwitch} disabled={switching} className="self-start min-h-11 text-sm text-slate-300 underline hover:text-white disabled:opacity-50">
+            Không phải {name}? Đổi người
+          </button>
+          {onLeave && (
+            <button type="button" onClick={onLeave} className="min-h-12 text-sm font-bold text-amber-300 underline hover:text-white" data-lobby-back>
+              Về Góc học sinh
+            </button>
+          )}
+        </div>
       </main>
     </div>
   );

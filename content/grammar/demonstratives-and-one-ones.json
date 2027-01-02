@@ -1,0 +1,150 @@
+{
+  "id": "demonstratives-and-one-ones",
+  "title_vi": "Từ chỉ định (this, that, these, those) và đại từ thay thế (one, ones)",
+  "title_en": "Demonstratives & pronouns one / ones",
+  "group": "nouns",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Gần người nói: this (số ít / không đếm được) | these (số nhiều)\nXa người nói: that (số ít / không đếm được) | those (số nhiều)\nThay thế danh từ đếm được tránh lặp: one (số ít) | ones (số nhiều)\n(the blue one, a smaller one, the wooden ones, those ones)",
+    "negative": "KHÔNG dùng one/ones để thay cho danh từ KHÔNG đếm được (không viết: I prefer green tea to black one -> nói: black tea).",
+    "question": "Which one would you like? — The woven one on the top shelf."
+  },
+  "usage": [
+    "This / these chỉ vật ở GẦN về không gian hoặc thời gian hiện tại (this sketchbook in my hand, these mornings); that / those chỉ vật ở XA hơn hoặc thuộc quá khứ (that lighthouse across the bay, those summer trips).",
+    "This / that cũng dùng để giới thiệu người (This is my cousin Tuan) hoặc nhắc lại cả một ý vừa nói (That's a sensible plan).",
+    "Dùng one (số ít) và ones (số nhiều) để thay thế cho danh từ đếm được đã xuất hiện trước đó nhằm tránh lặp từ: My old backpack tore, so I bought a sturdier one. Which ceramic bowls do you prefer—the striped ones?",
+    "Lưu ý: sau a/an hoặc mạo từ/tính từ, có thể ghép thành a new one, the taller one, the green ones; nhưng KHÔNG dùng a/an đứng một mình trước one khi không có tính từ (nói \"I need one\", KHÔNG nói \"I need a one\")."
+  ],
+  "signals": [
+    "Here / in my hand / right now -> this / these | Over there / across the street / back then -> that / those",
+    "Tránh lặp danh từ đếm được sau tính từ (the red one, the cheaper ones) -> one / ones",
+    "Không đếm được (water, milk, music, weather) -> KHÔNG thay bằng one"
+  ],
+  "exam_traps": [
+    "Dùng one để thay cho danh từ không đếm được: viết sai \"Do you like cold milk or warm one?\" -> phải lặp lại danh từ hoặc bỏ one: \"cold milk or warm milk?\".",
+    "Viết \"a one\" không có tính từ chen giữa: phải nói \"I'd like one\" (có tính từ mới thêm a: \"I'd like a bigger one\").",
+    "Chia sai động từ theo this/that (luôn số ít) và these/those (luôn số nhiều)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "These ceramic vase on the table was glazed by my aunt.",
+      "right": "This ceramic vase on the table was glazed by my aunt.",
+      "note": "Ceramic vase là danh từ số ít (was) nên dùng this, không dùng these."
+    },
+    {
+      "wrong": "I forgot my spare pen—could you lend me a one?",
+      "right": "I forgot my spare pen—could you lend me one?",
+      "note": "Không đặt mạo từ a trực tiếp trước one khi không có tính từ chen giữa."
+    },
+    {
+      "wrong": "I prefer dark-roast coffee to light-roast one.",
+      "right": "I prefer dark-roast coffee to light-roast coffee.",
+      "note": "Coffee là danh từ không đếm được nên không thay bằng one."
+    }
+  ],
+  "examples": [
+    {
+      "en": "These bamboo baskets here are lighter than those woven ones on the back shelf.",
+      "vi": "Mấy chiếc giỏ tre ở đây nhẹ hơn mấy chiếc đan ở kệ phía sau kia."
+    },
+    {
+      "en": "My old raincoat leaked at the seams, so I stitched a waterproof patch on this one.",
+      "vi": "Chiếc áo mưa cũ bị thấm ở đường may, nên tôi khâu miếng vá chống nước lên chiếc này."
+    },
+    {
+      "en": "That bell tower across the river chimes every evening at six.",
+      "vi": "Tháp chuông bên kia sông đổ chuông vào sáu giờ mỗi buổi tối."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My canvas shoes are worn out, so I'm looking for a sturdier ___ for hiking.",
+      "options": [
+        "one",
+        "ones",
+        "pair",
+        "a one"
+      ],
+      "answerIndex": 2,
+      "explanation": "Shoes đi theo đôi (a sturdier pair) — hoặc nếu bỏ a thì dùng sturdier ones; ở đây có mạo từ a + tính từ sturdier nên chọn pair."
+    },
+    {
+      "question": "Which notebooks should we hand out first—the lined ___ or the blank ___?",
+      "options": [
+        "one / one",
+        "ones / ones",
+        "them / them",
+        "these / those"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thay cho danh từ đếm được số nhiều notebooks sau tính từ (the lined / the blank) dùng ones."
+    },
+    {
+      "question": "Look at ___ bright lanterns swaying on the far side of the canal!",
+      "options": [
+        "those",
+        "that",
+        "this",
+        "these"
+      ],
+      "answerIndex": 0,
+      "explanation": "Lanterns là số nhiều và ở xa (on the far side) -> dùng those."
+    },
+    {
+      "question": "I don't have a brass compass yet, so I plan to borrow ___ from the club.",
+      "options": [
+        "a one",
+        "ones",
+        "the one",
+        "one"
+      ],
+      "answerIndex": 3,
+      "explanation": "Thay cho một chiếc bất kỳ (a brass compass) dùng one đứng một mình, không thêm a."
+    },
+    {
+      "question": "Chọn câu dùng one / ones ĐÚNG.",
+      "options": [
+        "She prefers herbal tea to sweet iced one.",
+        "This wooden stool is too low; please bring me the taller one.",
+        "These folded map belongs to our tour guide.",
+        "I need a one for my geometry class tomorrow."
+      ],
+      "answerIndex": 1,
+      "explanation": "The taller one thay cho danh từ đếm được số ít wooden stool rất chuẩn."
+    }
+  ],
+  "related": [
+    "plural-nouns",
+    "countable-vs-uncountable-nouns",
+    "personal-possessive-reflexive-pronouns"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

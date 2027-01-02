@@ -1,0 +1,148 @@
+{
+  "id": "verb-to-be-present",
+  "title_vi": "Động từ to be ở thì hiện tại (am / is / are)",
+  "title_en": "Present simple of to be (am / is / are)",
+  "group": "tenses",
+  "cefr": "A1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "Cambridge",
+    "Aptis",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "I am ('m)\nHe / She / It / danh từ số ít + is ('s)\nYou / We / They / danh từ số nhiều + are ('re)",
+    "negative": "I am not (I'm not)\nHe / She / It + is not (isn't)\nYou / We / They + are not (aren't)",
+    "question": "Am I ...? | Is he / she / it ...? | Are you / we / they ...?\nTrả lời ngắn: Yes, I am. / No, she isn't. (KHÔNG viết tắt ở Yes: Yes, I'm -> SAI)"
+  },
+  "usage": [
+    "Giới thiệu tên, tuổi, nghề nghiệp, quốc tịch (I am twelve years old; She is a nurse).",
+    "Mô tả tính chất, cảm xúc hoặc trạng thái với tính từ (The soup is hot; They are tired).",
+    "Nói vị trí, nơi chốn của người hoặc vật (My notebook is on the desk).",
+    "Không dùng do / does để đặt câu hỏi hay phủ định cho động từ to be."
+  ],
+  "signals": [
+    "Chủ ngữ nối trực tiếp với tính từ, danh từ nghề nghiệp hoặc cụm nơi chốn (không có động từ hành động)",
+    "Các dạng rút gọn: I'm, he's, they're, isn't, aren't",
+    "Câu trả lời ngắn khẳng định luôn viết đủ: Yes, it is / Yes, we are"
+  ],
+  "exam_traps": [
+    "Bỏ quên động từ to be trước tính từ do ảnh hưởng tiếng Việt (\"Trời hôm nay lạnh\"): viết sai \"Today very cold\" -> phải có is (Today is very cold).",
+    "Ghép thừa to be trước động từ thường nguyên mẫu: viết sai \"I am live in Hue\" -> phải bỏ am (I live in Hue).",
+    "Viết tắt câu trả lời ngắn khẳng định: viết sai \"Yes, he's\" -> phải viết đủ \"Yes, he is\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "My younger sister very friendly with new neighbors.",
+      "right": "My younger sister is very friendly with new neighbors.",
+      "note": "Trước tính từ (friendly) luôn cần động từ to be (is)."
+    },
+    {
+      "wrong": "Are you come from Da Nang?",
+      "right": "Are you from Da Nang?",
+      "note": "Không ghép to be với động từ thường nguyên mẫu (come); dùng Are you from... hoặc Do you come from...."
+    },
+    {
+      "wrong": "Is the library open on Sunday? — Yes, it's.",
+      "right": "Is the library open on Sunday? — Yes, it is.",
+      "note": "Câu trả lời ngắn khẳng định không được viết tắt (phải viết Yes, it is)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "My uncle is a carpenter, and his workshop is behind our garden.",
+      "vi": "Chú tôi là thợ mộc, và xưởng của chú nằm ngay sau vườn nhà chúng tôi."
+    },
+    {
+      "en": "We are not late for the morning ferry; it leaves in twenty minutes.",
+      "vi": "Chúng ta không bị trễ chuyến phà sáng đâu; hai mươi phút nữa phà mới rời bến."
+    },
+    {
+      "en": "Are those green mangoes sweet enough to eat right now?",
+      "vi": "Mấy quả xoài xanh đó đã đủ ngọt để ăn ngay chưa?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Linh and her brother ___ in the same badminton club this year.",
+      "options": [
+        "is",
+        "are",
+        "am",
+        "be"
+      ],
+      "answerIndex": 1,
+      "explanation": "Chủ ngữ số nhiều (Linh and her brother) đi với are."
+    },
+    {
+      "question": "___ your backpack heavy? Let me carry your water bottle.",
+      "options": [
+        "Is",
+        "Are",
+        "Do",
+        "Does"
+      ],
+      "answerIndex": 0,
+      "explanation": "Heavy là tính từ và your backpack là số ít nên câu hỏi dùng Is."
+    },
+    {
+      "question": "Are the crayons in that red box? — Yes, ___.",
+      "options": [
+        "they're",
+        "it is",
+        "they are",
+        "there are"
+      ],
+      "answerIndex": 2,
+      "explanation": "Trả lời ngắn khẳng định cho chủ ngữ số nhiều (the crayons) viết đầy đủ: Yes, they are."
+    },
+    {
+      "question": "My bicycle ___ new, but the brakes work smoothly.",
+      "options": [
+        "aren't",
+        "not is",
+        "doesn't",
+        "isn't"
+      ],
+      "answerIndex": 3,
+      "explanation": "Phủ định của is trước tính từ new là isn't (is not)."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG ngữ pháp.",
+      "options": [
+        "I am agree with your plan for Saturday.",
+        "The weather in October is cool and pleasant.",
+        "My friends isn't at the bus stop yet.",
+        "Are she your English tutor?"
+      ],
+      "answerIndex": 1,
+      "explanation": "The weather (số ít) + is + tính từ đúng chuẩn; các câu còn lại thừa am hoặc chia sai ngôi."
+    }
+  ],
+  "related": [
+    "present-simple",
+    "there-is-there-are",
+    "yes-no-questions-auxiliaries"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

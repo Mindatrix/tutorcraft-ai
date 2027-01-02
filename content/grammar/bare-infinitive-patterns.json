@@ -1,0 +1,151 @@
+{
+  "id": "bare-infinitive-patterns",
+  "title_vi": "Động từ nguyên mẫu không to (make, let, help, had better, would rather)",
+  "title_en": "Bare infinitive patterns",
+  "group": "verb-patterns",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "make / let + tân ngữ + V (nguyên mẫu không to)\nhelp + (tân ngữ) + V (hoặc to V)\nhad better / would rather / động từ khuyết thiếu + V\nĐộng từ tri giác (see / hear / watch / notice) + O + V (chứng kiến trọn vẹn) hoặc V-ing (đang diễn ra)",
+    "negative": "don't let + O + V | had better not + V | would rather not + V",
+    "question": "LƯU Ý BỊ ĐỘNG: be made + TO V (phải trả lại to khi make ở thể bị động!)"
+  },
+  "usage": [
+    "Make + O + V (bắt buộc / khiến ai làm gì): The sudden thunder made the puppy hide under the bench.",
+    "Let + O + V (cho phép ai làm gì): My aunt let us pick ripe guavas from her backyard tree.",
+    "Help là trường hợp linh hoạt: dùng được cả V nguyên mẫu lẫn to V (She helped me carry / to carry the rice sack), nhưng V nguyên mẫu phổ biến và gọn hơn.",
+    "Had better, would rather và các động từ khuyết thiếu (can, should, must, might) luôn đi trực tiếp với V nguyên mẫu không to.",
+    "Động từ tri giác (see, hear, watch, feel) + O + V nhấn mạnh nhìn/nghe trọn vẹn hành động từ đầu đến cuối; + V-ing nhấn mạnh bắt gặp hành động đang diễn ra."
+  ],
+  "signals": [
+    "make / let / have (nhờ người) + O + V không to",
+    "be made + to V (khi chuyển make sang bị động)",
+    "had better / would rather + V không to"
+  ],
+  "exam_traps": [
+    "Thêm to sau make / let ở câu chủ động: viết sai \"He made me to wait\" hoặc \"Let me to explain\" -> phải bỏ to (\"He made me wait\", \"Let me explain\").",
+    "Quên trả lại to khi chuyển make sang thể BỊ ĐỘNG: \"They made us rewrite the draft\" -> \"We were made TO rewrite the draft\" (KHÔNG viết \"were made rewrite\").",
+    "Dùng let ở bị động (\"We were let go\"): thay vì bị động với let, tiếng Anh dùng \"We were allowed to go\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Our coach let us to rest for ten minutes under the banyan tree.",
+      "right": "Our coach let us rest for ten minutes under the banyan tree.",
+      "note": "Sau let + tân ngữ luôn dùng động từ nguyên mẫu không to (rest)."
+    },
+    {
+      "wrong": "That funny puppet show made the whole audience to laugh.",
+      "right": "That funny puppet show made the whole audience laugh.",
+      "note": "Make + tân ngữ ở câu chủ động đi với V nguyên mẫu không to."
+    },
+    {
+      "wrong": "The hikers were made wait at the gate until the fog lifted.",
+      "right": "The hikers were made to wait at the gate until the fog lifted.",
+      "note": "Khi make ở thể bị động (be made), bắt buộc trả lại to trước động từ (to wait)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Peeling fresh shallots always makes my eyes water within seconds.",
+      "vi": "Bóc hành tím tươi lúc nào cũng làm mắt tôi cay chảy nước chỉ sau vài giây."
+    },
+    {
+      "en": "Please let me check the clasp on your helmet before we ride downhill.",
+      "vi": "Để mình kiểm tra chốt mũ bảo hiểm của bạn trước khi ta đổ dốc nhé."
+    },
+    {
+      "en": "Every volunteer was made to wear reflective vests along the night trail.",
+      "vi": "Mỗi tình nguyện viên đều được yêu cầu mặc áo phản quang dọc tuyến đường đêm."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My grandmother never lets anyone ___ the kitchen before tasting her soup.",
+      "options": [
+        "to leave",
+        "leave",
+        "leaving",
+        "left"
+      ],
+      "answerIndex": 1,
+      "explanation": "Let + tân ngữ (anyone) + V nguyên mẫu không to (leave)."
+    },
+    {
+      "question": "Because of the slippery stairs, visitors were made ___ the side elevator.",
+      "options": [
+        "use",
+        "using",
+        "to use",
+        "used"
+      ],
+      "answerIndex": 2,
+      "explanation": "Bị động của make (be made) bắt buộc dùng to V (to use)."
+    },
+    {
+      "question": "That upbeat folk tune made everyone ___ along in rhythm.",
+      "options": [
+        "clap",
+        "to clap",
+        "clapped",
+        "claps"
+      ],
+      "answerIndex": 0,
+      "explanation": "Make + tân ngữ (everyone) ở câu chủ động dùng V nguyên mẫu không to (clap)."
+    },
+    {
+      "question": "You had better ___ your library book before the desk closes at five.",
+      "options": [
+        "to renew",
+        "renewing",
+        "renewed",
+        "renew"
+      ],
+      "answerIndex": 3,
+      "explanation": "Had better luôn theo sau bởi động từ nguyên mẫu không to (renew)."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG ngữ pháp.",
+      "options": [
+        "I would rather to walk home than wait in the rain.",
+        "She helped her little brother fold the paper lantern.",
+        "The guard made the tourists to show their passes.",
+        "Let us to check the ferry timetable first."
+      ],
+      "answerIndex": 1,
+      "explanation": "Help + O + V nguyên mẫu (fold) đúng chuẩn; ba câu còn lại đều thừa to."
+    }
+  ],
+  "related": [
+    "verbs-followed-by-to-infinitive",
+    "modals-advice",
+    "modals-habits-preferences"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

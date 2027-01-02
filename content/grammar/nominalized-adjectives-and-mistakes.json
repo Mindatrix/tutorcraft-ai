@@ -1,0 +1,149 @@
+{
+  "id": "nominalized-adjectives-and-mistakes",
+  "title_vi": "Tính từ danh từ hóa (the rich, the young) và lỗi hay gặp với tính từ",
+  "title_en": "Nominalized adjectives & common adjective mistakes",
+  "group": "adjectives",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "The + tính từ (chỉ một nhóm người chung) + ĐỘNG TỪ SỐ NHIỀU:\nthe young, the elderly, the rich, the poor, the unemployed, the injured, the blind\nThe + tính từ quốc tịch tận cùng -sh/-ch/-ese (the French, the Japanese, the Vietnamese) + V số nhiều\nTính từ sau đại từ bất định (something / anyone / nothing + TÍNH TỪ): something warm, nothing unusual",
+    "negative": "KHÔNG thêm -s vào tính từ danh từ hóa (không viết: the poors, the youngs, the elderlies).\nKHÔNG thêm -s vào tính từ dù danh từ số nhiều (không viết: reds lanterns -> red lanterns).",
+    "question": "The + tính từ chỉ một NHÓM NGƯỜI luôn mang nghĩa số nhiều -> không thêm -s nhưng động từ chia SỐ NHIỀU."
+  },
+  "usage": [
+    "Cấu trúc the + tính từ dùng để gọi chung cả một nhóm người có cùng đặc điểm xã hội hoặc thể trạng: The elderly deserve shaded benches along every sidewalk. Local clinics offer free checkups for the unemployed.",
+    "Cấu trúc the + tính từ luôn có nghĩa SỐ NHIỀU nên động từ phải chia số nhiều (are, were, have, need). Nếu chỉ nói về MỘT cá nhân, phải thêm danh từ người vào (an elderly woman, a young hiker, KHÔNG nói a young / a poor).",
+    "Sau các đại từ bất định (something, anything, nothing, someone, anyone, nobody), tính từ phải đứng PHÍA SAU đại từ: Let's drink something warm. Did you notice anything unusual?",
+    "Lỗi hay gặp của học sinh Việt với tính từ: (1) thiếu động từ to be trước tính từ vị ngữ (\"She very kind\" -> \"She is very kind\"); (2) dùng tính từ đuôi -ly như friendly, lovely, lively, lonely làm trạng từ; (3) nhầm vị trí tính từ đứng sau danh từ theo tiếng Việt (\"house small\" -> \"small house\")."
+  ],
+  "signals": [
+    "The + tính từ chỉ nhóm người (the elderly, the injured, the homeless) + V số nhiều",
+    "Something / anything / nothing / someone + TÍNH TỪ (đứng sau đại từ)",
+    "Tính từ tận cùng -ly: friendly, lovely, lonely, lively, silly, elderly (vẫn là TÍNH TỪ, không phải trạng từ)"
+  ],
+  "exam_traps": [
+    "Chia động từ số ít hoặc thêm -s vào the + tính từ: viết sai \"The elderly needs ramps\" hoặc \"the youngs\" -> đúng là \"The elderly need ramps\", \"the young\".",
+    "Đặt tính từ trước đại từ bất định: viết sai \"warm something\" -> đúng là \"something warm\".",
+    "Dùng friendly / lonely như trạng từ bổ nghĩa cho động từ thường: viết sai \"She smiled friendly\" -> phải viết \"She smiled in a friendly way\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The youngs often enjoy cycling along the river dike at sunset.",
+      "right": "The young often enjoy cycling along the river dike at sunset.",
+      "note": "Tính từ danh từ hóa không bao giờ thêm -s (the young, the elderly, the poor)."
+    },
+    {
+      "wrong": "The injured was carried carefully to the neighborhood clinic.",
+      "right": "The injured were carried carefully to the neighborhood clinic.",
+      "note": "The injured chỉ nhóm những người bị thương nên chia động từ số nhiều (were)."
+    },
+    {
+      "wrong": "We are looking for quiet somewhere to review our presentation.",
+      "right": "We are looking for somewhere quiet to review our presentation.",
+      "note": "Tính từ luôn đứng sau đại từ/trạng từ bất định (somewhere quiet, something useful)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Community volunteers deliver hot soup to the elderly whenever winter winds turn sharp.",
+      "vi": "Các tình nguyện viên khu phố giao súp nóng cho người cao tuổi mỗi khi gió mùa đông trở lạnh."
+    },
+    {
+      "en": "The Vietnamese are widely admired for their hospitality and inventive street dishes.",
+      "vi": "Người Việt Nam được nhiều nơi mến mộ nhờ lòng hiếu khách và các món ăn đường phố sáng tạo."
+    },
+    {
+      "en": "Is there anything warm left in the thermos after our morning walk?",
+      "vi": "Trong bình giữ nhiệt còn chút gì ấm sau buổi đi bộ sáng của chúng ta không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Ramps and low handrails at the library make access much easier for ___.",
+      "options": [
+        "the elderlies",
+        "the elderly",
+        "elderly",
+        "an elderly"
+      ],
+      "answerIndex": 1,
+      "explanation": "Gọi chung nhóm người cao tuổi dùng the elderly (không thêm -s)."
+    },
+    {
+      "question": "The homeless in this district ___ provided with dry blankets during stormy weeks.",
+      "options": [
+        "is",
+        "was",
+        "are",
+        "has been"
+      ],
+      "answerIndex": 2,
+      "explanation": "The + tính từ chỉ nhóm người luôn chia động từ số nhiều: are."
+    },
+    {
+      "question": "After painting all afternoon, we wanted to eat ___ near the corner stall.",
+      "options": [
+        "something savory",
+        "savory something",
+        "anything savories",
+        "a savory something"
+      ],
+      "answerIndex": 0,
+      "explanation": "Tính từ đứng ngay sau đại từ bất định: something savory."
+    },
+    {
+      "question": "The shopkeeper greeted every newcomer ___.",
+      "options": [
+        "friendly",
+        "very friendly",
+        "friendlily",
+        "in a friendly way"
+      ],
+      "answerIndex": 3,
+      "explanation": "Friendly là tính từ đuôi -ly; muốn bổ nghĩa cho động từ greeted phải dùng cụm in a friendly way."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG ngữ pháp.",
+      "options": [
+        "The rich has a duty to support neighborhood schools.",
+        "The rich have a duty to support neighborhood schools.",
+        "The riches have a duty to support neighborhood schools.",
+        "Rich have a duty to support neighborhood schools."
+      ],
+      "answerIndex": 1,
+      "explanation": "The rich không thêm -s và đi với động từ số nhiều (have)."
+    }
+  ],
+  "related": [
+    "adjective-order",
+    "adjectives-after-linking-verbs",
+    "plural-nouns"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

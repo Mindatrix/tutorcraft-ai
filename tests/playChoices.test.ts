@@ -13,22 +13,29 @@ import { MemorySessionStore } from '../src/server/sessionStore';
 //  - Đột kích tổ đội (coop_raid) is gone: a battle saved with it opens as in_class;
 //  - "Bối cảnh game" is gone: one theme is left, and a battle saved with another still opens.
 
-test('play choices: the five choices (Leo núi added 07/12/2026), in order, all on', () => {
-  assert.deepEqual(PLAY_CHOICES.map((c) => c.id), ['kayak', 'fishing', 'climb', 'boss', 'standard']);
-  assert.deepEqual(playChoicesOn().map((c) => c.id), ['kayak', 'fishing', 'climb', 'boss', 'standard']);
+test('play choices: the nine games and Làm bài thường, in order, all on (Đấu Boss no longer offered, 01/01/2027)', () => {
+  assert.deepEqual(PLAY_CHOICES.map((c) => c.id), ['kayak', 'fishing', 'climb', 'tug', 'raid', 'arena', 'banhmi', 'chiemo', 'covua', 'standard']);
+  assert.deepEqual(playChoicesOn().map((c) => c.id), ['kayak', 'fishing', 'climb', 'tug', 'raid', 'arena', 'banhmi', 'chiemo', 'covua', 'standard'], 'Võ Đài, Bánh Mì, Chiếm Ô and Cờ vua on since 01/01/2027');
   assert.deepEqual(PLAY_PLACES.map((p) => p.id), ['homework', 'in_class']);
 });
 
 test('play choices: each choice is saved as scenario + mode + gameMode', () => {
   assert.deepEqual(settingsFor('kayak', 'in_class'), { scenario: 'boat_race', mode: 'gamified', gameMode: GameMode.KAYAK_RUSH_3D }, 'Đua thuyền does not ask the place');
   assert.deepEqual(settingsFor('fishing', 'homework'), { scenario: 'homework', mode: 'gamified', gameMode: GameMode.RIVER_FISHING });
+  assert.deepEqual(settingsFor('tug', 'homework'), { scenario: 'homework', mode: 'gamified', gameMode: GameMode.TUG_OF_WAR });
+  assert.deepEqual(settingsFor('tug', 'in_class'), { scenario: 'in_class', mode: 'gamified', gameMode: GameMode.TUG_OF_WAR });
+  assert.deepEqual(choiceOf({ scenario: 'in_class', mode: 'gamified', gameMode: GameMode.TUG_OF_WAR }), { choice: 'tug', place: 'in_class' });
+  assert.deepEqual(settingsFor('raid', 'homework'), { scenario: 'homework', mode: 'gamified', gameMode: GameMode.BOSS_RAID });
+  assert.deepEqual(settingsFor('raid', 'in_class'), { scenario: 'in_class', mode: 'gamified', gameMode: GameMode.BOSS_RAID });
+  assert.deepEqual(choiceOf({ scenario: 'in_class', mode: 'gamified', gameMode: GameMode.BOSS_RAID }), { choice: 'raid', place: 'in_class' });
   assert.deepEqual(settingsFor('fishing', 'in_class'), { scenario: 'in_class', mode: 'gamified', gameMode: GameMode.RIVER_FISHING });
   assert.deepEqual(settingsFor('boss', 'in_class'), { scenario: 'in_class', mode: 'gamified', gameMode: null });
   assert.deepEqual(settingsFor('standard', 'homework'), { scenario: 'homework', mode: 'standard', gameMode: null });
 });
 
 test('play choices: saved settings read back as the same choice and place', () => {
-  const ids: PlayChoiceId[] = ['kayak', 'fishing', 'boss', 'standard'];
+  // Đấu Boss is not read back as itself any more (01/01/2027): see tests/bo-dau-boss.test.ts.
+  const ids: PlayChoiceId[] = ['kayak', 'fishing', 'raid', 'standard'];
   for (const choice of ids) {
     for (const place of ['homework', 'in_class'] as const) {
       const back = choiceOf(settingsFor(choice, place));
@@ -44,7 +51,7 @@ test('play choices: saved settings read back as the same choice and place', () =
 });
 
 test('play choices: old battles read as the closest choice', () => {
-  assert.deepEqual(choiceOf({ scenario: 'coop_raid', mode: 'gamified' }), { choice: 'boss', place: 'in_class' });
+  assert.deepEqual(choiceOf({ scenario: 'coop_raid', mode: 'gamified' }), { choice: 'raid', place: 'in_class' }, 'no game: the default game, not Đấu Boss (01/01/2027)');
   assert.deepEqual(choiceOf({ scenario: 'coop_raid', mode: 'standard' }), { choice: 'standard', place: 'in_class' });
   // A deleted game (06/12/2026) plays as "Làm bài thường", so it reads as that, in its place.
   assert.deepEqual(choiceOf({ scenario: 'homework', mode: 'gamified', gameMode: 'dino_journey' }), { choice: 'standard', place: 'homework' });

@@ -1,0 +1,149 @@
+{
+  "id": "adjectives-after-linking-verbs",
+  "title_vi": "Tính từ đứng sau động từ nối (be, feel, look, seem, sound, smell, taste, become, get)",
+  "title_en": "Adjectives after linking verbs",
+  "group": "adjectives",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + động từ nối (be / become / get / grow / turn / remain / stay / seem / appear / feel / look / sound / smell / taste) + TÍNH TỪ",
+    "negative": "S + trợ động từ phủ định + động từ nối + TÍNH TỪ (không dùng trạng từ đuôi -ly để mô tả chủ ngữ)",
+    "question": "Động từ này đang mô tả TRẠNG THÁI của chủ ngữ (dùng tính từ) hay CÁCH THỨC thực hiện hành động (dùng trạng từ)?"
+  },
+  "usage": [
+    "Động từ nối (linking verbs) không diễn tả hành động mà nối chủ ngữ với đặc điểm/trạng thái của nó, nên phía sau luôn dùng TÍNH TỪ (KHÔNG dùng trạng từ -ly): The cinnamon tea smells fragrant. Your plan sounds sensible. The sky grew dark.",
+    "Ba nhóm động từ nối chính: (1) Trạng thái tồn tại: be, seem, appear, remain, stay, keep; (2) Thay đổi trạng thái: become, get, grow, turn, go (go bad); (3) Giác quan: look, feel, sound, smell, taste.",
+    "PHÂN BIỆT QUAN TRỌNG: cùng một động từ giác quan nhưng khi làm HÀNH ĐỘNG thì đi với TRẠNG TỪ: \"The soup tastes delicious\" (động từ nối: món súp có vị ngon -> tính từ) vs \"The chef tasted the soup carefully\" (hành động nếm -> trạng từ); \"She looks happy\" vs \"She looked closely at the map\".",
+    "Chú ý feel good (cảm thấy vui vẻ/thoải mái tinh thần) vs feel well (cảm thấy khỏe mạnh về sức khỏe — ở đây well là tính từ mang nghĩa healthy)."
+  ],
+  "signals": [
+    "Động từ nối phổ biến: seem, appear, become, get, grow, turn, stay, remain, look, feel, sound, smell, taste",
+    "Thử thay động từ đó bằng is/was: nếu câu vẫn có nghĩa tương đương -> đó là động từ nối -> chọn TÍNH TỪ",
+    "Có tân ngữ trực tiếp phía sau (smell the flower, taste the broth, look at the sign) -> là động từ hành động -> dùng TRẠNG TỪ"
+  ],
+  "exam_traps": [
+    "Dùng trạng từ đuôi -ly sau động từ giác quan: viết sai \"The lilies smell sweetly\" hoặc \"He looks nervously\" -> đúng là \"The lilies smell sweet\", \"He looks nervous\".",
+    "Nhầm look (trông có vẻ + tính từ) với look at (nhìn vào + trạng từ): \"She looked angry\" vs \"She looked angrily at the broken fence\".",
+    "Dùng badly sau feel khi muốn nói \"thấy tệ/áyy náy\": chuẩn mực là \"I feel bad about missing your recital\" (không dùng badly)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "These freshly baked sesame biscuits smell wonderfully.",
+      "right": "These freshly baked sesame biscuits smell wonderful.",
+      "note": "Smell là động từ nối mô tả mùi hương của bánh nên đi với tính từ wonderful."
+    },
+    {
+      "wrong": "After the long bus ride, Minh seemed quietly and tired.",
+      "right": "After the long bus ride, Minh seemed quiet and tired.",
+      "note": "Sau động từ nối seem phải dùng tính từ (quiet), không dùng trạng từ (quietly)."
+    },
+    {
+      "wrong": "The autumn leaves turned brightly orange along the hillside.",
+      "right": "The autumn leaves turned bright orange along the hillside.",
+      "note": "Turn (chuyển sang màu/trạng thái) là động từ nối đi với tính từ bright orange."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The ginger broth tastes warm and comforting after an evening walk in the drizzle.",
+      "vi": "Nước dùng gừng có vị ấm áp và dễ chịu sau buổi đi bộ tối dưới trời mưa phùn."
+    },
+    {
+      "en": "Please stay calm and check the wooden latch before calling the locksmith.",
+      "vi": "Hãy giữ bình tĩnh và kiểm tra chốt gỗ trước khi gọi thợ khóa."
+    },
+    {
+      "en": "Although the sky looked gloomy at dawn, the bay turned clear by nine o'clock.",
+      "vi": "Dù bầu trời trông âm u lúc bình minh, mặt vịnh đã trở nên quang đãng vào chín giờ."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Your idea of hosting a weekend book exchange at the park sounds ___.",
+      "options": [
+        "wonderfully",
+        "wonderful",
+        "wonder",
+        "wonderfulness"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sound (nghe có vẻ) là động từ nối nên theo sau là tính từ: wonderful."
+    },
+    {
+      "question": "The potter examined the cracked ceramic rim very ___ before glazing it.",
+      "options": [
+        "careful",
+        "care",
+        "carefully",
+        "caring"
+      ],
+      "answerIndex": 2,
+      "explanation": "Examined là động từ hành động có tân ngữ (the cracked ceramic rim) -> cần trạng từ carefully."
+    },
+    {
+      "question": "Keep the milk in the cooler or it will go ___ before lunchtime.",
+      "options": [
+        "sour",
+        "sourly",
+        "sourness",
+        "soured"
+      ],
+      "answerIndex": 0,
+      "explanation": "Go + tính từ (go bad, go sour) là động từ nối diễn tả sự biến đổi trạng thái."
+    },
+    {
+      "question": "Even during the sudden power cut, the tour guide remained completely ___.",
+      "options": [
+        "calmly",
+        "calmness",
+        "calming",
+        "calm"
+      ],
+      "answerIndex": 3,
+      "explanation": "Remain (vẫn giữ trạng thái) là động từ nối đi với tính từ: calm."
+    },
+    {
+      "question": "Chọn câu dùng ĐÚNG tính từ và trạng từ.",
+      "options": [
+        "The jasmine flowers smell sweetly in the evening breeze.",
+        "She smelled the fresh jasmine flowers happily.",
+        "This homemade plum jam tastes deliciously.",
+        "He looked happily when he saw his old friend."
+      ],
+      "answerIndex": 1,
+      "explanation": "Trong câu B, smelled có tân ngữ (the fresh jasmine flowers) nên là động từ hành động -> dùng trạng từ happily."
+    }
+  ],
+  "related": [
+    "adjectives-ed-vs-ing",
+    "adverbs-of-manner",
+    "nominalized-adjectives-and-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

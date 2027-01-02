@@ -20,6 +20,18 @@ export const GameMode = {
   RIVER_FISHING: 'river_fishing',
   // Leo núi (owner, 07/12/2026): climb a step per right answer; a wrong answer never drops you.
   MOUNTAIN_CLIMB: 'mountain_climb',
+  // Kéo co (owner, 09/12/2026): a right answer pulls the rope toward your side (tug.ts).
+  TUG_OF_WAR: 'tug_of_war',
+  // Đại chiến Boss (owner, 09/12/2026): right answers hit one friendly Boss; streaks hit harder (raid.ts).
+  BOSS_RAID: 'boss_raid',
+  // Võ Đài Từ Vựng (owner, 10/12/2026; PR 3 18/12/2026): one against one, 3 rounds, right = strike, wrong = struck (arena.ts).
+  WORD_ARENA: 'word_arena',
+  // Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026; after Võ Đài since PR 3b): 12 items = 4 customers × 3; right = the item goes into the bread (banhmi.ts).
+  BANH_MI_SHOP: 'banh_mi_shop',
+  // Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026; after Quán Bánh Mì): claim cells of a 6×6 field, one right answer at a time (fieldclaim.ts).
+  FIELD_CLAIM: 'field_claim',
+  // Cờ vua (PR 4a, 20/12/2026; after Cắm Cờ Đồng Làng): full chess rules, one vocabulary question each turn; a wrong answer passes the turn (chess.ts).
+  CHESS: 'chess',
 } as const;
 export type GameMode = (typeof GameMode)[keyof typeof GameMode];
 
@@ -166,6 +178,10 @@ export interface BattleConfig {
   gameMode?: GameMode;
   /** Story scenario of that world (game_scenarios.id, e.g. "dino-01"): stages, characters, subtitles. */
   scenarioKey?: string;
+  /** Cắm Cờ Đồng Làng (Chiếm Ô): the match's length, 5/10/15/30 minutes. Missing or anything else = 10. */
+  fieldMinutes?: number;
+  /** Cờ vua (PR 4b): the game's length, 10/15/20/30 minutes (Q11). Missing or anything else = 30; tried = 10. */
+  chessMinutes?: number;
 }
 
 export interface BattleScaling {

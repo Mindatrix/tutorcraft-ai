@@ -1,0 +1,150 @@
+{
+  "id": "noun-clauses-that-what-whether",
+  "title_vi": "Mệnh đề danh từ (Noun Clauses với that / what / whether)",
+  "title_en": "Noun clauses (that, what, whether/if)",
+  "group": "clauses",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Làm chủ ngữ: That / What / Whether + S + V + V (số ít)\nLàm tân ngữ: S + V + that / what / whether (if) / Wh- + S + V\nSau giới từ: S + V + giới từ + what / whether / Wh- + S + V (KHÔNG dùng that/if sau giới từ)",
+    "negative": "Giữ trật tự khẳng định (S + V) bên trong mệnh đề danh từ; không đảo trợ động từ.\nVí dụ: I am not sure whether he can attend.",
+    "question": "Do you know what caused the power outage?\nDoes it matter whether we book early?"
+  },
+  "usage": [
+    "Mệnh đề danh từ đóng vai trò như một danh từ trong câu: làm chủ ngữ, tân ngữ của động từ, bổ ngữ sau be hoặc tân ngữ sau giới từ.",
+    "Phân biệt THAT vs WHAT: dùng that khi mệnh đề sau đã ĐỦ chủ ngữ và tân ngữ (That he won surprised everyone); dùng what (= the thing that) khi bên trong mệnh đề còn thiếu chủ ngữ hoặc tân ngữ (What he said surprised everyone).",
+    "Dùng WHETHER (hoặc if ở vị trí tân ngữ) cho ý \"liệu ... hay không\"; nhưng ở đầu câu làm chủ ngữ, sau giới từ, hoặc trước or not liền kề, BẮT BUỘC dùng whether.",
+    "Mệnh đề danh từ làm chủ ngữ luôn đi với động từ chia số ít (What matters most IS consistency)."
+  ],
+  "signals": [
+    "That / What / Whether + S + V đứng đầu câu làm chủ ngữ trước động từ chính số ít",
+    "Whether or not / giới từ + whether (không dùng if)",
+    "Trong mệnh đề danh từ luôn giữ trật tự S + V, không đảo ngữ kiểu câu hỏi"
+  ],
+  "exam_traps": [
+    "Nhầm that và what: viết sai \"That you wrote is very clear\" -> vế \"you wrote\" thiếu tân ngữ nên phải dùng What (What you wrote is very clear).",
+    "Dùng if làm chủ ngữ đầu câu hoặc ngay sau giới từ: viết sai \"If he joins depends on his flight\" hoặc \"about if we agree\" -> phải dùng whether.",
+    "Đảo trợ động từ bên trong mệnh đề danh từ: viết sai \"Tell me what does this sign mean\" -> phải giữ trật tự thường \"Tell me what this sign means\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "That the guide explained helped us understand the temple carvings.",
+      "right": "What the guide explained helped us understand the temple carvings.",
+      "note": "Động từ explained thiếu tân ngữ nên phải dùng What (= điều mà), không dùng That."
+    },
+    {
+      "wrong": "If the outdoor concert goes ahead depends on tonight's wind forecast.",
+      "right": "Whether the outdoor concert goes ahead depends on tonight's wind forecast.",
+      "note": "Khi mệnh đề danh từ đứng đầu câu làm chủ ngữ, phải dùng Whether, không dùng If."
+    },
+    {
+      "wrong": "Our trip schedule depends on if the ferry resumes service tomorrow.",
+      "right": "Our trip schedule depends on whether the ferry resumes service tomorrow.",
+      "note": "Sau giới từ (on) bắt buộc dùng whether, không dùng if."
+    }
+  ],
+  "examples": [
+    {
+      "en": "That the small town restored its historic theater delighted residents of all ages.",
+      "vi": "Việc thị trấn nhỏ trùng tu lại nhà hát lịch sử đã làm người dân mọi lứa tuổi vui mừng."
+    },
+    {
+      "en": "What makes this coastal path special is the view of fishing boats at dawn.",
+      "vi": "Điều làm con đường ven biển này trở nên đặc biệt là khung cảnh thuyền đánh cá lúc bình minh."
+    },
+    {
+      "en": "We have not decided whether to hold the book exchange indoors or in the courtyard.",
+      "vi": "Chúng tôi vẫn chưa quyết định liệu nên tổ chức buổi trao đổi sách trong nhà hay ngoài sân."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ surprised the judges most was the simplicity of the ninth-graders' solar oven.",
+      "options": [
+        "That",
+        "What",
+        "Which",
+        "Whether"
+      ],
+      "answerIndex": 1,
+      "explanation": "Động từ surprised thiếu chủ ngữ, cần đại từ \"điều mà\" -> What."
+    },
+    {
+      "question": "___ the bridge reopens on Monday depends on the final load test.",
+      "options": [
+        "Whether",
+        "If",
+        "What",
+        "Which"
+      ],
+      "answerIndex": 0,
+      "explanation": "Đứng đầu câu làm chủ ngữ cho ý \"liệu ... hay không\" bắt buộc dùng Whether, không dùng If."
+    },
+    {
+      "question": "The committee will vote tomorrow on ___ the library should extend evening hours.",
+      "options": [
+        "if",
+        "that",
+        "whether",
+        "what"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau giới từ on cho ý \"liệu ... hay không\" phải dùng whether (không dùng if hay that)."
+    },
+    {
+      "question": "___ she completed the marathon despite a sore knee inspired the entire school.",
+      "options": [
+        "What",
+        "Which",
+        "If",
+        "That"
+      ],
+      "answerIndex": 3,
+      "explanation": "Mệnh đề \"she completed the marathon\" đã đủ chủ ngữ và tân ngữ -> dùng That (việc mà)."
+    },
+    {
+      "question": "Chọn câu dùng mệnh đề danh từ ĐÚNG ngữ pháp.",
+      "options": [
+        "Please ask the clerk where is the parcel counter located.",
+        "Whether he accepts the scholarship or not is entirely his choice.",
+        "I am curious about if the museum opens on public holidays.",
+        "What she packed in the suitcase were a raincoat and two novels."
+      ],
+      "answerIndex": 1,
+      "explanation": "Whether ... or not làm chủ ngữ với động từ số ít (is) đúng chuẩn; ba câu còn lại sai đảo ngữ, dùng if sau giới từ, hoặc chia động từ sai số."
+    }
+  ],
+  "related": [
+    "indirect-embedded-questions",
+    "reported-questions",
+    "cleft-sentences-and-emphasis",
+    "defining-relative-clauses"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}

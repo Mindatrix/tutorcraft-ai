@@ -1,0 +1,148 @@
+{
+  "id": "adjective-verb-prepositions",
+  "title_vi": "Tính từ và động từ đi kèm giới từ (interested in, good at, depend on, look for...) và lỗi hay gặp",
+  "title_en": "Adjective & verb + preposition collocations",
+  "group": "prepositions",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Tính từ + giới từ + N / V-ing:\ninterested in | good / bad at | fond / proud / afraid of | famous / responsible for | worried / excited about | similar / kind / polite to | different from\nĐộng từ + giới từ + N / V-ing:\ndepend / rely on | look for (tìm) / look after (chăm sóc) | listen to | wait for | belong to | agree with (ai) | apologize (to sb) for",
+    "negative": "Động từ KHÔNG cần giới từ (lỗi dịch từ tiếng Việt): discuss (không có about), marry (không có with), attend (không có in/at), emphasize (không có on), explain something TO someone (không viết explain me).",
+    "question": "Giới từ đi kèm phải học theo từng cụm cố định — KHÔNG dịch từng chữ từ tiếng Việt sang."
+  },
+  "usage": [
+    "Nhiều tính từ luôn đi với một giới từ cố định và theo sau là danh từ hoặc V-ing: interested in sketching, good at folding paper, proud of our team, famous for lotus tea, worried about the forecast.",
+    "Nhiều động từ thay đổi hẳn nghĩa theo giới từ đi kèm: look for (tìm kiếm), look after (chăm sóc), look forward to (mong chờ); think of/about (nghĩ về); agree with someone (đồng ý với ai) vs agree on a plan (thống nhất kế hoạch).",
+    "LỖI KINH ĐIỂN CỦA HỌC SINH VIỆT: thêm giới từ thừa vào các ngoại động từ vốn đi thẳng với tân ngữ như discuss (thảo luận về -> discuss the plan, KHÔNG discuss about), marry (kết hôn với -> marry him, KHÔNG marry with), attend (tham gia -> attend the meeting), reach (đến -> reach the pier)."
+  ],
+  "signals": [
+    "Tính từ + giới từ cố định: fond of, keen on, interested in, good at, famous for, similar to, different from",
+    "Động từ + giới từ cố định: depend on, belong to, listen to, wait for, succeed in, consist of",
+    "Ngoại động từ KHÔNG thêm giới từ thừa: discuss, marry, attend, mention, answer, contact"
+  ],
+  "exam_traps": [
+    "Dịch \"thảo luận về\" thành \"discuss about\" hoặc \"kết hôn với\" thành \"marry with\": cả hai đều thừa giới từ (đúng là discuss the topic, marry someone / be married TO someone).",
+    "Dùng \"depend in / depend of\": depend luôn đi với ON (depend on / upon).",
+    "Quên giới từ TO sau explain / listen / belong: phải viết \"explain the rule TO me\", \"listen TO the radio\", \"belong TO Hoa\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Our group will discuss about the solar poster after lunch.",
+      "right": "Our group will discuss the solar poster after lunch.",
+      "note": "Discuss là ngoại động từ, đi trực tiếp với tân ngữ, không thêm about."
+    },
+    {
+      "wrong": "Whether we kayak tomorrow depends in the morning breeze.",
+      "right": "Whether we kayak tomorrow depends on the morning breeze.",
+      "note": "Depend luôn đi kèm giới từ on (depend on)."
+    },
+    {
+      "wrong": "My younger sister is very good in sketching coastal birds.",
+      "right": "My younger sister is very good at sketching coastal birds.",
+      "note": "Giỏi lĩnh vực gì dùng good at + N / V-ing (không dùng good in)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "This quiet hillside town is famous for its fragrant cinnamon tea and handmade paper.",
+      "vi": "Thị trấn sườn đồi yên bình này nổi tiếng với trà quế thơm và giấy làm thủ công."
+    },
+    {
+      "en": "Could you help me look for the brass compass I dropped near the bench?",
+      "vi": "Bạn có thể giúp tôi tìm chiếc la bàn đồng tôi làm rơi gần ghế đá không?"
+    },
+    {
+      "en": "Our neighborhood choir is proud of raising enough funds for twenty new library stools.",
+      "vi": "Đội hợp xướng khu phố rất tự hào vì đã gây đủ quỹ mua hai mươi chiếc ghế thư viện mới."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My aunt is remarkably good ___ mending torn woven baskets so the stitch barely shows.",
+      "options": [
+        "in",
+        "at",
+        "on",
+        "for"
+      ],
+      "answerIndex": 1,
+      "explanation": "Cụm cố định chỉ sự khéo léo, giỏi làm gì là good at + V-ing."
+    },
+    {
+      "question": "The departure time of the wooden ferry depends ___ the height of the morning tide.",
+      "options": [
+        "in",
+        "of",
+        "on",
+        "at"
+      ],
+      "answerIndex": 2,
+      "explanation": "Động từ depend luôn đi kèm giới từ on."
+    },
+    {
+      "question": "We need to discuss ___ the seating plan before the guest speakers arrive.",
+      "options": [
+        "Ø (không dùng)",
+        "about",
+        "on",
+        "with"
+      ],
+      "answerIndex": 0,
+      "explanation": "Discuss đi trực tiếp với tân ngữ (the seating plan), không thêm about."
+    },
+    {
+      "question": "Does that folded bamboo umbrella belong ___ anyone in the front row?",
+      "options": [
+        "with",
+        "of",
+        "for",
+        "to"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cụm cố định là belong to + người (thuộc về ai)."
+    },
+    {
+      "question": "Chọn câu dùng giới từ ĐÚNG.",
+      "options": [
+        "She is married with a marine biologist from Nha Trang.",
+        "She is married to a marine biologist from Nha Trang.",
+        "He explained me the grammar rule very clearly.",
+        "Minh is very interested on collecting vintage postcards."
+      ],
+      "answerIndex": 1,
+      "explanation": "Be married to someone là cụm đúng (không dùng married with; phải là explained the rule to me và interested in)."
+    }
+  ],
+  "related": [
+    "verbs-followed-by-gerund",
+    "prepositions-place-in-on-at",
+    "prepositions-movement-direction"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

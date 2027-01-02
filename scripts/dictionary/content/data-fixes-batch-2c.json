@@ -1,0 +1,681 @@
+[
+  {
+    "id": "viwikt-adequate",
+    "word": "adequate",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Đầy đủ, đáp ứng đủ mức cần thiết.",
+        "englishDef": "Enough in quantity or quality for a particular need.",
+        "exampleEn": "Every classroom must have adequate natural light for reading comfortably.",
+        "exampleVi": "Mỗi phòng học cần có đủ ánh sáng tự nhiên để đọc sách thoải mái."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Đạt yêu cầu, tương xứng với vị trí hoặc nhiệm vụ.",
+        "englishDef": "Satisfactory or suitable for a given role or purpose.",
+        "exampleEn": "Her calm explanation proved adequate to reassure worried parents.",
+        "exampleVi": "Lời giải thích điềm tĩnh của cô đã đủ để trấn an phụ huynh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-adorn",
+    "word": "adorn",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Trang trí, tô điểm cho thêm đẹp và nổi bật.",
+        "englishDef": "To decorate something or make it look more attractive.",
+        "exampleEn": "Silk lanterns adorn the old wooden bridge during autumn festivals.",
+        "exampleVi": "Những chiếc đèn lồng lụa tô điểm cây cầu gỗ cổ trong dịp lễ hội mùa thu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-amazement",
+    "word": "amazement",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự kinh ngạc, cảm giác sửng sốt trước điều phi thường.",
+        "englishDef": "A feeling of great surprise and wonder.",
+        "exampleEn": "Visitors watched in amazement as the potter shaped a vase in seconds.",
+        "exampleVi": "Du khách ngắm nhìn đầy kinh ngạc khi người thợ gốm tạo hình chiếc bình trong vài giây."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-astonishment",
+    "word": "astonishment",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự ngạc nhiên lớn, sự sững sờ khó tin.",
+        "englishDef": "A strong feeling of sudden surprise.",
+        "exampleEn": "To everyone's astonishment, the quiet freshman solved the hardest puzzle first.",
+        "exampleVi": "Trước sự ngạc nhiên của mọi người, tân sinh viên ít nói giải xong câu đố khó nhất đầu tiên."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-authorize",
+    "word": "authorize",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Cấp phép, ủy quyền chính thức cho ai thực hiện việc gì.",
+        "englishDef": "To give official permission or power for an action.",
+        "exampleEn": "Only the school principal can authorize overnight field trips for students.",
+        "exampleVi": "Chỉ hiệu trưởng mới có quyền phê duyệt các chuyến dã ngoại qua đêm cho học sinh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-bestow",
+    "word": "bestow",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Trao tặng, ban tặng (danh hiệu, vinh dự hoặc món quà trang trọng).",
+        "englishDef": "To present an honor, award, or gift formally upon someone.",
+        "exampleEn": "The university will bestow an honorary medal on the retired botanist.",
+        "exampleVi": "Trường đại học sẽ trao tặng huy chương danh dự cho nhà thực vật học về hưu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-blurt",
+    "word": "blurt",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Lỡ miệng thốt ra, buột miệng nói ngay mà chưa kịp suy nghĩ.",
+        "englishDef": "To say something suddenly without thinking carefully first.",
+        "exampleEn": "In his excitement, Minh accidentally blurted out the surprise party venue.",
+        "exampleVi": "Vì quá hào hứng, Minh lỡ miệng nói toạc địa điểm buổi tiệc bất ngờ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-compassion",
+    "word": "compassion",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lòng trắc ẩn, sự cảm thông sâu sắc với nỗi khổ của người khác.",
+        "englishDef": "Deep sympathy and concern for someone who is suffering.",
+        "exampleEn": "Community doctors treated flood evacuees with remarkable patience and compassion.",
+        "exampleVi": "Các bác sĩ cộng đồng chăm sóc người sơ tán lũ lụt bằng sự kiên nhẫn và lòng trắc ẩn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-competence",
+    "word": "competence",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Năng lực chuyên môn, khả năng thực hiện tốt một công việc.",
+        "englishDef": "The skill and knowledge needed to perform a task effectively.",
+        "exampleEn": "Practical workshops help trainees build technical competence in solar wiring.",
+        "exampleVi": "Các buổi thực hành giúp học viên xây dựng năng lực kỹ thuật về đấu nối điện mặt trời."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thẩm quyền pháp lý hoặc phạm vi quyền hạn được giao.",
+        "englishDef": "The official legal authority to handle a specific matter.",
+        "exampleEn": "Zoning disputes fall within the competence of the district planning board.",
+        "exampleVi": "Các tranh chấp quy hoạch thuộc thẩm quyền xử lý của ban quy hoạch quận."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-deficit",
+    "word": "deficit",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự thâm hụt, khoản thiếu hụt (ngân sách, nguồn lực, giấc ngủ).",
+        "englishDef": "The amount by which money spent or needed exceeds what is available.",
+        "exampleEn": "Careful spending helped the town close its annual budget deficit.",
+        "exampleVi": "Chi tiêu cẩn trọng đã giúp thị trấn xóa bỏ khoản thâm hụt ngân sách hằng năm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-devote",
+    "word": "devote",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Cống hiến, dành trọn thời gian hoặc tâm huyết cho một mục tiêu.",
+        "englishDef": "To give your time, energy, or effort fully to a purpose.",
+        "exampleEn": "She devoted twenty years to teaching literacy in remote mountain villages.",
+        "exampleVi": "Cô đã dành hai mươi năm giảng dạy xóa mù chữ tại các bản làng miền núi xa xôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-equip",
+    "word": "equip",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Trang bị (thiết bị, dụng cụ hoặc kiến thức, kỹ năng cần thiết).",
+        "englishDef": "To provide a person or place with necessary tools or skills.",
+        "exampleEn": "New grants allowed the high school to equip its chemistry lab.",
+        "exampleVi": "Nguồn tài trợ mới giúp trường trung học trang bị đầy đủ phòng thí nghiệm hóa học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-indebted",
+    "word": "indebted",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Mang ơn sâu sắc trước sự giúp đỡ của ai đó.",
+        "englishDef": "Very grateful to someone for generous help or support.",
+        "exampleEn": "Our choir feels deeply indebted to the retired conductor who coached us.",
+        "exampleVi": "Dàn hợp xướng chúng tôi vô cùng mang ơn vị nhạc trưởng về hưu đã hướng dẫn."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Đang mắc nợ tiền bạc với cá nhân hoặc tổ chức.",
+        "englishDef": "Owing money to a person, bank, or institution.",
+        "exampleEn": "Careful saving helped the small workshop avoid becoming heavily indebted.",
+        "exampleVi": "Tiết kiệm cẩn thận giúp xưởng nhỏ tránh rơi vào cảnh nợ nần chồng chất."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-indignity",
+    "word": "indignity",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự xúc phạm phẩm giá, tình huống gây mất thể diện hoặc tủi hổ.",
+        "englishDef": "Treatment or a situation that makes someone feel ashamed or disrespected.",
+        "exampleEn": "No worker should ever suffer the indignity of unfair public scolding.",
+        "exampleVi": "Không người lao động nào đáng phải chịu sự xúc phạm khi bị quở trách bất công trước đám đông."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-nationwide",
+    "word": "nationwide",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Trên phạm vi toàn quốc, diễn ra khắp cả nước.",
+        "englishDef": "Happening or extending across an entire country.",
+        "exampleEn": "The ministry launched a nationwide reading campaign for primary schools.",
+        "exampleVi": "Bộ đã phát động chiến dịch đọc sách trên phạm vi toàn quốc cho các trường tiểu học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-prime-minister",
+    "word": "prime minister",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thủ tướng (người đứng đầu chính phủ của một quốc gia).",
+        "englishDef": "The head of government in a country with a parliamentary system.",
+        "exampleEn": "The prime minister addressed regional leaders at the clean-energy summit.",
+        "exampleVi": "Thủ tướng đã phát biểu trước các lãnh đạo khu vực tại hội nghị năng lượng sạch."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-prohibit",
+    "word": "prohibit",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Cấm đoán chính thức bằng luật lệ hoặc quy định.",
+        "englishDef": "To officially forbid something by law or rule.",
+        "exampleEn": "Park regulations strictly prohibit open campfires during the dry season.",
+        "exampleVi": "Nội quy công viên nghiêm cấm đốt lửa trại ngoài trời trong mùa khô."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-recognition",
+    "word": "recognition",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự ghi nhận, sự công nhận thành tích hoặc đóng góp.",
+        "englishDef": "Public praise, gratitude, or official acceptance of achievement.",
+        "exampleEn": "The village craftswoman received national recognition for preserving natural silk dyes.",
+        "exampleVi": "Nghệ nhân làng nghề nhận được sự ghi nhận cấp quốc gia vì bảo tồn thuốc nhuộm lụa tự nhiên."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự nhận ra ai đó hoặc vật gì từng biết trước đây.",
+        "englishDef": "The act of identifying someone or something you have seen before.",
+        "exampleEn": "The old harbor had changed beyond recognition after thirty years.",
+        "exampleVi": "Bến cảng cũ đã thay đổi đến mức không còn nhận ra sau ba mươi năm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-reluctant",
+    "word": "reluctant",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Miễn cưỡng, do dự, không mấy sẵn lòng làm điều gì.",
+        "englishDef": "Hesitating or unwilling to do something.",
+        "exampleEn": "Shopkeepers were initially reluctant to switch from plastic to paper bags.",
+        "exampleVi": "Các chủ tiệm ban đầu khá ngần ngại chuyển từ túi nilon sang túi giấy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-reminder",
+    "word": "reminder",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lời nhắc nhở, thông báo hoặc vật gợi nhớ về một việc cần làm.",
+        "englishDef": "A message, note, or object that helps you remember something.",
+        "exampleEn": "The library sends an automatic reminder two days before books are due.",
+        "exampleVi": "Thư viện gửi thông báo nhắc tự động trước hạn trả sách hai ngày."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-revenge",
+    "word": "revenge",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự trả thù, hành động đáp trả để trừng phạt người từng làm hại mình.",
+        "englishDef": "Something done to hurt someone in return for an earlier wrong.",
+        "exampleEn": "The novel shows how seeking revenge only deepens bitterness on both sides.",
+        "exampleVi": "Cuốn tiểu thuyết cho thấy việc tìm cách trả thù chỉ làm nỗi cay đắng thêm sâu sắc."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Trả thù, báo thù cho một tổn thương hoặc bất công.",
+        "englishDef": "To punish or harm someone in return for an injury or wrong.",
+        "exampleEn": "In the folk tale, the hero refused to revenge himself on his rival.",
+        "exampleVi": "Trong truyện dân gian, người anh hùng từ chối trả thù đối thủ của mình."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-spite",
+    "word": "spite",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Ác ý, lòng hằn học muốn làm người khác khó chịu hoặc tổn thương.",
+        "englishDef": "A deliberate desire to annoy, upset, or harm someone.",
+        "exampleEn": "He realized the harsh remark was spoken out of frustration, not spite.",
+        "exampleVi": "Anh nhận ra lời nhận xét gay gắt đó xuất phát từ bực dọc chứ không phải ác ý."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Cố tình làm điều gì để chọc tức hoặc gây bực mình cho ai đó.",
+        "englishDef": "To deliberately annoy or hurt someone out of resentment.",
+        "exampleEn": "Refusing good advice just to spite a critic rarely helps anyone.",
+        "exampleVi": "Từ chối lời khuyên tốt chỉ để chọc tức người phê bình hiếm khi có ích."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-strive",
+    "word": "strive",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Phấn đấu bền bỉ, nỗ lực hết mình để đạt mục tiêu cao.",
+        "englishDef": "To make great, sustained effort to achieve or improve something.",
+        "exampleEn": "Teachers and students strive together to maintain a welcoming school environment.",
+        "exampleVi": "Thầy cô và học sinh cùng phấn đấu giữ gìn môi trường học đường thân thiện."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-vow",
+    "word": "vow",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lời thề, lời cam kết trang trọng và nghiêm túc.",
+        "englishDef": "A solemn and serious promise to do or avoid something.",
+        "exampleEn": "The graduating doctors took a solemn vow to serve patients faithfully.",
+        "exampleVi": "Các bác sĩ tốt nghiệp đọc lời thề trang trọng sẽ tận tâm phục vụ bệnh nhân."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Thề nguyện, cam kết kiên quyết sẽ làm điều gì.",
+        "englishDef": "To make a formal or determined promise to do something.",
+        "exampleEn": "After the flood, residents vowed to rebuild the community hall stronger.",
+        "exampleVi": "Sau trận lũ, người dân quyết tâm xây dựng lại nhà văn hóa vững chãi hơn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-yearn",
+    "word": "yearn",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Khao khát, mong mỏi da diết một điều gì đó khó đạt hoặc xa cách.",
+        "englishDef": "To feel an intense, longing desire for something distant or missed.",
+        "exampleEn": "During winter abroad, she often yearned for her hometown's warm autumn breeze.",
+        "exampleVi": "Những mùa đông ở nước ngoài, cô thường khắc khoải nhớ làn gió thu ấm áp quê nhà."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-comply",
+    "word": "comply",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Tuân thủ nghiêm túc quy định, yêu cầu hoặc tiêu chuẩn chính thức.",
+        "englishDef": "To obey an official rule, standard, or formal request.",
+        "exampleEn": "All river ferries must comply with updated life-jacket safety standards.",
+        "exampleVi": "Mọi chuyến phà sông đều phải tuân thủ tiêu chuẩn an toàn áo phao mới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-confide",
+    "word": "confide",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Tâm sự, tin cậy chia sẻ điều riêng tư với ai đó.",
+        "englishDef": "To tell someone personal feelings or secrets because you trust them.",
+        "exampleEn": "She felt comfortable enough to confide her career doubts to her mentor.",
+        "exampleVi": "Cô cảm thấy đủ tin tưởng để tâm sự nỗi băn khoăn nghề nghiệp với người hướng dẫn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-connoisseur",
+    "word": "connoisseur",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người sành sỏi, am hiểu sâu sắc về nghệ thuật, ẩm thực hoặc trà rượu.",
+        "englishDef": "An expert judge with deep knowledge of art, music, or fine food.",
+        "exampleEn": "As a connoisseur of lotus tea, grandfather could identify its origin immediately.",
+        "exampleVi": "Là người sành trà sen, ông nội có thể nhận ra nguồn gốc loại trà ngay lập tức."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-duration",
+    "word": "duration",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Khoảng thời gian kéo dài của một sự kiện hay quá trình.",
+        "englishDef": "The length of time during which an event or condition continues.",
+        "exampleEn": "Visitors must keep phones silent for the entire duration of the concert.",
+        "exampleVi": "Khán giả phải giữ điện thoại im lặng trong suốt thời gian diễn ra buổi hòa nhạc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-legacy",
+    "word": "legacy",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Di sản tinh thần, tài sản hoặc ảnh hưởng lâu dài để lại cho thế hệ sau.",
+        "englishDef": "Something valuable or lasting handed down from the past or a predecessor.",
+        "exampleEn": "The public botanical garden remains the architect's most cherished civic legacy.",
+        "exampleVi": "Vườn bách thảo công cộng vẫn là di sản đáng quý nhất của vị kiến trúc sư."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-mingle",
+    "word": "mingle",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Hòa nhập, giao lưu trò chuyện giữa đám đông; hòa lẫn vào nhau.",
+        "englishDef": "To move around talking with people at a gathering, or mix together.",
+        "exampleEn": "Visiting scholars stayed after the panel to mingle with graduate students.",
+        "exampleVi": "Các học giả khách mời nán lại sau phiên tọa đàm để giao lưu cùng học viên cao học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-negligent",
+    "word": "negligent",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tắc trách, cẩu thả, thiếu cẩn trọng cần thiết trong nhiệm vụ.",
+        "englishDef": "Failing to give proper care or attention, leading to avoidable risk.",
+        "exampleEn": "The inspector fined the contractor for being negligent about scaffolding locks.",
+        "exampleVi": "Thanh tra xử phạt nhà thầu vì tắc trách trong việc khóa chốt giàn giáo."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-rapport",
+    "word": "rapport",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Mối quan hệ gắn kết, sự thấu hiểu và ăn ý giữa mọi người.",
+        "englishDef": "A warm, trusting relationship marked by easy mutual understanding.",
+        "exampleEn": "The new tutor quickly built strong rapport with her shy ninth-graders.",
+        "exampleVi": "Cô gia sư mới nhanh chóng tạo được sự gắn kết tốt với nhóm học sinh lớp chín rụt rè."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-reminiscent",
+    "word": "reminiscent",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Gợi nhớ đến, mang nét tương đồng làm liên tưởng tới điều xưa cũ.",
+        "englishDef": "Reminding you of something familiar from the past.",
+        "exampleEn": "The tiled courtyard is reminiscent of traditional merchant houses in central Vietnam.",
+        "exampleVi": "Khoảng sân lát gạch gợi nhớ đến những ngôi nhà cổ thương nhân ở miền Trung."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-renown",
+    "word": "renown",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Danh tiếng lẫy lừng, sự nổi tiếng được kính trọng rộng rãi.",
+        "englishDef": "Widespread fame and respect for notable skill or achievement.",
+        "exampleEn": "The coastal village gained international renown for its hand-carved lacquerware.",
+        "exampleVi": "Ngôi làng ven biển nổi tiếng quốc tế nhờ nghề sơn mài chạm khắc thủ công."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-tantrum",
+    "word": "tantrum",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cơn ăn vạ, cơn nổi giận mất kiểm soát (thường ở trẻ nhỏ).",
+        "englishDef": "A sudden outburst of uncontrolled anger or frustration.",
+        "exampleEn": "The tired toddler threw a brief tantrum when the playground closed.",
+        "exampleVi": "Đứa bé mệt lả nổi cơn ăn vạ ngắn khi sân chơi đóng cửa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-veneration",
+    "word": "veneration",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự tôn kính sâu sắc, lòng sùng kính dành cho bậc tiền nhân hay giá trị thiêng liêng.",
+        "englishDef": "Deep respect and reverence shown toward someone or something sacred.",
+        "exampleEn": "Local elders are held in deep veneration during annual village ceremonies.",
+        "exampleVi": "Các bậc cao niên trong làng luôn được bày tỏ lòng tôn kính sâu sắc trong dịp lễ hội."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-brink",
+    "word": "brink",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Bờ vực, ngưỡng sát kề một biến cố lớn hoặc bước ngoặt.",
+        "englishDef": "The edge of a steep drop, or the point just before a major event.",
+        "exampleEn": "Conservationists rescued the rare wetland crane from the brink of extinction.",
+        "exampleVi": "Các nhà bảo tồn đã cứu loài sếu đất ngập nước quý hiếm khỏi bờ vực tuyệt chủng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-contemptuous",
+    "word": "contemptuous",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tỏ vẻ khinh thường, coi rẻ người khác hoặc một ý kiến.",
+        "englishDef": "Showing strong scorn or a complete lack of respect.",
+        "exampleEn": "Respectful debate leaves no room for contemptuous remarks about opposing views.",
+        "exampleVi": "Tranh biện văn minh không có chỗ cho những lời lẽ khinh thường quan điểm trái chiều."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gravitate",
+    "word": "gravitate",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Bị thu hút về, có xu hướng tự nhiên hướng tới ai hoặc nơi nào.",
+        "englishDef": "To move naturally toward or feel strongly drawn to something.",
+        "exampleEn": "Young designers often gravitate toward cities with lively creative communities.",
+        "exampleVi": "Các nhà thiết kế trẻ thường bị thu hút về những thành phố có cộng đồng sáng tạo sôi nổi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-indignant",
+    "word": "indignant",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Phẫn nộ, bức xúc trước điều bất công hoặc vô lý.",
+        "englishDef": "Angry and offended because something seems unfair or unjust.",
+        "exampleEn": "Residents grew indignant when developers fenced off the public riverside footpath.",
+        "exampleVi": "Người dân bức xúc khi chủ đầu tư rào chắn lối đi bộ công cộng ven sông."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ingratiate",
+    "word": "ingratiate",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Lấy lòng, tìm cách nịnh bợ để được ai đó ưu ái.",
+        "englishDef": "To try deliberately to win someone's favor through flattery or excessive praise.",
+        "exampleEn": "He tried to ingratiate himself with the committee by praising every proposal.",
+        "exampleVi": "Anh ta cố lấy lòng ủy ban bằng cách khen ngợi mọi đề xuất."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-interweave",
+    "word": "interweave",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đan xen, kết hợp khéo léo nhiều yếu tố hoặc sợi vào nhau.",
+        "englishDef": "To weave threads together, or blend different ideas smoothly into one whole.",
+        "exampleEn": "The documentary interweaves archival footage with interviews from local elders.",
+        "exampleVi": "Bộ phim tài liệu đan xen tư liệu lưu trữ với các cuộc phỏng vấn bậc cao niên địa phương."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-rife",
+    "word": "rife",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Lan tràn, đầy rẫy (thường nói về tin đồn hoặc hiện tượng tiêu cực).",
+        "englishDef": "Widespread and common, especially regarding rumors or undesirable conditions.",
+        "exampleEn": "Before the official statement arrived, speculation was rife across the campus.",
+        "exampleVi": "Trước khi có thông báo chính thức, lời đồn đoán lan tràn khắp khuôn viên trường."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-smattering",
+    "word": "smattering",
+    "action": "rewrite",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Kiến thức sơ sài, sự hiểu biết lõm bõm về một môn hay ngoại ngữ.",
+        "englishDef": "A small, superficial amount of knowledge about a language or subject.",
+        "exampleEn": "She arrived with only a smattering of French but practiced every morning.",
+        "exampleVi": "Cô ấy đến với vốn tiếng Pháp chỉ lõm bõm nhưng chăm chỉ luyện tập mỗi sáng."
+      }
+    ]
+  }
+]

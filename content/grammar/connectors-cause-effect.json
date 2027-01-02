@@ -1,0 +1,151 @@
+{
+  "id": "connectors-cause-effect",
+  "title_vi": "Từ nối nguyên nhân và kết quả: because/because of, as/since, so, therefore, as a result",
+  "title_en": "Cause & effect connectors",
+  "group": "clauses",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Nguyên nhân + MỆNH ĐỀ (S + V): because / as / since + S + V\nNguyên nhân + CỤM DANH TỪ / V-ing: because of / due to / owing to + N / V-ing\nKết quả: Mệnh đề 1, so + mệnh đề 2 | Mệnh đề 1. Therefore / As a result / Consequently, + mệnh đề 2",
+    "negative": "TUYỆT ĐỐI KHÔNG dùng cả because và so trong cùng một câu.",
+    "question": "Vế này nêu NGUYÊN NHÂN (because / because of / since) hay KẾT QUẢ (so / therefore / as a result)?"
+  },
+  "usage": [
+    "Because, as và since đều đi với MỆNH ĐỀ (S + V) để nêu nguyên nhân; as và since thường đặt ở ĐẦU câu khi nguyên nhân đã khá rõ hoặc muốn nhấn mạnh vế kết quả phía sau: Since the ferry was full, we waited for the next crossing.",
+    "Because of và due to chỉ đi với CỤM DANH TỪ hoặc V-ing (không đi trực tiếp với S + V): The outdoor choir paused because of the sudden downpour.",
+    "So nối trực tiếp hai mệnh đề trong cùng một câu (thường có dấu phẩy trước so): My bike tire was low, so I stopped at the corner pump.",
+    "Therefore và As a result trang trọng hơn so, thường đứng đầu câu mới (sau dấu chấm hoặc dấu chấm phẩy) và luôn có dấu phẩy đi sau: The trail had loose gravel; as a result, we walked slowly."
+  ],
+  "signals": [
+    "Because / as / since + S + V | Because of / due to + danh từ / V-ing",
+    "Dấu phẩy + so + S + V (kết quả, thông dụng)",
+    "Dấu chấm / chấm phẩy + Therefore, / As a result, + S + V (kết quả, trang trọng)"
+  ],
+  "exam_traps": [
+    "Dùng cả because lẫn so trong một câu do ảnh hưởng tiếng Việt (\"Bởi vì ... nên ...\"): chỉ giữ một từ nối duy nhất.",
+    "Dùng because of trước mệnh đề (S + V) hoặc dùng because trước cụm danh từ lẻ.",
+    "Đặt Therefore ngay sau dấu phẩy để nối hai mệnh đề (sai dấu câu): phải dùng dấu chấm hoặc chấm phẩy trước therefore."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Because the fog was thick, so the harbor closed for an hour.",
+      "right": "Because the fog was thick, the harbor closed for an hour.",
+      "note": "Không dùng đồng thời because và so trong cùng một câu."
+    },
+    {
+      "wrong": "We postponed the riverside picnic because of it rained heavily.",
+      "right": "We postponed the riverside picnic because of the heavy rain.",
+      "note": "Sau because of chỉ dùng cụm danh từ (hoặc đổi because of thành because)."
+    },
+    {
+      "wrong": "The lantern shop closed early because the holiday.",
+      "right": "The lantern shop closed early because of the holiday.",
+      "note": "Trước cụm danh từ the holiday phải dùng because of (có of)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Since all the study booths were occupied, we reviewed our notes on the courtyard bench.",
+      "vi": "Vì các buồng tự học đều kín chỗ, chúng tôi ôn bài trên ghế đá ngoài sân."
+    },
+    {
+      "en": "The coastal highway was cleared quickly; as a result, the evening bus arrived on time.",
+      "vi": "Đường cao tốc ven biển được dọn rất nhanh; nhờ vậy, xe buýt buổi tối tới đúng giờ."
+    },
+    {
+      "en": "Our school trip was rescheduled due to the high river water level.",
+      "vi": "Chuyến đi thực tế của trường bị đổi lịch do mực nước sông dâng cao."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The outdoor puppet stage closed early ___ the gusty evening wind.",
+      "options": [
+        "because",
+        "because of",
+        "since",
+        "therefore"
+      ],
+      "answerIndex": 1,
+      "explanation": "Phía sau là cụm danh từ the gusty evening wind -> dùng because of."
+    },
+    {
+      "question": "___ the recipe needed fresh ginger, Minh cycled down to the morning market.",
+      "options": [
+        "Because of",
+        "Due to",
+        "Since",
+        "Therefore"
+      ],
+      "answerIndex": 2,
+      "explanation": "Phía sau là mệnh đề đầy đủ (the recipe needed fresh ginger) chỉ nguyên nhân -> dùng Since (hoặc Because/As)."
+    },
+    {
+      "question": "The wooden dock had just been varnished, ___ visitors used the stone steps instead.",
+      "options": [
+        "so",
+        "because",
+        "due to",
+        "since"
+      ],
+      "answerIndex": 0,
+      "explanation": "Vế sau nêu kết quả sau dấu phẩy đơn -> dùng liên từ so."
+    },
+    {
+      "question": "The library added twenty new study lamps; ___, evening reading sessions became far more comfortable.",
+      "options": [
+        "because",
+        "so",
+        "since",
+        "as a result"
+      ],
+      "answerIndex": 3,
+      "explanation": "Đứng giữa dấu chấm phẩy và dấu phẩy để dẫn kết quả trang trọng dùng as a result (hoặc therefore)."
+    },
+    {
+      "question": "Chọn câu viết đúng ngữ pháp.",
+      "options": [
+        "Because he practiced daily, so his calligraphy improved.",
+        "Because he practiced daily, his calligraphy improved.",
+        "Because of he practiced daily, his calligraphy improved.",
+        "He practiced daily, therefore, his calligraphy improved."
+      ],
+      "answerIndex": 1,
+      "explanation": "Chỉ dùng một liên từ Because nối với mệnh đề đầy đủ, không ghép thêm so."
+    }
+  ],
+  "related": [
+    "connectors-contrast",
+    "connectors-purpose-time",
+    "connectors-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

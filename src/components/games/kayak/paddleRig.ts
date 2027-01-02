@@ -1,4 +1,5 @@
 import { add, elbow, heroFrame, heroShoulders, type HeroBuild, type HeroFrame, type Pt } from '../kit/hero/heroRig';
+import { round2Pt } from '../kit/svgNum';
 
 // Đua thuyền (owner, 04/12/2026): how the kit's flat character (kit/hero) holds the double paddle,
 // seen from the side, sitting in the kayak; no React. The shaft crosses in front of the chest; both
@@ -38,8 +39,13 @@ export function paddleRig(build: HeroBuild, angle: number): PaddleRig {
   const a = (angle * Math.PI) / 180;
   const dir = { x: Math.cos(a), y: -Math.sin(a) };
   const g = GRIP_HALF * b.reach;
-  const handFront = add(center, dir, g);
-  const handBack = add(center, dir, -g);
+  // round2: sin/cos/atan2 are not the same to the last bit in every browser (hydration, kit/svgNum.ts).
+  // The hands are rounded; the shaft's ends are worked out from them (+ − × ÷ only), so the hands stay
+  // exactly on the shaft and every browser draws the same numbers.
+  const handFront = round2Pt(add(center, dir, g));
+  const handBack = round2Pt(add(center, dir, -g));
+  const mid = { x: (handFront.x + handBack.x) / 2, y: (handFront.y + handBack.y) / 2 };
+  const along = { x: (handFront.x - handBack.x) / (2 * g), y: (handFront.y - handBack.y) / (2 * g) };
   return {
     ...b,
     angle,
@@ -50,7 +56,7 @@ export function paddleRig(build: HeroBuild, angle: number): PaddleRig {
     handFront,
     handBack,
     center,
-    endFront: add(center, dir, SHAFT_HALF),
-    endBack: add(center, dir, -SHAFT_HALF),
+    endFront: add(mid, along, SHAFT_HALF),
+    endBack: add(mid, along, -SHAFT_HALF),
   };
 }

@@ -1,0 +1,151 @@
+{
+  "id": "few-a-few-little-a-little",
+  "title_vi": "Phân biệt a few / few và a little / little",
+  "title_en": "A few / few & a little / little",
+  "group": "nouns",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Danh từ đếm được số nhiều: a few (một vài, đủ dùng - tích cực) | few (rất ít, gần như không đủ - tiêu cực)\nDanh từ không đếm được: a little (một ít, đủ dùng - tích cực) | little (rất ít, hầu như không - tiêu cực)",
+    "negative": "Tránh dùng phủ định kép với few / little vì tự chúng đã mang nghĩa phủ định nhẹ.",
+    "question": "Danh từ phía sau đếm được hay không đếm được? Sắc thái câu là \"vẫn có một ít\" (có a) hay \"ít quá không đủ\" (không a)?"
+  },
+  "usage": [
+    "A few + danh từ đếm được số nhiều = một vài, tuy không nhiều nhưng ĐỦ dùng (sắc thái tích cực): We still have a few ripe mangoes to make smoothies.",
+    "Few + danh từ đếm được số nhiều = rất ít, KHÔNG ĐỦ hoặc ít hơn mong đợi (sắc thái tiêu cực): Few visitors knew the hidden path behind the old temple.",
+    "A little + danh từ không đếm được = một chút, đủ để dùng (tích cực): Adding a little crushed ginger warms up the broth.",
+    "Little + danh từ không đếm được = rất ít, hầu như không còn (tiêu cực): We have little time left before the last ferry departs, so let's hurry."
+  ],
+  "signals": [
+    "Đếm được số nhiều (chairs, pages, coins, friends) -> a few / few",
+    "Không đếm được (water, patience, sugar, time, money, luggage) -> a little / little",
+    "Dấu hiệu tiêu cực (hurry up, unfortunately, lonely, barely) -> few / little; tích cực (still, lucky, enough) -> a few / a little",
+    "Sau only và quite luôn có \"a\": only a few, only a little, quite a few (= khá nhiều!)"
+  ],
+  "exam_traps": [
+    "Nhầm sắc thái giữa có \"a\" và không \"a\": \"He has a few close friends\" (vui, có vài người bạn thân) khác hẳn \"He has few close friends\" (cô đơn, rất ít bạn).",
+    "Bỏ \"a\" sau only: viết sai \"only few seats\" -> chuẩn mực là \"only a few seats\" hoặc \"very few seats\".",
+    "Hiểu nhầm \"quite a few\": cụm này KHÔNG có nghĩa là ít mà nghĩa là KHÁ NHIỀU (quite a few people = nhiều người)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "There is a few milk left in the glass pitcher.",
+      "right": "There is a little milk left in the glass pitcher.",
+      "note": "Milk là danh từ không đếm được nên dùng a little, không dùng a few."
+    },
+    {
+      "wrong": "Hurry up! We have a little time before the bus pulls away.",
+      "right": "Hurry up! We have little time before the bus pulls away.",
+      "note": "Ngữ cảnh giục giã (Hurry up!) thể hiện thời gian còn quá ít -> dùng little (không a)."
+    },
+    {
+      "wrong": "Only few students remembered to bring a compass today.",
+      "right": "Only a few students remembered to bring a compass today.",
+      "note": "Sau only dùng only a few / only a little (hoặc đổi thành very few)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "I packed a few extra pencils in case anyone's lead snaps during the sketch walk.",
+      "vi": "Tôi bỏ thêm vài cây bút chì dự phòng phòng khi có ai gãy ngòi lúc đi vẽ."
+    },
+    {
+      "en": "Because the fog was dense, few fishing boats left the harbor before nine.",
+      "vi": "Vì sương mù dày đặc, rất ít thuyền cá rời cảng trước chín giờ."
+    },
+    {
+      "en": "With a little patience and warm soapy water, that ink stain will fade completely.",
+      "vi": "Chỉ cần một chút kiên nhẫn và nước xà phòng ấm, vết mực đó sẽ mờ sạch."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Luckily, we still have ___ minutes to grab a warm bun before boarding.",
+      "options": [
+        "a little",
+        "a few",
+        "few",
+        "little"
+      ],
+      "answerIndex": 1,
+      "explanation": "Minutes đếm được số nhiều và ngữ cảnh tích cực (Luckily, still have) -> a few."
+    },
+    {
+      "question": "Unfortunately, there is very ___ rain in this valley during March, so the creek dries up.",
+      "options": [
+        "a little",
+        "few",
+        "little",
+        "a few"
+      ],
+      "answerIndex": 2,
+      "explanation": "Rain không đếm được, ngữ cảnh tiêu cực (Unfortunately, dries up) và đi sau very -> little."
+    },
+    {
+      "question": "Could you pour just ___ lime juice over the grilled sweet potatoes?",
+      "options": [
+        "a little",
+        "a few",
+        "few",
+        "little"
+      ],
+      "answerIndex": 0,
+      "explanation": "Lime juice không đếm được và mang nghĩa tích cực (một chút) -> a little."
+    },
+    {
+      "question": "The remote hilltop village has ___ shops, so hikers must carry their own snacks.",
+      "options": [
+        "a little",
+        "little",
+        "a few",
+        "few"
+      ],
+      "answerIndex": 3,
+      "explanation": "Shops đếm được số nhiều và ngữ cảnh thiếu thốn (phải tự mang đồ ăn) -> few."
+    },
+    {
+      "question": "Only ___ volunteers knew how to tie that traditional bamboo knot.",
+      "options": [
+        "few",
+        "a few",
+        "little",
+        "a little"
+      ],
+      "answerIndex": 1,
+      "explanation": "Volunteers đếm được số nhiều và đứng sau only -> only a few."
+    }
+  ],
+  "related": [
+    "some-any-no-much-many",
+    "enough-and-too",
+    "zero-article"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

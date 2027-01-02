@@ -1,0 +1,151 @@
+{
+  "id": "still-yet-already-just-ever-never",
+  "title_vi": "Phân biệt still, yet, already, just, ever, never và lỗi hay gặp với trạng từ",
+  "title_en": "Still, yet, already, just, ever, never",
+  "group": "adjectives",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "still (vẫn đang tiếp diễn): đứng trước V thường / sau be (It is still raining. He still lives here.)\nalready (đã rồi - sớm hơn dự kiến): giữa have/has và V3 (hoặc cuối câu)\njust (vừa mới): ngay trước V3 (I have just locked the gate.)\nnever (chưa bao giờ - đi với V khẳng định): I have never sailed.",
+    "negative": "yet (vẫn chưa - đứng CUỐI câu phủ định): She hasn't replied yet.\nstill + phủ định (nhấn mạnh vẫn chưa dù đã đợi lâu): She still hasn't replied.",
+    "question": "yet (đã ... chưa - CUỐI câu hỏi): Have you eaten yet?\never (đã bao giờ ... chưa - trước V3): Have you ever visited Hoi An?"
+  },
+  "usage": [
+    "Still diễn tả một trạng thái hay hành động VẪN CÒN đang tiếp diễn cho tới hiện tại (chưa kết thúc như dự kiến): Is the corner bakery still open? It is nine o'clock and he is still sleeping.",
+    "Yet dùng ở CUỐI câu phủ định (chưa xong) và câu hỏi (đã xong chưa): We haven't packed the camping stove yet. Has the parcel arrived yet?",
+    "Already dùng trong câu khẳng định khi việc gì đã hoàn tất (thường sớm hơn mong đợi): Minh has already swept the courtyard. Just dùng cho việc VỪA MỚI xảy ra cách đây vài giây/phút: The kettle has just boiled.",
+    "Ever dùng trong câu hỏi (Have you ever...?) và so sánh nhất (the best tea I have ever tasted); never dùng trong câu động từ khẳng định (không đi với not). Lỗi hay gặp của học sinh Việt: đặt yet vào giữa câu, dùng already trong câu phủ định thay cho yet, hoặc đặt still sau trợ động từ phủ định (viết sai \"hasn't still\" -> đúng là \"still hasn't\")."
+  ],
+  "signals": [
+    "Cuối câu phủ định / câu hỏi -> yet",
+    "Đứng TRƯỚC trợ động từ phủ định (still hasn't / still don't) -> still",
+    "Vừa mới xảy ra ngay lúc này -> just | Đã xong rồi -> already",
+    "Trong câu hỏi trải nghiệm / so sánh nhất -> ever | Phủ định trải nghiệm (không not) -> never"
+  ],
+  "exam_traps": [
+    "Đặt still sau hasn't/didn't: viết sai \"The bus hasn't still arrived\" -> phải đặt still TRƯỚC trợ động từ phủ định: \"The bus still hasn't arrived\".",
+    "Dùng yet trong câu khẳng định: viết sai \"She has finished yet\" -> phải đổi thành \"already\".",
+    "Dùng phủ định kép với never: viết sai \"I haven't never tried durian\" -> đúng là \"I have never tried durian\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The rain hasn't still stopped, so we will wait on the porch.",
+      "right": "The rain still hasn't stopped, so we will wait on the porch.",
+      "note": "Trong câu phủ định, still luôn đứng TRƯỚC trợ động từ phủ định (still hasn't)."
+    },
+    {
+      "wrong": "Have you finished sketching the wooden bridge already? (hỏi thông thường)",
+      "right": "Have you finished sketching the wooden bridge yet?",
+      "note": "Câu hỏi thông thường \"đã xong chưa\" dùng yet ở cuối câu (already chỉ dùng khi ngạc nhiên vì xong quá nhanh)."
+    },
+    {
+      "wrong": "My younger brother hasn't never ridden an overnight train.",
+      "right": "My younger brother has never ridden an overnight train.",
+      "note": "Never đã mang nghĩa phủ định nên không dùng kèm hasn't."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The ferry still hasn't docked, even though the harbor bell rang ten minutes ago.",
+      "vi": "Chuyến phà vẫn chưa cập bến, dù chuông cảng đã rung mười phút trước."
+    },
+    {
+      "en": "Don't touch the clay bowl—Uncle Tuan has just brushed fresh glaze over it.",
+      "vi": "Đừng chạm vào chiếc bát đất sét—chú Tuấn vừa mới quét lớp men tươi lên đó."
+    },
+    {
+      "en": "This is the clearest starry sky I have ever seen above the coastal hills.",
+      "vi": "Đây là bầu trời sao trong trẻo nhất mà tôi từng thấy phía trên những ngọn đồi ven biển."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Has the neighborhood library posted the summer reading list ___?",
+      "options": [
+        "still",
+        "yet",
+        "just",
+        "never"
+      ],
+      "answerIndex": 1,
+      "explanation": "Đứng cuối câu hỏi hiện tại hoàn thành với nghĩa \"đã đăng chưa\" dùng yet."
+    },
+    {
+      "question": "It's almost noon, and the morning mist ___ hasn't cleared from the valley.",
+      "options": [
+        "yet",
+        "already",
+        "still",
+        "ever"
+      ],
+      "answerIndex": 2,
+      "explanation": "Đứng trước trợ động từ phủ định hasn't để nhấn mạnh \"vẫn chưa\" dùng still."
+    },
+    {
+      "question": "You smell fresh cinnamon because Grandma has ___ taken the rolls out of the oven.",
+      "options": [
+        "just",
+        "yet",
+        "ever",
+        "still"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hành động vừa mới xảy ra ngay trước mắt (still smells fresh) dùng just."
+    },
+    {
+      "question": "That was the most peaceful boat trip we have ___ taken along the canal.",
+      "options": [
+        "never",
+        "yet",
+        "still",
+        "ever"
+      ],
+      "answerIndex": 3,
+      "explanation": "Đi kèm so sánh nhất (the most peaceful ... we have ...) dùng ever."
+    },
+    {
+      "question": "Chọn câu viết ĐÚNG ngữ pháp.",
+      "options": [
+        "We haven't never visited the northern pottery village.",
+        "We have already packed all four canvas tents.",
+        "We have packed yet all four canvas tents.",
+        "We haven't still packed all four canvas tents."
+      ],
+      "answerIndex": 1,
+      "explanation": "Already đứng giữa have và phân từ hai packed trong câu khẳng định là hoàn toàn chuẩn."
+    }
+  ],
+  "related": [
+    "present-perfect",
+    "word-order-adverb-position",
+    "adverbs-of-frequency"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "id": "zero-article",
+  "title_vi": "Trường hợp không dùng mạo từ (Zero article)",
+  "title_en": "Zero article",
+  "group": "nouns",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Ø + danh từ số nhiều / không đếm được nói CHUNG CHUNG (Dogs are loyal. Music helps me focus.)\nØ + bữa ăn (have breakfast), môn học (history), ngôn ngữ (Japanese), môn thể thao (play chess)\nØ + phương tiện sau by (by bus, by train, on foot)\nØ + nơi công cộng đúng mục đích chính (go to school, in bed, in hospital)",
+    "negative": "Không thêm the trước danh từ số nhiều nói chung chung (không viết \"The cats love fish\" khi nói về loài mèo nói chung).",
+    "question": "Danh từ này đang nói chung chung cho cả loại (Ø) hay chỉ một đối tượng cụ thể (the)?"
+  },
+  "usage": [
+    "Không dùng mạo từ trước danh từ số nhiều hoặc danh từ không đếm được khi nói về khái niệm CHUNG CHUNG: Bicycles reduce city noise. Clean water matters to every village.",
+    "Không dùng mạo từ trước tên bữa ăn thông thường (have breakfast / lunch / dinner), môn thể thao (play badminton), môn học (biology, math), ngôn ngữ (Vietnamese, French) và đa số tên quốc gia, thành phố, đường phố (Vietnam, Da Nang, Le Loi Street).",
+    "Không dùng mạo từ sau by + phương tiện (by bicycle, by ferry, by train) và cụm on foot.",
+    "PHÂN BIỆT SÂU: go to school / go to bed / in hospital (không mạo từ = tới đúng mục đích chính: đi học, đi ngủ, nằm viện) vs go to the school / visit the hospital (có the = tới tòa nhà đó với việc khác, ví dụ phụ huynh đến họp ở trường)."
+  ],
+  "signals": [
+    "Nói chung chung về cả chủng loại hoặc chất liệu (tea, books, honesty, bicycles)",
+    "Cụm cố định: at home, at work, by bus, on foot, have lunch, play football, go to bed",
+    "Tên quốc gia số ít (Japan, France) không có the; chỉ nhóm số nhiều hoặc có Republic/Kingdom/States mới có the (the Philippines, the UK, the USA)"
+  ],
+  "exam_traps": [
+    "Thêm the vào danh từ nói chung chung: viết sai \"The happiness is important\" hoặc \"I love the coffee\" (khi nói chung về cà phê) -> phải bỏ the.",
+    "Thêm the vào bữa ăn hoặc phương tiện sau by: viết sai \"by the train\", \"have the breakfast\" -> đúng là \"by train\", \"have breakfast\" (chỉ thêm a/the khi có tính từ mô tả bữa ăn cụ thể: \"a hearty breakfast\").",
+    "Nhầm go to school (học sinh đi học) với go to the school (phụ huynh tới trường gặp giáo viên)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "My uncle travels to the work by the ferry every weekday.",
+      "right": "My uncle travels to work by ferry every weekday.",
+      "note": "Cụm cố định go/travel to work và by + phương tiện (by ferry) không dùng mạo từ."
+    },
+    {
+      "wrong": "The fresh fruit is cheaper at the morning market.",
+      "right": "Fresh fruit is cheaper at the morning market.",
+      "note": "Nói chung chung về trái cây tươi (danh từ không đếm được) không dùng the."
+    },
+    {
+      "wrong": "After dinner, we played the badminton in the courtyard.",
+      "right": "After dinner, we played badminton in the courtyard.",
+      "note": "Tên môn thể thao (badminton, chess, basketball) không đi với mạo từ the."
+    }
+  ],
+  "examples": [
+    {
+      "en": "We usually have breakfast on the balcony before heading to school by bicycle.",
+      "vi": "Chúng tôi thường ăn sáng ngoài ban công trước khi đạp xe đi học."
+    },
+    {
+      "en": "Patience and steady practice help learners speak English more naturally.",
+      "vi": "Sự kiên nhẫn và luyện tập đều đặn giúp người học nói tiếng Anh tự nhiên hơn."
+    },
+    {
+      "en": "My father went to the school this morning to collect my sister's art folder.",
+      "vi": "Sáng nay bố tôi tới trường để lấy tập tranh của em gái tôi."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Many commuters in this coastal town prefer going to work ___ ferry.",
+      "options": [
+        "by the",
+        "by",
+        "by a",
+        "on the"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sau by + phương tiện giao thông không dùng mạo từ: by ferry."
+    },
+    {
+      "question": "___ honey from highland wildflowers is prized for its light floral aroma.",
+      "options": [
+        "A",
+        "An",
+        "No article",
+        "Those"
+      ],
+      "answerIndex": 2,
+      "explanation": "Nói chung chung về loại mật ong hoa rừng vùng cao (không đếm được) không dùng mạo từ."
+    },
+    {
+      "question": "My brother broke his wrist skateboarding and had to stay in ___ hospital overnight.",
+      "options": [
+        "no article",
+        "a",
+        "an",
+        "the"
+      ],
+      "answerIndex": 0,
+      "explanation": "Nằm viện để điều trị (đúng chức năng chính) dùng in hospital không mạo từ."
+    },
+    {
+      "question": "On Sunday evenings, our cousins gather at Grandma's house to play ___ chess.",
+      "options": [
+        "a",
+        "the",
+        "an",
+        "no article"
+      ],
+      "answerIndex": 3,
+      "explanation": "Tên trò chơi / môn thể thao (chess) không dùng mạo từ."
+    },
+    {
+      "question": "Chọn câu dùng mạo từ ĐÚNG.",
+      "options": [
+        "The children love listening to the music before the bedtime.",
+        "Children love listening to music before bedtime.",
+        "A children love listening to music before bedtime.",
+        "Children love listening to a music before bedtime."
+      ],
+      "answerIndex": 1,
+      "explanation": "Children (số nhiều nói chung), music (không đếm được nói chung) và bedtime đều không dùng mạo từ."
+    }
+  ],
+  "related": [
+    "articles-a-an-the",
+    "some-any-no-much-many",
+    "each-every-all-both-either-neither"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

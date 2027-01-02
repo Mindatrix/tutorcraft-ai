@@ -9,11 +9,15 @@ export type ReviewDecision = 'pass' | 'needs_fix';
 
 export type EffectiveDecision = 'unreviewed' | ReviewDecision;
 
+export type AudioReviewDecision = 'approved' | 'needs_rerecord';
+
 export interface SavedReviewRecord {
   itemId: string;
   category: ReviewCategory;
   decision: ReviewDecision;
   note: string;
+  /** Trạng thái duyệt âm thanh mẫu (nếu gia sư đã rà file âm thanh của mục này) */
+  audioDecision?: AudioReviewDecision;
   /** Dấu vân nội dung tại thời điểm rà */
   contentFingerprint: string;
   updatedAt: string;
@@ -51,6 +55,7 @@ export interface ReviewExportPayload {
     category: ReviewCategory;
     title: string;
     effectiveDecision: EffectiveDecision;
+    audioDecision?: AudioReviewDecision;
     isStale: boolean;
     note: string;
     contentFingerprint: string;
@@ -164,6 +169,9 @@ export function buildReviewExportPayload(params: {
       category: item.category,
       title: item.title,
       effectiveDecision: eff.effectiveDecision,
+      ...(eff.savedRecord?.audioDecision
+        ? { audioDecision: eff.savedRecord.audioDecision }
+        : {}),
       isStale: eff.isStale,
       note: eff.savedRecord?.note ?? '',
       contentFingerprint: item.fingerprint,
@@ -266,4 +274,74 @@ export function buildReviewExportMarkdown(payload: ReviewExportPayload): string 
   }
 
   return lines.join('\n');
+}
+
+/**
+ * Nhập lại file JSON đã xuất từ trang /ipa-demo/review (hỗ trợ cả trạng thái duyệt nội dung & âm thanh).
+ * Trả về phiên rà hợp nhất hoặc báo lỗi rõ nếu file sai định dạng.
+ */
+export function parseReviewImportJson(
+  rawText: string,
+): { ok: true; session: ReviewSessionState; importedCount: number } | { ok: false; error: string } {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return { ok: false, error: 'File không phải JSON hợp lệ.' };
+  }
+  if (!parsed || typeof parsed !== 'object') {
+    return { ok: false, error: 'Cấu trúc file JSON không đúng.' };
+  }
+  const obj = parsed as Record<string, unknown>;
+  if (obj.schemaVersion !== 1 || !Array.isArray(obj.decisions)) {
+    return {
+      ok: false,
+      error: 'File không đúng định dạng báo cáo rà IPA (schemaVersion: 1).',
+    };
+  }
+
+  const records: Record<string, SavedReviewRecord> = {};
+  let importedCount = 0;
+
+  for (const rawDec of obj.decisions) {
+    if (!rawDec || typeof rawDec !== 'object') continue;
+    const d = rawDec as Record<string, unknown>;
+    const itemId = typeof d.itemId === 'string' ? d.itemId.trim() : '';
+    const category = typeof d.category === 'string' ? (d.category as ReviewCategory) : null;
+    const fp = typeof d.contentFingerprint === 'string' ? d.contentFingerprint : '';
+    const eff = d.effectiveDecision;
+    const audioDec =
+      d.audioDecision === 'approved' || d.audioDecision === 'needs_rerecord'
+        ? d.audioDecision
+        : undefined;
+
+    if (!itemId || !category || !fp) continue;
+    if (eff !== 'pass' && eff !== 'needs_fix' && !audioDec) continue;
+
+    records[itemId] = {
+      itemId,
+      category,
+      decision: eff === 'pass' ? 'pass' : 'needs_fix',
+      note: typeof d.note === 'string' ? d.note : '',
+      ...(audioDec ? { audioDecision: audioDec } : {}),
+      contentFingerprint: fp,
+      updatedAt:
+        typeof d.updatedAt === 'string' && d.updatedAt
+          ? d.updatedAt
+          : new Date().toISOString(),
+    };
+    importedCount++;
+  }
+
+  const reviewerName =
+    typeof obj.reviewerName === 'string' &&
+    obj.reviewerName !== '(Chưa nhập tên người rà)'
+      ? obj.reviewerName
+      : '';
+
+  return {
+    ok: true,
+    session: { reviewerName, records },
+    importedCount,
+  };
 }

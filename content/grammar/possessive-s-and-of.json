@@ -1,0 +1,151 @@
+{
+  "id": "possessive-s-and-of",
+  "title_vi": "Sở hữu cách 's và cấu trúc of",
+  "title_en": "Possessive 's & of",
+  "group": "nouns",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Danh từ số ít / số nhiều bất quy tắc không tận cùng -s: + 's (the teacher's book, the children's toys)\nDanh từ số nhiều đã có -s: chỉ thêm dấu nháy ' (my parents' garden, the students' lockers)\nĐồ vật / khái niệm trừu tượng: the + vật bị sở hữu + of + the + chủ thể (the end of the story, the roof of the shed)\nSở hữu chung: Lan and Minh's bike (1 chiếc chung) | Sở hữu riêng: Lan's and Minh's bikes (2 chiếc riêng)",
+    "negative": "Không viết: the book of the teacher (khi chủ sở hữu là người ngắn gọn) hoặc the table's leg (ưu tiên the leg of the table).",
+    "question": "Chủ sở hữu là người/động vật/thời gian ('s) hay là đồ vật/bộ phận của vật (of)?"
+  },
+  "usage": [
+    "Dùng 's (hoặc ' với danh từ số nhiều có -s) cho NGƯỜI, ĐỘNG VẬT, TỔ CHỨC và CỤM THỜI GIAN: Minh's sketchbook, the cat's bowl, today's weather, a ten minutes' walk.",
+    "Dùng cấu trúc of cho ĐỒ VẬT, ĐỊA ĐIỂM và BỘ PHẬN CẤU TẠO: the roof of the greenhouse, the name of the village, the end of the chapter.",
+    "Có thể lược bỏ danh từ đứng sau 's khi nói về nhà ở, cửa tiệm quen thuộc hoặc đã nhắc trước: I'm going to the baker's (shop). We had dinner at my aunt's (house).",
+    "Cấu trúc sở hữu kép (a friend of mine / a cousin of Lan's) dùng khi muốn nói \"một trong những người bạn của tôi / của Lan\"."
+  ],
+  "signals": [
+    "Danh từ số nhiều tận cùng -s (parents, boys, teachers) -> chỉ thêm dấu nháy đơn (parents', teachers')",
+    "Danh từ số nhiều bất quy tắc (children, men, women, people) -> thêm đầy đủ 's (children's, women's)",
+    "Bộ phận của đồ vật (the top of, the bottom of, the back of, the end of) -> dùng of"
+  ],
+  "exam_traps": [
+    "Nhầm vị trí dấu nháy giữa số ít (my friend's house = nhà của 1 người bạn) và số nhiều (my friends' house = nhà của nhiều người bạn).",
+    "Viết \"the childrens' books\": children không tận cùng bằng -s nên phải viết \"the children's books\".",
+    "Viết \"a friend of me\": trong sở hữu kép sau of phải dùng đại từ sở hữu (mine/yours/hers) hoặc danh từ có 's (a friend of mine, a classmate of Tuan's)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The childrens' lanterns glowed brightly along the alley.",
+      "right": "The children's lanterns glowed brightly along the alley.",
+      "note": "Children không tận cùng bằng -s nên sở hữu cách là children's."
+    },
+    {
+      "wrong": "We waited at the street's end near the bamboo bench.",
+      "right": "We waited at the end of the street near the bamboo bench.",
+      "note": "Với bộ phận/vị trí của đồ vật hay nơi chốn, dùng the end of the street."
+    },
+    {
+      "wrong": "Hoa is a close friend of me from middle school.",
+      "right": "Hoa is a close friend of mine from middle school.",
+      "note": "Sở hữu kép dùng a + N + of + đại từ sở hữu (mine, yours, hers...)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "My parents' orchard produces sweet pomelos every late autumn.",
+      "vi": "Vườn cây của bố mẹ tôi cho rất nhiều bưởi ngọt vào mỗi dịp cuối thu."
+    },
+    {
+      "en": "At the end of the story, the young sailor finally spots the brick lighthouse.",
+      "vi": "Ở cuối câu chuyện, chàng thủy thủ trẻ cuối cùng cũng nhìn thấy ngọn hải đăng gạch."
+    },
+    {
+      "en": "Nam and Hoa's shared diorama won first place at the neighborhood science day.",
+      "vi": "Mô hình chung của Nam và Hoa đã giành giải nhất tại ngày hội khoa học khu phố."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "All the ___ coats were hung neatly on the wooden pegs near the door.",
+      "options": [
+        "student's",
+        "students'",
+        "students's",
+        "of students"
+      ],
+      "answerIndex": 1,
+      "explanation": "All the students là số nhiều đã có -s nên sở hữu cách chỉ thêm dấu nháy đơn: students'."
+    },
+    {
+      "question": "The ___ reading corner has bright cushions and low bamboo shelves.",
+      "options": [
+        "childrens'",
+        "childs'",
+        "children's",
+        "childrens"
+      ],
+      "answerIndex": 2,
+      "explanation": "Children là số nhiều bất quy tắc không có -s cuối -> thêm 's: children's."
+    },
+    {
+      "question": "Please write your full name at ___ of the registration sheet.",
+      "options": [
+        "the top",
+        "top's",
+        "the sheet's top",
+        "a top"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cụm cố định chỉ vị trí trên đồ vật là at the top of + danh từ."
+    },
+    {
+      "question": "A former classmate of ___ just opened a small ceramic workshop in Hoi An.",
+      "options": [
+        "my",
+        "me",
+        "I",
+        "mine"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sở hữu kép a classmate of + đại từ sở hữu -> mine."
+    },
+    {
+      "question": "Câu nào chỉ rõ Lan và Minh sở hữu CHUNG một chiếc thuyền kayak?",
+      "options": [
+        "Lan's and Minh's kayak is painted bright yellow.",
+        "Lan and Minh's kayak is painted bright yellow.",
+        "Lan and Minh kayak's is painted bright yellow.",
+        "The kayak of Lan's and Minh's is painted bright yellow."
+      ],
+      "answerIndex": 1,
+      "explanation": "Sở hữu chung chỉ đặt 's ở tên người đứng sau cùng: Lan and Minh's kayak."
+    }
+  ],
+  "related": [
+    "plural-nouns",
+    "personal-possessive-reflexive-pronouns",
+    "articles-a-an-the"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "id": "adjectives-ed-vs-ing",
+  "title_vi": "Tính từ đuôi -ed và -ing (bored/boring, interested/interesting)",
+  "title_en": "Adjectives ending in -ed vs -ing",
+  "group": "adjectives",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Tính từ -ED: mô tả CẢM XÚC của người/động vật bị tác động (bored, interested, tired, excited, surprised, confused, disappointed, amazed)\nTính từ -ING: mô tả BẢN CHẤT của sự vật, sự việc hoặc con người GÂY RA cảm xúc đó (boring, interesting, tiring, exciting, surprising, confusing, disappointing, amazing)",
+    "negative": "Đừng nhớ máy móc \"người dùng -ed, vật dùng -ing\": người VẪN dùng -ing khi họ gây ra cảm xúc cho người khác (a boring speaker = diễn giả nói chuyện nhàm chán).",
+    "question": "Đối tượng đang CẢM THẤY thế nào (-ed) hay đang GÂY RA cảm giác gì (-ing)?"
+  },
+  "usage": [
+    "Dùng tính từ đuôi -ed khi nói về cảm giác bên trong của người (hoặc con vật): After cycling twenty kilometers, we felt exhausted. Hoa is interested in traditional papermaking.",
+    "Dùng tính từ đuôi -ing khi mô tả đặc điểm của một vật, sự kiện, câu chuyện hoặc một người tạo ra cảm giác đó: The steep climb was exhausting. That documentary about river lanterns is fascinating.",
+    "So sánh cặp câu với NGƯỜI làm chủ ngữ: \"The storyteller was boring\" (người kể chuyện gây chán cho khán giả) vs \"The storyteller was bored\" (chính người kể chuyện thấy chán)."
+  ],
+  "signals": [
+    "Đi sau cảm xúc nội tâm (feel, look, get, become + excited / tired / confused / relaxed) -> thường là -ed",
+    "Đi trước danh từ chỉ sự vật/sự kiện (a tiring hike, a confusing map, an inspiring book) -> -ing",
+    "Một số cặp phổ biến: bored/boring, tired/tiring, amazed/amazing, annoyed/annoying, frightened/frightening, satisfied/satisfying"
+  ],
+  "exam_traps": [
+    "Áp dụng quy tắc sai \"người là -ed\": nếu viết \"My cousin is bored\" thì nghĩa là anh họ đang thấy chán, KHÔNG phải \"anh họ nhàm chán\" (boring).",
+    "Nói \"I am boring\" khi muốn nói \"Tôi đang thấy chán\": \"I am boring\" nghĩa là \"Tôi là người tẻ nhạt\" -> phải nói \"I am bored\".",
+    "Nhầm tính từ đuôi -ing với thì tiếp diễn: \"The film was exciting\" (tính từ), không phải hành động đang diễn ra."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "We were very exciting about our first kayak trip on the bay.",
+      "right": "We were very excited about our first kayak trip on the bay.",
+      "note": "Diễn tả cảm xúc hào hứng của chúng tôi dùng excited (-ed)."
+    },
+    {
+      "wrong": "The instructions on the wooden shelf box were really confused.",
+      "right": "The instructions on the wooden shelf box were really confusing.",
+      "note": "Tờ hướng dẫn gây ra sự khó hiểu cho người đọc nên dùng confusing (-ing)."
+    },
+    {
+      "wrong": "After helping move thirty book crates, Minh looked very tiring.",
+      "right": "After helping move thirty book crates, Minh looked very tired.",
+      "note": "Minh cảm thấy mệt mỏi nên dùng tired (-ed); công việc khuân thùng mới là tiring."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The hillside trail looked challenging, yet every hiker felt thrilled upon reaching the ridge.",
+      "vi": "Con đường mòn sườn đồi trông đầy thử thách, nhưng ai nấy đều thấy phấn khích khi lên tới đỉnh."
+    },
+    {
+      "en": "We were pleasantly surprised by how relaxing the slow coastal train ride felt.",
+      "vi": "Chúng tôi ngạc nhiên thích thú khi thấy chuyến tàu ven biển chạy chậm mang lại cảm giác thư giãn đến vậy."
+    },
+    {
+      "en": "A confusing sign at the fork made two cyclists turn down the wrong lane.",
+      "vi": "Một tấm biển gây khó hiểu ở ngã ba khiến hai người đạp xe rẽ nhầm hẻm."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Everyone in the hall felt deeply ___ by the choir's gentle closing song.",
+      "options": [
+        "moving",
+        "moved",
+        "move",
+        "movement"
+      ],
+      "answerIndex": 1,
+      "explanation": "Cảm xúc xúc động của khán giả (felt...) dùng tính từ đuôi -ed: moved."
+    },
+    {
+      "question": "Carrying wet firewood uphill for an hour was truly ___.",
+      "options": [
+        "exhausted",
+        "exhaust",
+        "exhausting",
+        "exhaustion"
+      ],
+      "answerIndex": 2,
+      "explanation": "Mô tả tính chất gây kiệt sức của việc khuân củi dùng -ing: exhausting."
+    },
+    {
+      "question": "Our new neighbor is such an ___ storyteller that the kids listen without blinking.",
+      "options": [
+        "engaging",
+        "engaged",
+        "engage",
+        "engagement"
+      ],
+      "answerIndex": 0,
+      "explanation": "Người kể chuyện tạo ra sự cuốn hút cho người nghe -> dùng đuôi -ing (engaging)."
+    },
+    {
+      "question": "Lan looked a bit ___ when the outdoor puppet show was postponed due to drizzle.",
+      "options": [
+        "disappointing",
+        "disappoint",
+        "disappointment",
+        "disappointed"
+      ],
+      "answerIndex": 3,
+      "explanation": "Vẻ mặt thất vọng (cảm xúc của Lan) dùng disappointed."
+    },
+    {
+      "question": "Chọn câu diễn đạt ĐÚNG nghĩa \"Cuốn sách này rất thú vị nên tôi rất hứng thú đọc nó\".",
+      "options": [
+        "This book is interested, so I am very interesting in reading it.",
+        "This book is interesting, so I am very interested in reading it.",
+        "This book is interesting, so I am very interesting in reading it.",
+        "This book is interested, so I am very interested in reading it."
+      ],
+      "answerIndex": 1,
+      "explanation": "Cuốn sách gây hứng thú (interesting) và tôi cảm thấy hứng thú (interested in)."
+    }
+  ],
+  "related": [
+    "adjective-order",
+    "adjectives-after-linking-verbs",
+    "nominalized-adjectives-and-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

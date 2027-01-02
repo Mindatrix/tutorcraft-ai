@@ -1,0 +1,148 @@
+{
+  "id": "reported-questions",
+  "title_vi": "Tường thuật câu hỏi Yes/No và câu hỏi có từ để hỏi (Wh-)",
+  "title_en": "Reported Yes/No & Wh- questions",
+  "group": "reported-speech",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Câu hỏi Yes/No: S + asked (+ O) / wanted to know / wondered + if / whether + S + V (lùi thì)\nCâu hỏi Wh-: S + asked (+ O) / wanted to know + từ để hỏi (what/where/when/how...) + S + V (lùi thì)",
+    "negative": "S + asked (+ O) + if / whether / Wh- + S + trợ động từ phủ định (lùi thì) + V",
+    "question": "KHÔNG đảo trợ động từ lên trước chủ ngữ; KHÔNG giữ trợ động từ do / does / did trong câu tường thuật khẳng định; cuối câu dùng dấu chấm (.)."
+  },
+  "usage": [
+    "Thuật lại câu hỏi Có/Không (Yes/No) bằng cách thêm if hoặc whether rồi đưa phần sau về trật tự câu trần thuật (S + V): \"Do you like herbal tea?\" -> She asked me if I liked herbal tea.",
+    "Thuật lại câu hỏi Wh- bằng cách giữ nguyên từ để hỏi (where, when, why, how long...) rồi viết S + V (không đảo ngữ): \"Where does this path lead?\" -> He asked where that path led.",
+    "Ưu tiên dùng whether (thay vì if) khi có cụm or not đứng ngay sau (whether or not) hoặc nêu hai lựa chọn rõ ràng: They asked whether we preferred the morning or afternoon slot."
+  ],
+  "signals": [
+    "Động từ tường thuật: asked, wondered, wanted to know, inquired",
+    "Trật tự bắt buộc sau if / whether / Wh- là CHỦ NGỮ TRƯỚC, ĐỘNG TỪ SAU (S + V)",
+    "Cuối câu tường thuật là dấu chấm (.), không phải dấu hỏi (?)"
+  ],
+  "exam_traps": [
+    "Giữ nguyên trật tự đảo ngữ của câu hỏi trực tiếp: viết sai \"She asked me where was the bus stop\" -> đúng là \"She asked me where the bus stop was\".",
+    "Giữ thừa trợ động từ do/does/did: viết sai \"He asked me if did I know her\" -> đúng là \"He asked me if I knew her\".",
+    "Quên đổi that thành if/whether cho câu hỏi Yes/No: không viết \"She asked me that I was ready\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The tourist asked me where was the nearest ferry pier.",
+      "right": "The tourist asked me where the nearest ferry pier was.",
+      "note": "Trong câu hỏi tường thuật, chủ ngữ (the nearest ferry pier) đứng trước động từ (was)."
+    },
+    {
+      "wrong": "She asked me if did I bring a spare battery.",
+      "right": "She asked me if I had brought a spare battery.",
+      "note": "Bỏ trợ động từ did và lùi động từ chính sang quá khứ hoàn thành (had brought)."
+    },
+    {
+      "wrong": "He asked me that I had finished reading the novel.",
+      "right": "He asked me if I had finished reading the novel.",
+      "note": "Câu hỏi Yes/No tường thuật dùng if hoặc whether, không dùng that."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The librarian asked me whether I wanted to renew the architecture book.",
+      "vi": "Cô thủ thư hỏi tôi xem tôi có muốn gia hạn cuốn sách kiến trúc không."
+    },
+    {
+      "en": "My uncle wanted to know how long the coastal train journey took.",
+      "vi": "Chú tôi muốn biết chuyến tàu ven biển mất bao lâu."
+    },
+    {
+      "en": "Lan asked Tuan why he had left the choir rehearsal early.",
+      "vi": "Lan hỏi Tuấn tại sao cậu ấy rời buổi tập hợp xướng sớm."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "\"Where do you buy fresh rice noodles?\" she asked me. -> She asked me ___.",
+      "options": [
+        "where did I buy fresh rice noodles",
+        "where I bought fresh rice noodles",
+        "where do I buy fresh rice noodles",
+        "if where I bought fresh rice noodles"
+      ],
+      "answerIndex": 1,
+      "explanation": "Bỏ trợ động từ do, giữ trật tự trần thuật S + V và lùi buy -> bought."
+    },
+    {
+      "question": "He asked us ___ we had ever hiked up that limestone trail.",
+      "options": [
+        "that",
+        "what",
+        "whether",
+        "did"
+      ],
+      "answerIndex": 2,
+      "explanation": "Câu hỏi Yes/No tường thuật nối bằng if hoặc whether."
+    },
+    {
+      "question": "\"What time will the night market open?\" the visitor asked. -> The visitor asked what time ___.",
+      "options": [
+        "the night market would open",
+        "would the night market open",
+        "will the night market open",
+        "the night market opens"
+      ],
+      "answerIndex": 0,
+      "explanation": "Chủ ngữ the night market đứng trước động từ và will lùi thành would."
+    },
+    {
+      "question": "My neighbor wondered ___ I was going to trim the jasmine hedge that weekend.",
+      "options": [
+        "that",
+        "did",
+        "what",
+        "if"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau wondered cho câu hỏi Có/Không dùng if (hoặc whether)."
+    },
+    {
+      "question": "Chọn câu hỏi tường thuật viết đúng.",
+      "options": [
+        "She asked him how many brothers did he have.",
+        "She asked him how many brothers he had.",
+        "She asked him how many brothers had he.",
+        "She asked him if how many brothers he had."
+      ],
+      "answerIndex": 1,
+      "explanation": "Không giữ did, đặt chủ ngữ he trước động từ had và không thêm if trước từ để hỏi how many."
+    }
+  ],
+  "related": [
+    "reported-statements-backshift",
+    "reported-time-place-changes",
+    "polite-conditional-requests"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

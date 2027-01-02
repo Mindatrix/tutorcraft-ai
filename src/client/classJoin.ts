@@ -10,6 +10,17 @@ export interface ClassOpen {
   open: boolean;
   status?: MatchStatus;
   minutes?: number;
+  /**
+   * Signed in on this device (tc_student) with a class of the tutor who runs this match: the server
+   * keeps the result under that account and uses its name (feat/student-match-link).
+   */
+  account?: { nickname: string; className: string } | null;
+}
+
+function accountOf(v: unknown): ClassOpen['account'] {
+  if (!v || typeof v !== 'object') return null;
+  const a = v as { nickname?: unknown; className?: unknown };
+  return typeof a.nickname === 'string' && a.nickname ? { nickname: a.nickname, className: typeof a.className === 'string' ? a.className : '' } : null;
 }
 
 /** Is a class match of this battle open? Asked when the lobby opens and every 15 s while it shows. */
@@ -23,7 +34,7 @@ export function useClassOpen(battleId: string, enabled: boolean): ClassOpen | nu
       try {
         const res = await fetch(`/api/match/open?battleId=${encodeURIComponent(battleId)}`, { cache: 'no-store' });
         const j = (await res.json().catch(() => null)) as ClassOpen | null;
-        if (!off && res.ok && j) setState({ id: battleId, value: { open: !!j.open, status: j.status, minutes: j.minutes } });
+        if (!off && res.ok && j) setState({ id: battleId, value: { open: !!j.open, status: j.status, minutes: j.minutes, account: accountOf(j.account) } });
       } catch {
         /* offline: keep the last answer */
       }
@@ -54,12 +65,15 @@ export async function joinClass(token: string, name: string): Promise<JoinOutcom
 
 /**
  * "Không phải em? Đổi người" on a shared device: leave the class match (the score stays with the
- * one who played), forget this device's student key, name and unfinished games, start fresh.
+ * one who played), sign out a class account, forget this device's student key, name and unfinished
+ * games, start fresh.
  */
 export async function switchStudent(token: string | null): Promise<void> {
   if (token) {
     await fetch('/api/match/leave', { method: 'POST', headers: { 'x-battle-session': token } }).catch(() => undefined);
   }
+  // A class account signed in on this device signs out too: the next student starts as themselves.
+  await fetch('/api/student/logout', { method: 'POST' }).catch(() => undefined);
   if (typeof window === 'undefined') return;
   // The result outbox (tc:result-outbox) stays: a finished game of the one before still gets sent.
   for (const key of Object.keys(window.localStorage)) if (key.startsWith('tc:session:')) remove(key);

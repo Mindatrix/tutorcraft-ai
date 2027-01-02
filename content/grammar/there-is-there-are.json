@@ -1,0 +1,147 @@
+{
+  "id": "there-is-there-are",
+  "title_vi": "Cấu trúc There is / There are (có ... ở đâu)",
+  "title_en": "There is / There are",
+  "group": "sentences",
+  "cefr": "A1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "Cambridge",
+    "Aptis",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "There is (There's) + a/an + N số ít (hoặc N không đếm được)\nThere are + N số nhiều",
+    "negative": "There is not (There isn't) + a/an + N số ít / any + N không đếm được\nThere are not (There aren't) + any + N số nhiều",
+    "question": "Is there + a/an + N số ít / any + N không đếm được?\nAre there + any + N số nhiều?\nTrả lời ngắn: Yes, there is / No, there aren't."
+  },
+  "usage": [
+    "Giới thiệu sự tồn tại của người hoặc vật ở một nơi chốn (There is a bakery next to the bridge).",
+    "Dùng There is cho danh từ đếm được số ít và danh từ không đếm được (There is some cold water in the jug).",
+    "Dùng There are cho danh từ đếm được số nhiều (There are twelve desks in this room).",
+    "Khi liệt kê nhiều vật, thường chia động từ theo danh từ đứng ngay sau There is/are (There is a pen and two pencils on the table)."
+  ],
+  "signals": [
+    "Câu mô tả phòng học, thành phố, bức tranh hoặc thực đơn có cụm nơi chốn ở cuối (in, on, near, next to)",
+    "Có a/an hoặc danh từ không đếm được -> There is",
+    "Có số từ hai trở lên, many, several hoặc đuôi -s/-es -> There are"
+  ],
+  "exam_traps": [
+    "Dùng have thay cho There is/are do dịch thẳng từ tiếng Việt \"Ở công viên có nhiều cây\": viết sai \"In the park has many trees\" -> phải dùng \"There are many trees in the park\".",
+    "Chia nhầm There are với danh từ không đếm được (water, milk, information, traffic): phải dùng There is.",
+    "Dùng some trong câu phủ định thay vì any: viết sai \"There aren't some chairs\" -> đúng là \"There aren't any chairs\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "In our neighborhood have two small bookshops.",
+      "right": "There are two small bookshops in our neighborhood.",
+      "note": "Diễn tả \"ở đâu có cái gì\" phải dùng There is / There are, không dùng have thiếu chủ ngữ."
+    },
+    {
+      "wrong": "There are a lot of fresh milk in the glass bottle.",
+      "right": "There is a lot of fresh milk in the glass bottle.",
+      "note": "Milk là danh từ không đếm được nên luôn đi với There is."
+    },
+    {
+      "wrong": "There isn't any bicycles outside the library today.",
+      "right": "There aren't any bicycles outside the library today.",
+      "note": "Bicycles là danh từ số nhiều nên phải dùng There aren't."
+    }
+  ],
+  "examples": [
+    {
+      "en": "There is a quiet reading corner beside the tall window on the second floor.",
+      "vi": "Có một góc đọc sách yên tĩnh ngay bên cửa sổ cao trên tầng hai."
+    },
+    {
+      "en": "Are there any ripe bananas left in the kitchen basket for breakfast?",
+      "vi": "Trong giỏ bếp còn quả chuối chín nào cho bữa sáng không?"
+    },
+    {
+      "en": "There isn't much traffic along the river road before six in the morning.",
+      "vi": "Trước sáu giờ sáng không có nhiều xe cộ trên con đường ven sông."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ a wooden bench under the mango tree in the schoolyard.",
+      "options": [
+        "There are",
+        "There is",
+        "It has",
+        "They are"
+      ],
+      "answerIndex": 1,
+      "explanation": "A wooden bench là danh từ đếm được số ít nên dùng There is."
+    },
+    {
+      "question": "___ any clean paper cups near the water dispenser?",
+      "options": [
+        "Are there",
+        "Is there",
+        "Have there",
+        "Do there"
+      ],
+      "answerIndex": 0,
+      "explanation": "Paper cups là danh từ số nhiều nên câu hỏi dùng Are there."
+    },
+    {
+      "question": "There ___ plenty of shade along the new walking path.",
+      "options": [
+        "are",
+        "were",
+        "is",
+        "have"
+      ],
+      "answerIndex": 2,
+      "explanation": "Shade (bóng mát) là danh từ không đếm được nên chia động từ số ít (is)."
+    },
+    {
+      "question": "There aren't ___ empty lockers left near the gym entrance.",
+      "options": [
+        "some",
+        "a",
+        "much",
+        "any"
+      ],
+      "answerIndex": 3,
+      "explanation": "Trong câu phủ định với danh từ đếm được số nhiều (lockers) dùng any."
+    },
+    {
+      "question": "Chọn câu mô tả nơi chốn viết ĐÚNG ngữ pháp.",
+      "options": [
+        "On the shelf has five history books.",
+        "There are some orange juice in the fridge.",
+        "There is a small post office across from the market.",
+        "Is there two buses going to the museum?"
+      ],
+      "answerIndex": 2,
+      "explanation": "There is + a small post office (số ít) đúng chuẩn; ba câu còn lại sai động từ hoặc sai số ít/nhiều."
+    }
+  ],
+  "related": [
+    "verb-to-be-present",
+    "countable-vs-uncountable-nouns",
+    "some-any-no-much-many"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

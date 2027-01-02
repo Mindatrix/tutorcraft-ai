@@ -1,0 +1,144 @@
+{
+  "id": "nominalisation-academic-style",
+  "title_vi": "Danh từ hóa trong văn viết học thuật (Nominalisation)",
+  "title_en": "Nominalisation in academic writing",
+  "group": "nouns",
+  "cefr": "C1",
+  "tracks": [
+    "cert"
+  ],
+  "exams": [
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Động từ -> Danh từ: decide -> the decision to... | expand -> the expansion of...\nTính từ -> Danh từ: reliable -> reliability | scarce -> scarcity\nĐộng từ + trạng từ -> Tính từ + danh từ: rise sharply -> a sharp rise in...",
+    "negative": "Tránh danh từ hóa quá dày đặc trong một câu vì sẽ làm câu nặng nề, khó đọc (ưu tiên 1–2 cụm danh từ trọng tâm mỗi câu).",
+    "question": "Kiểm tra động từ chính sau khi danh từ hóa: cụm danh từ mới thường kết hợp với động từ học thuật như led to, resulted in, prompted, caused."
+  },
+  "usage": [
+    "Chuyển động từ hoặc tính từ thành danh từ để diễn đạt ý khách quan, trang trọng và cô đọng hơn trong báo cáo, bài luận IELTS/TOEFL/VSTEP.",
+    "Tóm gọn thông tin đã nêu ở câu trước thành chủ ngữ cụm danh từ cho câu sau để tăng mạch lạc (cohesion): \"The council widened the sidewalk. This expansion improved pedestrian safety.\"",
+    "Gộp động từ + trạng từ (\"pollution increased rapidly\") thành cụm tính từ + danh từ (\"a rapid increase in pollution\") để nối nguyên nhân – kết quả trong một câu đơn gọn.",
+    "Giảm bớt đại từ ngôi thứ nhất hoặc chủ ngữ chung chung (people, we, they) trong văn phong học thuật."
+  ],
+  "signals": [
+    "Hậu tố danh từ học thuật: -tion/-sion, -ment, -ance/-ence, -ity, -ness, -al (approval, arrival)",
+    "Cụm danh từ nối với động từ nhân quả: led to, contributed to, resulted in, triggered",
+    "Giới từ đi kèm danh từ hóa: an increase IN, the implementation OF, a solution TO"
+  ],
+  "exam_traps": [
+    "Bỏ sót giới từ bắt buộc sau danh từ hóa: động từ \"improve transport\" không cần giới từ, nhưng danh từ phải có \"the improvement OF / IN transport\".",
+    "Mất động từ chính của câu sau khi biến động từ thành danh từ (tạo thành mảnh câu cụt): viết sai \"The rapid expansion of coastal resorts.\" -> phải có động từ chính phía sau.",
+    "Dùng sai dạng danh từ hoặc lạm dụng nhiều cụm danh từ trừu tượng chồng chéo khiến câu tối nghĩa."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The introduction new cycling lanes reduced morning congestion.",
+      "right": "The introduction of new cycling lanes reduced morning congestion.",
+      "note": "Sau danh từ hóa (introduction) cần giới từ of trước đối tượng (new cycling lanes)."
+    },
+    {
+      "wrong": "The sharp decline in river water levels during spring.",
+      "right": "The sharp decline in river water levels during spring forced farmers to adjust irrigation.",
+      "note": "Cụm danh từ hóa chỉ mới là chủ ngữ, câu bắt buộc phải có động từ chính chia thì (forced)."
+    },
+    {
+      "wrong": "A significant grow in solar output lowered regional fuel costs.",
+      "right": "A significant growth in solar output lowered regional fuel costs.",
+      "note": "Sau mạo từ A và tính từ significant phải dùng danh từ growth, không dùng động từ grow."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The gradual restoration of mangrove forests has strengthened coastal defenses against storms.",
+      "vi": "Việc phục hồi dần các cánh rừng ngập mặn đã củng cố khả năng phòng hộ ven biển trước bão."
+    },
+    {
+      "en": "A sharp rise in weekend visitors prompted the museum to extend its evening hours.",
+      "vi": "Sự gia tăng mạnh lượng khách cuối tuần đã thúc đẩy bảo tàng kéo dài giờ mở cửa buổi tối."
+    },
+    {
+      "en": "Greater transparency in school budgeting builds stronger trust among parents and teachers.",
+      "vi": "Tính minh bạch cao hơn trong ngân sách trường học giúp xây dựng niềm tin vững chắc hơn giữa phụ huynh và giáo viên."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The timely ___ of early flood warnings saved hundreds of hectares of winter crops.",
+      "options": [
+        "distribute",
+        "distribution",
+        "distributed",
+        "distributing"
+      ],
+      "answerIndex": 1,
+      "explanation": "Giữa The timely và of cần danh từ hóa của distribute -> distribution."
+    },
+    {
+      "question": "Câu học thuật nào danh từ hóa ĐÚNG cho \"Public buses became much more reliable, which attracted new commuters\"?",
+      "options": [
+        "Greater reliability in public buses attracted new commuters.",
+        "Greater reliable of public buses attracted new commuters.",
+        "The reliability public buses attracting new commuters.",
+        "Public buses reliability greatly attracted new commuters."
+      ],
+      "answerIndex": 0,
+      "explanation": "Chuyển reliable -> reliability + giới từ in + động từ chính attracted đúng chuẩn học thuật."
+    },
+    {
+      "question": "A steady ___ in plastic packaging has lowered landfill costs across the district.",
+      "options": [
+        "reduce",
+        "reductive",
+        "reduction",
+        "reduced"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau A steady cần danh từ hóa của reduce -> reduction."
+    },
+    {
+      "question": "The council's ___ to preserve the historic market hall received broad public support.",
+      "options": [
+        "decide",
+        "decisive",
+        "decidedly",
+        "decision"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau sở hữu cách The council's cần danh từ -> decision."
+    },
+    {
+      "question": "Chọn câu danh từ hóa ĐÚNG ngữ pháp và đầy đủ cấu trúc câu.",
+      "options": [
+        "The rapid expansion of urban tram lines over the past decade.",
+        "The careful implementation of water-saving measures reduced seasonal shortages.",
+        "The implementation water-saving measures reduced seasonal shortages.",
+        "A noticeable improve in air quality followed the factory relocation."
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu B đủ cụm danh từ + giới từ of + động từ chính (reduced); câu A thiếu động từ chính, câu C thiếu of, câu D dùng sai động từ improve."
+    }
+  ],
+  "related": [
+    "word-formation-word-form",
+    "nominalized-adjectives-and-mistakes",
+    "hedging-cautious-language"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

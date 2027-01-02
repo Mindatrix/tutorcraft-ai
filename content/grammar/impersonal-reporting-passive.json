@@ -1,0 +1,145 @@
+{
+  "id": "impersonal-reporting-passive",
+  "title_vi": "Câu bị động tường thuật không ngôi (It is said that... / He is said to...)",
+  "title_en": "Impersonal & personal reporting passive",
+  "group": "reported-speech",
+  "cefr": "C1",
+  "tracks": [
+    "cert"
+  ],
+  "exams": [
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "verb-form",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Cách 1 (Không ngôi): It + is / was + V3/ed (said / believed / thought / expected / reported) + that + S + V\nCách 2 (Đưa chủ ngữ lên đầu):\n- Cùng mốc thời gian: S + is / was + V3/ed + to + V (hoặc to be + V-ing)\n- Xảy ra TRƯỚC động từ tường thuật: S + is / was + V3/ed + to have + V3/ed",
+    "negative": "It is not thought that + S + V\nS + is + V3/ed + not to + V / not to have + V3/ed",
+    "question": "Is it believed that + S + V?\nIs + S + thought to + V / to have + V3/ed?"
+  },
+  "usage": [
+    "Dùng trong văn viết học thuật, báo chí hoặc trình bày khách quan để nêu quan điểm chung, tin đồn hoặc ước tính mà không chỉ đích danh ai nói: It is widely believed that regular reading strengthens memory.",
+    "Chuyển sang dạng chủ ngữ thật (personal passive) để câu gọn và trang trọng hơn: Regular reading is widely believed to strengthen memory.",
+    "Khi hành động trong mệnh đề sau xảy ra TRƯỚC động từ tường thuật (ví dụ: hiện tại người ta cho rằng trước đây chuyện gì đã xảy ra), bắt buộc dùng động từ nguyên mẫu hoàn thành (to have + V3/ed): The ancient stone bridge is thought to have been built in the 17th century."
+  ],
+  "signals": [
+    "Các động từ tường thuật hay dùng: say, think, believe, know, expect, report, consider, estimate, rumor, allege",
+    "Cấu trúc It is + V3/ed + that... chuyển đổi qua lại với S + is + V3/ed + to V / to have V3/ed",
+    "So sánh mốc thời gian giữa động từ tường thuật (is said) và hành động được tường thuật để chọn to V hay to have V3/ed"
+  ],
+  "exam_traps": [
+    "Quên dùng to have + V3/ed khi hành động được tường thuật xảy ra trước: \"People believe the merchant lived here 200 years ago\" -> \"The merchant is believed to have lived here 200 years ago\" (KHÔNG dùng to live).",
+    "Nhầm sang dạng to be + V3/ed (bị động cùng mốc) vs to have been + V3/ed (bị động xảy ra trước): \"The scroll is thought to have been painted in 1820.\"",
+    "Dùng that sau chủ ngữ cá nhân: viết sai \"He is said that he speaks five languages\" -> đúng là \"It is said that he speaks five languages\" hoặc \"He is said to speak five languages\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "This wooden temple is believed that it dates back to 1650.",
+      "right": "This wooden temple is believed to date back to 1650.",
+      "note": "Khi đưa chủ ngữ thật lên đầu câu, dùng to V (không dùng that + mệnh đề)."
+    },
+    {
+      "wrong": "The explorer is said to reach the valley over a century ago.",
+      "right": "The explorer is said to have reached the valley over a century ago.",
+      "note": "Hành động xảy ra hơn một thế kỷ trước (trước is said) phải dùng to have + V3/ed."
+    },
+    {
+      "wrong": "The lost manuscript is rumored to have stole during the flood.",
+      "right": "The lost manuscript is rumored to have been stolen during the flood.",
+      "note": "Bản thảo bị đánh cắp trong quá khứ cần kết hợp hoàn thành + bị động: to have been stolen."
+    }
+  ],
+  "examples": [
+    {
+      "en": "It is estimated that over four thousand visitors attend the autumn lantern fair each night.",
+      "vi": "Người ta ước tính có hơn bốn nghìn du khách tham dự hội đèn lồng mùa thu mỗi tối."
+    },
+    {
+      "en": "The hillside tea bushes are believed to produce the sweetest leaves after cool mist.",
+      "vi": "Những luống chè sườn đồi được cho là tạo ra lá ngọt nhất sau những đợt sương mát."
+    },
+    {
+      "en": "That old brick lighthouse is thought to have guided fishing boats since the late 1890s.",
+      "vi": "Ngọn hải đăng gạch cũ kia được cho là đã dẫn đường cho tàu cá từ cuối thập niên 1890."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The new coastal railway is expected ___ travel time between the two towns by half.",
+      "options": [
+        "cutting",
+        "to cut",
+        "that it cuts",
+        "cut"
+      ],
+      "answerIndex": 1,
+      "explanation": "Chủ ngữ thật + is expected + to V (to cut) cho sự việc tương lai/cùng mốc."
+    },
+    {
+      "question": "People think the village well was dug three hundred years ago. -> The village well is thought ___ three hundred years ago.",
+      "options": [
+        "to be dug",
+        "to have dug",
+        "to have been dug",
+        "that it was dug"
+      ],
+      "answerIndex": 2,
+      "explanation": "Giếng được đào (bị động) cách đây 300 năm (trước is thought) -> to have been dug."
+    },
+    {
+      "question": "___ is widely reported that local craft workshops are attracting younger apprentices.",
+      "options": [
+        "It",
+        "There",
+        "This",
+        "What"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu bị động tường thuật không ngôi luôn dùng chủ ngữ giả It: It is widely reported that..."
+    },
+    {
+      "question": "The ceramic fragments are believed ___ from a seventeenth-century kiln near the river.",
+      "options": [
+        "to coming",
+        "coming",
+        "that they come",
+        "to have come"
+      ],
+      "answerIndex": 3,
+      "explanation": "Nguồn gốc từ thế kỷ 17 (quá khứ trước are believed) dùng to have + V3/ed (to have come)."
+    },
+    {
+      "question": "Chọn câu chuyển đúng cho: \"People say that the violinist practices six hours a day.\"",
+      "options": [
+        "The violinist is said that she practices six hours a day.",
+        "The violinist is said to practice six hours a day.",
+        "The violinist is said practicing six hours a day.",
+        "The violinist is said to have practiced six hours every day now."
+      ],
+      "answerIndex": 1,
+      "explanation": "Thói quen hiện tại cùng mốc với is said chuyển thành S + is said + to V (to practice)."
+    }
+  ],
+  "related": [
+    "reporting-verbs-patterns",
+    "passive-present-past-simple",
+    "passive-perfect"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

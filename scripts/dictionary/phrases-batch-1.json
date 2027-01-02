@@ -1,0 +1,1657 @@
+[
+  {
+    "id": "tc-phrase-get-up",
+    "word": "get up",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "get-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Thức dậy, ra khỏi giường.",
+        "englishDef": "",
+        "exampleEn": "I get up at six every morning.",
+        "exampleVi": "Sáng nào tôi cũng dậy lúc sáu giờ."
+      },
+      {
+        "id": "get-up-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Đứng dậy.",
+        "englishDef": "",
+        "exampleEn": "He got up to answer the door.",
+        "exampleVi": "Anh ấy đứng dậy ra mở cửa."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-wake-up",
+    "word": "wake up",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "wake-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Thức dậy; đánh thức.",
+        "englishDef": "",
+        "exampleEn": "Please wake me up at seven.",
+        "exampleVi": "Làm ơn đánh thức tôi lúc bảy giờ."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-sit-down",
+    "word": "sit down",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "sit-down-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Ngồi xuống.",
+        "englishDef": "",
+        "exampleEn": "Please sit down and open your books.",
+        "exampleVi": "Mời các em ngồi xuống và mở sách ra."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-stand-up",
+    "word": "stand up",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "stand-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Đứng lên.",
+        "englishDef": "",
+        "exampleEn": "Everyone stood up when the teacher came in.",
+        "exampleVi": "Mọi người đứng lên khi cô giáo bước vào."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-come-back",
+    "word": "come back",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "come-back-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Quay lại, trở về.",
+        "englishDef": "",
+        "exampleEn": "She will come back next week.",
+        "exampleVi": "Tuần sau cô ấy sẽ quay lại."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-go-on",
+    "word": "go on",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "go-on-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Tiếp tục.",
+        "englishDef": "",
+        "exampleEn": "Please go on with your story.",
+        "exampleVi": "Bạn cứ tiếp tục câu chuyện đi."
+      },
+      {
+        "id": "go-on-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Xảy ra.",
+        "englishDef": "",
+        "exampleEn": "What is going on here?",
+        "exampleVi": "Chuyện gì đang xảy ra ở đây vậy?"
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-turn-on",
+    "word": "turn on",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "turn-on-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Bật (thiết bị, đèn).",
+        "englishDef": "",
+        "exampleEn": "Can you turn on the light?",
+        "exampleVi": "Bạn bật đèn giúp mình được không?"
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-turn-off",
+    "word": "turn off",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "turn-off-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Tắt (thiết bị, đèn).",
+        "englishDef": "",
+        "exampleEn": "Turn off your phones during the test.",
+        "exampleVi": "Hãy tắt điện thoại trong lúc làm bài kiểm tra."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-put-on",
+    "word": "put on",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "put-on-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Mặc, đội, đeo vào.",
+        "englishDef": "",
+        "exampleEn": "Put on your jacket. It's cold.",
+        "exampleVi": "Mặc áo khoác vào đi, trời lạnh đấy."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-take-off",
+    "word": "take off",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "take-off-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Cởi (quần áo, giày).",
+        "englishDef": "",
+        "exampleEn": "Please take off your shoes.",
+        "exampleVi": "Làm ơn cởi giày ra."
+      },
+      {
+        "id": "take-off-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Cất cánh.",
+        "englishDef": "",
+        "exampleEn": "The plane takes off at nine.",
+        "exampleVi": "Máy bay cất cánh lúc chín giờ."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-pick-up",
+    "word": "pick up",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "pick-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Nhặt lên, cầm lên.",
+        "englishDef": "",
+        "exampleEn": "She picked up the pen from the floor.",
+        "exampleVi": "Cô ấy nhặt cây bút từ sàn lên."
+      },
+      {
+        "id": "pick-up-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Đón ai đó.",
+        "englishDef": "",
+        "exampleEn": "My dad picks me up after school.",
+        "exampleVi": "Bố tôi đón tôi sau giờ học."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-look-for",
+    "word": "look for",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "look-for-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Tìm kiếm.",
+        "englishDef": "",
+        "exampleEn": "I'm looking for my keys.",
+        "exampleVi": "Tôi đang tìm chìa khóa của mình."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-look-after",
+    "word": "look after",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "look-after-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Chăm sóc, trông nom.",
+        "englishDef": "",
+        "exampleEn": "She looks after her little brother.",
+        "exampleVi": "Cô ấy trông em trai nhỏ của mình."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-look-up",
+    "word": "look up",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "look-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Tra cứu (từ, thông tin).",
+        "englishDef": "",
+        "exampleEn": "Look up the word in the dictionary.",
+        "exampleVi": "Hãy tra từ đó trong từ điển."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-look-forward-to",
+    "word": "look forward to",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "look-forward-to-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Mong chờ, trông đợi (theo sau là danh từ hoặc V-ing).",
+        "englishDef": "",
+        "exampleEn": "I'm looking forward to seeing you again.",
+        "exampleVi": "Tôi mong được gặp lại bạn."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-find-out",
+    "word": "find out",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "find-out-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Tìm ra, phát hiện, biết được.",
+        "englishDef": "",
+        "exampleEn": "We need to find out the answer.",
+        "exampleVi": "Chúng ta cần tìm ra câu trả lời."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-give-up",
+    "word": "give up",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "give-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Từ bỏ, bỏ cuộc.",
+        "englishDef": "",
+        "exampleEn": "Don't give up. You are almost there.",
+        "exampleVi": "Đừng bỏ cuộc. Bạn sắp tới nơi rồi."
+      },
+      {
+        "id": "give-up-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Bỏ (thói quen).",
+        "englishDef": "",
+        "exampleEn": "He gave up smoking last year.",
+        "exampleVi": "Anh ấy bỏ hút thuốc từ năm ngoái."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-give-in",
+    "word": "give in",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "give-in-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Nhượng bộ, chịu thua.",
+        "englishDef": "",
+        "exampleEn": "After a long argument, he gave in.",
+        "exampleVi": "Sau cuộc tranh cãi dài, anh ấy nhượng bộ."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-carry-on",
+    "word": "carry on",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "carry-on-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Tiếp tục làm gì.",
+        "englishDef": "",
+        "exampleEn": "Carry on working. I'll be back soon.",
+        "exampleVi": "Cứ tiếp tục làm việc đi. Tôi sẽ quay lại ngay."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-set-up",
+    "word": "set up",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "set-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Thành lập, thiết lập.",
+        "englishDef": "",
+        "exampleEn": "They set up a small business.",
+        "exampleVi": "Họ thành lập một doanh nghiệp nhỏ."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-break-down",
+    "word": "break down",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "break-down-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Hỏng (máy móc, xe).",
+        "englishDef": "",
+        "exampleEn": "Our car broke down on the way.",
+        "exampleVi": "Xe của chúng tôi bị hỏng giữa đường."
+      },
+      {
+        "id": "break-down-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Chia nhỏ để phân tích.",
+        "englishDef": "",
+        "exampleEn": "Let's break the task down into steps.",
+        "exampleVi": "Hãy chia nhỏ nhiệm vụ thành từng bước."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-run-out-of",
+    "word": "run out of",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "run-out-of-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Hết, cạn kiệt (cái gì).",
+        "englishDef": "",
+        "exampleEn": "We have run out of milk.",
+        "exampleVi": "Nhà mình hết sữa rồi."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-take-care-of",
+    "word": "take care of",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "take-care-of-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Chăm sóc, lo liệu.",
+        "englishDef": "",
+        "exampleEn": "Who takes care of your dog?",
+        "exampleVi": "Ai chăm sóc con chó của bạn?"
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-take-part-in",
+    "word": "take part in",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "take-part-in-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Tham gia.",
+        "englishDef": "",
+        "exampleEn": "She took part in the speaking contest.",
+        "exampleVi": "Cô ấy tham gia cuộc thi nói."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-depend-on",
+    "word": "depend on",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "depend-on-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Phụ thuộc vào; tùy thuộc vào.",
+        "englishDef": "",
+        "exampleEn": "It depends on the weather.",
+        "exampleVi": "Việc đó tùy thuộc vào thời tiết."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-put-off",
+    "word": "put off",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "put-off-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Hoãn lại.",
+        "englishDef": "",
+        "exampleEn": "Don't put off your homework.",
+        "exampleVi": "Đừng hoãn bài tập về nhà."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-call-off",
+    "word": "call off",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "call-off-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Hủy bỏ.",
+        "englishDef": "",
+        "exampleEn": "The match was called off because of rain.",
+        "exampleVi": "Trận đấu bị hủy vì trời mưa."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-get-along-with",
+    "word": "get along with",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "get-along-with-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Hòa hợp, hòa thuận với ai.",
+        "englishDef": "",
+        "exampleEn": "I get along well with my classmates.",
+        "exampleVi": "Tôi hòa thuận với các bạn cùng lớp."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-get-over",
+    "word": "get over",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "get-over-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Vượt qua, hồi phục sau (bệnh, nỗi buồn).",
+        "englishDef": "",
+        "exampleEn": "It took her a week to get over the flu.",
+        "exampleVi": "Cô ấy mất một tuần để khỏi cảm cúm."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-cut-down-on",
+    "word": "cut down on",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "cut-down-on-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Cắt giảm.",
+        "englishDef": "",
+        "exampleEn": "You should cut down on sugar.",
+        "exampleVi": "Bạn nên cắt giảm đường."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-bring-up",
+    "word": "bring up",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "bring-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Nuôi dưỡng, nuôi nấng.",
+        "englishDef": "",
+        "exampleEn": "She was brought up by her grandparents.",
+        "exampleVi": "Cô ấy được ông bà nuôi lớn."
+      },
+      {
+        "id": "bring-up-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Đề cập đến.",
+        "englishDef": "",
+        "exampleEn": "He brought up the problem at the meeting.",
+        "exampleVi": "Anh ấy đề cập vấn đề đó trong cuộc họp."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-figure-out",
+    "word": "figure out",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "figure-out-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Tìm ra, hiểu ra.",
+        "englishDef": "",
+        "exampleEn": "I can't figure out how to open this file.",
+        "exampleVi": "Tôi không biết cách mở tệp này."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-work-out",
+    "word": "work out",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "work-out-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Tập thể dục.",
+        "englishDef": "",
+        "exampleEn": "He works out at the gym three times a week.",
+        "exampleVi": "Anh ấy tập gym ba lần một tuần."
+      },
+      {
+        "id": "work-out-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Giải quyết, tính ra.",
+        "englishDef": "",
+        "exampleEn": "We will work out a solution.",
+        "exampleVi": "Chúng ta sẽ tìm ra giải pháp."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-turn-down",
+    "word": "turn down",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "turn-down-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Từ chối (lời đề nghị).",
+        "englishDef": "",
+        "exampleEn": "She turned down the job offer.",
+        "exampleVi": "Cô ấy từ chối lời mời làm việc."
+      },
+      {
+        "id": "turn-down-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Vặn nhỏ (âm lượng).",
+        "englishDef": "",
+        "exampleEn": "Please turn down the music.",
+        "exampleVi": "Làm ơn vặn nhỏ nhạc xuống."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-turn-up",
+    "word": "turn up",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "turn-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Xuất hiện, đến.",
+        "englishDef": "",
+        "exampleEn": "He didn't turn up at the party.",
+        "exampleVi": "Anh ấy không đến buổi tiệc."
+      },
+      {
+        "id": "turn-up-2",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Vặn to (âm lượng).",
+        "englishDef": "",
+        "exampleEn": "Can you turn up the volume?",
+        "exampleVi": "Bạn vặn to âm lượng lên được không?"
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-hold-on",
+    "word": "hold on",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "hold-on-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Chờ một chút.",
+        "englishDef": "",
+        "exampleEn": "Hold on, I'll be right back.",
+        "exampleVi": "Chờ chút, tôi quay lại ngay."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-show-up",
+    "word": "show up",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "show-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Xuất hiện, có mặt.",
+        "englishDef": "",
+        "exampleEn": "Only five students showed up.",
+        "exampleVi": "Chỉ có năm học sinh đến."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-end-up",
+    "word": "end up",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "end-up-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Rốt cuộc, cuối cùng là.",
+        "englishDef": "",
+        "exampleEn": "We ended up staying at home.",
+        "exampleVi": "Cuối cùng chúng tôi ở nhà."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-deal-with",
+    "word": "deal with",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "deal-with-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Giải quyết, xử lý.",
+        "englishDef": "",
+        "exampleEn": "How do you deal with stress?",
+        "exampleVi": "Bạn xử lý căng thẳng như thế nào?"
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-cope-with",
+    "word": "cope with",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "cope-with-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Đối phó, xoay xở với.",
+        "englishDef": "",
+        "exampleEn": "She copes well with pressure.",
+        "exampleVi": "Cô ấy đối phó tốt với áp lực."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-catch-up-with",
+    "word": "catch up with",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "catch-up-with-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Theo kịp, bắt kịp.",
+        "englishDef": "",
+        "exampleEn": "I need to catch up with my classmates.",
+        "exampleVi": "Tôi cần theo kịp các bạn trong lớp."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-keep-up-with",
+    "word": "keep up with",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "keep-up-with-1",
+        "partOfSpeech": "phrasal verb",
+        "vietnamese": "Theo kịp, bắt kịp (tốc độ, tin tức).",
+        "englishDef": "",
+        "exampleEn": "It is hard to keep up with new technology.",
+        "exampleVi": "Khó mà theo kịp công nghệ mới."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-make-up-one-s-mind",
+    "word": "make up one's mind",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "make-up-one-s-mind-1",
+        "partOfSpeech": "idiom",
+        "vietnamese": "Quyết định.",
+        "englishDef": "",
+        "exampleEn": "I can't make up my mind what to wear.",
+        "exampleVi": "Tôi chưa quyết định được nên mặc gì."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-make-sure",
+    "word": "make sure",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "make-sure-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Bảo đảm, chắc chắn.",
+        "englishDef": "",
+        "exampleEn": "Make sure you lock the door.",
+        "exampleVi": "Nhớ chắc chắn là bạn đã khóa cửa."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-take-place",
+    "word": "take place",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "take-place-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Diễn ra, xảy ra.",
+        "englishDef": "",
+        "exampleEn": "The festival takes place in July.",
+        "exampleVi": "Lễ hội diễn ra vào tháng Bảy."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-take-advantage-of",
+    "word": "take advantage of",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "take-advantage-of-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Tận dụng; lợi dụng.",
+        "englishDef": "",
+        "exampleEn": "Take advantage of the free lessons.",
+        "exampleVi": "Hãy tận dụng các buổi học miễn phí."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-pay-attention-to",
+    "word": "pay attention to",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "pay-attention-to-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Chú ý đến.",
+        "englishDef": "",
+        "exampleEn": "Please pay attention to the teacher.",
+        "exampleVi": "Hãy chú ý nghe thầy cô giảng."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-be-interested-in",
+    "word": "be interested in",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "be-interested-in-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Quan tâm, hứng thú với.",
+        "englishDef": "",
+        "exampleEn": "I'm interested in science.",
+        "exampleVi": "Tôi hứng thú với khoa học."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-be-able-to",
+    "word": "be able to",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "be-able-to-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Có thể, có khả năng làm gì.",
+        "englishDef": "",
+        "exampleEn": "She will be able to swim soon.",
+        "exampleVi": "Chẳng bao lâu nữa cô ấy sẽ biết bơi."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-a-lot-of",
+    "word": "a lot of",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "a-lot-of-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Nhiều (dùng với danh từ đếm được và không đếm được).",
+        "englishDef": "",
+        "exampleEn": "We have a lot of homework.",
+        "exampleVi": "Chúng tôi có rất nhiều bài tập về nhà."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-as-well-as",
+    "word": "as well as",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "as-well-as-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Cũng như, và cả.",
+        "englishDef": "",
+        "exampleEn": "She speaks English as well as French.",
+        "exampleVi": "Cô ấy nói tiếng Anh cũng như tiếng Pháp."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-used-to",
+    "word": "used to",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "used-to-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đã từng, thường (thói quen trong quá khứ, nay không còn).",
+        "englishDef": "",
+        "exampleEn": "I used to walk to school.",
+        "exampleVi": "Trước đây tôi thường đi bộ đến trường."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-would-rather",
+    "word": "would rather",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "would-rather-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Thà, thích hơn.",
+        "englishDef": "",
+        "exampleEn": "I'd rather stay at home today.",
+        "exampleVi": "Hôm nay tôi thích ở nhà hơn."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-had-better",
+    "word": "had better",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "had-better-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Nên (lời khuyên mạnh).",
+        "englishDef": "",
+        "exampleEn": "You had better see a doctor.",
+        "exampleVi": "Bạn nên đi khám bác sĩ."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-in-order-to",
+    "word": "in order to",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "in-order-to-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Để, nhằm (chỉ mục đích, theo sau là động từ nguyên mẫu).",
+        "englishDef": "",
+        "exampleEn": "He studies hard in order to pass the exam.",
+        "exampleVi": "Cậu ấy học chăm để đỗ kỳ thi."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-so-that",
+    "word": "so that",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "so-that-1",
+        "partOfSpeech": "conjunction",
+        "vietnamese": "Để mà, để cho (chỉ mục đích, mệnh đề sau).",
+        "englishDef": "",
+        "exampleEn": "Speak slowly so that everyone can understand.",
+        "exampleVi": "Hãy nói chậm để mọi người đều hiểu."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-by-the-way",
+    "word": "by the way",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "by-the-way-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Nhân tiện, tiện thể (đổi chủ đề nhẹ nhàng).",
+        "englishDef": "",
+        "exampleEn": "By the way, did you finish the homework?",
+        "exampleVi": "Nhân tiện, bạn làm xong bài tập chưa?"
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-of-course",
+    "word": "of course",
+    "ipa": "",
+    "level": "A1",
+    "senses": [
+      {
+        "id": "of-course-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Dĩ nhiên, tất nhiên.",
+        "englishDef": "",
+        "exampleEn": "Of course you can come.",
+        "exampleVi": "Tất nhiên là bạn có thể đến."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-for-example",
+    "word": "for example",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "for-example-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Ví dụ, chẳng hạn.",
+        "englishDef": "",
+        "exampleEn": "I like fruit, for example, apples.",
+        "exampleVi": "Tôi thích trái cây, ví dụ như táo."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-such-as",
+    "word": "such as",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "such-as-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Chẳng hạn như.",
+        "englishDef": "",
+        "exampleEn": "I enjoy sports such as tennis.",
+        "exampleVi": "Tôi thích các môn thể thao như quần vợt."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-so-far",
+    "word": "so far",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "so-far-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Cho đến nay.",
+        "englishDef": "",
+        "exampleEn": "So far, I have read three books.",
+        "exampleVi": "Cho đến nay tôi đã đọc ba cuốn sách."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-at-least",
+    "word": "at least",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "at-least-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Ít nhất.",
+        "englishDef": "",
+        "exampleEn": "You should sleep at least eight hours.",
+        "exampleVi": "Bạn nên ngủ ít nhất tám tiếng."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-on-time",
+    "word": "on time",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "on-time-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Đúng giờ.",
+        "englishDef": "",
+        "exampleEn": "The bus arrived on time.",
+        "exampleVi": "Xe buýt đến đúng giờ."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-in-time",
+    "word": "in time",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "in-time-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Kịp lúc, kịp giờ.",
+        "englishDef": "",
+        "exampleEn": "We got to the station in time for the train.",
+        "exampleVi": "Chúng tôi tới ga kịp chuyến tàu."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-no-longer",
+    "word": "no longer",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "no-longer-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Không còn nữa.",
+        "englishDef": "",
+        "exampleEn": "He no longer lives here.",
+        "exampleVi": "Anh ấy không còn sống ở đây nữa."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-as-soon-as",
+    "word": "as soon as",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "as-soon-as-1",
+        "partOfSpeech": "conjunction",
+        "vietnamese": "Ngay khi.",
+        "englishDef": "",
+        "exampleEn": "Call me as soon as you arrive.",
+        "exampleVi": "Gọi cho tôi ngay khi bạn đến nơi."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-even-though",
+    "word": "even though",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "even-though-1",
+        "partOfSpeech": "conjunction",
+        "vietnamese": "Mặc dù.",
+        "englishDef": "",
+        "exampleEn": "Even though it rained, we went out.",
+        "exampleVi": "Mặc dù trời mưa, chúng tôi vẫn ra ngoài."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-in-spite-of",
+    "word": "in spite of",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "in-spite-of-1",
+        "partOfSpeech": "preposition",
+        "vietnamese": "Mặc dù, bất chấp (theo sau là danh từ hoặc V-ing).",
+        "englishDef": "",
+        "exampleEn": "In spite of the rain, the game went on.",
+        "exampleVi": "Bất chấp trời mưa, trận đấu vẫn tiếp tục."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-because-of",
+    "word": "because of",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "because-of-1",
+        "partOfSpeech": "preposition",
+        "vietnamese": "Bởi vì (theo sau là danh từ).",
+        "englishDef": "",
+        "exampleEn": "We stayed home because of the storm.",
+        "exampleVi": "Chúng tôi ở nhà vì cơn bão."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-instead-of",
+    "word": "instead of",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "instead-of-1",
+        "partOfSpeech": "preposition",
+        "vietnamese": "Thay vì.",
+        "englishDef": "",
+        "exampleEn": "Have tea instead of coffee.",
+        "exampleVi": "Hãy uống trà thay vì cà phê."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-according-to",
+    "word": "according to",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "according-to-1",
+        "partOfSpeech": "preposition",
+        "vietnamese": "Theo như.",
+        "englishDef": "",
+        "exampleEn": "According to the weather forecast, it will rain.",
+        "exampleVi": "Theo dự báo thời tiết, trời sẽ mưa."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-thanks-to",
+    "word": "thanks to",
+    "ipa": "",
+    "level": "B1",
+    "senses": [
+      {
+        "id": "thanks-to-1",
+        "partOfSpeech": "preposition",
+        "vietnamese": "Nhờ có.",
+        "englishDef": "",
+        "exampleEn": "Thanks to your help, I passed the test.",
+        "exampleVi": "Nhờ có bạn giúp, tôi đã qua bài kiểm tra."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-in-front-of",
+    "word": "in front of",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "in-front-of-1",
+        "partOfSpeech": "preposition",
+        "vietnamese": "Ở phía trước, trước mặt.",
+        "englishDef": "",
+        "exampleEn": "The bike is in front of the house.",
+        "exampleVi": "Chiếc xe đạp ở trước nhà."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-how-about",
+    "word": "how about",
+    "ipa": "",
+    "level": "A2",
+    "senses": [
+      {
+        "id": "how-about-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Còn... thì sao? / ... nhé? (đề nghị).",
+        "englishDef": "",
+        "exampleEn": "How about going to the cinema tonight?",
+        "exampleVi": "Tối nay đi xem phim nhé?"
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  },
+  {
+    "id": "tc-phrase-not-only-but-also",
+    "word": "not only ... but also",
+    "ipa": "",
+    "level": "B2",
+    "senses": [
+      {
+        "id": "not-only-but-also-1",
+        "partOfSpeech": "phrase",
+        "vietnamese": "Không những... mà còn...",
+        "englishDef": "",
+        "exampleEn": "She is not only smart but also kind.",
+        "exampleVi": "Cô ấy không những thông minh mà còn tốt bụng."
+      }
+    ],
+    "source": {
+      "name": "TutorCraft (tự soạn)",
+      "license": "Nội bộ dự án (tự soạn, chờ gia sư duyệt)",
+      "reviewStatus": "draft"
+    }
+  }
+]

@@ -7,7 +7,22 @@ import { miracleBuffFor } from './dda';
 import { pick, themeForQuestion } from './themes';
 import { advanceQuests, pickQuests, type QuestState } from './quests';
 import { climbProgress, type ClimbProgress } from './climb';
-import { isClimbGame } from './gameModes';
+import { tugSoloLine, tugProgress, type TugProgress } from './tug';
+import { raidProgress, raidSoloHp, type RaidProgress } from './raid';
+import type { BotStep } from './race';
+import { isClimbGame, isRaidGame, isTugGame } from './gameModes';
+// Võ Đài Từ Vựng (PR 3, 18/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isArenaGame } from './gameModes';
+import { raidTooFast } from './raid';
+import { ARENA_QUESTIONS, arenaAnswer, arenaOver, arenaResult, arenaStart, type ArenaState } from './arena';
+// Quán Bánh Mì Từ Vựng (PR 3, 18/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isBanhMiGame } from './gameModes';
+import { banhMiAnswer, banhMiOver, banhMiStart, type BanhMiState } from './banhmi';
+// Cắm Cờ Đồng Làng (Chiếm Ô, PR 3, 19/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isFieldClaimGame } from './gameModes';
+import { fieldClaimApply, fieldClaimBotMove, fieldClaimStart, fieldClaimTick, fieldClaimTurn, type FieldAnswer, type FieldClaimState } from './fieldclaim';
+// Cờ vua (PR 4b, 20/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isChessGame } from './gameModes';
 
 // Pure battle state machine shared by every theme and scenario.
 // The UI only renders state and dispatches actions.
@@ -35,6 +50,54 @@ export interface BattleCtx {
    * back to 0), never out of the match. Cá khủng is the team's (classFishing.ts), not the student's.
    */
   retie?: boolean;
+  /**
+   * Kéo co alone: the computer's plan (race.ts botPlan, by level), its step k on question k. Not
+   * used in a class match (`keepPlaying`): there the team rope is the room's.
+   */
+  tugBot?: BotStep[];
+  /** Kéo co alone: steps from the middle to a win line (tugSoloLine of the questions, set by the server). */
+  tugLine?: number;
+  /** Đại chiến Boss alone: the Boss's HP (raidSoloHp, set by the server). A class match has none. */
+  raidHp?: number;
+  /** Võ Đài Từ Vựng: seconds per question (arenaSeconds of the cấp độ, set by the server). */
+  arenaSeconds?: number;
+  /** Quán Bánh Mì Từ Vựng: seconds per item (banhMiSeconds of the cấp độ, set by the server). */
+  banhMiSeconds?: number;
+  /** Cắm Cờ Đồng Làng (Chiếm Ô): the match's rules, set by the server (sessionService fieldClaimSessionCtx). */
+  fieldClaim?: FieldClaimCtx;
+  /** Cờ vua: the game's rules, set by the server (sessionService chessSessionCtx). The board lives in chessSession.ts. */
+  chess?: ChessCtx;
+}
+
+/**
+ * Cờ vua (PR 4b): what the server sets for one game. Only `seconds` (time per question) and `over`
+ * (the board's end, worked out by chessSession.ts) matter here: this file serves the questions and
+ * ends the game when told; the board is replayed on the server from the log (chess.ts).
+ */
+export interface ChessCtx {
+  seed: string;
+  level: number;
+  minutes: number;
+  seconds: number;
+  /** Server time the game clock started (the first question served); null before it. */
+  startAt?: number | null;
+  /** The game is over: who won ('w' = the student, 'b' = the bot, null = a draw). */
+  over?: { winner: 'w' | 'b' | null } | null;
+}
+
+/**
+ * Cắm Cờ Đồng Làng (Chiếm Ô): what the server sets for one match. `seed` and `level` drive Bạn Máy,
+ * `minutes` the length (5/10/15/30), `seconds` the time per question. `startAt` is the server time
+ * the match's clock started (the first question served); `at` the server's clock (ms since then)
+ * when the session is read: past the end, the match is over.
+ */
+export interface FieldClaimCtx {
+  seed: string;
+  level?: number | null;
+  minutes: number;
+  seconds: number;
+  startAt?: number;
+  at?: number;
 }
 
 /** Class Boss: the student's and the boss's "out of HP" messages (owner, 06/12/2026). */
@@ -99,6 +162,18 @@ export interface BattleState {
   bossesDown?: number;
   /** Leo núi: the climb so far, from the answers (climb.ts), worked out here with the score. */
   climb?: ClimbProgress;
+  /** Kéo co: the rope so far (tug.ts). In a class match only the student's own pulls (no computer). */
+  tug?: TugProgress;
+  /** Đại chiến Boss: the student's hits and (alone) the Boss's HP (raid.ts). In class, own hits only. */
+  raid?: RaidProgress;
+  /** Võ Đài Từ Vựng: the 3 rounds so far, from the answers (arena.ts), worked out here with the score. */
+  arena?: ArenaState;
+  /** Quán Bánh Mì Từ Vựng: the shift so far (12 items), from the answers (banhmi.ts), worked out here with the score. */
+  banhMi?: BanhMiState;
+  /** Cắm Cờ Đồng Làng (Chiếm Ô): the field so far (fieldclaim.ts), from the answers and their times. */
+  fieldClaim?: FieldClaimState;
+  /** Cắm Cờ Đồng Làng: the student's moves so far (right, wanted cell, ms since the start). */
+  fieldAnswers?: FieldAnswer[];
   revives?: number;
   /** Increments on every event so the UI can fire one SFX / animation per event. */
   event: { kind: BattleEvent; n: number; amount?: number; beats?: StoryBeat[] } | null;
@@ -113,7 +188,52 @@ export type BattleAction =
   | { type: 'NEXT' }
   | { type: 'CAST'; skill: SkillId }
   | { type: 'RESET' }
-  | { type: 'RESTORE'; state: BattleState };
+  | { type: 'RESTORE'; state: BattleState }
+  /** Cắm Cờ Đồng Làng: the answer just given becomes a move on the field (wanted `cell`, `at` ms since the start). */
+  | { type: 'FIELD_MOVE'; at: number; cell?: number }
+  /** Cắm Cờ Đồng Làng: the server's clock (ctx.fieldClaim.at) may have ended the match. */
+  | { type: 'FIELD_CLOCK' };
+
+/** Đại chiến Boss: the student's hits so far; alone, against a Boss of their own (class: the room's). */
+function raidOf(ctx: BattleCtx, answers: BattleState['answers']): RaidProgress {
+  return raidProgress(ctx.questions, answers, ctx.keepPlaying ? null : (ctx.raidHp ?? raidSoloHp(ctx.questions.length)));
+}
+
+/**
+ * Võ Đài Từ Vựng: the match from the answers (each question once). A right answer faster than a
+ * person can read is still right but strikes nothing (`counts: false`, as in Đại chiến Boss).
+ */
+function arenaOf(ctx: BattleCtx, answers: BattleState['answers']): ArenaState {
+  const byId = new Map(ctx.questions.map((q) => [q.id, q]));
+  const seen = new Set<number>();
+  let a = arenaStart(Math.min(ARENA_QUESTIONS, Math.max(1, ctx.questions.length)));
+  for (const rec of answers) {
+    const q = byId.get(rec.questionId);
+    if (!q || seen.has(rec.questionId)) continue;
+    seen.add(rec.questionId);
+    const right = isAnswerCorrect(q, rec);
+    a = arenaAnswer(a, right, { counts: !(right && raidTooFast(q, rec)) });
+  }
+  return a;
+}
+
+/**
+ * Quán Bánh Mì Từ Vựng: the shift from the answers (each question once; the server's 12 questions).
+ * A right answer faster than a person can read still counts right but keeps the streak as it was.
+ */
+function banhMiOf(ctx: BattleCtx, answers: BattleState['answers']): BanhMiState {
+  const byId = new Map(ctx.questions.map((q) => [q.id, q]));
+  const seen = new Set<number>();
+  let b = banhMiStart();
+  for (const rec of answers) {
+    const q = byId.get(rec.questionId);
+    if (!q || seen.has(rec.questionId)) continue;
+    seen.add(rec.questionId);
+    const right = isAnswerCorrect(q, rec);
+    b = banhMiAnswer(b, right, { counts: !(right && raidTooFast(q, rec)) });
+  }
+  return b;
+}
 
 export function initialBattleState(ctx: BattleCtx): BattleState {
   const t = ctx.questions[0] ? questionTimeLimit(ctx.questions[0], ctx.config.level) : 45;
@@ -145,6 +265,16 @@ export function initialBattleState(ctx: BattleCtx): BattleState {
     quests: ctx.config.mode === 'gamified' ? pickQuests(ctx.questions) : [],
     match: null,
     event: null,
+    // Đại chiến Boss: the Boss at full HP from the first screen.
+    ...(isRaidGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { raid: raidOf(ctx, []) } : {}),
+    // Võ Đài Từ Vựng: both bars full from the first screen, and the arena's time for the first question.
+    ...(isArenaGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { arena: arenaOf(ctx, []), ...(ctx.arenaSeconds ? { questionTime: ctx.arenaSeconds, timeLeft: ctx.arenaSeconds } : {}) } : {}),
+    // Quán Bánh Mì Từ Vựng: an empty shift from the first screen, and the item time for the first question.
+    ...(isBanhMiGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' ? { banhMi: banhMiOf(ctx, []), ...(ctx.banhMiSeconds ? { questionTime: ctx.banhMiSeconds, timeLeft: ctx.banhMiSeconds } : {}) } : {}),
+    // Cắm Cờ Đồng Làng: the empty field from the first screen, and the time per question.
+    ...(isFieldClaimGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && ctx.fieldClaim ? { fieldClaim: fieldClaimStart({ teams: 2, minutes: ctx.fieldClaim.minutes }), fieldAnswers: [], questionTime: ctx.fieldClaim.seconds, timeLeft: ctx.fieldClaim.seconds } : {}),
+    // Cờ vua: the time per question (5 s by default) from the first one.
+    ...(isChessGame(ctx.config.gameMode) && ctx.config.mode === 'gamified' && ctx.chess ? { questionTime: ctx.chess.seconds, timeLeft: ctx.chess.seconds } : {}),
   };
 }
 
@@ -200,7 +330,18 @@ function answer(s: BattleState, chosen: number, ctx: BattleCtx, grade?: Grade, r
   const q = ctx.questions[s.idx];
   const last = r.answers[r.answers.length - 1];
   const told = applyStory(s, r, q, !!last && isAnswerCorrect(q, last), last?.timeMs ?? 0, ctx);
-  return isClimbGame(ctx.config.gameMode) ? { ...told, climb: climbProgress(ctx.questions, told.answers) } : told;
+  if (isClimbGame(ctx.config.gameMode)) return { ...told, climb: climbProgress(ctx.questions, told.answers) };
+  if (isTugGame(ctx.config.gameMode)) return { ...told, tug: tugProgress(ctx.questions, told.answers, ctx.keepPlaying ? null : (ctx.tugBot ?? null), ctx.tugLine ?? tugSoloLine(ctx.questions.length)) };
+  if (isRaidGame(ctx.config.gameMode)) return { ...told, raid: raidOf(ctx, told.answers) };
+  // Võ Đài Từ Vựng: the arena's own bars decide; the classic HP is left as it was (never a classic defeat).
+  if (isArenaGame(ctx.config.gameMode)) return { ...told, hp: s.hp, arena: arenaOf(ctx, told.answers) };
+  // Quán Bánh Mì Từ Vựng: only items are counted; the classic HP is left as it was (a wrong answer costs nothing).
+  if (isBanhMiGame(ctx.config.gameMode)) return { ...told, hp: s.hp, banhMi: banhMiOf(ctx, told.answers) };
+  // Cắm Cờ Đồng Làng: the field moves on FIELD_MOVE (it needs the answer's time); the classic HP is left as it was.
+  if (isFieldClaimGame(ctx.config.gameMode)) return { ...told, hp: s.hp };
+  // Cờ vua: a wrong answer passes the turn on the board (chessSession.ts); the classic HP is left as it was.
+  if (isChessGame(ctx.config.gameMode)) return { ...told, hp: s.hp };
+  return told;
 }
 
 function currentMatch(s: BattleState, q: Question): MatchProgress {
@@ -371,11 +512,48 @@ function next(s: BattleState, ctx: BattleCtx): BattleState {
   if (s.phase !== 'playing' || s.selected === null) return s;
   const gamified = ctx.config.mode === 'gamified';
   // A race is decided by distance, not HP; Leo núi never drops the climber (a wrong answer = stand still).
-  if (gamified && s.hp <= 0 && !ctx.keepPlaying && ctx.config.scenario !== 'boat_race' && !isClimbGame(ctx.config.gameMode)) {
+  if (gamified && s.hp <= 0 && !ctx.keepPlaying && ctx.config.scenario !== 'boat_race' && !isClimbGame(ctx.config.gameMode) && !isTugGame(ctx.config.gameMode) && !isRaidGame(ctx.config.gameMode)) {
     return { ...s, phase: 'result', outcome: 'defeat', event: emit(s, 'defeat') };
   }
+  // Kéo co alone: the rope over a win line ends the game at once (owner, 09/12/2026).
+  if (gamified && !ctx.keepPlaying && s.tug?.winner) {
+    return { ...s, phase: 'result', outcome: s.tug.winner === 'me' ? 'victory' : 'defeat', event: emit(s, s.tug.winner === 'me' ? 'victory' : 'defeat') };
+  }
+  // Đại chiến Boss alone: the Boss out of HP ends the game at once (owner, 09/12/2026).
+  if (gamified && !ctx.keepPlaying && s.raid?.down) {
+    return { ...s, phase: 'result', outcome: 'victory', event: emit(s, 'victory') };
+  }
+  // Võ Đài Từ Vựng alone: the third K.O. or the arena's last question ends it; won = victory (arena.ts).
+  if (gamified && !ctx.keepPlaying && s.arena && arenaOver(s.arena)) {
+    const won = arenaResult(s.arena) === 'won';
+    return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
+  }
+  // Quán Bánh Mì Từ Vựng alone: the 12th item ends the shift; 8 right or more = victory (banhmi.ts).
+  if (gamified && !ctx.keepPlaying && s.banhMi && banhMiOver(s.banhMi)) {
+    const won = s.banhMi.ending === 'won';
+    return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
+  }
+  // Cắm Cờ Đồng Làng alone: the field decides (time up, or a team left with its home only); a draw is no victory.
+  if (gamified && !ctx.keepPlaying && s.fieldClaim?.ending) return fieldClaimEnd(s);
   if (s.idx + 1 >= ctx.questions.length) {
     return { ...s, phase: 'result', outcome: 'victory', event: emit(s, 'victory') };
+  }
+  // Cắm Cờ Đồng Làng: every question has the match's time (fieldClaimSeconds), no Miracle Buff.
+  if (gamified && isFieldClaimGame(ctx.config.gameMode) && ctx.fieldClaim) {
+    return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.fieldClaim.seconds, timeLeft: ctx.fieldClaim.seconds, feedback: null };
+  }
+  // Cờ vua: every question has the game's time (5/8/10 s), no Miracle Buff.
+  if (gamified && isChessGame(ctx.config.gameMode) && ctx.chess) {
+    return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.chess.seconds, timeLeft: ctx.chess.seconds, feedback: null };
+  }
+  // Võ Đài Từ Vựng: every question has the arena's time (arenaSeconds), no Miracle Buff.
+  if (gamified && isArenaGame(ctx.config.gameMode) && ctx.arenaSeconds) {
+    return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.arenaSeconds, timeLeft: ctx.arenaSeconds, feedback: null };
+  }
+
+  // Quán Bánh Mì Từ Vựng: every item has the shop's time (banhMiSeconds), no Miracle Buff.
+  if (gamified && isBanhMiGame(ctx.config.gameMode) && ctx.banhMiSeconds) {
+    return { ...s, idx: s.idx + 1, selected: null, match: null, removed: [], miracle: false, hintUnlocked: false, freezeLeft: 0, questionTime: ctx.banhMiSeconds, timeLeft: ctx.banhMiSeconds, feedback: null };
   }
 
   const idx = s.idx + 1;
@@ -451,9 +629,65 @@ export function battleReducer(ctx: BattleCtx) {
         return cast(s, a.skill, ctx);
       case 'RESET':
         return { ...initialBattleState(ctx), phase: 'playing' };
+      case 'FIELD_MOVE':
+        return fieldMove(s, a.at, a.cell, ctx);
+      case 'FIELD_CLOCK':
+        return fieldClock(s, ctx);
       case 'RESTORE':
         // Resume saved progress, but never past the end of this battle.
         return a.state.idx < ctx.questions.length ? { ...initialBattleState(ctx), ...a.state, casts: a.state.casts ?? [], event: null } : s;
     }
   };
+}
+
+// ------------------------------------------------------------- Cắm Cờ Đồng Làng (Chiếm Ô, PR 3)
+
+/** The match over: victory only when the student's team (0) won; a draw or a loss is a defeat screen. */
+function fieldClaimEnd(s: BattleState): BattleState {
+  const won = s.fieldClaim?.ending?.winner === 0;
+  return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
+}
+
+/**
+ * One turn on the field, exactly as fieldClaimPlay replays it: the clock first (an answer after the
+ * end moves nothing), then the student's move (team 0; a wanted cell against the rules is replaced
+ * by the server's own pick, fieldClaimTarget) and Bạn Máy's (team 1, by seed, one per answer). A
+ * right answer faster than a person can read is still right but plants nothing.
+ */
+function fieldMove(s: BattleState, at: number, cell: number | undefined, ctx: BattleCtx): BattleState {
+  const f = s.fieldClaim;
+  const fc = ctx.fieldClaim;
+  const q = ctx.questions[s.idx];
+  const rec = s.answers[s.answers.length - 1];
+  if (!f || !fc || !q || !rec || rec.questionId !== q.id || s.selected === null) return s;
+  const right = isAnswerCorrect(q, rec) && !raidTooFast(q, rec);
+  const t = Math.max(0, Number.isFinite(at) ? at : 0);
+  const wanted = Number.isInteger(cell) ? cell : undefined;
+  const fieldAnswers = [...(s.fieldAnswers ?? []), { right, at: t, ...(wanted === undefined ? {} : { cell: wanted }) }];
+  let next = fieldClaimTick(f, t);
+  if (!next.ending) {
+    const mine = fieldClaimApply(next, { team: 0, right, cell: wanted });
+    const bot = fieldClaimBotMove(mine, 1, fc.seed, fc.level);
+    next = fieldClaimTurn(next, [{ team: 0, right, cell: wanted }, bot], t);
+  }
+  return { ...s, fieldClaim: next, fieldAnswers };
+}
+
+/** The server's clock (ctx.fieldClaim.at) past the end: the match is over with the field as it is. */
+function fieldClock(s: BattleState, ctx: BattleCtx): BattleState {
+  const at = ctx.fieldClaim?.at;
+  if (s.phase !== 'playing' || !s.fieldClaim || typeof at !== 'number' || ctx.keepPlaying) return s;
+  const f = fieldClaimTick(s.fieldClaim, at);
+  if (!f.ending) return s;
+  return fieldClaimEnd({ ...s, fieldClaim: f, selected: s.selected });
+}
+
+// ------------------------------------------------------------- Cờ vua (PR 4b)
+
+/** The board says the game is over (ctx.chess.over): victory only when the student (White) won; a draw or a loss is a defeat screen. */
+export function chessEndState(s: BattleState, ctx: BattleCtx): BattleState {
+  const over = ctx.chess?.over;
+  if (s.phase !== 'playing' || !over || ctx.keepPlaying) return s;
+  const won = over.winner === 'w';
+  return { ...s, phase: 'result', outcome: won ? 'victory' : 'defeat', event: emit(s, won ? 'victory' : 'defeat') };
 }

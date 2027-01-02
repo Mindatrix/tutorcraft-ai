@@ -1,0 +1,149 @@
+{
+  "id": "gerund-vs-infinitive-meaning",
+  "title_vi": "Động từ đổi nghĩa với V-ing và to V (remember, forget, stop, try, regret)",
+  "title_en": "Verbs changing meaning: V-ing vs to V",
+  "group": "verb-patterns",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "remember / forget / regret + V-ing (việc ĐÃ XẢY RA trước) vs + to V (nhiệm vụ CẦN LÀM / sắp báo tin)\nstop + V-ing (bỏ hẳn việc đang làm) vs + to V (dừng lại ĐỂ làm việc khác)\ntry + V-ing (thử một cách xem có hiệu quả không) vs + to V (cố gắng hết sức để làm việc khó)",
+    "negative": "I will never forget + V-ing | Don't forget + to V",
+    "question": "Hành động đứng sau đã xảy ra trong ký ức/thói quen (V-ing) hay là mục đích/nhiệm vụ hướng tới (to V)?"
+  },
+  "usage": [
+    "Remember / Forget + V-ing: nhớ hoặc quên một kỷ niệm/việc ĐÃ LÀM trong quá khứ (I clearly remember locking the back door). Remember / Forget + to V: nhớ hoặc quên một việc PHẢI LÀM (Remember to lock the back door before leaving).",
+    "Stop + V-ing: ngừng hẳn, từ bỏ hành động đó (My uncle stopped drinking sugary soda last year). Stop + to V: dừng việc đang làm lại ĐỂ làm một việc khác (We stopped to buy cold sugarcane juice on the way).",
+    "Try + V-ing: thử một phương án/mẹo xem có tác dụng không (If the lid is stuck, try running warm water over it). Try + to V: nỗ lực, cố gắng làm một việc khó (She tried to lift the heavy stone pot alone).",
+    "Regret + V-ing: hối tiếc việc ĐÃ LÀM trong quá khứ (I regret buying those tight boots). Regret + to V: lấy làm tiếc khi SẮP thông báo tin không vui (We regret to inform you that the ferry is delayed)."
+  ],
+  "signals": [
+    "Quy tắc nhớ nhanh: V-ing hướng về QUÁ KHỨ / ĐANG DIỄN RA; to V hướng về NHIỆM VỤ / MỤC ĐÍCH SẮP TỚI",
+    "Try + V-ing thường xuất hiện trong lời gợi ý giải pháp (Why don't you try + V-ing?)",
+    "Regret + to inform / to say / to tell là cụm cố định khi báo tin buồn"
+  ],
+  "exam_traps": [
+    "Dùng \"stop to smoke\" khi muốn nói \"bỏ hút thuốc\": \"He stopped to smoke\" nghĩa là anh ấy dừng việc đang làm ĐỂ hút thuốc; bỏ hút thuốc phải là \"He stopped smoking\".",
+    "Nhầm \"I forgot locking the door\" với \"I forgot to lock the door\": quên làm nhiệm vụ khóa cửa là \"forgot to lock\".",
+    "Nhầm try + V-ing (thử cách khác) với try + to V (cố gắng làm điều khó)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Please remember turning off the stove before you go upstairs.",
+      "right": "Please remember to turn off the stove before you go upstairs.",
+      "note": "Nhắc nhớ làm một nhiệm vụ sắp tới phải dùng remember + to V."
+    },
+    {
+      "wrong": "On our hike, we stopped taking photos of the waterfall.",
+      "right": "On our hike, we stopped to take photos of the waterfall.",
+      "note": "Dừng đi bộ ĐỂ chụp ảnh dùng stop + to V (stopped taking nghĩa là ngừng chụp ảnh)."
+    },
+    {
+      "wrong": "If your throat feels dry, try to sip warm honey water.",
+      "right": "If your throat feels dry, try sipping warm honey water.",
+      "note": "Gợi ý thử một mẹo xem có đỡ không dùng try + V-ing (nhấp nước mật ong không phải việc khó)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "I will never forget watching fireflies flicker over the rice fields as a child.",
+      "vi": "Tôi sẽ không bao giờ quên cảnh ngắm đom đóm lập lòe trên cánh đồng lúa hồi nhỏ."
+    },
+    {
+      "en": "Halfway up the hill, the cyclists stopped to refill their water bottles at a spring.",
+      "vi": "Lên được nửa dốc, nhóm đạp xe dừng lại để rót thêm nước ở một con suối."
+    },
+    {
+      "en": "We regret to announce that the outdoor puppet show has been moved indoors.",
+      "vi": "Chúng tôi rất tiếc phải thông báo rằng buổi múa rối ngoài trời đã được chuyển vào trong nhà."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Oh no, I forgot ___ the library book in my backpack this morning!",
+      "options": [
+        "putting",
+        "to put",
+        "put",
+        "having put"
+      ],
+      "answerIndex": 1,
+      "explanation": "Quên thực hiện một nhiệm vụ cần làm (để sách vào ba lô) dùng forget + to V."
+    },
+    {
+      "question": "If the wooden drawer sticks, try ___ a little candle wax along the edges.",
+      "options": [
+        "to rub",
+        "rub",
+        "rubbing",
+        "rubbed"
+      ],
+      "answerIndex": 2,
+      "explanation": "Gợi ý thử một mẹo xem có hiệu quả không dùng try + V-ing (rubbing)."
+    },
+    {
+      "question": "My grandfather stopped ___ late at night after the doctor advised him to rest.",
+      "options": [
+        "working",
+        "to work",
+        "work",
+        "worked"
+      ],
+      "answerIndex": 0,
+      "explanation": "Bỏ hẳn thói quen làm việc khuya dùng stop + V-ing (stopped working)."
+    },
+    {
+      "question": "I deeply regret ___ so impatiently to my younger sister yesterday.",
+      "options": [
+        "to speak",
+        "speak",
+        "spoke",
+        "speaking"
+      ],
+      "answerIndex": 3,
+      "explanation": "Hối tiếc một việc đã làm trong quá khứ (yesterday) dùng regret + V-ing (speaking)."
+    },
+    {
+      "question": "Câu nào mang nghĩa \"Tôi nhớ rõ là mình đã gửi bức thư đó rồi\"?",
+      "options": [
+        "I remembered to mail that letter.",
+        "I remember mailing that letter.",
+        "I forgot mailing that letter.",
+        "I stopped mailing that letter."
+      ],
+      "answerIndex": 1,
+      "explanation": "Remember + V-ing diễn tả ký ức về một hành động đã hoàn tất trước đó."
+    }
+  ],
+  "related": [
+    "verbs-followed-by-gerund",
+    "verbs-followed-by-to-infinitive",
+    "reporting-verbs-patterns"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

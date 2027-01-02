@@ -1,0 +1,149 @@
+{
+  "id": "each-every-all-both-either-neither",
+  "title_vi": "Phân biệt each, every, all, both, either và neither",
+  "title_en": "Distributives: each, every, all, both, either, neither",
+  "group": "nouns",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "each / every + danh từ số ít + V số ít (each of the + N số nhiều + V số ít)\nall + danh từ số nhiều / không đếm được | both + danh từ số nhiều + V số nhiều\neither / neither + danh từ số ít + V số ít (cho ĐÚNG 2 đối tượng)",
+    "negative": "neither + N số ít + V khẳng định (nghĩa \"cả hai đều không\")",
+    "question": "Đang nói về ĐÚNG 2 đối tượng (both / either / neither / each) hay TỪ 3 đối tượng trở lên (all / every / each)?"
+  },
+  "usage": [
+    "Both (cả hai), either (một trong hai) và neither (không cái nào trong hai) CHỈ DÙNG CHO ĐÚNG 2 ĐỐI TƯỢNG: Both lanterns work well. Neither bridge is open to trucks.",
+    "Each (từng cá thể riêng lẻ, dùng từ 2 trở lên) và every (mọi cá thể gộp thành nhóm, dùng từ 3 trở lên) đều đi với danh từ số ít và động từ số ít: Each participant receives a map. Every Sunday we visit our aunt.",
+    "All dùng cho từ 3 đối tượng trở lên (all + danh từ số nhiều) hoặc danh từ không đếm được (all the flour). Không dùng all cho 2 đối tượng (dùng both).",
+    "Cấu trúc có of: each of / neither of / either of + the/these/my + danh từ số nhiều (hoặc us/them) thường chia động từ SỐ ÍT trong văn phong trang trọng: Neither of the two keys fits this padlock."
+  ],
+  "signals": [
+    "Đúng 2 người/vật -> both, either, neither (không dùng every hay all)",
+    "Each of / every one of + N số nhiều -> động từ chia số ít",
+    "Cặp liên từ tương quan: both ... and (chia số nhiều) | either ... or / neither ... nor (động từ chia theo chủ ngữ đứng GẦN nhất)"
+  ],
+  "exam_traps": [
+    "Dùng every of: KHÔNG bao giờ viết \"every of the students\" -> phải viết \"each of the students\" hoặc \"every one of the students\".",
+    "Chia sai động từ sau neither of / each of: viết \"Each of the cyclists have a bell\" -> chuẩn mực là \"Each of the cyclists has a bell\".",
+    "Dùng phủ định kép với neither: viết sai \"Neither café doesn't serve tea\" -> đúng là \"Neither café serves tea\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Every of the runners received a reusable cup at the finish line.",
+      "right": "Each of the runners received a reusable cup at the finish line.",
+      "note": "Every không đứng trực tiếp trước of; dùng each of hoặc every one of."
+    },
+    {
+      "wrong": "Neither of the two paths don't lead to the lookout tower.",
+      "right": "Neither of the two paths leads to the lookout tower.",
+      "note": "Neither đã mang nghĩa phủ định nên động từ để khẳng định (và chia số ít leads)."
+    },
+    {
+      "wrong": "She held a glowing paper lantern in every hand.",
+      "right": "She held a glowing paper lantern in each hand.",
+      "note": "Chỉ có hai bàn tay nên dùng each hand (hoặc both hands), không dùng every."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Both coastal routes are scenic, though neither route has much shade at noon.",
+      "vi": "Cả hai tuyến đường ven biển đều đẹp, dù không tuyến nào có nhiều bóng râm vào buổi trưa."
+    },
+    {
+      "en": "Each of the ceramic mugs in this set was glazed in a slightly different shade of blue.",
+      "vi": "Mỗi chiếc cốc gốm trong bộ này đều được tráng một sắc xanh hơi khác nhau."
+    },
+    {
+      "en": "You can sit on either side of the wooden boat; the view of the limestone cliffs is clear.",
+      "vi": "Bạn có thể ngồi ở bên nào của chiếc thuyền gỗ cũng được; tầm nhìn ra vách đá vôi đều rõ."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ of the two wooden bridges was wide enough for the delivery van to cross.",
+      "options": [
+        "Every",
+        "Neither",
+        "All",
+        "Both"
+      ],
+      "answerIndex": 1,
+      "explanation": "Nói về hai cây cầu (two wooden bridges) với động từ số ít was -> dùng Neither (không cây cầu nào trong hai)."
+    },
+    {
+      "question": "Each of the volunteers ___ a printed checklist before the neighborhood fair opens.",
+      "options": [
+        "receive",
+        "are receiving",
+        "receives",
+        "have received"
+      ],
+      "answerIndex": 2,
+      "explanation": "Each of + danh từ số nhiều chia động từ số ít: receives."
+    },
+    {
+      "question": "We have two spare umbrellas—you may take ___ one you prefer.",
+      "options": [
+        "either",
+        "every",
+        "all",
+        "both"
+      ],
+      "answerIndex": 0,
+      "explanation": "Chọn một trong hai chiếc ô dùng either + danh từ số ít (one)."
+    },
+    {
+      "question": "Almost ___ resident on this alley helped plant jasmine along the low wall.",
+      "options": [
+        "each",
+        "both",
+        "all",
+        "every"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau almost / nearly dùng every + danh từ số ít (almost every resident), không dùng almost each."
+    },
+    {
+      "question": "Chọn câu viết đúng ngữ pháp.",
+      "options": [
+        "Both of the bakeries is closed on Monday mornings.",
+        "Both of the bakeries are closed on Monday mornings.",
+        "Every of the bakeries is closed on Monday mornings.",
+        "Neither of the bakeries aren't open on Monday mornings."
+      ],
+      "answerIndex": 1,
+      "explanation": "Both of + danh từ số nhiều luôn chia động từ số nhiều (are closed)."
+    }
+  ],
+  "related": [
+    "some-any-no-much-many",
+    "few-a-few-little-a-little",
+    "zero-article"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

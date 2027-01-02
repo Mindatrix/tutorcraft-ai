@@ -1,0 +1,150 @@
+{
+  "id": "to-infinitive-purpose-adjectives",
+  "title_vi": "To V chỉ mục đích và đứng sau tính từ",
+  "title_en": "To-infinitive of purpose & after adjectives",
+  "group": "verb-patterns",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Chỉ mục đích: S + V ... + (in order / so as) to V\nSau tính từ: It is + tính từ + (for / of + O) + to V\nCảm xúc/sẵn sàng: S + be + happy / glad / surprised / ready / eager + to V",
+    "negative": "Chỉ mục đích phủ định: S + V ... + in order not to / so as not to + V (KHÔNG dùng not to V đứng lẻ đầu cụm mục đích)",
+    "question": "Is it easy / difficult + (for + O) + to V?"
+  },
+  "usage": [
+    "Dùng to V (hoặc trang trọng hơn là in order to / so as to V) để giải thích MỤC ĐÍCH của một hành động (\"để làm gì\"): She woke up at five to catch the sunrise over the bay.",
+    "Dùng dạng phủ định in order not to / so as not to V cho mục đích tránh điều gì: He spoke softly so as not to wake the sleeping puppy.",
+    "Dùng It is + tính từ + (for someone) + to V để nhận xét về một hành động: It is helpful for beginners to read short stories aloud.",
+    "Dùng OF (thay vì FOR) với tính từ khen chê tính cách con người (kind, generous, polite, rude, careless, wise, brave): It was very kind of you to lend me your raincoat."
+  ],
+  "signals": [
+    "Trả lời câu hỏi Why? (để làm gì) -> to V / in order to V / so as to V",
+    "Mẫu It is + adj + for/of + O + to V",
+    "Tính từ chỉ tính cách (kind, polite, clever, careless) đi với OF; tính từ chỉ mức độ khó dễ/quan trọng (easy, hard, important, safe) đi với FOR"
+  ],
+  "exam_traps": [
+    "Dùng \"for + V-ing\" để chỉ mục đích của hành động con người: viết sai \"I went to the market for buying herbs\" -> đúng là \"I went to the market to buy herbs\" (for + V-ing chỉ dùng cho công dụng của đồ vật: \"This knife is for slicing bread\").",
+    "Dùng \"not to V\" đứng lẻ để chỉ mục đích phủ định: viết \"I left early not to be late\" nghe không chuẩn -> phải viết \"I left early in order not to be late\" hoặc \"so as not to be late\".",
+    "Nhầm for và of sau tính từ: \"It was careless FOR him\" là sai -> phải là \"It was careless OF him\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "We walked down to the pier for watching the fishing boats return.",
+      "right": "We walked down to the pier to watch the fishing boats return.",
+      "note": "Chỉ mục đích hành động của người dùng to V, không dùng for + V-ing."
+    },
+    {
+      "wrong": "She checked the list twice not to forget any ingredients.",
+      "right": "She checked the list twice so as not to forget any ingredients.",
+      "note": "Mục đích phủ định dùng in order not to hoặc so as not to + V."
+    },
+    {
+      "wrong": "It was very thoughtful for your neighbor to share fresh pomelos.",
+      "right": "It was very thoughtful of your neighbor to share fresh pomelos.",
+      "note": "Thoughtful nhận xét tính cách/cách cư xử nên đi với giới từ of."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Minh saved part of his allowance every week to buy a sturdy sketching easel.",
+      "vi": "Minh để dành một phần tiền tiêu vặt mỗi tuần để mua một chiếc giá vẽ chắc chắn."
+    },
+    {
+      "en": "We packed the ceramic bowls in newspapers so as not to chip them during the move.",
+      "vi": "Chúng tôi gói mấy chiếc bát gốm bằng giấy báo để không làm sứt mẻ chúng khi chuyển nhà."
+    },
+    {
+      "en": "It is surprisingly easy for young learners to memorize rhymes set to music.",
+      "vi": "Thật bất ngờ là người học nhỏ tuổi rất dễ thuộc các câu vè phổ nhạc."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Hoa stopped by the stationery shop ___ a fresh pack of charcoal pencils.",
+      "options": [
+        "for buying",
+        "to buy",
+        "buying",
+        "buy"
+      ],
+      "answerIndex": 1,
+      "explanation": "Chỉ mục đích hành động (ghé tiệm để mua bút) dùng to V (to buy)."
+    },
+    {
+      "question": "He tiptoed across the wooden porch ___ wake his sleeping grandfather.",
+      "options": [
+        "not to",
+        "for not",
+        "so as not to",
+        "in order to not"
+      ],
+      "answerIndex": 2,
+      "explanation": "Chỉ mục đích phủ định chuẩn là so as not to + V (hoặc in order not to + V)."
+    },
+    {
+      "question": "It was very generous ___ your uncle to donate twenty folding chairs to the club.",
+      "options": [
+        "of",
+        "for",
+        "to",
+        "with"
+      ],
+      "answerIndex": 0,
+      "explanation": "Generous là tính từ nhận xét tính cách nên dùng It is + adj + of + someone + to V."
+    },
+    {
+      "question": "I was relieved ___ that every hiker had returned to camp before the drizzle began.",
+      "options": [
+        "hearing",
+        "hear",
+        "heard",
+        "to hear"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau tính từ chỉ cảm xúc (relieved, glad, surprised) dùng to V (to hear)."
+    },
+    {
+      "question": "It is essential ___ cyclists to check their rear lights before riding at dusk.",
+      "options": [
+        "of",
+        "for",
+        "to",
+        "by"
+      ],
+      "answerIndex": 1,
+      "explanation": "Essential đánh giá mức độ cần thiết của việc làm nên đi với giới từ for."
+    }
+  ],
+  "related": [
+    "verbs-followed-by-to-infinitive",
+    "enough-and-too",
+    "bare-infinitive-patterns"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

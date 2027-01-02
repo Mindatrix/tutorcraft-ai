@@ -1,0 +1,150 @@
+{
+  "id": "polite-conditional-requests",
+  "title_vi": "Dùng if phi thực tế trong lời đề nghị và yêu cầu lịch sự",
+  "title_en": "Unreal if in polite requests",
+  "group": "conditionals",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "speaking",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "If you could + V, (I would really appreciate it / that would be great)\nI was wondering if + S + could / would + V\nIt would be helpful if + S + could / V2/ed",
+    "negative": "Would you mind if + S + didn't + V?",
+    "question": "Would you mind if I + V2/ed?\nDo you mind if I + V (hiện tại đơn)?"
+  },
+  "usage": [
+    "Dùng quá khứ giả định (could, would, V2/ed, was wondering) trong câu yêu cầu để làm dịu giọng, tạo cảm giác tôn trọng và không ép buộc người nghe: I was wondering if you could check this paragraph for me.",
+    "Cụm \"If you could...\" đôi khi đứng một mình (lược bỏ vế chính) như một lời nhờ vả rất lịch sự trong email hoặc giao tiếp công sở: If you could sign at the bottom of the page, please.",
+    "Cấu trúc Would you mind if I + V2/ed? dùng để xin phép lịch sự; lưu ý câu trả lời đồng ý là \"No, not at all\" / \"Of course not\" (Không, tôi không phiền đâu)."
+  ],
+  "signals": [
+    "I was wondering if..., Would you mind if I..., If you could..., I would appreciate it if you could...",
+    "Thì quá khứ đơn / quá khứ tiếp diễn trong các mẫu này KHÔNG chỉ quá khứ mà chỉ sự lịch sự ở hiện tại",
+    "Vế sau if trong lời nhờ vả lịch sự ĐƯỢC PHÉP dùng could hoặc would (ngoại lệ so với quy tắc chung của mệnh đề if)"
+  ],
+  "exam_traps": [
+    "Trả lời \"Yes, go ahead\" cho câu hỏi Would you mind if I opened the window?: mind nghĩa là \"phiền\", nên đồng ý phải nói \"No, not at all\" / \"No, go ahead\".",
+    "Đảo trợ động từ thành dạng câu hỏi sau I was wondering if: viết sai \"I was wondering if could you help me\" -> đúng là \"I was wondering if you could help me\" (trật tự câu trần thuật S + V).",
+    "Trộn thì sai cặp: Do you mind if I + V (hiện tại đơn), còn Would you mind if I + V2/ed (quá khứ đơn)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I was wondering if could you lend me your stapler.",
+      "right": "I was wondering if you could lend me your stapler.",
+      "note": "Sau if là mệnh đề trần thuật (you could), không đảo could lên trước chủ ngữ."
+    },
+    {
+      "wrong": "Would you mind if I borrow your pen for a moment?",
+      "right": "Would you mind if I borrowed your pen for a moment?",
+      "note": "Would you mind if đi với quá khứ đơn (borrowed) để giữ đồng bộ mức độ lịch sự."
+    },
+    {
+      "wrong": "I would appreciate if you will reply before Friday.",
+      "right": "I would appreciate it if you could reply before Friday.",
+      "note": "Cần tân ngữ it sau appreciate và dùng could (hoặc quá khứ đơn) sau if."
+    }
+  ],
+  "examples": [
+    {
+      "en": "I was wondering if you could move your bicycle a little so the gate opens fully.",
+      "vi": "Không biết bạn có thể dắt xe đạp sang một chút để cổng mở hết được không."
+    },
+    {
+      "en": "Would you mind if I opened the side window for some fresh breeze?",
+      "vi": "Bạn có phiền không nếu tôi mở cửa sổ bên hông cho thoáng gió?"
+    },
+    {
+      "en": "I would really appreciate it if you could send the updated timetable by noon.",
+      "vi": "Tôi sẽ rất cảm kích nếu bạn có thể gửi lịch học cập nhật trước buổi trưa."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "I was wondering if ___ look over my slides before tomorrow's club meeting.",
+      "options": [
+        "could you",
+        "you could",
+        "will you",
+        "do you"
+      ],
+      "answerIndex": 1,
+      "explanation": "Sau I was wondering if dùng trật tự câu trần thuật S + could + V (you could)."
+    },
+    {
+      "question": "Would you mind if I ___ a quick photo of the handmade ceramic bowls?",
+      "options": [
+        "take",
+        "will take",
+        "took",
+        "taking"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cấu trúc xin phép lịch sự Would you mind if I + V2/ed (took)."
+    },
+    {
+      "question": "— \"Would you mind if I sat at this end of the bench?\" — \"___\"",
+      "options": [
+        "Not at all, please sit down.",
+        "Yes, please sit down.",
+        "Yes, I mind.",
+        "No, you couldn't."
+      ],
+      "answerIndex": 0,
+      "explanation": "Đồng ý cho người khác làm gì với Would you mind phải trả lời phủ định: Not at all (Không phiền chút nào)."
+    },
+    {
+      "question": "We would really appreciate ___ if you could keep your voice low near the reading corner.",
+      "options": [
+        "that",
+        "this",
+        "so",
+        "it"
+      ],
+      "answerIndex": 3,
+      "explanation": "Cụm cố định trong yêu cầu lịch sự là appreciate it if + S + could + V."
+    },
+    {
+      "question": "Chọn câu nhờ vả lịch sự viết đúng.",
+      "options": [
+        "If you will could pass me the salt, please.",
+        "If you could pass me the salt, please.",
+        "I was wondering if would you pass me the salt.",
+        "Do you mind if I passed you the salt?"
+      ],
+      "answerIndex": 1,
+      "explanation": "Cụm If you could + V, please là cách nhờ vả rất lịch sự và tự nhiên."
+    }
+  ],
+  "related": [
+    "second-conditional",
+    "implied-reduced-conditionals",
+    "conditional-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

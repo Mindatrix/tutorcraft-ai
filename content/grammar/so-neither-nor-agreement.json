@@ -1,0 +1,150 @@
+{
+  "id": "so-neither-nor-agreement",
+  "title_vi": "Diễn tả sự đồng tình (So do I / Neither do I / Too / Either)",
+  "title_en": "Agreeing with So / Neither / Too / Either",
+  "group": "sentences",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Đồng tình với câu khẳng định:\nSo + trợ ĐT / be / modal + S (So do I / So am I / So can she)\nHOẶC S + trợ ĐT + too (I do, too)",
+    "negative": "Đồng tình với câu phủ định:\nNeither / Nor + trợ ĐT (khẳng định) + S (Neither do I / Neither was he)\nHOẶC S + trợ ĐT (phủ định) + either (I don't, either)",
+    "question": "Trợ động từ phải khớp đúng thì và động từ của câu trước (be -> be, can -> can, V thường hiện tại -> do/does, quá khứ -> did)."
+  },
+  "usage": [
+    "Dùng So + trợ ĐT + S hoặc S + trợ ĐT + too để đồng tình với một phát biểu khẳng định (I love iced lotus tea. — So do I / I do, too).",
+    "Dùng Neither / Nor + trợ ĐT + S hoặc S + trợ ĐT phủ định + either để đồng tình với một phát biểu phủ định (I haven't visited Phu Quoc. — Neither have I / I haven't, either).",
+    "Trong giao tiếp thân mật có thể đáp ngắn gọn Me too (khẳng định) hoặc Me neither (phủ định).",
+    "Lưu ý câu có trạng từ phủ định (never, rarely, hardly) mang nghĩa phủ định nên phải đáp bằng Neither / Nor (I never drink soda. — Neither do I)."
+  ],
+  "signals": [
+    "Câu trước khẳng định -> So + trợ ĐT + S hoặc ... too",
+    "Câu trước phủ định (not, never, rarely) -> Neither / Nor + trợ ĐT + S hoặc ... not either",
+    "Sau So / Neither luôn đảo trợ động từ lên trước chủ ngữ"
+  ],
+  "exam_traps": [
+    "Quên đảo trợ động từ sau So / Neither: viết sai \"So I do\" hoặc \"Neither I am\" -> phải đảo thành \"So do I\", \"Neither am I\".",
+    "Dùng phủ định kép với Neither: viết sai \"Neither don't I\" -> bản thân Neither đã phủ định, phải viết \"Neither do I\".",
+    "Dùng too để đồng tình với câu phủ định: viết sai \"I can't swim. — I can't too\" -> phải dùng either (\"I can't, either\") hoặc \"Neither can I\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Minh enjoyed the science museum yesterday. — So I did.",
+      "right": "Minh enjoyed the science museum yesterday. — So did I.",
+      "note": "Sau So luôn đảo trợ động từ (did) lên trước chủ ngữ (I)."
+    },
+    {
+      "wrong": "My sister doesn't eat spicy chili. — Neither don't I.",
+      "right": "My sister doesn't eat spicy chili. — Neither do I.",
+      "note": "Neither đã mang nghĩa phủ định nên trợ động từ theo sau ở dạng khẳng định (do)."
+    },
+    {
+      "wrong": "I wasn't ready for the surprise quiz. — I wasn't, too.",
+      "right": "I wasn't ready for the surprise quiz. — I wasn't, either.",
+      "note": "Đồng tình với câu phủ định đặt ở cuối câu phải dùng either, không dùng too."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Linh has finished her geography poster, and so has her partner.",
+      "vi": "Linh đã làm xong áp phích địa lý, và bạn cùng nhóm của cô ấy cũng vậy."
+    },
+    {
+      "en": "I cannot stay up past midnight before an exam. — Neither can I.",
+      "vi": "Tôi không thể thức quá nửa đêm trước kỳ thi. — Tôi cũng không thể."
+    },
+    {
+      "en": "Our town doesn't have a subway line yet, and the neighboring province doesn't either.",
+      "vi": "Thị trấn chúng tôi chưa có tuyến tàu điện ngầm, và tỉnh lân cận cũng vậy."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My aunt grows white orchids on her porch. — ___ my grandmother.",
+      "options": [
+        "So is",
+        "So does",
+        "Neither does",
+        "So grows"
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu trước là khẳng định ở hiện tại đơn với động từ thường (grows) -> đáp bằng So does + chủ ngữ số ít."
+    },
+    {
+      "question": "We didn't catch the early ferry this morning. — ___.",
+      "options": [
+        "Neither did we",
+        "Neither didn't we",
+        "So did we",
+        "We didn't too"
+      ],
+      "answerIndex": 0,
+      "explanation": "Câu trước phủ định ở quá khứ đơn (didn't) -> đồng tình bằng Neither did we."
+    },
+    {
+      "question": "I am really excited about next week's lantern parade. — ___!",
+      "options": [
+        "So do I",
+        "Neither am I",
+        "So am I",
+        "I am either"
+      ],
+      "answerIndex": 2,
+      "explanation": "Câu trước dùng to be (am) ở dạng khẳng định nên đáp bằng So am I."
+    },
+    {
+      "question": "Nam has never tried rock climbing before, and his cousin hasn't ___.",
+      "options": [
+        "too",
+        "neither",
+        "so",
+        "either"
+      ],
+      "answerIndex": 3,
+      "explanation": "Ở cuối câu phủ định (hasn't) dùng either để diễn tả \"cũng không\"."
+    },
+    {
+      "question": "Chọn câu trả lời đồng tình ĐÚNG ngữ pháp cho \"I rarely drink sweet soda\".",
+      "options": [
+        "So do I.",
+        "Neither do I.",
+        "Neither don't I.",
+        "I rarely too."
+      ],
+      "answerIndex": 1,
+      "explanation": "Rarely mang nghĩa phủ định (hiếm khi) nên câu đồng tình phải dùng Neither do I."
+    }
+  ],
+  "related": [
+    "yes-no-questions-auxiliaries",
+    "ellipsis-and-substitution",
+    "each-every-all-both-either-neither"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

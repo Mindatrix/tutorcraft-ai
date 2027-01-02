@@ -1,0 +1,150 @@
+{
+  "id": "passive-continuous",
+  "title_vi": "Câu bị động các thì tiếp diễn",
+  "title_en": "Passive voice: continuous tenses",
+  "group": "passive",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Hiện tại tiếp diễn: S + am / is / are + being + V3/ed\nQuá khứ tiếp diễn: S + was / were + being + V3/ed",
+    "negative": "Hiện tại tiếp diễn: S + am / is / are + not + being + V3/ed\nQuá khứ tiếp diễn: S + was / were + not + being + V3/ed",
+    "question": "Am / Is / Are + S + being + V3/ed?\nWas / Were + S + being + V3/ed?"
+  },
+  "usage": [
+    "Diễn tả một việc đang được thực hiện ngay lúc nói: The road in front of our school is being widened right now.",
+    "Diễn tả một việc đang được thực hiện tại một thời điểm cụ thể trong quá khứ: Dinner was being cooked when the power went out.",
+    "Nhấn mạnh quá trình đang diễn ra hơn là người thực hiện: Your bicycle is still being checked by the mechanic."
+  ],
+  "signals": [
+    "now, right now, at the moment, currently (hiện tại tiếp diễn)",
+    "at 8 p.m. yesterday, when + quá khứ đơn, while (quá khứ tiếp diễn)",
+    "Từ khóa being đứng giữa be và V3/ed"
+  ],
+  "exam_traps": [
+    "Thiếu being: viết \"The room is cleaned right now\" (bị động hiện tại đơn) thay vì \"The room is being cleaned right now\".",
+    "Nhầm being thành been: viết \"The bridge was been repaired\" thay vì \"The bridge was being repaired\".",
+    "Tránh dùng bị động cho tương lai tiếp diễn (will be being + V3/ed) vì câu rất nặng nề; tiếng Anh tự nhiên dùng câu chủ động hoặc tương lai đơn bị động."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "A new library is building near the park.",
+      "right": "A new library is being built near the park.",
+      "note": "Thư viện không tự xây được; cần bị động tiếp diễn is being + V3/ed."
+    },
+    {
+      "wrong": "The roof was been fixed when we arrived.",
+      "right": "The roof was being fixed when we arrived.",
+      "note": "Bị động tiếp diễn dùng being, còn been dùng cho các thì hoàn thành."
+    },
+    {
+      "wrong": "My shoes are being polish at the moment.",
+      "right": "My shoes are being polished at the moment.",
+      "note": "Sau being vẫn phải chia động từ chính ở dạng phân từ hai V3/ed."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The community hall is being decorated for the autumn lantern night.",
+      "vi": "Nhà văn hóa khu phố đang được trang trí cho đêm hội đèn lồng mùa thu."
+    },
+    {
+      "en": "The injured stray dog was being examined by the vet when I called.",
+      "vi": "Chú chó đi lạc bị thương đang được bác sĩ thú y khám khi tôi gọi điện."
+    },
+    {
+      "en": "Are the test papers still being graded this afternoon?",
+      "vi": "Chiều nay các bài kiểm tra vẫn đang được chấm phải không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Please use the side door because the front steps ___ right now.",
+      "options": [
+        "are painted",
+        "are painting",
+        "are being painted",
+        "have being painted"
+      ],
+      "answerIndex": 2,
+      "explanation": "Có right now và chủ ngữ the front steps chịu tác động nên dùng bị động hiện tại tiếp diễn: are being painted."
+    },
+    {
+      "question": "When we passed the bakery at six, fresh rolls ___ out of the oven.",
+      "options": [
+        "were being taken",
+        "were taking",
+        "are being taken",
+        "was being taken"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hành động đang diễn ra tại thời điểm quá khứ (When we passed...) với chủ ngữ số nhiều fresh rolls: were being taken."
+    },
+    {
+      "question": "Your laptop ___ at the moment, so you can pick it up tomorrow.",
+      "options": [
+        "is been repaired",
+        "is being repaired",
+        "was repaired",
+        "is repairing"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hiện tại tiếp diễn bị động có cấu trúc is + being + V3/ed."
+    },
+    {
+      "question": "Why ___ the old trees along the river being cut down yesterday?",
+      "options": [
+        "are",
+        "did",
+        "was",
+        "were"
+      ],
+      "answerIndex": 3,
+      "explanation": "Chủ ngữ số nhiều the old trees ở quá khứ tiếp diễn dùng trợ động từ were."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "The film is being shoot in a small coastal town.",
+        "The film is been shot in a small coastal town.",
+        "The film is shooting in a small coastal town.",
+        "The film is being shot in a small coastal town."
+      ],
+      "answerIndex": 3,
+      "explanation": "Phân từ hai của shoot là shot; bị động hiện tại tiếp diễn là is being shot."
+    }
+  ],
+  "related": [
+    "present-continuous",
+    "past-continuous",
+    "passive-present-past-simple",
+    "passive-perfect"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

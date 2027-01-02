@@ -4,6 +4,9 @@ import { wordCount } from './normalize';
 import { battleReducer, initialBattleState, type BattleCtx, type BattleState } from './battleState';
 import { FREEZE_SECONDS } from './skills';
 import { minPlausibleMs, type AnswerTiming } from './anticheat';
+// Cờ vua (PR 4b, 20/12/2026): its own lines below, added only; the other games' lines are untouched.
+import { isAnswerCorrect } from './questionTypes';
+import { chessEndState } from './battleState';
 
 // Server-authoritative battle sessions. The server stores only an action log
 // stamped with ITS OWN clock and rebuilds the battle by replaying it through the
@@ -43,12 +46,41 @@ export type SessionLogEntry =
    * casts the line before each question. Sessions without it replay exactly as before.
    */
   | { t: 'flow'; flow: 'cast'; at: number }
+  /** The same, for a session tried as Võ Đài Từ Vựng ("?thu-vo-dai=1", PR 3b): its rules are kept in the log. */
+  | { t: 'flow'; flow: 'cast'; at: number; arena: 1 }
+  /** The same, for a session tried as Quán Bánh Mì Từ Vựng ("?thu-banh-mi=1", PR 3b): its rules are kept in the log. */
+  | { t: 'flow'; flow: 'cast'; at: number; banhMi: 1 }
+  /** The same, for a session tried as Cắm Cờ Đồng Làng ("?thu-chiem-o=1", Chiếm Ô PR 3): its rules are kept in the log. */
+  | { t: 'flow'; flow: 'cast'; at: number; fieldClaim: 1 }
+  /**
+   * Cắm Cờ Đồng Làng (Chiếm Ô, PR 3): an answer with the cell the student aimed at (0–35). Only the
+   * server reads it; a cell against the rules is replaced by the server's own pick (fieldClaimTarget).
+   */
+  | ({ t: 'answer'; qid: number; chosen: number; at: number; grade?: Grade; response?: string; cell?: number } & SlotStamp)
   /**
    * Cast flow: the student cast the line, so the server served question `qid` now. Its clock starts
    * here (never earlier than the usual FEEDBACK_MS after the last answer). Only the first one per
    * question counts: a repeated cast (lost reply, double tap, reload) keeps the first time.
    */
   | { t: 'ready'; qid: number; at: number }
+  /** The same, for a session tried as Cờ vua ("?thu-co-vua=1", PR 4b): its rules are kept in the log. */
+  | { t: 'flow'; flow: 'cast'; at: number; chess: 1 }
+  /**
+   * Cờ vua (PR 4b): the student's move after a right answer, as UCI (`e2e4`, `e7e8q`), with the
+   * number of half-turns played before it (`ply`, passes included). `uci` null = the 60 seconds ran
+   * out (written by the server): the turn passes. Checked on every replay with chess.ts.
+   */
+  | { t: 'move'; ply: number; uci: string | null; at: number }
+  /**
+   * Cờ vua: the bot's turn, written by the server right after the student's (decision 1, 20/12/2026).
+   * `uci` null = the bot answered its question wrong (chessBotAnswersCorrectly, never logged): it
+   * passes. Checked on every replay with chess.ts like the student's moves.
+   */
+  | { t: 'bot'; uci: string | null; at: number }
+  /** Cờ vua: the bot accepted the student's draw offer (Q18). A refused offer is not logged. */
+  | { t: 'draw'; at: number }
+  /** Cờ vua: the student resigned. */
+  | { t: 'resign'; at: number }
   /**
    * Đấu Boss (06/12/2026): the student tapped past the feedback, so question `qid` was shown now.
    * Its clock starts here, clamped to [last answer + TAP_MIN_MS, last answer + FEEDBACK_MS]. Only
@@ -70,6 +102,8 @@ export interface Rebuilt {
   /** Đấu Boss tap: server time of the last answer, and whether the current question was tapped to. */
   lastAnswerAt?: number | null;
   tapped?: boolean;
+  /** Cờ vua: every answered question in order (its log entry, server time, right or not): the turns chessSession.ts replays. */
+  chessTurns?: { logIdx: number; at: number; right: boolean }[];
 }
 
 export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLogEntry[]): Rebuilt {
@@ -83,6 +117,7 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
   let servedQid: number | null = null;
   let lastAnswerAt: number | null = null;
   let tappedQid: number | null = null;
+  const chessTurns: { logIdx: number; at: number; right: boolean }[] = [];
 
   for (const e of log) {
     if (s.phase !== 'playing') break;
@@ -115,6 +150,7 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
       continue;
     }
     if (e.t === 'golden') continue; // class matches only (classSession.ts)
+    if (e.t === 'move' || e.t === 'bot' || e.t === 'draw' || e.t === 'resign') continue; // Cờ vua: the board is chessSession.ts's
     if (e.qid !== q.id) continue; // stale or forged answer for another question
 
     // Time spent frozen doesn't count — but only the part that actually elapsed.
@@ -141,6 +177,10 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
       typed = response ? wordCount(response) : 0;
       s = reduce(s, { type: 'ANSWER', idx: chosen, grade, response });
     }
+    // Cắm Cờ Đồng Làng: the answer is a move on the field too (the aimed cell, its time since the start).
+    if (ctx.fieldClaim) s = reduce(s, { type: 'FIELD_MOVE', at: e.at - (ctx.fieldClaim.startAt ?? startedAt), cell: e.t === 'answer' && 'cell' in e ? e.cell : undefined });
+    // Cờ vua: this answer decides the student's turn (right = a move, wrong or late = the turn passes).
+    if (ctx.chess) chessTurns.push({ logIdx: log.indexOf(e), at: e.at, right: s.answers.length > 0 && isAnswerCorrect(q, s.answers[s.answers.length - 1]) });
     afterLastAnswer = s;
     timings.push({ questionId: q.id, elapsedMs: elapsed - frozenMs, minPlausibleMs: minPlausibleMs(q, typed), timedOut, typedWords: typed });
     s = reduce(s, { type: 'NEXT' });
@@ -148,6 +188,10 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
     lastAnswerAt = e.at;
     freezeAt = null;
   }
+  // Cắm Cờ Đồng Làng: the server's clock may have ended the match since the last answer.
+  if (ctx.fieldClaim) s = reduce(s, { type: 'FIELD_CLOCK' });
+  // Cờ vua: the board (chessSession.ts) may have ended the game.
+  if (ctx.chess?.over) s = chessEndState(s, ctx);
   const current = s.phase === 'playing' ? ctx.questions[s.idx] : undefined;
   return {
     state: s,
@@ -158,6 +202,7 @@ export function rebuildSession(ctx: BattleCtx, startedAt: number, log: SessionLo
     served: !castFlow || (!!current && servedQid === current.id),
     lastAnswerAt,
     tapped: !!current && tappedQid === current.id,
+    ...(ctx.chess ? { chessTurns } : {}),
   };
 }
 

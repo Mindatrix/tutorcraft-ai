@@ -1,0 +1,149 @@
+{
+  "id": "passive-future",
+  "title_vi": "Câu bị động thì tương lai",
+  "title_en": "Passive voice: future forms",
+  "group": "passive",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Tương lai đơn: S + will + be + V3/ed\nTương lai gần: S + am / is / are + going to + be + V3/ed",
+    "negative": "Tương lai đơn: S + won't + be + V3/ed\nTương lai gần: S + am / is / are + not + going to + be + V3/ed",
+    "question": "Will + S + be + V3/ed?\nAm / Is / Are + S + going to + be + V3/ed?"
+  },
+  "usage": [
+    "Diễn tả việc sẽ được thực hiện trong tương lai (dự đoán, thông báo, lời hứa): The winners will be announced on Friday.",
+    "Diễn tả kế hoạch đã định sẵn sẽ được thực hiện với be going to: The old playground is going to be rebuilt next month.",
+    "Có thể dùng tương lai hoàn thành bị động (will have been + V3/ed) cho việc sẽ hoàn tất trước một mốc tương lai: The tunnel will have been completed by December."
+  ],
+  "signals": [
+    "tomorrow, next week / month / year, soon, in the future",
+    "by + mốc thời gian tương lai (khi dùng will have been + V3/ed)",
+    "Cụm will be + V3/ed hoặc be going to be + V3/ed"
+  ],
+  "exam_traps": [
+    "Thiếu be sau will hoặc going to: viết \"The prizes will given tomorrow\" thay vì \"The prizes will be given tomorrow\".",
+    "Chia nhầm be thành is/are sau will: viết \"The room will is cleaned\" thay vì \"The room will be cleaned\".",
+    "Trong mệnh đề thời gian (when, as soon as, before) chỉ tương lai, dùng bị động hiện tại đơn thay vì will be: \"Once the form is signed, we will mail it.\""
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The results will announce next Monday.",
+      "right": "The results will be announced next Monday.",
+      "note": "Kết quả được công bố, nên cần cấu trúc will be + V3/ed."
+    },
+    {
+      "wrong": "The fence is going to painted this weekend.",
+      "right": "The fence is going to be painted this weekend.",
+      "note": "Sau be going to cần có be trước phân từ hai V3/ed."
+    },
+    {
+      "wrong": "When the bridge will be finished, traffic will move faster.",
+      "right": "When the bridge is finished, traffic will move faster.",
+      "note": "Mệnh đề trạng ngữ chỉ thời gian (when) không dùng will, chuyển sang hiện tại đơn bị động."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Every volunteer will be given a reusable water bottle at the entrance.",
+      "vi": "Mỗi tình nguyện viên sẽ được phát một bình nước tái sử dụng tại cổng vào."
+    },
+    {
+      "en": "The community garden is going to be expanded next spring.",
+      "vi": "Khu vườn cộng đồng sắp được mở rộng vào mùa xuân tới."
+    },
+    {
+      "en": "Will the broken streetlight be replaced before the weekend?",
+      "vi": "Chiếc đèn đường bị hỏng sẽ được thay trước cuối tuần chứ?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The final schedule ___ to all students by email tomorrow morning.",
+      "options": [
+        "will send",
+        "will be sent",
+        "is sending",
+        "will been sent"
+      ],
+      "answerIndex": 1,
+      "explanation": "Lịch trình được gửi đi trong tương lai (tomorrow) dùng will be + V3/ed."
+    },
+    {
+      "question": "That old warehouse ___ into a neighborhood bookstore next year.",
+      "options": [
+        "is going to turn",
+        "going to be turned",
+        "is going to be turned",
+        "will going to be turned"
+      ],
+      "answerIndex": 2,
+      "explanation": "Kế hoạch tương lai gần dạng bị động: is going to be + V3/ed."
+    },
+    {
+      "question": "Please wait here until your name ___ by the receptionist.",
+      "options": [
+        "is called",
+        "will be called",
+        "was called",
+        "be called"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sau liên từ thời gian until chỉ tương lai dùng hiện tại đơn bị động: is called."
+    },
+    {
+      "question": "Don't worry—your umbrella won't ___ behind on the bus.",
+      "options": [
+        "leaving",
+        "left",
+        "been left",
+        "be left"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau won't phải là động từ nguyên mẫu be + V3/ed (be left)."
+    },
+    {
+      "question": "By next Friday, all the classroom desks ___ repainted.",
+      "options": [
+        "will have been",
+        "will have being",
+        "will been",
+        "have been"
+      ],
+      "answerIndex": 0,
+      "explanation": "Có By next Friday (trước một mốc tương lai) dùng tương lai hoàn thành bị động: will have been + V3/ed."
+    }
+  ],
+  "related": [
+    "future-simple",
+    "passive-present-past-simple",
+    "passive-modals"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

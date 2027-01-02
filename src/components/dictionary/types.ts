@@ -16,6 +16,10 @@ export interface DictionarySourceMeta {
 export interface DictionarySense {
   id: string;
   partOfSpeech: PartOfSpeech;
+  /** Phiên âm IPA chuẩn Mỹ riêng cho nét nghĩa này (chỉ ghi khi khác IPA cấp mục từ) */
+  ipa?: string;
+  /** Phiên âm IPA chuẩn Anh riêng cho nét nghĩa này (chỉ ghi khi khác ipaUk cấp mục từ) */
+  ipaUk?: string;
   vietnamese: string;
   englishDef: string;
   exampleEn: string;
@@ -33,6 +37,8 @@ export interface DictionaryEntry {
   senses: DictionarySense[];
   relatedWords?: string[];
   source: DictionarySourceMeta;
+  /** Đánh dấu mục đã được viết lại qua lớp nội dung (vẫn giữ reviewStatus: 'draft' chờ gia sư duyệt). */
+  contentOrigin?: 'ai-rewrite';
 }
 
 export interface DictionarySuggestion {
@@ -51,16 +57,29 @@ export interface HistoryItem {
   lookedUpAt: string;
 }
 
+export interface ComponentWordMatch {
+  token: string;
+  matchedViaLemma?: string;
+  suggestion: DictionarySuggestion;
+}
+
 export type LookupResult =
   | {
       status: 'found';
       query: string;
       entry: DictionaryEntry;
+      /** Nếu khớp qua biến thể (vd: went -> go, children -> child), lưu cặp gốc để hiển thị thông báo rõ. */
+      matchedViaLemma?: {
+        original: string;
+        lemma: string;
+      };
     }
   | {
       status: 'not_found';
       query: string;
       suggestions: DictionarySuggestion[];
+      /** Các từ thành phần tìm thấy trong kho khi truy vấn là cụm nhiều từ chưa có. */
+      componentMatches?: ComponentWordMatch[];
     }
   | {
       status: 'error';

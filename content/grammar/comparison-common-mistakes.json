@@ -1,0 +1,149 @@
+{
+  "id": "comparison-common-mistakes",
+  "title_vi": "Các lỗi hay gặp của học sinh Việt khi dùng câu so sánh",
+  "title_en": "Common comparison mistakes",
+  "group": "adjectives",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "error-correction",
+    "sentence-rewrite"
+  ],
+  "form": {
+    "affirmative": "4 điểm cần tự kiểm:\n1. So sánh ĐÚNG đối tượng ngang hàng (dùng that of / those of để tránh so sánh khập khiễng)\n2. Loại trừ chính nó trong nhóm bằng any other + danh từ số ít\n3. Không dùng very trước so sánh hơn (dùng much / far / a lot)\n4. Không gộp more + -er, không viết twice more than",
+    "negative": "Không viết: more better, very taller, the weather in Hue is warmer than Da Lat (thiếu that of)",
+    "question": "Hai vế đặt cạnh từ than có cùng loại đối tượng không?"
+  },
+  "usage": [
+    "Lỗi 1 — So sánh khập khiễng (thiếu that of / those of): không so sánh \"thời tiết ở Huế\" với \"thành phố Đà Lạt\" (The weather in Hue is warmer than Da Lat -> SAI); phải thêm that of (số ít) hoặc those of (số nhiều): The weather in Hue is warmer than that in Da Lat.",
+    "Lỗi 2 — Quên từ other khi so sánh một thành viên với cả nhóm của chính nó: \"Minh is taller than any student in his class\" bị vô lý vì Minh cũng nằm trong lớp -> phải viết \"taller than any other student in his class\".",
+    "Lỗi 3 — Dùng nhầm tính từ thay vì trạng từ khi so sánh hành động: \"She sings more beautiful than me\" là SAI -> phải dùng trạng từ \"more beautifully\".",
+    "Lỗi 4 — Nhầm fewer (đếm được số nhiều: fewer mistakes) với less (không đếm được: less noise, less sugar), và dùng then (rồi thì) thay vì than (so với)."
+  ],
+  "signals": [
+    "Hai danh từ đứng hai bên từ than phải cùng hạng mục (giá vs giá, dân số vs dân số, khí hậu vs khí hậu)",
+    "Any other + danh từ số ít (trong cùng nhóm)",
+    "Fewer + danh từ đếm được số nhiều | Less + danh từ không đếm được"
+  ],
+  "exam_traps": [
+    "Viết nhầm than thành then: \"older then me\" là lỗi chính tả rất hay gặp.",
+    "Dùng less cho danh từ đếm được số nhiều: viết sai \"less bicycles\" -> chuẩn mực là \"fewer bicycles\".",
+    "Dùng tính từ so sánh hơn cho động từ thường: \"He drives more careful than before\" -> phải sửa thành \"more carefully\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The streets in Hoi An are narrower than Da Nang.",
+      "right": "The streets in Hoi An are narrower than those in Da Nang.",
+      "note": "Phải so sánh \"con phố\" với \"những con phố\" bằng đại từ thay thế số nhiều those."
+    },
+    {
+      "wrong": "Hoa is faster than any runner on her school team.",
+      "right": "Hoa is faster than any other runner on her school team.",
+      "note": "Hoa thuộc chính đội đó nên phải thêm other (any other runner) để loại trừ Hoa ra."
+    },
+    {
+      "wrong": "This term we made less spelling errors than last term.",
+      "right": "This term we made fewer spelling errors than last term.",
+      "note": "Errors là danh từ đếm được số nhiều nên dùng fewer, không dùng less."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The aroma of roasted Robusta is stronger than that of light-roast Arabica.",
+      "vi": "Hương thơm của cà phê Robusta rang đậm nồng hơn hương của Arabica rang nhạt."
+    },
+    {
+      "en": "That old banyan tree is wider than any other tree in the village square.",
+      "vi": "Cây đa cổ thụ đó to hơn bất kỳ cây nào khác ở quảng trường làng."
+    },
+    {
+      "en": "After adding the bike lane, the avenue saw far fewer traffic jams.",
+      "vi": "Sau khi mở làn xe đạp, đại lộ giảm hẳn các vụ ùn tắc giao thông."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "The winter temperatures in Sa Pa are much lower than ___ in Nha Trang.",
+      "options": [
+        "that",
+        "those",
+        "it",
+        "them"
+      ],
+      "answerIndex": 1,
+      "explanation": "Thay thế cho danh từ số nhiều temperatures trong phép so sánh dùng those."
+    },
+    {
+      "question": "Our riverside park attracts ___ litter now that volunteers empty the bins twice a day.",
+      "options": [
+        "fewer",
+        "lesser",
+        "less",
+        "few"
+      ],
+      "answerIndex": 2,
+      "explanation": "Litter (rác thải) là danh từ không đếm được nên dùng less."
+    },
+    {
+      "question": "Lan plays the bamboo flute more ___ than she did six months ago.",
+      "options": [
+        "smoothly",
+        "smooth",
+        "smoother",
+        "smoothest"
+      ],
+      "answerIndex": 0,
+      "explanation": "Bổ nghĩa cho động từ plays cần trạng từ (more smoothly)."
+    },
+    {
+      "question": "This pottery kiln burns cleaner than ___ kiln in the district.",
+      "options": [
+        "any",
+        "all other",
+        "every",
+        "any other"
+      ],
+      "answerIndex": 3,
+      "explanation": "So sánh một đối tượng với các đối tượng cùng nhóm dùng any other + danh từ số ít (kiln)."
+    },
+    {
+      "question": "Tìm câu so sánh KHÔNG mắc lỗi.",
+      "options": [
+        "This backpack is very lighter than my old suitcase.",
+        "This backpack is far lighter than my old suitcase.",
+        "This backpack is more lighter than my old suitcase.",
+        "This backpack is lighter then my old suitcase."
+      ],
+      "answerIndex": 1,
+      "explanation": "Dùng far trước so sánh hơn lighter và dùng đúng từ nối than."
+    }
+  ],
+  "related": [
+    "comparatives-and-superlatives",
+    "as-as-equality-multipliers",
+    "double-comparatives"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

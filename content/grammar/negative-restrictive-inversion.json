@@ -1,0 +1,145 @@
+{
+  "id": "negative-restrictive-inversion",
+  "title_vi": "Đảo ngữ với trạng từ phủ định và giới hạn (Never, Not only, No sooner...)",
+  "title_en": "Negative and restrictive inversion",
+  "group": "sentences",
+  "cefr": "C1",
+  "tracks": [
+    "cert"
+  ],
+  "exams": [
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Trạng từ phủ định / giới hạn + Trợ động từ + S + V\nNever / Rarely / Seldom / Little + do/did/have/can + S + V\nNot only + trợ ĐT + S + V, but S also + V\nNo sooner + had + S + V3 + THAN + S + V2\nHardly / Scarcely + had + S + V3 + WHEN + S + V2\nOnly after / Only when + mệnh đề 1 + trợ ĐT + S + V (đảo ở vế chính!)",
+    "negative": "Không thêm not lặp lại vì bản thân trạng từ đầu câu (Never, Seldom, Rarely, Little, Nowhere) đã mang nghĩa phủ định.",
+    "question": "Câu đảo ngữ dùng trật tự như câu hỏi nhưng cuối câu là dấu chấm (.), không phải dấu hỏi (?)."
+  },
+  "usage": [
+    "Đưa trạng từ mang nghĩa phủ định hoặc hiếm khi (Never, Rarely, Seldom, Little, At no time, Under no circumstances) lên đầu câu để nhấn mạnh trong văn viết trang trọng.",
+    "Not only ... but also đảo ngữ ở vế Not only để nhấn mạnh hai ý nối tiếp nhau.",
+    "No sooner ... than và Hardly / Scarcely ... when diễn tả hai sự việc nối tiếp ngay lập tức trong quá khứ (vừa mới ... thì ...).",
+    "Với cụm bắt đầu bằng Only (Only after, Only when, Only by, Not until), phần đảo ngữ nằm ở MỆNH ĐỀ CHÍNH phía sau, không đảo ngay trong mệnh đề phụ."
+  ],
+  "signals": [
+    "Đầu câu là Never / Rarely / Seldom / Little / Nowhere / Under no circumstances",
+    "Cặp cố định: No sooner ... THAN | Hardly / Scarcely ... WHEN",
+    "Only after / Only when / Only by / Not until + cụm hoặc mệnh đề + trợ động từ + S + V"
+  ],
+  "exam_traps": [
+    "Nhầm liên từ cặp: ghép sai \"No sooner ... when\" hoặc \"Hardly ... than\" -> đúng là No sooner ... THAN, Hardly/Scarcely ... WHEN.",
+    "Đảo ngữ sai vị trí với Only after / Only when / Not until: đảo ngay ở mệnh đề phụ thay vì đảo ở mệnh đề chính phía sau.",
+    "Quên mượn trợ động từ do / does / did với động từ thường ở thì đơn: viết sai \"Rarely visits he\" -> đúng là \"Rarely does he visit\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Never I have tasted such fragrant lotus tea before.",
+      "right": "Never have I tasted such fragrant lotus tea before.",
+      "note": "Sau Never ở đầu câu phải đảo trợ động từ have lên trước chủ ngữ I."
+    },
+    {
+      "wrong": "No sooner had the train left the platform when the rain poured down.",
+      "right": "No sooner had the train left the platform than the rain poured down.",
+      "note": "No sooner luôn đi cặp với than, không dùng when."
+    },
+    {
+      "wrong": "Only after did she read the footnote she understood the diagram.",
+      "right": "Only after she read the footnote did she understand the diagram.",
+      "note": "Với Only after + mệnh đề, giữ trật tự thường ở vế phụ và đảo ngữ ở mệnh đề chính (did she understand)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Seldom have local audiences seen such an energetic traditional drum performance.",
+      "vi": "Hiếm khi khán giả địa phương được chứng kiến một màn trình diễn trống truyền thống sôi nổi đến vậy."
+    },
+    {
+      "en": "Not only did the new footbridge shorten the commute, but it also eased riverside traffic.",
+      "vi": "Cây cầu đi bộ mới không chỉ rút ngắn quãng đường đi làm mà còn giảm ùn tắc ven sông."
+    },
+    {
+      "en": "Hardly had the baker opened the shutters when a line of morning regulars formed outside.",
+      "vi": "Người thợ bánh vừa mới mở cửa chớp thì một hàng khách quen buổi sáng đã xếp hàng bên ngoài."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Rarely ___ such clear starlight near a busy port city.",
+      "options": [
+        "visitors see",
+        "do visitors see",
+        "visitors do see",
+        "are visitors see"
+      ],
+      "answerIndex": 1,
+      "explanation": "Rarely đứng đầu câu buộc đảo trợ động từ do lên trước chủ ngữ visitors."
+    },
+    {
+      "question": "No sooner had the ferry docked ___ the passengers hurried onto the pier.",
+      "options": [
+        "when",
+        "then",
+        "than",
+        "while"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cấu trúc cố định là No sooner + had + S + V3 + than + S + V2."
+    },
+    {
+      "question": "Not only ___ the leaky roof, but he also repainted the hallway.",
+      "options": [
+        "did my uncle fix",
+        "my uncle fixed",
+        "fixed my uncle",
+        "does my uncle fixed"
+      ],
+      "answerIndex": 0,
+      "explanation": "Vế sau là quá khứ (repainted) nên đảo ngữ vế Not only dùng did + S + V nguyên mẫu."
+    },
+    {
+      "question": "Only after checking the receipt ___ that the cashier had charged twice.",
+      "options": [
+        "she noticed",
+        "had she notice",
+        "she did notice",
+        "did she notice"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau cụm Only after + V-ing, mệnh đề chính phải đảo ngữ (did she notice)."
+    },
+    {
+      "question": "Chọn câu đảo ngữ viết ĐÚNG chuẩn.",
+      "options": [
+        "Hardly had we set up the tent than strong winds rolled in.",
+        "Little did the hikers know how steep the final ridge would be.",
+        "Under no circumstances you should share your banking code.",
+        "Never he forgets to water the orchids on the balcony."
+      ],
+      "answerIndex": 1,
+      "explanation": "Little + did + S + V (know) đúng chuẩn đảo ngữ; các câu còn lại sai liên từ cặp hoặc quên đảo trợ động từ."
+    }
+  ],
+  "related": [
+    "conditional-inversion",
+    "word-order-adverb-position",
+    "connectors-contrast"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}

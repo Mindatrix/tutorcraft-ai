@@ -1,0 +1,150 @@
+{
+  "id": "conditional-conjunctions",
+  "title_vi": "Liên từ điều kiện: unless, as long as, provided that, in case, otherwise",
+  "title_en": "Conditional conjunctions: unless, as long as, provided that, in case, otherwise",
+  "group": "conditionals",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Unless + S + V (khẳng định) = If + S + phủ định\nAs long as / Provided (that) + S + V (hiện tại đơn), S + will / can + V\nS + V + in case + S + V (hiện tại/quá khứ)\nMệnh đề 1; otherwise, S + will / would + V",
+    "negative": "Không dùng phủ định kép ngay sau unless (tránh unless you don't...)",
+    "question": "Can + S + V + as long as / provided that + S + V?"
+  },
+  "usage": [
+    "Unless = if ... not (trừ phi / nếu không): We won't reach the summit before dusk unless we speed up.",
+    "As long as / Provided (that) = miễn là / với điều kiện là (nhấn mạnh điều kiện bắt buộc): You can borrow my camera as long as you keep the lens cap on.",
+    "In case = phòng khi (làm việc A trước để đề phòng việc B xảy ra, khác với if): Take a spare notebook in case yours fills up.",
+    "Otherwise = nếu không thì (đứng đầu vế thứ hai sau dấu chấm hoặc dấu chấm phẩy): Water the basil tonight; otherwise, the leaves will droop by morning."
+  ],
+  "signals": [
+    "Unless đứng trước mệnh đề khẳng định nhưng mang nghĩa phủ định",
+    "In case thường đi với hành động chuẩn bị trước (bring, pack, save, write down)",
+    "Otherwise thường đứng sau dấu chấm phẩy (;) hoặc dấu chấm (.) và có dấu phẩy phía sau"
+  ],
+  "exam_traps": [
+    "Phủ định kép sau unless: viết sai \"Unless you don't wear a coat, you will catch a cold\" -> đúng là \"Unless you wear a coat, you will catch a cold\".",
+    "Nhầm in case với if: \"Buy extra bread if guests arrive\" (chờ khách tới mới mua), còn \"Buy extra bread in case guests arrive\" (mua sẵn trước phòng khi khách tới).",
+    "Dùng will ngay sau unless, as long as, provided that, in case: tất cả các liên từ này chỉ tương lai đều chia hiện tại đơn, không dùng will."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Unless it doesn't stop raining, we will stay inside.",
+      "right": "Unless it stops raining, we will stay inside.",
+      "note": "Unless đã mang nghĩa phủ định (if ... not) nên động từ theo sau để ở dạng khẳng định."
+    },
+    {
+      "wrong": "Bring a flashlight in case the path will get dark.",
+      "right": "Bring a flashlight in case the path gets dark.",
+      "note": "Sau in case chỉ khả năng tương lai dùng hiện tại đơn, không dùng will."
+    },
+    {
+      "wrong": "You may use the studio, otherwise you clean the brushes afterward.",
+      "right": "You may use the studio provided that you clean the brushes afterward.",
+      "note": "Nêu điều kiện \"miễn là\" phải dùng provided that / as long as; otherwise mang nghĩa \"nếu không thì\"."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The dough won't rise properly unless you keep the kitchen warm.",
+      "vi": "Bột sẽ không nở đều trừ phi bạn giữ cho căn bếp ấm áp."
+    },
+    {
+      "en": "I tucked an extra pair of dry socks into my pack in case we crossed a stream.",
+      "vi": "Tôi nhét thêm một đôi tất khô vào ba lô phòng khi chúng tôi phải lội qua suối."
+    },
+    {
+      "en": "Please label each glass jar clearly; otherwise, we will mix up the salt and sugar.",
+      "vi": "Hãy dán nhãn rõ từng lọ thủy tinh; nếu không chúng ta sẽ nhầm muối với đường."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "___ you tighten that loose screw soon, the wooden chair leg will wobble.",
+      "options": [
+        "Provided that",
+        "Unless",
+        "In case",
+        "As long as"
+      ],
+      "answerIndex": 1,
+      "explanation": "Nghĩa câu là \"Nếu bạn không siết chặt con ốc lỏng sớm thì chân ghế sẽ lung lay\" -> dùng Unless."
+    },
+    {
+      "question": "You can borrow my acoustic guitar ___ you store it in the hard case afterward.",
+      "options": [
+        "unless",
+        "otherwise",
+        "as long as",
+        "in case"
+      ],
+      "answerIndex": 2,
+      "explanation": "Nêu điều kiện \"miễn là\" dùng as long as (hoặc provided that)."
+    },
+    {
+      "question": "Write down the street address on paper ___ your phone battery dies.",
+      "options": [
+        "in case",
+        "unless",
+        "otherwise",
+        "provided that"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hành động chuẩn bị trước \"phòng khi điện thoại hết pin\" dùng in case."
+    },
+    {
+      "question": "Set an alarm for six o'clock; ___, you will miss the morning shuttle.",
+      "options": [
+        "unless",
+        "in case",
+        "as long as",
+        "otherwise"
+      ],
+      "answerIndex": 3,
+      "explanation": "Đứng sau dấu chấm phẩy với nghĩa \"nếu không thì\" là otherwise."
+    },
+    {
+      "question": "Chọn câu viết lại đúng cho: \"If we don't book the boat today, all seats will sell out.\"",
+      "options": [
+        "Unless we don't book the boat today, all seats will sell out.",
+        "Unless we will book the boat today, all seats will sell out.",
+        "Unless we book the boat today, all seats will sell out.",
+        "In case we book the boat today, all seats will sell out."
+      ],
+      "answerIndex": 2,
+      "explanation": "If we don't book = Unless we book (bỏ don't và giữ hiện tại đơn)."
+    }
+  ],
+  "related": [
+    "first-conditional",
+    "implied-reduced-conditionals",
+    "conditional-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

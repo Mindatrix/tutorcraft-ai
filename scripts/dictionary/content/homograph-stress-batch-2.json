@@ -1,0 +1,373 @@
+[
+  {
+    "id": "viwikt-desert",
+    "word": "desert",
+    "action": "rewrite",
+    "ipa": "/ˈdɛzɚt/",
+    "ipaUk": "/ˈdezət/",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "sa mạc",
+        "englishDef": "a large dry area of land covered with sand and few plants",
+        "exampleEn": "Camels can walk across the hot desert for many days.",
+        "exampleVi": "Lạc đà có thể đi bộ băng qua sa mạc nóng bức trong nhiều ngày."
+      },
+      {
+        "partOfSpeech": "verb",
+        "ipa": "/dɪˈzɝt/",
+        "ipaUk": "/dɪˈzɜːt/",
+        "vietnamese": "Bỏ rơi, rời bỏ (nơi chốn hoặc người đang cần sự giúp đỡ).",
+        "englishDef": "To leave a place empty or abandon someone who needs your support.",
+        "exampleEn": "Many residents had to desert the coastal village before the typhoon arrived.",
+        "exampleVi": "Nhiều cư dân đã phải rời bỏ ngôi làng ven biển trước khi cơn bão ập tới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-subject",
+    "word": "subject",
+    "action": "rewrite",
+    "ipa": "/ˈsʌbdʒɛkt/",
+    "ipaUk": "/ˈsʌbdʒɪkt/",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "môn học",
+        "englishDef": "an area of knowledge taught at school",
+        "exampleEn": "History is my favorite school subject this year.",
+        "exampleVi": "Lịch sử là môn học yêu thích của tôi ở trường năm nay."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "chủ đề, đề tài",
+        "englishDef": "a topic that people talk or write about",
+        "exampleEn": "Let us choose an interesting subject for our talk.",
+        "exampleVi": "Chúng ta hãy chọn một chủ đề thú vị cho bài nói của mình."
+      },
+      {
+        "partOfSpeech": "verb",
+        "ipa": "/səbˈdʒɛkt/",
+        "ipaUk": "/səbˈdʒekt/",
+        "vietnamese": "Bắt phải chịu, đưa qua (thử nghiệm hoặc điều kiện khắc nghiệt).",
+        "englishDef": "To make someone or something experience a demanding test or unpleasant condition.",
+        "exampleEn": "Engineers subject new bridge cables to heavy weight tests before opening the road.",
+        "exampleVi": "Các kỹ sư đưa dây cáp cầu mới qua nhiều bài thử tải nặng trước khi thông xe."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-wind",
+    "word": "wind",
+    "action": "rewrite",
+    "ipa": "/wɪnd/",
+    "ipaUk": "/wɪnd/",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "gió",
+        "englishDef": "moving air outside",
+        "exampleEn": "A cool evening wind blew gently through open windows.",
+        "exampleVi": "Một làn gió buổi tối mát mẻ thổi nhẹ qua các cửa sổ mở."
+      },
+      {
+        "partOfSpeech": "verb",
+        "ipa": "/waɪnd/",
+        "ipaUk": "/waɪnd/",
+        "vietnamese": "Cuộn tròn, lên dây cót đồng hồ; uốn lượn quanh co.",
+        "englishDef": "To wrap string around something, tighten a clock spring, or follow a curving path.",
+        "exampleEn": "Remember to wind the kite string neatly around the wooden spool before heading home.",
+        "exampleVi": "Nhớ cuộn dây diều gọn gàng quanh ống gỗ trước khi đi về nhé."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-minute",
+    "word": "minute",
+    "action": "rewrite",
+    "ipa": "/ˈmɪnɪt/",
+    "ipaUk": "/ˈmɪnɪt/",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "phút (60 giây)",
+        "englishDef": "a unit of time equal to sixty seconds",
+        "exampleEn": "Our bus will arrive at the station in ten minutes.",
+        "exampleVi": "Xe buýt của chúng tôi sẽ đến trạm trong mười phút nữa."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "một lát, một chút",
+        "englishDef": "a very short amount of time",
+        "exampleEn": "Please wait one minute while I get my school bag.",
+        "exampleVi": "Làm ơn đợi một chút trong khi tôi lấy cặp sách."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "ipa": "/maɪˈnut/",
+        "ipaUk": "/maɪˈnjuːt/",
+        "vietnamese": "Rất nhỏ bé, li ti; tỉ mỉ đến từng chi tiết nhỏ.",
+        "englishDef": "Extremely tiny in size or amount, or very detailed.",
+        "exampleEn": "Through the lab microscope, students could spot minute grains of sand on the leaf.",
+        "exampleVi": "Qua kính hiển vi phòng thí nghiệm, học sinh có thể thấy những hạt cát li ti trên chiếc lá."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-house",
+    "word": "house",
+    "action": "rewrite",
+    "ipa": "/haʊs/",
+    "ipaUk": "/haʊs/",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Ngôi nhà, căn nhà",
+        "englishDef": "a building where a person or family lives",
+        "exampleEn": "My grandparents live in a small wooden house near the hills.",
+        "exampleVi": "Ông bà tôi sống trong một ngôi nhà gỗ nhỏ gần những ngọn đồi."
+      },
+      {
+        "partOfSpeech": "verb",
+        "ipa": "/haʊz/",
+        "ipaUk": "/haʊz/",
+        "vietnamese": "Cung cấp chỗ ở; lưu giữ hoặc trưng bày bên trong một tòa nhà.",
+        "englishDef": "To provide living space, shelter, or storage for people or a collection.",
+        "exampleEn": "The renovated brick hall will house over five thousand rare local photographs.",
+        "exampleVi": "Tòa nhà gạch mới cải tạo sẽ lưu giữ và trưng bày hơn năm nghìn bức ảnh địa phương quý."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-combine",
+    "word": "combine",
+    "action": "rewrite",
+    "ipa": "/kəmˈbaɪn/",
+    "ipaUk": "/kəmˈbaɪn/",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "kết hợp, phối hợp",
+        "englishDef": "to join or mix two or more things together to form one",
+        "exampleEn": "In this recipe, you combine flour, eggs, and milk in a large bowl.",
+        "exampleVi": "Trong công thức này, bạn kết hợp bột mì, trứng và sữa trong một tô lớn."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "hợp tác, cùng làm",
+        "englishDef": "to work together or unite for a shared purpose",
+        "exampleEn": "Two classes combined their efforts to organize a successful charity book fair.",
+        "exampleVi": "Hai lớp đã hợp tác cùng nhau để tổ chức một hội sách từ thiện thành công."
+      },
+      {
+        "partOfSpeech": "noun",
+        "ipa": "/ˈkɑmbaɪn/",
+        "ipaUk": "/ˈkɒmbaɪn/",
+        "vietnamese": "Máy gặt đập liên hợp (nông nghiệp); tổ hợp liên kết kinh doanh.",
+        "englishDef": "A large farm machine that cuts and separates grain crops, or a group of allied businesses.",
+        "exampleEn": "During harvest week, a wide combine moves steadily across the golden rice fields.",
+        "exampleVi": "Trong tuần thu hoạch, một chiếc máy gặt đập liên hợp chạy đều qua cánh đồng lúa chín vàng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-convert",
+    "word": "convert",
+    "action": "rewrite",
+    "ipa": "/kənˈvɝt/",
+    "ipaUk": "/kənˈvɜːt/",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Chuyển đổi, biến đổi (đơn vị, định dạng, công năng).",
+        "englishDef": "To change something from one form, system, unit, or purpose into another.",
+        "exampleEn": "Use this simple formula to convert Celsius temperatures into Fahrenheit degrees accurately.",
+        "exampleVi": "Dùng công thức đơn giản này để chuyển đổi chính xác nhiệt độ C sang độ F."
+      },
+      {
+        "partOfSpeech": "noun",
+        "ipa": "/ˈkɑnvɝt/",
+        "ipaUk": "/ˈkɒnvɜːt/",
+        "vietnamese": "Người cải đạo; người mới chuyển sang say mê một thói quen hoặc lối sống mới.",
+        "englishDef": "Someone who has recently adopted a new religion, belief, or daily habit enthusiastically.",
+        "exampleEn": "After one month of morning rides, Minh became an enthusiastic convert to cycling.",
+        "exampleVi": "Sau một tháng đạp xe buổi sáng, Minh trở thành người rất say mê bộ môn đạp xe."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-digest",
+    "word": "digest",
+    "action": "rewrite",
+    "ipa": "/daɪˈdʒɛst/",
+    "ipaUk": "/daɪˈdʒest/",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Tiêu hóa thức ăn; nghiền ngẫm, tiếp thu kiến thức.",
+        "englishDef": "To break down food inside the stomach, or take time to understand new information.",
+        "exampleEn": "Take short breaks between chapters so your brain has time to digest new concepts.",
+        "exampleVi": "Hãy nghỉ ngắn giữa các chương để não bộ có thời gian tiếp thu các khái niệm mới."
+      },
+      {
+        "partOfSpeech": "noun",
+        "ipa": "/ˈdaɪdʒɛst/",
+        "ipaUk": "/ˈdaɪdʒest/",
+        "vietnamese": "Bản tóm lược, tập san tổng hợp ngắn gọn các bài viết hoặc tin tức.",
+        "englishDef": "A short written summary or collection of articles compiled for quick reading.",
+        "exampleEn": "Every Friday, the school library prints a two-page digest of new science stories.",
+        "exampleVi": "Mỗi thứ Sáu, thư viện trường in một bản tóm lược hai trang gồm các tin khoa học mới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-exploit",
+    "word": "exploit",
+    "action": "rewrite",
+    "ipa": "/ɪkˈsplɔɪt/",
+    "ipaUk": "/ɪkˈsplɔɪt/",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Khai thác triệt để (tài nguyên, cơ hội); lợi dụng bất công.",
+        "englishDef": "To use resources effectively, or take unfair advantage of someone.",
+        "exampleEn": "Coastal provinces carefully exploit steady sea winds to generate clean electricity.",
+        "exampleVi": "Các tỉnh ven biển khai thác hiệu quả nguồn gió biển ổn định để phát điện sạch."
+      },
+      {
+        "partOfSpeech": "noun",
+        "ipa": "/ˈɛksplɔɪt/",
+        "ipaUk": "/ˈeksplɔɪt/",
+        "vietnamese": "Chiến công, kỳ tích, hành động táo bạo đáng nhớ.",
+        "englishDef": "A bold, brave, or memorable adventure or achievement.",
+        "exampleEn": "Grandfather still laughs when recounting the playful exploits of his childhood summers.",
+        "exampleVi": "Ông nội vẫn bật cười mỗi khi kể lại những kỳ tích nghịch ngợm thời thơ ấu mùa hè."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-recess",
+    "word": "recess",
+    "action": "rewrite",
+    "ipa": "/ˈɹisɛs/",
+    "ipaUk": "/ˈriːses/",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Giờ ra chơi ở trường; kỳ nghỉ giữa phiên họp; hốc tường.",
+        "englishDef": "a short break between school classes or court sessions, or a small wall alcove",
+        "exampleEn": "Children rushed into the sunny courtyard as soon as the recess bell rang.",
+        "exampleVi": "Bọn trẻ ùa ra sân trường đầy nắng ngay khi tiếng chuông giờ ra chơi vang lên."
+      },
+      {
+        "partOfSpeech": "verb",
+        "ipa": "/ɹɪˈsɛs/",
+        "ipaUk": "/rɪˈses/",
+        "vietnamese": "Tạm nghỉ giữa phiên họp; đặt thụt lùi vào hốc tường.",
+        "englishDef": "To pause a formal meeting or session temporarily, or set something back into a wall.",
+        "exampleEn": "The town council agreed to recess until two o'clock so members could review the budget.",
+        "exampleVi": "Hội đồng thị trấn nhất trí tạm nghỉ họp đến hai giờ để các thành viên xem lại ngân sách."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-lead",
+    "word": "lead",
+    "action": "rewrite",
+    "ipa": "/lid/",
+    "ipaUk": "/liːd/",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Dẫn dắt, dẫn đầu, chỉ huy",
+        "englishDef": "to show the way or be in charge of a group",
+        "exampleEn": "A friendly guide will lead our group through the nature park.",
+        "exampleVi": "Một hướng dẫn viên thân thiện sẽ dẫn nhóm của chúng tôi đi qua công viên thiên nhiên."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Vị trí dẫn đầu",
+        "englishDef": "the first place or winning position in a race or game",
+        "exampleEn": "Our school basketball team took an early lead in the match.",
+        "exampleVi": "Đội bóng rổ trường chúng tôi đã sớm giành vị trí dẫn đầu trong trận đấu."
+      },
+      {
+        "partOfSpeech": "noun",
+        "ipa": "/lɛd/",
+        "ipaUk": "/led/",
+        "vietnamese": "Kim loại chì; ngòi bút chì",
+        "englishDef": "a heavy soft gray metal, or the writing part of pencils",
+        "exampleEn": "Be careful not to break the thin lead inside your pencil.",
+        "exampleVi": "Hãy cẩn thận đừng làm gãy phần ngòi chì mảnh bên trong bút chì của bạn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-tear",
+    "word": "tear",
+    "action": "rewrite",
+    "ipa": "/tɪɹ/",
+    "ipaUk": "/tɪə/",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Nước mắt, giọt lệ.",
+        "englishDef": "A drop of salty water that comes from your eye when you cry.",
+        "exampleEn": "A single tear rolled down her cheek when she said goodbye at the station.",
+        "exampleVi": "Một giọt nước mắt lăn dài trên má cô ấy khi cô nói lời tạm biệt ở nhà ga."
+      },
+      {
+        "partOfSpeech": "verb",
+        "ipa": "/tɛɹ/",
+        "ipaUk": "/teə/",
+        "vietnamese": "Xé, xé rách, làm rách.",
+        "englishDef": "To pull paper, cloth, or material apart into pieces or make a hole in it.",
+        "exampleEn": "Be careful not to tear the thin pages of this old dictionary.",
+        "exampleVi": "Hãy cẩn thận kẻo làm rách những trang giấy mỏng của cuốn từ điển cũ này."
+      },
+      {
+        "partOfSpeech": "noun",
+        "ipa": "/tɛɹ/",
+        "ipaUk": "/teə/",
+        "vietnamese": "Chỗ rách, vết rách.",
+        "englishDef": "A hole or split in cloth or paper caused by pulling.",
+        "exampleEn": "My mother sewed up the small tear on the pocket of my coat.",
+        "exampleVi": "Mẹ tôi đã khâu lại vết rách nhỏ trên túi áo khoác của tôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-bow",
+    "word": "bow",
+    "action": "rewrite",
+    "ipa": "/baʊ/",
+    "ipaUk": "/baʊ/",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "cúi đầu, cúi chào",
+        "englishDef": "To bend your head or upper body forward to show respect or greet someone.",
+        "exampleEn": "The musicians stood up and bowed politely to the cheering audience after the concert.",
+        "exampleVi": "Các nhạc công đứng dậy và cúi chào lịch sự trước khán giả đang cổ vũ sau buổi hòa nhạc."
+      },
+      {
+        "partOfSpeech": "noun",
+        "ipa": "/boʊ/",
+        "ipaUk": "/bəʊ/",
+        "vietnamese": "cái nơ (buộc dây, ruy băng)",
+        "englishDef": "A decorative knot with two loops made from ribbon or string.",
+        "exampleEn": "She tied a bright blue ribbon into a neat bow on the gift box.",
+        "exampleVi": "Cô ấy thắt dải ruy băng xanh tươi thành một chiếc nơ gọn gàng trên hộp quà."
+      },
+      {
+        "partOfSpeech": "noun",
+        "ipa": "/boʊ/",
+        "ipaUk": "/bəʊ/",
+        "vietnamese": "cây cung (bắn tên); vĩ kéo (đàn vi-ô-lông)",
+        "englishDef": "A curved piece of wood with a tight string used for archery or playing a violin.",
+        "exampleEn": "The young violinist carefully tightened the strings on his wooden bow before practicing.",
+        "exampleVi": "Nghệ sĩ vĩ cầm trẻ cẩn thận căng lại dây trên cây vĩ gỗ trước khi tập đàn."
+      }
+    ]
+  }
+]

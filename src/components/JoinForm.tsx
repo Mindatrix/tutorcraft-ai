@@ -3,8 +3,15 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CODE_LENGTH, normalizeBattleCode } from '../engine/code';
+import { tcButtonClasses } from './ui/TcButton';
 
-export default function JoinForm({ light = false }: { light?: boolean }) {
+/**
+ * The match code box, on the theme tokens everywhere (Góc học sinh 22/12, trang bìa 23/12, and
+ * /student/play since the old paper ticket and dark variants went, 23/12/2026). `themed` is kept
+ * so the call sites read as before. `attached` joins the box and the button into one control;
+ * `secondary` draws the button as an outline one (one straw button per block).
+ */
+export default function JoinForm({ attached = false, secondary = false }: { themed?: boolean; attached?: boolean; secondary?: boolean }) {
   const router = useRouter();
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +29,7 @@ export default function JoinForm({ light = false }: { light?: boolean }) {
   return (
     <form onSubmit={submit} className="space-y-2">
       <label htmlFor="join-code" className="sr-only">Mã Đấu trường</label>
-      <div className="flex gap-2">
+      <div className={attached ? 'flex' : 'flex gap-2'}>
         <input
           id="join-code"
           value={value}
@@ -35,11 +42,11 @@ export default function JoinForm({ light = false }: { light?: boolean }) {
           autoCapitalize="characters"
           spellCheck={false}
           inputMode="text"
-          className={`flex-1 min-w-0 px-4 py-3.5 text-center text-xl font-mono font-black tracking-[0.3em] placeholder:tracking-normal placeholder:font-sans placeholder:text-base focus:outline-none ${light ? 'bg-white border-2 border-[#1b1448] text-[#1b1448] placeholder:text-slate-400 focus:bg-amber-50' : 'bg-slate-900 border border-slate-700 text-white placeholder:text-slate-600 focus:border-amber-500 rounded-xl'}`}
+          className={`flex-1 min-w-0 px-4 py-3.5 text-center text-xl font-mono font-black tracking-[0.3em] placeholder:tracking-normal placeholder:font-sans placeholder:text-base focus:outline-none min-h-12 ${attached ? 'rounded-l-tc-input rounded-r-none' : 'rounded-tc-input'} border border-tc-line-strong bg-tc-card text-tc-ink placeholder:text-tc-ash focus-visible:outline-2 focus-visible:outline-tc-focus`}
         />
-        <button type="submit" className={light ? 'tc-sticker !px-5 !py-0' : 'px-5 rounded-xl font-bold bg-amber-500 text-slate-950 hover:bg-amber-400'}>Vào trận</button>
+        <button type="submit" className={tcButtonClasses({ size: 'student', variant: secondary ? 'secondary' : 'primary', className: attached ? 'rounded-l-none -ml-px' : undefined })}>Vào trận</button>
       </div>
-      {error && <p role="alert" className="text-sm text-rose-400">{error}</p>}
+      {error && <p role="alert" className="text-base font-semibold text-tc-danger">{error}</p>}
     </form>
   );
 }

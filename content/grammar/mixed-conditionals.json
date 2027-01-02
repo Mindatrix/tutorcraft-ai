@@ -1,0 +1,149 @@
+{
+  "id": "mixed-conditionals",
+  "title_vi": "Câu điều kiện hỗn hợp",
+  "title_en": "Mixed conditionals",
+  "group": "conditionals",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Loại 3 + 2 (nguyên nhân quá khứ -> kết quả hiện tại): If + S + had + V3/ed, S + would / could + V (now)\nLoại 2 + 3 (tình trạng hiện tại/luôn đúng -> kết quả quá khứ): If + S + V2/ed / were, S + would / could + have + V3/ed",
+    "negative": "If + S + hadn't + V3/ed, S + wouldn't + V\nIf + S + weren't / didn't + V, S + wouldn't + have + V3/ed",
+    "question": "Would + S + V (now) + if + S + had + V3/ed?\nWould + S + have + V3/ed + if + S + V2/ed?"
+  },
+  "usage": [
+    "Dạng 3 + 2 (phổ biến nhất): giả định một việc khác đi trong QUÁ KHỨ dẫn đến kết quả khác ở HIỆN TẠI: If I had slept earlier last night, I wouldn't feel so drowsy now.",
+    "Dạng 2 + 3: giả định một đặc điểm/tình trạng vốn luôn đúng ở HIỆN TẠI khác đi, nên đã dẫn đến kết quả khác trong QUÁ KHỨ: If she weren't afraid of heights, she would have climbed the lighthouse yesterday.",
+    "Giúp diễn đạt chính xác mối liên hệ nhân quả xuyên suốt giữa hai mốc thời gian khác nhau."
+  ],
+  "signals": [
+    "Hai vế có hai trạng từ thời gian trái mốc nhau: vế if có yesterday/last year, vế chính có now/today/at the moment",
+    "Hoặc vế if nêu tính cách/khả năng lâu dài (knew French, weren't allergic) còn vế chính có mốc quá khứ (yesterday, last trip)",
+    "Từ khóa chỉ hiện tại ở vế chính: now, right now, today, still"
+  ],
+  "exam_traps": [
+    "Thấy vế if là had + V3/ed liền chọn máy móc would have + V3/ed mà bỏ qua từ now/today ở cuối câu.",
+    "Ngược lại, thấy vế chính có would + V liền chọn quá khứ đơn ở vế if dù hành động nguyên nhân đã xảy ra hôm qua/năm ngoái.",
+    "Nhầm dạng 2 + 3 với loại 3 thuần túy khi nói về đặc điểm cố hữu vẫn đúng tới tận hiện tại (ví dụ: không biết bơi, sợ độ cao)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "If we had taken the highway earlier, we wouldn't have been stuck in traffic now.",
+      "right": "If we had taken the highway earlier, we wouldn't be stuck in traffic now.",
+      "note": "Có now ở vế chính nên kết quả thuộc hiện tại -> dùng wouldn't be (loại 3 + 2)."
+    },
+    {
+      "wrong": "If he hadn't been allergic to peanuts, he would have eaten that sauce last night.",
+      "right": "If he weren't allergic to peanuts, he would have eaten that sauce last night.",
+      "note": "Dị ứng đậu phộng là tình trạng vẫn đúng ở hiện tại, nên vế if dùng weren't (loại 2 + 3)."
+    },
+    {
+      "wrong": "If I saved more money last year, I could buy that camera today.",
+      "right": "If I had saved more money last year, I could buy that camera today.",
+      "note": "Nguyên nhân thuộc quá khứ (last year) phải chia quá khứ hoàn thành had saved."
+    }
+  ],
+  "examples": [
+    {
+      "en": "If I had charged the portable speaker last night, we would have music at the picnic now.",
+      "vi": "Nếu tối qua tôi đã sạc loa di động thì bây giờ chúng ta đã có nhạc ở buổi dã ngoại rồi."
+    },
+    {
+      "en": "If Tuan knew how to repair bicycle gears, he wouldn't have walked home yesterday.",
+      "vi": "Nếu Tuấn biết sửa líp xe đạp thì hôm qua cậu ấy đã không phải dắt bộ về nhà."
+    },
+    {
+      "en": "Would you still be living in Can Tho today if you hadn't accepted that teaching job?",
+      "vi": "Hôm nay bạn có còn đang sống ở Cần Thơ không nếu trước đây bạn không nhận công việc dạy học đó?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "If we ___ the leak last autumn, the ceiling wouldn't be dripping today.",
+      "options": [
+        "fixed",
+        "had fixed",
+        "would fix",
+        "have fixed"
+      ],
+      "answerIndex": 1,
+      "explanation": "Nguyên nhân ở quá khứ (last autumn) dẫn tới kết quả hiện tại (today): vế if dùng had fixed."
+    },
+    {
+      "question": "If she had brought her wool scarf this morning, she ___ shivering right now.",
+      "options": [
+        "wouldn't have been",
+        "won't be",
+        "wouldn't be",
+        "isn't"
+      ],
+      "answerIndex": 2,
+      "explanation": "Có right now nên vế chính diễn tả kết quả ở hiện tại: wouldn't be shivering."
+    },
+    {
+      "question": "If Minh ___ so shy in front of crowds, he would have joined the debate last Friday.",
+      "options": [
+        "weren't",
+        "isn't",
+        "won't be",
+        "hadn't"
+      ],
+      "answerIndex": 0,
+      "explanation": "Tính cách nhút nhát là tình trạng hiện tại, ảnh hưởng sự việc quá khứ (last Friday): dùng weren't (loại 2 + 3)."
+    },
+    {
+      "question": "If they hadn't missed the ferry an hour ago, they ___ lunch on the island now.",
+      "options": [
+        "would have had",
+        "will have",
+        "had",
+        "would be having"
+      ],
+      "answerIndex": 3,
+      "explanation": "Hành động đang diễn ra ở hiện tại (now) trong kết quả hỗn hợp: would be having."
+    },
+    {
+      "question": "Chọn câu điều kiện hỗn hợp đúng cho: \"I didn't learn to swim as a child, so I can't join the kayak trip today.\"",
+      "options": [
+        "If I learned to swim as a child, I could join the kayak trip today.",
+        "If I had learned to swim as a child, I could join the kayak trip today.",
+        "If I had learned to swim as a child, I could have joined the kayak trip today.",
+        "If I would learn to swim as a child, I could join the kayak trip today."
+      ],
+      "answerIndex": 1,
+      "explanation": "Nguyên nhân quá khứ (had learned) + kết quả hiện tại (could join ... today)."
+    }
+  ],
+  "related": [
+    "second-conditional",
+    "third-conditional",
+    "conditional-inversion",
+    "conditional-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

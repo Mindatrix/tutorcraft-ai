@@ -1,0 +1,152 @@
+{
+  "id": "conditional-common-mistakes",
+  "title_vi": "Các lỗi hay gặp của học sinh Việt với câu điều kiện và câu ước",
+  "title_en": "Common conditional & wish mistakes",
+  "group": "conditionals",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "error-correction",
+    "sentence-rewrite",
+    "verb-form"
+  ],
+  "form": {
+    "affirmative": "Kiểm nhanh 3 bước:\n1. Xác định mốc thời gian thật (hiện tại/tương lai có thật -> Loại 1; trái hiện tại -> Loại 2; trái quá khứ -> Loại 3; lệch mốc -> Hỗn hợp)\n2. Không đặt will / would / would have trong vế if (trừ yêu cầu lịch sự)\n3. Kiểm dấu phẩy và liên từ (unless không đi với not)",
+    "negative": "Không dùng phủ định kép với unless; không viết tắt Hadn't/Weren't/Shouldn't ở đầu câu đảo ngữ",
+    "question": "Mốc thời gian thật của hai vế là lúc nào? Sự việc có thể xảy ra thật hay trái thực tế?"
+  },
+  "usage": [
+    "Lỗi 1 — Dịch từng chữ \"nếu ... sẽ\" từ tiếng Việt nên thêm will/would vào vế if: luôn nhớ vế if lùi thì (loại 1 dùng hiện tại đơn, loại 2 dùng V2/ed, loại 3 dùng had + V3/ed).",
+    "Lỗi 2 — Nhầm loại 1 với loại 2 vì thấy có từ \"sẽ\" ở vế chính: hãy kiểm xem tình huống có thật hay chỉ tưởng tượng (\"Nếu ngày mai nắng\" -> loại 1; \"Nếu tôi có cánh\" -> loại 2).",
+    "Lỗi 3 — Nhầm loại 2 với loại 3 khi thấy quá khứ đơn: trong câu điều kiện và câu wish, V2/ed chỉ HIỆN TẠI trái thực tế, còn QUÁ KHỨ trái thực tế bắt buộc dùng had + V3/ed.",
+    "Lỗi 4 — Dùng phủ định kép sau unless, dùng I wish I would cho chính mình, hoặc đặt mệnh đề S + V sau without / but for."
+  ],
+  "signals": [
+    "Câu có từ chỉ thời gian đối lập giữa hai vế (yesterday ... now -> kiểm tra hỗn hợp)",
+    "Câu có will hoặc would nằm ngay sau if, unless, as long as, in case",
+    "Câu có wish đi với thì hiện tại đơn (I wish I have / can) hoặc trùng chủ ngữ với would (I wish I would)"
+  ],
+  "exam_traps": [
+    "Cặp bẫy kinh điển: \"If I had time yesterday\" là SAI — có yesterday (trái quá khứ) phải viết \"If I had had time yesterday\".",
+    "Cặp bẫy \"If ... will\" vs \"If ... could\": trong điều kiện thường không dùng will/would ở vế if, chỉ riêng yêu cầu lịch sự mới dùng \"If you could help me...\".",
+    "Cặp bẫy wish vs hope: mong chuyện tương lai có thể xảy ra thật thì dùng hope + hiện tại đơn/will (\"I hope you pass\"), không dùng wish."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "If I had more time yesterday, I would have helped you paint the fence.",
+      "right": "If I had had more time yesterday, I would have helped you paint the fence.",
+      "note": "Quá khứ hoàn thành của động từ have là had had (had trợ động từ + had phân từ hai)."
+    },
+    {
+      "wrong": "I wish you will have a safe trip to Da Nang tomorrow.",
+      "right": "I hope you have a safe trip to Da Nang tomorrow.",
+      "note": "Chúc hoặc hy vọng điều có thể xảy ra trong tương lai dùng hope, không dùng wish + will."
+    },
+    {
+      "wrong": "Unless he doesn't leave now, he will miss the last ferry.",
+      "right": "Unless he leaves now, he will miss the last ferry.",
+      "note": "Unless đã mang nghĩa phủ định nên bỏ doesn't và chia động từ khẳng định leaves."
+    }
+  ],
+  "examples": [
+    {
+      "en": "If she had had a spare notebook yesterday, she would have lent it to me.",
+      "vi": "Nếu hôm qua cô ấy có cuốn vở dự phòng thì cô ấy đã cho tôi mượn rồi."
+    },
+    {
+      "en": "I hope the weather stays cool this weekend so we can hike up the ridge.",
+      "vi": "Tôi hy vọng cuối tuần này trời vẫn mát để chúng ta leo lên sống núi."
+    },
+    {
+      "en": "Unless we water the mint pots every evening, the soil dries out too fast.",
+      "vi": "Trừ phi chúng ta tưới các chậu bạc hà mỗi tối, đất sẽ khô quá nhanh."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Tìm câu viết ĐÚNG ngữ pháp.",
+      "options": [
+        "If it will snow tonight, the mountain road will close.",
+        "If it snows tonight, the mountain road will close.",
+        "If it snowed tonight, the mountain road will close.",
+        "If it snowing tonight, the mountain road will close."
+      ],
+      "answerIndex": 1,
+      "explanation": "Điều kiện loại 1 không dùng will trong mệnh đề if; chia hiện tại đơn snows."
+    },
+    {
+      "question": "If we ___ enough chairs at last week's workshop, nobody would have stood.",
+      "options": [
+        "had",
+        "have had",
+        "had had",
+        "would have"
+      ],
+      "answerIndex": 2,
+      "explanation": "Loại 3 với động từ chính have chia quá khứ hoàn thành là had had."
+    },
+    {
+      "question": "I ___ the ferry runs smoothly tomorrow morning despite the breeze.",
+      "options": [
+        "hope",
+        "wish",
+        "if only",
+        "would wish"
+      ],
+      "answerIndex": 0,
+      "explanation": "Hy vọng điều có khả năng xảy ra ở tương lai dùng hope + hiện tại đơn (runs)."
+    },
+    {
+      "question": "Câu nào mắc lỗi ngữ pháp?",
+      "options": [
+        "If I were taller, I could reach the upper cupboard.",
+        "If we had left earlier, we wouldn't be late now.",
+        "Unless you wear gloves, your hands will get cold.",
+        "I wish I would know how to tune this guitar."
+      ],
+      "answerIndex": 3,
+      "explanation": "Sai vì dùng I wish I would với cùng chủ ngữ và động từ trạng thái know -> đúng là I wish I knew."
+    },
+    {
+      "question": "Sửa lỗi trong câu: \"If I didn't forget my raincoat yesterday, I wouldn't have gotten wet.\"",
+      "options": [
+        "Đổi didn't forget thành hadn't forgotten",
+        "Đổi wouldn't have gotten thành wouldn't get",
+        "Đổi If thành Unless",
+        "Đổi didn't forget thành don't forget"
+      ],
+      "answerIndex": 0,
+      "explanation": "Có yesterday (trái quá khứ) nên vế if phải chia quá khứ hoàn thành: hadn't forgotten."
+    }
+  ],
+  "related": [
+    "zero-conditional",
+    "first-conditional",
+    "second-conditional",
+    "third-conditional",
+    "mixed-conditionals",
+    "wish-if-only"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

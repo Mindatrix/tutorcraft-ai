@@ -61,6 +61,8 @@ export interface PublishedBattle {
   level?: DifficultyLevel;
 }
 
+// Boxed fields (DESIGN bản 2): a 1px strong line all round, 16px text, the focus ring; never just
+// an underline.
 export const field =
-  'w-full bg-transparent border-0 border-b-2 border-slate-600 px-1 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-amber-300 focus:bg-white/5';
-export const label = 'block text-sm font-semibold text-slate-300 mb-2';
+  'w-full min-h-[48px] rounded-tc-input border border-tc-line-strong bg-tc-card px-3 py-2.5 text-base text-tc-ink placeholder:text-tc-ash focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tc-focus disabled:cursor-not-allowed disabled:border-dashed disabled:text-tc-ash';
+export const label = 'block text-base font-semibold text-tc-ink mb-2';

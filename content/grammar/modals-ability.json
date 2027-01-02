@@ -1,0 +1,151 @@
+{
+  "id": "modals-ability",
+  "title_vi": "Khả năng: can, could, be able to",
+  "title_en": "Modals of ability: can, could, be able to",
+  "group": "modals",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Hiện tại: S + can / am-is-are able to + V\nQuá khứ: S + could / was-were able to + V\nTương lai / hoàn thành: S + will be able to / have-has been able to + V",
+    "negative": "S + cannot (can't) / couldn't / be not able to + V",
+    "question": "Can / Could + S + V?\nBe + S + able to + V?"
+  },
+  "usage": [
+    "Dùng can cho khả năng hoặc kỹ năng ở hiện tại: Minh can tune a guitar by ear.",
+    "Dùng could cho khả năng CHUNG trong quá khứ: When I was eight, I could swim across the village pond.",
+    "Dùng was/were able to (hoặc managed to) cho một thành công CỤ THỂ trong một tình huống khó ở quá khứ: The lock jammed, but we were able to open the door with a spare key.",
+    "Dùng be able to khi cần chia ở các thì mà can/could không có (tương lai will be able to, hiện tại hoàn thành have been able to, hoặc sau động từ khuyết thiếu khác như might be able to)."
+  ],
+  "signals": [
+    "Năng lực chung trong quá khứ (when I was young, by age five) -> could",
+    "Một lần xoay xở thành công cụ thể trong quá khứ (yesterday, finally, in the end) -> was/were able to",
+    "Sau will, might, have/has, to -> bắt buộc dùng be able to (không có will can)"
+  ],
+  "exam_traps": [
+    "Viết \"will can\" cho tương lai: tiếng Anh không ghép hai modal cạnh nhau, phải viết \"will be able to\".",
+    "Dùng could khẳng định cho một sự việc xoay xở thành công một lần trong quá khứ: viết \"We were able to catch the last ferry\", không viết \"We could catch the last ferry\" (lưu ý: ở câu phủ định thì couldn't vẫn dùng bình thường).",
+    "Thêm to sau can/could: viết sai \"She can to sew\" -> đúng là \"She can sew\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "After two more lessons, you will can ride without training wheels.",
+      "right": "After two more lessons, you will be able to ride without training wheels.",
+      "note": "Không dùng will can; chuyển sang will be able to."
+    },
+    {
+      "wrong": "Although the fog was thick, the pilot could land the boat safely yesterday.",
+      "right": "Although the fog was thick, the pilot was able to land the boat safely yesterday.",
+      "note": "Một lần vượt khó thành công cụ thể trong quá khứ dùng was/were able to."
+    },
+    {
+      "wrong": "He hasn't could fix the leaky sink yet.",
+      "right": "He hasn't been able to fix the leaky sink yet.",
+      "note": "Can/could không có dạng phân từ hai; ở thì hoàn thành dùng have/has been able to."
+    }
+  ],
+  "examples": [
+    {
+      "en": "My grandfather can still read small newspaper print without glasses.",
+      "vi": "Ông nội tôi vẫn có thể đọc chữ báo nhỏ mà không cần đeo kính."
+    },
+    {
+      "en": "Even though the bridge was crowded, we were able to reach the pier on time.",
+      "vi": "Dù cây cầu đông nghẹt, chúng tôi vẫn xoay xở tới được bến tàu đúng giờ."
+    },
+    {
+      "en": "Next month, students will be able to borrow tablets from the reading room.",
+      "vi": "Tháng tới, học sinh sẽ có thể mượn máy tính bảng từ phòng đọc."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "If you practice fifteen minutes daily, you ___ play this folk melody by spring.",
+      "options": [
+        "will can",
+        "will be able to",
+        "could to",
+        "are able"
+      ],
+      "answerIndex": 1,
+      "explanation": "Khả năng trong tương lai dùng will be able to + V (không dùng will can)."
+    },
+    {
+      "question": "The trail was muddy, yet the hikers ___ reach the shelter before dark.",
+      "options": [
+        "can",
+        "will be able to",
+        "were able to",
+        "has been able to"
+      ],
+      "answerIndex": 2,
+      "explanation": "Thành công cụ thể trong một tình huống quá khứ với chủ ngữ số nhiều the hikers: were able to."
+    },
+    {
+      "question": "Since moving to the quiet lane, I have ___ sleep much better at night.",
+      "options": [
+        "been able to",
+        "could",
+        "can",
+        "able to"
+      ],
+      "answerIndex": 0,
+      "explanation": "Thì hiện tại hoàn thành đi với have been able to + V."
+    },
+    {
+      "question": "When Hoa was six, she ___ fold twenty different paper cranes.",
+      "options": [
+        "can",
+        "is able to",
+        "will be able to",
+        "could"
+      ],
+      "answerIndex": 3,
+      "explanation": "Kỹ năng chung trong quá khứ (When Hoa was six) dùng could."
+    },
+    {
+      "question": "Chọn câu viết đúng.",
+      "options": [
+        "My little brother can to tie his shoelaces now.",
+        "My little brother can tie his shoelaces now.",
+        "My little brother cans tie his shoelaces now.",
+        "My little brother is able tie his shoelaces now."
+      ],
+      "answerIndex": 1,
+      "explanation": "Sau can là động từ nguyên mẫu không to và không thêm -s."
+    }
+  ],
+  "related": [
+    "modals-permission-possibility",
+    "modals-polite-requests",
+    "modals-perfect"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

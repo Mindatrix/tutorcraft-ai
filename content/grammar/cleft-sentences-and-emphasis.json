@@ -1,0 +1,149 @@
+{
+  "id": "cleft-sentences-and-emphasis",
+  "title_vi": "Câu chẻ và cấu trúc nhấn mạnh (It is/was... that, What... is, do/does/did)",
+  "title_en": "Cleft sentences and emphatic structures",
+  "group": "sentences",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Câu chẻ It: It + is / was + phần nhấn mạnh + that / who + phần còn lại\nCâu chẻ What: What + S + V + is / was + phần nhấn mạnh\nNhấn mạnh động từ: S + do / does / did + V nguyên mẫu",
+    "negative": "It is not / was not + phần bị bác bỏ + that / who + ...\nVí dụ: It was not the price that worried us, but the delivery date.",
+    "question": "Was it Linh who designed the poster?\nWhat is it that makes this recipe unique?"
+  },
+  "usage": [
+    "Câu chẻ It (It-cleft) tách câu thành hai phần để làm nổi bật chủ ngữ, tân ngữ hoặc trạng ngữ (thời gian, nơi chốn, lý do).",
+    "Trong câu chẻ It, dùng that cho mọi thành phần (người, vật, thời gian, nơi chốn); với người có thể dùng who.",
+    "Câu chẻ What (Wh-cleft) nhấn mạnh điều người nói cần, thích hoặc muốn làm rõ (What I appreciate most is her patience).",
+    "Thêm do / does / did trước động từ thường trong câu khẳng định để nhấn mạnh sự thật hoặc bác bỏ nghi ngờ (She did call you yesterday)."
+  ],
+  "signals": [
+    "It is / It was + danh từ hoặc cụm giới từ + that / who ...",
+    "What + S + V + is / was ...",
+    "do / does / did đứng ngay trước V nguyên mẫu trong câu khẳng định"
+  ],
+  "exam_traps": [
+    "Dùng when / where thay cho that trong câu chẻ nhấn mạnh thời gian hoặc nơi chốn: chuẩn ngữ pháp học thuật dùng that (It was in Hue THAT we met, tránh dùng where).",
+    "Chia thì động từ chính sai sau do / does / did nhấn mạnh: viết sai \"He did went\" -> phải đưa động từ về nguyên mẫu (He did go).",
+    "Chia sai thì của It is / It was: cần khớp thì với hành động trong câu gốc (quá khứ dùng It was, hiện tại dùng It is)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "It was at the autumn book fair where I found this rare atlas.",
+      "right": "It was at the autumn book fair that I found this rare atlas.",
+      "note": "Trong câu chẻ It nhấn mạnh cụm trạng ngữ nơi chốn, dùng that thay cho where."
+    },
+    {
+      "wrong": "She did brought her sketches to the studio meeting yesterday.",
+      "right": "She did bring her sketches to the studio meeting yesterday.",
+      "note": "Sau trợ động từ nhấn mạnh did, động từ chính phải ở dạng nguyên mẫu (bring)."
+    },
+    {
+      "wrong": "What our team need right now are a quiet room to rehearse.",
+      "right": "What our team needs right now is a quiet room to rehearse.",
+      "note": "Mệnh đề What... làm chủ ngữ nối với danh từ số ít (a quiet room) nên dùng is."
+    }
+  ],
+  "examples": [
+    {
+      "en": "It was the community librarian who organized the weekend reading corner for children.",
+      "vi": "Chính người thủ thư cộng đồng đã tổ chức góc đọc sách cuối tuần cho trẻ em."
+    },
+    {
+      "en": "What impressed the visiting teachers most was how politely the students debated.",
+      "vi": "Điều khiến các giáo viên đến thăm ấn tượng nhất là cách học sinh tranh biện rất lịch sự."
+    },
+    {
+      "en": "We did double-check the bus timetable before leaving for the mountain pass.",
+      "vi": "Chúng tôi thực sự đã kiểm tra kỹ giờ xe buýt trước khi lên đường qua đèo."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "It was on a rainy Tuesday morning ___ the old cedar tree finally fell.",
+      "options": [
+        "when",
+        "that",
+        "which",
+        "where"
+      ],
+      "answerIndex": 1,
+      "explanation": "Trong câu chẻ It nhấn mạnh trạng ngữ thời gian (on a rainy Tuesday morning), dùng that."
+    },
+    {
+      "question": "___ the hikers needed after six hours uphill was a warm bowl of noodle soup.",
+      "options": [
+        "That",
+        "Which",
+        "What",
+        "It"
+      ],
+      "answerIndex": 2,
+      "explanation": "Câu chẻ nhấn mạnh thứ cần thiết dùng cấu trúc What + S + V + was + ..."
+    },
+    {
+      "question": "He rarely speaks in class, but he ___ give a memorable talk on coral reefs yesterday.",
+      "options": [
+        "did",
+        "does",
+        "was",
+        "had"
+      ],
+      "answerIndex": 0,
+      "explanation": "Nhấn mạnh động từ thường ở quá khứ (yesterday) dùng did + V nguyên mẫu (give)."
+    },
+    {
+      "question": "Câu chẻ nào nhấn mạnh ĐÚNG tân ngữ cho câu \"My grandfather carved this wooden flute\"?",
+      "options": [
+        "It is this wooden flute whom my grandfather carved.",
+        "It was my grandfather that this wooden flute carved.",
+        "What my grandfather carved it was this wooden flute.",
+        "It was this wooden flute that my grandfather carved."
+      ],
+      "answerIndex": 3,
+      "explanation": "Nhấn mạnh tân ngữ ở quá khứ dùng It was + O + that + S + V."
+    },
+    {
+      "question": "It is her calm tone, not the slides, ___ keeps the audience engaged.",
+      "options": [
+        "what",
+        "that",
+        "who",
+        "whom"
+      ],
+      "answerIndex": 1,
+      "explanation": "Nhấn mạnh sự vật/đặc điểm (her calm tone) trong câu chẻ It dùng that."
+    }
+  ],
+  "related": [
+    "defining-relative-clauses",
+    "noun-clauses-that-what-whether",
+    "word-order-adverb-position"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-17"
+    }
+  ]
+}

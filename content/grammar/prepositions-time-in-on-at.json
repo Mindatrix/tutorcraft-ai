@@ -1,0 +1,151 @@
+{
+  "id": "prepositions-time-in-on-at",
+  "title_vi": "Giới từ chỉ thời gian: in, on, at",
+  "title_en": "Prepositions of time: in, on, at",
+  "group": "prepositions",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "AT + mốc giờ chính xác / thời điểm ngắn: at 7:30, at noon, at midnight, at dawn, at night, at the weekend\nON + ngày / thứ / ngày cụ thể trong tuần: on Monday, on October 5th, on my birthday, on Sunday morning\nIN + khoảng thời gian dài (tháng, mùa, năm, thế kỷ, buổi trong ngày): in April, in autumn, in 2026, in the morning",
+    "negative": "KHÔNG dùng in/on/at trước: this, last, next, every, today, tomorrow, yesterday (last Friday, next week, every morning).",
+    "question": "Thứ tự từ hẹp đến rộng: AT (giờ cụ thể) < ON (ngày/thứ) < IN (tháng/mùa/năm)."
+  },
+  "usage": [
+    "AT dùng cho giờ giấc chính xác (at 6:15), các mốc ngắn trong ngày (at sunrise, at noon, at midnight, at night) và kỳ lễ không có từ Day (at Tet, at Christmas).",
+    "ON dùng cho mọi thứ trong tuần (on Thursday), ngày tháng cụ thể (on June 12th), ngày lễ có từ Day (on New Year's Day), và BUỔI CỦA MỘT NGÀY CỤ THỂ (on Friday evening, on a sunny morning).",
+    "IN dùng cho tháng (in July), mùa (in winter), năm (in 1995), thập kỷ/thế kỷ, ba buổi trong ngày (in the morning/afternoon/evening) và khoảng thời gian sau bao lâu nữa (in ten minutes = 10 phút nữa).",
+    "KHÔNG dùng giới từ trước this / that / last / next / every: viết \"We met last Tuesday\", KHÔNG viết \"on last Tuesday\"."
+  ],
+  "signals": [
+    "Giờ (8 a.m.), noon, midnight, night -> AT",
+    "Thứ, ngày cụ thể, ngày + buổi (Monday morning, May 1st) -> ON",
+    "Tháng, mùa, năm, buổi chung (the morning, spring, 2025) -> IN",
+    "Last / next / this / every -> Ø (không dùng giới từ)"
+  ],
+  "exam_traps": [
+    "Dùng in cho \"buổi + thứ\": \"in the morning\" là đúng, nhưng khi có thứ hoặc tính từ mô tả ngày cụ thể phải đổi sang ON: \"on Monday morning\", \"on a rainy afternoon\".",
+    "Thêm thừa in/on trước last/next/this/every: viết sai \"in next month\" hoặc \"on every Sunday\" -> bỏ giới từ.",
+    "Nhầm in time (kịp giờ, còn dư chút thời gian) với on time (đúng giờ chính xác theo lịch)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Our choir rehearses in Saturday morning at the community hall.",
+      "right": "Our choir rehearses on Saturday morning at the community hall.",
+      "note": "Buổi đi kèm thứ cụ thể (Saturday morning) dùng giới từ on."
+    },
+    {
+      "wrong": "We visited the pottery village on last November.",
+      "right": "We visited the pottery village last November.",
+      "note": "Không dùng in/on/at trước last, next, this, every."
+    },
+    {
+      "wrong": "The ferry leaves at the afternoon right after the tide rises.",
+      "right": "The ferry leaves in the afternoon right after the tide rises.",
+      "note": "Các buổi chung trong ngày (morning, afternoon, evening) đi với in (chỉ night đi với at)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The morning market opens at five and gets busiest on Sunday mornings.",
+      "vi": "Chợ sáng mở cửa lúc năm giờ và đông nhất vào các buổi sáng Chủ nhật."
+    },
+    {
+      "en": "In autumn, cool winds blow across the highland tea hills.",
+      "vi": "Vào mùa thu, gió mát thổi qua những đồi chè vùng cao."
+    },
+    {
+      "en": "The lantern workshop will finish in twenty minutes, so please wait on the porch.",
+      "vi": "Buổi làm đèn lồng sẽ xong sau hai mươi phút nữa, nên bạn cứ đợi ngoài hiên nhé."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Our neighborhood book swap takes place ___ the first Saturday of every month.",
+      "options": [
+        "in",
+        "on",
+        "at",
+        "Ø (không dùng)"
+      ],
+      "answerIndex": 1,
+      "explanation": "Nói về một ngày cụ thể (the first Saturday) dùng giới từ on."
+    },
+    {
+      "question": "The lighthouse beam turns on automatically ___ dusk and switches off at dawn.",
+      "options": [
+        "in",
+        "on",
+        "at",
+        "Ø (không dùng)"
+      ],
+      "answerIndex": 2,
+      "explanation": "Dusk (chập tối) và dawn (bình minh) là mốc ngắn trong ngày -> dùng at."
+    },
+    {
+      "question": "My cousin is flying back from Can Tho ___ next Friday afternoon.",
+      "options": [
+        "Ø (không dùng)",
+        "on",
+        "in",
+        "at"
+      ],
+      "answerIndex": 0,
+      "explanation": "Trước next (next Friday afternoon) không dùng giới từ thời gian."
+    },
+    {
+      "question": "These persimmon trees always bear the sweetest fruit ___ October.",
+      "options": [
+        "at",
+        "on",
+        "Ø (không dùng)",
+        "in"
+      ],
+      "answerIndex": 3,
+      "explanation": "Trước tên tháng đứng một mình (October) dùng in."
+    },
+    {
+      "question": "We first met each other ___ a breezy Friday evening by the river pier.",
+      "options": [
+        "in",
+        "on",
+        "at",
+        "Ø (không dùng)"
+      ],
+      "answerIndex": 1,
+      "explanation": "Buổi tối của một ngày cụ thể (a breezy Friday evening) dùng on."
+    }
+  ],
+  "related": [
+    "prepositions-place-in-on-at",
+    "prepositions-movement-direction",
+    "zero-article"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "id": "reported-commands-requests",
+  "title_vi": "Tường thuật câu mệnh lệnh, yêu cầu và lời khuyên",
+  "title_en": "Reported commands, requests & advice",
+  "group": "reported-speech",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + told / asked / advised / reminded / warned / invited + tân ngữ (người) + to V",
+    "negative": "S + told / asked / advised / warned + tân ngữ (người) + NOT + to V",
+    "question": "Không dùng that + mệnh lệnh; chuyển toàn bộ mệnh lệnh trực tiếp thành (not) to V."
+  },
+  "usage": [
+    "Thuật lại câu mệnh lệnh hoặc chỉ dẫn bằng tell / order + người + (not) to V: \"Put on your seatbelts,\" the driver said -> The driver told us to put on our seatbelts.",
+    "Thuật lại lời nhờ vả lịch sự (có please, Could you...?) bằng ask + người + (not) to V: \"Please turn down the radio,\" Dad said -> Dad asked me to turn down the radio.",
+    "Thuật lại lời khuyên, nhắc nhở, cảnh báo hoặc lời mời bằng động từ đúng sắc thái: advise (khuyên), remind (nhắc), warn (cảnh báo), encourage (khích lệ), invite (mời) + người + (not) to V."
+  ],
+  "signals": [
+    "Câu gốc mở đầu bằng động từ mệnh lệnh (Open..., Don't forget..., Please...) hoặc câu nhờ vả (Could you...?)",
+    "Luôn có tân ngữ chỉ người đứng giữa động từ tường thuật và (not) to V",
+    "Vị trí phủ định: NOT đứng TRƯỚC to V (told me not to touch)"
+  ],
+  "exam_traps": [
+    "Đặt not sau to (to not V) hoặc dùng don't to V: viết sai \"She told me don't open it\" -> đúng là \"She told me not to open it\".",
+    "Dùng say + người + to V: tiếng Anh KHÔNG dùng \"He said me to wait\"; phải đổi thành \"He told me to wait\" hoặc \"He asked me to wait\".",
+    "Quên đổi đại từ và từ chỉ thời gian/nơi chốn trong cụm to V (\"Give me your ticket\" -> He asked me to give him my ticket)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "The coach said us to warm up before sprinting.",
+      "right": "The coach told us to warm up before sprinting.",
+      "note": "Không dùng say + người + to V; phải dùng told/asked + người + to V."
+    },
+    {
+      "wrong": "My aunt warned me don't touch the hot clay kiln.",
+      "right": "My aunt warned me not to touch the hot clay kiln.",
+      "note": "Mệnh lệnh phủ định tường thuật dùng not to V, bỏ don't."
+    },
+    {
+      "wrong": "She reminded to lock the backyard gate before bed.",
+      "right": "She reminded me to lock the backyard gate before bed.",
+      "note": "Remind, advise, tell, ask khi đi với to V bắt buộc có tân ngữ chỉ người đứng ngay sau."
+    }
+  ],
+  "examples": [
+    {
+      "en": "The librarian asked the students to return the reference atlases before five.",
+      "vi": "Cô thủ thư yêu cầu các học sinh trả tập bản đồ tham khảo trước năm giờ."
+    },
+    {
+      "en": "Our guide warned us not to lean over the damp wooden railing.",
+      "vi": "Hướng dẫn viên cảnh báo chúng tôi không được tựa vào lan can gỗ ẩm."
+    },
+    {
+      "en": "Grandma reminded me to water the potted kumquat tree every other morning.",
+      "vi": "Bà nội nhắc tôi tưới cây quất chậu cách một buổi sáng một lần."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "\"Don't leave your wet umbrella on the rug,\" Mum told me. -> Mum told me ___ my wet umbrella on the rug.",
+      "options": [
+        "to not leave",
+        "not to leave",
+        "don't leave",
+        "not leaving"
+      ],
+      "answerIndex": 1,
+      "explanation": "Mệnh lệnh phủ định tường thuật dùng told + O + not to V (not to leave)."
+    },
+    {
+      "question": "The dentist ___ Minh to brush gently along the gum line.",
+      "options": [
+        "said",
+        "suggested",
+        "advised",
+        "explained"
+      ],
+      "answerIndex": 2,
+      "explanation": "Cấu trúc động từ + tân ngữ người (Minh) + to V (to brush) đi với advised (không dùng said/suggested + người + to V)."
+    },
+    {
+      "question": "\"Could you hold this ladder steady for a minute?\" he asked. -> He ___ steady for a minute.",
+      "options": [
+        "asked me to hold the ladder",
+        "said me to hold the ladder",
+        "asked me holding the ladder",
+        "told that I hold the ladder"
+      ],
+      "answerIndex": 0,
+      "explanation": "Lời nhờ vả lịch sự tường thuật bằng asked + người + to V."
+    },
+    {
+      "question": "The park ranger warned hikers ___ off the marked gravel trail.",
+      "options": [
+        "don't wander",
+        "to not wandering",
+        "not wander",
+        "not to wander"
+      ],
+      "answerIndex": 3,
+      "explanation": "Warn + người + not to V (not to wander)."
+    },
+    {
+      "question": "Chọn câu tường thuật viết đúng cho: \"You should rest your sprained ankle,\" the nurse told Lan.",
+      "options": [
+        "The nurse advised Lan resting her sprained ankle.",
+        "The nurse advised Lan to rest her sprained ankle.",
+        "The nurse said Lan to rest her sprained ankle.",
+        "The nurse advised to rest Lan's sprained ankle."
+      ],
+      "answerIndex": 1,
+      "explanation": "Advise + người (Lan) + to V (to rest) và đổi đại từ your -> her."
+    }
+  ],
+  "related": [
+    "reported-statements-backshift",
+    "reporting-verbs-patterns",
+    "modals-polite-requests"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

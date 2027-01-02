@@ -1,0 +1,150 @@
+{
+  "id": "personal-possessive-reflexive-pronouns",
+  "title_vi": "Đại từ nhân xưng, sở hữu (my/mine) và đại từ phản thân (myself, each other)",
+  "title_en": "Personal, possessive & reflexive pronouns",
+  "group": "nouns",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "gap-fill",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "Chủ ngữ: I / you / he / she / it / we / they\nTân ngữ (sau V / giới từ): me / you / him / her / it / us / them\nTính từ sở hữu (+ N): my / your / his / her / its / our / their\nĐại từ sở hữu (đứng 1 mình): mine / yours / his / hers / ours / theirs\nPhản thân: myself / yourself / himself / herself / itself / ourselves / yourselves / themselves",
+    "negative": "Không viết: hisself, theirselves, mine book, its' (its sở hữu KHÔNG có dấu nháy!).",
+    "question": "Chủ ngữ và tân ngữ có phải CÙNG MỘT NGƯỜI không? Có -> phản thân (myself); Hai người tác động QUA LẠI -> each other."
+  },
+  "usage": [
+    "Tính từ sở hữu (my, your, our, their) LUÔN đứng trước danh từ (my umbrella); đại từ sở hữu (mine, yours, ours, theirs) thay thế luôn cả cụm danh từ nên đứng MỘT MÌNH (That umbrella is mine).",
+    "Đại từ phản thân (myself, herself, themselves...) dùng khi chủ ngữ và tân ngữ là CÙNG một người/vật (Minh taught himself to tune the flute), hoặc để nhấn mạnh \"tự tay làm\" (She painted the porch herself), hoặc với by + phản thân = một mình (by myself = alone).",
+    "PHÂN BIỆT QUAN TRỌNG: themselves (tự làm cho chính mình) vs each other / one another (làm cho nhau qua lại): \"Lan and Hoa looked at themselves in the mirror\" (tự soi gương mình) khác hẳn \"Lan and Hoa looked at each other\" (nhìn nhau).",
+    "Phân biệt its (của nó - tính từ sở hữu, không dấu nháy) với it's (viết tắt của it is / it has)."
+  ],
+  "signals": [
+    "Sau động từ thường và giới từ (for, with, between, to) dùng đại từ TÂN NGỮ (me, him, us, them)",
+    "Trước danh từ -> tính từ sở hữu (my, her, their) | Không có danh từ phía sau -> đại từ sở hữu (mine, hers, theirs)",
+    "By + myself / himself / ourselves = tự mình, một mình"
+  ],
+  "exam_traps": [
+    "Dùng đại từ chủ ngữ sau giới từ: viết sai \"between you and I\" -> chuẩn mực sau giới từ between là tân ngữ \"between you and me\".",
+    "Nhầm themselves với each other: \"They hugged themselves\" (tự ôm chính mình) vs \"They hugged each other\" (ôm nhau).",
+    "Viết sai chính tả đại từ phản thân: \"hisself\" (đúng: himself), \"theirselves\" (đúng: themselves), hoặc nhầm your / you're và its / it's."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "This woven basket is her, not my.",
+      "right": "This woven basket is hers, not mine.",
+      "note": "Đứng một mình không có danh từ theo sau phải dùng đại từ sở hữu (hers, mine)."
+    },
+    {
+      "wrong": "My cousins live far apart, so they write postcards to themselves every month.",
+      "right": "My cousins live far apart, so they write postcards to each other every month.",
+      "note": "Gửi bưu thiếp qua lại cho nhau phải dùng each other, không dùng themselves."
+    },
+    {
+      "wrong": "The kitten curled up on it's favorite cotton blanket.",
+      "right": "The kitten curled up on its favorite cotton blanket.",
+      "note": "Tính từ sở hữu của it là its (không có dấu nháy đơn)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Our bicycle rack is full, so you can park yours beside the wooden shed.",
+      "vi": "Giá để xe đạp của chúng tôi đã kín, nên bạn có thể dựng xe của bạn cạnh nhà kho gỗ."
+    },
+    {
+      "en": "Tuan repaired the loose drawer handle all by himself without asking for help.",
+      "vi": "Tuấn tự mình sửa tay nắm ngăn kéo bị lỏng mà không cần nhờ ai giúp."
+    },
+    {
+      "en": "The two neighbors often share surplus herbs and fresh fruit with each other.",
+      "vi": "Hai gia đình hàng xóm thường chia sẻ rau thơm và trái cây dư cho nhau."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "My thermos is dark blue, whereas ___ has a small bamboo handle.",
+      "options": [
+        "her",
+        "hers",
+        "she",
+        "herself"
+      ],
+      "answerIndex": 1,
+      "explanation": "Đứng một mình làm chủ ngữ thay cho her thermos -> dùng đại từ sở hữu hers."
+    },
+    {
+      "question": "Please keep this surprise picnic plan strictly between you and ___.",
+      "options": [
+        "I",
+        "my",
+        "me",
+        "myself"
+      ],
+      "answerIndex": 2,
+      "explanation": "Sau giới từ between phải dùng đại từ tân ngữ: me."
+    },
+    {
+      "question": "Did the students design and paint the courtyard mural all by ___?",
+      "options": [
+        "themselves",
+        "theirselves",
+        "them",
+        "each other"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cụm by themselves mang nghĩa \"tự tay họ làm lấy\" (không viết theirselves)."
+    },
+    {
+      "question": "The two cousins hadn't met since summer, so they greeted ___ with big hugs.",
+      "options": [
+        "themselves",
+        "them",
+        "theirs",
+        "each other"
+      ],
+      "answerIndex": 3,
+      "explanation": "Hành động tương tác qua lại giữa hai người dùng each other."
+    },
+    {
+      "question": "The old cedar tree shed ___ dry needles across the stone walkway.",
+      "options": [
+        "it's",
+        "its",
+        "its'",
+        "it"
+      ],
+      "answerIndex": 1,
+      "explanation": "Tính từ sở hữu của it đứng trước danh từ dry needles là its (không dấu nháy)."
+    }
+  ],
+  "related": [
+    "possessive-s-and-of",
+    "demonstratives-and-one-ones",
+    "each-every-all-both-either-neither"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

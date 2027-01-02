@@ -1,0 +1,3532 @@
+[
+  {
+    "id": "viwikt-reality",
+    "word": "reality",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thực tế, sự thật; hiện thực",
+        "englishDef": "",
+        "exampleEn": "Dreams don't always become reality.",
+        "exampleVi": "Ước mơ không phải lúc nào cũng thành hiện thực."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "(in reality) Trên thực tế",
+        "englishDef": "",
+        "exampleEn": "In reality, he was very shy.",
+        "exampleVi": "Trên thực tế, anh ấy rất nhút nhát."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-construction",
+    "word": "construction",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự xây dựng; công trình đang xây",
+        "englishDef": "",
+        "exampleEn": "The new bridge is under construction.",
+        "exampleVi": "Cây cầu mới đang được xây dựng."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cấu trúc (của câu)",
+        "englishDef": "",
+        "exampleEn": "This sentence has a difficult grammatical construction.",
+        "exampleVi": "Câu này có cấu trúc ngữ pháp khó."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-unheard",
+    "word": "unheard",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Không được nghe thấy; không được lắng nghe",
+        "englishDef": "",
+        "exampleEn": "Her quiet warnings about the coming storm went unheard by the busy crowd.",
+        "exampleVi": "Những lời cảnh báo nhỏ nhẹ của cô về cơn bão sắp tới không được đám đông bận rộn lắng nghe."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-giggle",
+    "word": "giggle",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tiếng cười khúc khích; cười khúc khích",
+        "englishDef": "",
+        "exampleEn": "The girls giggled at the joke.",
+        "exampleVi": "Các cô gái cười khúc khích vì câu đùa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-spirit",
+    "word": "spirit",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tinh thần, tâm trạng; nghị lực",
+        "englishDef": "",
+        "exampleEn": "She has a strong fighting spirit.",
+        "exampleVi": "Cô ấy có tinh thần chiến đấu mạnh mẽ."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Linh hồn, hồn ma",
+        "englishDef": "",
+        "exampleEn": "People say a spirit lives in this old house.",
+        "exampleVi": "Người ta nói có một hồn ma sống trong ngôi nhà cũ này."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-assignment",
+    "word": "assignment",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Bài tập, nhiệm vụ được giao",
+        "englishDef": "",
+        "exampleEn": "The teacher gave us a long assignment.",
+        "exampleVi": "Cô giáo giao cho chúng tôi một bài tập dài."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự phân công",
+        "englishDef": "",
+        "exampleEn": "The assignment of tasks took ten minutes.",
+        "exampleVi": "Việc phân công nhiệm vụ mất mười phút."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-assistance",
+    "word": "assistance",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự giúp đỡ, sự hỗ trợ",
+        "englishDef": "",
+        "exampleEn": "Do you need any assistance?",
+        "exampleVi": "Bạn có cần giúp đỡ gì không?"
+      }
+    ]
+  },
+  {
+    "id": "viwikt-unfit",
+    "word": "unfit",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Không đủ sức khỏe, thể lực yếu",
+        "englishDef": "",
+        "exampleEn": "I'm unfit because I never exercise.",
+        "exampleVi": "Tôi thể lực yếu vì không bao giờ tập thể dục."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Không phù hợp, không đủ điều kiện",
+        "englishDef": "",
+        "exampleEn": "This water is unfit to drink.",
+        "exampleVi": "Nước này không uống được."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-luxury",
+    "word": "luxury",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự xa hoa, sự sang trọng",
+        "englishDef": "",
+        "exampleEn": "They live a life of luxury.",
+        "exampleVi": "Họ sống một cuộc sống xa hoa."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thứ xa xỉ, không thật cần thiết",
+        "englishDef": "",
+        "exampleEn": "A holiday is a luxury for many families.",
+        "exampleVi": "Một kỳ nghỉ là thứ xa xỉ với nhiều gia đình."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-bacon",
+    "word": "bacon",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thịt xông khói",
+        "englishDef": "",
+        "exampleEn": "I had eggs and bacon for breakfast.",
+        "exampleVi": "Tôi ăn trứng và thịt xông khói vào bữa sáng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ward",
+    "word": "ward",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Phòng bệnh trong bệnh viện",
+        "englishDef": "",
+        "exampleEn": "She works in the children's ward.",
+        "exampleVi": "Cô ấy làm việc ở khu bệnh nhi."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Phường, khu (đơn vị hành chính)",
+        "englishDef": "",
+        "exampleEn": "Each ward elects one councillor.",
+        "exampleVi": "Mỗi khu bầu một ủy viên hội đồng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-theft",
+    "word": "theft",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự trộm cắp, vụ trộm",
+        "englishDef": "",
+        "exampleEn": "He was arrested for theft.",
+        "exampleVi": "Anh ta bị bắt vì tội trộm cắp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-baker",
+    "word": "baker",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thợ làm bánh",
+        "englishDef": "",
+        "exampleEn": "The baker opens his shop at five.",
+        "exampleVi": "Người thợ làm bánh mở tiệm lúc năm giờ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-glorious",
+    "word": "glorious",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Vẻ vang, huy hoàng",
+        "englishDef": "",
+        "exampleEn": "It was a glorious victory.",
+        "exampleVi": "Đó là một chiến thắng vẻ vang."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tuyệt đẹp, thú vị (ngày, thời tiết)",
+        "englishDef": "",
+        "exampleEn": "We had a glorious day at the beach.",
+        "exampleVi": "Chúng tôi có một ngày tuyệt vời ở bãi biển."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-graphics",
+    "word": "graphics",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Đồ họa; hình ảnh minh họa",
+        "englishDef": "",
+        "exampleEn": "The game has amazing graphics.",
+        "exampleVi": "Trò chơi có đồ họa tuyệt đẹp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-innovator",
+    "word": "innovator",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người đổi mới, người có sáng kiến",
+        "englishDef": "",
+        "exampleEn": "She is a leading innovator in education.",
+        "exampleVi": "Cô ấy là người đi đầu đổi mới trong giáo dục."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-remembrance",
+    "word": "remembrance",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự tưởng nhớ, sự hồi tưởng",
+        "englishDef": "",
+        "exampleEn": "They built a statue in remembrance of him.",
+        "exampleVi": "Họ dựng tượng để tưởng nhớ ông ấy."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Vật lưu niệm",
+        "englishDef": "",
+        "exampleEn": "This ring is a remembrance of my grandmother.",
+        "exampleVi": "Chiếc nhẫn này là vật lưu niệm của bà tôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-bedside",
+    "word": "bedside",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cạnh giường (bedside table: tủ đầu giường)",
+        "englishDef": "",
+        "exampleEn": "There is a lamp on the bedside table.",
+        "exampleVi": "Có một chiếc đèn trên tủ đầu giường."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-grouping",
+    "word": "grouping",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự phân nhóm",
+        "englishDef": "",
+        "exampleEn": "The grouping of students is based on age.",
+        "exampleVi": "Việc chia nhóm học sinh dựa trên độ tuổi."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Nhóm được sắp xếp",
+        "englishDef": "",
+        "exampleEn": "Each small grouping of chairs formed a circle for the class discussion.",
+        "exampleVi": "Mỗi nhóm ghế nhỏ được xếp thành vòng tròn cho buổi thảo luận lớp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-celebrity",
+    "word": "celebrity",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người nổi tiếng",
+        "englishDef": "",
+        "exampleEn": "She became a celebrity after the show.",
+        "exampleVi": "Cô ấy trở thành người nổi tiếng sau chương trình."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự nổi tiếng",
+        "englishDef": "",
+        "exampleEn": "He enjoyed his sudden celebrity after winning the national music contest.",
+        "exampleVi": "Anh ấy tận hưởng sự nổi tiếng bất ngờ sau khi thắng cuộc thi âm nhạc toàn quốc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-minimize",
+    "word": "minimize",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Giảm đến mức tối thiểu",
+        "englishDef": "",
+        "exampleEn": "We must minimize the risk.",
+        "exampleVi": "Chúng ta phải giảm rủi ro đến mức tối thiểu."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đánh giá thấp, coi nhẹ",
+        "englishDef": "",
+        "exampleEn": "Please do not minimize the effort our team put into this project.",
+        "exampleVi": "Xin đừng đánh giá thấp công sức mà cả nhóm đã bỏ ra cho dự án này."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-alternative",
+    "word": "alternative",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lựa chọn thay thế, phương án khác",
+        "englishDef": "",
+        "exampleEn": "Is there an alternative to this plan?",
+        "exampleVi": "Có phương án nào thay cho kế hoạch này không?"
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "(tính từ) Thay thế, khác",
+        "englishDef": "",
+        "exampleEn": "We need an alternative route.",
+        "exampleVi": "Chúng ta cần một tuyến đường khác."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-englishman",
+    "word": "Englishman",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người đàn ông Anh",
+        "englishDef": "",
+        "exampleEn": "He is an Englishman living in Hanoi.",
+        "exampleVi": "Anh ấy là một người Anh sống ở Hà Nội."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-anti",
+    "word": "anti",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Chống lại, phản đối (dùng thông tục)",
+        "englishDef": "",
+        "exampleEn": "Many people are anti smoking.",
+        "exampleVi": "Nhiều người phản đối việc hút thuốc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-electron",
+    "word": "electron",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Hạt electron",
+        "englishDef": "",
+        "exampleEn": "An electron has a negative charge.",
+        "exampleVi": "Electron mang điện tích âm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-accurately",
+    "word": "accurately",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách chính xác",
+        "englishDef": "",
+        "exampleEn": "Please describe the problem accurately.",
+        "exampleVi": "Hãy mô tả vấn đề một cách chính xác."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-location",
+    "word": "location",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Vị trí, địa điểm",
+        "englishDef": "",
+        "exampleEn": "The hotel is in a great location.",
+        "exampleVi": "Khách sạn nằm ở vị trí rất tốt."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Nơi quay phim ngoài trời",
+        "englishDef": "",
+        "exampleEn": "The movie was filmed on location in Da Nang.",
+        "exampleVi": "Bộ phim được quay ngoại cảnh ở Đà Nẵng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-elbow",
+    "word": "elbow",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Khuỷu tay",
+        "englishDef": "",
+        "exampleEn": "He hit his elbow on the table.",
+        "exampleVi": "Anh ấy va khuỷu tay vào bàn."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Thúc bằng khuỷu tay",
+        "englishDef": "",
+        "exampleEn": "She elbowed her way through the crowd.",
+        "exampleVi": "Cô ấy dùng khuỷu tay lách qua đám đông."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-disaster",
+    "word": "disaster",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thảm họa, tai họa",
+        "englishDef": "",
+        "exampleEn": "The flood was a terrible disaster.",
+        "exampleVi": "Trận lũ là một thảm họa khủng khiếp."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Thất bại tồi tệ",
+        "englishDef": "",
+        "exampleEn": "The party was a complete disaster.",
+        "exampleVi": "Bữa tiệc là một thất bại hoàn toàn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-scenic",
+    "word": "scenic",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Có phong cảnh đẹp",
+        "englishDef": "",
+        "exampleEn": "We took the scenic route home.",
+        "exampleVi": "Chúng tôi đi đường có cảnh đẹp để về nhà."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-needle",
+    "word": "needle",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cái kim (khâu, tiêm)",
+        "englishDef": "",
+        "exampleEn": "She carefully threaded the thin silver needle before mending the torn shirt.",
+        "exampleVi": "Cô ấy cẩn thận xỏ chỉ vào chiếc kim bạc mảnh trước khi khâu lại chiếc áo rách."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lá kim của cây thông",
+        "englishDef": "",
+        "exampleEn": "The pine tree dropped its needles.",
+        "exampleVi": "Cây thông rụng lá kim."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-fright",
+    "word": "fright",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự hoảng sợ",
+        "englishDef": "",
+        "exampleEn": "She let out a loud scream in fright when the lights suddenly went out.",
+        "exampleVi": "Cô ấy hét lên vì hoảng sợ khi đèn đột ngột tắt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-arrangement",
+    "word": "arrangement",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự sắp xếp, sự bố trí",
+        "englishDef": "",
+        "exampleEn": "The flower arrangement looks beautiful.",
+        "exampleVi": "Bình hoa được cắm rất đẹp."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự thỏa thuận, sự thu xếp",
+        "englishDef": "",
+        "exampleEn": "We made an arrangement to meet at six.",
+        "exampleVi": "Chúng tôi đã thu xếp gặp nhau lúc sáu giờ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-accessible",
+    "word": "accessible",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Có thể tiếp cận được",
+        "englishDef": "",
+        "exampleEn": "The museum is accessible by bus.",
+        "exampleVi": "Có thể đến bảo tàng bằng xe buýt."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Dễ hiểu, dễ dùng",
+        "englishDef": "",
+        "exampleEn": "The book is accessible to young readers.",
+        "exampleVi": "Cuốn sách dễ đọc với độc giả nhỏ tuổi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-summarize",
+    "word": "summarize",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Tóm tắt",
+        "englishDef": "",
+        "exampleEn": "Can you summarize the story?",
+        "exampleVi": "Bạn tóm tắt câu chuyện được không?"
+      }
+    ]
+  },
+  {
+    "id": "viwikt-practical",
+    "word": "practical",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Thực tế, thiết thực",
+        "englishDef": "",
+        "exampleEn": "She gave me some practical advice.",
+        "exampleVi": "Cô ấy cho tôi vài lời khuyên thiết thực."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Thực hành (đối với lý thuyết)",
+        "englishDef": "",
+        "exampleEn": "The course includes practical training.",
+        "exampleVi": "Khóa học có phần thực hành."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-heavenly",
+    "word": "heavenly",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tuyệt vời, thần tiên",
+        "englishDef": "",
+        "exampleEn": "The warm cinnamon cake from the neighborhood bakery tastes heavenly.",
+        "exampleVi": "Chiếc bánh quế nóng hổi từ tiệm bánh gần nhà ngon tuyệt vời."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Thuộc về trời, thiên đường",
+        "englishDef": "",
+        "exampleEn": "Stars and planets are heavenly bodies.",
+        "exampleVi": "Các ngôi sao và hành tinh là thiên thể."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-secure",
+    "word": "secure",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "An toàn, chắc chắn",
+        "englishDef": "",
+        "exampleEn": "Make sure the door is secure.",
+        "exampleVi": "Hãy chắc chắn cửa đã được khóa chặt."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đóng chặt, giữ chắc; đạt được (động từ)",
+        "englishDef": "",
+        "exampleEn": "She secured a place at university.",
+        "exampleVi": "Cô ấy giành được một suất vào đại học."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-reduction",
+    "word": "reduction",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự giảm bớt",
+        "englishDef": "",
+        "exampleEn": "There was a big reduction in prices.",
+        "exampleVi": "Giá cả đã giảm mạnh."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự giảm giá",
+        "englishDef": "",
+        "exampleEn": "You get a ten percent reduction if you pay today.",
+        "exampleVi": "Bạn được giảm mười phần trăm nếu trả hôm nay."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-distribution",
+    "word": "distribution",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự phân phối, phân phát",
+        "englishDef": "",
+        "exampleEn": "The distribution of food took two days.",
+        "exampleVi": "Việc phân phát thực phẩm mất hai ngày."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự phân bố",
+        "englishDef": "",
+        "exampleEn": "The map shows the distribution of rainfall.",
+        "exampleVi": "Bản đồ cho thấy sự phân bố lượng mưa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-garment",
+    "word": "garment",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Quần áo, trang phục (trang trọng)",
+        "englishDef": "",
+        "exampleEn": "The factory makes garments for export.",
+        "exampleVi": "Nhà máy sản xuất quần áo để xuất khẩu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-unable",
+    "word": "unable",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Không thể, không có khả năng (làm gì)",
+        "englishDef": "",
+        "exampleEn": "She was unable to attend the meeting.",
+        "exampleVi": "Cô ấy không thể dự cuộc họp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-pineapple",
+    "word": "pineapple",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Quả dứa, quả thơm",
+        "englishDef": "",
+        "exampleEn": "I like pineapple on my pizza.",
+        "exampleVi": "Tôi thích dứa trên bánh pizza."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-harbour",
+    "word": "harbour",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Bến cảng",
+        "englishDef": "",
+        "exampleEn": "The boats are in the harbour.",
+        "exampleVi": "Những chiếc thuyền đang ở trong bến cảng."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Chứa chấp; nuôi (ý nghĩ)",
+        "englishDef": "",
+        "exampleEn": "She harboured a secret hope.",
+        "exampleVi": "Cô ấy nuôi một hy vọng thầm kín."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-debris",
+    "word": "debris",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Mảnh vỡ, đống đổ nát",
+        "englishDef": "",
+        "exampleEn": "The road was covered with debris after the storm.",
+        "exampleVi": "Con đường phủ đầy mảnh vỡ sau cơn bão."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-exploration",
+    "word": "exploration",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự thám hiểm, sự khám phá",
+        "englishDef": "",
+        "exampleEn": "Space exploration costs a lot of money.",
+        "exampleVi": "Việc khám phá không gian tốn rất nhiều tiền."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự thăm dò, sự tìm hiểu kỹ",
+        "englishDef": "",
+        "exampleEn": "The report calls for further exploration of the problem.",
+        "exampleVi": "Báo cáo kêu gọi tìm hiểu kỹ hơn về vấn đề."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-sponge",
+    "word": "sponge",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Miếng bọt biển, mút rửa",
+        "englishDef": "",
+        "exampleEn": "Wash the table with a sponge.",
+        "exampleVi": "Hãy lau bàn bằng miếng bọt biển."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Bánh bông lan (sponge cake)",
+        "englishDef": "",
+        "exampleEn": "She baked a sponge cake.",
+        "exampleVi": "Cô ấy nướng một chiếc bánh bông lan."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-requirement",
+    "word": "requirement",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Yêu cầu, điều kiện bắt buộc",
+        "englishDef": "",
+        "exampleEn": "A passport is a requirement for travel.",
+        "exampleVi": "Hộ chiếu là yêu cầu bắt buộc khi đi du lịch."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-upper",
+    "word": "upper",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Ở trên, phía trên, cao hơn",
+        "englishDef": "",
+        "exampleEn": "She lives on the upper floor.",
+        "exampleVi": "Cô ấy sống ở tầng trên."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-initially",
+    "word": "initially",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Ban đầu, lúc đầu",
+        "englishDef": "",
+        "exampleEn": "Initially, I didn't like the idea.",
+        "exampleVi": "Lúc đầu tôi không thích ý tưởng đó."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-curl",
+    "word": "curl",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lọn tóc xoăn",
+        "englishDef": "",
+        "exampleEn": "Her hair falls in soft curls.",
+        "exampleVi": "Tóc cô ấy xoăn nhẹ buông xuống."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Uốn quăn, cuộn lại",
+        "englishDef": "",
+        "exampleEn": "The cat curled up on the sofa.",
+        "exampleVi": "Con mèo cuộn tròn trên ghế sofa."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-mutter",
+    "word": "mutter",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lẩm bẩm, nói thầm",
+        "englishDef": "",
+        "exampleEn": "He muttered something and left.",
+        "exampleVi": "Anh ấy lẩm bẩm gì đó rồi bỏ đi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-prefect",
+    "word": "prefect",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Học sinh được giao giữ trật tự (ở trường Anh)",
+        "englishDef": "",
+        "exampleEn": "She was a prefect in her last year at school.",
+        "exampleVi": "Cô ấy là học sinh quản lý trật tự năm cuối cấp."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Quan cai trị (La Mã)",
+        "englishDef": "",
+        "exampleEn": "The ancient Roman prefect oversaw tax collection and public order across the province.",
+        "exampleVi": "Vị quan cai trị La Mã cổ đại phụ trách thu thuế và giữ trật tự công cộng trong toàn tỉnh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hybrid",
+    "word": "hybrid",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Giống lai, vật lai",
+        "englishDef": "",
+        "exampleEn": "This plant is a hybrid of two species.",
+        "exampleVi": "Cây này là giống lai của hai loài."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "(tính từ) Lai, kết hợp",
+        "englishDef": "",
+        "exampleEn": "A hybrid car uses petrol and electricity.",
+        "exampleVi": "Xe hybrid dùng cả xăng và điện."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-furious",
+    "word": "furious",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Giận dữ, điên tiết",
+        "englishDef": "",
+        "exampleEn": "She was furious with her brother.",
+        "exampleVi": "Cô ấy giận dữ với em trai."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Dữ dội, quyết liệt",
+        "englishDef": "",
+        "exampleEn": "The two teams fought a furious battle.",
+        "exampleVi": "Hai đội đã có một trận đấu quyết liệt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-recession",
+    "word": "recession",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự suy thoái kinh tế",
+        "englishDef": "",
+        "exampleEn": "The country is in recession.",
+        "exampleVi": "Đất nước đang suy thoái kinh tế."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-bookish",
+    "word": "bookish",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Ham đọc sách, thích học hỏi",
+        "englishDef": "",
+        "exampleEn": "He was a quiet, bookish boy.",
+        "exampleVi": "Cậu ấy là một cậu bé trầm lặng, ham đọc sách."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-inborn",
+    "word": "inborn",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Bẩm sinh",
+        "englishDef": "",
+        "exampleEn": "She has an inborn talent for music.",
+        "exampleVi": "Cô ấy có năng khiếu âm nhạc bẩm sinh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-rural",
+    "word": "rural",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Thuộc nông thôn",
+        "englishDef": "",
+        "exampleEn": "Rural areas have fewer hospitals.",
+        "exampleVi": "Vùng nông thôn có ít bệnh viện hơn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-relieved",
+    "word": "relieved",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Nhẹ nhõm, yên tâm",
+        "englishDef": "",
+        "exampleEn": "I was relieved to hear the good news.",
+        "exampleVi": "Tôi thấy nhẹ nhõm khi nghe tin tốt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-well-built",
+    "word": "well-built",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Vạm vỡ, cường tráng",
+        "englishDef": "",
+        "exampleEn": "He is tall and well-built.",
+        "exampleVi": "Anh ấy cao và vạm vỡ."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Được xây dựng chắc chắn",
+        "englishDef": "",
+        "exampleEn": "It is a well-built house.",
+        "exampleVi": "Đó là một ngôi nhà được xây chắc chắn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-impolite",
+    "word": "impolite",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Bất lịch sự, vô lễ",
+        "englishDef": "",
+        "exampleEn": "It is impolite to talk with your mouth full.",
+        "exampleVi": "Nói chuyện khi đang nhai đầy miệng là bất lịch sự."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-billion",
+    "word": "billion",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Một tỉ (1.000.000.000)",
+        "englishDef": "",
+        "exampleEn": "The company is worth two billion dollars.",
+        "exampleVi": "Công ty có giá trị hai tỉ đô la."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-rub",
+    "word": "rub",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Chà xát, cọ xát",
+        "englishDef": "",
+        "exampleEn": "Rub the table with a dry cloth.",
+        "exampleVi": "Hãy chà bàn bằng khăn khô."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Xoa, xoa bóp",
+        "englishDef": "",
+        "exampleEn": "She rubbed her tired eyes.",
+        "exampleVi": "Cô ấy dụi đôi mắt mệt mỏi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-liner",
+    "word": "liner",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tàu hoặc máy bay chở khách cỡ lớn",
+        "englishDef": "",
+        "exampleEn": "They travelled on an ocean liner.",
+        "exampleVi": "Họ đi trên một con tàu khách vượt đại dương."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lớp lót",
+        "englishDef": "",
+        "exampleEn": "Put a liner in the bin.",
+        "exampleVi": "Hãy lót túi vào thùng rác."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-immigrant",
+    "word": "immigrant",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người nhập cư",
+        "englishDef": "",
+        "exampleEn": "Many immigrants work in this city.",
+        "exampleVi": "Nhiều người nhập cư làm việc ở thành phố này."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-desirable",
+    "word": "desirable",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Đáng mong muốn",
+        "englishDef": "",
+        "exampleEn": "Experience is desirable but not essential.",
+        "exampleVi": "Có kinh nghiệm là điều đáng mong muốn nhưng không bắt buộc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-compile",
+    "word": "compile",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Biên soạn, tổng hợp (từ nhiều nguồn)",
+        "englishDef": "",
+        "exampleEn": "She compiled a list of useful websites.",
+        "exampleVi": "Cô ấy tổng hợp một danh sách các trang web hữu ích."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-stagger",
+    "word": "stagger",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đi loạng choạng, lảo đảo",
+        "englishDef": "",
+        "exampleEn": "He staggered across the room.",
+        "exampleVi": "Anh ấy loạng choạng đi qua phòng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-iceman",
+    "word": "iceman",
+    "action": "flag-remove",
+    "note": "(Hiếm) Người giao nước đá. Nên bỏ khỏi bộ từ học.",
+    "senses": []
+  },
+  {
+    "id": "viwikt-determined",
+    "word": "determined",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Quyết tâm, kiên quyết",
+        "englishDef": "",
+        "exampleEn": "She is determined to pass the exam.",
+        "exampleVi": "Cô ấy quyết tâm vượt qua kỳ thi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-stiff",
+    "word": "stiff",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Cứng, khó cử động",
+        "englishDef": "",
+        "exampleEn": "My neck is stiff this morning.",
+        "exampleVi": "Sáng nay cổ tôi bị cứng."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Nghiêm khắc, cứng nhắc",
+        "englishDef": "",
+        "exampleEn": "He gave me a stiff warning.",
+        "exampleVi": "Ông ấy cảnh cáo tôi rất nghiêm khắc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-thoughtful",
+    "word": "thoughtful",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Chu đáo, quan tâm người khác",
+        "englishDef": "",
+        "exampleEn": "It was thoughtful of you to call.",
+        "exampleVi": "Bạn gọi điện thật chu đáo."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Trầm tư, đăm chiêu",
+        "englishDef": "",
+        "exampleEn": "She looked thoughtful as she stared out at the quiet evening rain.",
+        "exampleVi": "Cô ấy trông có vẻ trầm tư khi nhìn ra cơn mưa chiều tĩnh lặng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-pebble",
+    "word": "pebble",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Viên sỏi, đá cuội",
+        "englishDef": "",
+        "exampleEn": "He threw a pebble into the lake.",
+        "exampleVi": "Cậu ấy ném một viên sỏi xuống hồ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-patch",
+    "word": "patch",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Miếng vá",
+        "englishDef": "",
+        "exampleEn": "She sewed a patch on her jeans.",
+        "exampleVi": "Cô ấy khâu miếng vá lên quần jeans."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Mảnh đất nhỏ, mảng",
+        "englishDef": "",
+        "exampleEn": "He grows vegetables in a small patch of land.",
+        "exampleVi": "Ông ấy trồng rau trên một mảnh đất nhỏ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-modest",
+    "word": "modest",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Khiêm tốn",
+        "englishDef": "",
+        "exampleEn": "He is very modest about his success.",
+        "exampleVi": "Anh ấy rất khiêm tốn về thành công của mình."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Vừa phải, giản dị",
+        "englishDef": "",
+        "exampleEn": "They live in a modest house.",
+        "exampleVi": "Họ sống trong một ngôi nhà giản dị."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-indispensable",
+    "word": "indispensable",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Không thể thiếu, rất cần thiết",
+        "englishDef": "",
+        "exampleEn": "A phone is indispensable in modern life.",
+        "exampleVi": "Điện thoại là thứ không thể thiếu trong cuộc sống hiện đại."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ignorance",
+    "word": "ignorance",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự thiếu hiểu biết, sự không biết",
+        "englishDef": "",
+        "exampleEn": "His ignorance of the rules caused problems.",
+        "exampleVi": "Việc anh ấy không biết luật đã gây ra rắc rối."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-preferably",
+    "word": "preferably",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Tốt hơn là, nếu được chọn thì",
+        "englishDef": "",
+        "exampleEn": "Bring a friend, preferably someone who speaks French.",
+        "exampleVi": "Hãy dẫn theo một người bạn, tốt nhất là người nói được tiếng Pháp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-adaptable",
+    "word": "adaptable",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Dễ thích nghi, linh hoạt",
+        "englishDef": "",
+        "exampleEn": "Young children are very adaptable.",
+        "exampleVi": "Trẻ nhỏ rất dễ thích nghi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-subculture",
+    "word": "subculture",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tiểu văn hóa, nhóm văn hóa riêng",
+        "englishDef": "",
+        "exampleEn": "Skateboarding has its own subculture.",
+        "exampleVi": "Trượt ván có tiểu văn hóa riêng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-repetition",
+    "word": "repetition",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự lặp lại",
+        "englishDef": "",
+        "exampleEn": "Avoid repetition in your essay.",
+        "exampleVi": "Hãy tránh lặp ý trong bài luận."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự ôn tập nhiều lần",
+        "englishDef": "",
+        "exampleEn": "Learning by repetition works well for vocabulary.",
+        "exampleVi": "Học bằng cách lặp lại nhiều lần có hiệu quả với từ vựng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-deceptive",
+    "word": "deceptive",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Dễ gây hiểu lầm, đánh lừa",
+        "englishDef": "",
+        "exampleEn": "The calm sea can be deceptive.",
+        "exampleVi": "Mặt biển lặng có thể đánh lừa người ta."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-anguish",
+    "word": "anguish",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Nỗi đau đớn, nỗi thống khổ",
+        "englishDef": "",
+        "exampleEn": "She cried out in anguish.",
+        "exampleVi": "Cô ấy kêu lên trong đau đớn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-endorse",
+    "word": "endorse",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Ủng hộ, tán thành",
+        "englishDef": "",
+        "exampleEn": "The mayor endorsed the plan.",
+        "exampleVi": "Thị trưởng ủng hộ kế hoạch."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Quảng cáo, xác nhận chất lượng (sản phẩm)",
+        "englishDef": "",
+        "exampleEn": "The player endorses a sports brand.",
+        "exampleVi": "Cầu thủ đó quảng cáo cho một nhãn hiệu thể thao."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-vocalist",
+    "word": "vocalist",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Ca sĩ chính (trong ban nhạc)",
+        "englishDef": "",
+        "exampleEn": "The band's vocalist has a powerful voice.",
+        "exampleVi": "Ca sĩ chính của ban nhạc có giọng hát khỏe."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-addict",
+    "word": "addict",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người nghiện",
+        "englishDef": "",
+        "exampleEn": "She is a coffee addict.",
+        "exampleVi": "Cô ấy nghiện cà phê."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người cực kỳ say mê (thông tục)",
+        "englishDef": "",
+        "exampleEn": "My brother is a football addict.",
+        "exampleVi": "Anh trai tôi mê bóng đá cuồng nhiệt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-impatiently",
+    "word": "impatiently",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách sốt ruột, thiếu kiên nhẫn",
+        "englishDef": "",
+        "exampleEn": "He waited impatiently for the bus.",
+        "exampleVi": "Anh ấy sốt ruột chờ xe buýt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-crab",
+    "word": "crab",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Con cua",
+        "englishDef": "",
+        "exampleEn": "We ate fried crab for dinner.",
+        "exampleVi": "Chúng tôi ăn cua rang cho bữa tối."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-breakdown",
+    "word": "breakdown",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự hỏng máy",
+        "englishDef": "",
+        "exampleEn": "Our car had a breakdown on the highway.",
+        "exampleVi": "Xe của chúng tôi bị hỏng trên đường cao tốc."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự suy sụp (tinh thần, sức khỏe)",
+        "englishDef": "",
+        "exampleEn": "He had a nervous breakdown.",
+        "exampleVi": "Anh ấy bị suy sụp thần kinh."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Bảng phân tích chi tiết",
+        "englishDef": "",
+        "exampleEn": "Here is a breakdown of the costs.",
+        "exampleVi": "Đây là bảng phân tích chi phí."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-alphabetical",
+    "word": "alphabetical",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Theo thứ tự bảng chữ cái",
+        "englishDef": "",
+        "exampleEn": "List the names in alphabetical order.",
+        "exampleVi": "Hãy liệt kê tên theo thứ tự bảng chữ cái."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-finely",
+    "word": "finely",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Thành miếng nhỏ, mịn (finely chopped)",
+        "englishDef": "",
+        "exampleEn": "Chop the fresh onions finely before adding them to the simmering soup.",
+        "exampleVi": "Hãy thái hành tươi thật nhỏ trước khi cho vào nồi súp đang sôi liu riu."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách tinh tế, khéo léo",
+        "englishDef": "",
+        "exampleEn": "It is a finely crafted watch.",
+        "exampleVi": "Đó là chiếc đồng hồ được chế tác tinh xảo."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-manufacturer",
+    "word": "manufacturer",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Nhà sản xuất",
+        "englishDef": "",
+        "exampleEn": "The manufacturer offers a two-year warranty.",
+        "exampleVi": "Nhà sản xuất bảo hành hai năm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-jeopardize",
+    "word": "jeopardize",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Gây nguy hiểm cho, đe dọa làm hỏng",
+        "englishDef": "",
+        "exampleEn": "Lying could jeopardize your job.",
+        "exampleVi": "Nói dối có thể làm hỏng công việc của bạn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-booklet",
+    "word": "booklet",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cuốn sách nhỏ, tập sách mỏng",
+        "englishDef": "",
+        "exampleEn": "The hotel gave us a booklet about the city.",
+        "exampleVi": "Khách sạn đưa chúng tôi một cuốn sách nhỏ giới thiệu thành phố."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-pine",
+    "word": "pine",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cây thông; gỗ thông",
+        "englishDef": "",
+        "exampleEn": "The hills are covered with pine trees.",
+        "exampleVi": "Những ngọn đồi phủ đầy cây thông."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Héo hon, mong nhớ da diết (pine for)",
+        "englishDef": "",
+        "exampleEn": "She pined for her old home.",
+        "exampleVi": "Cô ấy nhớ da diết ngôi nhà cũ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-overshadow",
+    "word": "overshadow",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Làm lu mờ",
+        "englishDef": "",
+        "exampleEn": "Her sister's success overshadowed hers.",
+        "exampleVi": "Thành công của chị gái làm lu mờ thành công của cô ấy."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Che bóng, phủ bóng",
+        "englishDef": "",
+        "exampleEn": "Tall buildings overshadow the small park.",
+        "exampleVi": "Những tòa nhà cao che bóng công viên nhỏ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-tumor",
+    "word": "tumor",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Khối u",
+        "englishDef": "",
+        "exampleEn": "The doctor found a small tumor.",
+        "exampleVi": "Bác sĩ phát hiện một khối u nhỏ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-tack",
+    "word": "tack",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đinh bấm, đinh ghim",
+        "englishDef": "",
+        "exampleEn": "She fixed the poster with a tack.",
+        "exampleVi": "Cô ấy ghim tấm áp phích bằng một cái đinh bấm."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Hướng đi, cách tiếp cận (change tack)",
+        "englishDef": "",
+        "exampleEn": "The company changed tack and lowered prices.",
+        "exampleVi": "Công ty đổi hướng và hạ giá."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-globally",
+    "word": "globally",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Trên toàn cầu",
+        "englishDef": "",
+        "exampleEn": "The company sells its products globally.",
+        "exampleVi": "Công ty bán sản phẩm trên toàn cầu."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách tổng thể",
+        "englishDef": "",
+        "exampleEn": "We need to evaluate the school curriculum globally rather than by isolated tests.",
+        "exampleVi": "Chúng ta cần đánh giá chương trình học một cách tổng thể thay vì qua từng bài kiểm tra rời rạc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-blister",
+    "word": "blister",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Vết phồng rộp trên da",
+        "englishDef": "",
+        "exampleEn": "I got a blister from my new shoes.",
+        "exampleVi": "Tôi bị phồng rộp chân vì đôi giày mới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-animatedly",
+    "word": "animatedly",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách sôi nổi, hào hứng",
+        "englishDef": "",
+        "exampleEn": "They talked animatedly about the match.",
+        "exampleVi": "Họ nói chuyện sôi nổi về trận đấu."
+      }
+    ],
+    "ipa": "/ˈænəˌmeɪtɪdli/"
+  },
+  {
+    "id": "viwikt-primitively",
+    "word": "primitively",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách thô sơ, nguyên thủy",
+        "englishDef": "",
+        "exampleEn": "The tools were made primitively.",
+        "exampleVi": "Những dụng cụ được làm một cách thô sơ."
+      }
+    ],
+    "ipa": "/ˈpɹɪmətɪvli/"
+  },
+  {
+    "id": "viwikt-intellect",
+    "word": "intellect",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Trí tuệ, trí thông minh",
+        "englishDef": "",
+        "exampleEn": "She is known for her sharp intellect.",
+        "exampleVi": "Cô ấy nổi tiếng nhờ trí tuệ sắc sảo."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người có trí tuệ",
+        "englishDef": "",
+        "exampleEn": "Historians still admire her as one of the leading intellects of the nineteenth century.",
+        "exampleVi": "Các nhà sử học vẫn ngưỡng mộ bà như một trong những trí thức hàng đầu của thế kỷ 19."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-compliant",
+    "word": "compliant",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tuân thủ (quy định, tiêu chuẩn)",
+        "englishDef": "",
+        "exampleEn": "The product is compliant with safety rules.",
+        "exampleVi": "Sản phẩm tuân thủ các quy định an toàn."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Ngoan ngoãn, phục tùng",
+        "englishDef": "",
+        "exampleEn": "The usually stubborn puppy became surprisingly compliant after a short morning walk.",
+        "exampleVi": "Chú cún vốn bướng bỉnh bỗng trở nên ngoan ngoãn bất ngờ sau chuyến đi dạo buổi sáng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-individuality",
+    "word": "individuality",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cá tính, nét riêng",
+        "englishDef": "",
+        "exampleEn": "Her clothes show her individuality.",
+        "exampleVi": "Quần áo thể hiện cá tính của cô ấy."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-posture",
+    "word": "posture",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tư thế, dáng điệu",
+        "englishDef": "",
+        "exampleEn": "Good posture helps your back.",
+        "exampleVi": "Tư thế tốt giúp lưng bạn khỏe."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Lập trường, thái độ",
+        "englishDef": "",
+        "exampleEn": "The country took an aggressive posture.",
+        "exampleVi": "Quốc gia đó giữ lập trường hung hăng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-impersonation",
+    "word": "impersonation",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự bắt chước người khác để gây cười",
+        "englishDef": "",
+        "exampleEn": "She does a funny impersonation of our teacher.",
+        "exampleVi": "Cô ấy bắt chước thầy giáo của chúng tôi rất buồn cười."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự mạo danh",
+        "englishDef": "",
+        "exampleEn": "He was fined for impersonation of a doctor.",
+        "exampleVi": "Anh ta bị phạt vì mạo danh bác sĩ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-woo",
+    "word": "woo",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Tán tỉnh",
+        "englishDef": "",
+        "exampleEn": "He wooed her with flowers.",
+        "exampleVi": "Anh ấy tán tỉnh cô ấy bằng hoa."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Lôi kéo, tranh thủ sự ủng hộ",
+        "englishDef": "",
+        "exampleEn": "The company is trying to woo new customers.",
+        "exampleVi": "Công ty đang cố lôi kéo khách hàng mới."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-crumb",
+    "word": "crumb",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Vụn bánh, mẩu bánh",
+        "englishDef": "",
+        "exampleEn": "There are crumbs all over the table.",
+        "exampleVi": "Có vụn bánh khắp bàn."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Chút ít",
+        "englishDef": "",
+        "exampleEn": "He found a crumb of comfort in the news.",
+        "exampleVi": "Anh ấy tìm được chút an ủi trong tin đó."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-irony",
+    "word": "irony",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự trớ trêu",
+        "englishDef": "",
+        "exampleEn": "The irony is that he missed the bus by one minute.",
+        "exampleVi": "Điều trớ trêu là anh ấy lỡ xe buýt chỉ vì một phút."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Lời mỉa mai (nói ngược ý)",
+        "englishDef": "",
+        "exampleEn": "There was irony in her voice.",
+        "exampleVi": "Giọng cô ấy mang vẻ mỉa mai."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-exhilaration",
+    "word": "exhilaration",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Niềm phấn khích, sự hân hoan",
+        "englishDef": "",
+        "exampleEn": "He felt exhilaration as he reached the top.",
+        "exampleVi": "Anh ấy thấy phấn khích khi lên tới đỉnh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-faction",
+    "word": "faction",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Phe phái, bè cánh",
+        "englishDef": "",
+        "exampleEn": "The party split into two factions.",
+        "exampleVi": "Đảng chia thành hai phe."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-inexplicable",
+    "word": "inexplicable",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Không thể giải thích được",
+        "englishDef": "",
+        "exampleEn": "His sudden disappearance remains inexplicable.",
+        "exampleVi": "Việc anh ta đột ngột biến mất vẫn không thể giải thích."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-pendulum",
+    "word": "pendulum",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Quả lắc",
+        "englishDef": "",
+        "exampleEn": "The pendulum swings back and forth.",
+        "exampleVi": "Quả lắc đung đưa qua lại."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-aimless",
+    "word": "aimless",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Không mục đích, vô định",
+        "englishDef": "",
+        "exampleEn": "He spent the summer in aimless wandering.",
+        "exampleVi": "Anh ấy dành cả mùa hè đi lang thang không mục đích."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-remorse",
+    "word": "remorse",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự hối hận, ăn năn",
+        "englishDef": "",
+        "exampleEn": "He felt deep remorse for his lie.",
+        "exampleVi": "Anh ấy hối hận sâu sắc vì lời nói dối."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-plaque",
+    "word": "plaque",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tấm biển, bảng kỷ niệm",
+        "englishDef": "",
+        "exampleEn": "A plaque on the wall marks the poet's birthplace.",
+        "exampleVi": "Một tấm biển trên tường đánh dấu nơi sinh của nhà thơ."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Mảng bám răng",
+        "englishDef": "",
+        "exampleEn": "Brush your teeth to remove plaque.",
+        "exampleVi": "Hãy đánh răng để loại bỏ mảng bám."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-organizational",
+    "word": "organizational",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Thuộc về tổ chức, sự tổ chức",
+        "englishDef": "",
+        "exampleEn": "She has strong organizational skills.",
+        "exampleVi": "Cô ấy có kỹ năng tổ chức tốt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gape",
+    "word": "gape",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Há hốc miệng nhìn",
+        "englishDef": "",
+        "exampleEn": "They gaped at the huge ship.",
+        "exampleVi": "Họ há hốc miệng nhìn con tàu khổng lồ."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Há to, mở rộng (khe hở)",
+        "englishDef": "",
+        "exampleEn": "A deep hole gaped in the road.",
+        "exampleVi": "Một cái hố sâu há ra giữa đường."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-cost-effective",
+    "word": "cost-effective",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Hiệu quả về chi phí",
+        "englishDef": "",
+        "exampleEn": "Buying in bulk is more cost-effective.",
+        "exampleVi": "Mua với số lượng lớn tiết kiệm chi phí hơn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-allege",
+    "word": "allege",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Cho rằng, cáo buộc (chưa được chứng minh)",
+        "englishDef": "",
+        "exampleEn": "The police allege that he stole the money.",
+        "exampleVi": "Cảnh sát cáo buộc rằng anh ta đã lấy trộm tiền."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gnaw",
+    "word": "gnaw",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Gặm, nhấm",
+        "englishDef": "",
+        "exampleEn": "The stray dog happily gnawed a large bone under the shade tree.",
+        "exampleVi": "Chú chó đi lạc vui vẻ gặm một khúc xương lớn dưới bóng cây mát."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Day dứt, giày vò",
+        "englishDef": "",
+        "exampleEn": "Guilt gnawed at him for days after he broke his promise to a friend.",
+        "exampleVi": "Cảm giác tội lỗi day dứt anh ấy nhiều ngày sau khi thất hứa với bạn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-offspring",
+    "word": "offspring",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Con cái, con cháu (của người hoặc động vật)",
+        "englishDef": "",
+        "exampleEn": "The animals protect their offspring.",
+        "exampleVi": "Các con vật bảo vệ con của chúng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-tranquil",
+    "word": "tranquil",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Yên tĩnh, thanh bình",
+        "englishDef": "",
+        "exampleEn": "We stayed in a tranquil village.",
+        "exampleVi": "Chúng tôi ở trong một ngôi làng yên bình."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-tangle",
+    "word": "tangle",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Mớ rối",
+        "englishDef": "",
+        "exampleEn": "My earphones are in a tangle.",
+        "exampleVi": "Tai nghe của tôi bị rối tung."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Làm rối, bị rối",
+        "englishDef": "",
+        "exampleEn": "The kitten tangled the wool.",
+        "exampleVi": "Chú mèo con làm rối cuộn len."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-dutiful",
+    "word": "dutiful",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Có ý thức làm bổn phận, hiếu thảo",
+        "englishDef": "",
+        "exampleEn": "She is a dutiful daughter.",
+        "exampleVi": "Cô ấy là một người con hiếu thảo."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-claustrophobia",
+    "word": "claustrophobia",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Chứng sợ không gian hẹp, kín",
+        "englishDef": "",
+        "exampleEn": "She felt claustrophobia in the small lift.",
+        "exampleVi": "Cô ấy thấy ngột ngạt, sợ hãi trong chiếc thang máy nhỏ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-meaninglessly",
+    "word": "meaninglessly",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách vô nghĩa",
+        "englishDef": "",
+        "exampleEn": "He repeated the words meaninglessly.",
+        "exampleVi": "Anh ấy lặp lại những lời đó một cách vô nghĩa."
+      }
+    ],
+    "ipa": "/ˈminɪŋləsli/"
+  },
+  {
+    "id": "viwikt-peacock",
+    "word": "peacock",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Con công (trống)",
+        "englishDef": "",
+        "exampleEn": "The peacock spread its tail.",
+        "exampleVi": "Con công xòe đuôi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-untangled",
+    "word": "untangled",
+    "action": "flag-remove",
+    "note": "Dạng quá khứ của untangle (gỡ rối). Nên gộp về mục từ gốc untangle.",
+    "senses": []
+  },
+  {
+    "id": "viwikt-customary",
+    "word": "customary",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Theo thông lệ, theo phong tục",
+        "englishDef": "",
+        "exampleEn": "It is customary to bring a gift.",
+        "exampleVi": "Theo thông lệ, người ta mang theo quà."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-unconvincing",
+    "word": "unconvincing",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Không thuyết phục",
+        "englishDef": "",
+        "exampleEn": "His last-minute excuse for missing the team rehearsal sounded unconvincing.",
+        "exampleVi": "Lời bào chữa phút chót của anh ấy cho việc vắng buổi tập nhóm nghe không thuyết phục."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-billiards",
+    "word": "billiards",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Môn bi-a",
+        "englishDef": "",
+        "exampleEn": "They play billiards every Friday.",
+        "exampleVi": "Họ chơi bi-a mỗi thứ Sáu."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-battered",
+    "word": "battered",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Bị móp méo, sờn cũ",
+        "englishDef": "",
+        "exampleEn": "He drives a battered old car.",
+        "exampleVi": "Anh ấy lái một chiếc xe cũ móp méo."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Bị đánh đập, tàn phá",
+        "englishDef": "",
+        "exampleEn": "The coast was battered by the storm.",
+        "exampleVi": "Bờ biển bị cơn bão tàn phá."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-jersey",
+    "word": "jersey",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Áo thi đấu thể thao",
+        "englishDef": "",
+        "exampleEn": "The player wore a red jersey.",
+        "exampleVi": "Cầu thủ mặc áo đấu màu đỏ."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Áo len dệt kim",
+        "englishDef": "",
+        "exampleEn": "She wore a woollen jersey.",
+        "exampleVi": "Cô ấy mặc một chiếc áo len."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-transatlantic",
+    "word": "transatlantic",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Vượt Đại Tây Dương",
+        "englishDef": "",
+        "exampleEn": "It was his first transatlantic flight.",
+        "exampleVi": "Đó là chuyến bay vượt Đại Tây Dương đầu tiên của anh ấy."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Thuộc hai bờ Đại Tây Dương",
+        "englishDef": "",
+        "exampleEn": "Universities in Boston and London launched a transatlantic research exchange program.",
+        "exampleVi": "Các trường đại học ở Boston và London đã khởi động chương trình trao đổi nghiên cứu xuyên Đại Tây Dương."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-adjoin",
+    "word": "adjoin",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Tiếp giáp, kề sát",
+        "englishDef": "",
+        "exampleEn": "My room adjoins the kitchen.",
+        "exampleVi": "Phòng tôi kề sát nhà bếp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-candidly",
+    "word": "candidly",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách thẳng thắn, thật lòng",
+        "englishDef": "",
+        "exampleEn": "She spoke candidly about her mistakes.",
+        "exampleVi": "Cô ấy nói thẳng thắn về những lỗi của mình."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-bribery",
+    "word": "bribery",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự hối lộ, đút lót",
+        "englishDef": "",
+        "exampleEn": "He was arrested for bribery.",
+        "exampleVi": "Ông ta bị bắt vì tội hối lộ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-depiction",
+    "word": "depiction",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự miêu tả, sự khắc họa",
+        "englishDef": "",
+        "exampleEn": "The film's depiction of war is realistic.",
+        "exampleVi": "Cách bộ phim khắc họa chiến tranh rất chân thực."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-purity",
+    "word": "purity",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự tinh khiết, sự trong sạch",
+        "englishDef": "",
+        "exampleEn": "The purity of the water is tested daily.",
+        "exampleVi": "Độ tinh khiết của nước được kiểm tra hằng ngày."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-portrayal",
+    "word": "portrayal",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự thể hiện, sự khắc họa (nhân vật)",
+        "englishDef": "",
+        "exampleEn": "The actor's portrayal of the king was brilliant.",
+        "exampleVi": "Cách nam diễn viên thể hiện nhà vua thật xuất sắc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-abound",
+    "word": "abound",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Có rất nhiều, dồi dào",
+        "englishDef": "",
+        "exampleEn": "Fish abound in this river.",
+        "exampleVi": "Cá có rất nhiều trong con sông này."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ghostly",
+    "word": "ghostly",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Như bóng ma, ma quái",
+        "englishDef": "",
+        "exampleEn": "A ghostly figure appeared in the mist.",
+        "exampleVi": "Một bóng người ma quái hiện ra trong sương mù."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-conjure",
+    "word": "conjure",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Làm hiện ra bằng ảo thuật",
+        "englishDef": "",
+        "exampleEn": "The magician conjured a rabbit out of a hat.",
+        "exampleVi": "Ảo thuật gia biến ra một con thỏ từ chiếc mũ."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "(conjure up) Gợi lên, làm hiện ra trong trí óc",
+        "englishDef": "",
+        "exampleEn": "The smell conjured up memories of home.",
+        "exampleVi": "Mùi hương gợi lại những ký ức về nhà."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-gourmet",
+    "word": "gourmet",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người sành ăn",
+        "englishDef": "",
+        "exampleEn": "He is a true gourmet.",
+        "exampleVi": "Ông ấy là người thật sự sành ăn."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "(tính từ) Cao cấp, dành cho người sành ăn",
+        "englishDef": "",
+        "exampleEn": "We ate at a gourmet restaurant.",
+        "exampleVi": "Chúng tôi ăn ở một nhà hàng cao cấp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-sarcasm",
+    "word": "sarcasm",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lời mỉa mai, sự châm biếm",
+        "englishDef": "",
+        "exampleEn": "\"Great job!\" he said with sarcasm.",
+        "exampleVi": "\"Làm tốt lắm!\" anh ta nói với giọng mỉa mai."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-creamy",
+    "word": "creamy",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Béo mịn như kem",
+        "englishDef": "",
+        "exampleEn": "The soup is smooth and creamy.",
+        "exampleVi": "Món súp mịn và béo ngậy."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Có màu kem",
+        "englishDef": "",
+        "exampleEn": "The walls are creamy white.",
+        "exampleVi": "Bức tường có màu trắng kem."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-collaboration",
+    "word": "collaboration",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự cộng tác, sự hợp tác",
+        "englishDef": "",
+        "exampleEn": "The book is a collaboration between two writers.",
+        "exampleVi": "Cuốn sách là sự hợp tác của hai nhà văn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-archetypal",
+    "word": "archetypal",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Điển hình, nguyên mẫu",
+        "englishDef": "",
+        "exampleEn": "He is the archetypal absent-minded professor.",
+        "exampleVi": "Ông ấy là hình mẫu điển hình của vị giáo sư đãng trí."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-posturing",
+    "word": "posturing",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự làm bộ làm tịch để gây ấn tượng",
+        "englishDef": "",
+        "exampleEn": "Stop the posturing and be honest.",
+        "exampleVi": "Đừng làm bộ nữa, hãy thành thật."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-astringent",
+    "word": "astringent",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Làm se (da, vết thương)",
+        "englishDef": "",
+        "exampleEn": "An astringent lotion tightens the skin.",
+        "exampleVi": "Một loại kem làm se giúp da săn lại."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Gay gắt, chua cay (lời nói)",
+        "englishDef": "",
+        "exampleEn": "She made an astringent comment.",
+        "exampleVi": "Cô ấy đưa ra một nhận xét chua cay."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-pressurize",
+    "word": "pressurize",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Điều áp (khoang máy bay)",
+        "englishDef": "",
+        "exampleEn": "The cabin is pressurized for the flight.",
+        "exampleVi": "Khoang máy bay được điều áp cho chuyến bay."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Gây áp lực, ép buộc",
+        "englishDef": "",
+        "exampleEn": "Don't pressurize me into signing.",
+        "exampleVi": "Đừng ép tôi phải ký."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-salivary",
+    "word": "salivary",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Thuộc nước bọt",
+        "englishDef": "",
+        "exampleEn": "Healthy salivary glands produce enough saliva to help digest food smoothly.",
+        "exampleVi": "Tuyến nước bọt khỏe mạnh tiết đủ nước bọt giúp tiêu hóa thức ăn thuận lợi."
+      }
+    ],
+    "ipa": "/ˈsæləˌvɛɹi/"
+  },
+  {
+    "id": "viwikt-unadulterated",
+    "word": "unadulterated",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Nguyên chất, không pha tạp",
+        "englishDef": "",
+        "exampleEn": "The shop sells unadulterated honey.",
+        "exampleVi": "Cửa hàng bán mật ong nguyên chất."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Hoàn toàn (nhấn mạnh)",
+        "englishDef": "",
+        "exampleEn": "That rumor about closing the neighborhood library is unadulterated nonsense.",
+        "exampleVi": "Tin đồn đóng cửa thư viện khu phố đó hoàn toàn là điều vô lý."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-pervasive",
+    "word": "pervasive",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Lan tỏa khắp nơi",
+        "englishDef": "",
+        "exampleEn": "There is a pervasive smell of smoke.",
+        "exampleVi": "Mùi khói lan tỏa khắp nơi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-brimstone",
+    "word": "brimstone",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lưu huỳnh, diêm sinh (từ cổ; hay gặp trong cụm fire and brimstone)",
+        "englishDef": "",
+        "exampleEn": "The preacher spoke of fire and brimstone.",
+        "exampleVi": "Vị mục sư nói về lửa và diêm sinh."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-melodious",
+    "word": "melodious",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Du dương, êm tai",
+        "englishDef": "",
+        "exampleEn": "She has a melodious voice.",
+        "exampleVi": "Cô ấy có giọng hát du dương."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-surreptitious",
+    "word": "surreptitious",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Lén lút, kín đáo",
+        "englishDef": "",
+        "exampleEn": "He took a surreptitious glance at his phone.",
+        "exampleVi": "Anh ấy lén liếc nhìn điện thoại."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-consignment",
+    "word": "consignment",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Lô hàng gửi đi",
+        "englishDef": "",
+        "exampleEn": "A consignment of rice arrived at the port.",
+        "exampleVi": "Một lô gạo đã đến cảng."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự ký gửi",
+        "englishDef": "",
+        "exampleEn": "The local craft shop sells handmade ceramic bowls on consignment for neighborhood artists.",
+        "exampleVi": "Cửa hàng thủ công địa phương bán bát gốm làm tay theo hình thức ký gửi cho các nghệ nhân trong vùng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ravish",
+    "word": "ravish",
+    "action": "flag-remove",
+    "note": "(Văn chương, hiếm) Làm say mê, quyến rũ. Nên bỏ khỏi bộ từ học.",
+    "senses": []
+  },
+  {
+    "id": "viwikt-turret",
+    "word": "turret",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tháp nhỏ (trên lâu đài)",
+        "englishDef": "",
+        "exampleEn": "The castle has four turrets.",
+        "exampleVi": "Lâu đài có bốn tháp nhỏ."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tháp pháo",
+        "englishDef": "",
+        "exampleEn": "The tank turret turned slowly.",
+        "exampleVi": "Tháp pháo của xe tăng xoay chậm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-philanthropically",
+    "word": "philanthropically",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách hảo tâm, vì mục đích từ thiện",
+        "englishDef": "",
+        "exampleEn": "The retired doctor donated a large share of her savings philanthropically.",
+        "exampleVi": "Nữ bác sĩ nghỉ hưu đã quyên góp một phần lớn tiền tiết kiệm vì mục đích từ thiện."
+      }
+    ],
+    "ipa": "/ˌfɪlənˈθɹɑpɪkli/"
+  },
+  {
+    "id": "viwikt-cinematographer",
+    "word": "cinematographer",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người quay phim chính, đạo diễn hình ảnh",
+        "englishDef": "",
+        "exampleEn": "The cinematographer won an award for the film.",
+        "exampleVi": "Đạo diễn hình ảnh giành giải cho bộ phim."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-side-step",
+    "word": "side-step",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Né sang bên",
+        "englishDef": "",
+        "exampleEn": "The quick striker managed to side-step the defender near the penalty box.",
+        "exampleVi": "Tiền đạo nhanh nhẹn đã kịp né sang bên để vượt qua hậu vệ gần vòng cấm."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Lảng tránh (vấn đề, câu hỏi)",
+        "englishDef": "",
+        "exampleEn": "During the press conference, the speaker tried to side-step the tough budget question.",
+        "exampleVi": "Trong buổi họp báo, diễn giả cố lảng tránh câu hỏi khó về ngân sách."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-synthesis",
+    "word": "synthesis",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự tổng hợp",
+        "englishDef": "",
+        "exampleEn": "The book is a synthesis of several theories.",
+        "exampleVi": "Cuốn sách là sự tổng hợp của nhiều lý thuyết."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-colloquially",
+    "word": "colloquially",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Theo cách nói thông tục",
+        "englishDef": "",
+        "exampleEn": "This word is used colloquially.",
+        "exampleVi": "Từ này được dùng theo cách nói thông tục."
+      }
+    ],
+    "ipa": "/kəˈloʊkwiəli/"
+  },
+  {
+    "id": "viwikt-disparage",
+    "word": "disparage",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Chê bai, hạ thấp",
+        "englishDef": "",
+        "exampleEn": "Don't disparage other people's work.",
+        "exampleVi": "Đừng chê bai công việc của người khác."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-seismic",
+    "word": "seismic",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Thuộc động đất",
+        "englishDef": "",
+        "exampleEn": "The area has high seismic activity.",
+        "exampleVi": "Khu vực này có hoạt động địa chấn cao."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Mang tính chấn động (thay đổi lớn)",
+        "englishDef": "",
+        "exampleEn": "The news caused a seismic shift in politics.",
+        "exampleVi": "Tin tức gây ra một sự thay đổi chấn động trong chính trị."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-coax",
+    "word": "coax",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Dỗ dành, nài ngọt",
+        "englishDef": "",
+        "exampleEn": "She coaxed the child to eat.",
+        "exampleVi": "Cô ấy dỗ đứa trẻ ăn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-abundantly",
+    "word": "abundantly",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách dồi dào",
+        "englishDef": "",
+        "exampleEn": "Wildflowers grow abundantly along the sunny hillside every spring.",
+        "exampleVi": "Hoa dại mọc dồi dào dọc theo sườn đồi đầy nắng mỗi mùa xuân."
+      },
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Rất, vô cùng (abundantly clear)",
+        "englishDef": "",
+        "exampleEn": "It was abundantly clear that he was tired.",
+        "exampleVi": "Rõ ràng là anh ấy đã rất mệt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-genomic",
+    "word": "genomic",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Thuộc bộ gen",
+        "englishDef": "",
+        "exampleEn": "Genomic research has grown quickly.",
+        "exampleVi": "Nghiên cứu bộ gen đã phát triển nhanh."
+      }
+    ],
+    "ipa": "/dʒɪˈnoʊmɪk/"
+  },
+  {
+    "id": "viwikt-consternation",
+    "word": "consternation",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự kinh hoàng, sự bàng hoàng",
+        "englishDef": "",
+        "exampleEn": "The news caused consternation among the staff.",
+        "exampleVi": "Tin đó khiến nhân viên bàng hoàng."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-totter",
+    "word": "totter",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Đi loạng choạng",
+        "englishDef": "",
+        "exampleEn": "The baby tottered across the room.",
+        "exampleVi": "Em bé loạng choạng bước qua phòng."
+      },
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Lung lay, sắp đổ",
+        "englishDef": "",
+        "exampleEn": "The old wall tottered and fell.",
+        "exampleVi": "Bức tường cũ lung lay rồi đổ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-solicit",
+    "word": "solicit",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Xin, kêu gọi (đóng góp, ý kiến)",
+        "englishDef": "",
+        "exampleEn": "The charity solicits donations from local businesses.",
+        "exampleVi": "Tổ chức từ thiện kêu gọi quyên góp từ các doanh nghiệp địa phương."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hoist",
+    "word": "hoist",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Kéo lên, nâng lên",
+        "englishDef": "",
+        "exampleEn": "The sailors worked together to hoist the heavy white sail in the wind.",
+        "exampleVi": "Các thủy thủ cùng nhau kéo cánh buồm trắng nặng lên trước gió."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cái tời, cần cẩu",
+        "englishDef": "",
+        "exampleEn": "Use a hoist to lift the box.",
+        "exampleVi": "Hãy dùng tời để nâng chiếc hộp."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-proportional",
+    "word": "proportional",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Tỷ lệ thuận, cân xứng",
+        "englishDef": "",
+        "exampleEn": "The tax is proportional to income.",
+        "exampleVi": "Thuế tỷ lệ thuận với thu nhập."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-connotation",
+    "word": "connotation",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Hàm ý, nghĩa ngầm (của từ)",
+        "englishDef": "",
+        "exampleEn": "The word \"cheap\" has a negative connotation.",
+        "exampleVi": "Từ \"cheap\" mang hàm ý tiêu cực."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-thicket",
+    "word": "thicket",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Bụi rậm, lùm cây",
+        "englishDef": "",
+        "exampleEn": "A fox ran into the thicket.",
+        "exampleVi": "Con cáo chạy vào bụi rậm."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-frolic",
+    "word": "frolic",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Nô đùa, vui đùa",
+        "englishDef": "",
+        "exampleEn": "The puppies frolicked in the garden.",
+        "exampleVi": "Những chú chó con nô đùa trong vườn."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cuộc vui đùa",
+        "englishDef": "",
+        "exampleEn": "The children enjoyed a frolic in the snow.",
+        "exampleVi": "Bọn trẻ vui đùa trong tuyết."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-milieu",
+    "word": "milieu",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Môi trường xã hội, bối cảnh",
+        "englishDef": "",
+        "exampleEn": "She grew up in an artistic milieu.",
+        "exampleVi": "Cô ấy lớn lên trong môi trường nghệ thuật."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-carbonize",
+    "word": "carbonize",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Cacbon hóa, đốt thành than",
+        "englishDef": "",
+        "exampleEn": "The fire carbonized the wood.",
+        "exampleVi": "Ngọn lửa đốt gỗ thành than."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-recluse",
+    "word": "recluse",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Người sống ẩn dật",
+        "englishDef": "",
+        "exampleEn": "The old writer lived as a recluse.",
+        "exampleVi": "Nhà văn già sống ẩn dật."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-confabulation",
+    "word": "confabulation",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Cuộc trò chuyện thân mật",
+        "englishDef": "",
+        "exampleEn": "We had a long confabulation over tea.",
+        "exampleVi": "Chúng tôi trò chuyện rất lâu bên tách trà."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ore",
+    "word": "ore",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Quặng",
+        "englishDef": "",
+        "exampleEn": "The mine produces iron ore.",
+        "exampleVi": "Mỏ này sản xuất quặng sắt."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hindsight",
+    "word": "hindsight",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Sự nhận ra sau khi việc đã xảy ra",
+        "englishDef": "",
+        "exampleEn": "In hindsight, I should have studied more.",
+        "exampleVi": "Nhìn lại thì lẽ ra tôi nên học nhiều hơn."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-unnervingly",
+    "word": "unnervingly",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách đáng lo ngại, khiến bất an",
+        "englishDef": "",
+        "exampleEn": "The house was unnervingly quiet.",
+        "exampleVi": "Ngôi nhà yên lặng đến mức đáng lo."
+      }
+    ],
+    "ipa": "/ʌnˈnɝvɪŋli/"
+  },
+  {
+    "id": "viwikt-engender",
+    "word": "engender",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "verb",
+        "vietnamese": "Gây ra, tạo ra (cảm xúc, tình huống)",
+        "englishDef": "",
+        "exampleEn": "The policy engendered anger among workers.",
+        "exampleVi": "Chính sách đó gây ra sự tức giận trong công nhân."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-resoundingly",
+    "word": "resoundingly",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách vang dội, áp đảo",
+        "englishDef": "",
+        "exampleEn": "The team was resoundingly defeated.",
+        "exampleVi": "Đội bị đánh bại một cách áp đảo."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-nascent",
+    "word": "nascent",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Mới hình thành, còn non trẻ",
+        "englishDef": "",
+        "exampleEn": "The country has a nascent tourism industry.",
+        "exampleVi": "Đất nước có ngành du lịch mới hình thành."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-derelict",
+    "word": "derelict",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Bị bỏ hoang, đổ nát",
+        "englishDef": "",
+        "exampleEn": "The derelict factory was pulled down.",
+        "exampleVi": "Nhà máy bỏ hoang bị phá dỡ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-prone",
+    "word": "prone",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Dễ bị, có xu hướng (prone to)",
+        "englishDef": "",
+        "exampleEn": "This area is prone to flooding.",
+        "exampleVi": "Khu vực này dễ bị lũ lụt."
+      },
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Nằm sấp",
+        "englishDef": "",
+        "exampleEn": "He lay prone on the sand.",
+        "exampleVi": "Anh ấy nằm sấp trên cát."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-dubiously",
+    "word": "dubiously",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Một cách nghi ngờ, không tin tưởng",
+        "englishDef": "",
+        "exampleEn": "She looked at the offer dubiously.",
+        "exampleVi": "Cô ấy nhìn lời đề nghị với vẻ nghi ngờ."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-leavening",
+    "word": "leavening",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Chất làm nở bánh (men, bột nở)",
+        "englishDef": "",
+        "exampleEn": "Yeast is a common leavening.",
+        "exampleVi": "Men là chất làm nở bánh phổ biến."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-hotelier",
+    "word": "hotelier",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Chủ khách sạn, người kinh doanh khách sạn",
+        "englishDef": "",
+        "exampleEn": "The hotelier welcomed every guest.",
+        "exampleVi": "Chủ khách sạn chào đón từng vị khách."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-ostensible",
+    "word": "ostensible",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adjective",
+        "vietnamese": "Bề ngoài, có vẻ là (nhưng thật ra không phải)",
+        "englishDef": "",
+        "exampleEn": "The ostensible reason for the trip was business.",
+        "exampleVi": "Lý do bề ngoài của chuyến đi là công việc."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-commode",
+    "word": "commode",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tủ thấp có ngăn kéo",
+        "englishDef": "",
+        "exampleEn": "An antique commode stood in the hall.",
+        "exampleVi": "Một chiếc tủ thấp cổ đặt ở sảnh."
+      },
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Ghế bô",
+        "englishDef": "",
+        "exampleEn": "The nurse placed a portable commode beside the elderly patient's hospital bed.",
+        "exampleVi": "Y tá đặt một chiếc ghế bô di động cạnh giường bệnh của bệnh nhân cao tuổi."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-instantaneously",
+    "word": "instantaneously",
+    "action": "keep-meaning-add-example",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "adverb",
+        "vietnamese": "Ngay lập tức, tức thì",
+        "englishDef": "",
+        "exampleEn": "The emergency alert message arrived on every phone almost instantaneously.",
+        "exampleVi": "Tin nhắn cảnh báo khẩn cấp đến mọi điện thoại gần như ngay lập tức."
+      }
+    ]
+  },
+  {
+    "id": "viwikt-eccentricity",
+    "word": "eccentricity",
+    "action": "rewrite",
+    "pos_note": "partOfSpeech suy tu cot loai_tu theo thu tu nghia, can kiem lai",
+    "senses": [
+      {
+        "partOfSpeech": "noun",
+        "vietnamese": "Tính lập dị, nét kỳ quặc",
+        "englishDef": "",
+        "exampleEn": "His eccentricity made him famous.",
+        "exampleVi": "Tính lập dị khiến ông ấy nổi tiếng."
+      }
+    ]
+  }
+]

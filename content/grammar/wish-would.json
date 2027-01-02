@@ -1,0 +1,148 @@
+{
+  "id": "wish-would",
+  "title_vi": "Cấu trúc I wish + would (phàn nàn và mong thay đổi)",
+  "title_en": "I wish + would",
+  "group": "conditionals",
+  "cefr": "B2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S1 + wish + S2 (khác S1) + would + V\nIf only + S + would + V",
+    "negative": "S1 + wish + S2 + wouldn't + V",
+    "question": "Don't you wish + S + would + V?"
+  },
+  "usage": [
+    "Bày tỏ sự khó chịu hoặc phàn nàn về thói quen của người khác và mong họ thay đổi: I wish my roommate wouldn't leave wet towels on the sofa.",
+    "Mong một tình huống hoặc thời tiết đang diễn ra sớm thay đổi: If only the wind would die down so we could light the camp stove!",
+    "Thể hiện mong muốn ai đó chủ động làm một việc trong tương lai gần: I wish the delivery driver would call before arriving."
+  ],
+  "signals": [
+    "Chủ ngữ vế sau KHÁC với chủ ngữ đứng trước wish (I wish he would..., She wishes they wouldn't...)",
+    "Động từ mang tính hành động có thể thay đổi được (stop, listen, call, turn down, clean up)",
+    "Sắc thái sốt ruột, phàn nàn hoặc mong mỏi sự thay đổi"
+  ],
+  "exam_traps": [
+    "Dùng cùng một chủ ngữ với wish + would: KHÔNG viết \"I wish I would have more time\" hay \"I wish I would speak louder\" — với chính mình hãy dùng V2/ed hoặc could (\"I wish I had more time\", \"I wish I could speak louder\").",
+    "Dùng wish + would với động từ trạng thái khó thay đổi theo ý muốn (be tall, know, live, own): viết \"I wish I knew the answer\", không viết \"I wish I would know\".",
+    "Nhầm wouldn't với didn't: \"I wish he didn't live so far\" (tình trạng), còn \"I wish he wouldn't interrupt me\" (phàn nàn hành vi lặp lại)."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "I wish I would be better at drawing portraits.",
+      "right": "I wish I were better at drawing portraits.",
+      "note": "Không dùng I wish I would; khi nói về bản thân ở hiện tại hãy dùng were / V2/ed hoặc could."
+    },
+    {
+      "wrong": "I wish this coffee shop would have quieter seats.",
+      "right": "I wish this coffee shop had quieter seats.",
+      "note": "Have (sở hữu/đặc điểm tĩnh) dùng quá khứ đơn had thay vì would have."
+    },
+    {
+      "wrong": "She wishes her neighbors will stop playing loud music at midnight.",
+      "right": "She wishes her neighbors would stop playing loud music at midnight.",
+      "note": "Sau wish phải lùi will thành would."
+    }
+  ],
+  "examples": [
+    {
+      "en": "I wish the upstairs neighbors wouldn't drag heavy chairs across the floor at midnight.",
+      "vi": "Tôi ước hàng xóm tầng trên đừng kéo ghế nặng trên sàn vào nửa đêm nữa."
+    },
+    {
+      "en": "If only this drizzle would stop so we could hang the laundry outside!",
+      "vi": "Giá mà cơn mưa phùn này tạnh đi để chúng ta còn phơi đồ ngoài sân!"
+    },
+    {
+      "en": "My mother wishes my brother would put his muddy boots on the shoe rack.",
+      "vi": "Mẹ tôi mong anh trai chịu để đôi ủng dính bùn lên kệ giày."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "I wish that barking dog ___ down so I could finish reading my chapter.",
+      "options": [
+        "will calm",
+        "would calm",
+        "calms",
+        "calming"
+      ],
+      "answerIndex": 1,
+      "explanation": "Mong một hành vi đang gây phiền toái thay đổi (chủ ngữ khác nhau: I / that barking dog) dùng would + V."
+    },
+    {
+      "question": "I wish my classmate ___ tapping his pen on the desk during quiet study time.",
+      "options": [
+        "doesn't keep",
+        "won't keep",
+        "wouldn't keep",
+        "hadn't kept"
+      ],
+      "answerIndex": 2,
+      "explanation": "Phàn nàn thói quen gây khó chịu của người khác dùng wouldn't + V."
+    },
+    {
+      "question": "Câu nào dùng wish + would SAI ngữ pháp?",
+      "options": [
+        "I wish I would live closer to the river.",
+        "I wish the bus would arrive on time for once.",
+        "I wish you wouldn't leave the fridge door open.",
+        "If only the rain would stop before the parade!"
+      ],
+      "answerIndex": 0,
+      "explanation": "Không dùng I wish I would (trùng chủ ngữ) và live là trạng thái tĩnh -> đúng là I wish I lived closer."
+    },
+    {
+      "question": "I wish I ___ wake up early without needing three alarms.",
+      "options": [
+        "would",
+        "will",
+        "can",
+        "could"
+      ],
+      "answerIndex": 3,
+      "explanation": "Trùng chủ ngữ I ... I nên không dùng would; dùng could để chỉ khả năng mong muốn."
+    },
+    {
+      "question": "If only the shopkeeper ___ reply to our message about the delayed order!",
+      "options": [
+        "will",
+        "would",
+        "has",
+        "is"
+      ],
+      "answerIndex": 1,
+      "explanation": "Mong ai đó chủ động hành động với If only dùng would + V."
+    }
+  ],
+  "related": [
+    "wish-if-only",
+    "second-conditional",
+    "conditional-common-mistakes"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

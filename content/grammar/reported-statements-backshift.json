@@ -1,0 +1,150 @@
+{
+  "id": "reported-statements-backshift",
+  "title_vi": "Tường thuật câu khẳng định và quy tắc lùi thì",
+  "title_en": "Reported statements & tense backshift",
+  "group": "reported-speech",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + said (that) + S + V (lùi 1 thì)\nS + told + tân ngữ (người) + (that) + S + V (lùi 1 thì)",
+    "negative": "S + said / told + O + (that) + S + trợ động từ phủ định (lùi thì) + V",
+    "question": "Quy tắc lùi thì chính:\nHiện tại đơn -> Quá khứ đơn | Hiện tại tiếp diễn -> Quá khứ tiếp diễn\nHiện tại hoàn thành / Quá khứ đơn -> Quá khứ hoàn thành\nwill -> would | can -> could | may -> might | must -> had to"
+  },
+  "usage": [
+    "Dùng để thuật lại lời nói của ai đó mà không đặt trong ngoặc kép: \"I love hiking,\" Lan said -> Lan said (that) she loved hiking.",
+    "Khi động từ tường thuật ở quá khứ (said, told, explained), động từ trong mệnh đề tường thuật thường lùi một thì về quá khứ (backshift).",
+    "KHÔNG cần lùi thì khi: (1) động từ tường thuật ở hiện tại (says, tells); (2) lời nói nêu sự thật hiển nhiên luôn đúng (The teacher said that water boils at 100 degrees); (3) tình huống vẫn đang đúng ngay lúc tường thuật.",
+    "Phân biệt say và tell: tell BẮT BUỘC có tân ngữ chỉ người ngay sau (told me/us), còn say không có tân ngữ trực tiếp (hoặc dùng said to me)."
+  ],
+  "signals": [
+    "Động từ tường thuật ở quá khứ (said, told, added, explained, replied)",
+    "Không còn dấu ngoặc kép, đổi đại từ nhân xưng (I -> he/she, we -> they, my -> his/her)",
+    "Các modal could, would, should, might và thì quá khứ hoàn thành giữ nguyên khi tường thuật"
+  ],
+  "exam_traps": [
+    "Nhầm say và tell: viết sai \"She told that she was tired\" (thiếu tân ngữ người) hoặc \"She said me that...\" (thừa tân ngữ sau said).",
+    "Quên lùi thì quá khứ đơn sang quá khứ hoàn thành (hoặc quên đổi can -> could, will -> would) khi động từ tường thuật là said/told.",
+    "Đổi sai đại từ nhân xưng và tính từ sở hữu theo ngôi của người nói và người nghe."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Minh said me that he would arrive at seven.",
+      "right": "Minh told me that he would arrive at seven.",
+      "note": "Có tân ngữ chỉ người (me) ngay sau thì dùng told, không dùng said me."
+    },
+    {
+      "wrong": "She told that the bakery closed early on Sundays.",
+      "right": "She said that the bakery closed early on Sundays.",
+      "note": "Không có tân ngữ chỉ người thì dùng said, không dùng told that."
+    },
+    {
+      "wrong": "He said he can fix the wooden bench by noon.",
+      "right": "He said he could fix the wooden bench by noon.",
+      "note": "Động từ tường thuật là said (quá khứ) nên can lùi thành could."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Hoa told us that she was baking sesame biscuits for the club picnic.",
+      "vi": "Hoa nói với chúng tôi rằng bạn ấy đang nướng bánh quy mè cho buổi dã ngoại câu lạc bộ."
+    },
+    {
+      "en": "The bus driver said that the mountain road had reopened after the landslide.",
+      "vi": "Bác tài xế xe buýt nói rằng con đường núi đã mở lại sau vụ sạt lở."
+    },
+    {
+      "en": "Our science teacher explained that sound travels faster in water than in air.",
+      "vi": "Thầy dạy khoa học giải thích rằng âm thanh truyền trong nước nhanh hơn trong không khí."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Lan ___ me that she had already packed the camping lantern.",
+      "options": [
+        "said",
+        "told",
+        "spoke",
+        "talked"
+      ],
+      "answerIndex": 1,
+      "explanation": "Có tân ngữ chỉ người me đứng ngay sau -> dùng told."
+    },
+    {
+      "question": "\"I will bring two extra thermoses,\" Tuan said. -> Tuan said that he ___ two extra thermoses.",
+      "options": [
+        "will bring",
+        "brings",
+        "would bring",
+        "brought"
+      ],
+      "answerIndex": 2,
+      "explanation": "Động từ tường thuật said ở quá khứ nên will lùi thành would."
+    },
+    {
+      "question": "The librarian said that she ___ the missing atlas on the lower shelf the day before.",
+      "options": [
+        "had found",
+        "finds",
+        "will find",
+        "is finding"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sự việc quá khứ trong lời nói trực tiếp (found yesterday) lùi thành quá khứ hoàn thành: had found."
+    },
+    {
+      "question": "My aunt says that her lemon tree ___ plenty of fruit every autumn.",
+      "options": [
+        "produced",
+        "had produced",
+        "would produce",
+        "produces"
+      ],
+      "answerIndex": 3,
+      "explanation": "Động từ tường thuật ở hiện tại (says) nên không lùi thì: giữ nguyên hiện tại đơn produces."
+    },
+    {
+      "question": "Chọn câu tường thuật viết đúng cho: \"We can't reach the pier before dusk,\" they said.",
+      "options": [
+        "They told that they couldn't reach the pier before dusk.",
+        "They said that they couldn't reach the pier before dusk.",
+        "They said us that they couldn't reach the pier before dusk.",
+        "They said that they can't reached the pier before dusk."
+      ],
+      "answerIndex": 1,
+      "explanation": "Không có tân ngữ người dùng said, đổi we -> they và lùi can't -> couldn't."
+    }
+  ],
+  "related": [
+    "reported-time-place-changes",
+    "reported-questions",
+    "reported-commands-requests"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

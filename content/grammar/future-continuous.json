@@ -1,0 +1,147 @@
+{
+  "id": "future-continuous",
+  "title_vi": "Thì tương lai tiếp diễn",
+  "title_en": "Future continuous",
+  "group": "tenses",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "CuoiKy"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + will be + V-ing",
+    "negative": "S + won't be + V-ing",
+    "question": "Will + S + be + V-ing?"
+  },
+  "usage": [
+    "Việc sẽ đang diễn ra tại một thời điểm xác định trong tương lai: This time tomorrow, I will be flying to Da Nang.",
+    "Việc đã theo lịch hoặc theo kế hoạch, diễn ra tự nhiên: The shop will be opening at eight.",
+    "Hỏi lịch sự về kế hoạch của người khác: Will you be using the car tonight?",
+    "Hai việc diễn ra song song trong tương lai."
+  ],
+  "signals": [
+    "this time tomorrow, this time next week",
+    "at 8 p.m. tomorrow",
+    "when / while + hiện tại đơn (việc xen vào hoặc song song)"
+  ],
+  "exam_traps": [
+    "Mệnh đề when chỉ thời gian chia hiện tại đơn, không dùng will: \"When you arrive, I will be waiting\".",
+    "Động từ trạng thái (know, like, want) không chia tiếp diễn: \"I'm sure he will know the answer\".",
+    "Will be V-ing nhấn mạnh việc đang diễn ra vào mốc đó; will + V chỉ việc làm ở mốc đó: \"I'll be studying at eight\" khác \"I'll call you at eight\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "At nine tomorrow, I will studying.",
+      "right": "At nine tomorrow, I will be studying.",
+      "note": "Thiếu be sau will."
+    },
+    {
+      "wrong": "This time next week, I will be knowing the result.",
+      "right": "This time next week, I will know the result.",
+      "note": "know là động từ trạng thái."
+    },
+    {
+      "wrong": "When you will arrive, I will be waiting.",
+      "right": "When you arrive, I will be waiting.",
+      "note": "Mệnh đề when dùng hiện tại đơn."
+    }
+  ],
+  "examples": [
+    {
+      "en": "This time tomorrow, I will be sitting on the beach in Nha Trang.",
+      "vi": "Giờ này ngày mai tôi sẽ đang ngồi trên bãi biển Nha Trang."
+    },
+    {
+      "en": "Don't call at eight. I will be having dinner with my family.",
+      "vi": "Đừng gọi lúc tám giờ. Lúc đó tôi đang ăn tối với gia đình."
+    },
+    {
+      "en": "Will you be using your laptop tonight?",
+      "vi": "Tối nay bạn có dùng máy tính xách tay không?"
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "This time tomorrow, I ___ on a plane to Da Nang.",
+      "options": [
+        "will sitting",
+        "am sit",
+        "will be sit",
+        "will be sitting"
+      ],
+      "answerIndex": 3,
+      "explanation": "Việc đang diễn ra tại mốc tương lai: will be + V-ing."
+    },
+    {
+      "question": "Don't call me at nine. I ___ my homework.",
+      "options": [
+        "will doing",
+        "am do",
+        "will be doing",
+        "will be do"
+      ],
+      "answerIndex": 2,
+      "explanation": "Lúc chín giờ việc đang diễn ra: will be doing."
+    },
+    {
+      "question": "When you ___ at the station, I will be waiting for you.",
+      "options": [
+        "arrive",
+        "will arrive",
+        "arrived",
+        "arriving"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sau when chỉ thời gian dùng hiện tại đơn."
+    },
+    {
+      "question": "I'm sure he ___ the answer by tomorrow.",
+      "options": [
+        "will be knowing",
+        "will knowing",
+        "knows",
+        "will know"
+      ],
+      "answerIndex": 3,
+      "explanation": "know là động từ trạng thái nên dùng will know."
+    },
+    {
+      "question": "Chọn câu đúng.",
+      "options": [
+        "This time next week, I will be lying on the beach.",
+        "This time next week, I will lying on the beach.",
+        "This time next week, I am be lying on the beach.",
+        "This time next week, I will be lie on the beach."
+      ],
+      "answerIndex": 0,
+      "explanation": "Công thức: will be + V-ing."
+    }
+  ],
+  "related": [
+    "future-simple",
+    "past-continuous",
+    "present-continuous"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-15"
+    }
+  ]
+}

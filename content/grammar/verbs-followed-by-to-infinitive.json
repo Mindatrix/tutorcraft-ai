@@ -1,0 +1,151 @@
+{
+  "id": "verbs-followed-by-to-infinitive",
+  "title_vi": "Động từ theo sau bởi to V",
+  "title_en": "Verbs followed by to-infinitive",
+  "group": "verb-patterns",
+  "cefr": "A2",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "SAT",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "verb-form",
+    "sentence-rewrite",
+    "error-correction"
+  ],
+  "form": {
+    "affirmative": "S + V (want / decide / plan / hope / promise / agree / refuse / manage / afford / learn / offer / seem) + to V\nCó tân ngữ: S + V (ask / tell / advise / want / expect / allow / encourage / remind) + O + to V",
+    "negative": "S + V + not to V\nS + V + O + not to V",
+    "question": "Do / Does / Did + S + plan / decide / want + to V?"
+  },
+  "usage": [
+    "Nhiều động từ chỉ ý định, quyết định, hy vọng, lời hứa hoặc nỗ lực hướng tới tương lai luôn đi với to V: decide, plan, hope, expect, promise, agree, refuse, offer, manage, afford, learn, pretend, seem.",
+    "Một nhóm động từ có cấu trúc V + tân ngữ (người) + to V: want someone to do, ask, tell, advise, allow, remind, encourage, persuade, expect: My coach encouraged me to enter the spring relay.",
+    "Dạng phủ định của to V đặt NOT ngay trước to: She decided not to buy the fragile lantern.",
+    "Cụm would like / would love / would prefer luôn đi với to V (khác với like / love thông thường có thể đi với V-ing): I would love to visit Da Lat in November."
+  ],
+  "signals": [
+    "Nhóm quyết định/kế hoạch: decide, plan, hope, promise, agree, refuse, manage, afford, choose, fail",
+    "Nhóm có tân ngữ người: ask / tell / advise / allow / encourage / want + O + to V",
+    "Phủ định chuẩn: not to V (không tách to not V)"
+  ],
+  "exam_traps": [
+    "Dùng V-ing sau decide, plan, hope, promise, refuse, manage, afford: viết sai \"They decided going home\" -> đúng là \"They decided to go home\".",
+    "Quên tân ngữ hoặc dùng that sai sau want: tiếng Anh KHÔNG nói \"I want that you help me\", phải nói \"I want you to help me\".",
+    "Đặt not sau to: viết \"promised to not tell\" thay vì \"promised not to tell\"."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "We decided taking the coastal train instead of the bus.",
+      "right": "We decided to take the coastal train instead of the bus.",
+      "note": "Decide luôn đi với to V (decided to take)."
+    },
+    {
+      "wrong": "My father wants that I learn how to repair a flat tire.",
+      "right": "My father wants me to learn how to repair a flat tire.",
+      "note": "Want không dùng với mệnh đề that; dùng want + tân ngữ + to V."
+    },
+    {
+      "wrong": "She managed fixing the jammed zipper with a drop of wax.",
+      "right": "She managed to fix the jammed zipper with a drop of wax.",
+      "note": "Manage luôn theo sau bởi to V (managed to fix)."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Lan promised to bring homemade mango jam to our weekend picnic.",
+      "vi": "Lan hứa sẽ mang mứt xoài nhà làm tới buổi dã ngoại cuối tuần."
+    },
+    {
+      "en": "Even in heavy rain, the delivery rider managed to keep the books dry.",
+      "vi": "Dù mưa lớn, anh giao hàng vẫn xoay xở giữ được mấy cuốn sách khô ráo."
+    },
+    {
+      "en": "Our art teacher encouraged every student to sketch from real objects.",
+      "vi": "Cô giáo mỹ thuật khích lệ từng học sinh phác họa từ đồ vật thật."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "After comparing three routes, we decided ___ the shaded river path.",
+      "options": [
+        "taking",
+        "to take",
+        "take",
+        "taken"
+      ],
+      "answerIndex": 1,
+      "explanation": "Decide luôn đi với to V (decided to take)."
+    },
+    {
+      "question": "She promised ___ anyone about the surprise farewell album.",
+      "options": [
+        "to not tell",
+        "not telling",
+        "not to tell",
+        "don't tell"
+      ],
+      "answerIndex": 2,
+      "explanation": "Phủ định của promise + to V là promise not to V (not to tell)."
+    },
+    {
+      "question": "Could you remind Tuan ___ the garden hose before dusk?",
+      "options": [
+        "to coil",
+        "coiling",
+        "coil",
+        "coiled"
+      ],
+      "answerIndex": 0,
+      "explanation": "Cấu trúc remind + tân ngữ người (Tuan) + to V (to coil)."
+    },
+    {
+      "question": "The small library couldn't afford ___ a new wooden cabinet this year.",
+      "options": [
+        "buying",
+        "buy",
+        "bought",
+        "to buy"
+      ],
+      "answerIndex": 3,
+      "explanation": "Afford luôn theo sau bởi to V (afford to buy)."
+    },
+    {
+      "question": "Chọn câu viết đúng ngữ pháp.",
+      "options": [
+        "My aunt wants that I visit her orchard next month.",
+        "My aunt wants me to visit her orchard next month.",
+        "My aunt wants me visiting her orchard next month.",
+        "My aunt wants me visit her orchard next month."
+      ],
+      "answerIndex": 1,
+      "explanation": "Cấu trúc chuẩn là want + tân ngữ (me) + to V (to visit)."
+    }
+  ],
+  "related": [
+    "verbs-followed-by-gerund",
+    "gerund-vs-infinitive-meaning",
+    "to-infinitive-purpose-adjectives"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Loader2, Strikethrough } from 'lucide-react';
+import { Check, Loader2, Strikethrough } from 'lucide-react';
 import { QUESTION_TYPES, type AnswerReveal, type BattleState, type PublicQuestion } from '../../../engine';
 import AnswerPanel, { type AnswerPayload } from '../../AnswerPanel';
 import StudyBar from './StudyBar';
@@ -44,6 +44,11 @@ export interface QuestionScreenProps {
   onAdvance?: (r: number) => void;
   /** Under everything, in the space left over (a phone's window onto the scene, question step only). */
   scene?: ReactNode;
+  /**
+   * The answer just tapped, before the server's verdict (11/12/2026, G05): it shows at once (a tick
+   * and a ring), so the tap is seen within 100 ms even while the server grades. Not right or wrong yet.
+   */
+  picked?: number | null;
 }
 
 export default function QuestionScreen(p: QuestionScreenProps) {
@@ -81,6 +86,8 @@ export default function QuestionScreen(p: QuestionScreenProps) {
             let tone = striking
               ? 'bg-slate-900 ring-2 ring-amber-400/70 hover:bg-amber-950/60 focus-visible:ring-amber-300'
               : 'bg-slate-900 ring-slate-700 hover:ring-sky-400 hover:bg-sky-950 focus-visible:ring-sky-300';
+            const tapped = !reveal && p.picked === i;
+            if (tapped) tone = 'bg-sky-900 ring-2 ring-sky-300';
             if (reveal) {
               if (i === reveal.correctIdx) tone = 'bg-emerald-600/25 ring-emerald-400 ring-2';
               else if (i === reveal.chosenIdx) tone = 'bg-rose-600/20 ring-rose-400';
@@ -95,10 +102,12 @@ export default function QuestionScreen(p: QuestionScreenProps) {
                 disabled={locked || hidden}
                 aria-pressed={striking ? crossed : undefined}
                 aria-label={striking ? `${crossed ? 'Bỏ gạch' : 'Gạch'} đáp án ${String.fromCharCode(65 + i)}: ${opt}` : crossed ? `${String.fromCharCode(65 + i)}: ${opt} (đã gạch)` : undefined}
-                className={`flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-bold ring-1 transition sm:min-h-20 sm:text-lg ${tone} ${hidden ? 'line-through opacity-25' : ''} disabled:cursor-default outline-none`}
+                className={`flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-bold ring-1 transition sm:min-h-20 sm:text-lg ${tone} ${hidden ? 'line-through opacity-25' : ''} ${tapped ? 'kq-picked' : ''} disabled:cursor-default outline-none`}
+                data-picked={tapped ? '' : undefined}
               >
                 <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-sm font-black ${crossed ? 'opacity-50' : ''}`}>{String.fromCharCode(65 + i)}</span>
                 <span className={`min-w-0 flex-1 ${crossed ? 'text-slate-500 line-through decoration-rose-400 decoration-2' : ''}`}>{opt}</span>
+                {tapped && <Check className="h-5 w-5 shrink-0 text-sky-200" aria-label="Đã chọn" />}
                 {reveal && i === reveal.correctIdx && <span className="shrink-0 text-xs font-black text-emerald-300">Đáp án đúng</span>}
                 {reveal && i === reveal.chosenIdx && i !== reveal.correctIdx && <span className="shrink-0 text-xs font-black text-rose-300">Bạn chọn</span>}
               </button>

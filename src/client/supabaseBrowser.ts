@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { setTutorMark } from './tutorMark';
 
 // Browser-side Supabase client, used only for tutor sign-in. The anon key is
 // public by design; every privileged action still goes through our API routes,
@@ -14,6 +15,8 @@ export function browserSupabase(): SupabaseClient | null {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
   client = createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
+  // Cổng đăng nhập: keep the marker cookie in step with the session (signed in, refreshed, signed out).
+  client.auth.onAuthStateChange((_event, session) => setTutorMark(!!session));
   return client;
 }
 

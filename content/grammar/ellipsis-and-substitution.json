@@ -1,0 +1,145 @@
+{
+  "id": "ellipsis-and-substitution",
+  "title_vi": "Tỉnh lược và thay thế tránh lặp từ (Ellipsis & Substitution)",
+  "title_en": "Ellipsis and substitution (so, not, do so, one/ones)",
+  "group": "sentences",
+  "cefr": "C1",
+  "tracks": [
+    "cert"
+  ],
+  "exams": [
+    "IELTS",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "writing"
+  ],
+  "form": {
+    "affirmative": "Thay cả mệnh đề: hope / think / suppose / expect + SO (I hope so)\nThay cụm động từ hành động: do so / did so / doing so\nTỉnh lược sau trợ ĐT hoặc to: She can swim, and I can too. | I'd love to.",
+    "negative": "Với hope / fear / guess / suspect: chỉ dùng NOT (I hope not — KHÔNG nói I don't hope so)\nVới think / believe / expect / suppose: dùng don't ... so (I don't think so) hoặc trang trọng hơn là I think not",
+    "question": "Will the ferry run on Sunday? — I believe so. / I hope not."
+  },
+  "usage": [
+    "Dùng so để thay thế cả một mệnh đề khẳng định sau các động từ chỉ suy nghĩ, hy vọng (think, believe, expect, suppose, hope, be afraid).",
+    "Dùng do so (chia thì theo ngữ cảnh: did so, does so, doing so) trong văn viết trang trọng để thay thế một cụm động từ hành động đã nêu trước đó, tránh lặp lại dài dòng.",
+    "Tỉnh lược động từ chính sau trợ động từ (do, have, be, modal) hoặc sau to (I wanted to join, but I wasn't able to) khi người nghe đã rõ động từ là gì.",
+    "Dùng one / ones để thay cho danh từ đếm được đã nhắc đến nhằm giữ câu gọn gàng."
+  ],
+  "signals": [
+    "Đáp ngắn hoặc nối vế sau hope / think / suppose / be afraid -> so / not",
+    "Cụm do so / did so / doing so xuất hiện ở câu sau thay cho hành động ở câu trước",
+    "Cuối câu dừng ở trợ động từ hoặc từ to (wanted to, tried to, would love to)"
+  ],
+  "exam_traps": [
+    "Viết sai \"I don't hope so\" khi phủ định với hope: động từ hope KHÔNG phủ định bằng don't hope so -> bắt buộc dùng \"I hope not\".",
+    "Bỏ quên từ to khi tỉnh lược sau động từ đòi hỏi to-infinitive: viết sai \"I didn't attend, though I wanted\" -> phải giữ lại to (\"though I wanted to\").",
+    "Dùng do so để thay cho động từ trạng thái (be, know, like): do so chỉ thay cho ĐỘNG TỪ HÀNH ĐỘNG (submit, apply, relocate), không dùng thay cho be hay like."
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Will the storm delay tomorrow's exam? — I don't hope so.",
+      "right": "Will the storm delay tomorrow's exam? — I hope not.",
+      "note": "Với hope, dạng phủ định thay thế mệnh đề luôn là I hope not."
+    },
+    {
+      "wrong": "Minh didn't join the mountain trek even though he really wanted.",
+      "right": "Minh didn't join the mountain trek even though he really wanted to.",
+      "note": "Khi tỉnh lược cụm động từ sau want / hope / plan / try, phải giữ lại to ở cuối vế."
+    },
+    {
+      "wrong": "Residents were urged to sort glass separately, and most households made so.",
+      "right": "Residents were urged to sort glass separately, and most households did so.",
+      "note": "Cụm thay thế hành động là do so / did so, không dùng make so."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Applicants were asked to submit digital copies before Friday, and nearly everyone did so on time.",
+      "vi": "Người nộp hồ sơ được yêu cầu gửi bản mềm trước thứ Sáu, và hầu như ai cũng đã làm vậy đúng hạn."
+    },
+    {
+      "en": "Do you think the evening train will be crowded? — I'm afraid so, because it's a holiday weekend.",
+      "vi": "Bạn có nghĩ chuyến tàu tối sẽ đông không? — Tôi e là vậy, vì đây là cuối tuần nghỉ lễ."
+    },
+    {
+      "en": "She promised to return the borrowed compass today, and I am sure she will.",
+      "vi": "Cô ấy hứa sẽ trả chiếc la bàn mượn trong hôm nay, và tôi chắc chắn cô ấy sẽ trả."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Is the outdoor concert going to be canceled because of wind? — ___.",
+      "options": [
+        "I don't hope so",
+        "I hope not",
+        "I not hope",
+        "I hope no"
+      ],
+      "answerIndex": 1,
+      "explanation": "Với hope, cách thay thế mệnh đề phủ định duy nhất đúng chuẩn là I hope not."
+    },
+    {
+      "question": "The committee advised small clinics to digitize patient charts, and many have already ___.",
+      "options": [
+        "done so",
+        "made so",
+        "did it so",
+        "done such"
+      ],
+      "answerIndex": 0,
+      "explanation": "Sau have already (hiện tại hoàn thành), cụm thay thế hành động là done so."
+    },
+    {
+      "question": "I never learned to play the bamboo flute, though I have always wanted ___.",
+      "options": [
+        "it",
+        "so",
+        "to",
+        "doing"
+      ],
+      "answerIndex": 2,
+      "explanation": "Tỉnh lược động từ sau want giữ lại giới từ to (have always wanted to)."
+    },
+    {
+      "question": "Has the courier delivered the spare projector yet? — I ___ ; the box isn't at reception.",
+      "options": [
+        "think no",
+        "don't suppose not",
+        "am afraid not so",
+        "don't think so"
+      ],
+      "answerIndex": 3,
+      "explanation": "Phủ định tự nhiên nhất với think là I don't think so."
+    },
+    {
+      "question": "Chọn câu dùng tỉnh lược / thay thế ĐÚNG chuẩn học thuật.",
+      "options": [
+        "She prefers ceramic mugs to plastic ones because they retain heat better.",
+        "He didn't apologize even though his advisor told him.",
+        "They wanted to donate winter coats, and they made so immediately.",
+        "Will prices rise next quarter? — I don't hope so."
+      ],
+      "answerIndex": 0,
+      "explanation": "Plastic ones thay thế chuẩn cho danh từ số nhiều mugs; ba câu còn lại thiếu to, dùng sai make so hoặc dùng sai don't hope so."
+    }
+  ],
+  "related": [
+    "demonstratives-and-one-ones",
+    "so-neither-nor-agreement",
+    "nominalisation-academic-style"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-18"
+    }
+  ]
+}

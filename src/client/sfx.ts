@@ -3,7 +3,8 @@
 // Synthesized SFX via Web Audio: no audio files to download, so every sound
 // is ready instantly (<100ms) once the context is unlocked by a user tap.
 
-type Sfx = 'correct' | 'wrong' | 'critical' | 'skill' | 'victory' | 'defeat' | 'loot';
+// hit / heavy / tick / go: the game kit's fights (10/12/2026): a blow, a strong blow, a countdown beat, the start.
+export type Sfx = 'correct' | 'wrong' | 'critical' | 'skill' | 'victory' | 'defeat' | 'loot' | 'hit' | 'heavy' | 'tick' | 'go';
 
 const PATTERNS: Record<Sfx, [freq: number, ms: number, type: OscillatorType][]> = {
   correct: [[660, 80, 'triangle'], [990, 120, 'triangle']],
@@ -13,6 +14,10 @@ const PATTERNS: Record<Sfx, [freq: number, ms: number, type: OscillatorType][]> 
   victory: [[523, 120, 'triangle'], [659, 120, 'triangle'], [784, 120, 'triangle'], [1046, 300, 'triangle']],
   defeat: [[392, 200, 'sine'], [311, 200, 'sine'], [262, 400, 'sine']],
   loot: [[1046, 70, 'sine'], [1318, 70, 'sine'], [1568, 200, 'sine']],
+  hit: [[180, 40, 'square'], [110, 90, 'triangle']],
+  heavy: [[140, 50, 'sawtooth'], [90, 80, 'square'], [60, 180, 'triangle']],
+  tick: [[740, 70, 'square']],
+  go: [[587, 90, 'square'], [880, 220, 'square']],
 };
 
 let ctx: AudioContext | null = null;

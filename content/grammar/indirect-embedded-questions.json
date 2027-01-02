@@ -1,0 +1,150 @@
+{
+  "id": "indirect-embedded-questions",
+  "title_vi": "Câu hỏi gián tiếp và câu hỏi lồng trong câu",
+  "title_en": "Indirect & embedded questions",
+  "group": "sentences",
+  "cefr": "B1",
+  "tracks": [
+    "cert",
+    "school"
+  ],
+  "exams": [
+    "IELTS",
+    "TOEIC",
+    "VSTEP",
+    "TOEFL",
+    "Cambridge",
+    "Aptis",
+    "PTE",
+    "GiuaKy",
+    "CuoiKy",
+    "Vao10"
+  ],
+  "question_types": [
+    "multiple-choice",
+    "sentence-rewrite",
+    "error-correction",
+    "speaking"
+  ],
+  "form": {
+    "affirmative": "Câu trần thuật lồng câu hỏi: I don't know / I wonder / Please tell me + Wh- (hoặc if/whether) + S + V.\n(Cuối câu là dấu chấm.)",
+    "negative": "I'm not sure / I have no idea + Wh- (hoặc if/whether) + S + V.",
+    "question": "Câu hỏi gián tiếp lịch sự: Could you tell me / Do you know / Can you remember + Wh- (hoặc if/whether) + S + V?\n(Cuối câu là dấu hỏi, NHƯNG phần lồng bên trong KHÔNG đảo ngữ!)"
+  },
+  "usage": [
+    "Dùng câu hỏi gián tiếp (Could you tell me..., Do you know..., Would you mind telling me...) khi hỏi người lạ, người lớn tuổi hoặc trong giao tiếp lịch sự thay cho câu hỏi trực tiếp nghe hơi cụt.",
+    "QUY TẮC VÀNG: phần câu hỏi được lồng phía sau luôn giữ trật tự câu TRẦN THUẬT (CHỦ NGỮ TRƯỚC, ĐỘNG TỪ SAU) và bỏ trợ động từ do/does/did khẳng định: \"Where is the pier?\" -> \"Could you tell me where the pier is?\"",
+    "Với câu hỏi Yes/No được lồng vào, thêm if hoặc whether làm từ nối: \"Does this bus stop near the park?\" -> \"Do you know if this bus stops near the park?\"",
+    "Lưu ý dấu câu cuối câu: phụ thuộc vào vế mở đầu — \"Do you know where he lives?\" (dấu hỏi), còn \"I wonder where he lives.\" (dấu chấm)."
+  ],
+  "signals": [
+    "Các cụm mở đầu quen thuộc: Could you tell me, Do you know, I wonder, I'm not sure, Can you tell me, I'd like to know",
+    "Sau từ để hỏi hoặc if/whether luôn là S + V (chủ ngữ trước, động từ sau)",
+    "Không xuất hiện do / does / did khẳng định trong mệnh đề lồng"
+  ],
+  "exam_traps": [
+    "Vẫn đảo ngữ ở vế sau: viết sai \"Could you tell me what time does the ferry leave?\" -> đúng là \"Could you tell me what time the ferry leaves?\".",
+    "Đảo to be lên trước chủ ngữ: viết sai \"Do you know where is the post office?\" -> đúng là \"Do you know where the post office is?\".",
+    "Quên thêm -s/-es hoặc chia quá khứ V2 cho động từ chính sau khi bỏ does/did: \"Where did she go?\" -> \"I don't know where she went.\""
+  ],
+  "common_mistakes": [
+    {
+      "wrong": "Could you tell me where is the nearest bicycle repair shop?",
+      "right": "Could you tell me where the nearest bicycle repair shop is?",
+      "note": "Trong câu hỏi gián tiếp, đặt chủ ngữ (the nearest bicycle repair shop) trước động từ is."
+    },
+    {
+      "wrong": "Do you know what time does the evening lantern boat depart?",
+      "right": "Do you know what time the evening lantern boat departs?",
+      "note": "Bỏ trợ động từ does và chia động từ chính số ít departs."
+    },
+    {
+      "wrong": "I wonder that the museum opens on national holidays.",
+      "right": "I wonder if the museum opens on national holidays.",
+      "note": "Câu hỏi Yes/No lồng trong câu dùng if hoặc whether, không dùng that."
+    }
+  ],
+  "examples": [
+    {
+      "en": "Could you tell me how much a round-trip ferry ticket costs?",
+      "vi": "Bạn có thể cho tôi biết vé phà khứ hồi giá bao nhiêu không?"
+    },
+    {
+      "en": "Do you know whether the neighborhood bakery still has warm sesame buns?",
+      "vi": "Bạn có biết tiệm bánh khu phố còn bánh mì mè nóng không?"
+    },
+    {
+      "en": "I have no idea why the porch light flickered twice last night.",
+      "vi": "Tôi chẳng biết tại sao đèn hiên nhà lại nhấp nháy hai lần đêm qua."
+    }
+  ],
+  "quick_check": [
+    {
+      "question": "Could you tell me ___?",
+      "options": [
+        "where does the botanical garden gate open",
+        "where the botanical garden gate opens",
+        "where opens the botanical garden gate",
+        "where is open the botanical garden gate"
+      ],
+      "answerIndex": 1,
+      "explanation": "Câu hỏi gián tiếp giữ trật tự trần thuật S + V (the botanical garden gate opens) và bỏ does."
+    },
+    {
+      "question": "Do you happen to know ___ the morning train has already left platform two?",
+      "options": [
+        "that",
+        "what",
+        "if",
+        "does"
+      ],
+      "answerIndex": 2,
+      "explanation": "Lồng câu hỏi Yes/No dùng từ nối if hoặc whether."
+    },
+    {
+      "question": "I'm not sure what time ___ yesterday evening.",
+      "options": [
+        "the rehearsal ended",
+        "did the rehearsal end",
+        "ended the rehearsal",
+        "the rehearsal end"
+      ],
+      "answerIndex": 0,
+      "explanation": "Bỏ did, giữ trật tự S + V và chia quá khứ đơn ended."
+    },
+    {
+      "question": "Can you remember where ___ the spare padlock key?",
+      "options": [
+        "did you put",
+        "put you",
+        "do you put",
+        "you put"
+      ],
+      "answerIndex": 3,
+      "explanation": "Sau Can you remember where giữ trật tự trần thuật: you put."
+    },
+    {
+      "question": "Chọn câu gián tiếp viết đúng ngữ pháp.",
+      "options": [
+        "I wonder how far is the lighthouse from this beach?",
+        "I wonder how far the lighthouse is from this beach.",
+        "I wonder how far does the lighthouse is from this beach.",
+        "I wonder if how far the lighthouse is from this beach."
+      ],
+      "answerIndex": 1,
+      "explanation": "I wonder mở đầu câu trần thuật nên cuối câu là dấu chấm và vế sau là the lighthouse is."
+    }
+  ],
+  "related": [
+    "wh-questions",
+    "reported-questions",
+    "polite-conditional-requests"
+  ],
+  "reviewStatus": "draft",
+  "sources": [
+    {
+      "kind": "viết gốc",
+      "date": "2026-12-16"
+    }
+  ]
+}
